@@ -54,7 +54,7 @@ theorem DomainSeq.centredRows_mem_rowPolydiscC (hG : G.LieInput) (ht : 0 ≤ t) 
 
 omit [NeZero N] in
 /-- **The rows of a holomorphic family of data are holomorphic.** -/
-theorem DomainSeq.analyticAt_centredRows (hG : G.LieInput) (ht : 0 ≤ t) (ht₂ : t ≤ 1 / 4) {V : ℂ → ComplexData N S} {z₀ : ℂ} (h : ∀ i (hi : i ≤ S.k), G.IsMoveOn (D.layerBonds i hi ∩ S.bondsWithin i hi W) (Z.data.toComplex i) t (V z₀ i))
+theorem DomainSeq.analyticAt_centredRows {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (hG : G.LieInput) (ht : 0 ≤ t) (ht₂ : t ≤ 1 / 4) {V : E → ComplexData N S} {z₀ : E} (h : ∀ i (hi : i ≤ S.k), G.IsMoveOn (D.layerBonds i hi ∩ S.bondsWithin i hi W) (Z.data.toComplex i) t (V z₀ i))
     (hV : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi ∩ S.bondsWithin i hi W, AnalyticAt ℂ (fun z ↦ (V z i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) z₀) : AnalyticAt ℂ (fun z ↦ D.centredRows W Z (V z)) z₀ := by
   refine AnalyticAt.pi fun c ↦ analyticAt_layerRows ?_ ?_
   · by_cases hW : ((c.1.2.2, D.lbondSite c) : Fin 4 × Site (S.cellNum c.scale)) ∈ S.bondsWithin c.scale c.2.1 W

@@ -2358,6 +2358,7 @@ public import CoreLean.WilsonLoop.Core.MoveFieldBounds
 public import CoreLean.WilsonLoop.Core.MoveGaugeBlock
 public import CoreLean.WilsonLoop.Core.MoveGaugeBound
 public import CoreLean.WilsonLoop.Core.MoveGaugeComplex
+public import CoreLean.WilsonLoop.Core.MoveGaugeFunction
 public import CoreLean.WilsonLoop.Core.MoveGaugeUnique
 public import CoreLean.WilsonLoop.Core.MoveOfBase
 public import CoreLean.WilsonLoop.Core.MoveOperators

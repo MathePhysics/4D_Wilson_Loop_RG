@@ -151,6 +151,49 @@ theorem moveGaugeDeriv_gauge {V : Config N (SequenceAverages.N0 S)}
   simp only [ContinuousLinearMap.comp_apply]
   rw [hinv', hM, moveGaugeDeriv, Ad_smul]
 
+/-- **The lift at the gauged move** (Core, `lem:gauged-covariance`): `H₁` at the pair of the gauged
+move `c` of `U` by `X` and its current is the lift at the move, transformed. -/
+theorem dirichletH1_gaugedConfig_eq {X : Form1 N (SequenceAverages.N0 S)}
+    (hcov : LiftCovHyp hG (AverageHolo.moveC U X) (gaugedTransform S U X) Ω)
+    (hY : SFCov.ChartBoth S (AverageHolo.moveC U X) (gaugedTransform S U X))
+    (hd : RetainedContinuationPairData hG Ω (AverageHolo.moveC U X)
+      (domainCurrent hG Ω (AverageHolo.moveC U X)))
+    (hd₁ : RetainedContinuationPairData hG Ω (gaugedConfig S U X)
+      (current (aC S) hG (gaugedConfig S U X)))
+    (hΩ : S.IsWide Ω) (hm : 2 ≤ S.mM) (hsep : 2 * S.L ≤ S.R * S.L ^ S.mM) (d : LBond S → Mat) :
+    dirichletH1 hG Ω (gaugedConfig S U X) (current (aC S) hG (gaugedConfig S U X)) d =
+      gaugedLift hG Ω U X d := by
+  have hJ : ∀ i x, x ∈ bondsOf (S.ef ⁻¹' Ω) i → (i, x) ∉ retainedContinuationBoundary Ω →
+      current (aC S) hG (gaugedConfig S U X) i x =
+        AdF1 (gaugedTransform S U X) (domainCurrent hG Ω (AverageHolo.moveC U X)) i x := by
+    intro i x hx _
+    have h₂ := congrFun (congrFun (current_gauge (aC S) hG (AverageHolo.moveC U X) hcov.mem) i) x
+    refine h₂.trans ?_
+    simp only [AdF1, domainCurrent, ite_eq_left hx]
+  have hμe : d = fun c ↦ Ad (SFCov.uC S (gaugedTransform S U X) c)
+      (Ad (SFCov.uC S (gaugedTransform S U X) c)⁻¹ (d c)) := by
+    funext c
+    rw [← Ad_mul, mul_inv_cancel, Ad_one]
+  refine (congrArg (dirichletH1 hG Ω (gaugedConfig S U X)
+    (current (aC S) hG (gaugedConfig S U X))) hμe).trans ?_
+  exact hcov.dirichletH1_eq hY hΩ hm hsep (fun _ _ _ ↦ rfl) hJ hd hd₁ _
+
+/-- **The pair data of a centre of a background field**, at its own current. -/
+theorem IsBackgroundFieldAt.continuationPairData (h : IsBackgroundFieldAt hG Ω U V₀ r B₆ a₅ φ) :
+    RetainedContinuationPairData hG Ω U (current (aC S) hG U) :=
+  have hs := h.slice 0 fun _ ↦ G.zero_mem_lie
+  ⟨h.nested, hs.operators.fine, hs.operators.layer⟩
+
+/-- **The lift at a centre of a background field has values in `𝔤`** (Core,
+`def:landau-operators`), if its data have values in `𝔤` on the bonds of the layers in the domain. -/
+theorem IsBackgroundFieldAt.dirichletH1_mem_lie (h : IsBackgroundFieldAt hG Ω U V₀ r B₆ a₅ φ)
+    {d : LBond S → Mat} (hd : ∀ c ∈ retainedLayerBonds S Ω, d c ∈ G.lie) (μ : Fin 4)
+    (x : Site (SequenceAverages.N0 S)) :
+    dirichletH1 hG Ω U (current (aC S) hG U) d μ x ∈ G.lie := by
+  have hs := h.slice 0 fun _ ↦ G.zero_mem_lie
+  rw [← dirichletH1_extend_restrict hG U (current (aC S) hG U) d]
+  exact hs.operators.liftOneReal (retainedLayerRestrictL Ω d) (fun c ↦ hd c.1 c.2) μ x
+
 /-- **The derivative of the minimiser at real rows** (Core, `lem:complex-minimisers`(i), (ii), to the
 first order): let `c(B)` be the gauged move of `U` by `ia₀φ(B)`.  At real rows `B` take `c(B)` with the
 data `e^{iB}V₀` as the centre of a second background field, and suppose that near `B`, in a real
@@ -284,27 +327,9 @@ theorem fderiv_gaugedConfig_of_centre [CompactSpace G.carrier]
   -- the lift at the centre is the lift before the gauge transformation
   have hlift : dirichletH1 hG Ω (gaugedConfig S U (aC S • φ B))
       (current (aC S) hG (gaugedConfig S U (aC S • φ B))) (dataDeriv V₀ δ B) =
-        gaugedLift hG Ω U (aC S • φ B) (dataDeriv V₀ δ B) := by
-    have hJ : ∀ i x, x ∈ bondsOf (S.ef ⁻¹' Ω) i → (i, x) ∉ retainedContinuationBoundary Ω →
-        current (aC S) hG (gaugedConfig S U (aC S • φ B)) i x =
-          AdF1 (gaugedTransform S U (aC S • φ B))
-            (domainCurrent hG Ω (AverageHolo.moveC U (aC S • φ B))) i x := by
-      intro i x hx _
-      have h₂ := congrFun (congrFun
-        (current_gauge (aC S) hG (AverageHolo.moveC U (aC S • φ B)) hcov.mem) i) x
-      refine h₂.trans ?_
-      simp only [AdF1, domainCurrent, ite_eq_left hx]
-    have hμe : dataDeriv V₀ δ B = fun c ↦ Ad (SFCov.uC S (gaugedTransform S U (aC S • φ B)) c)
-        (Ad (SFCov.uC S (gaugedTransform S U (aC S • φ B)) c)⁻¹ (dataDeriv V₀ δ B c)) := by
-      funext c
-      rw [← Ad_mul, mul_inv_cancel, Ad_one]
-    have hs := h₁.slice 0 fun _ ↦ G.zero_mem_lie
-    have hd₁ : RetainedContinuationPairData hG Ω (gaugedConfig S U (aC S • φ B))
-        (current (aC S) hG (gaugedConfig S U (aC S • φ B))) :=
-      ⟨h₁.nested, hs.operators.fine, hs.operators.layer⟩
-    refine (congrArg (dirichletH1 hG Ω (gaugedConfig S U (aC S • φ B))
-      (current (aC S) hG (gaugedConfig S U (aC S • φ B)))) hμe).trans ?_
-    exact hcov.dirichletH1_eq hY hs.wide hm hsep (fun _ _ _ ↦ rfl) hJ hd hd₁ _
+        gaugedLift hG Ω U (aC S • φ B) (dataDeriv V₀ δ B) :=
+    dirichletH1_gaugedConfig_eq (X := aC S • φ B) hcov hY hd h₁.continuationPairData
+      (h₁.slice 0 fun _ ↦ G.zero_mem_lie).wide hm hsep (dataDeriv V₀ δ B)
   have hκ : moveGaugeDeriv S (gaugedConfig S U (aC S • φ B))
       (gaugedLift hG Ω U (aC S • φ B) (dataDeriv V₀ δ B)) =
         gaugedKappa hG Ω U (aC S • φ B) (dataDeriv V₀ δ B) :=

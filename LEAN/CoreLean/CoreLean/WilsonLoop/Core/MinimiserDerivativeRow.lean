@@ -77,6 +77,16 @@ structure IsRealRow (hG : G.LieInput) (Ω : Set (Tor (ellT S.L S.mT)))
             (ψ (WilsonLoop.layerRows (retainedBackgroundMovedData V₀ (B + t • δ))
               (retainedBackgroundMovedData V₀ B))) μ x
 
+/-- **The reality of a gauged move** (Core, `def:gauged-move`, `def:landau-operators`): the form `A` has
+values in `𝔤`, the transformation of the gauged move of `U` by `A` has values in `G`, and the lift
+at the gauged move maps data with values in `𝔤` to forms with values in `𝔤`. -/
+structure IsRealMove (hG : G.LieInput) (Ω : Set (Tor (ellT S.L S.mT)))
+    (U : Config N (SequenceAverages.N0 S)) (A : Form1 N (SequenceAverages.N0 S)) : Prop where
+  form_mem : ∀ μ x, A μ x ∈ G.lie
+  transform_mem : ∀ x, gaugedTransform S U (aC S • A) x ∈ G.carrier
+  lift_mem : ∀ d : LBond S → Matrix (Fin N) (Fin N) ℂ, (∀ c ∈ retainedLayerBonds S Ω, d c ∈ G.lie) →
+    ∀ μ x, gaugedLift hG Ω U (aC S • A) d μ x ∈ G.lie
+
 /-- A gauged move of a field which is `1` off the bonds of a set `Z` is `1` off these bonds, if the
 move is supported on a part of `Z` and `Z` contains the neighbours of `Ω₁`. -/
 theorem retainedBaseGaugeExtension_gaugedConfig {hG : G.LieInput} {Ω : Set (Tor (ellT S.L S.mT))}
@@ -129,6 +139,7 @@ theorem exists_fderiv_gaugedConfig [CompactSpace G.carrier] [ConnectedSpace G.ca
       ∀ B ∈ rowPolydiscC G (LBond S) r',
         IsContinuedAt hG Ω U V₀ (fun B ↦ aC S • φ B) B ∧ HasMoveCharts G S U (φ B) C ∧
         HasMoveOperators hG Ω U (φ B) ∧
+        (B ∈ rowPolydisc G (LBond S) r' → IsRealMove hG Ω U (φ B)) ∧
         ∀ δ : LBond S → Matrix (Fin N) (Fin N) ℂ, (∀ c, δ c ∈ G.lie) →
         ∀ μ, ∀ x ∈ bondsOf (S.ef ⁻¹' Ω) μ,
           fderiv ℂ (fun B ↦ (gaugedConfig S U (aC S • φ B) μ x : Matrix (Fin N) (Fin N) ℂ)) B δ =
@@ -238,11 +249,19 @@ theorem exists_fderiv_gaugedConfig [CompactSpace G.carrier] [ConnectedSpace G.ca
     lift := (hmo hB).lift
     data := (hpair S rfl hRM Ω hW V₀ ϑ hϑ₀.le hϑp hVreg hV₀ B
       ((hB.2.trans hr'ϑ).trans hϑr)).1 }
-  intro B hB
-  refine ⟨hct hB, hmc hB, hmo hB, fun δ hδ μ x hx ↦ ?_⟩
-  refine fderiv_gaugedConfig_eq_of_real hsize' (fun B ↦ truncD_smul_of_piF1_eq hG (aC S) (hφpi B))
-    (fun B hB ↦ hct hB) (fun B hB ↦ ?_) hB
   -- a real row: the minimiser is the centre of a second background field
+  suffices key : ∀ B ∈ rowPolydisc G (LBond S) r', IsRealMove hG Ω U (φ B) ∧
+      ∀ δ : LBond S → Mat, (∀ c, δ c ∈ G.lie) → ∀ μ, ∀ x ∈ bondsOf (S.ef ⁻¹' Ω) μ,
+        fderiv ℂ (fun B ↦ (gaugedConfig S U (aC S • φ B) μ x : Mat)) B δ =
+          (Complex.I * aC S) • (gaugedLift hG Ω U (aC S • φ B) (dataDeriv V₀ δ B) μ x -
+            D0 (aC S) (gaugedConfig S U (aC S • φ B))
+              (gaugedKappa hG Ω U (aC S • φ B) (dataDeriv V₀ δ B)) μ x) *
+            (gaugedConfig S U (aC S • φ B) μ x : Mat) by
+    intro B hB
+    exact ⟨hct hB, hmc hB, hmo hB, fun hBr ↦ (key B hBr).1, fun δ hδ μ x hx ↦
+      fderiv_gaugedConfig_eq_of_real hsize' (fun B ↦ truncD_smul_of_piF1_eq hG (aC S) (hφpi B))
+        (fun B hB ↦ hct hB) (fun B hB ↦ (key B hB).2 δ hδ μ x hx) hB⟩
+  intro B hB
   have hBc : B ∈ rowPolydiscC G (LBond S) r' := ⟨fun c ↦ G.lie_subset_lieC (hB.1 c), hB.2⟩
   have hrow := hreal B hB
   have hlie : ∀ μ x, φ B μ x ∈ G.lie := (hφ.real B ⟨hB.1, hB.2.trans hrr'⟩).mem_lie
@@ -310,6 +329,10 @@ theorem exists_fderiv_gaugedConfig [CompactSpace G.carrier] [ConnectedSpace G.ca
       simp only [retainedBackgroundMovedData, Pi.zero_apply, smul_zero, expU_zero, one_mul]
     simpa only [Function.comp_def, h₀] using h₃
   obtain ⟨ρ, B₆', ψ, hρ, hψ, heq⟩ := hrow.centre
+  refine ⟨⟨hlie, hrow.transform_mem, fun d hd μ x ↦ ?_⟩, fun δ hδ μ x hx ↦ ?_⟩
+  · rw [← dirichletH1_gaugedConfig_eq (X := aC S • φ B) hcov hcone.1 (hmo hBc).pairData
+      hφ₁.continuationPairData hW (hmM ▸ hm₂) hRM d]
+    exact hφ₁.dirichletH1_mem_lie hd μ x
   exact fderiv_gaugedConfig_of_centre (hG := hG) (Ω := Ω) (U := U) (V₀ := V₀) (φ := φ) (B := B)
     (δ := δ) (hct hBc) hcov hcone.1 (hmo hBc).pairData (hmM ▸ hm₂) hchart₁ (hmc hBc).near
     (fun x X ↦ ((hmc hBc).norm_Ad_le x X).1) (φ₁ := φ₁) (ψ₁ := ψ) hφ₁ hrb ha₅ hcollar hRM hρ hψ

@@ -27,6 +27,12 @@ Core, `eq:flow-derivative`: let `W = U_{Y'}(𝖣₀)^g` be a base, with a comple
   the layers of the localised sequence.
 * `CoreLean.WilsonLoop.LocalisedSetting.lift`: the lift `H₁` at a pair, on the fine lattice of the
   scales.
+* `CoreLean.WilsonLoop.LocalisedSetting.IsGaugeFunction`: the function `κ` of the data, the gauge
+  transformation and the lift, with the formula for the derivative.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.LocalisedSetting.exists_isGaugeFunction`.
 
 ## References
 
@@ -70,20 +76,95 @@ def lift [NeZero N] [NeZero R'] (𝔖 : LocalisedSetting he R he' R') (hG : G.Li
     ((𝔖.cutCurrent hG W).cast (𝔖.D'.reblock e₁ he₁).size_eq_N0) μ).cast
       (𝔖.D'.reblock e₁ he₁).size_eq_N0.symm
 
+/-- **The gauge function of the derivative of a minimiser** (Core, `eq:flow-derivative`), at the
+centre `Z` of the reference field `U`, with the constants `C` of the operators and the numbers `ϑ`
+and `Cm`: a function `𝔨` of the data, of a gauge transformation, and of a form, with the following
+properties.
+
+Let `𝖣₀` be data within `ϑ` of those of the centre, `g` a complex gauge transformation with
+`‖Ad_{g(x)}^{±1}‖ ≤ 3` on `Y'`, and `W = U_{Y'}(𝖣₀)^g` a base with a constant `τ ≤ ϑ` at which the
+operators exist.  Let `𝖣_σ` be a curve of data which passes through `𝖣₀`, has values in `G^c` near
+`σ = 0`, and is differentiable at `σ = 0`, and let `𝔡` be the derivative of the constraint field of
+`𝖣_σ^g` relative to `𝖣₀^g`.  Then on the bonds of `Y'` the derivative of `U_{Y'}(𝖣_σ)^g` at `σ = 0`
+is `ia₀(H₁𝔡 - D_Wκ)W` with `κ = 𝔨(𝖣₀, g, H₁𝔡)`.  The function `κ` has values in `𝔤^c`, vanishes at
+the sites outside `Ω'₁`, and is at most `Cm b(y)‖H₁𝔡‖_{∞,Δ'(y)}` on a block `Δ'(y)`.  If `𝖣₀`, `g`
+and `𝔡` are real, then `H₁𝔡` has values in `𝔤`.
+
+The function `𝔨` is holomorphic in the parameters on which its arguments depend holomorphically, and
+it has values in `𝔤` at real arguments. -/
+structure IsGaugeFunction [NeZero N] [CompactSpace G.carrier] [NeZero R'] {L : ℕ}
+    (𝔖 : LocalisedSetting he R he' R') (hG : G.LieInput) (C : BaseConstants N L) (ν : FlowNumbers)
+    (he₁ : C.P.size.m₁ ≤ e') (ϑ Cm : ℝ) (U : SupportField G 𝔖.X) (Z : MinimiserCentre G S)
+    (𝔨 : ComplexData N S → (Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) → Form1 N S.size →
+      Site S.size → Matrix (Fin N) (Fin N) ℂ) : Prop where
+  derivative : ∀ {τ : ℝ}, 0 ≤ τ → τ ≤ ϑ → ∀ {V₀ : ComplexData N S},
+    (∀ i (hi : i ≤ S.k), G.IsMoveOn (𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y)
+      (Z.data.toComplex i) ϑ (V₀ i)) →
+    ∀ {g : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}, (∀ x ∈ 𝔖.Y, g x ∈ G.complexified) →
+    (∀ x ∈ 𝔖.Y, ∀ X : Matrix (Fin N) (Fin N) ℂ,
+      ‖Ad (g x) X‖ ≤ 3 * ‖X‖ ∧ ‖Ad (g x)⁻¹ X‖ ≤ 3 * ‖X‖) →
+    ∀ {A : Form1 N S.size} {W : Config N S.size},
+    IsBaseRep 𝔖 hG ν.βd τ (U.extend 1).toConfig A W →
+    EqOnBondsIn 𝔖.Y W ((𝔖.D'.minimiserAt hG 𝔖.Y Z V₀).gauge g) →
+    HasBaseOperators hG C (𝔖.D'.reblock C.P.size.m₁ he₁).toSeqDom (S.toTorus 𝔖.Y)
+      ((U.extend 1).toConfig.cast (𝔖.D'.reblock C.P.size.m₁ he₁).size_eq_N0)
+      ((𝔖.cutForm A).cast (𝔖.D'.reblock C.P.size.m₁ he₁).size_eq_N0)
+      ((𝔖.cutCurrent hG W).cast (𝔖.D'.reblock C.P.size.m₁ he₁).size_eq_N0)
+      (3 * τ) ((1 + ν.βd) / 2) τ →
+    ∀ {V : ℂ → ComplexData N S}, V 0 = V₀ →
+    (∀ i (hi : i ≤ S.k), ∀ b ∈ 𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y,
+      DifferentiableAt ℂ (fun σ ↦ (V σ i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) 0) →
+    (∀ᶠ σ in 𝓝 (0 : ℂ), ∀ i (hi : i ≤ S.k),
+      ∀ b ∈ 𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y, V σ i b.1 b.2 ∈ G.complexified) →
+    ∀ {d : LBond (𝔖.D'.reblock C.P.size.m₁ he₁).toSeqDom → Matrix (Fin N) (Fin N) ℂ},
+    (∀ c ∈ retainedLayerBonds (𝔖.D'.reblock C.P.size.m₁ he₁).toSeqDom (S.toTorus 𝔖.Y),
+      HasDerivAt (fun σ ↦ 𝔖.dataConstraint he₁ ((V σ).gauge (𝔖.D'.cellGauge g))
+        (V₀.gauge (𝔖.D'.cellGauge g)) c) (d c) 0) →
+    ∀ {κ : Site S.size → Matrix (Fin N) (Fin N) ℂ},
+    κ = 𝔨 V₀ g (𝔖.lift hG he₁ (U.extend 1).toConfig A W d) →
+    (∀ x, κ x ∈ G.lieC) ∧ (∀ x, x ∉ 𝔖.D'.Ω 1 → κ x = 0) ∧
+    (∀ x ∈ 𝔖.Y, ∀ m : ℝ, 0 ≤ m →
+      (∀ b ∈ bondsIn 𝔖.Y, bc 𝔖.D'.toDomSeq b.2 = bc 𝔖.D'.toDomSeq x →
+        ‖𝔖.lift hG he₁ (U.extend 1).toConfig A W d b.1 b.2‖ ≤ m) →
+      ‖κ x‖ ≤ Cm * 𝔖.D'.spacingAt x * m) ∧
+    ((∀ i (hi : i ≤ S.k), ∀ b ∈ 𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y,
+        V₀ i b.1 b.2 ∈ G.carrier) → (∀ x ∈ 𝔖.Y, g x ∈ G.carrier) →
+      (∀ c ∈ retainedLayerBonds (𝔖.D'.reblock C.P.size.m₁ he₁).toSeqDom (S.toTorus 𝔖.Y),
+        d c ∈ G.lie) →
+      ∀ μ x, 𝔖.lift hG he₁ (U.extend 1).toConfig A W d μ x ∈ G.lie) ∧
+    ∀ b ∈ bondsIn 𝔖.Y,
+      HasDerivAt (fun σ ↦ (((𝔖.D'.minimiserAt hG 𝔖.Y Z (V σ)).gauge g) b.1 b.2 :
+          Matrix (Fin N) (Fin N) ℂ))
+        ((Complex.I * (S.spacing 0 : ℂ)) •
+          (𝔖.lift hG he₁ (U.extend 1).toConfig A W d b.1 b.2 -
+            D0 (S.spacing 0 : ℂ) W κ b.1 b.2) *
+          (W b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) 0
+  analyticAt : ∀ {𝓔 : Type} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔] {V : 𝓔 → ComplexData N S}
+    {g : 𝓔 → Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {K : 𝓔 → Form1 N S.size} {q₀ : 𝓔},
+    (∀ i (hi : i ≤ S.k), G.IsMoveOn (𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y)
+      (Z.data.toComplex i) ϑ (V q₀ i)) →
+    (∀ i (hi : i ≤ S.k), ∀ b ∈ 𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y,
+      AnalyticAt ℂ (fun q ↦ (V q i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) q₀) →
+    (∀ x ∈ 𝔖.Y, AnalyticAt ℂ (fun q ↦ (g q x : Matrix (Fin N) (Fin N) ℂ)) q₀) →
+    (∀ b ∈ bondsIn 𝔖.Y, AnalyticAt ℂ (fun q ↦ K q b.1 b.2) q₀) →
+    ∀ x, AnalyticAt ℂ (fun q ↦ 𝔨 (V q) (g q) (K q) x) q₀
+  mem_lie : ∀ {V₀ : ComplexData N S} {g : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    {K : Form1 N S.size},
+    (∀ i (hi : i ≤ S.k), G.IsMoveOn (𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y)
+      (Z.data.toComplex i) ϑ (V₀ i)) →
+    (∀ i (hi : i ≤ S.k), ∀ b ∈ 𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y,
+      V₀ i b.1 b.2 ∈ G.carrier) →
+    (∀ x ∈ 𝔖.Y, g x ∈ G.carrier) → (∀ b ∈ bondsIn 𝔖.Y, K b.1 b.2 ∈ G.lie) →
+    ∀ x, 𝔨 V₀ g K x ∈ G.lie
+
 /-- **The derivative of a minimiser along its data** (Core, `eq:flow-derivative`).  For the
 constants `C` of the operators and numbers `K` of the minimiser with a large block size, for which
 the moved minimiser has the background field of `thm:background-field` with the numbers `Kd`, there
-are a threshold `ϑ > 0` and a constant `Cm`, such that the following holds.  Let a localised setting
-have a support of `K` and contain the sites within `M_c a_i` of `Y' ∩ Ω_i` (the condition (G2)), let
-`U` be a reference field with a constant `t ≤ ϑ` and `Z` its centre, `𝖣₀` data within `ϑ` of those of
-the centre, `g` a complex gauge transformation with `‖Ad_{g(x)}^{±1}‖ ≤ 3` on `Y'`, and
-`W = U_{Y'}(𝖣₀)^g` a base with a constant `τ ≤ ϑ` at which the operators exist.  Let `𝖣_σ` be a curve
-of data which passes through `𝖣₀`, has values in `G^c` near `σ = 0`, and is differentiable at
-`σ = 0`, and let `𝔡` be the derivative of the constraint field of `𝖣_σ^g` relative to `𝖣₀^g`.  Then
-on the bonds of `Y'` the derivative of `U_{Y'}(𝖣_σ)^g` at `σ = 0` is `ia₀(H₁𝔡 - D_Wκ)W`, with a
-function `κ` with values in `𝔤^c` which vanishes at the sites outside `Ω'₁` and is at most
-`Cm b(y)‖H₁𝔡‖_{∞,Δ'(y)}` on a block `Δ'(y)`. -/
-theorem exists_hasDerivAt_minimiserAt [NeZero N] [CompactSpace G.carrier]
+are a threshold `ϑ > 0` and a constant `Cm` with the following property.  Let a localised setting
+have a support of `K` and contain the sites within `M_c a_i` of `Y' ∩ Ω_i` (the condition (G2)), and
+let `U` be a reference field with a constant `t ≤ ϑ` and `Z` its centre.  Then there is a gauge
+function `𝔨` of the derivative at this centre. -/
+theorem exists_isGaugeFunction [NeZero N] [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (hL : 3 ≤ L) (hodd : Odd L) (C : BaseConstants N L) :
     ∃ n₁ : ℕ, ∀ {K : MinimiserConstants G r L}, K.IsMinimalOrbit hr hG →
@@ -95,45 +176,9 @@ theorem exists_hasDerivAt_minimiserAt [NeZero N] [CompactSpace G.carrier]
       ∀ (he₁ : C.P.size.m₁ ≤ e'),
       ∀ {heM₁ : K.eM₁ ≤ S.mT + S.k}, 𝔖.IsSupport K.eM₁ heM₁ K.R₂ →
         (∀ i, ∀ x ∈ 𝔖.Y, x ∈ 𝔖.D.Ω i → ∀ y, dinf y x ≤ S.L ^ e' * S.L ^ i → y ∈ 𝔖.X) →
-      ∀ {t τ : ℝ}, 0 ≤ t → t ≤ ϑ → 0 ≤ τ → τ ≤ ϑ →
-      ∀ {U : SupportField G 𝔖.X}, IsReferenceField 𝔖 hG t U →
+      ∀ {t : ℝ}, 0 ≤ t → t ≤ ϑ → ∀ {U : SupportField G 𝔖.X}, IsReferenceField 𝔖 hG t U →
       ∀ {Z : MinimiserCentre G S}, 𝔖.IsReferenceCentre hr hG ν U Z →
-      ∀ {V₀ : ComplexData N S},
-        (∀ i (hi : i ≤ S.k), G.IsMoveOn (𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y)
-          (Z.data.toComplex i) ϑ (V₀ i)) →
-      ∀ {g : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}, (∀ x ∈ 𝔖.Y, g x ∈ G.complexified) →
-        (∀ x ∈ 𝔖.Y, ∀ X : Matrix (Fin N) (Fin N) ℂ,
-          ‖Ad (g x) X‖ ≤ 3 * ‖X‖ ∧ ‖Ad (g x)⁻¹ X‖ ≤ 3 * ‖X‖) →
-      ∀ {A : Form1 N S.size} {W : Config N S.size},
-        IsBaseRep 𝔖 hG ν.βd τ (U.extend 1).toConfig A W →
-        EqOnBondsIn 𝔖.Y W ((𝔖.D'.minimiserAt hG 𝔖.Y Z V₀).gauge g) →
-        HasBaseOperators hG C (𝔖.D'.reblock C.P.size.m₁ he₁).toSeqDom (S.toTorus 𝔖.Y)
-          ((U.extend 1).toConfig.cast (𝔖.D'.reblock C.P.size.m₁ he₁).size_eq_N0)
-          ((𝔖.cutForm A).cast (𝔖.D'.reblock C.P.size.m₁ he₁).size_eq_N0)
-          ((𝔖.cutCurrent hG W).cast (𝔖.D'.reblock C.P.size.m₁ he₁).size_eq_N0)
-          (3 * τ) ((1 + ν.βd) / 2) τ →
-      ∀ {V : ℂ → ComplexData N S}, V 0 = V₀ →
-        (∀ i (hi : i ≤ S.k), ∀ b ∈ 𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y,
-          DifferentiableAt ℂ (fun σ ↦ (V σ i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) 0) →
-        (∀ᶠ σ in 𝓝 (0 : ℂ), ∀ i (hi : i ≤ S.k),
-          ∀ b ∈ 𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y, V σ i b.1 b.2 ∈ G.complexified) →
-      ∀ {d : LBond (𝔖.D'.reblock C.P.size.m₁ he₁).toSeqDom → Matrix (Fin N) (Fin N) ℂ},
-        (∀ c ∈ retainedLayerBonds (𝔖.D'.reblock C.P.size.m₁ he₁).toSeqDom (S.toTorus 𝔖.Y),
-          HasDerivAt (fun σ ↦ 𝔖.dataConstraint he₁ ((V σ).gauge (𝔖.D'.cellGauge g))
-            (V₀.gauge (𝔖.D'.cellGauge g)) c) (d c) 0) →
-      ∃ κ : Site S.size → Matrix (Fin N) (Fin N) ℂ, (∀ x, κ x ∈ G.lieC) ∧
-        (∀ x, x ∉ 𝔖.D'.Ω 1 → κ x = 0) ∧
-        (∀ x ∈ 𝔖.Y, ∀ m : ℝ, 0 ≤ m →
-          (∀ b ∈ bondsIn 𝔖.Y, bc 𝔖.D'.toDomSeq b.2 = bc 𝔖.D'.toDomSeq x →
-            ‖𝔖.lift hG he₁ (U.extend 1).toConfig A W d b.1 b.2‖ ≤ m) →
-          ‖κ x‖ ≤ Cm * 𝔖.D'.spacingAt x * m) ∧
-        ∀ b ∈ bondsIn 𝔖.Y,
-          HasDerivAt (fun σ ↦ (((𝔖.D'.minimiserAt hG 𝔖.Y Z (V σ)).gauge g) b.1 b.2 :
-              Matrix (Fin N) (Fin N) ℂ))
-            ((Complex.I * (S.spacing 0 : ℂ)) •
-              (𝔖.lift hG he₁ (U.extend 1).toConfig A W d b.1 b.2 -
-                D0 (S.spacing 0 : ℂ) W κ b.1 b.2) *
-              (W b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) 0 := by
+      ∃ 𝔨, 𝔖.IsGaugeFunction hG C ν he₁ ϑ Cm U Z 𝔨 := by
   obtain ⟨m₁, n₁, C₁, hmM, hm₂, hmn, hC₁, hcentre⟩ :=
     exists_isContinuedAt_centre (G := G) hr hG hL hodd C.P.size.m₁
   obtain ⟨cG, hcG, hframe⟩ := exists_frameCharts G hG hL
@@ -151,22 +196,21 @@ theorem exists_hasDerivAt_minimiserAt [NeZero N] [CompactSpace G.carrier]
   obtain ⟨ϑ₂, s, hϑ₂, hs, hs₄, hsρ, hreg⟩ := exists_regular_and_minimiser_eq (G := G) hr hG hL hK
     (ε₀ := ε₀) (M := max ν.bound Kd.B₆) (ρm := min ν.radius r') hε₀p (hνb.trans (le_max_left _ _))
     (lt_min hνr hr')
-  obtain ⟨ϑ, hϑ⟩ : ∃ ϑ : ℝ, ϑ = min (min (min ϑ₁ ϑ₂) (min c₂ (s / 2)))
+  obtain ⟨ϑ, hϑ⟩ : ∃ ϑ : ℝ, ϑ = min (min (min ϑ₁ ϑ₂) (min (min c₂ (r / 4)) (s / 2)))
     (min (min (r₁ / 2) ε₀) (cG / (L * (Kd.B₆ + 3)))) := ⟨_, rfl⟩
+  have hrp : 0 < r := hr.pos
   have hϑp : 0 < ϑ := by rw [hϑ]; positivity
-  have hϑl := hϑ ▸ min_le_left (min (min ϑ₁ ϑ₂) (min c₂ (s / 2)))
+  have hϑl := hϑ ▸ min_le_left (min (min ϑ₁ ϑ₂) (min (min c₂ (r / 4)) (s / 2)))
     (min (min (r₁ / 2) ε₀) (cG / (L * (Kd.B₆ + 3))))
-  have hϑr := hϑ ▸ min_le_right (min (min ϑ₁ ϑ₂) (min c₂ (s / 2)))
+  have hϑr := hϑ ▸ min_le_right (min (min ϑ₁ ϑ₂) (min (min c₂ (r / 4)) (s / 2)))
     (min (min (r₁ / 2) ε₀) (cG / (L * (Kd.B₆ + 3))))
   simp only [le_min_iff] at hϑl hϑr
-  obtain ⟨⟨h₁, h₂⟩, h₃, h₄⟩ := hϑl
+  obtain ⟨⟨h₁, h₂⟩, ⟨h₃, h₃r⟩, h₄⟩ := hϑl
   obtain ⟨⟨h₅, h₆⟩, h₇⟩ := hϑr
   have h₇' : (L : ℝ) * ((Kd.B₆ + 3) * ϑ) ≤ cG := by
     rw [← mul_assoc]; exact (le_div_iff₀' (by positivity)).1 h₇
   refine ⟨ϑ, 36 * C₁, hϑp, by positivity, ?_⟩
-  intro S e e' he he' R R' _ 𝔖 hSL hR' hsize he₁ heM₁ hsupp hG2 t τ ht htϑ hτ hτϑ U hU Z hZ V₀ hmove
-    g hg hg₃ A W hW hWg hops V hV₀ hdiff hmem d hd
-  subst hV₀
+  intro S e e' he he' R R' _ 𝔖 hSL hR' hsize he₁ heM₁ hsupp hG2 t ht htϑ U hU Z hZ
   obtain rfl := hSL
   -- the sizes
   have hL₁ : 1 < S.L := by omega
@@ -210,19 +254,95 @@ theorem exists_hasDerivAt_minimiserAt [NeZero N] [CompactSpace G.carrier]
     (regularFields_mono (htϑ.trans h₁) hUt) hZ.data_eq hF
   obtain ⟨-, hminreg, hdatareg, hmineq⟩ := hreg 𝔖 hfit hsupp
     (regularFields_mono (htϑ.trans h₂) hUt) hZ.data_eq
+  have hsr' : s ≤ r' := hsρ.trans (min_le_right _ _)
+  have hlog : (1 / 4 : ℝ) < Real.log 2 := by linarith only [Real.log_two_gt_d9]
+  have hϑ₄ : ϑ ≤ 1 / 4 := h₃.trans hc₂'
+  have hbody := DomainSeq.isLandauFamilyOn_cutBackgroundField hbase
+  have hlevel := RetainedSmallField.level_size_all (𝔖.D'.reblock m₁ he₁').toSeqDom hmT
+  -- the rows of data near the centre
+  have hrowsC {V₀ : ComplexData N S} (hmove : ∀ i (hi : i ≤ S.k), G.IsMoveOn
+      (𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y) (Z.data.toComplex i) ϑ (V₀ i)) :
+      𝔖.D'.centredRows 𝔖.Y Z V₀ ∈ rowPolydiscC G (LBond 𝔖.D'.toSeqDom) ϑ :=
+    DomainSeq.centredRows_mem_rowPolydiscC hG hϑp.le (hϑ₄.trans_lt hlog) hmove
+  have hϑs : ϑ ≤ s := by linarith only [h₄, hs]
+  have hrealMove {V₀ : ComplexData N S} (hmove : ∀ i (hi : i ≤ S.k), G.IsMoveOn
+      (𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y) (Z.data.toComplex i) ϑ (V₀ i))
+      (hV₀r : ∀ i (hi : i ≤ S.k), ∀ b ∈ 𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y,
+        V₀ i b.1 b.2 ∈ G.carrier) :
+      IsRealMove (S := (𝔖.D'.reblock m₁ he₁').toSeqDom) hG (S.toTorus 𝔖.Y) (F.toConfig.cast hsz)
+        (𝔖.D'.cutBackgroundField hG 𝔖.Y Z.data F (Kd.Cd * a) Kd.B₆
+          (𝔖.D'.centredRows 𝔖.Y Z V₀)) := by
+    have hr₁ : 𝔖.D'.centredRows 𝔖.Y Z V₀ ∈ rowPolydisc G (LBond 𝔖.D'.toSeqDom) s := by
+      have h := DomainSeq.eventually_centredRows_mem_rowPolydisc (D := 𝔖.D') (W := 𝔖.Y) (Z := Z)
+        (t := ϑ) (s := s) hG hr hϑp.le hϑ₄ (by linarith only [h₃r, hrp]) (by linarith only [h₄, hs])
+        (V := fun _ ↦ V₀) hmove (fun _ _ _ _ ↦ analyticAt_const) (.of_forall fun _ ↦ hV₀r)
+      exact h.self_of_nhds
+    exact (hcont _ ⟨(hrowsC hmove).1, ((hrowsC hmove).2.trans hϑs).trans hsr'⟩).2.2.2.1
+      ⟨hr₁.1, hr₁.2.trans hsr'⟩
+  -- the gauge function
+  classical
+  obtain ⟨gN', hgN'd⟩ : ∃ gN' : (Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) →
+      Site (SequenceAverages.N0 (𝔖.D'.reblock m₁ he₁').toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+    gN' = fun g x ↦ if x.cast hsz.symm ∈ 𝔖.Y then g (x.cast hsz.symm) else 1 := ⟨_, rfl⟩
+  obtain ⟨KN, hKN⟩ : ∃ KN : Form1 N S.size →
+      Form1 N (SequenceAverages.N0 (𝔖.D'.reblock m₁ he₁').toSeqDom),
+    KN = fun K μ x ↦ if (μ, x.cast hsz.symm) ∈ bondsIn 𝔖.Y then K μ (x.cast hsz.symm) else 0 :=
+    ⟨_, rfl⟩
+  refine ⟨fun V₀ g K x ↦ moveGaugeFunction (𝔖.D'.reblock m₁ he₁').toSeqDom (F.toConfig.cast hsz)
+    (𝔖.D'.cutBackgroundField hG 𝔖.Y Z.data F (Kd.Cd * a) Kd.B₆ (𝔖.D'.centredRows 𝔖.Y Z V₀))
+    (gN' g) (KN K) (x.cast hsz), ?_, ?_, ?_⟩
+  rotate_left
+  · -- the function is holomorphic
+    intro 𝓔 _ _ V g K q₀ hmove hV hg hK x
+    have hq := hrowsC hmove
+    have hcharts := (hcont (𝔖.D'.centredRows 𝔖.Y Z (V q₀))
+      ⟨hq.1, (hq.2.trans hϑs).trans hsr'⟩).2.1
+    have hA := (hbody.analyticOnNhd (𝔖.D'.centredRows 𝔖.Y Z (V q₀)) ⟨hq.1, ((hq.2.trans hϑs).trans hsr').trans hr'C⟩).comp_of_eq
+      (DomainSeq.analyticAt_centredRows (D := 𝔖.D') (W := 𝔖.Y) (Z := Z) (V := V) (z₀ := q₀) hG hϑp.le hϑ₄ hmove hV) rfl
+    refine analyticAt_moveGaugeFunction (S := (𝔖.D'.reblock m₁ he₁').toSeqDom)
+      (U := F.toConfig.cast hsz) (A := fun q ↦ 𝔖.D'.cutBackgroundField hG 𝔖.Y Z.data F (Kd.Cd * a)
+        Kd.B₆ (𝔖.D'.centredRows 𝔖.Y Z (V q))) (K := fun q ↦ KN (K q)) (g := fun q ↦ gN' (g q))
+      (e₀ := q₀) (C := C₁)
+      (fun j _ ↦ (Nat.add_le_add_left (by decide) _).trans (hlevel j)) hcharts hA
+      (fun y ↦ ?_) (fun μ y ↦ ?_) (x.cast hsz)
+    · rw [hgN'd]
+      by_cases hy : y.cast hsz.symm ∈ 𝔖.Y
+      · simp only [ite_eq_left hy]; exact hg _ hy
+      · simp only [ite_eq_right hy]; exact analyticAt_const
+    · rw [hKN]
+      by_cases hy : (μ, y.cast hsz.symm) ∈ bondsIn 𝔖.Y
+      · simp only [ite_eq_left hy]; exact hK _ hy
+      · simp only [ite_eq_right hy]; exact analyticAt_const
+  · -- the function is real
+    intro V₀ g K hmove hV₀r hg hK x
+    have hq := hrowsC hmove
+    have hcharts := (hcont (𝔖.D'.centredRows 𝔖.Y Z V₀) ⟨hq.1, (hq.2.trans hϑs).trans hsr'⟩).2.1
+    have hmv := hrealMove (V₀ := V₀) hmove hV₀r
+    refine moveGaugeFunction_mem_lie (S := (𝔖.D'.reblock m₁ he₁').toSeqDom) (hG := hG)
+      (Ω := S.toTorus 𝔖.Y) (U := F.toConfig.cast hsz)
+      (A := 𝔖.D'.cutBackgroundField hG 𝔖.Y Z.data F (Kd.Cd * a) Kd.B₆ (𝔖.D'.centredRows 𝔖.Y Z V₀))
+      (K := KN K) (g := gN' g) (C := C₁) hcharts hmv (fun y ↦ ?_) (fun μ y ↦ ?_) (x.cast hsz)
+    · rw [hgN'd]
+      by_cases hy : y.cast hsz.symm ∈ 𝔖.Y
+      · simp only [ite_eq_left hy]; exact hg _ hy
+      · simp only [ite_eq_right hy]; exact G.carrier.one_mem
+    · rw [hKN]
+      by_cases hy : (μ, y.cast hsz.symm) ∈ bondsIn 𝔖.Y
+      · simp only [ite_eq_left hy]; exact hK _ hy
+      · simp only [ite_eq_right hy]; exact G.zero_mem_lie
+  intro τ hτ hτϑ V₀ hmove g hg hg₃ A W hW hWg hops V hV₀ hdiff hmem d hd κ₁ hκ₁
+  subst hV₀
   -- the curve of the rows
   obtain ⟨hb₀, δ, hδ, hbd, hbnear⟩ := hcurve 𝔖.D' 𝔖.Y Z hϑp.le h₃ V hmove hdiff hmem
   obtain ⟨b, hb⟩ : ∃ b : ℂ → LBond 𝔖.D'.toSeqDom → Matrix (Fin N) (Fin N) ℂ,
     b = fun σ ↦ 𝔖.D'.centredRows 𝔖.Y Z (V σ) := ⟨_, rfl⟩
   have hbσ (σ : ℂ) : 𝔖.D'.centredRows 𝔖.Y Z (V σ) = b σ := by rw [hb]
   simp only [hbσ] at hb₀ hbd hbnear
-  have hsr' : s ≤ r' := hsρ.trans (min_le_right _ _)
   have hb₀s : ‖b 0‖ < s := hb₀.2.trans_lt (by linarith only [h₄, hs])
   have hbs : ∀ᶠ σ in 𝓝 (0 : ℂ), ‖b σ‖ < s := hbd.continuousAt.norm.eventually_lt_const hb₀s
-  obtain ⟨-, hcharts, hmops, hder⟩ := hcont (b 0) ⟨hb₀.1, hb₀s.le.trans hsr'⟩
+  obtain ⟨-, hcharts, hmops, -, hder⟩ := hcont (b 0) ⟨hb₀.1, hb₀s.le.trans hsr'⟩
   have hder' := hder b δ rfl hbd hδ
   -- the minimiser near `0` on the lattice of the operators
-  have hlog : (1 / 4 : ℝ) < Real.log 2 := by linarith only [Real.log_two_gt_d9]
   have hmin : ∀ᶠ σ in 𝓝 (0 : ℂ), ∀ c ∈ bondsIn 𝔖.Y,
       𝔖.D'.minimiserAt hG 𝔖.Y Z (V σ) c.1 c.2 =
         gaugedConfig (𝔖.D'.reblock m₁ he₁').toSeqDom (F.toConfig.cast hsz)
@@ -251,7 +371,6 @@ theorem exists_hasDerivAt_minimiserAt [NeZero N] [CompactSpace G.carrier]
         𝔖.D'.cutBackgroundField hG 𝔖.Y Z.data F (Kd.Cd * a) Kd.B₆ (b σ))) c.1)
       (c.2.cast 𝔖.D'.size_eq_N0)).symm
   -- the gauge transformation, continued by `1`
-  classical
   obtain ⟨g', hg'⟩ : ∃ g' : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
     g' = fun x ↦ if x ∈ 𝔖.Y then g x else 1 := ⟨_, rfl⟩
   have hg'Y (x : Site S.size) (hx : x ∈ 𝔖.Y) : g' x = g x := by rw [hg']; exact ite_eq_left hx
@@ -381,14 +500,6 @@ theorem exists_hasDerivAt_minimiserAt [NeZero N] [CompactSpace G.carrier]
           hgN]
         rfl)
     exact fun c hc ↦ h c hc (d c) (hd c hc)
-  obtain ⟨κ, hκ, hκ₀, hκb, hκd⟩ := exists_hasDerivAt_frame (S := (𝔖.D'.reblock m₁ he₁').toSeqDom)
-    (hG := hG) (Ω := S.toTorus 𝔖.Y) (F := F.toConfig.cast hsz) (V₁ := V₁)
-    (A := 𝔖.D'.cutBackgroundField hG 𝔖.Y Z.data F (Kd.Cd * a) Kd.B₆ (b 0))
-    (J₁ := (𝔖.cutCurrent hG W).cast hsz) (g := gN) hwide hm₂ hRM hC₁.le h𝒜 hcharts hmops hgNmem
-    (fun x X ↦ by rw [hgN]; exact hg'₃ _ X) hcov hchart hpair₁ hV₁g hJ₁ hdD
-    (c := fun σ ↦ gaugedConfig (𝔖.D'.reblock m₁ he₁').toSeqDom (F.toConfig.cast hsz)
-      (aC (𝔖.D'.reblock m₁ he₁').toSeqDom •
-        𝔖.D'.cutBackgroundField hG 𝔖.Y Z.data F (Kd.Cd * a) Kd.B₆ (b σ))) hder'
   -- the lift of the statement
   have hlift (μ : Fin 4) (x : Site S.size) :
       dirichletH1 (S := (𝔖.D'.reblock m₁ he₁').toSeqDom) hG (S.toTorus 𝔖.Y) V₁
@@ -403,13 +514,47 @@ theorem exists_hasDerivAt_minimiserAt [NeZero N] [CompactSpace G.carrier]
     unfold LocalisedSetting.lift
     rw [hV₁]
     exact (Form1.cast_apply_eq hsz.symm _ μ x).symm
+  obtain ⟨κ, hκe⟩ : ∃ κ, κ = moveGaugeFunction (𝔖.D'.reblock m₁ he₁').toSeqDom (F.toConfig.cast hsz)
+    (𝔖.D'.cutBackgroundField hG 𝔖.Y Z.data F (Kd.Cd * a) Kd.B₆ (b 0)) gN
+    (dirichletH1 (S := (𝔖.D'.reblock m₁ he₁').toSeqDom) hG (S.toTorus 𝔖.Y) V₁
+      ((𝔖.cutCurrent hG W).cast hsz) d) := ⟨_, rfl⟩
+  obtain ⟨hκ, hκ₀, hκb, hκr, hκd⟩ := hasDerivAt_frame (S := (𝔖.D'.reblock m₁ he₁').toSeqDom)
+    (hG := hG) (Ω := S.toTorus 𝔖.Y) (F := F.toConfig.cast hsz) (V₁ := V₁)
+    (A := 𝔖.D'.cutBackgroundField hG 𝔖.Y Z.data F (Kd.Cd * a) Kd.B₆ (b 0))
+    (J₁ := (𝔖.cutCurrent hG W).cast hsz) (g := gN) hwide hm₂ hRM hC₁.le h𝒜 hcharts hmops hgNmem
+    (fun x X ↦ by rw [hgN]; exact hg'₃ _ X) hcov hchart hpair₁ hV₁g hJ₁ hdD
+    (c := fun σ ↦ gaugedConfig (𝔖.D'.reblock m₁ he₁').toSeqDom (F.toConfig.cast hsz)
+      (aC (𝔖.D'.reblock m₁ he₁').toSeqDom •
+        𝔖.D'.cutBackgroundField hG 𝔖.Y Z.data F (Kd.Cd * a) Kd.B₆ (b σ))) hder' hκe
+  -- the function of the statement
+  have hKd : KN (𝔖.lift hG he₁ (U.extend 1).toConfig A W d) =
+      dirichletH1 (S := (𝔖.D'.reblock m₁ he₁').toSeqDom) hG (S.toTorus 𝔖.Y) V₁
+        ((𝔖.cutCurrent hG W).cast hsz) d := by
+    funext μ x
+    obtain ⟨y, rfl⟩ := Site.cast_surjective hsz x
+    rw [hKN, hlift]
+    simp only [Site.cast_cast, Site.cast_rfl]
+    by_cases hy : (μ, y) ∈ bondsIn 𝔖.Y
+    · exact ite_eq_left hy
+    rw [ite_eq_right hy, ← hlift]
+    refine (eq_zero_of_piF1_eq_of_not_bondOf (S := (𝔖.D'.reblock m₁ he₁').toSeqDom) (hG := hG)
+      (ΩD := S.toTorus 𝔖.Y) (CompressedInverse.P_cinv
+        (P := piF1 hG ((𝔖.D'.reblock m₁ he₁').toSeqDom.ef ⁻¹' S.toTorus 𝔖.Y))
+        (T := dirichletG1Operator hG (S.toTorus 𝔖.Y) V₁ ((𝔖.cutCurrent hG W).cast hsz))
+        (piF1_idem hG _) _) fun h ↦ hy ?_).symm
+    obtain ⟨z, hz, hz'⟩ := hbond h
+    exact Site.cast_injective hsz hz ▸ hz'
+  have hκκ (x : Site S.size) : κ₁ x = κ (x.cast hsz) := by
+    have hgg : gN' g = gN := by rw [hgN'd, hgN, hg']
+    simp only [hκ₁, hκe, hKd, hgg, hbσ]
   have hblock (x : Site S.size) : ∃ p : BPt (𝔖.D'.reblock m₁ he₁').toSeqDom,
       (𝔖.D'.reblock m₁ he₁').toSeqDom.ef (x.cast hsz) ∈
         (𝔖.D'.reblock m₁ he₁').toSeqDom.Δy p.val ∧ p.val.1 = 𝔖.D'.toDomSeq.sc x :=
     ⟨RetainedGauge.determiningBlockOfFine _ (x.cast hsz),
       RetainedGauge.mem_determiningBlockOfFine _ _,
       (𝔖.D'.reblock m₁ he₁').determiningBlockOfFine_scale x⟩
-  refine ⟨fun x ↦ κ (x.cast hsz), fun x ↦ hκ _, fun x hx ↦ ?_, fun x hx m hm hH ↦ ?_,
+  obtain rfl : κ₁ = fun x ↦ κ (x.cast hsz) := funext hκκ
+  refine ⟨fun x ↦ hκ _, fun x hx ↦ ?_, fun x hx m hm hH ↦ ?_, fun hV₀r hgr hdr μ x ↦ ?_,
     fun c hc ↦ ?_⟩
   · obtain ⟨p, hp, hpx⟩ := hblock x
     refine hκ₀ p ?_ _ hp
@@ -439,6 +584,13 @@ theorem exists_hasDerivAt_minimiserAt [NeZero N] [CompactSpace G.carrier]
       rw [hlift]
       exact hH (μ, y) (mem_bondsIn.2 ⟨hin hy, hin hy'⟩)
         ((𝔖.D'.reblock m₁ he₁').bc_eq_of_mem_Δy p hp hy)
+  · -- the lift at real arguments
+    rw [← hlift]
+    refine hκr (by rw [← hbσ]; exact hrealMove hmove hV₀r) (fun y ↦ ?_) hdr μ _
+    rw [hgN, hg']
+    by_cases hy : y.cast hsz.symm ∈ 𝔖.Y
+    · simp only [ite_eq_left hy]; exact hgr _ hy
+    · simp only [ite_eq_right hy]; exact G.carrier.one_mem
   · -- the derivative
     obtain ⟨hc₁, hc₂⟩ := mem_bondsIn.1 hc
     have h := hκd c.1 (c.2.cast hsz) (hbond' hc)

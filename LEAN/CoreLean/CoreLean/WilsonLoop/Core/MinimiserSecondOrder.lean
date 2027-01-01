@@ -268,7 +268,7 @@ theorem exists_norm_minimiserAt_sub_le {N : ℕ} [NeZero N] {G : GaugeGroup N}
     obtain ⟨k₁, ⟨δ, hδ, hδ'⟩, -⟩ := hrows σ₀ hσ₀
     have hσV : V (σ₀ + 0) = V σ₀ := congrArg V (add_zero σ₀)
     have hder := (hcont (𝔖.D'.centredRows 𝔖.Y Z (V σ₀))
-      ⟨k₁.1, k₁.2.trans ((by linarith only [h₄, hs] : ϑ ≤ s).trans hsr')⟩).2.2.2
+      ⟨k₁.1, k₁.2.trans ((by linarith only [h₄, hs] : ϑ ≤ s).trans hsr')⟩).2.2.2.2
       (fun σ ↦ 𝔖.D'.centredRows 𝔖.Y Z (V (σ₀ + σ))) δ
       (congrArg (𝔖.D'.centredRows 𝔖.Y Z) hσV) hδ' hδ b.1 (b.2.cast hsz) hbN
     have h₆ := hder.differentiableAt

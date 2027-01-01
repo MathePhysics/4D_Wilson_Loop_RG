@@ -2,7 +2,7 @@ module
 
 public import CoreLean.RetainedPairGeometry
 public import CoreLean.WilsonLoop.Core.FinerGauge
-public import CoreLean.WilsonLoop.Core.MinimiserChangeOfFrame
+public import CoreLean.WilsonLoop.Core.MoveGaugeFunction
 
 /-!
 # The derivative in the frame of a base, for a curve of configurations
@@ -17,7 +17,8 @@ the pair of `V₁` and `d = Ad_g𝔡` on the bonds of the layers in the domain (
 
 * `CoreLean.RetainedVariational.isInteriorBond_of_notMem`: the bonds off the boundary of the domain.
 * `CoreLean.RetainedVariational.current_gauge_of_eqOn`: the current of `V₁` there.
-* `CoreLean.RetainedVariational.exists_hasDerivAt_frame`: the derivative, with the properties of `κ`.
+* `CoreLean.RetainedVariational.hasDerivAt_frame`: the derivative, with the properties of the gauge
+  function `κ`.
 
 ## References
 
@@ -65,8 +66,9 @@ theorem current_gauge_of_eqOn [NeZero N] {V V₁ : Config N (SequenceAverages.N0
   rfl
 
 /-- **The derivative of a curve of configurations in the frame of a base** (Core,
-`eq:flow-derivative`). -/
-theorem exists_hasDerivAt_frame [NeZero N] {F V₁ : Config N (SequenceAverages.N0 S)}
+`eq:flow-derivative`), with the gauge function `κ(A, g, K)` at the lift `K = H₁d`.  If the move, the
+frame `g` and the data `d` are real, then `K` has values in `𝔤`. -/
+theorem hasDerivAt_frame [NeZero N] {F V₁ : Config N (SequenceAverages.N0 S)}
     {A J₁ : Form1 N (SequenceAverages.N0 S)} {g : Site (SequenceAverages.N0 S) → (Mat)ˣ} {C : ℝ}
     (hΩ : S.IsWide Ω) (hm : 2 ≤ S.mM) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (hC : 0 ≤ C)
     (hA : ∀ μ x, A μ x ∈ G.lieC) (hcharts : HasMoveCharts G S F A C)
@@ -84,13 +86,18 @@ theorem exists_hasDerivAt_frame [NeZero N] {F V₁ : Config N (SequenceAverages.
     {D d : LBond S → Mat} (hd : ∀ c ∈ retainedLayerBonds S Ω, d c = Ad (SFCov.uC S g c) (D c))
     {c : ℂ → Config N (SequenceAverages.N0 S)}
     (hc : ∀ μ, ∀ x ∈ bondsOf (S.ef ⁻¹' Ω) μ, HasDerivAt (fun σ ↦ (c σ μ x : Mat))
-      (configDeriv hG Ω F (aC S • A) D μ x) 0) :
-    ∃ κ : Site (SequenceAverages.N0 S) → Mat, (∀ x, κ x ∈ G.lieC) ∧
+      (configDeriv hG Ω F (aC S • A) D μ x) 0)
+    {κ : Site (SequenceAverages.N0 S) → Mat}
+    (hκ : κ = moveGaugeFunction S F A g (dirichletH1 hG Ω V₁ J₁ d)) :
+    (∀ x, κ x ∈ G.lieC) ∧
       (∀ p : BPt S, p.val.1 = 0 → ∀ x, S.ef x ∈ S.Δy p.val → κ x = 0) ∧
       (∀ (p : BPt S) (m : ℝ), 0 ≤ m →
         (∀ μ y, S.ef y ∈ S.Δy p.val → S.ef (y + unit _ μ) ∈ S.Δy p.val →
           ‖dirichletH1 hG Ω V₁ J₁ d μ y‖ ≤ m) →
         ∀ x, S.ef x ∈ S.Δy p.val → ‖κ x‖ ≤ 36 * C * (sp S.L S.k p.val.1 * m)) ∧
+      (IsRealMove hG Ω F A → (∀ x, g x ∈ G.carrier) →
+        (∀ c ∈ retainedLayerBonds S Ω, d c ∈ G.lie) →
+        ∀ μ x, dirichletH1 hG Ω V₁ J₁ d μ x ∈ G.lie) ∧
       ∀ μ, ∀ x ∈ bondsOf (S.ef ⁻¹' Ω) μ,
         HasDerivAt (fun σ ↦ (((c σ).gauge g) μ x : Mat))
           ((Complex.I * aC S) • (dirichletH1 hG Ω V₁ J₁ d μ x - D0 (aC S) V₁ κ μ x) *
@@ -126,13 +133,25 @@ theorem exists_hasDerivAt_frame [NeZero N] {F V₁ : Config N (SequenceAverages.
       rw [e']
       exact QLieC.piF1_mem hG _ _ μ x
     exact h _
-  refine ⟨frameKappa hG Ω F (aC S • A) g D, fun x ↦ ?_, fun p hp x hx ↦
-    frameKappa_eq_zero hcharts p hp hx, fun p m hm₀ hH x hx ↦ ?_, fun μ x hx ↦ ?_⟩
+  obtain rfl : κ = frameKappa hG Ω F (aC S • A) g D := by
+    rw [hκ]
+    exact funext fun x ↦ (frameKappa_eq_moveGaugeFunction (U := F) (A := A) hlift x).symm
+  refine ⟨fun x ↦ ?_, fun p hp x hx ↦ frameKappa_eq_zero hcharts p hp hx,
+    fun p m hm₀ hH x hx ↦ ?_, fun hreal hgr hdr μ x ↦ ?_, fun μ x hx ↦ ?_⟩
   · exact GaugeGroup.Ad_mem_lieC hG (hg x) (GaugeGroup.Ad_mem_lieC hG (hwmem x)
       (hcharts.deriv_mem hA _ hliftmem x))
   · refine (norm_frameKappa_le hC (by norm_num : (0 : ℝ) ≤ 3) hcharts hg₃ hlift p hm₀ hH
       hx).trans_eq ?_
     ring
+  · have hD : ∀ c ∈ retainedLayerBonds S Ω, D c ∈ G.lie := by
+      intro c hc'
+      have h₁ : D c = Ad (SFCov.uC S g c)⁻¹ (d c) := by rw [hd c hc', Ad_inv_Ad]
+      rw [h₁]
+      exact GaugeGroup.Ad_mem_lie (G.carrier.inv_mem (hgr _)) (hdr c hc')
+    have h₂ := GaugeGroup.Ad_mem_lie (hgr x) (hreal.lift_mem D hD μ x)
+    rw [hlift]
+    simp only [AdF1, gaugedLift, Ad_mul] at h₂ ⊢
+    exact h₂
   · rw [← gauge_configDeriv hV₁ hlift hx]
     exact ((hc μ x hx).const_mul (g x : Mat)).mul_const (((g (x + unit _ μ))⁻¹ : (Mat)ˣ) : Mat)
 

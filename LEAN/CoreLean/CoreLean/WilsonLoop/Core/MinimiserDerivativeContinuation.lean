@@ -128,6 +128,52 @@ structure IsContinuedAt (hG : G.LieInput) (Ω : Set (Tor (ellT S.L S.mT)))
     constraintField S .mean (retainedBackgroundMovedData V₀ q.1)
       (retainedBackgroundMovedData V₀ q.2)) (B, B)
 
+/-- **The derivative of the transformation of a move is holomorphic in the move and in the form**
+(Core, `lem:gauged-bound`), for families of moves `X(e)` and of forms `K(e)`. -/
+theorem analyticAt_moveGaugeDeriv_family {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {U : Config N (SequenceAverages.N0 S)} {X K : E → Form1 N (SequenceAverages.N0 S)} {B : E}
+    (hSize : ∀ j < S.k, 4 * hS S + 2 ≤ nn (hS S) S.mT S.k j) (hX : AnalyticAt ℂ X B)
+    (hchart : ∀ p : BPt S, PrincipalAdmissibleTransformationAnalyticChart S .mean
+      (AverageHolo.moveC U (X B)) (AverageHolo.moveC U (X B)) p)
+    (hK : AnalyticAt ℂ K B) (x : Site (SequenceAverages.N0 S)) :
+    AnalyticAt ℂ (fun e ↦ moveGaugeDeriv S (AverageHolo.moveC U (X e)) (K e) x) B := by
+  -- the transformation as a function of the base and the form
+  obtain ⟨f, hf⟩ : ∃ f : E × Forms → Mat, f = fun q ↦
+    (principalAdmissibleTransformation S .mean (AverageHolo.moveC U (X q.1))
+      (AverageHolo.moveC (AverageHolo.moveC U (X q.1)) (aC S • q.2)) x : Mat) := ⟨_, rfl⟩
+  have hfst : AnalyticAt ℂ (fun q : E × Forms ↦ q.1) (B, 0) := analyticAt_fst
+  have hsnd : AnalyticAt ℂ (fun q : E × Forms ↦ q.2) (B, 0) := analyticAt_snd
+  have hfan : AnalyticAt ℂ f (B, 0) := by
+    rw [hf]
+    refine principalAdmissibleTransformation_move_analyticAt_on_determining_block S .mean
+      (determiningBlockOfFine S x)
+      (fun j hj ↦ hSize j (hj.trans_le (determiningBlockOfFine S x).property.1))
+      (fun q : E × Forms ↦ AverageHolo.moveC U (X q.1)) (fun q ↦ q.2) (B, 0)
+      (fun μ z _ _ ↦ ((RelativeAverage.moveC_analyticAt U (X B) μ z).comp_of_eq hX rfl).comp_of_eq hfst rfl)
+      (fun μ z _ _ ↦ analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hsnd μ) z) ?_ x
+      (mem_determiningBlockOfFine S x)
+    rw [smul_zero, RelativeAverage.moveC_zero]
+    exact hchart _
+  have hzero : AnalyticAt ℂ (fun B' : E ↦ (B', (0 : Forms))) B :=
+    analyticAt_id.prod analyticAt_const
+  have hpair : AnalyticAt ℂ (fun B' : E ↦ ((0 : E), K B')) B := analyticAt_const.prod hK
+  have hmain : AnalyticAt ℂ
+      (fun B' ↦ -Complex.I • fderiv ℂ f (B', (0 : Forms)) ((0 : E), K B')) B :=
+    ((hfan.fderiv.comp_of_eq hzero rfl).clm_apply hpair).fun_const_smul
+  refine hmain.congr ?_
+  have hev : ∀ᶠ B' in 𝓝 B, AnalyticAt ℂ f (B', (0 : Forms)) :=
+    hzero.continuousAt.eventually hfan.eventually_analyticAt
+  filter_upwards [hev] with B' hB'
+  have hinr : HasFDerivAt (fun A : Forms ↦ (B', A)) (ContinuousLinearMap.inr ℂ E Forms) 0 :=
+    hasFDerivAt_prodMk_right B' 0
+  have hd := hB'.differentiableAt.hasFDerivAt.comp (0 : Forms) hinr
+  have he : (fun A : Forms ↦ (principalAdmissibleTransformation S .mean (AverageHolo.moveC U (X B'))
+      (AverageHolo.moveC (AverageHolo.moveC U (X B')) (aC S • A)) x : Mat)) = f ∘ fun A ↦ (B', A) := by
+    rw [hf]
+    rfl
+  rw [moveGaugeDeriv, he, hd.fderiv]
+  rfl
+
 namespace IsContinuedAt
 
 variable {hG : G.LieInput} {Ω : Set (Tor (ellT S.L S.mT))} {U : Config N (SequenceAverages.N0 S)}
@@ -223,43 +269,8 @@ theorem analyticAt_gaugedLift (h : IsContinuedAt hG Ω U V₀ Φ B)
 theorem analyticAt_moveGaugeDeriv (h : IsContinuedAt hG Ω U V₀ Φ B)
     (hSize : ∀ j < S.k, 4 * hS S + 2 ≤ nn (hS S) S.mT S.k j) {K : Rows → Forms}
     (hK : AnalyticAt ℂ K B) (x : Fine) :
-    AnalyticAt ℂ (fun B' ↦ moveGaugeDeriv S (AverageHolo.moveC U (Φ B')) (K B') x) B := by
-  -- the transformation as a function of the base and the form
-  obtain ⟨f, hf⟩ : ∃ f : Rows × Forms → Mat, f = fun q ↦
-    (principalAdmissibleTransformation S .mean (AverageHolo.moveC U (Φ q.1))
-      (AverageHolo.moveC (AverageHolo.moveC U (Φ q.1)) (aC S • q.2)) x : Mat) := ⟨_, rfl⟩
-  have hfst : AnalyticAt ℂ (fun q : Rows × Forms ↦ q.1) (B, 0) := analyticAt_fst
-  have hsnd : AnalyticAt ℂ (fun q : Rows × Forms ↦ q.2) (B, 0) := analyticAt_snd
-  have hfan : AnalyticAt ℂ f (B, 0) := by
-    rw [hf]
-    refine principalAdmissibleTransformation_move_analyticAt_on_determining_block S .mean
-      (determiningBlockOfFine S x)
-      (fun j hj ↦ hSize j (hj.trans_le (determiningBlockOfFine S x).property.1))
-      (fun q : Rows × Forms ↦ AverageHolo.moveC U (Φ q.1)) (fun q ↦ q.2) (B, 0)
-      (fun μ z _ _ ↦ (h.analyticAt_move μ z).comp_of_eq hfst rfl)
-      (fun μ z _ _ ↦ analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hsnd μ) z) ?_ x
-      (mem_determiningBlockOfFine S x)
-    rw [smul_zero, RelativeAverage.moveC_zero]
-    exact h.chart_move _
-  have hzero : AnalyticAt ℂ (fun B' : Rows ↦ (B', (0 : Forms))) B :=
-    analyticAt_id.prod analyticAt_const
-  have hpair : AnalyticAt ℂ (fun B' : Rows ↦ ((0 : Rows), K B')) B := analyticAt_const.prod hK
-  have hmain : AnalyticAt ℂ
-      (fun B' ↦ -Complex.I • fderiv ℂ f (B', (0 : Forms)) ((0 : Rows), K B')) B :=
-    ((hfan.fderiv.comp_of_eq hzero rfl).clm_apply hpair).fun_const_smul
-  refine hmain.congr ?_
-  have hev : ∀ᶠ B' in 𝓝 B, AnalyticAt ℂ f (B', (0 : Forms)) :=
-    hzero.continuousAt.eventually hfan.eventually_analyticAt
-  filter_upwards [hev] with B' hB'
-  have hinr : HasFDerivAt (fun A : Forms ↦ (B', A)) (ContinuousLinearMap.inr ℂ Rows Forms) 0 :=
-    hasFDerivAt_prodMk_right B' 0
-  have hd := hB'.differentiableAt.hasFDerivAt.comp (0 : Forms) hinr
-  have he : (fun A : Forms ↦ (principalAdmissibleTransformation S .mean (AverageHolo.moveC U (Φ B'))
-      (AverageHolo.moveC (AverageHolo.moveC U (Φ B')) (aC S • A)) x : Mat)) = f ∘ fun A ↦ (B', A) := by
-    rw [hf]
-    rfl
-  rw [moveGaugeDeriv, he, hd.fderiv]
-  rfl
+    AnalyticAt ℂ (fun B' ↦ moveGaugeDeriv S (AverageHolo.moveC U (Φ B')) (K B') x) B :=
+  analyticAt_moveGaugeDeriv_family hSize h.analyticAt h.chart_move hK x
 
 /-- The gauge function of the derivative is holomorphic in the base. -/
 theorem analyticAt_gaugedKappa (h : IsContinuedAt hG Ω U V₀ Φ B)

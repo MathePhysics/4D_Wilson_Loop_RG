@@ -213,6 +213,10 @@ theorem exists_isContinuedAt_centre [NeZero N] [CompactSpace G.carrier] [Connect
         HasMoveOperators (S := (𝔖.D'.reblock m₁ he₁).toSeqDom) hG (S.toTorus 𝔖.Y)
           (F.toConfig.cast (𝔖.D'.reblock m₁ he₁).size_eq_N0)
           (𝔖.D'.cutBackgroundField hG 𝔖.Y V₀ F (Kd.Cd * a) Kd.B₆ B) ∧
+        (B ∈ rowPolydisc G (LBond (𝔖.D'.reblock m₁ he₁).toSeqDom) r' →
+          IsRealMove (S := (𝔖.D'.reblock m₁ he₁).toSeqDom) hG (S.toTorus 𝔖.Y)
+            (F.toConfig.cast (𝔖.D'.reblock m₁ he₁).size_eq_N0)
+            (𝔖.D'.cutBackgroundField hG 𝔖.Y V₀ F (Kd.Cd * a) Kd.B₆ B)) ∧
         ∀ (b : ℂ → LBond (𝔖.D'.reblock m₁ he₁).toSeqDom → Matrix (Fin N) (Fin N) ℂ)
           (δ : LBond (𝔖.D'.reblock m₁ he₁).toSeqDom → Matrix (Fin N) (Fin N) ℂ),
           b 0 = B → HasDerivAt b δ 0 → (∀ c, δ c ∈ G.lieC) →
@@ -399,8 +403,8 @@ theorem exists_isContinuedAt_centre [NeZero N] [CompactSpace G.carrier] [Connect
     (fun B ↦ piF1_idem hG _ _)
     (fun B hB ↦ (hrows B hB).reblock (S := 𝔖.D'.toSeqDom) he₁ hcells)
   intro B hB
-  obtain ⟨hcont, hcharts, hops, hderiv⟩ := h B hB
-  refine ⟨hcont, hcharts, hops, fun b δ hb₀ hb hδ μ x hx ↦ ?_⟩
+  obtain ⟨hcont, hcharts, hops, hrealMove, hderiv⟩ := h B hB
+  refine ⟨hcont, hcharts, hops, hrealMove, fun b δ hb₀ hb hδ μ x hx ↦ ?_⟩
   have hlevel := RetainedSmallField.level_size_all (𝔖.D'.reblock m₁ he₁).toSeqDom hmT
   exact hcont.hasDerivAt_gaugedConfig (fun j _ ↦ (Nat.add_le_add_left (by decide) _).trans (hlevel j))
     (fun δ' hδ' ↦ hderiv δ' hδ' μ x hx) hb₀ hb hδ

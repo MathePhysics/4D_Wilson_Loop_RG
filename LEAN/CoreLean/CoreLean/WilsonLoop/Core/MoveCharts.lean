@@ -60,6 +60,9 @@ structure HasMoveCharts (G : GaugeGroup N) (S : SeqDom) (U : Config N (SequenceA
   deriv_mem : (∀ μ x, A μ x ∈ G.lieC) → ∀ K : Form1 N (SequenceAverages.N0 S),
     (∀ μ x, K μ x ∈ G.lieC) →
       ∀ x, moveGaugeDeriv S (AverageHolo.moveC U (aC S • A)) K x ∈ G.lieC
+  deriv_mem_lie : (∀ μ x, A μ x ∈ G.lie) → ∀ K : Form1 N (SequenceAverages.N0 S),
+    (∀ μ x, K μ x ∈ G.lie) →
+      ∀ x, moveGaugeDeriv S (AverageHolo.moveC U (aC S • A)) K x ∈ G.lie
   norm_deriv_le : ∀ (p : BPt S) (K : Form1 N (SequenceAverages.N0 S)) (m : ℝ), 0 ≤ m →
     (∀ μ y, S.ef y ∈ S.Δy p.val → S.ef (y + unit _ μ) ∈ S.Δy p.val → ‖K μ y‖ ≤ m) →
       ∀ x, S.ef x ∈ S.Δy p.val →
@@ -148,8 +151,27 @@ theorem exists_hasMoveCharts (G : GaugeGroup N) [CompactSpace G.carrier] (h : �
       moveGaugeDeriv S (AverageHolo.moveC U (aC S • A)) K x =
         (-Complex.I) • Complex.I • moveGaugeDeriv S (AverageHolo.moveC U (aC S • A)) K x := by
     rw [smul_smul, neg_mul, Complex.I_mul_I, neg_neg, one_smul]
+  have hderivLog (K : Form1 N (SequenceAverages.N0 S)) (x : Site (SequenceAverages.N0 S)) :
+      HasDerivAt (fun s : ℂ ↦ (-Complex.I) • LogM (pairTransformation S U A (s • K) x : Mat))
+        (moveGaugeDeriv S (AverageHolo.moveC U (aC S • A)) K x) 0 := by
+    rw [hval K x]
+    refine HasDerivAt.fun_const_smul _ ?_
+    have h₂ : HasFDerivAt (LogM : Mat → Mat) (ContinuousLinearMap.id ℂ Mat)
+        (pairTransformation S U A ((0 : ℂ) • K) x : Mat) := by
+      rw [zero_smul, hone x, Units.val_one]
+      exact RelativeAverage.hasFDerivAt_LogM_one
+    exact h₂.comp_hasDerivAt (0 : ℂ) (hline K x)
+  have hnear (K : Form1 N (SequenceAverages.N0 S)) (x : Site (SequenceAverages.N0 S)) {ε : ℝ}
+      (hε : 0 < ε) :
+      ∀ᶠ s : ℂ in 𝓝 0, ‖(pairTransformation S U A (s • K) x : Mat) - 1‖ < ε := by
+    have h₂ : ContinuousAt (fun s : ℂ ↦ ‖(pairTransformation S U A (s • K) x : Mat) - 1‖) 0 :=
+      ((hline K x).continuousAt.sub continuousAt_const).norm
+    refine h₂.eventually (gt_mem_nhds ?_)
+    show ‖(pairTransformation S U A ((0 : ℂ) • K) x : Mat) - 1‖ < ε
+    rw [zero_smul, hone x, Units.val_one, sub_self, norm_zero]
+    exact hε
   refine ⟨fun p ↦ ?_, fun p ↦ ?_, hev.mono fun H hH p ↦ (hAt _ hH).1.open_charts p, fun x X ↦ ?_,
-    fun hL x ↦ ?_, fun hL K hK x ↦ ?_, fun p K m hm hKm x hx ↦ ?_, fun p hp K x hx ↦ ?_⟩
+    fun hL x ↦ ?_, fun hL K hK x ↦ ?_, fun hL K hK x ↦ ?_, fun p K m hm hKm x hx ↦ ?_, fun p hp K x hx ↦ ?_⟩
   · have h₁ := ((hAt _ hE₀).1.open_charts p).principal
     simpa only [hz, RelativeAverage.moveC_zero] using h₁
   · have h₁ := ((hAt _ hE₁).1.open_charts p).principal
@@ -174,32 +196,28 @@ theorem exists_hasMoveCharts (G : GaugeGroup N) [CompactSpace G.carrier] (h : �
     exact hcomplex _ hE₀ (fun _ _ ↦ G.lie_subset_lieC G.zero_mem_lie) hL x
   · -- the logarithm of the transformation has values in the complexified algebra
     obtain ⟨hGL⟩ : Nonempty G.LieInput := ⟨G.lieInput_of_isClosed G.isClosed_mats⟩
-    have hc₀ : ContinuousAt (fun s : ℂ ↦ (pairTransformation S U A (s • K) x : Mat)) 0 :=
-      (hline K x).continuousAt
-    have h₁ : ∀ᶠ s : ℂ in 𝓝 0, ‖(pairTransformation S U A (s • K) x : Mat) - 1‖ < r₀ := by
-      have h₂ : ContinuousAt (fun s : ℂ ↦ ‖(pairTransformation S U A (s • K) x : Mat) - 1‖) 0 :=
-        (hc₀.sub continuousAt_const).norm
-      refine h₂.eventually (gt_mem_nhds ?_)
-      show ‖(pairTransformation S U A ((0 : ℂ) • K) x : Mat) - 1‖ < r₀
-      rw [zero_smul, hone x, Units.val_one, sub_self, norm_zero]
-      exact hr₀
-    have hd : HasDerivAt (fun s : ℂ ↦ (-Complex.I) • LogM (pairTransformation S U A (s • K) x : Mat))
-        (moveGaugeDeriv S (AverageHolo.moveC U (aC S • A)) K x) 0 := by
-      rw [hval K x]
-      refine HasDerivAt.fun_const_smul _ ?_
-      have h₂ : HasFDerivAt (LogM : Mat → Mat) (ContinuousLinearMap.id ℂ Mat)
-          (pairTransformation S U A ((0 : ℂ) • K) x : Mat) := by
-        rw [zero_smul, hone x, Units.val_one]
-        exact RelativeAverage.hasFDerivAt_LogM_one
-      exact h₂.comp_hasDerivAt (0 : ℂ) (hline K x)
     refine RetainedUnit.hasDerivAt_mem_of_eventually (K := G.lieCSubmodule hGL)
-      (Submodule.isClosed_of_finiteDimensional _) hd ?_
-    filter_upwards [h₁, (hlin K).eventually hev] with s hs hsE
+      (Submodule.isClosed_of_finiteDimensional _) (hderivLog K x) ?_
+    filter_upwards [hnear K x hr₀, (hlin K).eventually hev] with s hs hsE
     have h₂ := (hlog (ι := Unit) (fun _ ↦ pairTransformation S U A (s • K) x) r₀ hr₀.le le_rfl
       (fun _ ↦ Subgroup.mem_sup_left (hcomplex _ hsE hL
         (fun μ y ↦ (G.lieCSubmodule hGL).smul_mem s (hK μ y)) x)) fun _ ↦ hs.le).1 ()
     simp only [WilsonLoop.layerRows, Average.logU, Pi.one_apply, inv_one, mul_one] at h₂
     exact h₂
+  · -- at real forms the transformation has values in the group
+    obtain ⟨hGL⟩ : Nonempty G.LieInput := ⟨G.lieInput_of_isClosed G.isClosed_mats⟩
+    obtain ⟨r₁, hr₁⟩ := G.exists_isLogRadius
+    have hof : Tendsto (fun t : ℝ ↦ (t : ℂ)) (𝓝 0) (𝓝 0) := by
+      have h := Complex.continuous_ofReal.tendsto 0
+      rwa [Complex.ofReal_zero] at h
+    refine RetainedUnit.hasDerivAt_mem_lie hGL (GaugeGroup.isClosed_lie G.isClosed_mats)
+      (hderivLog K x) ?_
+    filter_upwards [hof.eventually (hnear K x hr₁.pos), hof.eventually ((hlin K).eventually hev)]
+      with t ht htE
+    have h₁ : pairTransformation S U A ((t : ℂ) • K) x ∈ G.carrier :=
+      (hAt _ htE).1.real hL (fun μ y ↦ G.smul_mem_lie (hK μ y) t) x
+    have h₂ := hr₁.smul_logM_mem_lie h₁ ht.le
+    rwa [one_div, Complex.inv_I] at h₂
   · have hsp : 0 ≤ sp S.L S.k p.val.1 := (Lattices.sp_pos (k := S.k) S.Lpos p.val.1).le
     rw [hval K x, norm_smul, norm_neg, Complex.norm_I, one_mul]
     rcases Nat.eq_zero_or_pos p.val.1 with h₀ | h₀
