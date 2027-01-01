@@ -40,6 +40,8 @@ of `χ_i`, since `M(V*_{i-1}) = V*_i`, and the argument descends.
   `.regionTest_eq_one`: one step of the descent.
 * `HistoryTests.IsFlatBackground.regionTest_eq_one`, `.labelTest_eq_one`, `.stepTestsPass`: the
   descent.
+* `HistoryTests.OldTestsNumbers.two_mul_ε_succ_lt_newDataConstant`: the bound of the plaquettes
+  from a test at the order `i + 1` lies strictly below the level of the step `i`.
 * `HistoryTests.IsFlatBackground.plaqDev_le`: the bound of the fine plaquettes.
 * `HistoryTests.IsFlatBackground.hasHistory`: the averages have a history.
 * `HistoryTests.IsFlatBackground.torusReference_averages`, `.plaqDev_averages_lt`,
@@ -320,6 +322,25 @@ structure IsFlatBackground (H : HistoryTests C G) (O : OldTestsConstants) (n : �
     (Label.top C (i + 1) (Nat.succ_le_of_lt (hi.trans_le hn))).backgroundField H.cubeTest H.𝔱
       (Data.averages H.cubeTest.hr U) = U
 
+omit [CompactSpace G.carrier] in
+/-- **`2 (1 + κ_s) ε_{i+1} < ε'`** for `ε' = 2 L² (1 + κ_s) a` and `a ≥ ε_i` (Core `lem:old-tests`,
+[WL] `lem:background-averages`): `ε_{i+1} ≤ 2 ε_i` and `L ≥ 3`.  This is the strict form of
+`OldTestsParams.two_mul_ε_succ_le_newDataConstant`, without the data of a step. -/
+theorem OldTestsNumbers.two_mul_ε_succ_lt_newDataConstant {H : HistoryTests C G}
+    {O : OldTestsConstants} {i : ℕ} (h : H.OldTestsNumbers O i) {a : ℝ}
+    (ha : (H.ε i).toReal ≤ a) :
+    2 * ((1 + H.κs) * (H.ε (i + 1)).toReal) < H.newDataConstant a := by
+  have hε := h.toReal_ε_pos
+  have hκ := h.κs_pos
+  have hL : (3 : ℝ) ≤ C.L := by exact_mod_cast C.three_le_L
+  have hsq : (2 : ℝ) < (C.L : ℝ) ^ 2 := by nlinarith only [hL]
+  unfold newDataConstant
+  calc
+    _ ≤ 2 * ((1 + H.κs) * (2 * (H.ε i).toReal)) := by gcongr; exact h.toReal_ε_succ_le
+    _ = 2 * 2 * (1 + H.κs) * (H.ε i).toReal := by ring
+    _ < 2 * (C.L : ℝ) ^ 2 * (1 + H.κs) * (H.ε i).toReal := by gcongr
+    _ ≤ 2 * (C.L : ℝ) ^ 2 * (1 + H.κs) * a := by gcongr
+
 namespace IsFlatBackground
 
 variable {H : HistoryTests C G} {O : OldTestsConstants} {n : ℕ} {hn : n ≤ C.k} {ε : ℕ → ℝ}
@@ -454,27 +475,16 @@ theorem plaqDev_averages_lt {i : ℕ} (hi : i < n) {a : ℝ} (ha : (H.ε i).toRe
     (p : Site (C.cellNum (i + 1)) × Fin 4 × Fin 4) :
     (plaqDev (Data.averages H.cubeTest.hr U (i + 1)) p : ℝ) < H.newDataConstant a := by
   have hnum := h.numbers i hi
-  have hε := hnum.toReal_ε_pos
-  have hκ := hnum.κs_pos
   obtain ⟨y, μ, ν⟩ := p
   rcases eq_or_ne μ ν with rfl | hμν
   · simp only [coe_plaqDev, LatticePaths.plaq_self, Units.val_one, sub_self,
       CoreLean.SupportCont.hs_zero]
-    exact H.newDataConstant_pos (add_pos zero_lt_one hκ) (hε.trans_le ha)
-  have hL : (3 : ℝ) ≤ C.L := by exact_mod_cast C.three_le_L
-  have hsq : (2 : ℝ) < (C.L : ℝ) ^ 2 := by nlinarith only [hL]
-  unfold newDataConstant
-  calc (plaqDev (Data.averages H.cubeTest.hr U (i + 1)) (y, μ, ν) : ℝ)
-      ≤ 2 * ((1 + H.κs) * (H.ε (i + 1)).toReal) :=
-        plaqDev_le_of_regionTest_ne_zero hS.parameterBounds i.succ_ne_zero
-          ((by norm_num : 7 ≤ 50).trans hnum.fifty_le_R) hκ hnum.ε_succ_ne_zero hnum.ε_succ_ne_top
-          (h.regionTest_ne_zero hS hO hχ hi) hμν
-          (DomainSeq.centre_mem_plaqCornerSites (hi.trans_le hn) y μ ν).1
-          (mem_inner.2 (subset_univ _))
-    _ ≤ 2 * ((1 + H.κs) * (2 * (H.ε i).toReal)) := by gcongr; exact hnum.toReal_ε_succ_le
-    _ = 2 * 2 * (1 + H.κs) * (H.ε i).toReal := by ring
-    _ < 2 * (C.L : ℝ) ^ 2 * (1 + H.κs) * (H.ε i).toReal := by gcongr
-    _ ≤ 2 * (C.L : ℝ) ^ 2 * (1 + H.κs) * a := by gcongr
+    exact H.newDataConstant_pos (add_pos zero_lt_one hnum.κs_pos) (hnum.toReal_ε_pos.trans_le ha)
+  refine lt_of_le_of_lt ?_ (hnum.two_mul_ε_succ_lt_newDataConstant ha)
+  exact plaqDev_le_of_regionTest_ne_zero hS.parameterBounds i.succ_ne_zero
+    ((by norm_num : 7 ≤ 50).trans hnum.fifty_le_R) hnum.κs_pos hnum.ε_succ_ne_zero
+    hnum.ε_succ_ne_top (h.regionTest_ne_zero hS hO hχ hi) hμν
+    (DomainSeq.centre_mem_plaqCornerSites (hi.trans_le hn) y μ ν).1 (mem_inner.2 (subset_univ _))
 
 /-- **The test functions are continuous at the averages** (Core, `def:soft-test`, `thm:minimiser`),
 up to the order `n`: the plaquettes of `V*_{i+1}` are below `ε' < a^v_1` (`plaqDev_averages_lt`),

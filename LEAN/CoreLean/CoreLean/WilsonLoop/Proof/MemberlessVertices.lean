@@ -4,12 +4,14 @@ public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 
 /-!
-# The occurring polymer vertices without members
+# Polymer vertices without members and their encoding
 
 The count of [WL] `prop:rooted-sums`(iv) sums over the polymer vertices of the groups of a step
 whose set of touched members is empty. `Cubes.MemberlessVertexData` encodes such a family of
 vertices by its polymer, the union of its components and its retained clusters. This file
-constructs the encoding for every set of occurring vertices without touched members.
+constructs the encoding for every set of polymer vertices without members
+(`MarkedConstituent.IsMemberlessQuadruple`), in particular for every set of occurring vertices
+without touched members.
 
 ## Main statements
 
@@ -19,6 +21,15 @@ constructs the encoding for every set of occurring vertices without touched memb
   is connected.
 * `MarkedConstituent.IsMarked.isConn_polymer`: a marked polymer which touches no member is
   connected ([WL] `prop:rooted-sums`(iv): "`M` is connected").
+* `MarkedConstituent.IsMemberlessQuadruple`: a polymer vertex without members, with the
+  properties which the count of [WL] `prop:rooted-sums`(iv) uses.
+* `MarkedConstituent.eq_of_sup_components_eq`: a polymer vertex whose components form a family of
+  components is determined by its polymer, the union of its components, its touched members and
+  its retained clusters.
+* `MarkedConstituent.exists_memberlessVertexData`: the encoding of [WL] `prop:rooted-sums`(iv) for
+  the polymer vertices without members.
+* `StepGroup.isMemberlessQuadruple_of_mem_occurringVertices`: an occurring vertex without touched
+  members is a polymer vertex without members.
 * `StepGroup.eq_of_mem_occurringVertices`: an occurring vertex is determined by its polymer, the
   union of its components, its touched members and its retained clusters.
 * `StepGroup.exists_memberlessVertexData`: the encoding of [WL] `prop:rooted-sums`(iv) for the
@@ -168,6 +179,100 @@ theorem CubeSystem.card_refine_pi_succ
     C.pi_side_div (Nat.le_succ k) hk hk', Nat.succ_sub (le_refl k), Nat.sub_self, pow_one,
     mul_comm]
 
+/-! ### Polymer vertices without members -/
+
+namespace MarkedConstituent
+
+variable {v v' : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)}
+
+omit [DecidableEq κ] in
+/-- **A polymer vertex is determined by its polymer, the union of its components, its touched
+members and its retained clusters** ([WL] `prop:rooted-sums`(iv),(v): "the sets `𝔜_v` are
+determined by the sets of their cubes"), for marked constituents without link choices whose
+components form a family of components. -/
+theorem eq_of_sup_components_eq (hv : v.forgetLinks = v) (hv' : v'.forgetLinks = v')
+    (hY : (wallGraph (ZMod (C.pi k hk).num)).IsComponentFamily v.components)
+    (hY' : (wallGraph (ZMod (C.pi k hk).num)).IsComponentFamily v'.components)
+    (hp : v.polymer = v'.polymer) (hc : v.components.sup id = v'.components.sup id)
+    (ht : v.touched = v'.touched) (hcl : v.clusters = v'.clusters) : v = v' := by
+  have hcomp : v.components = v'.components := by
+    rw [← parts_componentsIn_sup hY, hc, parts_componentsIn_sup hY']
+  rw [← hv, ← hv']
+  exact forgetLinks_eq_forgetLinks hp hcomp ht hcl
+
+variable (v) in
+/-- **A polymer vertex without members** ([WL] the polymer vertices before `prop:rooted-sums`,
+with `𝔅_v = ∅`, in `prop:rooted-sums`(iv)): a marked constituent without link choices, so that it
+is its quadruple `(M, 𝔜_v, ∅, 𝒦_v)`, which touches no member, whose polymer `M` is connected,
+whose components form a nonempty family of components of cubes of `π_k` in `M`, and whose
+retained clusters are incompatible with `M`. No occurrence in a term is asked for: these are the
+properties which the count of `prop:rooted-sums`(iv) uses. -/
+structure IsMemberlessQuadruple : Prop where
+  /-- The vertex carries no link choices: it is its quadruple. -/
+  forgetLinks_eq : v.forgetLinks = v
+  /-- The vertex touches no member: `𝔅_v = ∅`. -/
+  touched_eq : v.touched = ∅
+  /-- The polymer `M` is connected. -/
+  isConn_polymer : Cubes.IsConn v.polymer
+  /-- The components are connected, and no two have a cube or a wall in common. -/
+  isComponentFamily : (wallGraph (ZMod (C.pi k hk).num)).IsComponentFamily v.components
+  /-- The set `𝔜_v` of components is nonempty. -/
+  components_nonempty : v.components.Nonempty
+  /-- The components are unions of cubes of `π_k` in `M`. -/
+  sup_components_subset :
+    v.components.sup id ⊆ CubeGrid.refine (C.pi k hk) (C.pi (k + 1) hk') v.polymer
+  /-- The retained clusters are incompatible with `M`. -/
+  clusterNotSim : ∀ Γ ∈ v.clusters, Cubes.ClusterNotSim Γ v.polymer
+
+omit [DecidableEq κ] in
+/-- The union of the components of a polymer vertex without members is nonempty. -/
+theorem IsMemberlessQuadruple.sup_components_nonempty (h : v.IsMemberlessQuadruple) :
+    (v.components.sup id).Nonempty := by
+  obtain ⟨Y, hY⟩ := h.components_nonempty
+  obtain ⟨⟨y, hy⟩⟩ := (h.isComponentFamily.1 Y hY).nonempty
+  exact ⟨y, mem_sup.2 ⟨Y, hY, hy⟩⟩
+
+omit [DecidableEq κ] in
+/-- **The encoding of the polymer vertices without members** ([WL] `prop:rooted-sums`(iv) and
+the proof of `thm:size-bound`): such a vertex is determined by its polymer, which is connected,
+the nonempty union of its components, a subset of the `L⁴ #M` cubes of `π_k` in `M`, and its
+retained clusters, which are incompatible with `M`. The collar clusters of `prop:collar-count`
+are not recorded here. -/
+theorem exists_memberlessVertexData
+    (U : Set (MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)))
+    (ν Λ r c κ' : ℝ) (hU : ∀ v ∈ U, v.IsMemberlessQuadruple)
+    (hΛ : 1 ≤ Λ) (hν : ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hr : 10 ≤ r)
+    (hκ : (C.L : ℝ) ^ 4 * Real.exp (-κ') ≤ 1)
+    (hc : (6 * Real.exp 1 + 1) * c + 1 / 800 ≤ 1) :
+    ∃ D : Cubes.MemberlessVertexData U (fun v ↦ v.polymer) (C.pi k hk).Idx C.L ν Λ r c κ',
+      D.fine = CubeGrid.refine (C.pi k hk) (C.pi (k + 1) hk') ∧
+      D.selected = (fun v ↦ v.components.sup id) ∧ D.links = (fun v ↦ v.clusters) ∧
+      D.collar = (fun _ ↦ ∅) := by
+  refine ⟨{
+    fine := CubeGrid.refine (C.pi k hk) (C.pi (k + 1) hk')
+    selected := fun v ↦ v.components.sup id
+    links := fun v ↦ v.clusters
+    collar := fun _ ↦ ∅
+    injOn := ?_
+    isConn := fun v hv ↦ (hU v hv).isConn_polymer
+    card_fine_le := fun v _ ↦ (C.card_refine_pi_succ v.polymer).le
+    fine_nonempty_subset := fun v hv ↦
+      ⟨(hU v hv).sup_components_nonempty, (hU v hv).sup_components_subset⟩
+    link_notSim := fun v hv ↦ (hU v hv).clusterNotSim
+    collar_notSim := fun _ _ _ hΓ ↦ absurd hΓ (notMem_empty _)
+    one_le := hΛ
+    reserve_le := hν
+    ten_le_rate := hr
+    component_le := hκ
+    cost_le := hc }, rfl, rfl, rfl, rfl⟩
+  intro v hv v' hv' he
+  simp only [Prod.mk.injEq] at he
+  exact eq_of_sup_components_eq (hU v hv).forgetLinks_eq (hU v' hv').forgetLinks_eq
+    (hU v hv).isComponentFamily (hU v' hv').isComponentFamily he.1 he.2.1
+    ((hU v hv).touched_eq.trans (hU v' hv').touched_eq.symm) he.2.2.1
+
+end MarkedConstituent
+
 variable {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
   {F : DressedLoopForm t γ (d := d)} {P : Finset (Finset (C.pi (k + 1) hk').Idx)}
 
@@ -207,18 +312,29 @@ are determined by the sets of their cubes"). -/
 theorem eq_of_mem_occurringVertices (hv : .inr v ∈ occurringVertices hk' F P)
     (hv' : .inr v' ∈ occurringVertices hk' F P) (hp : v.polymer = v'.polymer)
     (hc : v.components.sup id = v'.components.sup id) (ht : v.touched = v'.touched)
-    (hcl : v.clusters = v'.clusters) : v = v' := by
-  have hcomp : v.components = v'.components := by
-    rw [← (isMarked_of_mem_occurringVertices hv).parts_componentsIn_sup, hc,
-      (isMarked_of_mem_occurringVertices hv').parts_componentsIn_sup]
-  rw [← forgetLinks_eq_of_mem_occurringVertices hv, ← forgetLinks_eq_of_mem_occurringVertices hv']
-  exact MarkedConstituent.forgetLinks_eq_forgetLinks hp hcomp ht hcl
+    (hcl : v.clusters = v'.clusters) : v = v' :=
+  MarkedConstituent.eq_of_sup_components_eq (forgetLinks_eq_of_mem_occurringVertices hv)
+    (forgetLinks_eq_of_mem_occurringVertices hv')
+    (isMarked_of_mem_occurringVertices hv).isComponentFamily
+    (isMarked_of_mem_occurringVertices hv').isComponentFamily hp hc ht hcl
+
+/-- **An occurring polymer vertex without touched members is a polymer vertex without members**
+([WL] `prop:rooted-sums`(iv)). -/
+theorem isMemberlessQuadruple_of_mem_occurringVertices
+    (hv : .inr v ∈ occurringVertices hk' F P) (ht : v.touched = ∅) :
+    v.IsMemberlessQuadruple where
+  forgetLinks_eq := forgetLinks_eq_of_mem_occurringVertices hv
+  touched_eq := ht
+  isConn_polymer := (isMarked_of_mem_occurringVertices hv).isConn_polymer ht
+    (C.pi_side_dvd_pi_of_le (Nat.le_succ k) hk')
+  isComponentFamily := (isMarked_of_mem_occurringVertices hv).isComponentFamily
+  components_nonempty := (isMarked_of_mem_occurringVertices hv).components_nonempty
+  sup_components_subset := (isMarked_of_mem_occurringVertices hv).sup_components_subset_refine
+  clusterNotSim _ := clusterNotSim_of_mem_occurringVertices hv
 
 /-- **The encoding of the occurring vertices without touched members** ([WL]
-`prop:rooted-sums`(iv) and the proof of `thm:size-bound`): such a vertex is determined by its
-polymer, which is connected, the nonempty union of its components, a subset of the `L⁴ #M` cubes
-of `π_k` in `M`, and its retained clusters, which are incompatible with `M`. The collar clusters
-of `prop:collar-count` are not recorded here. -/
+`prop:rooted-sums`(iv) and the proof of `thm:size-bound`): the case of
+`MarkedConstituent.exists_memberlessVertexData` for occurring vertices. -/
 theorem exists_memberlessVertexData
     (U : Set (MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk')
       (TermGroup C γ t.label.ord_le))) (ν Λ r c κ' : ℝ)
@@ -230,30 +346,10 @@ theorem exists_memberlessVertexData
       C.L ν Λ r c κ',
       D.fine = CubeGrid.refine (C.pi k t.label.ord_le) (C.pi (k + 1) hk') ∧
       D.selected = (fun v ↦ v.components.sup id) ∧ D.links = (fun v ↦ v.clusters) ∧
-      D.collar = (fun _ ↦ ∅) := by
-  refine ⟨{
-    fine := CubeGrid.refine (C.pi k t.label.ord_le) (C.pi (k + 1) hk')
-    selected := fun v ↦ v.components.sup id
-    links := fun v ↦ v.clusters
-    collar := fun _ ↦ ∅
-    injOn := ?_
-    isConn := fun v hv ↦ (isMarked_of_mem_occurringVertices (hU v hv).1).isConn_polymer
-      (hU v hv).2 (C.pi_side_dvd_pi_of_le (Nat.le_succ k) hk')
-    card_fine_le := fun v _ ↦ (C.card_refine_pi_succ v.polymer).le
-    fine_nonempty_subset := fun v hv ↦
-      ⟨(isMarked_of_mem_occurringVertices (hU v hv).1).sup_components_nonempty,
-        (isMarked_of_mem_occurringVertices (hU v hv).1).sup_components_subset_refine⟩
-    link_notSim := fun v hv _ hΓ ↦ clusterNotSim_of_mem_occurringVertices (hU v hv).1 hΓ
-    collar_notSim := fun _ _ _ hΓ ↦ absurd hΓ (notMem_empty _)
-    one_le := hΛ
-    reserve_le := hν
-    ten_le_rate := hr
-    component_le := hκ
-    cost_le := hc }, rfl, rfl, rfl, rfl⟩
-  intro v hv v' hv' he
-  simp only [Prod.mk.injEq] at he
-  exact eq_of_mem_occurringVertices (hU v hv).1 (hU v' hv').1 he.1 he.2.1
-    ((hU v hv).2.trans (hU v' hv').2.symm) he.2.2.1
+      D.collar = (fun _ ↦ ∅) :=
+  MarkedConstituent.exists_memberlessVertexData U ν Λ r c κ'
+    (fun v hv ↦ isMemberlessQuadruple_of_mem_occurringVertices (hU v hv).1 (hU v hv).2)
+    hΛ hν hr hκ hc
 
 end StepGroup
 

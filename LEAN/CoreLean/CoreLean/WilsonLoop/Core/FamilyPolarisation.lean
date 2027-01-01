@@ -31,7 +31,8 @@ part of the sum over the domains and the base points.
 * `HasNearBounds.norm_partialForm_single_le_dist`: the decay of the form of a part of the sum in
   the distance of the two bonds.
 * `HasNearBounds.isPolarisationDecay`: the decay of the coefficients.
-* `exists_isPolarisationConstants`: **`prop:polarisation`(i)**: constants `C₉`, `δ₄` for the
+* `exists_isPolarisationConstants_of_isSmallRegular`,
+  `exists_isPolarisationConstants`: **`prop:polarisation`(i)**: constants `C₉`, `δ₄` for the
   families of regular terms of the cube systems (`IsPolarisationConstants`).
 
 ## Implementation notes
@@ -414,6 +415,64 @@ end HasNearBounds
 
 /-! ### The families of a cube system -/
 
+/-- **Core `prop:polarisation`(i) for the families of a cube system which are regular at the small
+fields**: with a number `δ > 0`, which depends on the numbers `P₀` of the derived configurations
+only, for every block size `M = L^{m₀}` and every `ρ₀ > 0` there is a number `C₉` such that `C₉` and
+`δ₄ = ¼ min{δ, M⁻¹}` are constants of `prop:polarisation`(i) (`IsPolarisationConstants`) for the
+families with the radius `ρ₀` (`RegularFamily.IsSmallRegular`) and any rate `κ ≥ κ₁`: the total of a
+family with the bound `E₀` at the minimal configurations `U_{j+1}(e^{iB})` of the torus has
+`‖Π(b, b')‖ ≤ C₉ E₀ e^{−δ₄|b'₋ − b₋|_∞}`. The numbers do not depend on the torus, the scale, the
+family or the numbers of `thm:minimiser`; `C₉` depends on `M`, through `δ₄` only. -/
+theorem exists_isPolarisationConstants_of_isSmallRegular [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] (hG : G.LieInput) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L)
+    (hP₀ : P₀.Good) :
+    ∃ δ > (0 : ℝ), ∀ (m₀ : ℕ) {ρ₀ : ℝ}, 0 < ρ₀ → ∃ C₉ ≥ (0 : ℝ),
+      ∀ {C : CubeSystem} (P : PairSpaceParams N C G), C.L = R₀.L → C.eM = m₀ →
+        P.setting.consts.SameNumbers P₀ → 28 ≤ C.L → P.βd ≤ P₀.βb →
+      ∀ {r : ℝ} {hr : G.IsLogRadius r} {L : ℕ} {K : MinimiserConstants G r L} {e : ℕ}
+        {he : e ≤ C.mT} {R : ℕ} [NeZero R] {j : ℕ} {hj : j + 1 ≤ C.k},
+        K.IsMinimalOrbit hr hG → K.Fits (DomainSeq.torus C.toScales e he R (j + 1) hj) →
+        27 ≤ R → C.L ≤ C.L ^ e → ∀ {κ : ℝ}, 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ →
+        IsPolarisationConstants (C.spacing 0 : ℂ) hG
+          (torusMovedMinimiser hr hG C.toScales e he R K.a₀v K.a₁v j hj)
+          (fun (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)) E₀ ↦
+            E.IsSmallRegular P ρ₀ E₀ κ)
+          C₉ (min δ ((R₀.L : ℝ) ^ m₀)⁻¹ / 4) := by
+  obtain ⟨a, c₀, C₀, ha, hc₀, hC₀, hB⟩ := exists_hasNearBounds_of_isSmallRegular hG R₀ P₀ hP₀
+  refine ⟨P₀.δ / 2, half_pos P₀.δ_pos, fun m₀ ρ₀ hρ₀ ↦ ?_⟩
+  have hM : (0 : ℝ) < (R₀.L : ℝ) ^ m₀ := pow_pos (by exact_mod_cast R₀.Lpos) _
+  set ρ := min (P₀.δ / 2) ((R₀.L : ℝ) ^ m₀)⁻¹ / 2 with hρ
+  have hρ0 : 0 < ρ := half_pos (lt_min (half_pos P₀.δ_pos) (inv_pos.2 hM))
+  refine ⟨N * kernelDecayConst ρ * (C₀ / min ρ₀ a) ^ 2, mul_nonneg
+    (mul_nonneg (Nat.cast_nonneg _) (kernelDecayConst_nonneg _)) (sq_nonneg _), ?_⟩
+  intro C P hCL hCM hP h28 hβ r hr L K e he R _ j hj H hK hR hLe κ hκ E E₀ hE
+  obtain ⟨c⟩ := zone_chart_univ hG G.isClosed_mats R₀ P₀ hP₀ C.seqDom P.setting.pair hCL hP
+    P.setting.layer_ϱb.ge (P.setting.pair.two_mul_mul_pow_mc_le (by rw [C.seqDom_L]; omega))
+    (Nat.succ_pos j) hj
+  obtain ⟨𝔘, hEi, h𝔘⟩ := hE.exists_isInvariant
+  have hNB := hB P hCL hP h28 hβ c hρ₀ hE
+  -- the total at the minimal configurations is upstream's function of the chart
+  have hF : ∀ᶠ B in 𝓝 0, E.torusTotal (C.spacing 0 : ℂ) hG
+      (torusMovedMinimiser hr hG C.toScales e he R K.a₀v K.a₁v j hj) B =
+        partialPhi C.seqDom c E.toTermFamily (C.cellDomains hj Finset.univ Finset.univ)
+          (zoneField C.seqDom P.setting.pair hj (C.toScales.cellNum_eq_nn hj).symm B) := by
+    have key : ∀ {L₀ : ℕ} {P₁ : DerivedConstants hG L₀}, C.L = L₀ → P₁.Good →
+        P.setting.consts.SameNumbers P₁ → _ := fun {L₀ P₁} hL h₁ h₂ ↦ by
+      subst hL
+      exact hEi.eventually_torusTotal_torusMovedMinimiser_eq_partialPhi h₁ h₂ h28 H hK hR hLe c h𝔘
+    exact key hCL hP₀ hP
+  have h₁ := min_le_left (P₀.δ / 2) ((R₀.L : ℝ) ^ m₀)⁻¹
+  have h₂ := min_le_right (P₀.δ / 2) ((R₀.L : ℝ) ^ m₀)⁻¹
+  have hM' : ((C.seqDom.L : ℕ) : ℝ) ^ C.seqDom.mM = (R₀.L : ℝ) ^ m₀ := by
+    rw [← hCL, ← hCM]
+    rfl
+  have h := hNB.isPolarisationDecay
+    (fun y ↦ CubeSystem.cellDomains_subset Finset.univ Finset.univ y) hκ hρ0 (by linarith) (by
+      rw [hM', hρ, mul_div_cancel₀ _ two_ne_zero]
+      exact (mul_le_mul_of_nonneg_right h₂ hM.le).trans_eq (inv_mul_cancel₀ hM.ne'))
+    (C.toScales.cellNum_eq_nn hj).symm hF
+  exact h.mono (by rw [mul_assoc _ (_ ^ 2)]) (by rw [hρ]; linarith)
+
 /-- **Core `prop:polarisation`(i) for the families of regular terms of a cube system**: with a
 number `δ > 0`, which depends on the numbers `P₀` of the derived configurations only, for every
 block size `M = L^{m₀}` and all `α₀, α₁ > 0` there is a number `C₉` such that `C₉` and `δ₄ = ¼
@@ -436,40 +495,13 @@ theorem exists_isPolarisationConstants [CompactSpace G.carrier] [ConnectedSpace 
           (fun (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)) E₀ ↦ E.IsRegular G
             (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀) E₀ κ)
           C₉ (min δ ((R₀.L : ℝ) ^ m₀)⁻¹ / 4) := by
-  obtain ⟨a, c₀, C₀, ha, hc₀, hC₀, hB⟩ := exists_hasNearBounds_toTermFamily (G := G) hG R₀ P₀ hP₀
-  refine ⟨P₀.δ / 2, half_pos P₀.δ_pos, fun m₀ α₀ α₁ hα₀ hα₁ ↦ ?_⟩
-  have hM : (0 : ℝ) < (R₀.L : ℝ) ^ m₀ := pow_pos (by exact_mod_cast R₀.Lpos) _
-  set ρ := min (P₀.δ / 2) ((R₀.L : ℝ) ^ m₀)⁻¹ / 2 with hρ
-  have hρ0 : 0 < ρ := half_pos (lt_min (half_pos P₀.δ_pos) (inv_pos.2 hM))
-  refine ⟨N * kernelDecayConst ρ * (C₀ / min (min α₀ α₁) a) ^ 2, mul_nonneg
-    (mul_nonneg (Nat.cast_nonneg _) (kernelDecayConst_nonneg _)) (sq_nonneg _), ?_⟩
-  intro C P hCL hCM hP h28 hβ r hr L K e he R _ j hj H hK hR hLe κ hκ E E₀ hE
-  obtain ⟨c⟩ := zone_chart_univ hG G.isClosed_mats R₀ P₀ hP₀ C.seqDom P.setting.pair hCL hP
-    P.setting.layer_ϱb.ge (P.setting.pair.two_mul_mul_pow_mc_le (by rw [C.seqDom_L]; omega))
-    (Nat.succ_pos j) hj
-  have hNB := hB P hCL hP h28 hβ hj c E hα₀ hα₁ hE
-  -- the total at the minimal configurations is upstream's function of the chart
-  have hF : ∀ᶠ B in 𝓝 0, E.torusTotal (C.spacing 0 : ℂ) hG
-      (torusMovedMinimiser hr hG C.toScales e he R K.a₀v K.a₁v j hj) B =
-        partialPhi C.seqDom c E.toTermFamily (C.cellDomains hj Finset.univ Finset.univ)
-          (zoneField C.seqDom P.setting.pair hj (C.toScales.cellNum_eq_nn hj).symm B) := by
-    have key : ∀ {L₀ : ℕ} {P₁ : DerivedConstants hG L₀}, C.L = L₀ → P₁.Good →
-        P.setting.consts.SameNumbers P₁ → _ := fun {L₀ P₁} hL h₁ h₂ ↦ by
-      subst hL
-      exact hE.eventually_torusTotal_torusMovedMinimiser_eq_partialPhi h₁ h₂ h28 H hK hR hLe c hα₀
-        hα₁
-    exact key hCL hP₀ hP
-  have h₁ := min_le_left (P₀.δ / 2) ((R₀.L : ℝ) ^ m₀)⁻¹
-  have h₂ := min_le_right (P₀.δ / 2) ((R₀.L : ℝ) ^ m₀)⁻¹
-  have hM' : ((C.seqDom.L : ℕ) : ℝ) ^ C.seqDom.mM = (R₀.L : ℝ) ^ m₀ := by
-    rw [← hCL, ← hCM]
-    rfl
-  have h := hNB.isPolarisationDecay
-    (fun y ↦ CubeSystem.cellDomains_subset Finset.univ Finset.univ y) hκ hρ0 (by linarith) (by
-      rw [hM', hρ, mul_div_cancel₀ _ two_ne_zero]
-      exact (mul_le_mul_of_nonneg_right h₂ hM.le).trans_eq (inv_mul_cancel₀ hM.ne'))
-    (C.toScales.cellNum_eq_nn hj).symm hF
-  exact h.mono (by rw [mul_assoc _ (_ ^ 2)]) (by rw [hρ]; linarith)
+  obtain ⟨a, c, ha, hc, hsm⟩ := exists_isSmallRegular (G := G) hG R₀ P₀ hP₀
+  obtain ⟨δ, hδ, H⟩ := exists_isPolarisationConstants_of_isSmallRegular (G := G) hG R₀ P₀ hP₀
+  refine ⟨δ, hδ, fun m₀ α₀ α₁ hα₀ hα₁ ↦ ?_⟩
+  obtain ⟨C₉, hC₉, H⟩ := H m₀ (mul_pos hc (lt_min (lt_min hα₀ hα₁) ha))
+  refine ⟨C₉, hC₉, ?_⟩
+  intro C P hCL hCM hP h28 hβ r hr L K e he R _ j hj hK hKf hR hLe κ hκ E E₀ hE
+  exact H P hCL hCM hP h28 hβ hK hKf hR hLe hκ E E₀ (hsm P hCL hP h28 hα₀ hα₁ hE)
 
 end WilsonLoop
 

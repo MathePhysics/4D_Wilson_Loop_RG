@@ -22,6 +22,7 @@ public import CoreLean.WilsonLoop.Proof.CoreRun
   can thus be compared before taking the limits that define the next coefficients.
 * `HistoryRun.freshAgree` transfers this comparison to the fresh entries of the two runs.
   `HistoryRun.agree_succ` passes through the operations.
+* `HistoryRun.agree_of_steps` gives the comparison at one order from the choices before it.
 * `HistoryRun.agree_and_freshAgree` gives both comparisons at all orders under these conditions.
 
 ## Implementation notes
@@ -380,18 +381,27 @@ theorem HasMatchingStep.agree (hm : R.HasMatchingStep R' hj) (hop : R.OperationA
 
 variable (R R')
 
+/-- Agreement of the densities at order `n`, conditional form of [WL] `lem:infinite-volume`(ii).
+Matching steps and compatible operations are assumed here at the steps before `n` only
+(expected from Core `thm:step-density` and `thm:r-operation`(iii)). -/
+theorem agree_of_steps {n : ℕ} (hn : n ≤ S.k)
+    (hm : ∀ i (hi : i < n), R.HasMatchingStep R' (hi.trans_le hn))
+    (hop : ∀ i (hi : i < n), R.OperationAgrees R' (hi.trans_le hn)) : R.Agree R' n hn := by
+  induction n with
+  | zero => exact R.agree_zero R'
+  | succ j ih =>
+    exact ((hm j j.lt_succ_self).agree (hop j j.lt_succ_self)
+      (ih (Nat.le_of_succ_le hn) (fun i hi ↦ hm i (hi.trans j.lt_succ_self))
+        fun i hi ↦ hop i (hi.trans j.lt_succ_self))).2
+
 /-- **Agreement on covers at all orders**, conditional form of [WL] `lem:infinite-volume`(ii)
 for the first, collected and R families. Core `thm:inductive`(ii) alternates the step and
 the operation. Each comparison is required only for the choices at that order. -/
 theorem agree_and_freshAgree (hm : ∀ j (hj : j < S.k), R.HasMatchingStep R' hj)
     (hop : ∀ j (hj : j < S.k), R.OperationAgrees R' hj) :
     (∀ n (hn : n ≤ S.k), R.Agree R' n hn) ∧ ∀ j (hj : j < S.k), R.FreshAgree R' hj := by
-  have after : ∀ n (hn : n ≤ S.k), R.Agree R' n hn := by
-    intro n hn
-    induction n with
-    | zero => exact R.agree_zero R'
-    | succ j ih =>
-      exact ((hm j hn).agree (hop j hn) (ih (Nat.le_of_succ_le hn))).2
+  have after : ∀ n (hn : n ≤ S.k), R.Agree R' n hn := fun n hn ↦
+    R.agree_of_steps R' hn (fun i hi ↦ hm i (hi.trans_le hn)) fun i hi ↦ hop i (hi.trans_le hn)
   exact ⟨after, fun j hj ↦ ((hm j hj).agree (hop j hj) (after j hj.le)).1⟩
 
 end Covers

@@ -32,7 +32,9 @@ endpoints when the mean is interpolated too.
   `ConditioningOperators.IsScaled.interpolatedCondTerm_one` and `integral_interpolatedCondTerm_one`
   identify the second with the original terms of run B.
 * `interpolatedSource_eq_polynomial`, `differentiable_interpolatedSource`: the source is a
-  polynomial of degree two in `z`, hence entire.
+  polynomial of degree at most two in `z`, hence entire.
+* `map_interpolatedMean_complex`: a real linear map into a complex space, at the interpolated mean,
+  is affine in `z`.
 * `FibrePairing.fieldIncl_interpolatedMean`: `interpolatedMean` represents the complex mean.
 * `interpolatedCondTerm_eq_condTerm`: for any conditioning operators with the form `Q_z` and the
   source `B_z`, the term is their conditioned term with the mean `interpolatedMean a₀ a₁ z`.
@@ -228,6 +230,21 @@ theorem map_interpolatedMean (f : V →ₗ[ℝ] V') (a₀ a₁ : V × V) (z : �
       interpolatedMean (Prod.map f f a₀) (Prod.map f f a₁) z := by
   ext <;> simp [interpolatedMean]
 
+/-- **A real linear map at the interpolated mean is affine in `z`** (Supplement,
+`def:interpolated-data`): for a real linear map `f` into a complex space, the complex vector
+`f μ + i f μ'` of the pair `(μ, μ') = interpolatedMean a₀ a₁ z` is its value at `a₀` plus `z` times
+its value at `a₁ - a₀`.  The source of `f` needs no complex structure. -/
+theorem map_interpolatedMean_complex {W : Type*} [AddCommGroup W] [Module ℝ W] [Module ℂ W]
+    [IsScalarTower ℝ ℂ W] (f : V →ₗ[ℝ] W) (a₀ a₁ : V × V) (z : ℂ) :
+    f (interpolatedMean a₀ a₁ z).1 + Complex.I • f (interpolatedMean a₀ a₁ z).2 =
+      (f a₀.1 + Complex.I • f a₀.2) + z • (f (a₁ - a₀).1 + Complex.I • f (a₁ - a₀).2) := by
+  have hsmul (r : ℝ) (w : W) : r • w = (r : ℂ) • w := (algebraMap_smul ℂ r w).symm
+  rw [interpolatedMean]
+  generalize a₁ - a₀ = d
+  simp only [Prod.fst_add, Prod.snd_add, map_add, map_sub, map_smul, hsmul]
+  linear_combination (norm := module) (Complex.re_add_im z) • f d.1 +
+    (Complex.I * Complex.re_add_im z - (z.im : ℂ) * Complex.I_sq) • f d.2
+
 end Mean
 
 /-- **The pair `interpolatedMean` represents the complex mean** `ã₀ + z(ã₁ - ã₀)` (Supplement,
@@ -239,12 +256,8 @@ theorem FibrePairing.fieldIncl_interpolatedMean {T F W : Type*} [NormedAddCommGr
     c.fieldIncl (interpolatedMean a₀ a₁ z).1 +
         Complex.I • c.fieldIncl (interpolatedMean a₀ a₁ z).2 =
       (c.fieldIncl a₀.1 + Complex.I • c.fieldIncl a₀.2) +
-        z • (c.fieldIncl (a₁ - a₀).1 + Complex.I • c.fieldIncl (a₁ - a₀).2) := by
-  rw [interpolatedMean]
-  generalize a₁ - a₀ = d
-  simp only [Prod.fst_add, Prod.snd_add, map_add, map_sub, map_smul, ← Complex.coe_smul]
-  linear_combination (norm := module) (Complex.re_add_im z) • c.fieldIncl d.1 +
-    (Complex.I * Complex.re_add_im z - (z.im : ℂ) * Complex.I_sq) • c.fieldIncl d.2
+        z • (c.fieldIncl (a₁ - a₀).1 + Complex.I • c.fieldIncl (a₁ - a₀).2) :=
+  map_interpolatedMean_complex c.fieldIncl.toLinearMap a₀ a₁ z
 
 /-! ### The interpolated source -/
 
@@ -259,12 +272,8 @@ theorem complexDualMap_interpolatedMean (Q : E →L[ℝ] E →L[ℝ] ℂ) (a₀ 
     Q.complexDualMap (interpolatedMean a₀ a₁ z) =
       Q.complexDualMap a₀ + z • Q.complexDualMap (a₁ - a₀) := by
   ext A
-  rw [interpolatedMean, map_add, add_apply, add_apply, smul_apply]
-  generalize a₁ - a₀ = d
-  congr 1
-  simp only [complexDualMap_apply, map_sub, map_add, map_smul, Complex.real_smul, smul_eq_mul]
-  linear_combination (-(z.im : ℂ) * Q A d.2) * Complex.I_sq +
-    (Q A d.1 + Complex.I * Q A d.2) * Complex.re_add_im z
+  simpa only [complexDualMap_apply, add_apply, smul_apply, smul_eq_mul, coe_coe] using
+    map_interpolatedMean_complex (Q A : E →ₗ[ℝ] ℂ) a₀ a₁ z
 
 variable (Q₀ Q₁ : E →L[ℝ] E →L[ℝ] ℂ) (B₀ B₁ : V →L[ℝ] E →L[ℝ] ℂ) (a₀ a₁ : E × E) (X : V)
 
@@ -293,8 +302,9 @@ theorem interpolatedSource_one :
     interpolatedSource Q₀ Q₁ B₀ B₁ a₀ a₁ X 1 = B₁ X + Q₁.complexDualMap a₁ := by
   simp [interpolatedSource_eq_add_complexDualMap]
 
-/-- **The interpolated source is a polynomial of degree two in `z`**; the quadratic term is
-`(Q₁ - Q₀)^c(a₁ - a₀)`, which is absent when the mean is not interpolated. -/
+/-- **The interpolated source is a polynomial of degree at most two in `z`** (Supplement,
+`def:interpolated-data`); the quadratic term is `(Q₁ - Q₀)^c(a₁ - a₀)`, which vanishes when the mean
+or the form is not interpolated. -/
 theorem interpolatedSource_eq_polynomial (z : ℂ) :
     interpolatedSource Q₀ Q₁ B₀ B₁ a₀ a₁ X z =
       (B₀ X + Q₀.complexDualMap a₀) +

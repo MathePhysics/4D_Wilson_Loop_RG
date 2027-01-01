@@ -14,6 +14,8 @@ import CoreLean.WilsonLoop.Core.ComplexAverageUnitary
 
 * `WB_mem_unitaryGroup` propagates unitarity through a regular block average.
 * `Wf_mem_unitary_of_eqOn` only needs agreement on the block with a regular unitary field.
+* `SmallOn.exists_exp_chart` retains the original gauge group and both smallness bounds.
+* `SmallOn.smallWith_of_le` gives the joint bounds of `SmallWith` for every larger gauge group.
 * `SmallOn.exists_unitary_chart` gives the local chart and smallness for the unitary group.
 
 ## Implementation notes and references
@@ -115,9 +117,50 @@ end SFBounds
 
 namespace WalkLocal
 
+/-- Core `def:walk-cubes`(iv) at zero complex perturbation. One gauge in `G` gives a
+real chart on all bonds of `Q`, with the separate bounds of `SmallOn` for the form and its
+first differences in fine lattice units. -/
+theorem SmallOn.exists_exp_chart {G : GaugeGroup N} {S : SeqDom} {j : ℕ}
+    {Q : Set (Site (SequenceAverages.N0 S))} {U : Config N (SequenceAverages.N0 S)} {α : ℝ}
+    (hs : SmallOn G S j Q U α 0) :
+    ∃ (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+      (A : Form1 N (SequenceAverages.N0 S)),
+      (∀ x, u x ∈ G.carrier) ∧ (∀ μ x, A μ x ∈ G.lie) ∧
+      (∀ μ x, x ∈ Q → x + unit _ μ ∈ Q → U.gauge u μ x = expU (Complex.I • A μ x)) ∧
+      (∀ μ x, x ∈ Q → x + unit _ μ ∈ Q → (S.L : ℝ) ^ j * ‖A μ x‖ ≤ α) ∧
+      ∀ μ ν x, PlaqIn Q μ ν x →
+        ((S.L : ℝ) ^ j) ^ 2 * ‖A ν (x + unit _ μ) - A ν x‖ ≤ α := by
+  obtain ⟨U₀, B, A, u, hu, hA, -, hU, hV, hb, hd⟩ := hs
+  have hL : 0 < (S.L : ℝ) ^ j := by have := S.Lpos; positivity
+  have hv (μ z) (hz : z ∈ Q) (hz' : z + unit _ μ ∈ Q) :
+      U.gauge u μ z = expU (Complex.I • A μ z) := by
+    have hB : B μ z = 0 := norm_le_zero_iff.mp
+      (nonpos_of_mul_nonpos_right (hb μ z hz hz').2 hL)
+    rw [← hV μ z hz hz']
+    simp only [Config.gauge, hU μ z hz hz', hB, smul_zero, expU_zero, one_mul]
+  refine ⟨u, A, hu, hA, hv, fun μ z hz hz' ↦ (hb μ z hz hz').1, ?_⟩
+  rintro μ ν x ⟨hx, hμ, hν, hμν⟩
+  exact (hd μ ν x hx hν hμ hμν).1
+
+/-- At zero complex perturbation, smallness in Core `def:walk-cubes`(iv) gives the joint bounds
+of Core `lem:unit-local-field`, for `G` and for every larger gauge group. The separate bounds of
+`SmallOn` cost a factor two in the joint bound. -/
+theorem SmallOn.smallWith_of_le {G G' : GaugeGroup N} (hG : G.carrier ≤ G'.carrier) {S : SeqDom}
+    {j : ℕ} {Q : Set (Site (SequenceAverages.N0 S))} {U : Config N (SequenceAverages.N0 S)}
+    {α : ℝ} (hs : SmallOn G S j Q U α 0) : SmallWith G' S j Q U 0 (2 * α) 0 := by
+  obtain ⟨u, A, hu, hA, hv, hb, hd⟩ := hs.exists_exp_chart
+  have hL : 0 < (S.L : ℝ) ^ j := by have := S.Lpos; positivity
+  refine ⟨A, u, fun x ↦ hG (hu x), fun μ z ↦ ⟨(hA μ z).1, fun t ↦ hG ((hA μ z).2 t)⟩,
+    fun _ _ ↦ ⟨0, G'.zero_mem_lie, 0, G'.zero_mem_lie, by simp⟩, hv, ?_, ?_⟩
+  · intro μ z hz hz'
+    have h := hb μ z hz hz'
+    exact ⟨h.trans (by linarith [mul_nonneg hL.le (norm_nonneg (A μ z))]), by simp⟩
+  · intro μ κ ν z hz hμ hν hκ hκν
+    rw [two_mul]
+    exact ⟨add_le_add (hb μ z hz hμ) (hd κ ν z ⟨hz, hκ, hν, hκν⟩), by simp [Ad]⟩
+
 /-- At zero complex perturbation, cube smallness gives a unitary exponential chart and
-the joint bounds of Core `lem:unit-local-field`. The separate bounds of `SmallOn` cost
-a factor two in the joint bound. -/
+the joint bounds of Core `lem:unit-local-field` (`SmallOn.smallWith_of_le`). -/
 theorem SmallOn.exists_unitary_chart {G : GaugeGroup N} {S : SeqDom} {j : ℕ}
     {Q : Set (Site (SequenceAverages.N0 S))} {U : Config N (SequenceAverages.N0 S)} {α : ℝ}
     (hs : SmallOn G S j Q U α 0) :
@@ -128,27 +171,12 @@ theorem SmallOn.exists_unitary_chart {G : GaugeGroup N} {S : SeqDom} {j : ℕ}
       ∀ μ z, z ∈ Q → z + unit _ μ ∈ Q →
         (U.gauge u μ z : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ ∧
         U.gauge u μ z = expU (Complex.I • A μ z) ∧ ‖A μ z‖ ≤ α / S.L ^ j := by
-  obtain ⟨U₀, B, A, u, hu, hA, -, hU, hV, hb, hd⟩ := hs
+  obtain ⟨u, A, hu, hA, hv, hb, -⟩ := hs.exists_exp_chart
   have hL : 0 < (S.L : ℝ) ^ j := by have := S.Lpos; positivity
-  have hv (μ z) (hz : z ∈ Q) (hz' : z + unit _ μ ∈ Q) :
-      U.gauge u μ z = expU (Complex.I • A μ z) := by
-    have hB : B μ z = 0 := norm_le_zero_iff.mp
-      (nonpos_of_mul_nonpos_right (hb μ z hz hz').2 hL)
-    rw [← hV μ z hz hz']
-    simp only [Config.gauge, hU μ z hz hz', hB, smul_zero, expU_zero, one_mul]
-  have hu' : ∀ x, (u x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := fun x ↦ G.unitary _ (hu x)
-  refine ⟨⟨A, u, hu', fun μ z ↦ herm_mem_lie_unitaryGauge (hA μ z).1,
-    fun _ _ ↦ lieC_unitaryGauge _, hv, ?_, ?_⟩, u, A, hu', ?_⟩
-  · intro μ z hz hz'
-    have h := (hb μ z hz hz').1
-    exact ⟨h.trans (by linarith [mul_nonneg hL.le (norm_nonneg (A μ z))]), by simp⟩
-  · intro μ κ ν z hz hμ hν hκ hκν
-    rw [two_mul]
-    exact ⟨add_le_add (hb μ z hz hμ).1 (hd κ ν z hz hν hκ hκν).1, by simp [Ad]⟩
-  · intro μ z hz hz'
-    rw [hv μ z hz hz']
-    exact ⟨expU_unitary (hA μ z).1, rfl, (le_div_iff₀ hL).2
-      ((mul_comm _ _).trans_le (hb μ z hz hz').1)⟩
+  refine ⟨hs.smallWith_of_le G.unitary, u, A, fun x ↦ G.unitary _ (hu x), fun μ z hz hz' ↦ ?_⟩
+  rw [hv μ z hz hz']
+  exact ⟨expU_unitary (hA μ z).1, rfl, (le_div_iff₀ hL).2
+      ((mul_comm _ _).trans_le (hb μ z hz hz'))⟩
 
 end WalkLocal
 

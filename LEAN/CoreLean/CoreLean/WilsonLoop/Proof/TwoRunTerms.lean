@@ -17,13 +17,13 @@ terms at the stopping step, the constant of run B being replaced by that of run 
 difference of the two runs class by class:
 
 * the unmatched terms of run B and the old pairs, by `lem:old-component` and `cor:unmatched-old`,
-  from `prop:large-field-weight` alone;
+  from `lem:term-bound` and `prop:large-field-weight`;
 * the young pairs by `thm:lf-comparison` and the common-support argument in `sec:cauchy-proof`,
   including the all-small-field pair with its shells from `prop:stopping-shells`.
 
 This file states the two runs with their matching (`TwoRunTerms`) and the bounds of the young and
 the all-small-field pairs as predicates, and proves the rest: from `lem:old-component` in each run
-(`StoppingTerms.summable_and_tsum_indicator_norm_le`, `Proof/StoppingTerms.lean`) and the
+(`StoppingTerms.summable_and_tsum_indicator_norm_le`, `Proof/OldComponentSums.lean`) and the
 decomposition of the difference of the two runs along the matching
 (`norm_tsum_sub_tsum_le_of_injective`, split by the classes of the pairs in
 `norm_tsum_sub_tsum_le_of_injective_split`), the two-run bound

@@ -165,6 +165,27 @@ theorem tensorCutoff_eq_one (h : d.tensorPartition X q x ≠ 0) : d.tensorCutoff
   exact min_eq_left (le_max_of_le_left (by rcases hr with h | h <;> linarith))
 
 omit [NeZero n] in
+/-- A site within one side of a cell lies within three halves of the side of its centre (Supplement
+`lem:tensor-divergence`). -/
+theorem two_mul_dinf_centre_le_of_cellDist_le (h : d.cellDist q x ≤ d.side) :
+    2 * dinf x (d.centre q) ≤ 3 * d.side := by
+  unfold cellDist at h
+  omega
+
+/-- The weight of a cell vanishes beyond a third of the side, that is beyond five sixths of the side
+from its centre (Supplement `lem:tensor-divergence`). -/
+theorem six_mul_dinf_centre_le_of_tensorPartition_ne_zero (h : d.tensorPartition X q x ≠ 0) :
+    6 * dinf x (d.centre q) ≤ 5 * d.side := by
+  have hq : 3 * d.cellDist q x < d.side := by
+    by_contra! hq
+    have hs : 0 < (d.side : ℝ) := by exact_mod_cast d.side_pos
+    have hr : d.tensorRamp 1 q x = 0 :=
+      max_eq_right (sub_nonpos.2 ((one_le_div hs).2 (by exact_mod_cast hq)))
+    exact h (by simp [tensorPartition, hr])
+  unfold cellDist at hq
+  omega
+
+omit [NeZero n] in
 /-- The cutoff vanishes beyond two thirds of the side (Supplement `lem:tensor-divergence`). -/
 theorem tensorCutoff_eq_zero (h : 2 * d.side ≤ 3 * d.cellDist q x) :
     d.tensorCutoff q x = 0 := by

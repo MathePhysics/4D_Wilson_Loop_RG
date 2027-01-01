@@ -5,7 +5,8 @@ public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.ConstantThresholds
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.CoreRun
-public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamily
+public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
+import CoreLean.WilsonLoop.Proof.FlatSumWord
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
 public import CoreLean.WilsonLoop.Proof.HistoryStepWorlds
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
@@ -298,10 +299,9 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.HasFirstFamilyCoefficients.mono
   -- The coefficients of the first families of the Core's step (`step_density_tori`): a frame
   -- gives settings of the chain with its numbers of `thm:minimiser`, in the regime for a large
-  -- block exponent, and the torus of the frame is a torus of the chain (the bridge U15-6, whose
-  -- coefficient clause is to replace `exists_hasFirstFamilyCoefficients_historyStepBeta`).
+  -- block exponent, and the torus of the frame is a torus of the chain.
   have _ := @ZeroCouplingSetting.eventually_ofFrame
-  -- L7 of U15-6 uses the common cut-off threshold to identify the frame's first-family
+  -- Use the common cut-off threshold to identify the frame's first-family
   -- coefficients with those of the construction on each history ([WL] lem:infinite-volume(iv)).
   have _ := @ZeroCouplingSetting.exists_stepBeta_eq
   have _ := @ZeroCouplingSetting.historyStepBeta_eq_of_le
@@ -309,21 +309,19 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- limit on the covers with the history coefficient, then use it on every cover.
   have _ := @ParameterConstants.TubeSetting.matchesStepMoment_ofFrame
   have _ := @ZeroCouplingSetting.exists_isCoefficient_historyStepBeta
-  -- L5 of U15-6 (the frame's first families are step families of our functional) reads the
-  -- prefactor of the step as the normalisation of its level ([WL] lem:zero-coupling-family, the
-  -- proof) and the old totals through old families on one torus (Core def:old-terms).
+  -- Read the prefactor as the normalisation of the level ([WL] `lem:zero-coupling-family`)
+  -- and the old totals through old families on one torus (Core `def:old-terms`).
   have _ := @ZeroCouplingSetting.LevelPrefactor.prefactor_mul_gauss_eq
   have _ := @ZeroCouplingSetting.exists_levelPrefactor
   have _ := @ZeroCouplingSetting.eventually_ofReal_levelFluctIntegral_eq_of_isOldFamiliesOn
-  -- L2 and L5 of U15-6 (the frame's first families are step families of our functional): the
-  -- identity (iii) of the step at the data of a regular minimal configuration of a level, with the
-  -- prefactor of the step as the normalisation of the level ([WL] lem:zero-coupling-family, the
-  -- proof) and the old totals through old families on one torus (Core def:old-terms), for the
-  -- first family of the step of a density on a frame (Core thm:step-density(ii)), with the
-  -- thresholds chosen before the step; the sequence of the step is a level sequence. Left: the
-  -- frame's steps within the thresholds, the old families of the frame as `IsOldFamiliesOn`, and
-  -- the first family `𝒯.E` read on the level (its real part).
+  -- Apply Core `eq:step-torus-identity` at regular minimal configurations and take the
+  -- real part for the first family of `thm:step-density`(ii). The run supplies the step,
+  -- the frame inequalities at its numbers and the old families on this torus.
   have _ := @StepFrame.IsFirstStepFamily.exists_hasLevelStepFamilies
+  have _ := @TorusStep.HasLevelStepFamilies.regularity_pos
+  have _ := @TorusStep.HasLevelStepFamilies.cutoff_pos
+  have _ := @StepFrame.IsFirstStepFamily.torusTotal_eq
+  have _ := @StepFrame.IsFirstStepFamily.familyCoeff_eq_stepCoeff
   have _ := @TorusStep.geo_S_eq_levelSeqDom
   have _ := @StepWorld.fortyNine_le_L
   -- [WL] `eq:beta-definition` along the covers of a torus: a coefficient of the families of every
@@ -400,6 +398,9 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
     S.exists_hasLabelValue_historyDensity_top_pos (𝔇.runData S) β x (𝔇.isRunData S)
       (H.isOperationNumbers S hS) hx (H.hasRegularHistories S) (H.isTestedOperationNumbers S) hn
       fun j hj ↦ H.isStepNumbers S x hx j (hj.trans_le hn)
+  -- Several terms may carry the label of ℓ₀, so the word is the quotient of two sums of flat terms;
+  -- it is `v 1` when the flat numerator is the flat sum times `v` (eq:flat-value-ratio).
+  have _ := @ParameterConstants.TubeSetting.conditionalWord_eq_of_ae_eq_flatSum_mul
   -- Items 5 and 6: the normalisation of the RG construction of step coefficients is the product
   -- of the step factors of def:step-factor (the number divided out in thm:stopping-identity), and
   -- that product has the coefficients of eq:mass-and-corner, with their bounds

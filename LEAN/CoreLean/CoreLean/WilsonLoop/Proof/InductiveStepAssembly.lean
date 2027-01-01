@@ -132,6 +132,16 @@ theorem value_withScalars (s : ℂ) (hG : G.LieInput) (κ₀ : ℂ) (x : t.Field
         (t.leadingWord π γ x + F.familySum π s hG x) := by
   rw [DressedLoopForm.value, familySum_withScalars]
 
+variable {F a e π} in
+/-- The scalar identity of [WL] `eq:recover-step` preserves the value in `sec:assembly`
+for any form, independently of its interaction exponents. -/
+theorem value_withScalars_eq_of_recovery {s κ₀ r : ℂ} {hG : G.LieInput}
+    (hr : r * Complex.exp (F.withScalars a e).exponent =
+      F.referenceGas.partitionFunction * Complex.exp F.exponent) (x : t.Field) :
+    (F.withScalars a e).value π s hG (κ₀ * r) x =
+      F.value π s hG (κ₀ * F.referenceGas.partitionFunction) x := by
+  rw [value_withScalars, mul_assoc κ₀ r, hr, ← mul_assoc κ₀, DressedLoopForm.value]
+
 end
 
 end FullDressedLoopForm
@@ -293,8 +303,8 @@ local terms with those of the parent form; the construction of [WL] fixes them f
 separately. -/
 structure IsRegroupedForm (F : D.NewForm) : Prop where
   localTerm_last : ∀ X, F.localTerm (Fin.last n) X = 0
-  isFullyDressed : (F.withScalars 0 0).IsFullyDressed (fun c ↦ E.loops[c].2.toUnitaryRep)
-    c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
+  isFullyDressed : (F.withScalars 0 0).IsFullyDressed
+    (fun c ↦ E.loops[c].2.toUnitaryRep) c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
     (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput
   value_eq : ∀ x, D.newTerm.integrand x ≠ 0 → D.newLoop x =
     F.value (fun c ↦ E.loops[c].2.toUnitaryRep) (Z.setting.cubeSystem.toScales.spacing 0 : ℂ)
@@ -327,10 +337,8 @@ theorem exists_newForm_of_isRegroupedForm {F : D.NewForm} (hF : D.IsRegroupedFor
     (hflat : D.HasFlatPart F) : ∃ a e, D.IsNewForm (F.withScalars a e) := by
   obtain ⟨a, e, hd, heq⟩ := hflat
   refine ⟨a, e, hd, fun x hx ↦ ?_⟩
-  rw [hF.value_eq x hx, FullDressedLoopForm.value_withScalars, newNormalisation_eq,
-    mul_assoc D.oldNormalisation, heq]
-  simp only [DressedLoopForm.value]
-  ring
+  rw [hF.value_eq x hx, newNormalisation_eq,
+    FullDressedLoopForm.value_withScalars_eq_of_recovery heq]
 
 end ParameterConstants.ChainRunSetting.InductiveStepData
 

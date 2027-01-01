@@ -25,11 +25,11 @@ terms in `ρ Λ` at `U_j(e^{i ρB})` is the sum over the points in `S` of the te
 
 ## Main statements
 
-* `RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv`: the covariance of
+* `RegularFamily.IsInvariant.eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv`: the covariance of
   the part of the sum at the minimal configurations.
 * `HasNearBounds.coeff_imageBond`,
-  `RegularFamily.IsRegular.partialForm_coeff_imageBond`: the covariance of the coefficients.
-* `RegularFamily.IsRegular.isCellKernel_partialKernel`: **the kernel of a cell**, with (Perm).
+  `RegularFamily.IsInvariant.partialForm_coeff_imageBond`: the covariance of the coefficients.
+* `RegularFamily.IsInvariant.isCellKernel_partialKernel`: **the kernel of a cell**, with (Perm).
 
 ## Implementation notes
 
@@ -143,28 +143,30 @@ structure IsCellTorus [CompactSpace G.carrier] (P : PairSpaceParams N C G)
   le_R : 27 ≤ R
   le_pow : C.L ≤ C.L ^ e
 
-namespace RegularFamily.IsRegular
+namespace RegularFamily.IsInvariant
 
 variable [CompactSpace G.carrier] [ConnectedSpace G.carrier] {P : PairSpaceParams N C G}
   {P₀ : DerivedConstants P.setting.hG C.L} {r : ℝ} {hr : G.IsLogRadius r} {L : ℕ}
   {K : MinimiserConstants G r L} {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R]
-  {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)} {α₀ α₁ E₀ κ : ℝ}
+  {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)}
+  {𝔘 : PairSets N (C.pi (j + 1) hj)}
   {k : LatticeSymm (C.pi (j + 1) hj).num}
 
+omit [ConnectedSpace G.carrier] in
 /-- **The covariance of a part of the sum at the minimal configurations** (Core `lem:cell-energy`,
-the proof, (P) and (Perm)): for a family of regular terms of the scale `j + 1`, a symmetry `k` of
-the grid `π_{j+1}` which reflects no coordinate, `ρ` its lift to the torus and `h` the symmetry of
-`T^{(j+1)}` with the same lift, a set `Λ` in less than half the torus and any set `S`,
-`∑_{z ∈ ρS} 𝐄(ρΛ, U_{j+1}(e^{ihB}), z) = ∑_{z ∈ S} 𝐄(Λ, U_{j+1}(e^{iB}), z)` for the real fields `B`
-near `0`.
+the proof, (P) and (Perm)): for a family of the scale `j + 1` which is invariant on sets of pairs
+which contain the small fields, a symmetry `k` of the grid `π_{j+1}` which reflects no coordinate,
+`ρ` its lift to the torus and `h` the symmetry of `T^{(j+1)}` with the same lift, a set `Λ` in less
+than half the torus and any set `S`, `∑_{z ∈ ρS} 𝐄(ρΛ, U_{j+1}(e^{ihB}), z) = ∑_{z ∈ S} 𝐄(Λ,
+U_{j+1}(e^{iB}), z)` for the real fields `B` near `0`.
 
 `U_{j+1}(e^{ihB})` is a gauge transform of `ρ⁻¹ U_{j+1}(e^{iB})` (`torusMovedMinimiser_latticeSymm`,
 Core `lem:minimal-sums`(iii)), and both are gauge transforms of images of the small configuration of
-a chart, whose pairs lie in the spaces (`eventually_ofCurrent_act_zoneE_mem_pairSpace`). -/
+a chart, whose pairs lie in the sets (`HasSmallFields.eventually_act_zoneE_zoneField_mem`). -/
 theorem eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv
-    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
-    (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-      E₀ κ) (hk : ∀ μ, k.sign μ = true) {Λ : Finset (Site C.size)} (hΛ : FitsHalfTorus Λ)
+    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hE : E.IsInvariant G 𝔘)
+    (h𝔘 : HasSmallFields P.setting.hG (C.spacing 0 : ℂ) 𝔘) (hk : ∀ μ, k.sign μ = true)
+    {Λ : Finset (Site C.size)} (hΛ : FitsHalfTorus Λ)
     (S : Finset (Site C.size)) :
     ∀ᶠ B in 𝓝 (0 : Fin 4 × Site (C.cellNum (j + 1)) → GaugeGroup.LieSpace P.setting.hG),
       ∑ z ∈ (C.cells (j + 1) hj).pointsIn (S.image ((C.pi (j + 1) hj).liftSymm k).site),
@@ -183,28 +185,18 @@ theorem eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv
     P.setting.pair rfl h𝕋.same P.setting.layer_ϱb.ge
     (P.setting.pair.two_mul_mul_pow_mc_le (by rw [C.seqDom_L]; exact le_trans (by decide) h𝕋.le_L))
     (Nat.succ_pos j) hj
-  -- the pairs of the images of the small configuration of the chart lie in the spaces
-  have hmem : ∀ g : LatticeSymm C.size, ∀ᶠ B in 𝓝 (0 : LBond (zoneT C.seqDom P.setting.pair univ
-      (j + 1) hj) → G.lieCSubmodule P.setting.hG), ∀ X, PairOn.ofCurrent (C.spacing 0 : ℂ)
-        P.setting.hG ((C.pi (j + 1) hj).unionSites X) (AverageHolo.act g⁻¹.bond
-          ((zoneE c (dataL P.setting.hG _ B)).cast C.size_eq_N0.symm)) ∈
-            pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀ :=
-    fun g ↦ eventually_all.2 fun X ↦
-      eventually_ofCurrent_act_zoneE_mem_pairSpace h𝕋.good h𝕋.same h𝕋.le_L hj c g _ hα₀ hα₁
-  have hι := tendsto_zoneField P.setting.pair hj (C.toScales.cellNum_eq_nn hj).symm
   filter_upwards [eventually_torusMovedMinimiser_eq_gauge_cast_zoneE
       h𝕋.good h𝕋.same h𝕋.le_L h𝕋.orbit h𝕋.fits h𝕋.le_R h𝕋.le_pow c,
-    hι.eventually (hmem 1), hι.eventually (hmem ((C.pi (j + 1) hj).liftSymm (.coordPerm k.perm))),
-    hι.eventually (hmem ((C.pi (j + 1) hj).liftSymm k))] with B hU h₁ h₂ h₃
+    h𝔘.eventually_act_zoneE_zoneField_mem c 1,
+    h𝔘.eventually_act_zoneE_zoneField_mem c ((C.pi (j + 1) hj).liftSymm (.coordPerm k.perm)),
+    h𝔘.eventually_act_zoneE_zoneField_mem c ((C.pi (j + 1) hj).liftSymm k)] with B hU h₁ h₂ h₃
+  simp only [inv_one, LatticeSymm.act_one] at h₁
   -- the minimal configuration is a gauge transform of the small one
   obtain ⟨w, hw, hU⟩ := hU
   set V := (zoneE c (dataL P.setting.hG _ (zoneField C.seqDom P.setting.pair hj
     (C.toScales.cellNum_eq_nn hj).symm B))).cast C.size_eq_N0.symm
-  have hV : LatticeKappa.IsGField G V := fun μ x ↦ by
-    have hx : V.gauge w μ x ∈ G.carrier := hU ▸ GField.isGField_toConfig _ μ x
-    have := G.carrier.mul_mem (G.carrier.mul_mem (G.carrier.inv_mem (hw x)) hx)
-      (hw (x + unit _ μ))
-    simpa [Config.gauge, mul_assoc] using this
+  have hV : LatticeKappa.IsGField G V := isGField_of_eq_gauge hw hU
+    (GField.isGField_toConfig _)
   -- and so is the minimal configuration of the image of the field
   obtain ⟨u, -, hu⟩ := torusMovedMinimiser_latticeSymm h𝕋.fits.two_mul_L_le
     (h𝕋.orbit.minimalOrbit_univ h𝕋.fits)
@@ -216,11 +208,6 @@ theorem eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv
     refine hu.trans ?_
     rw [hU, hlift, LatticeSymm.act_gauge, Config.gauge_gauge]
     rfl
-  have h₁' : ∀ X, PairOn.ofCurrent (C.spacing 0 : ℂ) P.setting.hG
-      ((C.pi (j + 1) hj).unionSites X) V ∈
-        pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀ := fun X ↦ by
-    have := h₁ X
-    rwa [inv_one, LatticeSymm.act_one] at this
   rw [hu', hU]
   have hpt : (C.cells (j + 1) hj).pointsIn (S.image ((C.pi (j + 1) hj).liftSymm k).site) =
       ((C.cells (j + 1) hj).pointsIn S).image h.site := by
@@ -230,8 +217,9 @@ theorem eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv
       CubeGrid.liftSymm_inv, hlift]
   rw [hpt, Finset.sum_image fun _ _ _ _ hz ↦ h.site_injective hz]
   refine Finset.sum_congr rfl fun z _ ↦ ?_
-  rw [hE.sumIn_gauge _ _ h₃ fun x ↦ G.carrier.mul_mem (u x).2 (hw _), hE.sumIn_gauge _ _ h₁' hw]
-  exact hE.sumIn_act hd (by simp) _ hk hV h₁' h₂ h₃ hΛ (by rw [CubeGrid.centre_site, hlift])
+  rw [hE.sumIn_gauge (by simp) _ (AverageHolo.act_isGField hV _) h₃
+      fun x ↦ G.carrier.mul_mem (u x).2 (hw _), hE.sumIn_gauge (by simp) _ hV h₁ hw]
+  exact hE.sumIn_act hd (by simp) _ hk hV h₁ h₂ h₃ hΛ (by rw [CubeGrid.centre_site, hlift])
 
 /-! ### The coefficients -/
 
@@ -240,9 +228,9 @@ theorem eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv
 domains in `Λ` and in `ρΛ` and the points in `S` and in `ρS`, then `K'(h b, h b') = K(b, b')` for
 the bonds of `T^{(j+1)}`, for a simple group and a set `Λ` in less than half the torus. -/
 theorem partialForm_coeff_imageBond (hsimple : G.IsSimple)
-    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
-    (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-      E₀ κ) (hk : ∀ μ, k.sign μ = true) {Λ S : Finset (Site C.size)} (hΛ : FitsHalfTorus Λ)
+    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hE : E.IsInvariant G 𝔘)
+    (h𝔘 : HasSmallFields P.setting.hG (C.spacing 0 : ℂ) 𝔘) (hk : ∀ μ, k.sign μ = true)
+    {Λ S : Finset (Site C.size)} (hΛ : FitsHalfTorus Λ)
     {c : ZoneChart C.seqDom P.setting.pair univ (j + 1) hj} {r₁ A κ₁ δ : ℝ}
     (hN : HasNearBounds c E.toTermFamily r₁ A κ₁ δ)
     {T T' : LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) →
@@ -261,11 +249,11 @@ theorem partialForm_coeff_imageBond (hsimple : G.IsSimple)
         (levelBondEquiv C.seqDom P.setting.pair hj (C.toScales.cellNum_eq_nn hj).symm b') := by
   have := hsimple.nontrivial_lieSpace P.setting.hG
   have hpart := fun Λ' S' ↦ hE.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi
-      h𝕋.good h𝕋.same h𝕋.le_L h𝕋.orbit h𝕋.fits h𝕋.le_R h𝕋.le_pow c hα₀ hα₁ Λ' S'
+      h𝕋.good h𝕋.same h𝕋.le_L h𝕋.orbit h𝕋.fits h𝕋.le_R h𝕋.le_pow c h𝔘 Λ' S'
   exact hN.coeff_imageBond (fun y ↦ CubeSystem.cellDomains_subset _ _ y)
     (fun y ↦ CubeSystem.cellDomains_subset _ _ y) (C.toScales.cellNum_eq_nn hj).symm
     (hpart Λ S) (hpart _ _) hk
-    (hE.eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv h𝕋 hα₀ hα₁ hk hΛ S) hT hT' b b'
+    (hE.eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv h𝕋 h𝔘 hk hΛ S) hT hT' b b'
 
 /-- **The kernel of a cell** (Core `lem:cell-energy`, the proof, "The kernel of the cell"): let `□`
 be the cell of the cube `a` of `π_{j+1}`, `c` its centre and `Q'_c` the ball of the radius
@@ -277,9 +265,9 @@ they satisfy the Ward identity, are symmetric and decay from `c` (`IsDecayingCoe
 coordinates about `c` map `□` and `Q'_c` onto themselves, and `Q'_c` lies in less than half the
 torus. -/
 theorem isCellKernel_partialKernel (hsimple : G.IsSimple)
-    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
-    (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-      E₀ κ) {c : ZoneChart C.seqDom P.setting.pair univ (j + 1) hj} {r₁ A κ₁ δ : ℝ}
+    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hE : E.IsInvariant G 𝔘)
+    (h𝔘 : HasSmallFields P.setting.hG (C.spacing 0 : ℂ) 𝔘)
+    {c : ZoneChart C.seqDom P.setting.pair univ (j + 1) hj} {r₁ A κ₁ δ : ℝ}
     (hN : HasNearBounds c E.toTermFamily r₁ A κ₁ δ) (a : (C.pi (j + 1) hj).Idx)
     {T : LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) →
       LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) → ℂ}
@@ -302,7 +290,7 @@ theorem isCellKernel_partialKernel (hsimple : G.IsSimple)
       ((C.pi (j + 1) hj).liftSymm (.permAbout σ a)).site = (C.pi (j + 1) hj).sites a := by
     rw [← CubeGrid.unionSites_singleton, ← CubeGrid.unionSites_image_site, Finset.image_singleton,
       LatticeSymm.permAbout_site_self]
-  have key := hE.partialForm_coeff_imageBond hsimple h𝕋 hα₀ hα₁
+  have key := hE.partialForm_coeff_imageBond hsimple h𝕋 h𝔘
     (k := .permAbout σ a) (fun _ ↦ rfl)
       (C.toScales.fitsHalfTorus_siteBox _) hN hT
     (by rw [hΛ, hS]; exact hT)
@@ -315,6 +303,79 @@ theorem isCellKernel_partialKernel (hsimple : G.IsSimple)
   rw [← h]
   exact congrArg₂ T (bondPermAbout_levelBondEquiv _ _ hj _ σ _ b)
     (bondPermAbout_levelBondEquiv _ _ hj _ σ _ b')
+
+end RegularFamily.IsInvariant
+
+/-! ### The families of regular terms -/
+
+namespace RegularFamily.IsRegular
+
+variable [CompactSpace G.carrier] [ConnectedSpace G.carrier] {P : PairSpaceParams N C G}
+  {P₀ : DerivedConstants P.setting.hG C.L} {r : ℝ} {hr : G.IsLogRadius r} {L : ℕ}
+  {K : MinimiserConstants G r L} {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R]
+  {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)} {α₀ α₁ E₀ κ : ℝ}
+  {k : LatticeSymm (C.pi (j + 1) hj).num}
+
+/-- Special case of `RegularFamily.IsInvariant.eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv`.
+-/
+theorem eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv
+    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+      E₀ κ) (hk : ∀ μ, k.sign μ = true) {Λ : Finset (Site C.size)} (hΛ : FitsHalfTorus Λ)
+    (S : Finset (Site C.size)) :
+    ∀ᶠ B in 𝓝 (0 : Fin 4 × Site (C.cellNum (j + 1)) → GaugeGroup.LieSpace P.setting.hG),
+      ∑ z ∈ (C.cells (j + 1) hj).pointsIn (S.image ((C.pi (j + 1) hj).liftSymm k).site),
+        E.sumIn (C.spacing 0 : ℂ) P.setting.hG (Λ.image ((C.pi (j + 1) hj).liftSymm k).site)
+          (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj
+            ((CubeGrid.refineSymm (C.cells (j + 1) hj) (C.pi (j + 1) hj) k).fieldEquiv
+              (GaugeGroup.LieSpace P.setting.hG) B)) z =
+      ∑ z ∈ (C.cells (j + 1) hj).pointsIn S, E.sumIn (C.spacing 0 : ℂ) P.setting.hG Λ
+        (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj B) z :=
+  hE.isInvariant.eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv h𝕋
+    (hasSmallFields_pairSpace h𝕋.good h𝕋.same h𝕋.le_L hj hα₀ hα₁) hk hΛ S
+
+/-- Special case of `RegularFamily.IsInvariant.partialForm_coeff_imageBond`. -/
+theorem partialForm_coeff_imageBond (hsimple : G.IsSimple)
+    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+      E₀ κ) (hk : ∀ μ, k.sign μ = true) {Λ S : Finset (Site C.size)} (hΛ : FitsHalfTorus Λ)
+    {c : ZoneChart C.seqDom P.setting.pair univ (j + 1) hj} {r₁ A κ₁ δ : ℝ}
+    (hN : HasNearBounds c E.toTermFamily r₁ A κ₁ δ)
+    {T T' : LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) →
+      LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) → ℂ}
+    (hT : HasTraceCoefficients (partialForm C.seqDom c E.toTermFamily
+        (C.cellDomains hj Λ S)) T)
+    (hT' : HasTraceCoefficients (partialForm C.seqDom c E.toTermFamily
+        (C.cellDomains hj (Λ.image ((C.pi (j + 1) hj).liftSymm k).site)
+          (S.image ((C.pi (j + 1) hj).liftSymm k).site))) T')
+    (b b' : Fin 4 × Site (C.cellNum (j + 1))) :
+    T' (levelBondEquiv C.seqDom P.setting.pair hj (C.toScales.cellNum_eq_nn hj).symm
+          ((CubeGrid.refineSymm (C.cells (j + 1) hj) (C.pi (j + 1) hj) k).imageBond b))
+        (levelBondEquiv C.seqDom P.setting.pair hj (C.toScales.cellNum_eq_nn hj).symm
+          ((CubeGrid.refineSymm (C.cells (j + 1) hj) (C.pi (j + 1) hj) k).imageBond b')) =
+      T (levelBondEquiv C.seqDom P.setting.pair hj (C.toScales.cellNum_eq_nn hj).symm b)
+        (levelBondEquiv C.seqDom P.setting.pair hj (C.toScales.cellNum_eq_nn hj).symm b') :=
+  hE.isInvariant.partialForm_coeff_imageBond hsimple h𝕋
+    (hasSmallFields_pairSpace h𝕋.good h𝕋.same h𝕋.le_L hj hα₀ hα₁) hk hΛ hN hT hT' b b'
+
+/-- Special case of `RegularFamily.IsInvariant.isCellKernel_partialKernel`. -/
+theorem isCellKernel_partialKernel (hsimple : G.IsSimple)
+    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+      E₀ κ) {c : ZoneChart C.seqDom P.setting.pair univ (j + 1) hj} {r₁ A κ₁ δ : ℝ}
+    (hN : HasNearBounds c E.toTermFamily r₁ A κ₁ δ) (a : (C.pi (j + 1) hj).Idx)
+    {T : LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) →
+      LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) → ℂ}
+    (hT : HasTraceCoefficients (partialForm C.seqDom c E.toTermFamily
+      (C.cellDomains hj
+        (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a))) T)
+    {C₁ ρ : ℝ} (hC₁ : 0 ≤ C₁) (hρ : 0 ≤ ρ)
+    (hdec : IsDecayingCoeff T ((C.levelCellEquiv hj).symm
+      ((C.cells (j + 1) hj).cubeOf ((C.pi (j + 1) hj).centre a))) C₁ ρ) :
+    IsCellKernel (partialKernel T ((C.levelCellEquiv hj).symm
+      ((C.cells (j + 1) hj).cubeOf ((C.pi (j + 1) hj).centre a)))) C₁ ρ :=
+  hE.isInvariant.isCellKernel_partialKernel hsimple h𝕋
+    (hasSmallFields_pairSpace h𝕋.good h𝕋.same h𝕋.le_L hj hα₀ hα₁) hN a hT hC₁ hρ hdec
 
 end RegularFamily.IsRegular
 

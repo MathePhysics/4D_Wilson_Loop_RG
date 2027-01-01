@@ -415,19 +415,22 @@ theorem firstSites_operationIndex :
       Label.isFirstClass_operationAnswers_iff (hp q hq)]
     exact hX
 
+/-- A treatment preserves the answer about `Λ` at every slot (Core `lem:operation-gluing`). -/
+theorem inΛ_operationIndex (q : C.HistorySlot n hn) :
+    HistoryMark.inΛ (ℓ.operationIndex .historyMark 𝔥 p q) = HistoryMark.inΛ (𝔥 q) := by
+  rw [Label.operationIndex, Function.map_piecewiseFamily HistoryMark.inΛ]
+  exact Function.piecewiseFamily_eq (fun _ _ ↦ rfl) fun _ ↦ rfl
+
 /-- A treatment preserves all step answers (Core `lem:operation-gluing`). -/
 theorem stepSites_operationIndex (j : ℕ) :
     stepSites (ℓ.operationIndex .historyMark 𝔥 p) j = stepSites 𝔥 j := by
-  have h (q) : HistoryMark.inΛ (ℓ.operationIndex .historyMark 𝔥 p q) = HistoryMark.inΛ (𝔥 q) := by
-    rw [Label.operationIndex, Function.map_piecewiseFamily HistoryMark.inΛ]
-    exact Function.piecewiseFamily_eq (fun _ _ ↦ rfl) fun _ ↦ rfl
   cases j with
   | zero => simp
   | succ j =>
     ext x
     rw [mem_stepSites, mem_stepSites]
     rcases lt_or_ge j n with hj | hj
-    · rw [markAt_succ_of_lt hj, markAt_succ_of_lt hj, h]
+    · rw [markAt_succ_of_lt hj, markAt_succ_of_lt hj, inΛ_operationIndex]
     · rw [markAt_succ_of_le hj, markAt_succ_of_le hj]
 
 include hS hp in
@@ -448,6 +451,21 @@ private theorem free_operationIndex (hE : BirthRegion (ℓ.operationIndex .histo
 
 end Operation
 
+noncomputable section
+
+/-- The operation at order `n + 1` preserves every earlier mark (Core
+`lem:operation-gluing`), including the history of a second-class component
+(Supplement `def:matched-terms`(iii)). -/
+theorem _root_.CoreLean.WilsonLoop.Label.operationIndex_castSucc
+    {A : Type} {a₀ : A} {P : OperationParams} {ℓ : Label C (n + 1)}
+    {S : Finset (Finset (C.pi (n + 1) ℓ.ord_le).Idx)} (m : Density.OperationMarks A a₀)
+    (marks : C.HistorySlot (n + 1) hk → A) (p : ℓ.Orientations S × ℓ.SmallOldChoice P S)
+    (q : C.HistorySlot n hk.le) :
+    ℓ.operationIndex m marks p (HistorySlot.castSucc q) = marks (HistorySlot.castSucc q) :=
+  Label.operationIndex_of_forall_not fun _ _ he ↦ absurd he (Nat.succ_lt_succ q.1.isLt).ne
+
+end
+
 private theorem recordsBirths_succ {𝔥 : C.HistorySlot n hk.le → HistoryMark}
     {Z : Finset (Site C.size)} (h : RecordsBirths P 𝔥 Z)
     {ℓ : Label C (n + 1)} {𝔥' : C.HistorySlot (n + 1) hk → HistoryMark}
@@ -461,11 +479,8 @@ private theorem recordsBirths_succ {𝔥 : C.HistorySlot n hk.le → HistoryMark
     (hLR : 27 < C.L * C.R (n + 1)) :
     RecordsBirths P (ℓ.operationIndex .historyMark 𝔥' p)
       ((ℓ.rLabel p.2.choice hLR).Z (n + 1)) := by
-  have hc' : ∀ q, ℓ.operationIndex .historyMark 𝔥' p (HistorySlot.castSucc q) = 𝔥 q := by
-    intro q
-    rw [Label.operationIndex_of_forall_not, hc]
-    intro X _ he
-    exact absurd he (Nat.ne_of_lt (Nat.succ_lt_succ q.1.isLt))
+  have hc' (q) : ℓ.operationIndex .historyMark 𝔥' p (HistorySlot.castSucc q) = 𝔥 q :=
+    (Label.operationIndex_castSucc .historyMark 𝔥' p q).trans (hc q)
   have hs' := (stepSites_operationIndex (𝔥 := 𝔥') p _).trans hs
   refine ⟨by rw [hs', firstSites_operationIndex hS hp, Label.rLabel_Z_self], ?_, ?_⟩
   · intro i hi

@@ -110,13 +110,6 @@ def stoppingLoop (n : ℕ) (hn : n ≤ S.k) (κ : ℂ)
   (S.historyDensity 𝔇 β x n hn).toDensityExpansion.toTermExpansion.regroupInsertion
     (DensityExpansion.labelOf _) (fun i y ↦ S.carriedLoop 𝔇 β x W hW n hn i y / κ) ℓ
 
-/-- The normalised carried loop is measurable (`measurable_carriedLoop`). -/
-theorem measurable_stoppingLoop (n : ℕ) (hn : n ≤ S.k) (κ : ℂ)
-    (ℓ : (S.historyDensity 𝔇 β x n hn).labelledTerms.Index) :
-    Measurable (S.stoppingLoop 𝔇 β x W hW n hn κ ℓ) :=
-  TermExpansion.measurable_regroupInsertion _ _
-    (fun i ↦ (S.measurable_carriedLoop 𝔇 β x W hW n hn i).div_const κ) ℓ
-
 /-- **The number of the identity at the stopping step**: `∫ N_n / (∑_ℓ Z_ℓ · κ)`, the numerator
 `Z_K(𝒞) = ∫ N_{K'}` ([WL] `eq:numerator-integral`) over the total mass `Z_K = ∑_ℓ Z_ℓ` times the
 normalisation `κ = ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ)`. -/
@@ -138,6 +131,71 @@ theorem integral_carriedLoop_div (n : ℕ) (hn : n ≤ S.k) (κ : ℂ)
   simp only [Complex.real_smul, smul_eq_mul, mul_one, integrand_numeratorDensity]
   rw [hp, mul_div_assoc]
 
+section Regroup
+
+variable (n : ℕ) (hn : n ≤ S.k) (κ : ℂ) {ι : Type*} [Countable ι]
+  (f : (S.historyDensity 𝔇 β x n hn).Index → ι)
+
+local notation "𝔈" =>
+  DensityExpansion.toTermExpansion (Density.toDensityExpansion (S.historyDensity 𝔇 β x n hn))
+
+/-- The normalised loop of [WL] `thm:stopping-identity` on any regrouping of the run.
+The label case is `stoppingLoop`. -/
+abbrev regroupedStoppingLoop (k : ι) : (((𝔈).regroup f).term k).Field → ℂ :=
+  (𝔈).regroupInsertion f (fun i y ↦ S.carriedLoop 𝔇 β x W hW n hn i y / κ) k
+
+/-- Measurability on each fibre of the regrouping in [WL] `eq:numerator-terms`. -/
+theorem measurable_regroupedStoppingLoop (k : ι) :
+    Measurable (S.regroupedStoppingLoop 𝔇 β x W hW n hn κ f k) :=
+  TermExpansion.measurable_regroupInsertion _ _
+    (fun i ↦ (S.measurable_carriedLoop 𝔇 β x W hW n hn i).div_const κ) k
+
+variable (hfin : (S.historyDensity 𝔇 β x n hn).totalMass ≠ ∞)
+  {B : ℝ} (hB : ∀ i y, ‖S.carriedLoop 𝔇 β x W hW n hn i y‖ ≤ B)
+
+include hfin hB
+
+/-- With finite mass and bounded carried loop, every group has an integrable loop
+([WL] `eq:numerator-terms`). -/
+theorem integrable_regroupedStoppingLoop (k : ι) :
+    Integrable (S.regroupedStoppingLoop 𝔇 β x W hW n hn κ f k)
+      (((𝔈).regroup f).term k).weighted :=
+  ExpansionTerm.integrable_weighted_of_norm_le
+    (((𝔈).regroup f).mass_ne_top (((𝔈).totalMass_regroup f).trans_ne hfin) k)
+    (S.measurable_regroupedStoppingLoop 𝔇 β x W hW n hn κ f k).aestronglyMeasurable
+    (B := B / ‖κ‖) fun p ↦ by
+      change ‖S.carriedLoop 𝔇 β x W hW n hn p.1.1 p.2 / κ‖ ≤ _
+      rw [norm_div]
+      exact div_le_div_of_nonneg_right (hB _ _) (norm_nonneg κ)
+
+/-- The identity of [WL] `thm:stopping-identity` for any countable regrouping of the run. -/
+theorem hasSum_weight_smul_expect_regroupedStoppingLoop :
+    HasSum (fun k ↦ ((𝔈).regroup f).weight k • (((𝔈).regroup f).term k).expect
+        (S.regroupedStoppingLoop 𝔇 β x W hW n hn κ f k))
+      (S.stoppingValue 𝔇 β x W hW n hn κ) := by
+  let ϱ := S.historyDensity 𝔇 β x n hn
+  have hsum : ∑' i : ϱ.Index, ∫ y, S.carriedLoop 𝔇 β x W hW n hn i y / κ ∂(ϱ.term i).weighted =
+      (S.numeratorDensity 𝔇 β x W hW n hn).complexIntegral (fun _ ↦ (1 : ℂ)) / κ :=
+    (tsum_congr fun i ↦ S.integral_carriedLoop_div 𝔇 β x W hW n hn κ i).trans tsum_div_const
+  have hval : S.stoppingValue 𝔇 β x W hW n hn κ = ϱ.totalMass.toReal⁻¹ •
+      ∑' i : ϱ.Index, ∫ y, S.carriedLoop 𝔇 β x W hW n hn i y / κ ∂(ϱ.term i).weighted := by
+    rw [hsum, stoppingValue, Complex.real_smul, Complex.ofReal_inv]
+    ring
+  rw [hval]
+  have hi : Summable (fun i : ϱ.Index ↦
+      ∫ y, S.carriedLoop 𝔇 β x W hW n hn i y / κ ∂(ϱ.term i).weighted) := Summable.of_finite
+  exact TermExpansion.hasSum_weight_smul_expect_regroup ϱ.toDensityExpansion.toTermExpansion
+    f hfin (G := fun i y ↦ S.carriedLoop 𝔇 β x W hW n hn i y / κ)
+    hi.hasSum (S.integrable_regroupedStoppingLoop 𝔇 β x W hW n hn κ f hfin hB)
+
+end Regroup
+
+/-- The normalised carried loop is measurable (`measurable_carriedLoop`). -/
+theorem measurable_stoppingLoop (n : ℕ) (hn : n ≤ S.k) (κ : ℂ)
+    (ℓ : (S.historyDensity 𝔇 β x n hn).labelledTerms.Index) :
+    Measurable (S.stoppingLoop 𝔇 β x W hW n hn κ ℓ) :=
+  S.measurable_regroupedStoppingLoop 𝔇 β x W hW n hn κ (S.historyDensity 𝔇 β x n hn).labelOf ℓ
+
 /-- **[WL] `eq:numerator-terms` → `eq:stopping-identity`** for the run of a history: if the total
 mass of `ϱ^h_n` is finite and the carried loop bounded, the convex combination of the expectations
 of the normalised carried loops on the labelled terms is `∫ N_n / (∑_ℓ Z_ℓ · κ)`, the labelled terms
@@ -149,29 +207,9 @@ theorem hasSum_weight_smul_expect_stoppingLoop (n : ℕ) (hn : n ≤ S.k) (κ : 
     HasSum (fun ℓ ↦ (S.historyDensity 𝔇 β x n hn).labelledTerms.weight ℓ •
         ((S.historyDensity 𝔇 β x n hn).labelledTerms.term ℓ).expect
           (S.stoppingLoop 𝔇 β x W hW n hn κ ℓ))
-      (S.stoppingValue 𝔇 β x W hW n hn κ) := by
-  set ϱ := S.historyDensity 𝔇 β x n hn
-  have hint : ∀ ℓ, Integrable (S.stoppingLoop 𝔇 β x W hW n hn κ ℓ)
-      (ϱ.labelledTerms.term ℓ).weighted := fun ℓ ↦
-    ExpansionTerm.integrable_weighted_of_norm_le
-      (ϱ.labelledTerms.mass_ne_top (by rwa [DensityExpansion.totalMass_labelledTerms]) ℓ)
-      (S.measurable_stoppingLoop 𝔇 β x W hW n hn κ ℓ).aestronglyMeasurable
-      (B := B / ‖κ‖) fun p ↦ by
-        change ‖S.carriedLoop 𝔇 β x W hW n hn p.1.1 p.2 / κ‖ ≤ _
-        rw [norm_div]
-        exact div_le_div_of_nonneg_right (hB _ _) (norm_nonneg κ)
-  have hsum : ∑' i : ϱ.Index, ∫ y, S.carriedLoop 𝔇 β x W hW n hn i y / κ ∂(ϱ.term i).weighted =
-      (S.numeratorDensity 𝔇 β x W hW n hn).complexIntegral (fun _ ↦ (1 : ℂ)) / κ :=
-    (tsum_congr fun i ↦ S.integral_carriedLoop_div 𝔇 β x W hW n hn κ i).trans tsum_div_const
-  have hval : S.stoppingValue 𝔇 β x W hW n hn κ = ϱ.totalMass.toReal⁻¹ •
-      ∑' i : ϱ.Index, ∫ y, S.carriedLoop 𝔇 β x W hW n hn i y / κ ∂(ϱ.term i).weighted := by
-    rw [hsum, stoppingValue, Complex.real_smul, Complex.ofReal_inv]
-    ring
-  rw [hval]
-  exact TermExpansion.hasSum_weight_smul_expect_regroup ϱ.toDensityExpansion.toTermExpansion
-    (DensityExpansion.labelOf _) hfin (G := fun i y ↦ S.carriedLoop 𝔇 β x W hW n hn i y / κ)
-    (Summable.of_finite (f := fun i : ϱ.Index ↦
-      ∫ y, S.carriedLoop 𝔇 β x W hW n hn i y / κ ∂(ϱ.term i).weighted)).hasSum hint
+      (S.stoppingValue 𝔇 β x W hW n hn κ) :=
+  S.hasSum_weight_smul_expect_regroupedStoppingLoop 𝔇 β x W hW n hn κ
+    (S.historyDensity 𝔇 β x n hn).labelOf hfin hB
 
 /-- **The supplied data of the labelled terms at the stopping step** ([WL] `def:dressed-loop`,
 `thm:inductive-step`): the form `Ŵ_{ℓ₀} = e^{E_const} [∏ᵢ f^{(i)} + ∑_{𝔅 ≠ ∅} Q(𝔅) w(𝔅)]` of the

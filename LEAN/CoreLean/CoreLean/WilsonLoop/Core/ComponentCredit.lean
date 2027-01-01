@@ -18,6 +18,7 @@ boxes.  [WL] sums the products of these factors over all regions
 
 ## Main statements
 
+* `CubeSystem.componentCredit_mono`: the credit increases with `ι` and `μ`.
 * `Cubes.sum_prod_touchComponents_le`: the sum over the nonempty regions of the product of a
   nonnegative function over their components is at most `e^S - 1`, with its sum `S` over the
   connected unions of cubes.
@@ -56,6 +57,15 @@ open Classical in
 reserve `ι` and the credit `μ` of a box. -/
 def componentCredit (hj : j ≤ C.k) (ι μ : ℝ) (Z : Finset (C.r j hj).Idx) : ℝ :=
   ι + if C.IsBigComponent hj Z then μ * Cubes.boxCount Z else 0
+
+/-- The credit of a component increases with the reserve and with the credit of a box. -/
+theorem componentCredit_mono (hj : j ≤ C.k) {ι ι' μ μ' : ℝ} (hι : ι ≤ ι') (hμ : μ ≤ μ')
+    (Z : Finset (C.r j hj).Idx) : C.componentCredit hj ι μ Z ≤ C.componentCredit hj ι' μ' Z := by
+  unfold componentCredit
+  gcongr
+  split_ifs
+  · gcongr
+  · exact le_rfl
 
 end CubeSystem
 

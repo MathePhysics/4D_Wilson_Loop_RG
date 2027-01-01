@@ -7,7 +7,7 @@ public import CoreLean.WilsonLoop.Proof.StepGroup
 
 ## Main definitions and statements
 
-* `StepGroup.IsMadeAt` excludes the single old members carried by the step.
+* `StepGroup.IsMadeAt` excludes the groups satisfying `StepGroup.IsSingleMember`.
 * `StepGroup.SizeBound` is the cube estimate of [WL] `thm:size-bound`.
 * `StepGroup.tsum_production_le` gives [WL] `eq:size-bound`, including the spare exponent.
 
@@ -73,12 +73,23 @@ namespace StepGroup
 variable {C : CubeSystem} {γ : κ → List (Bond C.size)} {k : ℕ} {hk : k + 1 ≤ C.k}
   {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
   {F : DressedLoopForm t γ (d := d)} {P : Finset (Finset (C.pi (k + 1) hk).Idx)}
-  [Finite κ] (A : StepGroup hk F P)
+
+/-- A group consisting of a single old member and nothing else, excluded from the
+sums of [WL] `thm:size-bound` and `cor:production-bound`. -/
+def IsSingleMember (A : StepGroup hk F P) : Prop :=
+  ∃ W, A.constituents = {.inl (.inl W)}
+
+/-- The single-member case of [WL] `def:groups-of-step` in terms of constituents. -/
+@[simp] theorem isSingleMember_iff (A : StepGroup hk F P) :
+    A.IsSingleMember ↔ ∃ W, A.constituents = {.inl (.inl W)} :=
+  Iff.rfl
+
+variable [Finite κ] (A : StepGroup hk F P)
 
 /-- [WL] `cor:production-bound`. A new group at a traversal or a cube, with the
 single-member groups of `def:groups-of-step` removed. -/
 def IsMadeAt (p : (κ × ℕ) ⊕ (C.pi (k + 1) hk).Idx) : Prop :=
-  (¬ ∃ W, A.constituents = {.inl (.inl W)}) ∧
+  ¬ A.IsSingleMember ∧
     p.elim (fun r ↦ r ∈ A.toInsertionGroup.traversalsAt (C.L ^ (k + 1)))
       (fun Δ ↦ Δ ∈ A.toInsertionGroup.domain)
 

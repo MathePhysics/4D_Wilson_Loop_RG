@@ -117,6 +117,14 @@ def DensityCouplings.HasRegularValues {G : GaugeGroup N} (D : DensityCouplings N
             ℓ.toDomainSeq.layerCellCount ((Nat.lt_succ_iff.1 i.2).trans ℓ.ord_le)
               ((C.r j hj).enlargeSites 1 Ω \ Ω))
 
+/-- The bound `eq:theorem-two` holds with every larger number `E₁`. -/
+theorem DensityCouplings.HasRegularValues.mono {G : GaugeGroup N} {D : DensityCouplings N C}
+    {ℓ : Label C n} {a : ℂ} {hG : G.LieInput} {E E' β' : ℝ} {U : Config N C.size}
+    (h : D.HasRegularValues ℓ a hG E β' U) (hE : E ≤ E') :
+    D.HasRegularValues ℓ a hG E' β' U := fun j hj hj₁ hjn Ω φ hΩ hφ ↦
+  (h j hj hj₁ hjn Ω φ hΩ hφ).trans <| mul_le_mul_of_nonneg_right hE <|
+    sum_nonneg fun _ _ ↦ by positivity
+
 variable [NeZero N] {G : GaugeGroup N}
 
 /-- **The spaces of pairs have the numbers `P₀`, `β_d`, `B_r` and `M_c = L^{mc}`** (Core
@@ -151,6 +159,11 @@ def CoreTerm.HasRegularValues (t : CoreTerm C G n) (c : DensityConstants C G)
     (D : DensityCouplings N C) (E₁ β' : ℝ) : Prop :=
   ∀ x ∈ t.history, t.testFunction c x ≠ 0 →
     D.HasRegularValues t.label (C.spacing 0) c.hG E₁ β' (t.backgroundConfig x)
+
+/-- The bound `eq:theorem-two` of a term holds with every larger number `E₁`. -/
+theorem CoreTerm.HasRegularValues.mono {t : CoreTerm C G n} {c : DensityConstants C G}
+    {D : DensityCouplings N C} {E E' β' : ℝ} (h : t.HasRegularValues c D E β') (hE : E ≤ E') :
+    t.HasRegularValues c D E' β' := fun x hx hχ ↦ (h x hx hχ).mono hE
 
 end WilsonLoop
 

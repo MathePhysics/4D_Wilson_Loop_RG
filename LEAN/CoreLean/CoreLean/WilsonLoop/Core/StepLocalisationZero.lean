@@ -6,11 +6,13 @@ public import CoreLean.SmallPlaquettes
 /-!
 # The localisation field at order zero
 
-## Main statement
+## Main statements
 
-`IsLocalisationSetting.exists_isLocalisationField_zero` constructs the field of [WL]
-`sec:localisation-expansion`, "The step from order zero". The input is read only on the step
-bonds. The background at the block field is the field itself, so the gauge is the identity.
+`exists_isLocalisationField_zero_of_isRegularData` constructs the field of [WL]
+`sec:localisation-expansion`, "The step from order zero", for any region `Ω₁` of the step. The
+input is read only on the step bonds. The background at the block field is the field itself, so the
+gauge is the identity. `IsLocalisationSetting.exists_isLocalisationField_zero` is the case of the
+localisation setting, where the data are regular on the torus.
 
 ## Implementation notes
 
@@ -27,6 +29,8 @@ uses the supremum bound. The spacing is one and each adjoint transport is isomet
 
 @[expose] public section
 
+open Finset
+
 open scoped Matrix.Norms.L2Operator
 
 namespace CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep
@@ -39,12 +43,15 @@ variable {N : ℕ} [NeZero N] {C : CubeSystem} {G : GaugeGroup N} [CompactSpace 
 
 /-- The order-zero field of [WL] `sec:localisation-expansion` is `s(Δ_b)B'(b)` on the step
 bonds. Its differences are bounded with twice the radius of the parameters. The move
-at one is exact for every real input, so the radius `εᵣ` is arbitrary. -/
-theorem IsLocalisationSetting.exists_isLocalisationField_zero
-    (h : S.IsLocalisationSetting K hr hG eMc D c κ ε₁) {ε εᵣ CH : ℝ}
-    (hε : 0 < ε) (hCH : 2 * Real.exp κ ≤ CH) :
+at one is exact for every real input, so the radius `εᵣ` is arbitrary. The region `Ω₁` of the step
+is arbitrary: the data need be regular on the support `Ω₁^∼` of the step only. -/
+theorem exists_isLocalisationField_zero_of_isRegularData (hS : H.MinimiserSetting K hr hG eMc)
+    (hℓ : ℓ.NoLargeFields) (hε₁ : ε₁ ≤ H.cubeTest.a₁v)
+    (hreg : IsRegularData H.cubeTest.hr (ℓ.step σ S.hLR).toDomainSeq S.W.sites
+      (Data.afterStep H.cubeTest.hr 0 hk S.V S.Vn) ε₁)
+    (hκ : 1 ≤ κ) {ε εᵣ CH : ℝ} (hε : 0 < ε) (hCH : 2 * Real.exp κ ≤ CH) :
     ∃ F, S.IsLocalisationField (Real.exp κ) ε εᵣ CH F := by
-  have hR := Real.one_lt_exp_iff.mpr (lt_of_lt_of_le zero_lt_one h.one_le_κ₁)
+  have hR := Real.one_lt_exp_iff.mpr (lt_of_lt_of_le zero_lt_one hκ)
   let F := LocalisationField.ofCube hG (fun _ ↦ C.cellCube 0 hk.le) hR hε
   have hCH' : F.normConst ≤ CH :=
     (show Real.exp κ ≤ 2 * Real.exp κ by linarith [Real.exp_pos κ]).trans hCH
@@ -97,8 +104,18 @@ theorem IsLocalisationSetting.exists_isLocalisationField_zero
     split
     · next hx => rw [S.blockField_apply_of_mem hx, GField.coe_move_apply, hv]
     · next hx =>
-        rw [S.blockField_apply_of_notMem hx, ← S.evaluationField_apply_of_notMem
-          h.minimiserSetting h.noLargeFields h.isStepSetting hx, hv]
+        rw [S.blockField_apply_of_notMem hx, ← S.evaluationField_apply_of_notMem_of_isRegularData
+          hS hℓ hε₁ hreg hx, hv]
         simp
+
+/-- The order-zero field of [WL] `sec:localisation-expansion` in the localisation setting, where the
+data are regular on the torus (`exists_isLocalisationField_zero_of_isRegularData`). -/
+theorem IsLocalisationSetting.exists_isLocalisationField_zero
+    (h : S.IsLocalisationSetting K hr hG eMc D c κ ε₁) {ε εᵣ CH : ℝ}
+    (hε : 0 < ε) (hCH : 2 * Real.exp κ ≤ CH) :
+    ∃ F, S.IsLocalisationField (Real.exp κ) ε εᵣ CH F :=
+  exists_isLocalisationField_zero_of_isRegularData h.minimiserSetting h.noLargeFields
+    (h.isStepSetting.le_a₁v_of_one_le K.one_le_B₃)
+    (fun j hj p hp _ ↦ h.isStepSetting.isRegularData j hj p hp (subset_univ _)) h.one_le_κ₁ hε hCH
 
 end CoreLean.WilsonLoop.HistoryTests.BoundaryChangeStep

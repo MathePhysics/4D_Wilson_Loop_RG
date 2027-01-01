@@ -147,6 +147,17 @@ theorem sum_iteratedDeriv_weightedAction_constCurvatureForm
   · unfold L at hcurl
     simp only [hcurl z hz x hx, sq, mul_ite, mul_zero]
 
+omit [NeZero N] in
+/-- The action with a site weight is analytic in the field at the trivial configuration
+(Supplement `lem:cell-identity`, the form `H^a_z`). -/
+theorem analyticAt_weightedAction_expMul_one (w : Site n → ℝ) (a : ℂ) :
+    AnalyticAt ℂ (fun A : Form1 N n ↦ weightedAction w (expMul a A 1)) 0 := by
+  refine Finset.analyticAt_fun_sum _ fun x _ ↦ Finset.analyticAt_fun_sum _ fun μ _ ↦
+    Finset.analyticAt_fun_sum _ fun ν _ ↦ ?_
+  split_ifs
+  · exact analyticAt_const.mul (analyticAt_actionTerm_expMul _ _ _ _ _ _)
+  · exact analyticAt_const
+
 /-- Supplement `lem:cell-identity`(ii). The Hessian of the weighted action at the
 trivial field, summed over the base points in a cell, on two affine directions. -/
 theorem sum_hessian_weightedAction_constCurvatureForm
@@ -162,12 +173,7 @@ theorem sum_hessian_weightedAction_constCurvatureForm
   let L := constCurvatureForm a x₀ (N := N)
   let w (z : c.Idx) (A : Form1 N n) := weightedAction (c.hat z) (expMul (a : ℂ) A 1)
   let H (z : c.Idx) := fderiv ℂ (fderiv ℂ (w z)) 0
-  have hw (z) : AnalyticAt ℂ (w z) 0 := by
-    refine Finset.analyticAt_fun_sum _ fun x _ ↦ Finset.analyticAt_fun_sum _ fun μ _ ↦
-      Finset.analyticAt_fun_sum _ fun ν _ ↦ ?_
-    split_ifs
-    · exact analyticAt_const.mul (analyticAt_actionTerm_expMul _ _ _ _ _ _)
-    · exact analyticAt_const
+  have hw (z) : AnalyticAt ℂ (w z) 0 := analyticAt_weightedAction_expMul_one _ _
   let B (K K' : Fin 4 → Fin 4 → Mat) :=
     ∑ z ∈ c.pointsIn (π.sites b), H z (L K) (L K')
   let T (K K' : Fin 4 → Fin 4 → Mat) :=

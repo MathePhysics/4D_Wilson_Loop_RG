@@ -16,11 +16,13 @@ the trivial field, lie in the support of all its test functions").  In the Lean 
 is carried by several terms (`Density.labelPart`): the new term of the trivial term with
 `Ω = Λ = 𝕋`, and the terms which the `𝐑`-operation forms from a term with large fields all of whose
 components it treats in the first class (`Label.rLabel`).  The block field of each of them is a
-measure-preserving coordinate of its fields (`DensityTerm.blockEquiv`), so that the
-value of the part is the sum of the values at the trivial field of representatives of their
-integrands continuous there (`Density.hasLabelValue_top`).  This file proves that one of these terms
-in the densities of a history, the term of the trivial term, is itself continuous and positive
-there; that all of them have such representatives is `Proof/TrivialTermRepresentatives.lean`.
+measure-preserving coordinate of its fields (`DensityTerm.blockEquiv`), so that the value of the
+part is the value at the trivial field of one representative of their sum continuous there
+(`Density.hasLabelValue_flatSum`), and it is positive if one of the terms is continuous and positive
+there (`Density.flatSum_representative_pos`).  This file proves that one of these terms in the
+densities of a history, the term of the trivial term, is continuous and positive there.  That each
+of them has a representative continuous there, from which that of the sum is produced
+(`Density.exists_continuousAt_ae_eq_flatSum`), is `Proof/TrivialTermRepresentatives.lean`.
 
 ## Main definitions
 
@@ -357,8 +359,8 @@ integrand continuous at every block field of `topReach n` and positive at `V_n =
 (`Density.HasContinuousPositiveTopTerm`).
 
 The source's value is that of the whole part with the label `ℓ₀`; here one term is asked to be
-positive, the others being nonnegative, which is the form in which the positivity of the value is
-computed (`Density.exists_hasLabelValue_top_pos`).  The term is that of the trivial term
+positive, the others being nonnegative, from which the value of a representative of the flat sum is
+positive (`Density.flatSum_representative_pos`).  The term is that of the trivial term
 (`Density.HistoryIndexing.HasSmallFieldTerm`, `Core/LabelNumbers.lean`), which passes through no
 treated component, so that its integrand reads no data determined only almost everywhere and its
 continuity can be asked pointwise.  The proof is an induction on the order: at the order `0` it is

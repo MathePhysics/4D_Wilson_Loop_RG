@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
+public import Mathlib.Analysis.Complex.Liouville
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 
 /-!
@@ -22,6 +23,8 @@ the bound `ε e^{-κ d(Z)}` of the Core's `thm:polymer-logarithm`, and the hypot
 
 * `Complex.norm_sub_le_two_mul_mul_of_differentiableOn_lineMap`: the bound for a function on a
   vector space.
+* `Complex.norm_sub_le_two_mul_mul_of_differentiableOn`: the same for a function of `t` on the
+  disc `η‖t‖ < 1`, also for `η = 0` (Liouville).
 * `Complex.norm_lineMap_le_of_norm_sub_le`: the interpolation stays in the ball `‖x‖ ≤ w`.
 * `Complex.norm_sub_le_two_mul_mul_of_forall_norm_sub_le`: the bound for a function bounded on a
   polydisc.
@@ -57,6 +60,28 @@ theorem norm_sub_le_two_mul_mul_of_differentiableOn_lineMap {V : Type*} [AddComm
   simp only [lineMap_apply_one, lineMap_apply_zero, sub_zero, norm_one, mul_one,
     div_inv_eq_mul] at h
   linarith
+
+/-- **The lemma of Schwarz on the disc `η‖t‖ < 1`**: if `Φ` is holomorphic on this disc,
+`0 ≤ η ≤ 1`, and bounded by `B` there and at `t = 1`, then `‖Φ 1 - Φ 0‖ ≤ 2 η B`. For `η = 0` the
+disc is the plane, and `Φ` is constant by Liouville's theorem. -/
+theorem norm_sub_le_two_mul_mul_of_differentiableOn {Φ : ℂ → F} (hη₀ : 0 ≤ η) (hη₁ : η ≤ 1)
+    (hΦ : DifferentiableOn ℂ Φ {t | η * ‖t‖ < 1}) (hB : ∀ t, η * ‖t‖ < 1 → ‖Φ t‖ ≤ B)
+    (h1 : ‖Φ 1‖ ≤ B) : ‖Φ 1 - Φ 0‖ ≤ 2 * η * B := by
+  rcases hη₀.eq_or_lt with rfl | hη
+  · have hu : {t : ℂ | 0 * ‖t‖ < 1} = univ := by ext; simp
+    rw [hu, differentiableOn_univ] at hΦ
+    have hb : Bornology.IsBounded (range Φ) :=
+      isBounded_iff_forall_norm_le.2 ⟨B, by rintro _ ⟨t, rfl⟩; exact hB t (by simp)⟩
+    simp [hΦ.apply_eq_apply_of_bounded hb 1 0]
+  have hd : {t : ℂ | η * ‖t‖ < 1} = ball 0 η⁻¹ := by
+    ext t
+    rw [mem_ofPred_eq, mem_ball_zero_iff, mul_comm, ← lt_div_iff₀ hη, one_div]
+  have hl (t : ℂ) : lineMap (0 : ℂ) 1 t = t := by simp [lineMap_apply_ring]
+  have h := norm_sub_le_two_mul_mul_of_differentiableOn_lineMap (L := Φ) (a := 0) (b := 1) hη hη₁
+    (by simpa only [hl, hd] using hΦ) (fun t ht ↦ by
+      rw [hl]
+      exact hB t (by rwa [← hd] at ht)) h1
+  simpa using h
 
 /-- If `‖b - a‖ ≤ η (w - ‖a‖)`, the interpolation `a + t (b - a)` has norm at most `w` for all
 complex `t` with `|t| ≤ η⁻¹` (Supplement, the proof of `lem:quantitative-tools`(iii)). -/

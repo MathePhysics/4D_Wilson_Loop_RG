@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.StepRelativeCosts
 public import CoreLean.WilsonLoop.Proof.ConstructionGenealogy
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
 public import CoreLean.WilsonLoop.Proof.HistoryWeight
+public import CoreLean.WilsonLoop.Proof.TrivialValueBounds
 
 /-!
 # The difference of the constants in the common normalisation
@@ -26,6 +27,7 @@ of two terms using the numbers `Ẽ` of Core `def:local-density`.
   membership of the trivial pair used for these estimates.
 * `StepFrame.Run.HasTrivialPairEstimates` combines the signed identity and the estimates
   for all the large-field terms of the last density.
+* `CoreTerm.expNegConst` is the factor `e^{-E}` of the constant of a term.
 
 ## Main statements
 
@@ -33,10 +35,12 @@ of two terms using the numbers `Ẽ` of Core `def:local-density`.
   components. Their sets of slots can overlap.
 * `CoreTerm.abs_const_sub_le_numbersCost_add` compares arbitrary terms given a bound on
   the change in the entire correction.
-* `StepFrame.Run.exists_hasTrivialValueBounds` (open) asks for constants uniform in the
+* `StepFrame.Run.exists_hasTrivialValueBounds` provides constants uniform in the
   torus, order and run under `StepFrame.HasTrivialPairData`.
 * `StepFrame.Run.HasTrivialPairEstimates.hasConstantComparison` gives the common
   normalisation of [WL] `eq:constant-difference` for `eq:term-majorant`.
+* `StepFrame.Run.exists_hasTermMajorants_of_hasNumbersForm` gives the term majorants of a run,
+  normalised by the term of small fields, with `C_V` chosen before the run.
 
 ## Implementation notes
 
@@ -55,6 +59,8 @@ the label volume, which is at most the volume by descent through the second clas
 noncomputable section
 
 open Finset
+
+open scoped NNReal
 
 namespace CoreLean.WilsonLoop
 
@@ -272,6 +278,87 @@ structure StepFrame.HasTrivialPairData [CompactSpace G.carrier] [NeZero N] (Φ :
   collection : (∑ j : Fin n,
     (C.L : ℝ) ^ (4 * Φ.c.collection.depth C (j + 1)) * |Φ.c.ϱ (j + 1)|) ≤ B
 
+namespace StepFrame.IsStepDensity
+
+variable [NeZero N] [CompactSpace G.carrier] {Φ : StepFrame C G}
+  {Rf : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)} {ϱ : Density C G n}
+  {hn : n ≤ C.k} {E B : ℝ} {i₀ : ϱ.Index}
+
+/-- Both regular families at one order of [WL] `eq:constant-difference`. The missing
+points and the missing domains are covered by the same enlarged large-field region. -/
+theorem norm_regularTrivialValue_sub_le (h : Φ.IsStepDensity Rf ϱ)
+    (hd : Φ.HasTrivialPairData n hn E B) (htop : (ϱ.term i₀).label.NoLargeFields)
+    (i : ϱ.Index) (j : Fin n) :
+    ‖(ϱ.term i).label.regularTrivialValue ϱ.couplings (C.spacing 0) Φ.c.hG j -
+      (ϱ.term i₀).label.regularTrivialValue ϱ.couplings (C.spacing 0) Φ.c.hG j‖ ≤
+      2 ^ 9 * PolymerGrid.D7 * 81 * |E| * (C.L : ℝ) ^ 4 *
+        C.pointCount (j + 1) ((ϱ.term i).label.Z (j + 1)) := by
+  let ℓ := (ϱ.term i).label
+  have hj := j.isLt.trans_le hn
+  have h1 := Nat.succ_pos (j : ℕ)
+  have hi : (C.pi (j + 1) hj).IsUnion (ℓ.innerΛ (j + 1) hj) :=
+    (CubeGrid.isUnion_shrinkSites _ _).of_dvd (C.pi_side_dvd_r hj)
+  have hiΛ : ℓ.innerΛ (j + 1) hj ⊆ ℓ.Λ (j + 1) := CubeGrid.shrinkSites_subset _ _
+  have he := h.isDensity.regular _ hj h1 j.isLt
+  have hec := h.isDensity.regularC _ hj h1 j.isLt
+  rw [Label.regularTrivialValue, Label.regularTrivialValue, htop.innerΛ_eq_univ j.isLt,
+    htop.Λ_eq_univ j.isLt, sum_add_distrib, sum_add_distrib, add_sub_add_comm]
+  refine (norm_add_le _ _).trans ((add_le_add
+    (RegularFamily.norm_sum_sumIn_sub_le _ _ _ _ (C.cells_side_dvd_pi hj) hi hiΛ hd.rate
+      (abs_nonneg Φ.c.E₀) ?_)
+    (RegularFamily.norm_sum_sumIn_sub_le _ _ _ _ (C.cells_side_dvd_pi hj) hi hiΛ hd.rate
+      (abs_nonneg (Φ.c.Ec (j + 1))) ?_)).trans ?_)
+  · intro X hX z hz
+    rw [PairOn.ofCurrent_one]
+    exact (he.norm_le X hX z hz _ (hd.trivial_mem j X hX).1).trans
+      (mul_le_mul_of_nonneg_right (le_abs_self _) (Real.exp_pos _).le)
+  · intro X hX z hz
+    rw [PairOn.ofCurrent_one]
+    exact (hec.norm_le X hX z hz _ (hd.trivial_mem j X hX).2).trans
+      (mul_le_mul_of_nonneg_right (le_abs_self _) (Real.exp_pos _).le)
+  · have hD := PolymerGrid.D7_pos
+    have hL : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
+    have hZ := (h.confined i).pointCount_enlargedZ_le j.isLt h1
+    rw [← add_mul, ← mul_add, Label.compl_innerΛ, ← Scales.pointCount_of_le hj]
+    refine (mul_le_mul (mul_le_mul_of_nonneg_left ((hd.regular j).trans (le_abs_self E))
+      (by positivity)) (Nat.cast_le.2 hZ) (by positivity) (by positivity)).trans ?_
+    rw [Nat.cast_mul, Nat.cast_ofNat]
+    calc
+      _ = 2 ^ 9 * PolymerGrid.D7 * 81 * |E| *
+          C.pointCount (j + 1) (ℓ.Z (j + 1)) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right
+        (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hL)) (by positivity)
+
+/-- The total change of the uncollected 𝐑-terms ([WL] `eq:constant-difference`,
+Core `def:collection`). Each order uses the entire history volume, so orders with
+the same collection scale incur their own coefficients. -/
+theorem norm_rTrivialValue_sub_le (h : Φ.IsStepDensity Rf ϱ)
+    (hd : Φ.HasTrivialPairData n hn E B) (htop : (ϱ.term i₀).label.NoLargeFields)
+    (i : ϱ.Index) :
+    ‖(ϱ.term i).action.rTrivialValue (ϱ.term i).label (C.spacing 0) Φ.c.hG -
+      (ϱ.term i₀).action.rTrivialValue (ϱ.term i₀).label (C.spacing 0) Φ.c.hG‖ ≤
+      2 ^ 9 * PolymerGrid.D7 * 81 * |B| * (ϱ.term i).label.historyVolume univ := by
+  have hD := PolymerGrid.D7_pos
+  rw [TermAction.rTrivialValue, TermAction.rTrivialValue, ← sum_sub_distrib]
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (hd.collection.trans (le_abs_self B))
+      (by positivity : 0 ≤ 2 ^ 9 * PolymerGrid.D7 * 81)) (by positivity))
+  rw [mul_sum, sum_mul]
+  refine norm_sum_le_of_le _ fun j _ ↦ ?_
+  have hj := j.isLt.trans_le hn
+  have h1 := Nat.succ_pos (j : ℕ)
+  rw [h.rTerms_eq i _ hj h1 j.isLt, h.rTerms_eq i₀ _ hj h1 j.isLt]
+  refine TermAction.norm_sum_rDomains_sub_le (h.isDensity.term i).collection
+    (h.isDensity.term i₀).collection htop (h.confined i) j hd.rate (abs_nonneg _)
+    (fun X ↦ Rf (j + 1) hj X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ 1)) ?_
+  intro X hX
+  rw [PairOn.ofCurrent_one]
+  have hb := (h.rFamilies _ hj h1 j.isLt).bounded
+  exact (hb.norm_le X hX _ (hb.trivial_mem X hX)).trans
+    (mul_le_mul_of_nonneg_right (le_abs_self _) (Real.exp_pos _).le)
+
+end StepFrame.IsStepDensity
+
 namespace StepFrame.Run
 
 variable [NeZero N] [CompactSpace G.carrier] {Φ : StepFrame C G}
@@ -323,10 +410,8 @@ structure HasTrivialPairEstimates (i₀ : 𝓡.last.density.Index) (Creg Cr : �
 `eq:constant-difference`, Core `lem:cube-count`, `eq:domain-sum`, `def:collection`).
 The constants depend on the frame bounds, uniformly in the torus, order and run.
 
-Open. For the regular families count the lost collar using `IsStepDensity.confined`
-and sum over domains meeting the large-field region. For 𝐑 use `IsStepDensity.rTerms_eq`,
-`TermAction.rDomains_eq` and `Label.IsCollected`. Domains surviving collection for the
-large-field label must be charged at the collection order. -/
+Both estimates hold for any step density. Each 𝐑-domain is charged either to the
+collar at its own order or to the large-field region at the collection order. -/
 theorem exists_hasTrivialValueBounds (G : GaugeGroup N) [CompactSpace G.carrier] (E B : ℝ) :
   ∃ Creg Cr : ℝ, 0 ≤ Creg + Cr ∧
     ∀ {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L}
@@ -334,7 +419,14 @@ theorem exists_hasTrivialValueBounds (G : GaugeGroup N) [CompactSpace G.carrier]
       Φ.HasTrivialPairData n hn E B → ∀ i₀ : 𝓡.last.density.Index,
       (𝓡.last.density.term i₀).label = Label.top C n hn →
         𝓡.last.density.HasTrivialValueBounds Φ.c.hG i₀ Creg Cr := by
-  sorry
+  have hD := PolymerGrid.D7_pos
+  refine ⟨2 ^ 9 * PolymerGrid.D7 * 81 * |E|, 2 ^ 9 * PolymerGrid.D7 * 81 * |B|,
+    by positivity, ?_⟩
+  intro C Φ op hL s₀ K n hn 𝓡 hd i₀ htop
+  have h := (𝓡.after_isConstructed n le_rfl).isStepDensity
+  have h₀ := Label.noLargeFields_iff_eq_top.2 htop
+  exact ⟨fun i _ ↦ h.norm_regularTrivialValue_sub_le hd h₀ i,
+    fun i _ ↦ h.norm_rTrivialValue_sub_le hd h₀ i⟩
 
 variable {𝓡} {i₀ : 𝓡.last.density.Index} {Creg Cr : ℝ}
 
@@ -359,5 +451,49 @@ theorem HasTrivialPairEstimates.hasConstantComparison
       (h.values.regular i hi) (h.values.remainder i hi))
 
 end StepFrame.Run
+
+/-! ### The normalisation by the term of small fields -/
+
+namespace CoreTerm
+
+variable (t : CoreTerm C G n)
+
+/-- **The factor `e^{-E}` of the constant `E` of a term** (Core `eq:density`; [WL] the proof of
+`prop:large-field-weight`, "The normalisation": the terms are divided by `e^{-E^{ℓ₀}}`, the factor
+of the term of small fields). -/
+def expNegConst : ℝ≥0 :=
+  ⟨Real.exp (-t.action.const), (Real.exp_pos _).le⟩
+
+@[simp]
+theorem coe_expNegConst : (t.expNegConst : ℝ) = Real.exp (-t.action.const) :=
+  rfl
+
+theorem expNegConst_ne_zero : t.expNegConst ≠ 0 :=
+  ne_of_gt (Real.exp_pos _)
+
+end CoreTerm
+
+/-- **The common normalisation of the term majorants on the selected run**
+([WL] `eq:constant-difference`, `eq:term-majorant`). Given uniform frame bounds, choose
+`C_V` before the run. Use the same action identification and the same term of small
+fields for all the large-field terms. The identification for the selected actions and
+the pointwise estimate on the support remain inputs from the construction. -/
+theorem StepFrame.Run.exists_hasTermMajorants_of_hasNumbersForm (G : GaugeGroup N)
+    [NeZero N] [CompactSpace G.carrier] (E B : ℝ) :
+    ∃ CV : ℝ, 0 ≤ CV ∧
+      ∀ {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L}
+        {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn),
+        Φ.HasTrivialPairData n hn E B → ∀ i₀ : 𝓡.last.density.Index,
+        (𝓡.last.density.term i₀).label = Label.top C n hn →
+        𝓡.last.density.HasNumbersForm Φ.c Φ.s.g op K.𝔫.F.γr →
+        ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (E₁ β' A : ℝ),
+          (∀ i : 𝓡.last.density.Index, (𝓡.last.density.term i).label.Z n ≠ ∅ →
+            Φ.HasPointwiseMajorant op heM₁ E₁ β' A (𝓡.last.density.term i) (𝓡.last.form i)) →
+          𝓡.HasTermMajorants heM₁ E₁ β' A CV (𝓡.last.density.term i₀).expNegConst := by
+  obtain ⟨Creg, Cr, hCV, hbounds⟩ := StepFrame.Run.exists_hasTrivialValueBounds G E B
+  refine ⟨Creg + Cr, hCV, ?_⟩
+  intro C Φ op hL s₀ K n hn 𝓡 hdata i₀ htop hform heM₁ E₁ β' A hpoint
+  have h := 𝓡.hasTrivialPairEstimates hCV htop hform (hbounds 𝓡 hdata i₀ htop)
+  exact 𝓡.hasTermMajorants_of_hasPointwiseMajorant hpoint h.hasConstantComparison
 
 end CoreLean.WilsonLoop

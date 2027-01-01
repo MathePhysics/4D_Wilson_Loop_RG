@@ -31,6 +31,9 @@ uses (`HasNearBounds`).
 * `DomainSeq.isShiftOfSize_of_fieldBounds`: upstream's bounds `FieldBounds` of a field are the
   first three numbers of `eq:shift-domain`.
 * `RegularFamily.fieldTerm_toTermFamily`: the value of the family at the pair of `e^{i a₀ 𝐀}`.
+* `exists_ofCurrent_ofLiftForm_mem_pairSpace`: the pairs of the small fields lie in the spaces.
+* `RegularFamily.IsRegular.toTermFamily_gaugePair`: a regular term is gauge invariant at the pairs
+  of the small fields, with values in `𝔤^c`.
 * `exists_hasFieldBounds_toTermFamily`: a family of regular terms is regular at the small fields.
 * `exists_hasNearBounds_toTermFamily`: **Core `prop:near-derivatives` for a family of regular
   terms**, with constants which depend on `(α₀, α₁, E₀)` through `m = min{α₀, α₁, a}` and `E₀` only.
@@ -161,22 +164,26 @@ theorem IsRegular.mono {n : ℕ} [NeZero n] {π c : CubeGrid n} {E : RegularFami
   translationCovariant := hE.translationCovariant.mono h
   permutationCovariant := hE.permutationCovariant.mono h
 
+/-- Every cube of `π_{j+1}` contains a point of `T^{(j+1)}`. -/
+theorem _root_.CoreLean.WilsonLoop.CubeSystem.exists_mem_pointsIn_singleton (C : CubeSystem)
+    {j : ℕ} (hj : j + 1 ≤ C.k) (b : (C.pi (j + 1) hj).Idx) :
+    ∃ z, z ∈ (C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).unionSites {b}) := by
+  have hdvd : (C.cells (j + 1) hj).side ∣ (C.pi (j + 1) hj).side :=
+    pow_dvd_pow C.L (Nat.le_add_left _ _)
+  obtain ⟨z, hz⟩ := CubeGrid.parent_surjective hdvd b
+  exact ⟨z, CubeGrid.mem_pointsIn.2 <| CubeGrid.mem_unionSites.2 <| Finset.mem_singleton.2 <|
+    (CubeGrid.cubeOf_centre_eq_parent hdvd z).trans hz⟩
+
 /-- The constant `E₀` of a family of regular terms on nonempty spaces is nonnegative: a cube of
 `π_{j+1}` is a domain which contains a point of `T^{(j+1)}`. -/
 theorem IsRegular.nonneg {G : GaugeGroup N}
     {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)}
     {𝔘 : PairSets N (C.pi (j + 1) hj)} {E₀ κ : ℝ} (hE : E.IsRegular G 𝔘 E₀ κ)
     (h𝔘 : ∀ X, (𝔘 X).Nonempty) : 0 ≤ E₀ := by
-  set b : (C.pi (j + 1) hj).Idx := 0
-  obtain ⟨q, hq⟩ := h𝔘 {b}
-  have hdvd : (C.cells (j + 1) hj).side ∣ (C.pi (j + 1) hj).side :=
-    pow_dvd_pow C.L (Nat.le_add_left _ _)
-  obtain ⟨z, hz⟩ := CubeGrid.parent_surjective hdvd b
+  obtain ⟨q, hq⟩ := h𝔘 {0}
+  obtain ⟨z, hz⟩ := C.exists_mem_pointsIn_singleton hj 0
   exact nonneg_of_mul_nonneg_left ((norm_nonneg _).trans <|
-    hE.norm_le {b} (Cubes.mem_domains.2 (Cubes.isConn_singleton b)) z
-      (CubeGrid.mem_pointsIn.2 <| CubeGrid.mem_unionSites.2 <| Finset.mem_singleton.2 <|
-        (CubeGrid.cubeOf_centre_eq_parent hdvd z).trans hz) q hq)
-    (Real.exp_pos _)
+    hE.norm_le {0} (Cubes.mem_domains.2 (Cubes.isConn_singleton 0)) z hz q hq) (Real.exp_pos _)
 
 /-- **A family of regular terms of a cube system as a family of terms of upstream** (Core
 `def:regular-terms`): on a domain `X` of `𝐃_{j+1}` the term is that of the cubes of `X`, at the pair
@@ -276,6 +283,38 @@ theorem CubeSystem.pairOnEquiv_symm_fieldPair [NeZero N] (X : Finset (Site C.siz
   rw [← C.pairOnEquiv_symm_restrictPair, hU]
   rfl
 
+variable (C hj) in
+/-- **The points of `T^{(j+1)}` of upstream are the cells of our grid.** -/
+def CubeSystem.levelCellEquiv : Site (MultiscaleAverages.nn
+      (SequenceAverages.hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1)) ≃
+    (C.cells (j + 1) hj).Idx :=
+  Site.castEquiv
+    ((DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)).cellNum_eq_nn hj).symm
+
+/-- The point of the torus of a point of `T^{(j+1)}` is the centre of its cell. -/
+theorem CubeSystem.levelPoint_eq_emb_centre (y : Site (MultiscaleAverages.nn
+      (SequenceAverages.hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1))) :
+    levelPoint C.seqDom (j + 1) y =
+      C.emb ((C.cells (j + 1) hj).centre (C.levelCellEquiv hj y)) := by
+  refine Eq.trans ?_ ((DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0
+    (Nat.zero_le _)).levelPoint_cast hj (C.levelCellEquiv hj y))
+  exact congrArg _ (Site.cast_symm_cast _ _).symm
+
+variable (C) in
+/-- The union of the cubes of a domain `F` is a domain of upstream at the points of `F`. -/
+theorem CubeSystem.toTorus_unionSites_mem_polDomains
+    {y : Site (MultiscaleAverages.nn
+      (SequenceAverages.hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1))}
+    {F : Finset (C.pi (j + 1) hj).Idx} (hF : F ∈ Cubes.domains (C.pi (j + 1) hj).num)
+    (hy : C.levelCellEquiv hj y ∈ (C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).unionSites F)) :
+    C.toTorus ((C.pi (j + 1) hj).unionSites F) ∈
+      polDomains C.seqDom hj (levelPoint C.seqDom (j + 1) y) := by
+  refine (mem_polDomains _ _ _ _).2 ⟨(DomainSeq.isLocDomain_iff
+    (D := DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)) hj).2
+      ⟨F, Or.inr (Cubes.mem_domains.1 hF), rfl⟩, ?_⟩
+  rw [C.levelPoint_eq_emb_centre (hj := hj)]
+  exact Scales.emb_mem_toTorus.2 (CubeGrid.mem_pointsIn.1 hy)
+
 /-- **The domains of upstream which contain a point of `T^{(j+1)}`** are the unions of the cubes of
 the domains of `𝐃_{j+1}` which contain the centre of its cell. -/
 theorem CubeSystem.exists_of_mem_polDomains {y : Site (MultiscaleAverages.nn
@@ -325,6 +364,56 @@ section Main
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
+/-- **The pairs of the small fields lie in the spaces of pairs** (Core `prop:space-stability`(ii) at
+the trivial pair, for the number `‖𝐀‖_X` of `eq:shift-domain`): there are numbers `a, c > 0`, which
+depend on `P₀` only, such that for `0 < α₀, α₁ ≤ a` the pair of `e^{i a₀ 𝐀}` lies in
+`𝔘^c_{j+1}(X; α₀, α₁)` if `‖𝐀‖_X < c min{α₀, α₁}`. -/
+theorem exists_ofCurrent_ofLiftForm_mem_pairSpace (hG : G.LieInput) (R₀ : SeqDom)
+    (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
+    ∃ a c : ℝ, 0 < a ∧ 0 < c ∧ ∀ {C : CubeSystem} (P : PairSpaceParams N C G), C.L = R₀.L →
+      P.setting.consts.SameNumbers P₀ → 28 ≤ C.L →
+    ∀ {j : ℕ} (hj : j + 1 ≤ C.k) {α₀ α₁ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
+    ∀ (F : Finset (C.pi (j + 1) hj).Idx)
+      (A : Fin 4 → Site (SequenceAverages.N0 C.seqDom) → G.lieCSubmodule hG),
+      xNorm (S := C.seqDom) hG (C.toTorus ((C.pi (j + 1) hj).unionSites F)) (j + 1) P.βd A <
+        c * min α₀ α₁ →
+      PairOn.ofCurrent (C.spacing 0 : ℂ) hG ((C.pi (j + 1) hj).unionSites F)
+        (expMul (C.spacing 0 : ℂ) (C.ofLiftForm A) 1) ∈
+          pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites F) α₀ α₁ α₀ := by
+  obtain ⟨a, c, ha, hc, H⟩ := exists_ofCurrent_expMul_mem_pairSpace G hG R₀ P₀ hP₀
+  refine ⟨a, c, ha, hc, fun {C} P hCL hP h28 j hj α₀ α₁ hα₀ hα₁ hα₀a hα₁a F A hA ↦ ?_⟩
+  refine H P hCL hP h28 hj _ hα₀.le hα₁.le hα₀a hα₁a (C.ofLiftForm_mem_lieC A) <|
+    (DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)).isShiftOfSize_of_fieldBounds
+      (mul_pos hc (lt_min hα₀ hα₁)).le ?_
+  have h := fieldBounds_of_xNormF C.seqDom hA.le
+  rw [liftFormL_apply, ← C.cast_ofLiftForm] at h
+  rw [Config.cast_one]
+  exact h
+
+omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
+/-- **A regular term is invariant under the gauge transformations with values in `G` at the pair of
+every small field** (Core `def:regular-terms`(ii)), also at the fields with values in `𝔤^c`. -/
+theorem RegularFamily.IsRegular.toTermFamily_gaugePair {hG : G.LieInput} {C : CubeSystem} {j : ℕ}
+    {hj : j + 1 ≤ C.k} {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)}
+    {𝔘 : PairSets N (C.pi (j + 1) hj)} {E₀ κ : ℝ} (hE : E.IsRegular G 𝔘 E₀ κ)
+    {F : Finset (C.pi (j + 1) hj).Idx} (hF : F ∈ Cubes.domains (C.pi (j + 1) hj).num)
+    {z : (C.cells (j + 1) hj).Idx}
+    (hz : z ∈ (C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).unionSites F))
+    {A : Fin 4 → Site (SequenceAverages.N0 C.seqDom) → G.lieCSubmodule hG}
+    (hA : PairOn.ofCurrent (C.spacing 0 : ℂ) hG ((C.pi (j + 1) hj).unionSites F)
+      (expMul (C.spacing 0 : ℂ) (C.ofLiftForm A) 1) ∈ 𝔘 F)
+    {w : Site (SequenceAverages.N0 C.seqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hw : ∀ x, w x ∈ G.carrier) :
+    E.toTermFamily (C.toTorus ((C.pi (j + 1) hj).unionSites F))
+        (gaugePair C.seqDom w (fieldPair (S := C.seqDom) hG _ (liftForm hG A)))
+        (C.emb ((C.cells (j + 1) hj).centre z)) =
+      fieldTerm hG E.toTermFamily (C.toTorus ((C.pi (j + 1) hj).unionSites F))
+        (C.emb ((C.cells (j + 1) hj).centre z)) A := by
+  rw [E.fieldTerm_toTermFamily hF, E.toTermFamily_apply hF]
+  refine (congrArg (E F · z) ((pairOnEquiv_symm_gaugePair _ w _).trans
+    (congrArg _ (C.pairOnEquiv_symm_fieldPair _ A)))).trans ?_
+  exact hE.gauge_invariant F hF z hz _ hA _ fun x ↦ hw _
+
 /-- **A family of regular terms is regular at the small fields** (Core `prop:near-derivatives`,
 the function of the field; `prop:space-stability`(ii)): there are numbers `a, c > 0`, which depend
 on `P₀` only, such that for `0 < α₀, α₁ ≤ a` the terms of a family of regular terms with the
@@ -338,26 +427,12 @@ theorem exists_hasFieldBounds_toTermFamily (hG : G.LieInput) (R₀ : SeqDom)
       {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
       E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀) E₀ κ →
       HasFieldBounds P.setting.pair hj E.toTermFamily (c * min α₀ α₁) E₀ κ := by
-  obtain ⟨a, c, ha, hc, H⟩ := exists_ofCurrent_expMul_mem_pairSpace G hG R₀ P₀ hP₀
+  obtain ⟨a, c, ha, hc, H⟩ := exists_ofCurrent_ofLiftForm_mem_pairSpace (G := G) hG R₀ P₀ hP₀
   refine ⟨a, c / 2, ha, half_pos hc, ?_⟩
   intro C P hCL hP h28 j hj E α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a hE
   have hm : 0 < c * min α₀ α₁ := mul_pos hc (lt_min hα₀ hα₁)
   have hlt : ∀ {t : ℝ}, t ≤ c / 2 * min α₀ α₁ → t < c * min α₀ α₁ := fun ht ↦ by linarith
-  -- the pairs of the small fields lie in the spaces of pairs
-  have hmem : ∀ (F : Finset (C.pi (j + 1) hj).Idx)
-      (A : Fin 4 → Site (SequenceAverages.N0 C.seqDom) → G.lieCSubmodule hG),
-      xNorm (S := C.seqDom) hG (C.toTorus ((C.pi (j + 1) hj).unionSites F)) (j + 1) P.βd A <
-        c * min α₀ α₁ →
-      PairOn.ofCurrent (C.spacing 0 : ℂ) hG ((C.pi (j + 1) hj).unionSites F)
-        (expMul (C.spacing 0 : ℂ) (C.ofLiftForm A) 1) ∈
-          pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites F) α₀ α₁ α₀ := fun F A hA ↦ by
-    refine H P hCL hP h28 hj _ hα₀.le hα₁.le hα₀a hα₁a (C.ofLiftForm_mem_lieC A) <|
-      (DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)).isShiftOfSize_of_fieldBounds
-        hm.le ?_
-    have h := fieldBounds_of_xNormF C.seqDom hA.le
-    rw [liftFormL_apply, ← C.cast_ofLiftForm] at h
-    rw [Config.cast_one]
-    exact h
+  have hmem := H P hCL hP h28 hj hα₀ hα₁ hα₀a hα₁a
   refine ⟨fun y X hX A hA ↦ ?_, fun y X hX A hA ↦ ?_, fun y X hX A hA w hw ↦ ?_⟩ <;>
     obtain ⟨F, hF, rfl, z, hz, hyz⟩ := C.exists_of_mem_polDomains hX <;> rw [hyz]
   · rw [show fieldTerm hG E.toTermFamily _ _ = _ from
@@ -377,10 +452,7 @@ theorem exists_hasFieldBounds_toTermFamily (hG : G.LieInput) (R₀ : SeqDom)
       exact (DomainSeq.linearSize_toTorus_unionSites
         (D := DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)) hj
         (Or.inr (Cubes.mem_domains.1 hF))).symm
-  · rw [E.fieldTerm_toTermFamily hF, E.toTermFamily_apply hF]
-    refine (congrArg (E F · z) ((pairOnEquiv_symm_gaugePair _ w _).trans
-      (congrArg _ (C.pairOnEquiv_symm_fieldPair _ A)))).trans ?_
-    exact hE.gauge_invariant F hF z hz _ (hmem F A (hlt hA)) _ fun x ↦ hw _
+  · exact hE.toTermFamily_gaugePair hF hz (hmem F A (hlt hA)) hw
 
 /-- **Core `prop:near-derivatives` for a family of regular terms** of the scale `j + 1`, at the
 minimal configurations of the sequence with `Ω₁ = ⋯ = Ω_{j+1} = 𝕋`: there are numbers

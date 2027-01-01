@@ -116,22 +116,11 @@ theorem tsum_nonempty_finsetProd_le_exp_sub_one {S : Type*} (w : S → ℝ≥0�
   classical
   by_cases h : ∑' i, w i = ∞
   · simp [h]
-  have hw := ne_top_of_tsum_ne_top h
-  have hw₀ (i) := ENNReal.toReal_nonneg (a := w i)
-  have hs := ENNReal.summable_toReal h
-  have ht := (summable_finsetProd_of_summable_nonneg hw₀ hs).indicator
-    {s : Finset S | s.Nonempty}
-  rw [← EReal.coe_ennreal_toReal h, EReal.exp_coe, ENNReal.tsum_toReal_eq hw,
-    ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ zero_le_one]
-  refine le_trans ?_ (ENNReal.ofReal_le_ofReal (Real.tsum_nonempty_finsetProd_le hw₀ hs))
-  rw [ENNReal.ofReal_tsum_of_nonneg _ ht]
-  · refine tsum_le_tsum fun s ↦ ?_
-    by_cases h₀ : s = ∅
-    · simp [h₀]
-    rw [Set.indicator_of_mem (show s.Nonempty from nonempty_iff_ne_empty.mpr h₀),
-      ENNReal.ofReal_prod_of_nonneg (fun i _ ↦ hw₀ i), ite_eq_left (nonempty_iff_ne_empty.mpr h₀)]
-    exact prod_le_prod fun i _ ↦ (ENNReal.ofReal_toReal (hw i)).ge
-  · exact fun s ↦ Set.indicator_nonneg (fun t _ ↦ prod_nonneg fun i _ ↦ hw₀ i) s
+  have e := ENNReal.tsum_finsetProd_le_ofReal_exp_tsum w h
+  rw [_root_.tsum_eq_add_tsum_ite ∅, prod_empty] at e
+  rw [← EReal.coe_ennreal_toReal h, EReal.exp_coe]
+  refine le_trans (tsum_congr fun s ↦ ?_).le (ENNReal.le_sub_of_add_le_left ENNReal.one_ne_top e)
+  by_cases hs : s = ∅ <;> simp [nonempty_iff_ne_empty, hs]
 
 /-- Supplement `eq:fixed-family`. A configuration assigns a finite subset of `N d` to
 each member `d`. The fibre estimate is the input from `eq:composite-mass` and the geometry.

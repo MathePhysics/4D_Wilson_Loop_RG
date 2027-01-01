@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.PairFamilies
 * `PairOn.HolomorphicOn.continuousMultilinearMap_comp` and
   `IsCovariantInsertion.continuousMultilinearMap_comp` pass holomorphy and the gauge law
   from the factors to their contraction.
+* `InsertionGroup.mul_card_traversals_le` bounds the exponent of the transport by the size.
 * `InsertionGroup.prodSize_le` bounds the supremum after subtraction plus the absolute
   flat value.
 
@@ -124,6 +125,20 @@ theorem iSup_enorm_sub_smul_add_enorm_le {Y U : X → V} {c : ℂ} {P z : ℝ} (
       rw [mul_assoc, ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat,
         ENNReal.ofReal_mul (Real.exp_pos _).le]
 
+/-- The exponent of the transport in [WL] `cor:production-bound`: since `n(W) ≤ M σ(W)`, a rate
+`a` per traversal with `a M ≤ ν` costs at most `ν σ(W)`. -/
+theorem InsertionGroup.mul_card_traversals_le {n M : ℕ} {κ : Type*} [DecidableEq κ]
+    {γ : κ → List (Bond n)} {g : CubeGrid n} (W : InsertionGroup g γ) {a ν : ℝ}
+    (hM : 0 < M) (hν : 0 ≤ ν) (ha : a * M ≤ ν) :
+    a * (W.traversals M).card ≤ ν * W.size M := by
+  have hM' : (0 : ℝ) < M := by exact_mod_cast hM
+  calc
+    _ = a * M * ((W.traversals M).card / (M : ℝ)) := by
+      rw [mul_assoc, mul_div_cancel₀ _ hM'.ne']
+    _ ≤ ν * W.size M := by
+      rw [size]
+      exact mul_le_mul ha (le_add_of_nonneg_left (Nat.cast_nonneg _)) (by positivity) hν
+
 /-- [WL] `cor:production-bound` for the contraction of `eq:group-product`. On any
 evaluation set, the bound on each transport costs at most `ν σ` in the exponent when
 the rate `a` per traversal satisfies `a M ≤ ν`. -/
@@ -140,13 +155,6 @@ theorem InsertionGroup.prodSize_le [Fintype ι] {n M : ℕ} {κ : Type*} [Decida
   refine iSup_enorm_sub_smul_add_enorm_le (mul_nonneg hν hσ) ?_ (fun x hx ↦ ?_) hc
   · intro x hx
     simpa using T.le_mul_prod_of_opNorm_le_of_le hT fun i ↦ hf i x hx
-  refine (hU x hx).trans (Real.exp_le_exp.mpr ?_)
-  have hM' : (0 : ℝ) < M := by exact_mod_cast hM
-  calc
-    _ = a * M * ((W.traversals M).card / (M : ℝ)) := by
-      rw [mul_assoc, mul_div_cancel₀ _ hM'.ne']
-    _ ≤ ν * W.size M := by
-      rw [size]
-      exact mul_le_mul ha (le_add_of_nonneg_left (Nat.cast_nonneg _)) (by positivity) hν
+  exact (hU x hx).trans (Real.exp_le_exp.mpr (W.mul_card_traversals_le hM hν ha))
 
 end CoreLean.WilsonLoop

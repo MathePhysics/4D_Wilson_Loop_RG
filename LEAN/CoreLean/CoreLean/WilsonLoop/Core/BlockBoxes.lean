@@ -192,6 +192,29 @@ theorem blockIndex_ofs_of_inM (hj : j < k) (y : Site (nn h m k (j + 1))) {v : Fi
     omega
   rw [← e, blockIndex_ofs]
 
+/-- The index of a point in the initial block (Core, `prop:relative-average`(i)). -/
+theorem blockIndex_of_bm (hj : j < k) {y : Site (nn h m k (j + 1))}
+    {s : Site (nn h m k j)}
+    (hs : Bm (up h m k j y) h s) : blockIndex hj s = y := by
+  rw [← StraightExtension.ofs_rep (up h m k j y) h s, blockIndex_ofs_of_inM hj y hs]
+
+/-- The index of a point in the terminal block (Core, `prop:relative-average`(i)). -/
+theorem blockIndex_of_bp (hj : j < k) {y : Site (nn h m k (j + 1))}
+    {s : Site (nn h m k j)} {μ : Fin 4}
+    (hs : Bp (up h m k j y) h μ s) : blockIndex hj s = y + unit _ μ := by
+  have hmem := mem_regB_cPlus_of_bp hs
+  rw [cPlus_up hj] at hmem
+  obtain ⟨v, hv, rfl⟩ := hmem
+  exact blockIndex_ofs_of_inM hj _ hv
+
+/-- The two blocks read by a coarse bond have its two endpoints as indices
+(Core, `prop:relative-average`(i)). -/
+theorem blockIndex_of_inBoxB (hj : j < k) {y : Site (nn h m k (j + 1))}
+    {s : Site (nn h m k j)} {μ : Fin 4}
+    (hs : InBoxB (up h m k j y) h μ s) :
+    blockIndex hj s = y ∨ blockIndex hj s = y + unit _ μ := by
+  exact Or.imp (blockIndex_of_bm hj) (blockIndex_of_bp hj) hs
+
 /-- `blockIndex` is the blocking `WilsonLoop.blockSite` of a lattice, on the lattices `T^{(j)}`. -/
 theorem blockIndex_eq_blockSite (hj : j < k) (s : Site (nn h m k j)) :
     blockIndex hj s = blockSite (2 * h + 1) (nn h m k (j + 1)) s := by
@@ -210,22 +233,7 @@ def readers (hj : j < k) (s : Site (nn h m k j)) (κ : Fin 4) : Finset (Site (nn
 /-- If the average at `(y, κ)` reads a bond which starts at `s`, then `y` is in `readers hj s κ`. -/
 theorem mem_readers_of_boxBond (hj : j < k) {κ ν : Fin 4} {y : Site (nn h m k (j + 1))}
     {s : Site (nn h m k j)} (hb : BoxBond (up h m k j y) h κ ν s) : y ∈ readers hj s κ := by
-  rw [← StraightExtension.ofs_rep (up h m k j y) h s, readers]
-  rcases hb.1 with hs | hs
-  · rw [blockIndex_ofs_of_inM hj y hs]
-    exact mem_insert_self _ _
-  · have hv : InM h (rep (up h m k j y) h s - Pi.single κ ((2 * h + 1 : ℕ) : ℤ)) := fun σ ↦ by
-      by_cases hσ : σ = κ
-      · have := (hs σ).2 hσ
-        subst hσ
-        simp only [Pi.sub_apply, Pi.single_eq_same]
-        omega
-      · have := (hs σ).1 hσ
-        simpa [Pi.single_eq_of_ne hσ] using this
-    have e := blockIndex_ofs_of_inM hj (y + unit _ κ) hv
-    rw [← cPlus_up hj, cPlus, LatticePaths.ofs_ofs, add_sub_cancel] at e
-    rw [e, add_sub_cancel_right]
-    exact mem_insert_of_mem (mem_singleton_self y)
+  rcases blockIndex_of_inBoxB hj hb.1 with e | e <;> simp [readers, e]
 
 /-- The points of the lines of a bond lie in its box. -/
 theorem line_mem_box (hj : j < k) (y : Site (nn h m k (j + 1))) (μ : Fin 4) (x : Pts h) {t : ℕ}

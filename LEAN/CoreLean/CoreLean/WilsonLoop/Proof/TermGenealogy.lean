@@ -40,8 +40,7 @@ numbers only an inequality for one step (`eq:summed-step`) and one for one opera
 * `TermGenealogy.IsPaid.mul_exp_historyVolume`: the numbers `V e^{C P}`, with the history volume
   `P`, satisfy the same inequalities with one unit less of the gain of every step ([WL], the proof
   of `prop:large-field-weight`, "The sum over the histories").
-* `TermGenealogy.historyVolume_label_le_historyVolume`: the volume read from the label of a term,
-  `Label.historyVolume`, is at most the history volume.
+* `TermGenealogy.historyVolume_eq_sum_oldIn` partitions the parent volume among predecessors.
 
 ## Implementation notes
 
@@ -685,6 +684,40 @@ theorem freshHistoryVolume_eq (j : 𝒯.Fresh n)
   rw [freshHistoryVolume, mul_assoc, mul_comm ((C.M * C.R (n + 1)) ^ 4), cubeCount,
     CubeSystem.rCubeCount_mul_eq_pointCount _ (𝒯.isUnion_component j X hX)]
 
+/-- The part of the parent region in a fresh component is the union of its predecessors
+(Core `prop:summed-factors`, [WL] `eq:history-quantities`). -/
+theorem inter_Z_eq_biUnion_oldIn (j : 𝒯.Fresh n)
+    {X : Finset (C.pi (n + 1) (𝒯.freshLabel j).ord_le).Idx}
+    (hX : X ∈ (𝒯.freshLabel j).largeComponents) :
+    (C.pi (n + 1) (𝒯.freshLabel j).ord_le).unionSites X ∩ (𝒯.label (𝒯.stepParent j)).Z n =
+      (𝒯.oldIn j X).biUnion (C.pi n (𝒯.label (𝒯.stepParent j)).ord_le).unionSites := by
+  ext x
+  refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
+  · obtain ⟨hxS, hxZ⟩ := mem_inter.1 hx
+    have hY := Label.compAt_mem_largeComponents hxZ
+    obtain ⟨X', ⟨hX', hYX'⟩, -⟩ := Label.existsUnique_mem_componentsIn n.le_succ
+      (𝒯.label_Z_subset_freshLabel j) hY
+    have hxY := Label.mem_unionSites_compAt hxZ
+    obtain rfl := Label.eq_of_mem_unionSites_of_mem_largeComponents hX hX' hxS
+      ((Label.mem_componentsIn.1 hYX').2 hxY)
+    exact mem_biUnion.2 ⟨_, hYX', hxY⟩
+  · obtain ⟨Z, hZ, hx⟩ := mem_biUnion.1 hx
+    obtain ⟨hZ, hZS⟩ := Label.mem_componentsIn.1 hZ
+    exact mem_inter.2 ⟨hZS hx, Label.unionSites_subset_Z_of_mem_largeComponents hZ hx⟩
+
+/-- Any history ending in the parent region counts each predecessor once
+([WL] `eq:history-quantities`). -/
+theorem historyVolume_eq_sum_oldIn (j : 𝒯.Fresh n)
+    {X : Finset (C.pi (n + 1) (𝒯.freshLabel j).ord_le).Idx}
+    (hX : X ∈ (𝒯.freshLabel j).largeComponents)
+    (R : RegionHistory C n) (hR : R.Z n = (𝒯.label (𝒯.stepParent j)).Z n) :
+    R.historyVolume ((C.pi (n + 1) (𝒯.freshLabel j).ord_le).unionSites X) =
+      ∑ Z ∈ 𝒯.oldIn j X, R.historyVolume ((C.pi n R.ord_le).unionSites Z) := by
+  rw [← R.historyVolume_inter_Z, hR, 𝒯.inter_Z_eq_biUnion_oldIn j hX]
+  exact R.historyVolume_biUnion
+    ((𝒯.label (𝒯.stepParent j)).pairwiseDisjoint_unionSites_largeComponents.subset
+      fun Z hZ ↦ (Label.mem_componentsIn.1 hZ).1)
+
 /-- **The growth at a step of the volume read from the labels**: as for the history volume
 (`freshHistoryVolume_eq`), because a step does not change the regions of the earlier orders. -/
 theorem historyVolume_freshLabel (j : 𝒯.Fresh n)
@@ -694,57 +727,22 @@ theorem historyVolume_freshLabel (j : 𝒯.Fresh n)
       ∑ Z ∈ 𝒯.oldIn j X, (𝒯.label (𝒯.stepParent j)).historyVolume
         ((C.pi n (𝒯.label (𝒯.stepParent j)).ord_le).unionSites Z) +
       C.L ^ 4 * (C.M * C.R (n + 1)) ^ 4 * 𝒯.cubeCount j X := by
-  classical
-  set S := (C.pi (n + 1) (𝒯.freshLabel j).ord_le).unionSites X
-  set ℓ := 𝒯.label (𝒯.stepParent j)
-  -- The part of the old region in `𝒳` is the union of the components in `𝒳`.
-  have hpart : S ∩ ℓ.Z n = (𝒯.oldIn j X).biUnion (C.pi n ℓ.ord_le).unionSites := by
-    ext x
-    refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
-    · obtain ⟨hxS, hxZ⟩ := mem_inter.1 hx
-      have hY := Label.compAt_mem_largeComponents hxZ
-      obtain ⟨X', ⟨hX', hYX'⟩, -⟩ := Label.existsUnique_mem_componentsIn n.le_succ
-        (𝒯.label_Z_subset_freshLabel j) hY
-      have hxY := Label.mem_unionSites_compAt hxZ
-      obtain rfl := Label.eq_of_mem_unionSites_of_mem_largeComponents hX hX' hxS
-        ((Label.mem_componentsIn.1 hYX').2 hxY)
-      exact mem_biUnion.2 ⟨_, hYX', hxY⟩
-    · obtain ⟨Z, hZ, hx⟩ := mem_biUnion.1 hx
-      obtain ⟨hZ, hZS⟩ := Label.mem_componentsIn.1 hZ
-      exact mem_inter.2 ⟨hZS hx, Label.unionSites_subset_Z_of_mem_largeComponents hZ hx⟩
-  have hold : ∑ m ∈ range (n + 1), C.L ^ 4 * C.pointCount m ((𝒯.freshLabel j).Z m ∩ S) =
-      ∑ Z ∈ 𝒯.oldIn j X, ℓ.historyVolume ((C.pi n ℓ.ord_le).unionSites Z) := by
-    have hdisj : (𝒯.oldIn j X : Set _).PairwiseDisjoint (C.pi n ℓ.ord_le).unionSites :=
-      ℓ.pairwiseDisjoint_unionSites_largeComponents.subset
-        fun Z hZ ↦ (Label.mem_componentsIn.1 hZ).1
-    rw [← ℓ.historyVolume_biUnion hdisj, ← hpart, Label.historyVolume_inter_Z]
-    exact sum_congr rfl fun m hm ↦ by
-      rw [𝒯.freshLabel_Z j m (Nat.lt_succ_iff.1 (mem_range.1 hm))]
-  rw [Label.historyVolume, sum_range_succ, hold,
+  rw [Label.historyVolume, sum_range_succ,
     inter_eq_right.2 (Label.unionSites_subset_Z_of_mem_largeComponents hX), mul_assoc, mul_comm
     ((C.M * C.R (n + 1)) ^ 4), cubeCount, CubeSystem.rCubeCount_mul_eq_pointCount _
     (𝒯.isUnion_component j X hX)]
+  refine congrArg (· + _) (Eq.trans ?_ (𝒯.historyVolume_eq_sum_oldIn j hX
+    (𝒯.label (𝒯.stepParent j)).toRegionHistory rfl))
+  exact sum_congr rfl fun m hm ↦ by
+    rw [𝒯.freshLabel_Z j m (Nat.lt_succ_iff.1 (mem_range.1 hm))]
+    rfl
 
 /-- An operation does not increase the volume read from the label.  It can be smaller after the
 operation, if a component is put in the second class. -/
 theorem historyVolume_label_le (i : 𝒯.After (n + 1)) (S : Finset (Site C.size)) :
     (𝒯.label i).historyVolume S ≤ (𝒯.freshLabel (𝒯.opParent i)).historyVolume S :=
-  sum_le_sum fun m _ ↦ Nat.mul_le_mul_left _
-    (Scales.pointCount_mono (inter_subset_inter_right (𝒯.label_Z_subset i m)))
-
-/-- **The volume read from the label is at most the history volume** of a component. -/
-theorem historyVolume_label_le_historyVolume (i : 𝒯.After n) :
-    ∀ X ∈ (𝒯.label i).largeComponents, (𝒯.label i).historyVolume
-      ((C.pi n (𝒯.label i).ord_le).unionSites X) ≤ 𝒯.historyVolume i X := by
-  induction n with
-  | zero => simp [Label.largeComponents_eq_empty_of_Z_eq_empty (Label.Z_zero _)]
-  | succ n ih =>
-    intro X hX
-    rw [𝒯.largeComponents_label i] at hX
-    rw [historyVolume_succ, 𝒯.freshHistoryVolume_eq _ hX]
-    refine (𝒯.historyVolume_label_le i _).trans ((𝒯.historyVolume_freshLabel _ hX).trans_le ?_)
-    gcongr with Z hZ
-    exact ih _ Z (Label.mem_componentsIn.1 hZ).1
+  RegionHistory.historyVolume_le_of_dominates (R := (𝒯.label i).toRegionHistory)
+    (R' := (𝒯.freshLabel (𝒯.opParent i)).toRegionHistory) (𝒯.label_Z_subset i) S
 
 /-- The gain `c_n` of a cube at the step to the order `n + 1` pays for the history volume of the
 cube with the coefficient `B` ([WL], the proof of `prop:large-field-weight`: `C_* L⁴ |𝒳|_{n+1} ≤

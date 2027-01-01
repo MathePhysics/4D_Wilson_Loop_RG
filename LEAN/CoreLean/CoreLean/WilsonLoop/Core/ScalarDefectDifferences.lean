@@ -292,15 +292,13 @@ theorem QstepT_apply_congr (hj : j < k) (V : Config N (nn h m k j))
     {Z Z' : Form1 N (nn h m k (j + 1))}
     (he : ∀ κ y, BoxBond (up h m k j y) h κ μ s → Z κ y = Z' κ y) :
     QstepT h m k j V Z μ s = QstepT h m k j V Z' μ s := by
-  refine sub_eq_zero.1 (ntr_star_mul_self_eq_zero_iff.1 ?_)
-  rw [mul_sub, ntr_sub, sub_eq_zero, ntr_mul_QstepT, ntr_mul_QstepT]
-  congr 1
-  refine sum_congr rfl fun κ _ ↦ sum_congr rfl fun y _ ↦ ?_
-  by_cases hb : BoxBond (up h m k j y) h κ μ s
-  · rw [he κ y hb]
-  · rw [Qstep_apply_eq_zero hj V, zero_mul, zero_mul]
-    exact fun ν z hz ↦ (single1_apply ..).trans
-      (ite_eq_right fun ⟨hν, hs⟩ ↦ hb (hν ▸ hs ▸ hz))
+  refine stepTranspose_apply_congr_right ((2 * h + 1 : ℕ) : ℂ) (Qstep h m k j V) ?_
+  rintro κ y ⟨X, hX⟩
+  apply he
+  by_contra hb
+  refine hX (Qstep_apply_eq_zero hj V ?_)
+  exact fun ν z hz ↦ (single1_apply ..).trans
+    (ite_eq_right fun ⟨hν, hs⟩ ↦ hb (hν ▸ hs ▸ hz))
 
 /-- A bond read by no interior average contributes only the negative fine term to
 Supplement `prop:scalar-defect`. No chart is needed at such a bond. -/
@@ -324,23 +322,9 @@ theorem QstepT_restrictOn_gauge (u : Site (nn h m k j) → GLN)
     {Z Z' : Form1 N (nn h m k (j + 1))}
     (hZ : ∀ κ y, (κ, y) ∈ Form1.bondsIn (· ∈ D) → Z' κ y = Ad (u (up h m k j y)) (Z κ y)) :
     QstepT h m k j (V.gauge u) (Form1.restrictOn (· ∈ D) Z') =
-      AdF1 u (QstepT h m k j V (Form1.restrictOn (· ∈ D) Z)) := by
-  refine sub_eq_zero.mp ((pairForm1_nondegenerate (N := N) (n := nn h m k j) one_pos).1 _ ?_)
-  intro X
-  obtain ⟨B, rfl⟩ : ∃ B, AdF1 u B = X := by
-    refine ⟨AdF1 (fun z ↦ (u z)⁻¹) X, ?_⟩
-    funext μ s
-    simp only [AdF1, ← Ad_mul, mul_inv_cancel, Ad_one]
-  rw [map_sub, LinearMap.sub_apply, sub_eq_zero, SFBounds.pairForm1_AdF1,
-    pairForm1_QstepT, pairForm1_QstepT, pairForm1_apply, pairForm1_apply, pair1, pair1]
-  refine sum_congr rfl fun κ _ ↦ ?_
-  rw [pair0, pair0]
-  refine sum_congr rfl fun y _ ↦ ?_
-  by_cases hy : (κ, y) ∈ Form1.bondsIn (· ∈ D)
-  · rw [Form1.restrictOn_apply_of_mem _ hy, Form1.restrictOn_apply_of_mem _ hy,
-      hQ B κ y hy, hZ κ y hy, ntr_Ad_mul, Ad_inv_Ad]
-  · rw [Form1.restrictOn_apply_of_notMem _ hy, Form1.restrictOn_apply_of_notMem _ hy,
-      zero_mul, zero_mul]
+      AdF1 u (QstepT h m k j V (Form1.restrictOn (· ∈ D) Z)) :=
+  stepTranspose_restrictOn_gauge ((2 * h + 1 : ℕ) : ℂ) (Qstep h m k j V)
+    (Qstep h m k j (V.gauge u)) u (u ∘ up h m k j) (· ∈ D) hQ hZ
 
 /-- Gauge reduction in the proof of Supplement `prop:scalar-defect`, by Core
 `prop:relative-average` (ii). Only the centres of the retained blocks need a unitary

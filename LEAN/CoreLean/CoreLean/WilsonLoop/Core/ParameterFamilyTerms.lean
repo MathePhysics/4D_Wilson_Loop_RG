@@ -5,6 +5,7 @@ public import CoreLean.DataKindBlockNorm
 public import CoreLean.DW2a
 public import CoreLean.WilsonLoop.Core.ParameterFamilyGradient
 public import CoreLean.WilsonLoop.Core.ParameterFamilySource
+public import CoreLean.WilsonLoop.Core.SeqDomSeparation
 public import CoreLean.WilsonLoop.Core.WalkParameters
 
 /-!
@@ -167,6 +168,14 @@ theorem HasWalkTerms.le_RM (h : E.HasWalkTerms) : T.L ≤ T.R * T.L ^ T.mM := by
   have h₁ := h.sep
   have h₂ : 0 < T.L ^ T.mM := Nat.pow_pos T.Lpos
   nlinarith
+
+/-- The walk parameters give the separation for Core `eq:minimiser-transpose`
+(Supplement `prop:two-run-gradients`). -/
+theorem HasWalkTerms.eight_mul_sq_le_RM (h : E.HasWalkTerms) :
+    8 * (T.L : ℝ) ^ 2 ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
+  have hm : 2 ≤ T.mM := by have := h.three_le; omega
+  have hR : 8 ≤ T.R := by have := T.Lpos; have := E.hR; omega
+  exact_mod_cast T.eight_mul_sq_le_RM hm hR
 
 section Summable
 

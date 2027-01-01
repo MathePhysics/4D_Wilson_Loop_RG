@@ -126,6 +126,20 @@ theorem γu_pos : 0 < ν.γu := by
   unfold γu
   positivity
 
+/-- The decreased exponent `γ_u` before Supplement `lem:two-run-vertex` is at most the exponent
+`β₀` of run B from `def:two-run-families`. -/
+theorem γu_le_β₀ : ν.γu ≤ ν.β₀ := by
+  have hβ := ν.β_pos
+  have hd := sub_pos.2 ν.β_lt_β₀
+  have hd₁ : ν.β₀ - ν.β ≤ 1 := by have := ν.β_lt_one; unfold β₀; linarith
+  have h₀ := hβ.trans ν.β_lt_β₀
+  unfold γu
+  rw [div_le_iff₀ (by positivity)]
+  have h₁ : ν.β₀ * (ν.β₀ - ν.β) / (2 * (1 + ν.β₀)) ≤ ν.β₀ := by
+    rw [div_le_iff₀ (by positivity)]
+    exact mul_le_mul_of_nonneg_left (by linarith) h₀.le
+  exact mul_le_mul h₁ (by linarith) hd.le h₀.le
+
 /-- **The numbers are those of the Core** for `L`, the block size `M_w = L^{m_w}` of the walks, the
 exponent `β` and the parameter `κ₁` (Core `def:parameter-operators`(i), `prop:parameter-field`;
 Supplement `lem:two-run-parameter-operators`): `R_X = 50L`, `R_W = 4R_X`, `B_s ≤ C' e^{16κ₁}`, the

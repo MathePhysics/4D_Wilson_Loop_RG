@@ -191,16 +191,26 @@ theorem card_le_mul_card_placeTraversals {s : ℕ} (hs : 0 < s)
           rw [Fin.val_inj.1 hpq]
     _ = s := by simp
 
+/-- **One end cube for each place suffices**: if every bond at the places of `S` meets a cube of
+`Q`, the traversals at `S` meet the cubes of `Q`.  The other end cube of a bond may lie outside
+`Q`. -/
+theorem placeTraversals_subset_biUnion_of_forall_exists [Fintype κ] {s : ℕ}
+    {S : Finset (Σ c, Fin (γ c).length)} {Q : Finset g.Idx}
+    (hS : ∀ p ∈ S, ∃ Δ ∈ Q, Δ ∈ g.bondCubes ((γ p.1).get p.2)) :
+    placeTraversals γ s S ⊆ Q.biUnion (traversalsMeeting g γ s) := by
+  intro t ht
+  obtain ⟨p, hp, rfl⟩ := mem_image.1 ht
+  obtain ⟨Δ, hQ, hΔ⟩ := hS p hp
+  exact mem_biUnion.2 ⟨Δ, hQ, mem_image_of_mem _ (mem_filter.2 ⟨mem_univ _, hΔ⟩)⟩
+
 /-- **The traversals at a set of places meet the cubes of the places**: each of them meets a cube
 of a set which contains the cubes of the places. -/
 theorem placeTraversals_subset_biUnion [Fintype κ] {s : ℕ} {S : Finset (Σ c, Fin (γ c).length)}
     {Q : Finset g.Idx} (hS : placeCubes g γ S ⊆ Q) :
-    placeTraversals γ s S ⊆ Q.biUnion (traversalsMeeting g γ s) := by
-  intro t ht
-  obtain ⟨p, hp, rfl⟩ := mem_image.1 ht
-  obtain ⟨Δ, hΔ⟩ := g.bondCubes_nonempty ((γ p.1).get p.2)
-  exact mem_biUnion.2 ⟨Δ, hS (mem_biUnion.2 ⟨p, hp, hΔ⟩),
-    mem_image_of_mem _ (mem_filter.2 ⟨mem_univ _, hΔ⟩)⟩
+    placeTraversals γ s S ⊆ Q.biUnion (traversalsMeeting g γ s) :=
+  placeTraversals_subset_biUnion_of_forall_exists fun p hp ↦
+    have ⟨Δ, hΔ⟩ := g.bondCubes_nonempty ((γ p.1).get p.2)
+    ⟨Δ, hS (mem_biUnion.2 ⟨p, hp, hΔ⟩), hΔ⟩
 
 /-- The traversals which meet a cube are those which meet its sites. -/
 theorem traversalsMeeting_eq_traversalsMeetingSites [NeZero n] [Fintype κ] (s : ℕ) (Δ : g.Idx) :

@@ -216,7 +216,7 @@ theorem CubeGrid.norm_blockBracket_le [NeZero n] (g : CubeGrid n)
 
 /-- The coarse plaquette is at most twice the scaled fine bound, and the curvature
 error is quadratic (Supplement, `lem:average-curvature`). -/
-private theorem exists_coarse_plaquette_bounds [CompactSpace G.carrier]
+theorem exists_coarse_plaquette_bounds [CompactSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ {n L : ℕ} [NeZero n] [NeZero L], Odd L →
       2 * L + 2 ≤ L * n → ∀ (X : GField G (L * n)) (a : ℝ) (y : Site n) (μ ν : Fin 4)

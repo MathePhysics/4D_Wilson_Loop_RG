@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.EvalPairAgree
 public import CoreLean.WilsonLoop.Core.EvalPairBridge
 public import CoreLean.WilsonLoop.Core.JoinedStepFamily
+public import CoreLean.WilsonLoop.Core.RegularRealPoints
 
 /-!
 # A pair with the explicit conditions on the lattice of a label
@@ -34,7 +35,7 @@ def PairData.onBonds (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₀) (p : Pai
 
 /-- The forms of the second entry of a pair, on the lattice of the label. -/
 def BaseForms.secondForms (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₀) (F : BaseForms N D₀.toSeqDom) : SecondEntryForms N C.size :=
-  ((⟨F.K, F.ψ, F.p⟩ : SecondEntryForms N (SequenceAverages.N0 D₀.toSeqDom)).cast D₀.size_eq_N0.symm).offDiag
+  (F.toSecondEntryForms.cast D₀.size_eq_N0.symm).offDiag
 
 theorem PairData.toConfig_onBonds (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₀) (p : PairData D₀.toSeqDom N) {Y : Finset (Site C.size)} {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn Y) :
     (PairData.onBonds D₀ p Y).toConfig b.1 b.2 = p.Ub b.1 (b.2.cast D₀.size_eq_N0) :=
@@ -93,7 +94,8 @@ theorem ExplicitConditions.isLayerPairRep_onBonds (D₀ : DomainSeq C.toScales C
         exact G.complexified.one_mem
   have hg' := hg.congr hU'
   rw [hΩ, hX] at hE hg'
-  exact IsLayerPairRep.of_explicitConditions_cast D₀ (F := ⟨F.K, F.ψ, F.p⟩) hE ((layerGauges_toTorus_iff D₀).1 hg') hJ hbd
+  exact IsLayerPairRep.of_explicitConditions_cast D₀ (F := F.toSecondEntryForms) hE
+    ((layerGauges_toTorus_iff D₀).1 hg') hJ hbd
 
 end CoreLean.WilsonLoop
 

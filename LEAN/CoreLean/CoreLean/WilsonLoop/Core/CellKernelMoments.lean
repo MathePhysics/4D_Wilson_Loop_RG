@@ -12,9 +12,9 @@ family whose polarisation has vanishing second moments, that the moments
 `T_{μκ,νλ} = ∑_{x,y} n_κ(x) n_λ(y) K_{μν}(x, y)` of the kernel `K` of a cell vanish up to an
 exponentially small error.  This file joins the steps: the coefficients of the part of a cell
 (`HasNearBounds.exists_isDecayingCoeff`), the properties of their kernel
-(`RegularFamily.IsRegular.isCellKernel_partialKernel`), its second moments in the difference of the
-bonds (`RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le`) and the algebra of the
-moments (`IsCellKernel.norm_pairMoment_le`).
+(`RegularFamily.IsInvariant.isCellKernel_partialKernel`), its second moments in the difference of
+the bonds (`RegularFamily.IsInvariant.norm_polarisationPairMoment_cellTotal_le`) and the algebra of
+the moments (`IsCellKernel.norm_pairMoment_le`).
 
 ## Main definitions
 
@@ -23,7 +23,7 @@ moments (`IsCellKernel.norm_pairMoment_le`).
 
 ## Main statements
 
-* `RegularFamily.IsRegular.exists_norm_pairMoment_partialKernel_le`: if the second moments of the
+* `RegularFamily.IsInvariant.exists_norm_pairMoment_partialKernel_le`: if the second moments of the
   polarisation of a family are at most `η`, the moments of the kernel of a cell are at most `M⁴ η`
   up to exponentially small errors.
 
@@ -108,12 +108,82 @@ end CubeSystem
 
 /-- **The moments of the kernel of a cell** (Core `lem:cell-energy`, the proof, "The moments"): for
 a simple group there is a number `C_G`, which depends on the group only, with the following
-property.  Let `𝐄` be a family of regular terms whose total at the minimal configurations is
+property.  Let `𝐄` be a family which is invariant on sets of pairs which contain the small fields
+(`RegularFamily.IsInvariant`, `HasSmallFields`), whose total at the minimal configurations is
 invariant near `0` under the translations of `T^{(j+1)}` and has second moments of at most `η`.
 Then the second derivative of the part of the cell `a` has coefficients `T` whose kernel about the
 centre of the cell has the properties (W), (S), (Perm), (Dec) of `IsCellKernel`, with the constant
 `C_G M⁴ A`, and whose moments `∑_{x,y} n_κ(x) n_λ(y) K_{μν}(x, y)` are at most `M⁴ η` up to
 exponentially small errors. -/
+theorem RegularFamily.IsInvariant.exists_norm_pairMoment_partialKernel_le [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (hG : G.LieInput) :
+    ∃ C_G : ℝ, 0 < C_G ∧ ∀ {C : CubeSystem} {j : ℕ} {hj : j + 1 ≤ C.k} {P : PairSpaceParams N C G}
+      {P₀ : DerivedConstants hG C.L} {r : ℝ} {hr : G.IsLogRadius r} {L : ℕ}
+      {K : MinimiserConstants G r L} {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R]
+      {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)}
+      {𝔘 : PairSets N (C.pi (j + 1) hj)},
+      IsCellTorus P P₀ K hr he R hj →
+      E.IsInvariant G 𝔘 → HasSmallFields hG (C.spacing 0 : ℂ) 𝔘 →
+      ∀ {c : ZoneChart C.seqDom P.setting.pair univ (j + 1) hj} {r₁ A κ₁ δ : ℝ},
+      HasNearBounds c E.toTermFamily r₁ A κ₁ δ → 2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ₁ →
+      ∀ {ρ : ℝ}, 0 < ρ → 2 * ρ ≤ δ → 2 * ρ * C.M ≤ 1 →
+      (∀ s, E.torusTotal (C.spacing 0 : ℂ) hG
+          (torusMovedMinimiser hr hG C.toScales e he R K.a₀v K.a₁v j hj) ∘
+            permField (GaugeGroup.LieSpace hG) (translateBond s) 1 =ᶠ[𝓝 0]
+        E.torusTotal (C.spacing 0 : ℂ) hG
+          (torusMovedMinimiser hr hG C.toScales e he R K.a₀v K.a₁v j hj)) →
+      ∀ {η : ℝ}, (∀ μ ν κ' l, ‖polarisationMoment (E.torusTotal (C.spacing 0 : ℂ) hG
+          (torusMovedMinimiser hr hG C.toScales e he R K.a₀v K.a₁v j hj)) μ ν κ' l‖ ≤ η) →
+      ∀ a : (C.pi (j + 1) hj).Idx,
+        ∃ T : LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) →
+            LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) → ℂ,
+          HasTraceCoefficients (partialForm C.seqDom c E.toTermFamily
+            (C.cellDomains hj
+              (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a))) T ∧
+          IsCellKernel (partialKernel T (C.cellPoint hj a)) (C_G * (C.M : ℝ) ^ 4 * A) ρ ∧
+          ∀ μ κ' ν l, ‖pairMoment (partialKernel T (C.cellPoint hj a)) μ κ' ν l‖ ≤
+            (C.M : ℝ) ^ 4 * (η + N * kernelDecayConst ρ *
+              (A * Real.exp (-(((C.pi (j + 1) hj).num : ℝ) / 4 - 3))) * expMoment 4 2 (ρ / 2)) +
+            10 * ((C.cellNum (j + 1) : ℝ) + 2) ^ 13 * (C_G * (C.M : ℝ) ^ 4 * A *
+              Real.exp (-ρ * ((C.cellNum (j + 1) : ℝ) / 2 - 2))) := by
+  have := hsimple.nontrivial_lieSpace hG
+  obtain ⟨C_G, hC_G, hcoeff⟩ :=
+    HasNearBounds.exists_isDecayingCoeff hG G.isClosed_mats (hsimple.simpleLie hG)
+  refine ⟨C_G, hC_G, ?_⟩
+  intro C j hj P P₀ r hr L K e he R _ E 𝔘 h𝕋 hE h𝔘 c r₁ A κ₁ δ hN
+    hκ₁ ρ hρ hρδ hρM hF η hη a
+  have hD := CubeSystem.cellDomains_subset (hj := hj)
+    (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a)
+  obtain ⟨T, hT, hdec⟩ := hcoeff hN hD (by linarith) hρ.le hρδ
+    (by simpa [CubeSystem.M, C.seqDom_L] using hρM)
+    (fun y hy ↦ CubeSystem.cellDomains_eq_empty_of_notMem_cellPoints hy)
+    (fun y hy ↦ CubeSystem.dist_cellPoint_le hy)
+  rw [CubeSystem.card_cellPoints, Nat.cast_pow] at hdec
+  have hA := hN.nonneg
+  have hKer : IsCellKernel (partialKernel T (C.cellPoint hj a)) _ ρ :=
+    hE.isCellKernel_partialKernel hsimple h𝕋 h𝔘 hN a hT
+    (by positivity) hρ.le hdec
+  refine ⟨T, hT, hKer, fun μ κ' ν l ↦ ?_⟩
+  have hn := (C.toScales.cellNum_eq_nn hj).symm
+  have heven : Even (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1)) :=
+    hn ▸ (even_two_mul _ : Even (C.cellNum (j + 1)))
+  have key := hKer.norm_pairMoment_le heven hρ.le (η := (C.M : ℝ) ^ 4 * (η +
+    N * kernelDecayConst ρ * (A * Real.exp (-(((C.pi (j + 1) hj).num : ℝ) / 4 - 3))) *
+      expMoment 4 2 (ρ / 2))) (fun μ ν κ' l ↦ ?_) μ κ' ν l
+  · rwa [show ((nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1) : ℕ) : ℝ) = C.cellNum (j + 1) from
+      congrArg _ hn] at key
+  have h₁ := hE.norm_polarisationPairMoment_cellTotal_le h𝕋 h𝔘 hN hκ₁ hρ hρδ
+    hρM hF a μ ν κ' l
+  rw [← hN.sum_partialKernel_eq (F := E.cellTotal (C.spacing 0 : ℂ) hG
+    (torusMovedMinimiser hr hG C.toScales e he R K.a₀v K.a₁v j hj) a) hD hn
+    (hE.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi
+      h𝕋.good h𝕋.same h𝕋.le_L h𝕋.orbit h𝕋.fits h𝕋.le_R h𝕋.le_pow c h𝔘 _ _)
+    hT (C.cellPoint hj a), norm_mul, Complex.norm_natCast] at h₁
+  refine (le_mul_of_one_le_left (norm_nonneg _) (Nat.one_le_cast.2 (NeZero.pos N))).trans
+    (h₁.trans ?_)
+  exact mul_le_mul_of_nonneg_left (add_le_add_left (hη μ ν κ' l) _) (by positivity)
+
+/-- Special case of `RegularFamily.IsInvariant.exists_norm_pairMoment_partialKernel_le`. -/
 theorem RegularFamily.IsRegular.exists_norm_pairMoment_partialKernel_le [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (hG : G.LieInput) :
     ∃ C_G : ℝ, 0 < C_G ∧ ∀ {C : CubeSystem} {j : ℕ} {hj : j + 1 ≤ C.k} {P : PairSpaceParams N C G}
@@ -144,43 +214,10 @@ theorem RegularFamily.IsRegular.exists_norm_pairMoment_partialKernel_le [Compact
             (C.M : ℝ) ^ 4 * (η + N * kernelDecayConst ρ *
               (A * Real.exp (-(((C.pi (j + 1) hj).num : ℝ) / 4 - 3))) * expMoment 4 2 (ρ / 2)) +
             10 * ((C.cellNum (j + 1) : ℝ) + 2) ^ 13 * (C_G * (C.M : ℝ) ^ 4 * A *
-              Real.exp (-ρ * ((C.cellNum (j + 1) : ℝ) / 2 - 2))) := by
-  have := hsimple.nontrivial_lieSpace hG
-  obtain ⟨C_G, hC_G, hcoeff⟩ :=
-    HasNearBounds.exists_isDecayingCoeff hG G.isClosed_mats (hsimple.simpleLie hG)
-  refine ⟨C_G, hC_G, ?_⟩
-  intro C j hj P P₀ r hr L K e he R _ E α₀ α₁ E₀ κ h𝕋 hα₀ hα₁ hE c r₁ A κ₁ δ hN
-    hκ₁ ρ hρ hρδ hρM hF η hη a
-  have hD := CubeSystem.cellDomains_subset (hj := hj)
-    (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a)
-  obtain ⟨T, hT, hdec⟩ := hcoeff hN hD (by linarith) hρ.le hρδ
-    (by simpa [CubeSystem.M, C.seqDom_L] using hρM)
-    (fun y hy ↦ CubeSystem.cellDomains_eq_empty_of_notMem_cellPoints hy)
-    (fun y hy ↦ CubeSystem.dist_cellPoint_le hy)
-  rw [CubeSystem.card_cellPoints, Nat.cast_pow] at hdec
-  have hA := hN.nonneg
-  have hKer : IsCellKernel (partialKernel T (C.cellPoint hj a)) _ ρ :=
-    hE.isCellKernel_partialKernel hsimple h𝕋 hα₀ hα₁ hN a hT
-    (by positivity) hρ.le hdec
-  refine ⟨T, hT, hKer, fun μ κ' ν l ↦ ?_⟩
-  have hn := (C.toScales.cellNum_eq_nn hj).symm
-  have heven : Even (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1)) :=
-    hn ▸ (even_two_mul _ : Even (C.cellNum (j + 1)))
-  have key := hKer.norm_pairMoment_le heven hρ.le (η := (C.M : ℝ) ^ 4 * (η +
-    N * kernelDecayConst ρ * (A * Real.exp (-(((C.pi (j + 1) hj).num : ℝ) / 4 - 3))) *
-      expMoment 4 2 (ρ / 2))) (fun μ ν κ' l ↦ ?_) μ κ' ν l
-  · rwa [show ((nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1) : ℕ) : ℝ) = C.cellNum (j + 1) from
-      congrArg _ hn] at key
-  have h₁ := hE.norm_polarisationPairMoment_cellTotal_le h𝕋 hα₀ hα₁ hN hκ₁ hρ hρδ
-    hρM hF a μ ν κ' l
-  rw [← hN.sum_partialKernel_eq (F := E.cellTotal (C.spacing 0 : ℂ) hG
-    (torusMovedMinimiser hr hG C.toScales e he R K.a₀v K.a₁v j hj) a) hD hn
-    (hE.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi
-      h𝕋.good h𝕋.same h𝕋.le_L h𝕋.orbit h𝕋.fits h𝕋.le_R h𝕋.le_pow c hα₀ hα₁ _ _)
-    hT (C.cellPoint hj a), norm_mul, Complex.norm_natCast] at h₁
-  refine (le_mul_of_one_le_left (norm_nonneg _) (Nat.one_le_cast.2 (NeZero.pos N))).trans
-    (h₁.trans ?_)
-  exact mul_le_mul_of_nonneg_left (add_le_add_left (hη μ ν κ' l) _) (by positivity)
+              Real.exp (-ρ * ((C.cellNum (j + 1) : ℝ) / 2 - 2))) :=
+  let ⟨C_G, hC_G, H⟩ := IsInvariant.exists_norm_pairMoment_partialKernel_le hsimple hG
+  ⟨C_G, hC_G, fun h𝕋 hα₀ hα₁ hE ↦ H h𝕋 hE.isInvariant
+    (hasSmallFields_pairSpace h𝕋.good h𝕋.same h𝕋.le_L _ hα₀ hα₁)⟩
 
 end WilsonLoop
 

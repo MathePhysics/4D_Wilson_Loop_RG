@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.IndicatorComparison
 public import CoreLean.WilsonLoop.Proof.ClusterSelections
 public import CoreLean.WilsonLoop.Proof.PolymerCubeSets
+public import CoreLean.WilsonLoop.Proof.StepGroupCovering
 
 /-!
 # The weight of a group — [WL] `lem:group-weight`
@@ -517,7 +518,9 @@ private theorem polymer_injOn :
   intro M hM L hL
   exact A.isTerm.eq_of_polymer_eq A.pairwise_admissible (mem_toRight.1 hM) (mem_toRight.1 hL)
 
-private theorem forgetLinks_injOn :
+/-- Within a group a marked polymer is determined by its polymer vertex, since distinct marked
+polymers of a group have distinct polymers ([WL] `lem:group-weight`). -/
+theorem forgetLinks_injOn :
     Set.InjOn MarkedConstituent.forgetLinks {M | M ∈ A.constituents.toRight} := by
   intro M hM L hL e
   apply A.polymer_injOn hM hL

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChangeOfBackground
+public import CoreLean.WilsonLoop.Core.CurrentDataOscillation
 public import CoreLean.WilsonLoop.Core.CurrentMoveForms
 public import CoreLean.WilsonLoop.Core.DeepMembershipPairs
 public import CoreLean.WilsonLoop.Core.HolderNeighbour
@@ -49,43 +50,15 @@ variable {N : ℕ}
 /-! ### The boxes of the cells of a pair of sites -/
 
 /-- **The box of the cells of a pair of sites lies near the first site**, for cells with offsets
-between `0` and `2`, as those of a site and of a plaquette. -/
+between `0` and `2`, as those of a site and of a plaquette: within the `ℓ^∞`-distance
+`|x - x'|₁ + 2` of `x` (the sharper `ofs_mem_siteBox_of_mem_boxHull` has `|x - x'|_∞ + 2`). -/
 theorem ofs_mem_siteNbhd_of_mem_boxHull {n : ℕ} [NeZero n] {cell : Set (Fin 4 → ℤ)}
     (hc : ∀ o ∈ cell, ∀ ν, o ν ∈ Set.Icc 0 2) {x x' : Site n} {z : Fin 4 → ℤ}
     (hz : z ∈ boxHull (cell ∪ (displacement x x' +ᵥ cell))) :
-    ofs x z ∈ siteNbhd {x} (d1 x x' + 2) := by
-  have hd (ν : Fin 4) : |displacement x x' ν| ≤ d1 x x' := by
-    rw [Int.abs_eq_natAbs, natAbs_displacement]
-    exact_mod_cast single_le_sum (f := fun ν ↦ cd (x ν - x' ν)) (fun _ _ ↦ Nat.zero_le _)
-      (mem_univ ν)
-  have key {p : Fin 4 → ℤ} (hp : p ∈ cell ∪ (displacement x x' +ᵥ cell)) (ν : Fin 4) :
-      |p ν| ≤ d1 x x' + 2 := by
-    have := abs_le.1 (hd ν)
-    rcases hp with hp | ⟨o, ho, rfl⟩
-    · have := hc p hp ν
-      exact abs_le.2 ⟨by linarith [this.1], by linarith [this.2]⟩
-    · have := hc o ho ν
-      simp only [vadd_eq_add, Pi.add_apply]
-      exact abs_le.2 ⟨by linarith [this.1], by linarith [this.2]⟩
-  refine mem_siteNbhd.2 ⟨x, mem_singleton_self x, ?_⟩
-  refine Finset.sup_le fun ν _ ↦ ?_
-  have e : ofs x z ν - x ν = ((z ν : ℤ) : ZMod n) := by simp [ofs]
-  rw [e]
-  refine (cd_intCast_le _).trans ?_
-  obtain ⟨p, hp, p', hp', h₁, h₂⟩ := hz ν
-  zify
-  exact abs_le.2 ⟨(abs_le.1 (key hp ν)).1.trans h₁, h₂.trans (abs_le.1 (key hp' ν)).2⟩
-
-theorem mem_Icc_of_mem_plaqCell {μ ν : Fin 4} {o : Fin 4 → ℤ} (ho : o ∈ plaqCell μ ν) (κ : Fin 4) :
-    o κ ∈ Set.Icc 0 2 := by
-  simp only [plaqCell, Set.mem_insert_iff, Set.mem_singleton_iff] at ho
-  rcases ho with rfl | rfl | rfl | rfl <;> refine ⟨?_, ?_⟩ <;>
-    simp only [Pi.zero_apply, Pi.add_apply, Pi.single_apply] <;> (try split_ifs) <;> norm_num
-
-theorem mem_Icc_of_mem_siteCell {o : Fin 4 → ℤ} (ho : o ∈ siteCell) (κ : Fin 4) :
-    o κ ∈ Set.Icc 0 2 := by
-  obtain rfl := ho
-  simp
+    ofs x z ∈ siteNbhd {x} (d1 x x' + 2) :=
+  mem_siteNbhd.2 ⟨x, mem_singleton_self x,
+    (mem_siteBox.1 (ofs_mem_siteBox_of_mem_boxHull hc hz)).trans
+      (by rw [dinf_comm]; exact Nat.add_le_add_right (dinf_le_d1 x x') 2)⟩
 
 /-! ### Hölder bounds -/
 

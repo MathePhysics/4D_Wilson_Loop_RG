@@ -69,9 +69,12 @@ positions (`CoreLean.WilsonLoop.CyclicArc`), and on the places `(c, p)` of sever
   length.  The choice depends only on the two arcs (`shorterGap`), resp. on the places occupied
   by a marked polymer (`hull`): it is local to the pair or the polymer, so the groups of a union
   of compatible groups are those groups, which is what [WL] `prop:regrouping` uses; and a weight
-  `1` on one choice has sum one, which is all that [WL] uses of the weights.  Nothing later uses
-  the cube-boundary preference, nor a lattice symmetry of the grouping (the symmetries of the
-  flat values, [WL] `lem:flat-values`, are proved on the densities).
+  `1` on one choice has sum one, which is all that the regrouping uses of the weights.  No lattice
+  symmetry of the grouping is used (the symmetries of the flat values, [WL] `lem:flat-values`, are
+  proved on the densities).  The comparison of two runs does use the cube-boundary preference
+  (Supplement `lem:matched-intervals`): the arcs of least start need not correspond in the two runs.
+  The choices of [WL] with all remaining ties are `CyclicArc.hullArcs` and `CyclicArc.addedGaps`
+  (`Proof/GapChoices.lean`), and they correspond (`Proof/MatchedGapChoices.lean`).
 * Positions are `Fin P`, and `x - s` is the subtraction of `Fin P`, modulo `P`.
 
 ## References
@@ -215,7 +218,8 @@ variable (S : Finset (Fin P))
 least start among the shortest ones (`Cubes.arcLen`, `Cubes.arcStart`, the arcs of the hull of a
 set of cubes), read in `Fin P`.  For nonempty `S` it begins and ends at positions of `S`
 (`start_hull_mem`, `pos_pred_len_hull_mem`): it is the complement of a longest run of positions
-not in `S`. -/
+not in `S`.  For the choices of [WL] among several longest runs, by the ends supplied by a cube
+boundary, see `CyclicArc.hullArcs` (`Proof/GapChoices.lean`). -/
 def hull : CyclicArc P where
   start := (ZMod.finEquiv P).symm (Cubes.arcStart (S.map (ZMod.finEquiv P).toEquiv.toEmbedding))
   len := Cubes.arcLen (S.map (ZMod.finEquiv P).toEquiv.toEmbedding)
@@ -300,7 +304,8 @@ theorem pos_len_gapAfter : (gapAfter a b).pos (gapAfter a b).len = b.start :=
 
 /-- **The shorter gap between two arcs** ([WL] `def:groups-of-step`, "the shorter of the two arcs
 of `C_i` between these pieces"): the shorter of `gapAfter a b` and `gapAfter b a`, at equal lengths
-the one with the least start. -/
+the one with the least start.  For the choices of [WL] at equal lengths, by the ends supplied by a
+cube boundary, see `CyclicArc.addedGaps` (`Proof/GapChoices.lean`). -/
 def shorterGap : CyclicArc P :=
   if toLex ((gapAfter a b).len, (gapAfter a b).start) ≤
       toLex ((gapAfter b a).len, (gapAfter b a).start) then

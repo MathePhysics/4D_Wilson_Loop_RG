@@ -12,6 +12,8 @@ public import Mathlib.Tactic.NoncommRing
 * `norm_mul_sub_mul_le_of_norm_le`: `‖p q - p' q'‖ ≤ 2 c δ`, for `‖p‖, ‖q'‖ ≤ c` and
   `‖p - p'‖, ‖q - q'‖ ≤ δ`.
 * `norm_commutator_sub_commutator_le`: `‖[p, q] - [p', q']‖ ≤ 4 c δ`.
+* `norm_commutator_sub_commutator_le_add`: `‖[p, q] - [p', q']‖` is at most
+  `2 (‖p - p'‖ ‖q‖ + ‖p'‖ ‖q - q'‖)`, with separate errors in the two entries.
 -/
 
 public section
@@ -39,3 +41,11 @@ theorem norm_commutator_sub_commutator_le (hp : ‖p‖ ≤ c) (hq : ‖q‖ ≤
   refine (norm_sub_le _ _).trans ?_
   linarith [norm_mul_sub_mul_le_of_norm_le hp hq' h₁ h₂,
     norm_mul_sub_mul_le_of_norm_le hq hp' h₂ h₁]
+
+/-- The difference of two commutators, with separate errors in the two entries. -/
+theorem norm_commutator_sub_commutator_le_add (p q p' q' : R) :
+    ‖(p * q - q * p) - (p' * q' - q' * p')‖ ≤ 2 * (‖p - p'‖ * ‖q‖ + ‖p'‖ * ‖q - q'‖) := by
+  have e : (p * q - q * p) - (p' * q' - q' * p') =
+      ((p - p') * q - q * (p - p')) + (p' * (q - q') - (q - q') * p') := by noncomm_ring
+  rw [e, mul_add]
+  exact (norm_add_le _ _).trans (add_le_add (norm_commutator_le _ _) (norm_commutator_le _ _))

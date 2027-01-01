@@ -66,6 +66,17 @@ open RetainedSmallField
 
 variable {N : ℕ}
 
+/-- **`κ ≥ κ_pol`**, the threshold `polarisationKappa = 2⁹ (6 log 2 + 1) + 2 + 2⁷` of Core
+`lem:polarisation-covering` and `cor:infinite-volume-coefficient`: the Core has `κ ≥ 2¹⁵`. -/
+theorem WLConstantConditions.polarisationKappa_le_κ {L : ℕ} {T : TermConstants}
+    {C : PreCouplingConstants L} {eMc : ℕ} {O : OldTestsConstants}
+    {K : DensityConstructionConstants} (h : WLConstantConditions T C eMc O K) :
+    polarisationKappa ≤ K.κ := by
+  have h₁ := h.two_pow_fifteen_le_κ
+  have h₂ := Real.log_two_lt_d9
+  rw [polarisationKappa]
+  linarith only [h₁, h₂]
+
 /-- **The densities of the histories of a construction have the bound `eq:theorem-two`** (Core
 `thm:inductive`(iii); [WL] `eq:balaban-theorem-two`), with the constants `K`, the numbers `P₀`,
 `β_d`, `B_r`, `M_c = L^{mc}` of the spaces of pairs and the function `E₁`: on every tube setting on
@@ -275,11 +286,7 @@ theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N) [NeZero N]
   filter_upwards [(ZeroCouplingSetting.exists_stepFunctional_fieldEquiv_history (G := G) (L := L)).filter_mono (ZeroCouplingSetting.wlRegime_le_regime G L),
     ZeroCouplingSetting.eventually_le_blockExp fun _ => m₀, ZeroCouplingSetting.eventually_le_eM₁ fun _ => Mc] with P hcov hm₀ hMcP T C hstage eMc O Hc K hc _ P₀ hP₀ βd Br hd
   have hE₀ := K.terms.E₀_pos
-  have hκ : polarisationKappa ≤ K.κ := by
-    have h1 := hc.two_pow_fifteen_le_κ
-    have h2 := Real.log_two_lt_d9
-    rw [polarisationKappa]
-    linarith only [h1, h2]
+  have hκ := hc.polarisationKappa_le_κ
   -- the block sizes of a construction
   by_cases hP : Mc ≤ L ^ eMc ∧ P.e = C.m
   swap

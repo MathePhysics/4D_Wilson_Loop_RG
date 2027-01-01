@@ -6,6 +6,7 @@ public import CoreLean.RetainedConstraintRemainder
 public import CoreLean.RetainedDivergenceFixedPoints
 public import CoreLean.RetainedUnitLatticeLandau
 public import CoreLean.WilsonLoop.Core.ChartSource
+import CoreLean.WilsonLoop.Core.SeqDomSeparation
 
 /-!
 # A source through the derivative of the chart, uniformly — `lem:chart-source`
@@ -34,7 +35,8 @@ of domains.
 **The Dirichlet domain.**  The source allows every wide Dirichlet domain (Core, `def:pair-setting`).
 `chart_source` is stated for the full torus only.  For another wide domain, apply
 `LinearisingTransposeBounds.chart_source` to the bounds of
-`exists_linearisingTransposeBounds_of_isWide`.
+`exists_linearisingTransposeBounds_of_isWide`. For a field given only near a wide union of
+cells of side `M₁ a₀`, see `chart_source_supported` in `ChartSourceSupported`.
 
 ## References
 
@@ -59,7 +61,7 @@ omit [NeZero N] in
 /-- The size of the separation, from `M ≥ L²` and `R ≥ 21L`. -/
 theorem eight_mul_sq_le_separation (hm : 2 ≤ S.mM) (hR : 21 * S.L ≤ S.R) :
     8 * S.L ^ 2 ≤ S.R * S.L ^ S.mM :=
-  Nat.mul_le_mul (by have := S.three_le_L; omega) (Nat.pow_le_pow_right S.Lpos hm)
+  S.eight_mul_sq_le_RM hm (by have := S.Lpos; omega)
 
 /-- A radius `a` which satisfies the conditions of `LinearisingTransposeBounds.of_pairAt` and of
 `LinearisingTransposeBounds.chart_source`. -/
@@ -381,6 +383,48 @@ theorem exists_linearisingTransposeBounds (T : SeqDom) (hG : G.LieInput) (hGc : 
     (retained_critical_first_order_regular U α _ hWide) (hαc.trans (min_le_left _ _))
     fun i x _ ↦ (retained_critical_reference_current_norm hG U hReg hRM i x).trans hαc'
 
+/-- The conclusion of Supplement, `lem:chart-source`, at a field and its current on the
+Dirichlet domain `Ω`. A linearising map exists on a ball of radius larger than `a`. For every
+such chart at an interior point of norm at most `a`, the transpose identity and the weighted
+source estimate hold for both matrix-valued and Lie-algebra-valued test forms. -/
+def HasChartSourceBounds (hG : G.LieInput) (Ω : Set (Tor (ellT S.L S.mT)))
+    (U : Config N (SequenceAverages.N0 S)) (θ a C : ℝ) : Prop :=
+  (∃ r D, a < r ∧ IsLinearisingOn hG Ω U (current (aC S) hG U) r D) ∧
+  ∀ r D, IsLinearisingOn hG Ω U (current (aC S) hG U) r D →
+  ∀ A' : Form1 N (SequenceAverages.N0 S), landauValueNorm (fun _ ↦ 1) (-1) A' < r →
+    landauValueNorm (fun _ ↦ 1) (-1) A' ≤ a →
+  ∀ τ : Form1 N (SequenceAverages.N0 S) →ₗ[ℂ] Form1 N (SequenceAverages.N0 S),
+    IsChartDerivative hG Ω U (current (aC S) hG U) D A' τ →
+  ∀ (K : Form2 N (SequenceAverages.N0 S)) (q : Form1 N (SequenceAverages.N0 S)),
+    (∀ i j x, K i j x = -K j i x) →
+  ∀ w : Bp S → ℝ, landauWeightOfRate θ w →
+  (∃ q' : Form1 N (SequenceAverages.N0 S),
+    (∀ δ, pair1 (aC S) (τ δ)
+        (Ds2 (aC S) (landauChartField hG Ω U (current (aC S) hG U) D A') K + q) =
+      pair1 (aC S) δ (Ds2 (aC S) U K + q')) ∧
+    landauValueNorm w (-3) q' ≤ C * (landauValueNorm (fun _ ↦ 1) (-1) A' *
+      landauValueNorm w (-2) (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2) +
+        landauValueNorm w (-3) q)) ∧
+  ∃ q' : Form1 N (SequenceAverages.N0 S), (∀ i x, q' i x ∈ G.lieC) ∧
+    (∀ δ, (∀ i x, δ i x ∈ G.lieC) →
+      pair1 (aC S) (τ δ)
+          (Ds2 (aC S) (landauChartField hG Ω U (current (aC S) hG U) D A') K + q) =
+        pair1 (aC S) δ (Ds2 (aC S) U K + q')) ∧
+    landauValueNorm w (-3) q' ≤ C * (landauValueNorm (fun _ ↦ 1) (-1) A' *
+      landauValueNorm w (-2) (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2) +
+        landauValueNorm w (-3) q)
+
+/-- Apply Supplement, `lem:chart-source`, with the bounds on the two transposes at the pair
+of `U` and its current. -/
+theorem LinearisingTransposeBounds.hasChartSourceBounds {hG : G.LieInput}
+    {Ω : Set (Tor (ellT S.L S.mT))} {U : Config N (SequenceAverages.N0 S)} {θ a BT CD : ℝ}
+    (h : LinearisingTransposeBounds hG Ω U (current (aC S) hG U) θ a BT CD)
+    (hU : IsGField G U) (hθ : 0 ≤ θ) (hRM : 8 * (S.L : ℝ) ^ 2 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+    (ha : S.L * (3 * a) ≤ 1 / 32) (hBT : 0 ≤ BT) (hCD : 0 ≤ CD) :
+    HasChartSourceBounds hG Ω U θ a (chartSourceConstant N S.L θ a BT CD) := by
+  exact ⟨h.exists_isLinearisingOn, fun r D hD A' hr ha' τ hτ K q hK w hw ↦
+    h.chart_source hU hθ hRM ha hBT hCD hD hr ha' hτ hK q hw⟩
+
 /-- **A source in divergence form through the derivative of the chart** (Supplement,
 `lem:chart-source`), for the full torus as Dirichlet domain.  There are constants, fixed before the
 sequence of domains, such that at every regular field `U` the following holds.  A linearising map
@@ -403,40 +447,16 @@ theorem chart_source (T : SeqDom) (hG : G.LieInput) (hGc : IsClosed G.mats)
       ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
     ∀ (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 ≤ α → RegularField S hG U α →
       S.toDomSeq.RegWide G S.mM U α Set.univ true → (S.L : ℝ) ^ S.mM * α ≤ c →
-      (∃ r D, a < r ∧ IsLinearisingOn hG Set.univ U (current (aC S) hG U) r D) ∧
-      ∀ r D, IsLinearisingOn hG Set.univ U (current (aC S) hG U) r D →
-      ∀ A' : Form1 N (SequenceAverages.N0 S), landauValueNorm (fun _ ↦ 1) (-1) A' < r →
-        landauValueNorm (fun _ ↦ 1) (-1) A' ≤ a →
-      ∀ τ : Form1 N (SequenceAverages.N0 S) →ₗ[ℂ] Form1 N (SequenceAverages.N0 S),
-        IsChartDerivative hG Set.univ U (current (aC S) hG U) D A' τ →
-      ∀ (K : Form2 N (SequenceAverages.N0 S)) (q : Form1 N (SequenceAverages.N0 S)),
-        (∀ i j x, K i j x = -K j i x) →
-      ∀ w : Bp S → ℝ, landauWeightOfRate θ w →
-      (∃ q' : Form1 N (SequenceAverages.N0 S),
-        (∀ δ, pair1 (aC S) (τ δ)
-            (Ds2 (aC S) (landauChartField hG Set.univ U (current (aC S) hG U) D A') K + q) =
-          pair1 (aC S) δ (Ds2 (aC S) U K + q')) ∧
-        landauValueNorm w (-3) q' ≤ C * (landauValueNorm (fun _ ↦ 1) (-1) A' *
-          landauValueNorm w (-2) (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2) +
-            landauValueNorm w (-3) q)) ∧
-      ∃ q' : Form1 N (SequenceAverages.N0 S), (∀ i x, q' i x ∈ G.lieC) ∧
-        (∀ δ, (∀ i x, δ i x ∈ G.lieC) →
-          pair1 (aC S) (τ δ)
-              (Ds2 (aC S) (landauChartField hG Set.univ U (current (aC S) hG U) D A') K + q) =
-            pair1 (aC S) δ (Ds2 (aC S) U K + q')) ∧
-        landauValueNorm w (-3) q' ≤ C * (landauValueNorm (fun _ ↦ 1) (-1) A' *
-          landauValueNorm w (-2) (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2) +
-            landauValueNorm w (-3) q) := by
+      HasChartSourceBounds (S := S) hG Set.univ U θ a C := by
   obtain ⟨mMin, RMin, ϱ, c, θ, a, BT, CD, hm₂, hR₂, hc, hθ, ha, haL, hBT, hCD, h⟩ :=
     exists_linearisingTransposeBounds T hG hGc hconn
   refine ⟨mMin, RMin, ϱ, c, θ, a, chartSourceConstant N T.L θ a BT CD, hc, hθ, ha,
     chartSourceConstant_nonneg _ _ ha.le hBT hCD, ?_⟩
   intro S hSL hm hR hϱ hT U α hα hReg hWide hαc
   have hU := h S hSL hm hR hϱ hT U α hα hReg hWide hαc
-  refine ⟨hU.exists_isLinearisingOn, fun r D hD A' hAr hAa τ hτ K q hK w hw ↦ ?_⟩
   rw [← hSL]
-  exact hU.chart_source hReg.1 hθ.le
+  exact hU.hasChartSourceBounds hReg.1 hθ.le
     (by exact_mod_cast eight_mul_sq_le_separation (hm₂.trans hm) (hSL ▸ hR₂.trans hR))
-    (by rw [hSL]; exact haL) hBT hCD hD hAr hAa hτ hK q hw
+    (by rw [hSL]; exact haL) hBT hCD
 
 end CoreLean.RetainedVariational

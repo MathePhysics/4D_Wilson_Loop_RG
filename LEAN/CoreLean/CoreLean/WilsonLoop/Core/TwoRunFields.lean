@@ -304,6 +304,11 @@ theorem ε_le_one : T.ε ≤ 1 := by
     ((div_le_one T.spacing_pos).2 ?_) ν.γu_pos.le
   exact (T.A.sp_zero ▸ T.A.sp_mono (Nat.zero_le T.n) :)
 
+/-- `(a₀/a_n)^{β₀} ≤ ε_n`, because `γ_u ≤ β₀` (Supplement `prop:two-run-remainder`(ii)). -/
+theorem rpow_β₀_le_ε : (a0 T.A / T.spacing) ^ ν.β₀ ≤ T.ε :=
+  Real.rpow_le_rpow_of_exponent_ge (div_pos (a0_pos T.A) T.spacing_pos)
+    ((div_le_one T.spacing_pos).2 (T.A.sp_zero ▸ T.A.sp_mono (Nat.zero_le T.n))) ν.γu_le_β₀
+
 /-- `a₋₁ ≤ a_n`. -/
 theorem a0_fine_le_spacing : a0 T.shift.fine ≤ T.spacing := by
   rw [← SeqDom.sp_zero, spacing, ← SeqDom.sp_shift T.A T.n]
@@ -329,6 +334,15 @@ theorem norm_smul_le_normB (A : Form1 N (SequenceAverages.N0 T.shift.fine)) :
   rw [Pi.smul_apply, Pi.smul_apply, norm_smul, Complex.norm_real,
     Real.norm_of_nonneg (a0_pos _).le]
   exact h μ x
+
+/-- The norm of run B is nonnegative. -/
+theorem normB_nonneg (X : Form1 N (SequenceAverages.N0 T.shift.fine)) : 0 ≤ T.normB X :=
+  (norm_nonneg _).trans (T.norm_smul_le_normB X)
+
+/-- `‖X‖_{∞,(-1)} ≤ ‖X‖^B_{1,β₀}`. -/
+theorem landauValueNorm_le_normB (X : Form1 N (SequenceAverages.N0 T.shift.fine)) :
+    landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X ≤ T.normB X :=
+  (le_max_left _ _).trans (retainedTripleResponseNorm_field_le _ _ (fun _ ↦ one_pos) _ _)
 
 end Bounds
 
@@ -558,10 +572,7 @@ theorem _root_.CoreLean.Lattices.SeqDom.IsLocalShift.dist_le_of_boxBond {A : Seq
     push_cast
     split_ifs at this <;> omega
   have ha := a0_pos sh.fine
-  have h0 : a0 A = A.L * a0 sh.fine := by
-    have h := A.sp_shift 0
-    simp only [sp, pow_zero, one_mul, pow_one, zero_add] at h
-    exact h.symm
+  have h0 : a0 A = A.L * a0 sh.fine := SeqDom.IsLocalShift.L_mul_a0_fine.symm
   have hL : A.L = 2 * hS A + 1 := L_eq A
   have hd' : (Blocks.dinf z (up (hS A) A.mT (A.k + 1) 0 y) : ℝ) ≤ 2 * A.L := by
     exact_mod_cast hd.trans (by omega)

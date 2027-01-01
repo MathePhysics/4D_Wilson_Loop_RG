@@ -16,6 +16,8 @@ public import CoreLean.WilsonLoop.GaugeGroup.AdUnitary
 ## Main statements
 
 * `Crem_translate` and `Crem_congr` give translation and locality of the box function.
+* `RelativeAverage.exists_norm_Crem_sub_Crem_le`: the remainder is Lipschitz in the field, with a
+  constant proportional to the size of the fields.
 * `Transports.holderNorm_le_two_mul` bounds the Hölder seminorm by the supremum.
 * `exists_norm_grad_firstRemainder_le` gives the local covariant difference estimate.
 * `exists_holder1_firstRemainder_le` gives the scaled global estimate.
@@ -73,6 +75,46 @@ theorem Crem_congr (hn : 4 * h + 2 ≤ n) {U V : Config N n} {A B : Form1 N n}
     (hA : ∀ i z, BoxBond y h μ i z → A i z = B i z) :
     Crem U A y μ h = Crem V B y μ h := by
   rw [Crem, relLog_congr hn hU hA, Qlin_congr hn hU hA, Crem]
+
+open Classical in
+/-- **The remainder of the average is Lipschitz with a small constant** (Core
+`prop:relative-average`(vi), the bound of the derivative of `C(U; ·)`), at one bond:
+`‖C(U; B) - C(U; B')‖ ≤ C b ‖B - B'‖` with the norm of `B - B'` on the box of the bond, if `B` and
+`B'` are at most `b ≤ c` there. -/
+theorem exists_norm_Crem_sub_Crem_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
+    (h : ℕ) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {n : ℕ} [NeZero n], 4 * h + 4 ≤ n →
+      ∀ (U : Config N n), U.IsGaugeField → ∀ (y : Site n) (μ : Fin 4),
+      PlaqBoundHS U (boxR y (loD h) (hiD h μ μ)) c →
+      ∀ (B B' : Form1 N n) {b : ℝ}, 0 ≤ b → b ≤ c →
+      (∀ κ z, BoxBond y h μ κ z → ‖B κ z‖ ≤ b) → (∀ κ z, BoxBond y h μ κ z → ‖B' κ z‖ ≤ b) →
+        ‖Crem U B y μ h - Crem U B' y μ h‖ ≤ C * b * ‖restrictF (B - B') (InBoxB y h μ)‖ := by
+  obtain ⟨_, C, -, hC, H⟩ := MultiscaleAverages.exists_zeroBackgroundAt G hG h
+  have hr := MultiscaleAverages.movedAverageRadius_pos G hG h
+  refine ⟨MultiscaleAverages.movedAverageRadius G hG h / 2, C, by positivity, hC, ?_⟩
+  intro n _ hn U hU y μ hP B B' b hb hbc hB hB'
+  -- The remainder reads the restriction of the form to the box.
+  have hres (A : Form1 N n) : Crem U (restrictF A (InBoxB y h μ)) y μ h = Crem U A y μ h :=
+    Crem_congr (by omega) (fun _ _ _ ↦ rfl) fun _ _ hz ↦ restrictF_box_apply _ hz
+  have hZ (Z : Form1 N n) (hZ : Z ∈ Metric.closedBall 0 b) :=
+    H U hU hn y μ (hP.mono subset_rfl (by linarith)) Z ((norm_restrictF_le _ _).trans_lt
+      ((mem_closedBall_zero_iff.1 hZ).trans_lt (by linarith)))
+  have hdiff (Z) (h' : Z ∈ Metric.closedBall 0 b) :
+      DifferentiableAt ℂ (fun W ↦ Crem U W y μ h) Z :=
+    (hZ Z h').diff.sub ((Qlin U y μ h).differentiableAt.const_smul ((2 * h + 1 : ℕ) : ℂ))
+  have hder (Z) (h' : Z ∈ Metric.closedBall 0 b) :
+      ‖fderiv ℂ (fun W ↦ Crem U W y μ h) Z‖ ≤ C * b := by
+    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun W ↦
+      ((hZ Z h').deriv_le W).trans ?_
+    have := (norm_restrictF_le Z (InBoxB y h μ)).trans (mem_closedBall_zero_iff.1 h')
+    have := norm_restrictF_le W (InBoxB y h μ)
+    gcongr
+  have hmvt := (convex_closedBall (0 : Form1 N n) b).norm_image_sub_le_of_norm_fderiv_le hdiff hder
+    (mem_closedBall_zero_iff.2 (norm_restrictF_box_le hb hB'))
+    (mem_closedBall_zero_iff.2 (norm_restrictF_box_le hb hB))
+  have hsub : restrictF B (InBoxB y h μ) - restrictF B' (InBoxB y h μ) =
+      restrictF (B - B') (InBoxB y h μ) := (map_sub (restrictBoxL y h μ) B B').symm
+  simpa only [hres, hsub] using hmvt
 
 /-- Core `prop:relative-average`(ii), with the input restricted after changing gauge. -/
 private theorem exists_Crem_gauge (h : ℕ) :
@@ -170,13 +212,16 @@ private theorem exists_Crem_comparison [NeZero N] (G : GaugeGroup N) (hG : IsClo
   classical
   obtain ⟨r, hr, hgauge⟩ := exists_Crem_gauge (N := N) h
   obtain ⟨s, K, hs, hK, hbg⟩ := exists_Crem_background (N := N) h
-  obtain ⟨C₂, C₃, h₂, h₃, H⟩ := exists_zeroBackgroundAt G hG h
+  obtain ⟨C₂, _, h₂, -, H⟩ := exists_zeroBackgroundAt G hG h
+  obtain ⟨t, C₃, ht, h₃, hlip⟩ := exists_norm_Crem_sub_Crem_le G hG h
   have hR := movedAverageRadius_pos G hG h
-  let c := min (min r s) (movedAverageRadius G hG h / 2)
+  let c := min (min r s) (min t (movedAverageRadius G hG h / 2))
   have hc : 0 < c := by unfold c; positivity
   have cr : c ≤ r := (min_le_left _ _).trans (min_le_left _ _)
   have cs : c ≤ s := (min_le_left _ _).trans (min_le_right _ _)
-  have cR : c < movedAverageRadius G hG h := (min_le_right _ _).trans_lt (half_lt_self hR)
+  have ct : c ≤ t := (min_le_right _ _).trans (min_le_left _ _)
+  have cR : c < movedAverageRadius G hG h :=
+    ((min_le_right _ _).trans (min_le_right _ _)).trans_lt (half_lt_self hR)
   refine ⟨c, C₂ + (K + C₃), hc, by positivity, ?_⟩
   intro n _ hn U V hU hV y μ q b hq hq₁ hb hbc hP hP' u hu hW B D hB hD hΔ
   have hqc := mul_le_of_le_one_right hc.le hq₁
@@ -189,7 +234,7 @@ private theorem exists_Crem_comparison [NeZero N] (G : GaugeGroup N) (hG : IsClo
     gcongr
     exact le_add_of_nonneg_right (by positivity)
   refine ⟨hnorm U hU hP B hB, hnorm V hV hP' D hD, ?_⟩
-  -- Use a single closed ball of fields in the original box for the mean value estimate.
+  -- Restrict both fields to the original box, the second one after the change of gauge.
   let E := restrictBoxL y h μ (AdF u D)
   let F := restrictBoxL y h μ B
   have hE : ‖E‖ ≤ b := norm_restrictF_box_le hb fun i z hz ↦ by
@@ -207,22 +252,10 @@ private theorem exists_Crem_comparison [NeZero N] (G : GaugeGroup N) (hG : IsClo
   -- Change the background at fixed E, then change the field at fixed U.
   have h₁ := hbg hn U (V.gauge u) hU y μ q hq hq₁ (hP.mono Set.Subset.rfl (hqc.trans cs))
     (fun i z hz ↦ (hW i z hz).trans (mul_le_mul_of_nonneg_right cs hq)) E (hE.trans (hbc.trans cs))
-  have H' (Z : Form1 N n) (hz : Z ∈ closedBall 0 b) :=
-    H U hU hn y μ (hP.mono Set.Subset.rfl (hqc.trans cR.le)) Z
-      ((norm_restrictF_le _ _).trans_lt ((mem_closedBall_zero_iff.mp hz).trans_lt
-        (hbc.trans_lt cR)))
-  have hdiff (Z : Form1 N n) (hz : Z ∈ closedBall 0 b) :
-      DifferentiableAt ℂ (fun W ↦ Crem U W y μ h) Z :=
-    (H' Z hz).diff.sub ((Qlin U _ μ h).differentiableAt.const_smul ((L₁ h : ℂ)))
-  have hder (Z : Form1 N n) (hz : Z ∈ closedBall 0 b) :
-      ‖fderiv ℂ (fun W ↦ Crem U W y μ h) Z‖ ≤ C₃ * b := by
-    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun W ↦
-      ((H' Z hz).deriv_le W).trans ?_
-    have := (norm_restrictF_le Z (InBoxB y h μ)).trans (mem_closedBall_zero_iff.mp hz)
-    exact mul_le_mul (mul_le_mul_of_nonneg_left this h₃) (norm_restrictF_le _ _)
-      (norm_nonneg _) (by positivity)
-  have h₂' := (convex_closedBall (0 : Form1 N n) b).norm_image_sub_le_of_norm_fderiv_le
-    hdiff hder (mem_closedBall_zero_iff.mpr hF) (mem_closedBall_zero_iff.mpr hE)
+  have h₂' := (hlip hn U hU y μ (hP.mono Set.Subset.rfl (hqc.trans ct)) E F hb (hbc.trans ct)
+    (fun i z hz ↦ (boxBond_le_norm E i z hz).trans hE)
+    fun i z hz ↦ (boxBond_le_norm F i z hz).trans hF).trans
+      (mul_le_mul_of_nonneg_left ((norm_restrictF_le _ _).trans hEF) (by positivity))
   rw [← he, ← hf]
   refine (norm_sub_le_norm_sub_add_norm_sub _ (Crem U E y μ h) _).trans
     ((add_le_add h₁ h₂').trans ?_)

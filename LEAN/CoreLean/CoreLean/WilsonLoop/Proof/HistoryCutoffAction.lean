@@ -17,15 +17,20 @@ which may be smaller than `Λ_j` (`CubeSystem.IsRegionCutoff`, the implementatio
 `eq:theorem-two`, and `ψ_j` supported in the collar `Λ_j ∖ Λ_j^{∼-1}`.  For a nested label the
 collar lies in `Ω_j ∖ Ω_{j+1}` (`Label.IsNested.Λ_sdiff_innerΛ_subset`, the role of [WL]
 `lem:regions`(ii)), whose plaquettes are of the size of the layer `j`, so that
-`|A(ψ_j, U)| ≤ 6 (√N L² ε)² #Γ_j`.
+`|A(ψ_j, U)| ≤ 6 (√N L² ε)² N_j(Λ_j ∖ V)` for the part `ψ_j = φ_j - 1_V φ_j` outside any
+`V ⊇ Λ_j^{∼-1}`, with the number `N_j(Λ_j ∖ V) ≤ #Γ_j` of the points of `Γ_j` whose cells meet
+`Λ_j ∖ V`.
 
 ## Main statements
 
 * `IsCutoffBetween.indicator`: a cut-off function between `S` and `T`, cut at a set `V ⊇ S`, is
   one between `S` and `V`.
 * `Label.IsNested.Λ_sdiff_innerΛ_subset`: the collar `Λ_j ∖ Λ_j^{∼-1}` lies in `Ω_j ∖ Ω_{j+1}`.
-* `Label.LayerPlaquettesLE.norm_weightedAction_le_card_layer`: the action with a weight
-  `|ψ| ≤ 1` supported in `Ω_j ∖ Ω_{j+1}` is at most `6 (√N L² ε)² #Γ_j`.
+* `Label.LayerPlaquettesLE.norm_weightedAction_le_layerCellCount`: the action with a weight
+  `|ψ| ≤ 1` supported in `A ∩ (Ω_j ∖ Ω_{j+1})` is at most `6 (√N L² ε)² N_j(A)`;
+  `Label.LayerPlaquettesLE.norm_weightedAction_le_card_layer`: at most `6 (√N L² ε)² #Γ_j`.
+* `Label.LayerPlaquettesLE.norm_weightedAction_sub_indicator_le_layerCellCount`: the action of
+  the part of `φ_j` outside `V ⊇ Λ_j^{∼-1}` is at most `6 (√N L² ε)² N_j(Λ_j ∖ V)`.
 * `DensityCouplings.HasRegularValues.norm_firstRegularPart_le_add`: Core `eq:theorem-two` summed
   over the scales, with any cut-off functions `φ'_j` of `Λ_j^{∼-1}`, and the actions of
   `φ_j - φ'_j` as the correction.
@@ -38,8 +43,12 @@ collar lies in `Ω_j ∖ Ω_{j+1}` (`Label.IsNested.Λ_sdiff_innerΛ_subset`, th
 
 [WL] `prop:large-field-weight` applies `eq:theorem-two` with `φ = φ_j` directly; this needs
 `φ_j = 0` outside `(Λ_j^{∼-1})^∼`, which `Label.IsCutoff` does not give.  The correction
-`6 b (√N L² ε)² ∑_j #Γ_j` accounts for it, with `|β_j| ≤ b`; it is of the form of the term of
-`eq:theorem-two` and is paid by the same numbers `𝖤(X)` of the components.
+`6 b (√N L² ε)² ∑_j #Γ_j` accounts for it, with `|β_j| ≤ b`.  This bound by the full layers adds
+`6 b (√N L² ε)²` to the coefficient `E₁ (1 - L^{-β'})⁻¹` of `∑_j #Γ_j` in `eq:theorem-two`, so it
+does not by itself show that the correction is paid by the numbers `𝖤(X)` of the components.
+The sharper count `N_j(Λ_j ∖ V)` with `V = (Λ_j^{∼-1})^∼` charges only the cells of `Γ_j` which
+meet the collar outside `(Λ_j^{∼-1})^∼`, to be counted together with the points of the layers
+which `eq:theorem-two` counts.
 
 ## References
 
@@ -160,51 +169,103 @@ theorem DensityCouplings.HasRegularValues.norm_firstRegularPart_le_of_isRegionCu
 
 variable [NeZero N]
 
+/-- **The action with a weight supported in `A ∩ (Ω_j ∖ Ω_{j+1})`, by the cells meeting `A`**: for
+`1 ≤ j`, a weight `|ψ| ≤ 1` which vanishes outside `A` and outside `Ω_j ∖ Ω_{j+1}`, and plaquettes
+of the layers bounded by `ε` (`Label.LayerPlaquettesLE`) with `√N L² ε ≤ 1/2`,
+`|A(ψ, U)| ≤ 6 (√N L² ε)² N_j(A)`, with the number `N_j(A)` of the points of `Γ_j` whose cells meet
+`A` (`DomainSeq.layerCellCount`).  The plaquettes based in `Ω_j ∖ Ω_{j+1}` are at most
+`√N L² ε / L^{2j}`, and the `L^{4j} N_j(A)` sites of the cells of `Γ_j` which meet `A` cover the
+support (Core `sec:regular-values`, "The counterterm by base points", for a single layer).  The
+set `A` need not be a union of cells. -/
+theorem Label.LayerPlaquettesLE.norm_weightedAction_le_layerCellCount {U : GField G C.size}
+    {ε : ℝ} (hU : ℓ.LayerPlaquettesLE U fun _ ↦ ε)
+    (hsmall : Real.sqrt N * ((C.L : ℝ) ^ 2 * ε) ≤ 1 / 2) {j : ℕ} (hj : j ≤ C.k) (hj₁ : 1 ≤ j)
+    {A : Finset (Site C.size)} {ψ : Site C.size → ℝ} (hψ : ∀ x, |ψ x| ≤ 1)
+    (hA : ∀ x, ψ x ≠ 0 → x ∈ A) (hsupp : ∀ x, ψ x ≠ 0 → x ∈ ℓ.Ω j \ ℓ.Ω (j + 1)) :
+    ‖weightedAction ψ U.toConfig‖ ≤
+      6 * (Real.sqrt N * ((C.L : ℝ) ^ 2 * ε)) ^ 2 * ℓ.toDomainSeq.layerCellCount hj A := by
+  classical
+  set a := Real.sqrt N * ((C.L : ℝ) ^ 2 * ε)
+  have hL : 0 < (C.L : ℝ) := by exact_mod_cast C.L_pos
+  have hLj : 0 < ((C.L : ℝ) ^ j) ^ 2 := by positivity
+  have ht : a / ((C.L : ℝ) ^ j) ^ 2 ≤ 1 / 2 := by
+    rcases le_or_gt 0 a with ha | ha
+    · exact (div_le_self ha (one_le_pow₀ (one_le_pow₀ (by exact_mod_cast C.L_pos)))).trans hsmall
+    · exact (div_neg_of_neg_of_pos ha hLj).le.trans (by norm_num)
+  -- The plaquettes based in `Ω_j ∖ Ω_{j+1}` are at most `a / L^{2j}`.
+  have h1 : ‖weightedAction ψ U.toConfig‖ ≤
+      ∑ x ∈ univ.filter fun x ↦ ψ x ≠ 0, 6 * (a / ((C.L : ℝ) ^ j) ^ 2) ^ 2 :=
+    norm_weightedAction_le_sum_sq hψ (fun _ _ ↦ ht) fun x hx μ ν hμν ↦ by
+      have hx' := hsupp x hx
+      have hU' := hU.norm_plaq_sub_one_le (ℓ.toDomainSeq.Ω_anti hj₁ (mem_sdiff.1 hx').1) hμν.ne
+      rwa [← ℓ.toDomainSeq.mem_sdiff_iff_eq_sc.1 hx'] at hU'
+  -- The support lies in the `N_j(A)` cells of the layer which meet `A`, of `L^{4j}` sites each.
+  have h2 : #(univ.filter fun x ↦ ψ x ≠ 0) ≤
+      ℓ.toDomainSeq.layerCellCount hj A * (C.L ^ j) ^ 4 := by
+    rw [DomainSeq.layerCellCount, ← Scales.cells_side j hj, ← CubeGrid.card_unionSites]
+    refine card_le_card fun x hx ↦ CubeGrid.mem_unionSites.2 (mem_inter.2 ⟨?_, ?_⟩)
+    · exact ℓ.toDomainSeq.cubeOf_mem_layer_iff_mem_sdiff.2 (hsupp x (mem_filter.1 hx).2)
+    · exact CubeGrid.mem_meeting_iff_exists_cubeOf_eq.2 ⟨x, hA x (mem_filter.1 hx).2, rfl⟩
+  refine h1.trans ?_
+  rw [sum_const, nsmul_eq_mul]
+  calc _ ≤ (ℓ.toDomainSeq.layerCellCount hj A * ((C.L : ℝ) ^ j) ^ 4 : ℝ) *
+        (6 * (a / ((C.L : ℝ) ^ j) ^ 2) ^ 2) := by
+        gcongr
+        exact_mod_cast h2
+    _ = _ := by
+        field_simp
+
 /-- **The action with a weight supported in `Ω_j ∖ Ω_{j+1}`**: for `1 ≤ j`, a weight `|ψ| ≤ 1`
 which vanishes outside `Ω_j ∖ Ω_{j+1}`, and plaquettes of the layers bounded by `ε`
-(`Label.LayerPlaquettesLE`) with `√N L² ε ≤ 1/2`, `|A(ψ, U)| ≤ 6 (√N L² ε)² #Γ_j`.  The
-plaquettes based in `Ω_j ∖ Ω_{j+1}` are at most `√N L² ε / L^{2j}`, and the `L^{4j} #Γ_j` sites of
-the cells of `Γ_j` cover the support (Core `sec:regular-values`, "The counterterm by base points",
-for a single layer). -/
+(`Label.LayerPlaquettesLE`) with `√N L² ε ≤ 1/2`, `|A(ψ, U)| ≤ 6 (√N L² ε)² #Γ_j`
+(`Label.LayerPlaquettesLE.norm_weightedAction_le_layerCellCount` with all sites as the set). -/
 theorem Label.LayerPlaquettesLE.norm_weightedAction_le_card_layer {U : GField G C.size} {ε : ℝ}
     (hU : ℓ.LayerPlaquettesLE U fun _ ↦ ε) (hsmall : Real.sqrt N * ((C.L : ℝ) ^ 2 * ε) ≤ 1 / 2)
     {j : ℕ} (hj : j ≤ C.k) (hj₁ : 1 ≤ j) {ψ : Site C.size → ℝ} (hψ : ∀ x, |ψ x| ≤ 1)
     (hsupp : ∀ x, ψ x ≠ 0 → x ∈ ℓ.Ω j \ ℓ.Ω (j + 1)) :
     ‖weightedAction ψ U.toConfig‖ ≤
       6 * (Real.sqrt N * ((C.L : ℝ) ^ 2 * ε)) ^ 2 * #(ℓ.toDomainSeq.layer j hj) := by
-  classical
-  set A := Real.sqrt N * ((C.L : ℝ) ^ 2 * ε)
-  have hL : 0 < (C.L : ℝ) := by exact_mod_cast C.L_pos
-  have hLj : 0 < ((C.L : ℝ) ^ j) ^ 2 := by positivity
-  have ht : A / ((C.L : ℝ) ^ j) ^ 2 ≤ 1 / 2 := by
-    rcases le_or_gt 0 A with hA | hA
-    · exact (div_le_self hA (one_le_pow₀ (one_le_pow₀ (by exact_mod_cast C.L_pos)))).trans hsmall
-    · exact (div_neg_of_neg_of_pos hA hLj).le.trans (by norm_num)
-  -- The plaquettes based in `Ω_j ∖ Ω_{j+1}` are at most `A / L^{2j}`.
-  have h1 : ‖weightedAction ψ U.toConfig‖ ≤
-      ∑ x ∈ univ.filter fun x ↦ ψ x ≠ 0, 6 * (A / ((C.L : ℝ) ^ j) ^ 2) ^ 2 :=
-    norm_weightedAction_le_sum_sq hψ (fun _ _ ↦ ht) fun x hx μ ν hμν ↦ by
-      have hx' := hsupp x hx
-      have hU' := hU.norm_plaq_sub_one_le (ℓ.toDomainSeq.Ω_anti hj₁ (mem_sdiff.1 hx').1) hμν.ne
-      rwa [← ℓ.toDomainSeq.mem_sdiff_iff_eq_sc.1 hx'] at hU'
-  -- The support lies in the `#Γ_j` cells of the layer, of `L^{4j}` sites each.
-  have h2 : #(univ.filter fun x ↦ ψ x ≠ 0) ≤ #(ℓ.toDomainSeq.layer j hj) * (C.L ^ j) ^ 4 := by
-    rw [← Scales.cells_side j hj, ← CubeGrid.card_unionSites, ℓ.toDomainSeq.unionSites_layer]
-    exact card_le_card fun x hx ↦ hsupp x (mem_filter.1 hx).2
-  refine h1.trans ?_
-  rw [sum_const, nsmul_eq_mul]
-  calc _ ≤ (#(ℓ.toDomainSeq.layer j hj) * ((C.L : ℝ) ^ j) ^ 4 : ℝ) *
-        (6 * (A / ((C.L : ℝ) ^ j) ^ 2) ^ 2) := by
-        gcongr
-        exact_mod_cast h2
-    _ = _ := by
-        field_simp
+  refine (hU.norm_weightedAction_le_layerCellCount hsmall hj hj₁ (A := univ) hψ
+    (fun x _ ↦ mem_univ x) hsupp).trans ?_
+  gcongr
+  exact_mod_cast DomainSeq.layerCellCount_le_card _ _
+
+/-- **The part of a cut-off function `φ_j` outside a set `V ⊇ Λ_j^{∼-1}`, by the cells meeting
+`Λ_j ∖ V`**: for a nested label, `1 ≤ j ≤ n` and the plaquettes of the layers bounded by `ε` with
+`√N L² ε ≤ 1/2`, `|A(φ_j - 1_V φ_j, U)| ≤ 6 (√N L² ε)² N_j(Λ_j ∖ V)`, with the number
+`N_j(Λ_j ∖ V)` of the points of `Γ_j` whose cells meet `Λ_j ∖ V` ([WL] `prop:large-field-weight`,
+the cut-off functions in Core `eq:theorem-two`).  The weight `φ_j - 1_V φ_j = 1_{V^c} φ_j` is
+supported in `Λ_j ∖ V`, which lies in the collar `Λ_j ∖ Λ_j^{∼-1} ⊆ Ω_j ∖ Ω_{j+1}`. -/
+theorem Label.LayerPlaquettesLE.norm_weightedAction_sub_indicator_le_layerCellCount
+    {U : GField G C.size} {ε : ℝ} (hU : ℓ.LayerPlaquettesLE U fun _ ↦ ε)
+    (hsmall : Real.sqrt N * ((C.L : ℝ) ^ 2 * ε) ≤ 1 / 2) (hn : ℓ.IsNested) {j : ℕ}
+    (hj : j ≤ C.k) (hj₁ : 1 ≤ j) (hjn : j ≤ n) {φ : Site C.size → ℝ} (hφ : ℓ.IsCutoff j hj φ)
+    {V : Finset (Site C.size)} (hV : ℓ.innerΛ j hj ⊆ V) :
+    ‖weightedAction (φ - (V : Set (Site C.size)).indicator φ) U.toConfig‖ ≤
+      6 * (Real.sqrt N * ((C.L : ℝ) ^ 2 * ε)) ^ 2 *
+        ℓ.toDomainSeq.layerCellCount hj (ℓ.Λ j \ V) := by
+  rw [← Set.indicator_compl]
+  -- The weight `1_{V^c} φ_j` is supported in `Λ_j ∖ V`.
+  have hA : ∀ x, (V : Set (Site C.size))ᶜ.indicator φ x ≠ 0 → x ∈ ℓ.Λ j \ V := fun x hx ↦ by
+    obtain ⟨hxV, hφx⟩ := Set.indicator_apply_ne_zero.1 hx
+    refine mem_sdiff.2 ⟨?_, hxV⟩
+    by_contra hΛ
+    exact hφx (hφ.eq_zero x hΛ)
+  refine hU.norm_weightedAction_le_layerCellCount hsmall hj hj₁ (fun x ↦ ?_) hA fun x hx ↦
+    hn.Λ_sdiff_innerΛ_subset hjn hj (sdiff_subset_sdiff le_rfl hV (hA x hx))
+  by_cases hx : x ∈ (V : Set (Site C.size))ᶜ
+  · rw [Set.indicator_of_mem hx, abs_of_nonneg (hφ.nonneg x)]
+    exact hφ.le_one x
+  · rw [Set.indicator_of_notMem hx, abs_zero]
+    exact zero_le_one
 
 /-- **The part of a cut-off function `φ_j` outside a set `V ⊇ Λ_j^{∼-1}`** is supported in the
 collar, so its action is that of a weight in the layer `j`: for a nested label, `1 ≤ j ≤ n` and
 the plaquettes of the layers bounded by `ε` with `√N L² ε ≤ 1/2`,
 `|A(φ_j - 1_V φ_j, U)| ≤ 6 (√N L² ε)² #Γ_j` ([WL] `prop:large-field-weight`, the cut-off
-functions in Core `eq:theorem-two`). -/
+functions in Core `eq:theorem-two`; the sharper
+`Label.LayerPlaquettesLE.norm_weightedAction_sub_indicator_le_layerCellCount` counts only the
+cells which meet `Λ_j ∖ V`). -/
 theorem Label.LayerPlaquettesLE.norm_weightedAction_sub_indicator_le {U : GField G C.size}
     {ε : ℝ} (hU : ℓ.LayerPlaquettesLE U fun _ ↦ ε)
     (hsmall : Real.sqrt N * ((C.L : ℝ) ^ 2 * ε) ≤ 1 / 2) (hn : ℓ.IsNested) {j : ℕ}
@@ -212,17 +273,10 @@ theorem Label.LayerPlaquettesLE.norm_weightedAction_sub_indicator_le {U : GField
     {V : Finset (Site C.size)} (hV : ℓ.innerΛ j hj ⊆ V) :
     ‖weightedAction (φ - (V : Set (Site C.size)).indicator φ) U.toConfig‖ ≤
       6 * (Real.sqrt N * ((C.L : ℝ) ^ 2 * ε)) ^ 2 * #(ℓ.toDomainSeq.layer j hj) := by
-  rw [← Set.indicator_compl]
-  refine hU.norm_weightedAction_le_card_layer hsmall hj hj₁ (fun x ↦ ?_) fun x hx ↦ ?_
-  · by_cases hx : x ∈ (V : Set (Site C.size))ᶜ
-    · rw [Set.indicator_of_mem hx, abs_of_nonneg (hφ.nonneg x)]
-      exact hφ.le_one x
-    · rw [Set.indicator_of_notMem hx, abs_zero]
-      exact zero_le_one
-  · obtain ⟨hxV, hφx⟩ := Set.indicator_apply_ne_zero.1 hx
-    refine hn.Λ_sdiff_innerΛ_subset hjn hj (mem_sdiff.2 ⟨?_, fun hi ↦ hxV (hV hi)⟩)
-    by_contra hΛ
-    exact hφx (hφ.eq_zero x hΛ)
+  refine (hU.norm_weightedAction_sub_indicator_le_layerCellCount hsmall hn hj hj₁ hjn hφ
+    hV).trans ?_
+  gcongr
+  exact_mod_cast DomainSeq.layerCellCount_le_card _ _
 
 /-- **The first family of regular terms of a nested label with its cut-off functions** ([WL]
 `prop:large-field-weight`, the upper bound before `eq:term-majorant`; Core `eq:theorem-two`):

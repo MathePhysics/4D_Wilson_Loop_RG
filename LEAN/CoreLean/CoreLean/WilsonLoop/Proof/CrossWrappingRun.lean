@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Proof.CrossWrapping
 public import CoreLean.WilsonLoop.Proof.InsertionTotalRun
 public import CoreLean.WilsonLoop.Proof.RemainderSum
+import CoreLean.WilsonLoop.Proof.LoopRefinementDistance
 
 /-!
 # The old sum and the cross groups of a run
@@ -52,7 +53,15 @@ theorem mul_loopDist_le_dinf_loopPath (hj : j₀ ≤ S.mT + S.k)
     (p : Fin (S.loopPath hj E i).length) (q : Fin (S.loopPath hj E i').length) :
     (L : ℕ∞) ^ j₀ * E.loopDist ≤
       Blocks.dinf ((S.loopPath hj E i).get p).site ((S.loopPath hj E i').get q).site := by
-  sorry
+  let : NeZero L := ⟨by have := PC.three_le_L; omega⟩
+  have hdist : E.loopDist ≤ setDist E.loops[i].1.sites.toFinset E.loops[i'].1.sites.toFinset :=
+    iInf_le_of_le i (iInf_le_of_le i' (iInf_le_of_le hne le_rfl))
+  obtain ⟨b, hb, hbp⟩ := List.mem_map.mp (List.get_mem (S.loopPath hj E i) p)
+  obtain ⟨b', hb', hbq⟩ := List.mem_map.mp (List.get_mem (S.loopPath hj E i') q)
+  rw [← hbp, ← hbq, Bond.site_cast, Bond.site_cast, Blocks.dinf_cast, ← Nat.cast_pow]
+  refine (mul_le_mul' le_rfl hdist).trans ?_
+  exact Loop.mul_setDist_le_dinf_refine (C := E.loops[i].1) (D := E.loops[i'].1)
+    (List.mem_map.mpr ⟨b, hb, rfl⟩) (List.mem_map.mpr ⟨b', hb', rfl⟩)
 
 /-- The two numerical inputs to [WL] `lem:cross-wrapping`(ii) at step `k`. -/
 structure SpeciesSumConditions (S : PC.TubeSetting) (c : DressedRunConstants Λ PC.A₁ PC.p₀)

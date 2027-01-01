@@ -23,6 +23,8 @@ are removed by `lem:old-component`, since they have a component of history volum
 
 * `StoppingTerms.Coarsening T' T`: the terms of `T` are the sums of the terms of `T'` over the
   fibres of a map of the indices, which sends `ℓ₀` to `ℓ₀`.
+* `StoppingTerms.Coarsening.castStep`, `StoppingTerms.Coarsening.smulMeasure`: the same coarsening
+  at an equal step, and for the runs divided by a constant.
 
 ## Main statements
 
@@ -35,12 +37,12 @@ are removed by `lem:old-component`, since they have a component of history volum
   `StoppingTerms.Matching.tsum_indicator_image_add_tsum_indicator_le`,
   `StoppingTerms.Matching.tsum_indicator_preimage_add_tsum_indicator_le`: the fine terms over young
   coarse terms are young pairs or old terms, in both runs.
-* `StoppingTerms.ComponentHistory.summable_and_tsum_indicator_old_le`: `lem:old-component` for the
-  old terms of a history.
-* `StoppingTerms.Matching.youngPairBound_of_coarsening`: **the bound of the young pairs of the
-  coarse terms** from the estimates of the young pairs of the fine terms of a history
-  (`Matching.YoungPairEstimateWith`), `lem:term-bound` and `prop:large-field-weight` with the
-  volumes of the histories.
+* `StoppingTerms.ComponentHistory.summable_and_tsum_indicator_old_le_of_numerators` applies
+  `lem:old-component` to the old terms of a history using integrated numerator bounds.
+* `StoppingTerms.Matching.youngPairBound_of_coarsening_of_numerators` combines this estimate
+  with the comparison of the young fine pairs to bound the young coarse pairs.
+* `StoppingTerms.Matching.youngPairBound_of_coarsening` recovers the same conclusion from
+  the pointwise bound `eq:term-bound`.
 
 ## References
 
@@ -53,6 +55,8 @@ are removed by `lem:old-component`, since they have a component of history volum
 noncomputable section
 
 open Set
+
+open scoped NNReal
 
 namespace CoreLean
 
@@ -96,6 +100,31 @@ theorem tsum_mass (ℓ : T.expansion.Index) : ∑' κ : π.toFun ⁻¹' {ℓ}, T
 theorem tsum_termNumerator (ℓ : T.expansion.Index) :
     ∑' κ : π.toFun ⁻¹' {ℓ}, T'.termNumerator κ = T.termNumerator ℓ :=
   (π.hasSum_termNumerator ℓ).tsum_eq
+
+/-- The same coarsening at an equal step (`StoppingTerms.castStep`). -/
+def castStep {W₁ W : ℂ} {L₁ L K' K'' : ℕ} {T' : StoppingTerms W₁ L₁ K'} {T : StoppingTerms W L K'}
+    (π : T'.Coarsening T) (h : K' = K'') : (T'.castStep h).Coarsening (T.castStep h) := by
+  subst h
+  exact π
+
+@[simp]
+theorem castStep_rfl {T' : StoppingTerms W₁ L₁ K'} {T : StoppingTerms W L K'}
+    (π : T'.Coarsening T) : π.castStep rfl = π :=
+  rfl
+
+/-- **The coarsening of the runs divided by one constant `c`**: the masses and the numerators of
+the fine and the coarse terms are multiplied by `c`. -/
+def smulMeasure (c : ℝ≥0) (hc : c ≠ 0) : (T'.smulMeasure c hc).Coarsening (T.smulMeasure c hc) where
+  toFun := π.toFun
+  map_trivialTerm := π.map_trivialTerm
+  mass_eq ℓ := by
+    simp only [TermExpansion.mass_smulMeasure, π.mass_eq ℓ, ENNReal.tsum_mul_left]
+  hasSum_termNumerator ℓ := by
+    simpa only [termNumerator_smulMeasure] using (π.hasSum_termNumerator ℓ).mul_left ((c : ℝ) : ℂ)
+
+@[simp]
+theorem smulMeasure_toFun (c : ℝ≥0) (hc : c ≠ 0) : (π.smulMeasure c hc).toFun = π.toFun :=
+  rfl
 
 include π in
 /-- **The total masses of a coarsening are equal**: `Z = ∑_ℓ ∑_{π κ = ℓ} Z_κ`. -/
@@ -147,20 +176,32 @@ theorem exists_oldVolume_le_volume {m : ℕ} {κ : T.expansion.Index}
     rw [TwoRunTerms.oldVolume]
     exact_mod_cast (by omega : m + 1 ≤ H.volume κ X)
 
-/-- **[WL] `lem:old-component` for the old terms of a history**: with `lem:term-bound` and
-`prop:large-field-weight` with the volumes of the history and `1 ≤ C_P ≤ B_h`,
-`C_P + C_w ≤ B_h + 1`, the masses and numerators of the nontrivial terms which are not young at the
-depth `m`, summed, are at most `(e^{-C_P (m + 1)} + e^{B + I} e^{-(C_P - 1)(m + 1)}) δ Z_{ℓ₀}`. -/
-theorem summable_and_tsum_indicator_old_le {Bₑ I Cw Bh CP δ : ℝ}
-    (hT : T.TermBoundWith H.volume Bₑ I Cw) (hL : T.LargeFieldWeightWith H.volume Bh δ)
+/-- The old terms of [WL] `eq:young-old` satisfy the mass and absolute numerator estimate
+of `lem:old-component` assuming the integrated form of `eq:term-bound` and the large-field
+weight bound of `prop:large-field-weight` with the history volumes. -/
+theorem summable_and_tsum_indicator_old_le_of_numerators {Bₑ Cw Bh CP δ : ℝ}
+    (hT : T.NumeratorBoundWith H.volume Bₑ Cw) (hL : T.LargeFieldWeightWith H.volume Bh δ)
     (hCP : 1 ≤ CP) (hBh : CP ≤ Bh) (hCw : CP + Cw ≤ Bh + 1) (m : ℕ) :
     Summable (({T.trivialTerm}ᶜ \ H.youngSet m).indicator fun κ ↦
       ‖T.mass κ‖ + ‖T.termNumerator κ‖) ∧
     ∑' κ, ({T.trivialTerm}ᶜ \ H.youngSet m).indicator (fun κ ↦
       ‖T.mass κ‖ + ‖T.termNumerator κ‖) κ ≤
-      oldComponentFactor Bₑ I CP (TwoRunTerms.oldVolume m) * δ * T.mass T.trivialTerm :=
+      oldComponentFactor Bₑ 0 CP (TwoRunTerms.oldVolume m) * δ * T.mass T.trivialTerm :=
   hT.summable_and_tsum_indicator_norm_le hL hCP hBh hCw (fun h ↦ h.1 (mem_singleton _))
     fun _ ↦ H.exists_oldVolume_le_volume
+
+/-- The old-term estimate of [WL] `lem:old-component` from the pointwise `eq:term-bound`
+and `prop:large-field-weight` with the history volumes. -/
+theorem summable_and_tsum_indicator_old_le {Bₑ I Cw Bh CP δ : ℝ}
+    (hT : T.DressedLoopBoundWith H.volume (Bₑ + I) Cw) (hL : T.LargeFieldWeightWith H.volume Bh δ)
+    (hCP : 1 ≤ CP) (hBh : CP ≤ Bh) (hCw : CP + Cw ≤ Bh + 1) (m : ℕ) :
+    Summable (({T.trivialTerm}ᶜ \ H.youngSet m).indicator fun κ ↦
+      ‖T.mass κ‖ + ‖T.termNumerator κ‖) ∧
+    ∑' κ, ({T.trivialTerm}ᶜ \ H.youngSet m).indicator (fun κ ↦
+      ‖T.mass κ‖ + ‖T.termNumerator κ‖) κ ≤
+      oldComponentFactor Bₑ I CP (TwoRunTerms.oldVolume m) * δ * T.mass T.trivialTerm := by
+  simpa only [oldComponentFactor, add_zero] using
+    H.summable_and_tsum_indicator_old_le_of_numerators hT.numeratorBoundWith hL hCP hBh hCw m
 
 end ComponentHistory
 
@@ -282,40 +323,36 @@ theorem tsum_indicator_preimage_add_tsum_indicator_le (πA : A'.Coarsening A)
     rfl
   linarith
 
-/-- **The bound of the young pairs of coarse terms** ([WL] `sec:cauchy-proof`, with the histories
-read by descent, with `lem:old-component` and `cor:unmatched-old`): let the labelled terms
-`A`, `B` of two runs be coarsenings `π_A`, `π_B` of finer terms `A'`, `B'` (the terms grouped by
-label and history), with histories `HA`, `HB` of the components of the fine terms, a matching `M`
-of the coarse terms and a matching `M'` of the fine terms over it (`π_B ∘ M' = M ∘ π_A`) which keeps
-the histories and reaches every young fine term of run B over the range of `M`.  With
-`lem:term-bound` and `prop:large-field-weight` for the fine terms with the volumes of the
-histories, the constants of `lem:old-component` (`1 ≤ C_P ≤ B_h`, `C_P + C_w ≤ B_h + 1`), and the
-estimates of the young fine pairs at the rate `θ` (`YoungPairEstimateWith`, `thm:lf-comparison`),
-the young coarse pairs satisfy the bound at the rate
-`θ (1 + 2 max(δ_A, δ_B)) + max(δ_A, δ_B) (e^{-C_P (m + 1)} + e^{B + I} e^{-(C_P - 1)(m + 1)})`.
+/-- **The bound of the young pairs of coarse terms** ([WL] `sec:cauchy-proof`). Assume
+the fine matching preserves histories, commutes with the two coarsenings and reaches every
+young key of run B over the range of the coarse matching. Assume also the estimates of the
+young fine pairs (expected from `thm:lf-comparison` and Supplement
+`prop:dressed-loops-two-runs`), the large-field weights of `prop:large-field-weight` and
+the integrated form of `eq:term-bound` for the fine terms.
 
-Inside a young coarse pair the young fine pairs are compared pair by pair
-(`YoungPairEstimateWith.youngPairBoundWith`), and the old fine terms of both runs over it, which
-have a component of history volume at least `m + 2`
-(`ComponentHistory.exists_add_two_le_volume_of_notMem_youngSet`), are removed by `lem:old-component`
-(`TermBoundWith.summable_and_tsum_indicator_norm_le`). -/
-theorem youngPairBound_of_coarsening (πA : A'.Coarsening A) (πB : B'.Coarsening B)
+A pair young by its labels can contain old keys, since histories continue through relics
+of the second class (`eq:history-quantities`, Supplement `def:matched-terms`). We compare
+only the young fine pairs and charge the remaining terms of each run to `lem:old-component`
+at volume `m + 1`. -/
+theorem youngPairBound_of_coarsening_of_numerators (πA : A'.Coarsening A)
+    (πB : B'.Coarsening B)
     (M : A.Matching B) {M' : A'.Matching B'} {HA : A'.ComponentHistory}
     {HB : B'.ComponentHistory} (hM' : M'.PreservesHistory HA HB)
     (hC : A'.cubeSystem.IsShift B'.cubeSystem) (hcomm : ∀ κ, πB.toFun (M' κ) = M (πA.toFun κ))
     {m : ℕ} (honto : ∀ κ' ∈ HB.youngSet m, πB.toFun κ' ∈ range M → κ' ∈ range M')
-    {Bₑ I Cw Bh CP δA δB b θ : ℝ} (hTA : A'.TermBoundWith HA.volume Bₑ I Cw)
-    (hTB : B'.TermBoundWith HB.volume Bₑ I Cw) (hLA : A'.LargeFieldWeightWith HA.volume Bh δA)
+    {Bₑ Cw Bh CP δA δB b θ : ℝ} (hTA : A'.NumeratorBoundWith HA.volume Bₑ Cw)
+    (hTB : B'.NumeratorBoundWith HB.volume Bₑ Cw)
+    (hLA : A'.LargeFieldWeightWith HA.volume Bh δA)
     (hLB : B'.LargeFieldWeightWith HB.volume Bh δB) (hCP : 1 ≤ CP) (hBh : CP ≤ Bh)
     (hCw : CP + Cw ≤ Bh + 1) (h : M'.YoungPairEstimateWith HA b m θ) (hb : 0 ≤ b)
     (hbh : b ≤ Bh) (hθ : 0 ≤ θ) :
     M.YoungPairBound m (θ * (1 + 2 * max δA δB) +
-      max δA δB * oldComponentFactor Bₑ I CP (TwoRunTerms.oldVolume m)) := by
+      max δA δB * oldComponentFactor Bₑ 0 CP (TwoRunTerms.oldVolume m)) := by
   classical
   have hCw' : Cw ≤ Bh := by linarith
   have hsNA := hTA.summable_norm_termNumerator hLA hCw'
   have hsNB := hTB.summable_norm_termNumerator hLB hCw'
-  set F := oldComponentFactor Bₑ I CP (TwoRunTerms.oldVolume m)
+  set F := oldComponentFactor Bₑ 0 CP (TwoRunTerms.oldVolume m)
   set dK : A'.expansion.Index → ℝ := fun κ ↦
     |B'.mass (M' κ) - A'.mass κ| + ‖B'.termNumerator (M' κ) - A'.termNumerator κ‖
   set nA : A'.expansion.Index → ℝ := fun κ ↦ ‖A'.mass κ‖ + ‖A'.termNumerator κ‖
@@ -335,10 +372,10 @@ theorem youngPairBound_of_coarsening (πA : A'.Coarsening A) (πB : B'.Coarsenin
   simp only [dK, nA, nB] at hsplit
   -- the young fine pairs by their estimates, the old fine terms by `lem:old-component`
   have hY := h.youngPairBoundWith hM' hC hLA hLB hb hbh hθ
-  have hOA := (HA.summable_and_tsum_indicator_old_le hTA hLA hCP hBh hCw m).2
-  have hOB := (HB.summable_and_tsum_indicator_old_le hTB hLB hCP hBh hCw m).2
+  have hOA := (HA.summable_and_tsum_indicator_old_le_of_numerators hTA hLA hCP hBh hCw m).2
+  have hOB := (HB.summable_and_tsum_indicator_old_le_of_numerators hTB hLB hCP hBh hCw m).2
   -- the masses of the trivial terms
-  have hF : 0 ≤ F := oldComponentFactor_nonneg Bₑ I CP (TwoRunTerms.oldVolume m)
+  have hF : 0 ≤ F := oldComponentFactor_nonneg Bₑ 0 CP (TwoRunTerms.oldVolume m)
   have hδA := hLA.nonneg (zero_le_one.trans (hCP.trans hBh))
   have hmax : 0 ≤ F * max δA δB := mul_nonneg hF (hδA.trans (le_max_left _ _))
   have k₁ : F * δA * A'.mass A'.trivialTerm ≤ F * max δA δB * A.totalMass :=
@@ -350,6 +387,25 @@ theorem youngPairBound_of_coarsening (πA : A'.Coarsening A) (πB : B'.Coarsenin
   rw [YoungPairBoundWith, ← πA.totalMass_eq, ← πB.totalMass_eq] at hY
   unfold YoungPairBound
   linarith only [hdec, hsplit, hY, hOA, hOB, k₁, k₂]
+
+/-- The young-pair bound of [WL] `sec:cauchy-proof` through a coarsening, assuming the
+pointwise `eq:term-bound` with exponent `Bₑ + I` for both runs. -/
+theorem youngPairBound_of_coarsening (πA : A'.Coarsening A) (πB : B'.Coarsening B)
+    (M : A.Matching B) {M' : A'.Matching B'} {HA : A'.ComponentHistory}
+    {HB : B'.ComponentHistory} (hM' : M'.PreservesHistory HA HB)
+    (hC : A'.cubeSystem.IsShift B'.cubeSystem) (hcomm : ∀ κ, πB.toFun (M' κ) = M (πA.toFun κ))
+    {m : ℕ} (honto : ∀ κ' ∈ HB.youngSet m, πB.toFun κ' ∈ range M → κ' ∈ range M')
+    {Bₑ I Cw Bh CP δA δB b θ : ℝ} (hTA : A'.DressedLoopBoundWith HA.volume (Bₑ + I) Cw)
+    (hTB : B'.DressedLoopBoundWith HB.volume (Bₑ + I) Cw)
+    (hLA : A'.LargeFieldWeightWith HA.volume Bh δA)
+    (hLB : B'.LargeFieldWeightWith HB.volume Bh δB) (hCP : 1 ≤ CP) (hBh : CP ≤ Bh)
+    (hCw : CP + Cw ≤ Bh + 1) (h : M'.YoungPairEstimateWith HA b m θ) (hb : 0 ≤ b)
+    (hbh : b ≤ Bh) (hθ : 0 ≤ θ) :
+    M.YoungPairBound m (θ * (1 + 2 * max δA δB) +
+      max δA δB * oldComponentFactor Bₑ I CP (TwoRunTerms.oldVolume m)) := by
+  simpa only [oldComponentFactor, add_zero] using
+    youngPairBound_of_coarsening_of_numerators πA πB M hM' hC hcomm honto
+      hTA.numeratorBoundWith hTB.numeratorBoundWith hLA hLB hCP hBh hCw h hb hbh hθ
 
 end Matching
 

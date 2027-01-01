@@ -22,6 +22,9 @@ cutoffs differ.
   for complex exponents and two factors `f, g` bounded by `M`: with `p₀ = min p q`, the difference
   is at most `∫ p₀ e^{Re S} ‖g - f‖ + M ∫ p₀ |T - S| (e^{Re S} + e^{Re T})` plus `M` times the
   integrals of the two excesses `(p - p₀) e^{Re S}` and `(q - p₀) e^{Re T}`.
+* `MeasureTheory.norm_integral_ofReal_mul_exp_smul_sub_le_of_common_bounds`: the same with
+  `‖T - S‖ ≤ D` and `‖g - f‖ ≤ B` on the common support, in terms of the integrals `∫ p e^{Re S}`,
+  `∫ q e^{Re T}` and the excesses `(p - q)⁺`, `(q - p)⁺`.
 
 ## Implementation notes
 
@@ -31,7 +34,7 @@ cutoffs differ.
 * The factors take values in a normed space (complex-valued in `lem:quantitative-tools`(ii)).
 * In `eq:common-integral` the integral with `|T - S|` is not bounded by the absolute integrals
   `∫ p e^{Re S}` and `∫ q e^{Re T}`, and its finiteness is a hypothesis: a divergent integral is `0`
-  in Mathlib.
+  in Mathlib.  With common bounds of the differences it follows from that of the two integrals.
 * `MeasureTheory.norm_integral_smul_sub_le` (`Weighted.lean`) compares two weighted integrals with
   the `L¹` distance of the weights; here the weights are resolved into cutoff and exponential.
 
@@ -62,6 +65,16 @@ theorem Real.abs_mul_exp_sub_mul_exp_le {p q x y D : ℝ} (hp : 0 ≤ p) (hq : 0
         · linarith [le_abs_self (q - p)]
         · exact abs_exp_sub_exp_le_of_abs_sub_le (h h₀)
     _ = _ := by ring
+
+/-- A bound `a ≤ b` which holds where neither of two cutoffs `p, q ≥ 0` vanishes, multiplied by
+their common part `min p q`. -/
+theorem Real.min_mul_le_min_mul_of_ne_zero {p q a b : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q)
+    (h : p ≠ 0 → q ≠ 0 → a ≤ b) : min p q * a ≤ min p q * b := by
+  rcases eq_or_ne p 0 with rfl | hp₀
+  · simp [hq]
+  rcases eq_or_ne q 0 with rfl | hq₀
+  · simp [hp]
+  · exact mul_le_mul_of_nonneg_left (h hp₀ hq₀) (le_min hp hq)
 
 /-- A vector which is bounded by `M` where a cutoff `d` does not vanish, multiplied by a weight
 `0 ≤ c ≤ d` and by a number `a` with `‖a‖ ≤ A`, is at most `M c A`. -/
@@ -273,6 +286,82 @@ theorem norm_integral_ofReal_mul_exp_smul_sub_le (hpm : AEMeasurable p μ) (hqm 
   refine norm_integral_le_of_norm_le (h₁₂.fun_add h₂₃) ?_
   filter_upwards [hp, hq, hf, hg] with x hpx hqx hfx hgx
   exact Complex.norm_ofReal_mul_exp_smul_sub_le hpx hqx hfx hgx
+
+/-- **The change of an integral with common bounds on the common part** (Supplement,
+`eq:common-integral`, after taking the suprema of the differences): let `p, q ≥ 0`, let `f` and `g`
+be bounded by `M` on the supports of `p` and `q`, and let `∫ p e^{Re S}` and `∫ q e^{Re T}` be
+finite.  If `‖T - S‖ ≤ D` and `‖g - f‖ ≤ B` where neither `p` nor `q` vanishes, then
+`‖∫ q e^T g - ∫ p e^S f‖` is at most
+`(B + M D) ∫ p e^{Re S} + M D ∫ q e^{Re T} + M (∫ (p - q)⁺ e^{Re S} + ∫ (q - p)⁺ e^{Re T})`.
+
+The nonnegative bounds `D` and `B` apply only on the common support.  Each excess keeps its own
+exponential, so the exponents themselves need no bound.  If `M < 0`, the support bounds on the
+nonnegative norms of `f` and `g` force both cutoffs to vanish a.e. -/
+theorem norm_integral_ofReal_mul_exp_smul_sub_le_of_common_bounds {D B : ℝ}
+    (hD : 0 ≤ D) (hB : 0 ≤ B) (hpm : AEMeasurable p μ) (hqm : AEMeasurable q μ)
+    (hSm : AEMeasurable S μ) (hTm : AEMeasurable T μ) (hfm : AEStronglyMeasurable f μ)
+    (hgm : AEStronglyMeasurable g μ) (hp : ∀ᵐ x ∂μ, 0 ≤ p x) (hq : ∀ᵐ x ∂μ, 0 ≤ q x)
+    (hf : ∀ᵐ x ∂μ, p x ≠ 0 → ‖f x‖ ≤ M) (hg : ∀ᵐ x ∂μ, q x ≠ 0 → ‖g x‖ ≤ M)
+    (hpS : Integrable (fun x ↦ p x * rexp (S x).re) μ)
+    (hqT : Integrable (fun x ↦ q x * rexp (T x).re) μ)
+    (hST : ∀ᵐ x ∂μ, p x ≠ 0 → q x ≠ 0 → ‖T x - S x‖ ≤ D)
+    (hfg : ∀ᵐ x ∂μ, p x ≠ 0 → q x ≠ 0 → ‖g x - f x‖ ≤ B) :
+    ‖(∫ x, ((q x : ℂ) * cexp (T x)) • g x ∂μ) -
+        ∫ x, ((p x : ℂ) * cexp (S x)) • f x ∂μ‖ ≤
+      (B + M * D) * (∫ x, p x * rexp (S x).re ∂μ) +
+        M * D * (∫ x, q x * rexp (T x).re ∂μ) +
+        M * ((∫ x, (p x - q x)⁺ * rexp (S x).re ∂μ) +
+          ∫ x, (q x - p x)⁺ * rexp (T x).re ∂μ) := by
+  have hSre : AEMeasurable (fun x ↦ (S x).re) μ := measurable_re.comp_aemeasurable hSm
+  have hTre : AEMeasurable (fun x ↦ (T x).re) μ := measurable_re.comp_aemeasurable hTm
+  have hdom : Integrable (fun x ↦ D * (p x * rexp (S x).re + q x * rexp (T x).re)) μ :=
+    (hpS.fun_add hqT).const_mul D
+  -- the two differences on the common part
+  have hexp : ∀ᵐ x ∂μ, min (p x) (q x) * ‖T x - S x‖ * (rexp (S x).re + rexp (T x).re) ≤
+      D * (p x * rexp (S x).re + q x * rexp (T x).re) := by
+    filter_upwards [hp, hq, hST] with x hpx hqx hx
+    calc min (p x) (q x) * ‖T x - S x‖ * (rexp (S x).re + rexp (T x).re)
+        ≤ min (p x) (q x) * D * (rexp (S x).re + rexp (T x).re) := by
+          gcongr ?_ * _
+          exact Real.min_mul_le_min_mul_of_ne_zero hpx hqx hx
+      _ = D * (min (p x) (q x) * rexp (S x).re + min (p x) (q x) * rexp (T x).re) := by ring
+      _ ≤ _ := by
+          gcongr
+          exacts [min_le_left _ _, min_le_right _ _]
+  have hfac : ∀ᵐ x ∂μ, min (p x) (q x) * rexp (S x).re * ‖g x - f x‖ ≤
+      B * (p x * rexp (S x).re) := by
+    filter_upwards [hp, hq, hfg] with x hpx hqx hx
+    calc min (p x) (q x) * rexp (S x).re * ‖g x - f x‖
+        = min (p x) (q x) * ‖g x - f x‖ * rexp (S x).re := by ring
+      _ ≤ p x * B * rexp (S x).re := by
+          gcongr ?_ * _
+          exact (Real.min_mul_le_min_mul_of_ne_zero hpx hqx hx).trans
+            (mul_le_mul_of_nonneg_right (min_le_left _ _) hB)
+      _ = B * (p x * rexp (S x).re) := by ring
+  have hcommon : Integrable (fun x ↦
+      min (p x) (q x) * ‖T x - S x‖ * (rexp (S x).re + rexp (T x).re)) μ := by
+    refine hdom.mono' (((hpm.min hqm).mul (hTm.sub hSm).norm).mul
+      (hSre.exp.add hTre.exp)).aestronglyMeasurable ?_
+    filter_upwards [hp, hq, hexp] with x hpx hqx hx
+    rwa [Real.norm_of_nonneg (by positivity)]
+  -- the two integrals over the common part
+  have h₁ := integral_mono_ae
+    (integrable_min_mul_exp_mul_norm_sub hpm hqm hSm hfm hgm hp hq hf hg hpS) (hpS.const_mul B) hfac
+  have h₂ := integral_mono_ae (hcommon.const_mul M) (hdom.const_mul M) (by
+    filter_upwards [hf, hg, hexp] with x hfx hgx hx
+    by_cases hm : 0 ≤ M
+    · exact mul_le_mul_of_nonneg_left hx hm
+    · have hpx : p x = 0 := of_not_not fun h ↦ hm ((norm_nonneg _).trans (hfx h))
+      have hqx : q x = 0 := of_not_not fun h ↦ hm ((norm_nonneg _).trans (hgx h))
+      simp [hpx, hqx])
+  rw [integral_const_mul] at h₁
+  rw [integral_const_mul, integral_const_mul, integral_const_mul, integral_add hpS hqT] at h₂
+  have h := norm_integral_ofReal_mul_exp_smul_sub_le hpm hqm hSm hTm hfm hgm hp hq hf hg hpS hqT
+    hcommon
+  have hpos (a b : ℝ) : a - min a b = (a - b)⁺ := by rw [inf_eq_sub_posPart_sub, sub_sub_cancel]
+  have hpos' (a b : ℝ) : b - min a b = (b - a)⁺ := by rw [min_comm, hpos]
+  simp only [hpos, hpos'] at h
+  linarith only [h, h₁, h₂]
 
 end ComplexExponent
 

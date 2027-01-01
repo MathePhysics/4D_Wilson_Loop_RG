@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.MatchedPairBounds
 public import CoreLean.WilsonLoop.Proof.SharedParameters
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
-public import CoreLean.WilsonLoop.Proof.StoppingTermsScale
 public import CoreLean.WilsonLoop.Proof.TwoRunMatching
 
 /-!
@@ -42,6 +42,8 @@ and proves that with the three parts of the estimates at the stopping step
   determine their terms, so that there is at most one matching of the two runs.
 * `ZeroCouplingSetting.WLConstruction.hasMatchedTerms_iff`: the terms of the two runs are matched
   iff their labels are the shifts of each other (`StoppingTerms.exists_covers_iff`).
+* `ZeroCouplingSetting.WLConstruction.HasStoppingValue.hasTwoRunTermBounds_of_terms`: the bounds on
+  two runs from any families of labelled terms of the stopping step with these properties.
 * `ZeroCouplingSetting.WLConstruction.HasStoppingValue.hasTwoRunTermBounds`: the value of the
   identity, the bounds of the terms and the weight of the large-field terms at the stopping step,
   with the matching and the pair bounds, give `RGConstruction.HasTwoRunTermBounds`.
@@ -301,6 +303,104 @@ def HasPairBounds (Λstar : ℝ) : Prop :=
 
 variable {Λstar : ℝ}
 
+/-- **The terms of the two runs are matched with the pair bounds** ([WL] `sec:cauchy-proof`): the
+matching (`HasMatchedTerms`) and the bounds of the young pairs (`HasPairBounds`) in one statement
+for the labelled terms of the two runs (`StoppingTerms.HasMatchedPairBounds`), with the grids of
+`lem:shared-parameters`(i). -/
+theorem HasMatchedTerms.exists_hasMatchedPairBounds (hM : w.HasMatchedTerms Λstar)
+    (hP : w.HasPairBounds Λstar) {mT q : ℕ} (hmq : 1 ≤ mT + q) {g : ℝ} (hg : 0 < g)
+    (hle : g ≤ w.rg.constants.γ₀) (E : Ensemble (2 * L ^ (mT + q)) G) (hE : E.Admissible Λstar)
+    (hlevel : w.rg.constants.qsharp E.repConst g ≤ q) :
+    ∃ (S : ComparisonScales) (C c ρ : ℝ) (k₀ : ℕ), 0 < c ∧ 0 ≤ ρ ∧ ρ < 1 ∧
+      ∀ (K : ℕ) (hK : w.rg.stoppingIndex g q < K), k₀ ≤ K →
+      ∀ (DA : w.StoppingTermsData hg hle hK.le E)
+        (DB : w.StoppingTermsData hg hle (hK.le.trans K.le_succ) E),
+        (w.stoppingTerms hg hle hmq hK.le E DA).HasMatchedPairBounds
+          (w.stoppingTermsSucc hg hle hmq hK.le E DB) (S.youngDepth K)
+          (C * S.cauchyRate c ρ K) := by
+  obtain ⟨k₁, hM⟩ := hM mT q hmq g hg hle E hE hlevel
+  obtain ⟨S, C, c, ρ, k₂, hc, hρ₀, hρ₁, hP⟩ := hP mT q hmq g hg hle E hE hlevel
+  refine ⟨S, C, c, ρ, max k₁ k₂, hc, hρ₀, hρ₁, fun K hK hk DA DB ↦ ?_⟩
+  obtain ⟨M, e, he, hMe⟩ := hM K hK (le_of_max_le_left hk) DA DB
+  obtain ⟨cA, cB, hA, hB, h₀, hy⟩ := hP K hK (le_of_max_le_right hk) DA DB
+  exact ⟨cubeSystem_isShift_stoppingTermsSucc hmq hK.le E DA DB, M, e, he, hMe, cA, cB, hA, hB,
+    h₀, hy M⟩
+
+/-- **The bounds on two runs from any families of labelled terms at the stopping step** ([WL]
+§9–§11): let `𝒯` be a set of labelled terms of the number `W_K(𝒞)` of the identity at the stopping
+step, for every ensemble and every `K ≥ j_q`. If for every ensemble and `K > j_q` of the setting one
+of them has the bounds of `lem:term-bound`, with quantities `B_E(𝒞)`, `I_*(𝒞)` which do not depend
+on `K`, if all have the bound of `prop:large-field-weight`, and if for `K` large those at `K` and at
+`K + 1` are matched with the pair bounds by `C (ρ^K + e^{-cH} + H^{2 - a_*} + x^W_K)`
+(`StoppingTerms.HasMatchedPairBounds`, `eq:cauchy-sequence`), the construction has the bounds on two
+runs (`RGConstruction.HasTwoRunTermBounds`).
+
+It is used for the terms with the carried loops (`hasTwoRunTermBounds`) and for those with summed
+loops (`hasTwoRunTermBounds_of_summed`). The constant `C` of `eq:cauchy-sequence` is the larger of
+that of the pair bounds and `e^{B_E + I_*} (1 + δ̄_LF)`. -/
+theorem HasStoppingValue.hasTwoRunTermBounds_of_terms (c : LargeFieldConstants)
+    (hv : w.HasStoppingValue)
+    (𝒯 : ∀ {mT q : ℕ}, 1 ≤ mT + q → ∀ {g : ℝ} (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) {K : ℕ}
+      (hK : w.rg.stoppingIndex g q ≤ K) (E : Ensemble (2 * L ^ (mT + q)) G),
+      Set (StoppingTerms (w.stoppingValue hg hle hK E) L (K - w.rg.stoppingIndex g q)))
+    (hB : ∀ (mT q : ℕ) (hmq : 1 ≤ mT + q), ∃ BE I : ℝ → EnsembleData G → ℝ,
+      ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) (E : Ensemble (2 * L ^ (mT + q)) G),
+        E.Admissible Λstar → w.rg.constants.qsharp E.repConst g ≤ q →
+        ∀ (K : ℕ) (hK : w.rg.stoppingIndex g q < K), ∃ A ∈ 𝒯 hmq hg hle hK.le E,
+          A.TermBound (BE g E.data) (I g E.data) c.weightConstant)
+    (hC : ∀ (mT q : ℕ) (hmq : 1 ≤ mT + q), ∃ δ : ℝ → ℝ, (∀ g, 0 ≤ δ g) ∧
+      ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) (E : Ensemble (2 * L ^ (mT + q)) G),
+        w.rg.constants.qsharp E.repConst g ≤ q →
+        ∀ (K : ℕ) (hK : w.rg.stoppingIndex g q < K), ∀ A ∈ 𝒯 hmq hg hle hK.le E,
+          A.LargeFieldWeight c.historyCoefficient (δ g))
+    (hP : ∀ (mT q : ℕ) (hmq : 1 ≤ mT + q) (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
+      (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λstar →
+      w.rg.constants.qsharp E.repConst g ≤ q →
+      ∃ (S : ComparisonScales) (C c₀ ρ : ℝ) (k₀ : ℕ), 0 < c₀ ∧ 0 ≤ ρ ∧ ρ < 1 ∧
+        ∀ (K : ℕ) (hK : w.rg.stoppingIndex g q < K), k₀ ≤ K →
+        ∀ A ∈ 𝒯 hmq hg hle hK.le E, ∀ B ∈ 𝒯 hmq hg hle (hK.le.trans K.le_succ) E,
+          A.HasMatchedPairBounds (B.castStep (Nat.sub_add_comm (m := 1) hK.le)) (S.youngDepth K)
+            (C * S.cauchyRate c₀ ρ K)) :
+    w.rg.HasTwoRunTermBounds Λstar := by
+  intro mT g hg hle q hmq E hE hlevel
+  obtain ⟨BE, I, hT⟩ := hB mT q hmq
+  obtain ⟨δ, hδ, hLF⟩ := hC mT q hmq
+  obtain ⟨S, C₀, c₀, ρ, k₀, hc₀, hρ₀, hρ₁, hP⟩ := hP mT q hmq g hg hle E hE hlevel
+  set j := w.rg.stoppingIndex g q
+  set C := max C₀ (Real.exp (BE g E.data + I g E.data) * (1 + δ g))
+  have hC₀ : 0 ≤ C := le_max_of_le_right (by have := hδ g; positivity)
+  refine ⟨{ c with
+    scales := S
+    const := C
+    decay := c₀
+    ratio := ρ
+    start := max k₀ (j + 1)
+    decay_pos := hc₀
+    ratio_nonneg := hρ₀
+    ratio_lt_one := hρ₁
+    remainderSum := BE g E.data
+    insertionTotal := I g E.data
+    largeFieldWeight := δ g
+    exp_mul_le_const := le_max_right _ _
+    exists_twoRunTerms := fun K hK ↦ ?_ }⟩
+  have hjK : j < K := (le_max_right _ _).trans hK
+  have hjK' : j < K + 1 := hjK.trans K.lt_succ_self
+  obtain ⟨A, hA, hTA⟩ := hT g hg hle E hE hlevel K hjK
+  obtain ⟨B, hB, hTB⟩ := hT g hg hle E hE hlevel (K + 1) hjK'
+  have hrate : C₀ * S.cauchyRate c₀ ρ K ≤ C * S.cauchyRate c₀ ρ K :=
+    mul_le_mul_of_nonneg_right (le_max_left _ _) (S.cauchyRate_nonneg hρ₀ K)
+  -- the runs at the numbers `W_K`, `W_{K+1}` (`eq:two-integrals`)
+  obtain ⟨R, hRA, hRB, hLA, hLB, h₀, hy, hs, he⟩ :=
+    ((hP K hjK (le_of_max_le_left hK) A hA B hB).mono hrate).exists_twoRunTerms
+      (hv mT q hmq g hg hle K hjK.le E)
+      (hv mT q hmq g hg hle (K + 1) (hjK.le.trans K.le_succ) E) hTA
+      ((StoppingTerms.termBound_castStep_iff _).2 hTB) (hLF g hg hle E hlevel K hjK A hA)
+      ((StoppingTerms.largeFieldWeight_castStep_iff _).2
+        (hLF g hg hle E hlevel (K + 1) hjK' B hB))
+  refine ⟨R, hRA, hRB, hLA, hLB, h₀, hy, ?_, he⟩
+  rw [hs, norm_zero]
+  exact mul_nonneg hC₀ (S.loopNumber_nonneg K)
+
 /-- **The bounds on two runs with the labelled terms of the runs** ([WL] §9–§11): the value of the
 identity at the stopping step (`HasStoppingValue`, `eq:two-integrals`), the bounds of the terms with
 the constant `C_w` of the constants `c` of the large-field weights (`HasStoppingTermBounds`,
@@ -321,64 +421,20 @@ theorem HasStoppingValue.hasTwoRunTermBounds (c : LargeFieldConstants) (hv : w.H
     (hB : w.HasStoppingTermBounds Λstar c.weightConstant)
     (hC : w.HasLargeFieldWeight c.historyCoefficient) (hM : w.HasMatchedTerms Λstar)
     (hP : w.HasPairBounds Λstar) : w.rg.HasTwoRunTermBounds Λstar := by
-  intro mT g hg hle q hmq E hE hlevel
-  obtain ⟨Q, hQ⟩ := hB mT q hmq
-  obtain ⟨δ, hδ, -, hLF⟩ := hC mT q hmq
-  obtain ⟨k₁, hM⟩ := hM mT q hmq g hg hle E hE hlevel
-  obtain ⟨S, C₀, c₀, ρ, k₂, hc₀, hρ₀, hρ₁, hP⟩ := hP mT q hmq g hg hle E hE hlevel
-  set j := w.rg.stoppingIndex g q
-  set C := max C₀ (Real.exp (Q.remainderSum g E.data + Q.insertionTotal g E.data) * (1 + δ g))
-  have hC₀ : 0 ≤ C := le_max_of_le_right (by have := hδ g; positivity)
-  refine ⟨{ c with
-    scales := S
-    const := C
-    decay := c₀
-    ratio := ρ
-    start := max (max k₁ k₂) (j + 1)
-    decay_pos := hc₀
-    ratio_nonneg := hρ₀
-    ratio_lt_one := hρ₁
-    remainderSum := Q.remainderSum g E.data
-    insertionTotal := Q.insertionTotal g E.data
-    largeFieldWeight := δ g
-    exp_mul_le_const := le_max_right _ _
-    exists_twoRunTerms := fun K hK ↦ ?_ }⟩
-  have hjK : j < K := (le_max_right _ _).trans hK
-  have hk₁ : k₁ ≤ K := (le_max_left _ _).trans ((le_max_left _ _).trans hK)
-  have hk₂ : k₂ ≤ K := (le_max_right _ _).trans ((le_max_left _ _).trans hK)
-  -- the supplied data of the two runs at which the terms have the bounds of `lem:term-bound`
-  obtain ⟨DA, hTA, -⟩ := hQ g hg hle E hE hlevel K hjK
-  obtain ⟨DB, hTB, -⟩ := hQ g hg hle E hE hlevel (K + 1) (hjK.trans K.lt_succ_self)
-  obtain ⟨M, e, he, hMe⟩ := hM K hjK hk₁ DA DB
-  obtain ⟨cA, cB, hA, hB, h₀, hy⟩ := hP K hjK hk₂ DA DB
-  have hTB' : (w.stoppingTermsSucc hg hle hmq hjK.le E DB).TermBound (Q.remainderSum g E.data)
-      (Q.insertionTotal g E.data) c.weightConstant :=
-    (StoppingTerms.termBound_castStep_iff _).2 hTB
-  have hLB : (w.stoppingTermsSucc hg hle hmq hjK.le E DB).LargeFieldWeight c.historyCoefficient
-      (δ g) :=
-    (StoppingTerms.largeFieldWeight_castStep_iff _).2
-      (hLF g hg hle E hlevel (K + 1) (hjK.trans K.lt_succ_self) DB)
-  have hrate : C₀ * S.cauchyRate c₀ ρ K ≤ C * S.cauchyRate c₀ ρ K :=
-    mul_le_mul_of_nonneg_right (le_max_left _ _) (S.cauchyRate_nonneg hρ₀ K)
-  -- the runs at the numbers `W_K`, `W_{K+1}` (`eq:two-integrals`), with the constant of run B
-  have hvA := hv mT q hmq g hg hle K hjK.le E
-  have hvB := hv mT q hmq g hg hle (K + 1) (hjK.le.trans K.le_succ) E
-  refine ⟨⟨0, _, by rw [Complex.exp_zero, one_mul],
-    ((w.stoppingTerms hg hle hmq hjK.le E DA).smulMeasure cA hA).castNumber hvA,
-    ((w.stoppingTermsSucc hg hle hmq hjK.le E DB).smulMeasure cB hB).castNumber hvB,
-    cubeSystem_isShift_stoppingTermsSucc hmq hjK.le E DA DB,
-    (M.smulMeasure hA hB).castNumber hvA hvB, e, hMe⟩,
-    (StoppingTerms.termBound_castNumber_iff hvA).2
-      ((StoppingTerms.termBound_smulMeasure_iff _ _ _).2 hTA),
-    (StoppingTerms.termBound_castNumber_iff hvB).2
-      ((StoppingTerms.termBound_smulMeasure_iff _ _ _).2 hTB'),
-    (StoppingTerms.largeFieldWeight_castNumber_iff hvA).2
-      ((StoppingTerms.largeFieldWeight_smulMeasure_iff _ _ _).2 (hLF g hg hle E hlevel K hjK DA)),
-    (StoppingTerms.largeFieldWeight_castNumber_iff hvB).2
-      ((StoppingTerms.largeFieldWeight_smulMeasure_iff _ _ _).2 hLB),
-    (h₀.mono hrate), ((hy M).mono hrate), ?_, he⟩
-  rw [norm_zero]
-  exact mul_nonneg hC₀ (S.loopNumber_nonneg K)
+  refine hv.hasTwoRunTermBounds_of_terms c
+    (fun hmq _ hg hle _ hK E ↦ Set.range (w.stoppingTerms hg hle hmq hK E)) (fun mT q hmq ↦ ?_)
+    (fun mT q hmq ↦ ?_) fun mT q hmq g hg hle E hE hlevel ↦ ?_
+  · obtain ⟨Q, hQ⟩ := hB mT q hmq
+    refine ⟨Q.remainderSum, Q.insertionTotal, fun g hg hle E hE hlevel K hK ↦ ?_⟩
+    obtain ⟨D, hT, -⟩ := hQ g hg hle E hE hlevel K hK
+    exact ⟨_, ⟨D, rfl⟩, hT⟩
+  · obtain ⟨δ, hδ, -, hLF⟩ := hC mT q hmq
+    exact ⟨δ, hδ, fun g hg hle E hlevel K hK ↦
+      Set.forall_mem_range.2 (hLF g hg hle E hlevel K hK)⟩
+  · obtain ⟨S, C, c, ρ, k₀, hc, hρ₀, hρ₁, h⟩ :=
+      hM.exists_hasMatchedPairBounds hP hmq hg hle E hE hlevel
+    exact ⟨S, C, c, ρ, k₀, hc, hρ₀, hρ₁, fun K hK hk ↦
+      Set.forall_mem_range.2 fun DA ↦ Set.forall_mem_range.2 (h K hK hk DA)⟩
 
 end ZeroCouplingSetting.WLConstruction
 

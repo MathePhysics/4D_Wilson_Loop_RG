@@ -1,7 +1,6 @@
 module
 
 public import CoreLean.WilsonLoop.Core.PlaquetteActionExpansion
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Commutator
 public import CoreLean.WilsonLoop.GaugeGroup.LieComplexify
 
 /-!
@@ -88,14 +87,10 @@ theorem val_sub_one_eq (W : GLN) : (W : Mat) - 1 = I • imW W + (reW W - 1) := 
 
 /-- The reverse triangle inequality of the Hilbert–Schmidt norm: `|hs X - hs Y| ≤ hs (X - Y)`. -/
 theorem abs_hs_sub_hs_le (X Y : Mat) : |hs X - hs Y| ≤ hs (X - Y) := by
-  have h₁ := hs_add_le (X - Y) Y
-  have h₂ := hs_add_le (Y - X) X
-  rw [sub_add_cancel] at h₁
-  rw [sub_add_cancel, SupportCont.hs_sub_comm] at h₂
-  exact abs_sub_le_iff.2 ⟨by linarith, by linarith⟩
+  exact abs_norm_sub_norm_le ((TraceSpace.equiv N).symm X) ((TraceSpace.equiv N).symm Y)
 
 /-- The difference of the squares of the Hilbert–Schmidt norms:
-`|hs X² - hs Y²| ≤ hs (X - Y) (hs X + hs Y)`. -/
+`|(hs X)² - (hs Y)²| ≤ hs (X - Y) (hs X + hs Y)`. -/
 theorem abs_hs_sq_sub_hs_sq_le (X Y : Mat) :
     |hs X ^ 2 - hs Y ^ 2| ≤ hs (X - Y) * (hs X + hs Y) := by
   have h0 : 0 ≤ hs X + hs Y := add_nonneg (hs_nonneg _) (hs_nonneg _)
@@ -205,16 +200,16 @@ theorem norm_fourExponents_remainder_le {h h' d d' : Mat} {a t ρ : ℝ} (ha : 0
     nlinarith [sq_nonneg ρ]
   have hX₃ : ‖((a : ℂ) ^ 3 / 2) • ((d' * h - h * d') + (h' * d - d * h'))‖ ≤ 2 * ρ ^ 2 * u ^ 3 := by
     rw [norm_smul, norm_div, norm_pow, hna, Complex.norm_ofNat]
-    have := (norm_add_le _ _).trans (add_le_add (norm_commutator_le d' h) (norm_commutator_le h' d))
-    calc _ ≤ a ^ 3 / 2 * (2 * (‖d'‖ * ‖h‖) + 2 * (‖h'‖ * ‖d‖)) :=
+    have := (norm_add_le _ _).trans (add_le_add (norm_brk_le d' h) (norm_brk_le h' d))
+    calc _ ≤ a ^ 3 / 2 * (2 * ‖d'‖ * ‖h‖ + 2 * ‖h'‖ * ‖d‖) :=
           mul_le_mul_of_nonneg_left this (by positivity)
       _ = a ^ 2 * ‖d'‖ * (a * ‖h‖) + a * ‖h'‖ * (a ^ 2 * ‖d‖) := by ring
       _ ≤ ρ * u ^ 2 * (ρ * u) + ρ * u * (ρ * u ^ 2) := by gcongr
       _ = _ := by ring
   have hX₄ : ‖((a : ℂ) ^ 4 / 2) • (d' * d - d * d')‖ ≤ ρ ^ 2 * u ^ 3 := by
     rw [norm_smul, norm_div, norm_pow, hna, Complex.norm_ofNat]
-    calc _ ≤ a ^ 4 / 2 * (2 * (‖d'‖ * ‖d‖)) :=
-          mul_le_mul_of_nonneg_left (norm_commutator_le d' d) (by positivity)
+    calc _ ≤ a ^ 4 / 2 * (2 * ‖d'‖ * ‖d‖) :=
+          mul_le_mul_of_nonneg_left (norm_brk_le d' d) (by positivity)
       _ = a ^ 2 * ‖d'‖ * (a ^ 2 * ‖d‖) := by ring
       _ ≤ ρ * u ^ 2 * (ρ * u ^ 2) := by gcongr
       _ ≤ _ := by nlinarith [sq_nonneg ρ]
@@ -347,10 +342,9 @@ theorem IsPlaquetteFormBound.sq_mul_norm_incrementForm_le [NeZero n] {U : Config
   have hρ0 : 0 ≤ ρ := (mul_nonneg ht (norm_nonneg _)).trans hξ.fst
   have hc : t ^ 2 * ‖I • (ξ μ x * ξ ν x - ξ ν x * ξ μ x)‖ ≤ 2 * ρ := by
     rw [norm_smul, norm_I, one_mul]
-    have h₁ := (norm_sub_le _ _).trans (add_le_add (norm_mul_le (ξ μ x) (ξ ν x))
-      (norm_mul_le (ξ ν x) (ξ μ x)))
     have h₂ := mul_le_mul hξ.fst hξ.fth (by positivity) hρ0
-    calc _ ≤ t ^ 2 * (‖ξ μ x‖ * ‖ξ ν x‖ + ‖ξ ν x‖ * ‖ξ μ x‖) := by gcongr
+    calc _ ≤ t ^ 2 * (2 * ‖ξ μ x‖ * ‖ξ ν x‖) :=
+          mul_le_mul_of_nonneg_left (norm_brk_le _ _) (sq_nonneg t)
       _ = 2 * ((t * ‖ξ μ x‖) * (t * ‖ξ ν x‖)) := by ring
       _ ≤ 2 * (ρ * ρ) := by gcongr
       _ ≤ 2 * ρ := by nlinarith

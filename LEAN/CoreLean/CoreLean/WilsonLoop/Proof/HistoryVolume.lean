@@ -3,11 +3,11 @@ module
 public import CoreLean.WilsonLoop.Core.Label
 
 /-!
-# The history of a component of a label: history volume, attached exponent, birth scale
+# Region histories — history volume, attached exponent, birth scale
 
 [WL] `eq:history-quantities` follows a component `X` of `Z_{K'}` back through the relics
-of treatments of the second class. This file studies the quantities visible in a single
-label, using the sets `Z_n ∩ X` at the earlier scales `n ≤ K'`.
+of treatments of the second class. The birth and volume depend only on an increasing family of
+regions (`RegionHistory`), through the sets `Z_n ∩ X` at the earlier scales `n ≤ K'`.
 
 * the *history volume* `P(X) = ∑_{n ≤ K'} L⁴ |Z_n ∩ X|_n` (`eq:history-quantities`), with
   `|Y|_n` the number of the points of the lattice `T^{(n)}` in `Y`;
@@ -33,6 +33,8 @@ number `K' + 1 - b` of these scales (indeed at least `L⁴ M⁴` times it).
 * `CoreLean.WilsonLoop.Scales.pointCount`: `|Y|_n`, the number of the points of `T^{(n)}` in a set
   of fine sites.
 * `CoreLean.WilsonLoop.CubeSystem.rCubeCount`: `#_n(Y)`, the number of the cubes of `𝗋_n` in a set.
+* `RegionHistory.birthScale`, `RegionHistory.historyVolume`, `RegionHistory.IsYoung` apply both to
+  the regions of one label (`Label.toRegionHistory`) and to the regions along a genealogy.
 * `CoreLean.WilsonLoop.Label.historyVolume`: the history volume `P(X)` ([WL]
   `eq:history-quantities`).
 * `CoreLean.WilsonLoop.Label.attachedExponent`: the exponent `∑_n C_{A,n} #_n(Z_n ∩ X)` of the
@@ -54,6 +56,8 @@ number `K' + 1 - b` of these scales (indeed at least `L⁴ M⁴` times it).
 * `Label.historyVolume_inter_Z`, `Label.historyVolume_Z`: the history volume sees only the region
   of large fields at the order of the label, so that the history volume of that region is the
   history volume of the whole torus.
+* `RegionHistory.Dominates` compares histories scale by scale. Enlarging the regions can only
+  lower the birth and increase the volume. Youth for the larger history implies it for the smaller.
 * `Label.nonempty_inter_Z_iff`: a nonempty set meets the region of large fields exactly at the
   scales from its birth scale on, since the regions grow.
 * `Label.mul_le_historyVolume`, `Label.sub_birthScale_le_historyVolume`: **the count of [WL]
@@ -246,11 +250,235 @@ theorem pairwiseDisjoint_unionSites_largeComponents :
 
 end Label
 
+/-! ### Region histories ([WL] `eq:history-quantities`, `eq:young-old`) -/
+
+/-- The increasing regions used in the proof of [WL] `cor:unmatched-old`. At each order we need
+only the large-field region, so the regions can come from different labels along a genealogy. -/
+@[ext]
+structure RegionHistory (C : CubeSystem) (ord : ℕ) where
+  /-- The last order is a scale of the system. -/
+  ord_le : ord ≤ C.k
+  /-- The region of large fields, extended by the whole torus above the last order. -/
+  Z : ℕ → Finset (Site C.size)
+  Z_zero : Z 0 = ∅
+  Z_mono : Monotone Z
+  Z_of_lt : ∀ j, ord < j → Z j = univ
+  isUnion_Z : ∀ j (hj : j ≤ ord), (C.pi j (hj.trans ord_le)).IsUnion (Z j)
+
+namespace RegionHistory
+
+variable {C : CubeSystem} {ord : ℕ} (R : RegionHistory C ord)
+
+/-- History volume of [WL] `eq:history-quantities`, with each site counted once per order. -/
+def historyVolume (X : Finset (Site C.size)) : ℕ :=
+  ∑ n ∈ range (ord + 1), C.L ^ 4 * C.pointCount n (R.Z n ∩ X)
+
+/-- The positive orders in the history volume of [WL] `eq:history-quantities`.
+The order zero region is empty. -/
+theorem historyVolume_eq_sum_range_succ (X : Finset (Site C.size)) :
+    R.historyVolume X =
+      ∑ j ∈ range ord, C.L ^ 4 * C.pointCount (j + 1) (R.Z (j + 1) ∩ X) := by
+  rw [historyVolume, sum_range_succ', R.Z_zero, empty_inter, Scales.pointCount_empty,
+    mul_zero, add_zero]
+
+/-- The history volume of [WL] `eq:history-quantities` indexed as in Core `def:local-density`. -/
+theorem historyVolume_eq_sum_fin_succ (X : Finset (Site C.size)) :
+    R.historyVolume X =
+      ∑ j : Fin ord, C.L ^ 4 * C.pointCount (j + 1) (R.Z (j + 1) ∩ X) := by
+  rw [historyVolume_eq_sum_range_succ, Fin.sum_univ_eq_sum_range
+    (fun j ↦ C.L ^ 4 * C.pointCount (j + 1) (R.Z (j + 1) ∩ X))]
+
+/-- Summing an estimate per order in [WL] `eq:constant-difference` costs at most the
+corresponding multiple of the total history volume. -/
+theorem norm_sum_le_mul_historyVolume {E : Type*} [SeminormedAddCommGroup E] {f : Fin ord → E}
+    {b : ℝ} (hf : ∀ j : Fin ord,
+      ‖f j‖ ≤ b * (C.L : ℝ) ^ 4 * C.pointCount (j + 1) (R.Z (j + 1))) :
+    ‖∑ j, f j‖ ≤ b * R.historyVolume univ := by
+  rw [historyVolume_eq_sum_fin_succ, Nat.cast_sum, mul_sum]
+  refine (norm_sum_le _ _).trans (sum_le_sum fun j _ ↦ ?_)
+  rw [inter_univ, Nat.cast_mul, Nat.cast_pow, ← mul_assoc]
+  exact hf j
+
+variable {R}
+
+/-- The history volume increases with the set. -/
+theorem historyVolume_mono {X Y : Finset (Site C.size)} (h : X ⊆ Y) :
+    R.historyVolume X ≤ R.historyVolume Y :=
+  sum_le_sum fun _ _ ↦ Nat.mul_le_mul_left _ (Scales.pointCount_mono (inter_subset_inter_left h))
+
+variable (R) in
+/-- **The history volume is additive over disjoint sets.** -/
+theorem historyVolume_biUnion {ι : Type*} {s : Finset ι} {f : ι → Finset (Site C.size)}
+    (hf : (s : Set ι).PairwiseDisjoint f) :
+    R.historyVolume (s.biUnion f) = ∑ i ∈ s, R.historyVolume (f i) := by
+  unfold historyVolume
+  rw [sum_comm]
+  refine sum_congr rfl fun n _ ↦ ?_
+  rw [← mul_sum, inter_biUnion, Scales.pointCount_biUnion]
+  exact hf.mono_on fun i _ ↦ inter_subset_right
+
+@[simp]
+theorem historyVolume_empty : R.historyVolume ∅ = 0 := by
+  simp [historyVolume]
+
+/-- **Only the region of large fields at the order counts**: the regions of the earlier scales lie
+in it (`RegionHistory.Z_mono`). -/
+theorem historyVolume_inter_Z (X : Finset (Site C.size)) :
+    R.historyVolume (X ∩ R.Z ord) = R.historyVolume X := by
+  refine sum_congr rfl fun n hn ↦ ?_
+  rw [← inter_assoc, inter_right_comm,
+    inter_eq_left.2 (R.Z_mono (Nat.lt_succ_iff.1 (mem_range.1 hn)))]
+
+variable (R) in
+/-- **The history volume of the region of large fields** at the last order is that of the
+whole torus, the total history volume `V` of Supplement `S-eq:carry-bound`. -/
+theorem historyVolume_Z : R.historyVolume (R.Z ord) = R.historyVolume univ := by
+  rw [← historyVolume_inter_Z univ, univ_inter]
+
+variable (R)
+
+/-- Least order meeting a nonempty set (Supplement `S-def:matched-terms`(iii)), in the
+numbering of this run. A nonempty set missed up to the last order has birth `ord + 1`. -/
+noncomputable def birthScale (X : Finset (Site C.size)) : ℕ :=
+  sInf {n | (R.Z n ∩ X).Nonempty}
+
+/-- The components of the last region, as in Core `def:density`(iv). -/
+noncomputable def largeComponents : Finset (Finset (C.pi ord R.ord_le).Idx) :=
+  Cubes.touchComponents ((C.pi ord R.ord_le).inner (R.Z ord))
+
+/-- Youth at the threshold `j` of [WL] `eq:young-old` for components alive at the last order. -/
+def IsYoung (j : ℕ) : Prop :=
+  ∀ X ∈ R.largeComponents, j ≤ R.birthScale ((C.pi ord R.ord_le).unionSites X)
+
+variable {R} {X : Finset (Site C.size)}
+
+/-- A set which meets the region of large fields at the scale `n` is born at the latest at `n`. -/
+theorem birthScale_le {n : ℕ} (h : (R.Z n ∩ X).Nonempty) : R.birthScale X ≤ n :=
+  Nat.sInf_le h
+
+/-- A nonempty set meets the region of large fields at its birth scale. -/
+theorem nonempty_inter_Z_birthScale (hX : X.Nonempty) : (R.Z (R.birthScale X) ∩ X).Nonempty :=
+  Nat.sInf_mem (s := {n | (R.Z n ∩ X).Nonempty})
+    ⟨ord + 1, show (R.Z (ord + 1) ∩ X).Nonempty by
+      rwa [R.Z_of_lt _ (Nat.lt_succ_self _), univ_inter]⟩
+
+/-- **A nonempty set meets the region of large fields exactly at the scales from its birth on**,
+because the regions of large fields increase ([WL], the proof of `lem:matched-decomposition`). -/
+theorem nonempty_inter_Z_iff (hX : X.Nonempty) {n : ℕ} :
+    (R.Z n ∩ X).Nonempty ↔ R.birthScale X ≤ n :=
+  ⟨birthScale_le, fun h ↦ (nonempty_inter_Z_birthScale hX).mono
+    (inter_subset_inter_right (R.Z_mono h))⟩
+
+/-- A nonempty set is born at a scale `≥ 1`, since `Z₀ = ∅`. -/
+theorem one_le_birthScale (hX : X.Nonempty) : 1 ≤ R.birthScale X := by
+  by_contra! h
+  have := nonempty_inter_Z_birthScale (R := R) hX
+  rw [Nat.lt_one_iff.1 h, Z_zero, empty_inter] at this
+  exact not_nonempty_empty this
+
+/-- A larger nonempty set is born earlier. -/
+theorem birthScale_anti {Y : Finset (Site C.size)} (hX : X.Nonempty) (h : X ⊆ Y) :
+    R.birthScale Y ≤ R.birthScale X :=
+  birthScale_le ((nonempty_inter_Z_birthScale hX).mono (inter_subset_inter_left h))
+
+/-- **The count of [WL] `cor:unmatched-old`, with the volume of a cube**: a nonempty union `X` of
+cubes of `π_ord` meets the region of large fields at every scale `n` from its birth scale to the
+last order, there in a nonempty union of cubes of `π_n`, which contains at least `M⁴` points
+of `T^{(n)}`; so its history volume is at least `L⁴ M⁴` times the number `ord + 1 - b(X)` of these
+scales. -/
+theorem mul_le_historyVolume (hX : (C.pi ord R.ord_le).IsUnion X) (hne : X.Nonempty) :
+    (ord + 1 - R.birthScale X) * (C.L ^ 4 * C.M ^ 4) ≤ R.historyVolume X := by
+  have hsub : Ico (R.birthScale X) (ord + 1) ⊆ range (ord + 1) := fun n hn ↦
+    mem_range.2 (mem_Ico.1 hn).2
+  calc (ord + 1 - R.birthScale X) * (C.L ^ 4 * C.M ^ 4)
+      = ∑ _n ∈ Ico (R.birthScale X) (ord + 1), C.L ^ 4 * C.M ^ 4 := by
+        rw [sum_const, Nat.card_Ico, smul_eq_mul]
+    _ ≤ ∑ n ∈ Ico (R.birthScale X) (ord + 1), C.L ^ 4 * C.pointCount n (R.Z n ∩ X) := by
+        refine sum_le_sum fun n hn ↦ Nat.mul_le_mul_left _ ?_
+        obtain ⟨hbn, hn⟩ := mem_Ico.1 hn
+        have hn' : n ≤ ord := Nat.lt_succ_iff.1 hn
+        refine C.pow_four_le_pointCount (hn'.trans R.ord_le) ((R.isUnion_Z n hn').inter
+          (hX.of_dvd (C.pi_side_dvd_pi_of_le hn' R.ord_le))) ((nonempty_inter_Z_iff hne).2 hbn)
+    _ ≤ R.historyVolume X := sum_le_sum_of_subset hsub
+
+/-- **The count of [WL] `cor:unmatched-old`**: the history volume of a nonempty union of cubes of
+`π_ord` is at least the number `ord + 1 - b(X)` of the scales from its birth to the last
+order ("in which every such scale contributes at least `L⁴`"). -/
+theorem sub_birthScale_le_historyVolume (hX : (C.pi ord R.ord_le).IsUnion X) (hne : X.Nonempty) :
+    ord + 1 - R.birthScale X ≤ R.historyVolume X :=
+  (Nat.le_mul_of_pos_right _
+    (Nat.mul_pos (pow_pos C.L_pos 4) (pow_pos (pow_pos C.L_pos _) 4))).trans
+      (mul_le_historyVolume hX hne)
+
+variable {Y : Finset (C.pi ord R.ord_le).Idx}
+
+/-- **The history volume of a component born at the latest at the scale `j`** is at least
+`ord + 1 - j` ([WL] `cor:unmatched-old`: for an unmatched term of run B, of the order `K' + 1`,
+born at the shared scale `0`, which is its scale `1`, this is `K' + 1`). -/
+theorem sub_le_historyVolume_of_birthScale_le (hY : Y ∈ R.largeComponents) {j : ℕ}
+    (hj : R.birthScale ((C.pi ord R.ord_le).unionSites Y) ≤ j) :
+    ord + 1 - j ≤ R.historyVolume ((C.pi ord R.ord_le).unionSites Y) :=
+  (Nat.sub_le_sub_left hj _).trans (sub_birthScale_le_historyVolume
+    (CubeGrid.isUnion_unionSites Y)
+    (CubeGrid.unionSites_nonempty.2 (Cubes.nonempty_of_mem_touchComponents hY)))
+
+/-- **A history which is not young at the scale `j` has a component of history volume at least
+`ord + 2 - j`** ([WL] `cor:unmatched-old`: for the terms of an old pair, of the orders `K'` and
+`K' + 1` and not young at the scales `K' - m` and `K' - m + 1`, this is `m + 2 ≥ m + 1`). -/
+theorem exists_add_two_le_historyVolume {j : ℕ} (h : ¬ R.IsYoung j) :
+    ∃ Y ∈ R.largeComponents, ord + 2 - j ≤ R.historyVolume ((C.pi ord R.ord_le).unionSites Y) := by
+  simp only [IsYoung, not_forall, not_le, exists_prop] at h
+  obtain ⟨Y, hY, hb⟩ := h
+  refine ⟨Y, hY, le_trans ?_ (sub_le_historyVolume_of_birthScale_le hY (Nat.le_sub_one_of_lt hb))⟩
+  omega
+
+/-- Pointwise inclusion of the regions, as for a label and the history continued through its
+relics ([WL] `lem:matched-decomposition`). -/
+def Dominates (R R' : RegionHistory C ord) : Prop := ∀ j, R.Z j ⊆ R'.Z j
+
+variable {R' : RegionHistory C ord}
+
+/-- Enlarging the regions can only advance birth (Supplement `S-def:matched-terms`(iii)). -/
+theorem birthScale_le_of_dominates (h : R.Dominates R') (hX : X.Nonempty) :
+    R'.birthScale X ≤ R.birthScale X :=
+  birthScale_le ((R.nonempty_inter_Z_birthScale hX).mono (inter_subset_inter_right (h _)))
+
+/-- Enlarging the regions increases the volume of [WL] `eq:history-quantities`. -/
+theorem historyVolume_le_of_dominates (h : R.Dominates R') (X : Finset (Site C.size)) :
+    R.historyVolume X ≤ R'.historyVolume X :=
+  sum_le_sum fun j _ ↦ Nat.mul_le_mul_left _
+    (Scales.pointCount_mono (inter_subset_inter_right (h j)))
+
+/-- Youth in [WL] `eq:young-old` descends to a smaller history even when the last regions differ. -/
+theorem IsYoung.of_dominates {j : ℕ} (hy : R'.IsYoung j) (h : R.Dominates R') : R.IsYoung j := by
+  intro X hX
+  have hne := CubeGrid.unionSites_nonempty.2 (Cubes.nonempty_of_mem_touchComponents hX)
+  obtain ⟨x, hx⟩ := R.nonempty_inter_Z_birthScale hne
+  obtain ⟨hxR, hxX⟩ := mem_inter.1 hx
+  have hc := Cubes.subset_of_mem_touchComponents hX (CubeGrid.mem_unionSites.1 hxX)
+  obtain ⟨Y, hY, hxY⟩ := Cubes.exists_mem_touchComponents
+    (CubeGrid.mem_inner.2 ((CubeGrid.mem_inner.1 hc).trans (h ord)))
+  exact (hy Y hY).trans (birthScale_le ⟨x, mem_inter.2 ⟨h _ hxR, CubeGrid.mem_unionSites.2 hxY⟩⟩)
+
+end RegionHistory
+
 /-! ### The history volume and the attached weight -/
 
 namespace Label
 
 variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
+
+/-- The history visible in one label (Core `def:label`, [WL] `eq:history-quantities`). -/
+def toRegionHistory : RegionHistory C ord where
+  ord_le := ℓ.ord_le
+  Z := ℓ.Z
+  Z_zero := ℓ.Z_zero
+  Z_mono := fun _ _ h ↦ ℓ.Z_mono h
+  Z_of_lt _ h := ℓ.Z_of_lt h
+  isUnion_Z _ h := ℓ.isUnion_Z h
+
+@[simp]
+theorem toRegionHistory_Z (j : ℕ) : ℓ.toRegionHistory.Z j = ℓ.Z j := rfl
 
 /-- **The history volume** `P(X) = ∑_{n ≤ ord} L⁴ |Z_n ∩ X|_n` of a set `X` of fine sites ([WL]
 `eq:history-quantities`, for `X` a component of the region of large fields at the stopping step
@@ -265,31 +493,30 @@ determined by the label. -/
 def historyVolume (X : Finset (Site C.size)) : ℕ :=
   ∑ n ∈ range (ord + 1), C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X)
 
+@[simp]
+theorem historyVolume_toRegionHistory (X : Finset (Site C.size)) :
+    ℓ.toRegionHistory.historyVolume X = ℓ.historyVolume X := rfl
+
 /-- The positive orders in the label volume of [WL] `eq:history-quantities`.
 The order zero region is empty. -/
 theorem historyVolume_eq_sum_range_succ (X : Finset (Site C.size)) :
     ℓ.historyVolume X =
-      ∑ j ∈ range ord, C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X) := by
-  rw [historyVolume, sum_range_succ', ℓ.Z_zero, empty_inter, Scales.pointCount_empty,
-    mul_zero, add_zero]
+      ∑ j ∈ range ord, C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X) :=
+  ℓ.toRegionHistory.historyVolume_eq_sum_range_succ X
 
 /-- The label volume of [WL] `eq:history-quantities` indexed as in Core `def:local-density`. -/
 theorem historyVolume_eq_sum_fin_succ (X : Finset (Site C.size)) :
     ℓ.historyVolume X =
-      ∑ j : Fin ord, C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X) := by
-  rw [historyVolume_eq_sum_range_succ, Fin.sum_univ_eq_sum_range
-    (fun j ↦ C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X))]
+      ∑ j : Fin ord, C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X) :=
+  ℓ.toRegionHistory.historyVolume_eq_sum_fin_succ X
 
 /-- Summing an estimate per order in [WL] `eq:constant-difference` costs at most the
 corresponding multiple of the total label volume. -/
 theorem norm_sum_le_mul_historyVolume {E : Type*} [SeminormedAddCommGroup E] {f : Fin ord → E}
     {b : ℝ} (hf : ∀ j : Fin ord,
       ‖f j‖ ≤ b * (C.L : ℝ) ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1))) :
-    ‖∑ j, f j‖ ≤ b * ℓ.historyVolume univ := by
-  rw [historyVolume_eq_sum_fin_succ, Nat.cast_sum, mul_sum]
-  refine (norm_sum_le _ _).trans (sum_le_sum fun j _ ↦ ?_)
-  rw [inter_univ, Nat.cast_mul, Nat.cast_pow, ← mul_assoc]
-  exact hf j
+    ‖∑ j, f j‖ ≤ b * ℓ.historyVolume univ :=
+  ℓ.toRegionHistory.norm_sum_le_mul_historyVolume hf
 
 /-- **The costs per cube in the proof of [WL] `eq:term-bound` for `ℓ ≠ ℓ₀`.**  For a set `X` of
 fine sites, the costs `C_{A,n} = c n` per cube of side `M R_n` in the large-field regions,
@@ -304,36 +531,30 @@ variable {ℓ}
 /-- The history volume increases with the set. -/
 theorem historyVolume_mono {X Y : Finset (Site C.size)} (h : X ⊆ Y) :
     ℓ.historyVolume X ≤ ℓ.historyVolume Y :=
-  sum_le_sum fun _ _ ↦ Nat.mul_le_mul_left _ (Scales.pointCount_mono (inter_subset_inter_left h))
+  ℓ.toRegionHistory.historyVolume_mono h
 
 variable (ℓ) in
 /-- **The history volume is additive over disjoint sets.** -/
 theorem historyVolume_biUnion {ι : Type*} {s : Finset ι} {f : ι → Finset (Site C.size)}
     (hf : (s : Set ι).PairwiseDisjoint f) :
-    ℓ.historyVolume (s.biUnion f) = ∑ i ∈ s, ℓ.historyVolume (f i) := by
-  unfold historyVolume
-  rw [sum_comm]
-  refine sum_congr rfl fun n _ ↦ ?_
-  rw [← mul_sum, inter_biUnion, Scales.pointCount_biUnion]
-  exact hf.mono_on fun i _ ↦ inter_subset_right
+    ℓ.historyVolume (s.biUnion f) = ∑ i ∈ s, ℓ.historyVolume (f i) :=
+  ℓ.toRegionHistory.historyVolume_biUnion hf
 
 @[simp]
-theorem historyVolume_empty : ℓ.historyVolume ∅ = 0 := by
-  simp [historyVolume]
+theorem historyVolume_empty : ℓ.historyVolume ∅ = 0 :=
+  ℓ.toRegionHistory.historyVolume_empty
 
 /-- **Only the region of large fields at the order counts**: the regions of the earlier scales lie
 in it (`Label.Z_mono`). -/
 theorem historyVolume_inter_Z (X : Finset (Site C.size)) :
-    ℓ.historyVolume (X ∩ ℓ.Z ord) = ℓ.historyVolume X := by
-  refine sum_congr rfl fun n hn ↦ ?_
-  rw [← inter_assoc, inter_right_comm,
-    inter_eq_left.2 (ℓ.Z_mono (Nat.lt_succ_iff.1 (mem_range.1 hn)))]
+    ℓ.historyVolume (X ∩ ℓ.Z ord) = ℓ.historyVolume X :=
+  ℓ.toRegionHistory.historyVolume_inter_Z X
 
 variable (ℓ) in
 /-- **The history volume of the region of large fields** at the order of the label is that of the
 whole torus, the total history volume `V` of Supplement `S-eq:carry-bound`. -/
-theorem historyVolume_Z : ℓ.historyVolume (ℓ.Z ord) = ℓ.historyVolume univ := by
-  rw [← historyVolume_inter_Z univ, univ_inter]
+theorem historyVolume_Z : ℓ.historyVolume (ℓ.Z ord) = ℓ.historyVolume univ :=
+  ℓ.toRegionHistory.historyVolume_Z
 
 /-- **`∑_n C_{A,n} #_n(Z_n ∩ X) ≤ w P(X)` if `C_{A,n} ≤ w L⁴ (M R_n)⁴`** for `n ≤ ord` and a number
 `w ≥ 0` (the end of the proof of [WL] `lem:term-bound`, with `w = C_w`): each cube of side `M R_n`
@@ -374,6 +595,17 @@ every component of its terms has `b(X) ≥ K' - m`, the scale `K' - m` of run A 
 def IsYoung (j : ℕ) : Prop :=
   ∀ X ∈ ℓ.largeComponents, j ≤ ℓ.birthScale ((C.pi ord ℓ.ord_le).unionSites X)
 
+@[simp]
+theorem birthScale_toRegionHistory (X : Finset (Site C.size)) :
+    ℓ.toRegionHistory.birthScale X = ℓ.birthScale X := rfl
+
+@[simp]
+theorem largeComponents_toRegionHistory :
+    ℓ.toRegionHistory.largeComponents = ℓ.largeComponents := rfl
+
+@[simp]
+theorem isYoung_toRegionHistory (j : ℕ) : ℓ.toRegionHistory.IsYoung j = ℓ.IsYoung j := rfl
+
 /-- The label without large fields is young at every scale: it has no components. -/
 theorem isYoung_top {n : ℕ} {hn : n ≤ C.k} (j : ℕ) : (top C n hn).IsYoung j := by
   simp [IsYoung]
@@ -382,32 +614,26 @@ variable {ℓ} {X : Finset (Site C.size)}
 
 /-- A set which meets the region of large fields at the scale `n` is born at the latest at `n`. -/
 theorem birthScale_le {n : ℕ} (h : (ℓ.Z n ∩ X).Nonempty) : ℓ.birthScale X ≤ n :=
-  Nat.sInf_le h
+  ℓ.toRegionHistory.birthScale_le h
 
 /-- A nonempty set meets the region of large fields at its birth scale. -/
 theorem nonempty_inter_Z_birthScale (hX : X.Nonempty) : (ℓ.Z (ℓ.birthScale X) ∩ X).Nonempty :=
-  Nat.sInf_mem (s := {n | (ℓ.Z n ∩ X).Nonempty})
-    ⟨ord + 1, show (ℓ.Z (ord + 1) ∩ X).Nonempty by
-      rwa [ℓ.Z_of_lt (Nat.lt_succ_self _), univ_inter]⟩
+  ℓ.toRegionHistory.nonempty_inter_Z_birthScale hX
 
 /-- **A nonempty set meets the region of large fields exactly at the scales from its birth on**,
 because the regions of large fields increase ([WL], the proof of `lem:matched-decomposition`). -/
 theorem nonempty_inter_Z_iff (hX : X.Nonempty) {n : ℕ} :
     (ℓ.Z n ∩ X).Nonempty ↔ ℓ.birthScale X ≤ n :=
-  ⟨birthScale_le, fun h ↦ (nonempty_inter_Z_birthScale hX).mono
-    (inter_subset_inter_right (ℓ.Z_mono h))⟩
+  ℓ.toRegionHistory.nonempty_inter_Z_iff hX
 
 /-- A nonempty set is born at a scale `≥ 1`, since `Z₀ = ∅`. -/
-theorem one_le_birthScale (hX : X.Nonempty) : 1 ≤ ℓ.birthScale X := by
-  by_contra! h
-  have := nonempty_inter_Z_birthScale (ℓ := ℓ) hX
-  rw [Nat.lt_one_iff.1 h, Z_zero, empty_inter] at this
-  exact not_nonempty_empty this
+theorem one_le_birthScale (hX : X.Nonempty) : 1 ≤ ℓ.birthScale X :=
+  ℓ.toRegionHistory.one_le_birthScale hX
 
 /-- A larger nonempty set is born earlier. -/
 theorem birthScale_anti {Y : Finset (Site C.size)} (hX : X.Nonempty) (h : X ⊆ Y) :
     ℓ.birthScale Y ≤ ℓ.birthScale X :=
-  birthScale_le ((nonempty_inter_Z_birthScale hX).mono (inter_subset_inter_left h))
+  ℓ.toRegionHistory.birthScale_anti hX h
 
 /-- **The count of [WL] `cor:unmatched-old`, with the volume of a cube**: a nonempty union `X` of
 cubes of `π_ord` meets the region of large fields at every scale `n` from its birth scale to the
@@ -415,28 +641,15 @@ order of the label, there in a nonempty union of cubes of `π_n`, which contains
 of `T^{(n)}`; so its history volume is at least `L⁴ M⁴` times the number `ord + 1 - b(X)` of these
 scales. -/
 theorem mul_le_historyVolume (hX : (C.pi ord ℓ.ord_le).IsUnion X) (hne : X.Nonempty) :
-    (ord + 1 - ℓ.birthScale X) * (C.L ^ 4 * C.M ^ 4) ≤ ℓ.historyVolume X := by
-  have hsub : Ico (ℓ.birthScale X) (ord + 1) ⊆ range (ord + 1) := fun n hn ↦
-    mem_range.2 (mem_Ico.1 hn).2
-  calc (ord + 1 - ℓ.birthScale X) * (C.L ^ 4 * C.M ^ 4)
-      = ∑ _n ∈ Ico (ℓ.birthScale X) (ord + 1), C.L ^ 4 * C.M ^ 4 := by
-        rw [sum_const, Nat.card_Ico, smul_eq_mul]
-    _ ≤ ∑ n ∈ Ico (ℓ.birthScale X) (ord + 1), C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X) := by
-        refine sum_le_sum fun n hn ↦ Nat.mul_le_mul_left _ ?_
-        obtain ⟨hbn, hn⟩ := mem_Ico.1 hn
-        have hn' : n ≤ ord := Nat.lt_succ_iff.1 hn
-        refine C.pow_four_le_pointCount (hn'.trans ℓ.ord_le) ((ℓ.isUnion_Z hn').inter
-          (hX.of_dvd (C.pi_side_dvd_pi_of_le hn' ℓ.ord_le))) ((nonempty_inter_Z_iff hne).2 hbn)
-    _ ≤ ℓ.historyVolume X := sum_le_sum_of_subset hsub
+    (ord + 1 - ℓ.birthScale X) * (C.L ^ 4 * C.M ^ 4) ≤ ℓ.historyVolume X :=
+  ℓ.toRegionHistory.mul_le_historyVolume hX hne
 
 /-- **The count of [WL] `cor:unmatched-old`**: the history volume of a nonempty union of cubes of
 `π_ord` is at least the number `ord + 1 - b(X)` of the scales from its birth to the order of the
 label ("in which every such scale contributes at least `L⁴`"). -/
 theorem sub_birthScale_le_historyVolume (hX : (C.pi ord ℓ.ord_le).IsUnion X) (hne : X.Nonempty) :
     ord + 1 - ℓ.birthScale X ≤ ℓ.historyVolume X :=
-  (Nat.le_mul_of_pos_right _
-    (Nat.mul_pos (pow_pos C.L_pos 4) (pow_pos (pow_pos C.L_pos _) 4))).trans
-      (mul_le_historyVolume hX hne)
+  ℓ.toRegionHistory.sub_birthScale_le_historyVolume hX hne
 
 variable {Y : Finset (C.pi ord ℓ.ord_le).Idx}
 
@@ -446,19 +659,14 @@ born at the shared scale `0`, which is its scale `1`, this is `K' + 1`). -/
 theorem sub_le_historyVolume_of_birthScale_le (hY : Y ∈ ℓ.largeComponents) {j : ℕ}
     (hj : ℓ.birthScale ((C.pi ord ℓ.ord_le).unionSites Y) ≤ j) :
     ord + 1 - j ≤ ℓ.historyVolume ((C.pi ord ℓ.ord_le).unionSites Y) :=
-  (Nat.sub_le_sub_left hj _).trans (sub_birthScale_le_historyVolume
-    (CubeGrid.isUnion_unionSites Y)
-    (CubeGrid.unionSites_nonempty.2 (nonempty_of_mem_largeComponents hY)))
+  ℓ.toRegionHistory.sub_le_historyVolume_of_birthScale_le hY hj
 
 /-- **A label which is not young at the scale `j` has a component of history volume at least
 `ord + 2 - j`** ([WL] `cor:unmatched-old`: for the terms of an old pair, of the orders `K'` and
 `K' + 1` and not young at the scales `K' - m` and `K' - m + 1`, this is `m + 2 ≥ m + 1`). -/
 theorem exists_add_two_le_historyVolume {j : ℕ} (h : ¬ ℓ.IsYoung j) :
-    ∃ Y ∈ ℓ.largeComponents, ord + 2 - j ≤ ℓ.historyVolume ((C.pi ord ℓ.ord_le).unionSites Y) := by
-  simp only [IsYoung, not_forall, not_le, exists_prop] at h
-  obtain ⟨Y, hY, hb⟩ := h
-  refine ⟨Y, hY, le_trans ?_ (sub_le_historyVolume_of_birthScale_le hY (Nat.le_sub_one_of_lt hb))⟩
-  omega
+    ∃ Y ∈ ℓ.largeComponents, ord + 2 - j ≤ ℓ.historyVolume ((C.pi ord ℓ.ord_le).unionSites Y) :=
+  ℓ.toRegionHistory.exists_add_two_le_historyVolume h
 
 end Label
 

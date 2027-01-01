@@ -16,9 +16,9 @@ public import CoreLean.WardIdentities
 ## Implementation notes
 
 We use the matrix logarithm to extend the function to configurations near the identity.
-Only the restriction to Lie-algebra-valued fields has to be invariant. The product formula
-keeps the transformed logarithms in the complexified Lie algebra, and the identity theorem
-extends invariance from real to complex gauge parameters.
+Only the restriction to fields with values in the real Lie algebra has to be invariant. The
+product formula keeps the transformed logarithms in the complexified Lie algebra, and the identity
+theorem, in the parameter and the field together, extends the invariance to complex ones.
 
 ## References
 
@@ -27,7 +27,7 @@ Core `lem:product`, `lem:real-points`, `lem:ward`, `lem:cell-energy` and `lem:ce
 
 @[expose] public section
 
-open Filter Metric NormedSpace
+open Filter Metric NormedSpace Set
 open scoped Topology Matrix.Norms.L2Operator
 
 noncomputable section
@@ -68,14 +68,40 @@ private theorem analyticAt_gauge_expI {𝔸 : Type*} [NormedRing 𝔸] [NormedAl
   exact (((exp_analytic _).comp (hv (mn b))).mul ((exp_analytic _).comp hB)).mul
     ((exp_analytic _).comp (hv (pl b)).neg)
 
-/-- **Ward data in logarithmic coordinates** (Core `lem:ward`). On any finite graph,
-suppose that near zero the values of `F` at two complex Lie algebra fields agree whenever
-their exponentials are related by a real gauge transformation. Then all derivatives of
-`F` at zero are the Ward forms. No closedness assumption on the group is needed. -/
+/-- **The identity theorem for two families of Lie algebra variables**: two holomorphic functions
+on a polydisc of pairs of families, which agree at the pairs with values in `𝔤`, agree at the pairs
+with values in `𝔤^c` (Core `lem:real-points`). -/
+private theorem eq_of_real_polydisc_prod (hG : G.LieInput) {r : ℝ}
+    {f g : (St → Mat) × (Bd → Mat) → ℂ} (hf : AnalyticOnNhd ℂ f (ball 0 r))
+    (hg : AnalyticOnNhd ℂ g (ball 0 r))
+    (hreal : ∀ p ∈ ball (0 : (St → Mat) × (Bd → Mat)) r, (∀ x, p.1 x ∈ G.lie) →
+      (∀ b, p.2 b ∈ G.lie) → f p = g p)
+    {p : (St → Mat) × (Bd → Mat)} (hp : p ∈ ball 0 r) (hp₁ : ∀ x, p.1 x ∈ G.lieC)
+    (hp₂ : ∀ b, p.2 b ∈ G.lieC) : f p = g p := by
+  let P : (St ⊕ Bd → Mat) →L[ℂ] (St → Mat) × (Bd → Mat) :=
+    (ContinuousLinearMap.pi fun x ↦ .proj (Sum.inl x)).prod
+      (ContinuousLinearMap.pi fun b ↦ .proj (Sum.inr b))
+  have hP : MapsTo P (ball 0 r) (ball 0 r) := fun v hv ↦ by
+    rw [mem_ball_zero_iff] at hv ⊢
+    exact (max_le ((pi_norm_le_iff_of_nonneg (norm_nonneg v)).2 fun x ↦ norm_le_pi_norm v (.inl x))
+      ((pi_norm_le_iff_of_nonneg (norm_nonneg v)).2 fun b ↦ norm_le_pi_norm v (.inr b))).trans_lt hv
+  rw [mem_ball_zero_iff] at hp
+  refine RemainderLocal.eq_of_real_polydisc hG (f := f ∘ P) (g := g ∘ P)
+    (hf.comp (P.analyticOnNhd _) hP) (hg.comp (P.analyticOnNhd _) hP)
+    (fun v hv hvr ↦ hreal _ (hP hvr) (fun x ↦ hv (.inl x)) fun b ↦ hv (.inr b))
+    (Sum.elim p.1 p.2) (Sum.rec hp₁ hp₂) (mem_ball_zero_iff.2 ?_)
+  exact (pi_norm_lt_iff ((norm_nonneg _).trans_lt hp)).2
+    (Sum.rec (fun x ↦ ((norm_le_pi_norm p.1 x).trans (norm_fst_le p)).trans_lt hp)
+      fun b ↦ ((norm_le_pi_norm p.2 b).trans (norm_snd_le p)).trans_lt hp)
+
+/-- **Ward data in logarithmic coordinates** (Core `lem:ward`). On any finite graph, suppose that
+near zero the values of `F` at a field with values in the real Lie algebra and at a complex Lie
+algebra field agree whenever their exponentials are related by a real gauge transformation. Then all
+derivatives of `F` at zero are the Ward forms. No closedness assumption on the group is needed. -/
 theorem exists_wardData_of_real_gauge (hG : G.LieInput) (mn pl : Bd → St)
     {F : (Bd → Mat) → ℂ} (hF : AnalyticAt ℂ F 0)
     (hinv : ∀ᶠ p : (Bd → Mat) × (Bd → Mat) in 𝓝 0,
-      (∀ b, p.1 b ∈ G.lieC) → (∀ b, p.2 b ∈ G.lieC) →
+      (∀ b, p.1 b ∈ G.lie) → (∀ b, p.2 b ∈ G.lieC) →
       ∀ l : St → Mat, (∀ x, l x ∈ G.lie) →
         expI p.2 = gauge mn pl l (expI p.1) → F p.2 = F p.1) :
     ∃ W : WardData Mat Bd St, W.mn = mn ∧ W.pl = pl ∧ W.gc = G.lieCSubmodule hG ∧
@@ -114,36 +140,38 @@ theorem exists_wardData_of_real_gauge (hG : G.LieInput) (mn pl : Bd → St)
       (∀ x, l x ∈ G.lieC) → ‖B‖ < ε → ‖l‖ < ε →
       (F ∘ L) (gauge mn pl l (expI B)) = (F ∘ L) (expI B) := by
     intro B l hB hl hBn hln
-    have hs (v : St → Mat) (hv : v ∈ ball 0 ε) :=
-      hd (y := (v, B)) (by
-        rw [dist_zero_right, Prod.norm_def]
-        exact (max_lt (mem_ball_zero_iff.mp hv) hBn).trans_le (min_le_left _ _))
-    refine RemainderLocal.eq_of_real_polydisc hG
-      (f := fun v ↦ (F ∘ L) (gauge mn pl v (expI B)))
-      (g := fun _ ↦ (F ∘ L) (expI B)) ?_ (fun _ _ ↦ analyticAt_const) ?_ l hl
-      (mem_ball_zero_iff.mpr hln)
-    · intro v hv
-      refine (han (U (v, B)) (ball_subset_ball (min_le_left _ _) (hs v hv).2)).comp
-        (f := fun v ↦ gauge mn pl v (expI B)) ?_
-      exact (analyticAt_gauge_expI mn pl (v, B)).comp
-        (f := fun v ↦ (v, B)) (analyticAt_id.prod analyticAt_const)
-    · intro v hv hvε
-      simp only [Function.comp_apply, hlog B hBn]
-      refine (hs v hvε).1 hB ?_ v hv ?_
-      · intro b
-        have hv' (x : St) : ‖v x‖ ≤ 1 / 64 :=
-          (norm_le_pi_norm v x).trans ((mem_ball_zero_iff.mp hvε).le.trans (min_le_right _ _))
-        exact log_gauge_mem_lieC hG (G.lie_subset_lieC (hv _)) (hB b)
-          (G.lie_subset_lieC (hv _))
-          ⟨hv' _, (norm_le_pi_norm B b).trans (hBn.le.trans (min_le_right _ _)), hv' _⟩
-      · funext b
-        have hu' : ‖U (v, B) - 1‖ < 1 := by
-          rw [← dist_eq_norm]
-          exact (show dist (U (v, B)) 1 < min r 1 from (hs v hvε).2).trans_le
-            (min_le_right _ _)
-        change exp (Complex.I • Complex.I⁻¹ • LogM (U (v, B) b)) = U (v, B) b
-        rw [smul_inv_smul₀ Complex.I_ne_zero]
-        exact exp_LogM ((norm_le_pi_norm (U (v, B) - 1) b).trans_lt hu')
+    have hs (p : (St → Mat) × (Bd → Mat)) (hp : p ∈ ball 0 ε) :=
+      hd (y := p) (by rw [← mem_ball]; exact ball_subset_ball (min_le_left _ _) hp)
+    have hU₀ (B : Bd → Mat) : U (0, B) = expI B := by funext b; simp [U, Ward.gauge]
+    have hUa : AnalyticOnNhd ℂ (fun p ↦ (F ∘ L) (U p)) (ball 0 ε) := fun p hp ↦
+      AnalyticAt.comp (f := U) (han _ (ball_subset_ball (min_le_left _ _) (hs p hp).2))
+        (analyticAt_gauge_expI mn pl p)
+    have hpr : MapsTo (fun p : (St → Mat) × (Bd → Mat) ↦ ((0 : St → Mat), p.2))
+        (ball 0 ε) (ball 0 ε) := fun p hp ↦ by
+      rw [mem_ball_zero_iff] at hp ⊢
+      rw [Prod.norm_mk, norm_zero, max_eq_right (norm_nonneg _)]
+      exact (norm_snd_le p).trans_lt hp
+    have hlB : (l, B) ∈ ball (0 : (St → Mat) × (Bd → Mat)) ε :=
+      mem_ball_zero_iff.2 (max_lt hln hBn)
+    refine (eq_of_real_polydisc_prod hG hUa (hUa.comp (fun p _ ↦
+      analyticAt_const.prod analyticAt_snd) hpr) ?_ hlB hl hB).trans (congrArg (F ∘ L) (hU₀ B))
+    intro p hp hp₁ hp₂
+    have hpn := mem_ball_zero_iff.1 hp
+    have hsm := hpn.le.trans (min_le_right _ _)
+    have h₁ (x) : ‖p.1 x‖ ≤ 1 / 64 := ((norm_le_pi_norm _ x).trans (norm_fst_le p)).trans hsm
+    have h₂ (b) : ‖p.2 b‖ ≤ 1 / 64 := ((norm_le_pi_norm _ b).trans (norm_snd_le p)).trans hsm
+    change F (L (U p)) = F (L (U (0, p.2)))
+    rw [hU₀, hlog _ ((norm_snd_le p).trans_lt hpn)]
+    refine (hs p hp).1 hp₂ (fun b ↦ ?_) p.1 hp₁ ?_
+    · exact log_gauge_mem_lieC hG (G.lie_subset_lieC (hp₁ _)) (G.lie_subset_lieC (hp₂ b))
+        (G.lie_subset_lieC (hp₁ _)) ⟨h₁ _, h₂ b, h₁ _⟩
+    · funext b
+      have hu' : ‖U p - 1‖ < 1 := by
+        rw [← dist_eq_norm]
+        exact (show dist (U p) 1 < min r 1 from (hs p hp).2).trans_le (min_le_right _ _)
+      change exp (Complex.I • Complex.I⁻¹ • LogM (U p b)) = U p b
+      rw [smul_inv_smul₀ Complex.I_ne_zero]
+      exact exp_LogM ((norm_le_pi_norm (U p - 1) b).trans_lt hu')
   refine ⟨{ mn := mn, pl := pl, gc := G.lieCSubmodule hG
             gc_lie := fun _ ha _ hc ↦ GaugeGroup.commutator_mem_lieC hG ha hc
             E := F ∘ L, ρ := r, ε := ε, ρ_pos := hr, ε_pos := hε

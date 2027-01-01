@@ -335,6 +335,19 @@ of the step (`Density.IsStepFamilies.familyCoeff_eq`). -/
 def stepCoeff (c : DensityConstants C G) (g β : ℕ → ℝ) (n : ℕ) (hn : n + 1 ≤ C.k) : ℂ :=
   polarisationBeta (d := 2) fun B ↦ (c.stepFunctional g β n hn B : ℂ)
 
+/-- The first-family clause alone determines its coefficient (Core `def:polarisation`,
+`eq:step-torus-identity`, [WL] `eq:beta-definition`). The germ may differ by a constant. -/
+theorem familyCoeff_eq_stepCoeff_of_torusTotal_eq (c : DensityConstants C G) {n : ℕ}
+    {hk : n + 1 ≤ C.k} {E : RegularFamily N (C.pi (n + 1) hk) (C.cells (n + 1) hk)}
+    {g β : ℕ → ℝ}
+    (h : ∃ a : ℂ, E.torusTotal (C.spacing 0 : ℂ) c.hG
+      (torusMovedMinimiser c.hr c.hG C.toScales c.eMc c.heMc c.minimiser.R₂ c.a₀v c.a₁v n hk)
+        =ᶠ[𝓝 0] fun B ↦ (c.stepFunctional g β n hk B : ℂ) + a) :
+    c.familyCoeff hk E = c.stepCoeff g β n hk := by
+  obtain ⟨a, ha⟩ := h
+  exact (polarisationBeta_congr (d := 2) ha).trans
+    (polarisationBeta_add_const (d := 2) (fun B ↦ (c.stepFunctional g β n hk B : ℂ)) a)
+
 /-- The coefficient of the step functional reads the couplings `g_0, …, g_n` and the coefficients
 `β_1, …, β_n` only, not `β_0` (`stepFunctional_congr`). -/
 theorem stepCoeff_congr (c : DensityConstants C G) {g g' β β' : ℕ → ℝ} {n : ℕ}
@@ -628,13 +641,8 @@ variable {c : DensityConstants C G} {ϱ : Density C G n} {D₀ D₁ : DensityCou
 (Core `def:polarisation`, `eq:step-torus-identity`): the polarisation reads the germ of the total
 at `0`, and does not see the constant. -/
 theorem familyCoeff_eq (h : ϱ.IsStepFamilies c D₀ hk E Ec) :
-    c.familyCoeff hk E = c.stepCoeff D₀.coupling D₀.β n hk := by
-  obtain ⟨a, ha⟩ := h.torusTotal_eq
-  rw [DensityConstants.familyCoeff, RegularFamily.minimalCoeff, RegularFamily.torusMoment,
-    DensityConstants.stepCoeff, ← polarisationBeta_add_const (d := 2)
-      (fun B ↦ (c.stepFunctional D₀.coupling D₀.β n hk B : ℂ)) a]
-  simp only [polarisationBeta, polarisationMoment, polarisationKernel, polarisationCoeff,
-    polarisation_congr ha]
+    c.familyCoeff hk E = c.stepCoeff D₀.coupling D₀.β n hk :=
+  c.familyCoeff_eq_stepCoeff_of_torusTotal_eq h.torusTotal_eq
 
 /-- **A number is a coefficient of the first family of the step exactly when it is close to the
 coefficient of the step functional** (`familyCoeff_eq`). -/

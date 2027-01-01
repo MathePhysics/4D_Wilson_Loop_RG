@@ -158,16 +158,16 @@ theorem regularWeight_of_attached_eq_empty (h : F.attached = ∅) (x : t.Field) 
   ext W
   simp [regularWeight, regularGroups, h]
 
-namespace IsDressed
+namespace HasProductionBounds
 
 /-! ### The regular groups -/
 
 /-- **The regular groups which are not cross groups** ([WL], the proof of `lem:term-bound`: "every
 group contains a traversal, so that the sum over the groups which are neither attached nor of the
-cross species is at most `Σ_𝔫 ν^{(k)}_𝔫`, the sum over the traversals of the step"): on every term
-of the class, at a field of its support, the sum of `e^{θ(W)} ‖Y_W‖` over these groups converges
+cross species is at most `Σ_𝔫 ν^{(k)}_𝔫`, the sum over the traversals of the step").
+At a field of the support, the sum of `e^{θ(W)} ‖Y_W‖` over these groups converges
 and is at most the sum of the weighted insertions `ν^{(k)}_𝔫` at the traversals of the step. -/
-theorem summable_and_tsum_not_isCross_le (h : F.IsDressed π c b a hG) {y : t.Field}
+theorem summable_and_tsum_not_isCross_le (h : F.HasProductionBounds c b a hG) {y : t.Field}
     (hy : t.integrand y ≠ 0) :
     Summable ({W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross}.indicator fun W ↦
         Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) ∧
@@ -180,11 +180,11 @@ theorem summable_and_tsum_not_isCross_le (h : F.IsDressed π c b a hG) {y : t.Fi
   obtain ⟨𝔫, h𝔫⟩ := W.2.traversalsAt_nonempty (C.L ^ k)
   exact ⟨𝔫, W.2.traversalsAt_subset_loopTraversals _ h𝔫, hW.1, .inl hW.2, h𝔫⟩
 
-/-- **The regular groups from a bound of those which are not cross groups**: on every term of the
-class, at a field of its support, if the sum of `e^{θ(W)} ‖Y_W‖` over the regular groups which are
-not cross groups converges to at most `R`, then the sum over the groups which are not attached
-converges and is at most `R` plus the sum over the groups of the cross species. -/
-theorem summable_and_tsum_regular_le_add_of_not_isCross_le (h : F.IsDressed π c b a hG)
+omit [Fintype κ] in
+/-- The regular groups in [WL] `lem:term-bound`. At a field of the support, if the sum of
+`e^{θ(W)} ‖Y_W‖` over regular non-cross groups converges to at most `R`, then the sum over
+all regular groups converges and is at most `R` plus the sum over the cross species. -/
+theorem summable_and_tsum_regular_le_add_of_not_isCross_le (h : F.HasProductionBounds c b a hG)
     {y : t.Field} (hy : t.integrand y ≠ 0) {R : ℝ}
     (hs : Summable ({W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross}.indicator fun W ↦
         Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖))
@@ -194,7 +194,9 @@ theorem summable_and_tsum_regular_le_add_of_not_isCross_le (h : F.IsDressed π c
       ∑' W, F.regularWeight a hG y W ≤
           R + ∑' W, {W | F.IsCrossSpecies W}.indicator
               (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W := by
-  have h₂ := (h.summable_and_tsum_cross_le hy).1
+  have h₂ := (h.summable_and_tsum_cross_le_sum hy
+    (B := fun j ↦ ∑' W, (F.crossGroups j).indicator (F.crossWeight c a hG y) W)
+    (fun _ _ ↦ le_rfl)).1
   have := summable_and_tsum_indicator_le_sum_indicator (s := (univ : Finset Bool))
     (A := F.regularGroups)
     (f := fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖)
@@ -210,10 +212,48 @@ theorem summable_and_tsum_regular_le_add_of_not_isCross_le (h : F.IsDressed π c
   rw [Fintype.sum_bool]
   exact add_le_add_left hR _
 
-/-- **The regular groups** ([WL], the proof of `lem:term-bound`): on every term of the class, at a
-field of its support, the sum of `e^{θ(W)} ‖Y_W‖` over the groups which are not attached converges
+/-- **The regular groups** ([WL], the proof of `lem:term-bound`). At a field of the support,
+the sum of `e^{θ(W)} ‖Y_W‖` over the groups which are not attached converges
 and is at most the sum of the weighted insertions `ν^{(k)}_𝔫` at the traversals of the step plus
 the sum over the groups of the cross species. -/
+theorem summable_and_tsum_regular_le_add (h : F.HasProductionBounds c b a hG) {y : t.Field}
+    (hy : t.integrand y ≠ 0) :
+    Summable (F.regularWeight a hG y) ∧
+      ∑' W, F.regularWeight a hG y W ≤
+          ∑ 𝔫 ∈ loopTraversals γ (C.L ^ k), F.insertionWeight a hG y 𝔫 +
+            ∑' W, {W | F.IsCrossSpecies W}.indicator
+              (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W :=
+  have h₁ := h.summable_and_tsum_not_isCross_le hy
+  h.summable_and_tsum_regular_le_add_of_not_isCross_le hy h₁.1 h₁.2
+
+end HasProductionBounds
+
+namespace IsDressed
+
+/-- Non-cross regular groups of a dressed loop ([WL] `lem:term-bound`). -/
+theorem summable_and_tsum_not_isCross_le (h : F.IsDressed π c b a hG) {y : t.Field}
+    (hy : t.integrand y ≠ 0) :
+    Summable ({W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross}.indicator fun W ↦
+        Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) ∧
+      ∑' W, {W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross}.indicator
+        (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W ≤
+          ∑ 𝔫 ∈ loopTraversals γ (C.L ^ k), F.insertionWeight a hG y 𝔫 :=
+  h.toHasProductionBounds.summable_and_tsum_not_isCross_le hy
+
+/-- Adding the cross species in a dressed loop ([WL] `lem:term-bound`). -/
+theorem summable_and_tsum_regular_le_add_of_not_isCross_le (h : F.IsDressed π c b a hG)
+    {y : t.Field} (hy : t.integrand y ≠ 0) {R : ℝ}
+    (hs : Summable ({W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross}.indicator fun W ↦
+        Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖))
+    (hR : ∑' W, {W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross}.indicator
+        (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W ≤ R) :
+    Summable (F.regularWeight a hG y) ∧
+      ∑' W, F.regularWeight a hG y W ≤
+          R + ∑' W, {W | F.IsCrossSpecies W}.indicator
+              (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W :=
+  h.toHasProductionBounds.summable_and_tsum_regular_le_add_of_not_isCross_le hy hs hR
+
+/-- Sum over regular groups of a dressed loop ([WL] `lem:term-bound`). -/
 theorem summable_and_tsum_regular_le_add (h : F.IsDressed π c b a hG) {y : t.Field}
     (hy : t.integrand y ≠ 0) :
     Summable (F.regularWeight a hG y) ∧
@@ -221,8 +261,7 @@ theorem summable_and_tsum_regular_le_add (h : F.IsDressed π c b a hG) {y : t.Fi
           ∑ 𝔫 ∈ loopTraversals γ (C.L ^ k), F.insertionWeight a hG y 𝔫 +
             ∑' W, {W | F.IsCrossSpecies W}.indicator
               (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W :=
-  h.summable_and_tsum_regular_le_add_of_not_isCross_le hy (h.summable_and_tsum_not_isCross_le hy).1
-    (h.summable_and_tsum_not_isCross_le hy).2
+  h.toHasProductionBounds.summable_and_tsum_regular_le_add hy
 
 /-- **The regular groups** ([WL], the proof of `lem:term-bound`, with `eq:insertion-bound` and
 `eq:cross-bound`): on every term of the class, at a field of its support, the sum of

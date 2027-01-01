@@ -26,6 +26,9 @@ the constants `C` of the construction; their rates do not depend on `c_𝒞`
 * `ZeroCouplingSetting.WLConstruction.exists_attachedConditionAtStopping`: `eq:attached-condition`
   through the stopping step below a bound `γ_♯(c_𝒞)`, since `M R_n ≥ 1` and `τ̂²(g) → 0` as
   `g → 0⁺`.
+* `ZeroCouplingSetting.HoldsAlongRuns.exists_forallWLConstructionsBelow_holdsAtStopping_and`: a
+  property which holds along the runs (`ZeroCouplingSetting.HoldsAlongRuns`) holds at the stopping
+  step of every construction with small `γ_♯` and `γ`.
 * `ZeroCouplingSetting.exists_forallWLConstructionsBelow_isDressedAtStopping`,
   `ZeroCouplingSetting.forallWLConstructionsBelow_isDressedAtStopping`: every construction with
   small `γ_♯` and `γ` has dressed loops at the stopping step, with a constant `C_fam` of
@@ -201,6 +204,97 @@ end WLConstruction
 
 open ParameterConstants.TubeSetting
 
+/-- **A property along the runs of the constructions** ([WL] `cor:dressed-every-step`, for the
+property `Φ`): there are constants of the class, nondecreasing in `c_𝒞`, and a bound on the coupling
+of the stopping scale, such that for all small `γ` every ensemble in the setting of the inductive
+step on a chain run with the densities `J`, with the step factors recovered from the run, has `Φ`
+at every step of the run. -/
+def HoldsAlongRuns (P : ZeroCouplingSetting G L) (C : PreCouplingConstants L) (eMc : ℕ)
+    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λ : ℝ}
+    (J : DensityConstructionConstants → Prop) (Φ : P.ChainRunProperty Λ) : Prop :=
+  ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
+    ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
+      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc),
+      (∀ K, J K → Z.HasStepDensities K) → ∀ (q : ℕ)
+      (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (rg : RGConstruction G L)
+      (hZ : Z.IsInductiveStepSetting Λ γs rg q E),
+      (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
+      ∀ (n : ℕ) (hn : n ≤ Z.k), Φ _ _ _ _ Z (c E.repConst) rg q hZ.isLevel.le E n hn
+
+/-- **A property along the runs holds at the stopping step of every construction, with a condition
+on the constants which holds below a bound `γ_♯`** ([WL] `cor:dressed-every-step`,
+`lem:cross-total`), for constructions with the required densities, given constants of stage 0, a
+small bound `γ_♯` and a small `γ`, for `Λ_* ≥ 2` and `L ≥ L₀(Λ_*)`: if the property `Φ` of an
+ensemble at a step holds along the runs (`HoldsAlongRuns`), there are constants `c(c_𝒞)` of the
+class, nondecreasing in `c_𝒞`, with which the construction has `Φ` and the conditions of
+`lem:cross-total` at the stopping step, whose constant `C_fam` of `eq:carry-product` is a number
+`C_fam ≥ 0` chosen before `γ_♯` and `γ` (the constants of `DressedLoopConstants` do not depend on
+`c_𝒞`), and which satisfy a condition `R` that holds for all nondecreasing constants of the class
+below a bound `γ_♯` depending on them (such as `eq:attached-condition`,
+`exists_attachedConditionAtStopping`).
+
+The predicate `R` is a device for the order of the choices: the constants `c` are chosen before
+`γ_♯`, and a condition which needs them (and holds below a bound `γ_♯` depending on them, hypothesis
+`hR`) can only be imposed before `γ_♯` is chosen by passing it in.  The bound `γ_♯` of the
+conclusion is the least of the bounds of `Φ`, of `lem:cross-total` and of `R`. -/
+theorem HoldsAlongRuns.exists_forallWLConstructionsBelow_holdsAtStopping_and
+    {P : ZeroCouplingSetting G L} (T : TermConstants) {C : PreCouplingConstants L}
+    (hC : C.toConstructionExponents.IsStageZero) {eMc : ℕ} {O : OldTestsConstants}
+    {Hc : HistoryPlaquetteConstants} {Λstar : ℝ} (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
+    {J : DensityConstructionConstants → Prop} {Φ : P.ChainRunProperty Λstar}
+    (hs : P.HoldsAlongRuns C eMc O Hc J Φ)
+    (R : ∀ (_ : P.WLConstruction T) {A₁ p₀ : ℝ}, (ℝ → DressedRunConstants Λstar A₁ p₀) → Prop)
+    (hR : ∀ {A₁ p₀ : ℝ}, 0 < A₁ → 0 < p₀ → ∀ c : ℝ → DressedRunConstants Λstar A₁ p₀,
+      MonotoneOn c (Set.Ici 0) →
+        ∃ γs : StoppingCouplingBound, ∀ w : P.WLConstruction T, w.γsharp ≤ γs → R w c) :
+    ∃ Cfam : ℝ, 0 ≤ Cfam ∧ P.ForallWLConstructionsBelow T C eMc O Hc
+      (fun w ↦ ∀ K, J K → w.HasDensities K) fun w ↦
+      ∃ c : ℝ → DressedRunConstants Λstar w.PC.A₁ w.PC.p₀, MonotoneOn c (Set.Ici 0) ∧
+        w.HoldsAtStopping Φ c ∧ w.HasCrossRatesAtStopping c ∧
+          (∀ t, 0 ≤ t → (c t).Cfam = Cfam) ∧ R w c := by
+  obtain ⟨c, hmono, γs, hev⟩ := hs
+  obtain ⟨γ₃, hγ₃⟩ := hR C.A₁_pos (by linarith [hC.thirtySeven_div_two_lt_p₀]) c hmono
+  have hu := unitConstant_pos (zero_lt_two.trans_le hΛ)
+  have hν := (c 0).ν_pos
+  obtain ⟨γ₁, hγ₁⟩ := WLConstruction.exists_one_le_div_M_mul_pow_sub (P := P) (T := T)
+    (c 0).remainder.νx_pos
+  obtain ⟨γ₂, hγ₂⟩ := WLConstruction.exists_one_le_div_M_mul_pow_sub (P := P) (T := T)
+    (r := (c 0).ν / (2 * unitConstant Λstar)) (by positivity)
+  refine ⟨(c 0).Cfam, (c 0).Cfam_nonneg, (γs ⊓ γ₃) ⊓ (γ₁ ⊓ γ₂), ?_⟩
+  filter_upwards [hev] with γ hev w hw hwγ hd
+  obtain ⟨⟨hγ, hPC⟩, he, hO, hHc⟩ := hw
+  obtain ⟨PC, βc, 𝔇, rg, h, γs', hγs', eMc', O', hO', Hc', hHc'⟩ := w
+  subst hPC he hO hHc
+  set w : P.WLConstruction T := ⟨_, βc, 𝔇, rg, h, γs', hγs', eMc', O', hO', Hc', hHc'⟩ with hw
+  have hle₀ {t : ℝ} (ht : 0 ≤ t) : c 0 ≤ c t := hmono Set.self_mem_Ici ht ht
+  refine ⟨c, hmono, fun {gbar} hg hle {mT q K} hmq hK E hE hq ↦ ?_,
+    ⟨fun {gbar} hg hle {mT q K} hK {t} ht hq ↦ ?_, fun {gbar} hg hle {mT q K} hK {t} ht hq ↦ ?_⟩,
+    fun t ht ↦ congrArg DressedLoopConstants.Cfam (hle₀ ht).toDressedLoopConstants_eq.symm,
+    hγ₃ w (hwγ.trans (inf_le_left.trans inf_le_right))⟩
+  · refine hev hγ (w.stoppingChainRunSetting hg hle hK.le hmq)
+      (fun B hB ↦ (hd B hB).hasStepDensities hg hle (by omega) hmq) q E rg
+      { isFlow := WLConstruction.isFlow_levelChainRunSetting
+        isLevel := WLConstruction.isLevel_levelChainRunSetting
+        stoppingIndex_eq := WLConstruction.stoppingIndex_levelChainRunSetting (w := w) (hg := hg)
+          (hle := hle) (hk := by omega) (hmq := hmq)
+        k_le := WLConstruction.levelChainRunSetting_k_le_sub_stoppingIndex
+        admissible := hE
+        coupling_le := w.zpow_le_stoppingCouplingInvSq_of_le hg hle
+          (hwγ.trans (inf_le_left.trans inf_le_left)) E.repConst_nonneg hK.le hq
+        isChainLoopAt := Eq.subst (motive := fun n ↦ rg.IsChainLoopAt
+          (w.stoppingTubeSetting hg hle mT q K hK.le).tube K q n)
+          (w.cellNum_sub_stoppingTubeSetting (hg := hg) (hle := hle) hK.le)
+          (h.isChainLoopAt hg (w.le_γ₀ hle) K q mT) } (fun p hp ↦ ?_) _ le_rfl
+    have : NeZero ((w.stoppingTubeSetting hg hle mT q K hK.le).cubeSystem.cellNum (K - q)) :=
+      inferInstance
+    exact h.hasRunRecoveredStepFactorsAt gbar hg (w.le_γ₀ hle) Λstar hΛ hL K q _ p.1 p.2 (hE p hp)
+      ((rg.constants.qsharp_mono_left _ _ _ p.2.repConst_nonneg (E.repConst_le hp) hg hle).trans
+        hq)
+  · rw [DressedRunConstants.νx_eq_of_le (hle₀ ht)]
+    exact hγ₁ w (hwγ.trans (inf_le_right.trans inf_le_left)) hg hle hK ht hq
+  · rw [DressedRunConstants.ν_eq_of_le (hle₀ ht)]
+    exact hγ₂ w (hwγ.trans (inf_le_right.trans inf_le_right)) hg hle hK ht hq
+
 /-- **Dressing at the stopping step for constructions with the required densities, with a
 condition on the constants which holds below a bound `γ_♯`** ([WL] `cor:dressed-every-step`,
 `lem:cross-total`), with given constants of stage 0, a small bound `γ_♯` and a small `γ`, for
@@ -230,46 +324,16 @@ theorem exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step
       (fun w ↦ ∀ K, J K → w.HasDensities K) fun w ↦
       ∃ c : ℝ → DressedRunConstants Λstar w.PC.A₁ w.PC.p₀, MonotoneOn c (Set.Ici 0) ∧
         w.IsDressedAtStopping c ∧ (∀ t, 0 ≤ t → (c t).Cfam = Cfam) ∧ R w c := by
-  obtain ⟨γs, c, hmono, hev⟩ :=
-    WLConstruction.exists_isEnsembleDressedAt_levelChainRunSetting_of_step
-      (P := P) C eMc O Hc Λstar J hs
-  obtain ⟨γ₃, hγ₃⟩ := hR C.A₁_pos (by linarith [hC.thirtySeven_div_two_lt_p₀]) c hmono
-  have hu := unitConstant_pos (zero_lt_two.trans_le hΛ)
-  have hν := (c 0).ν_pos
-  obtain ⟨γ₁, hγ₁⟩ := WLConstruction.exists_one_le_div_M_mul_pow_sub (P := P) (T := T)
-    (c 0).remainder.νx_pos
-  obtain ⟨γ₂, hγ₂⟩ := WLConstruction.exists_one_le_div_M_mul_pow_sub (P := P) (T := T)
-    (r := (c 0).ν / (2 * unitConstant Λstar)) (by positivity)
-  refine ⟨(c 0).Cfam, (c 0).Cfam_nonneg, (γs ⊓ γ₃) ⊓ (γ₁ ⊓ γ₂), ?_⟩
-  filter_upwards [hev] with γ hev w hw hwγ hd
-  obtain ⟨⟨hγ, hPC⟩, he, hO, hHc⟩ := hw
-  obtain ⟨PC, βc, 𝔇, rg, h, γs', hγs', eMc', O', hO', Hc', hHc'⟩ := w
-  subst hPC he hO hHc
-  set w : P.WLConstruction T := ⟨_, βc, 𝔇, rg, h, γs', hγs', eMc', O', hO', Hc', hHc'⟩ with hw
-  have hle₀ {t : ℝ} (ht : 0 ≤ t) : c 0 ≤ c t := hmono Set.self_mem_Ici ht ht
-  refine ⟨c, hmono, ⟨fun {gbar} hg hle {mT q K} hmq hK E hE hq ↦ ?_,
-    fun {gbar} hg hle {mT q K} hK {t} ht hq ↦ ?_, fun {gbar} hg hle {mT q K} hK {t} ht hq ↦ ?_⟩,
-    fun t ht ↦ congrArg DressedLoopConstants.Cfam (hle₀ ht).toDressedLoopConstants_eq.symm,
-    hγ₃ w (hwγ.trans (inf_le_left.trans inf_le_right))⟩
-  · have hK' : rg.stoppingIndex gbar q < K := hK
-    refine hev hγ T βc 𝔇 rg h γs' hγs' hO' hHc' hg hle K q mT (K - rg.stoppingIndex gbar q)
-      (by omega) hmq hd E hE
-      (w.zpow_le_stoppingCouplingInvSq_of_le hg hle (hwγ.trans (inf_le_left.trans inf_le_left))
-        E.repConst_nonneg
-        hK.le hq) ?_ (fun p hp ↦ ?_) _ _ le_rfl
-    · exact Eq.subst (motive := fun n ↦ rg.IsChainLoopAt
-        (w.stoppingTubeSetting hg hle mT q K hK.le).tube K q n)
-        (w.cellNum_sub_stoppingTubeSetting (hg := hg) (hle := hle) hK.le)
-        (h.isChainLoopAt hg (w.le_γ₀ hle) K q mT)
-    · have : NeZero ((w.stoppingTubeSetting hg hle mT q K hK.le).cubeSystem.cellNum (K - q)) :=
-        inferInstance
-      exact h.hasRunRecoveredStepFactorsAt gbar hg (w.le_γ₀ hle) Λstar hΛ hL K q _ p.1 p.2 (hE p hp)
-        ((rg.constants.qsharp_mono_left _ _ _ p.2.repConst_nonneg (E.repConst_le hp) hg hle).trans
-          hq)
-  · rw [DressedRunConstants.νx_eq_of_le (hle₀ ht)]
-    exact hγ₁ w (hwγ.trans (inf_le_right.trans inf_le_left)) hg hle hK ht hq
-  · rw [DressedRunConstants.ν_eq_of_le (hle₀ ht)]
-    exact hγ₂ w (hwγ.trans (inf_le_right.trans inf_le_right)) hg hle hK ht hq
+  obtain ⟨γs, c, hmono, hev⟩ := exists_isEnsembleDressedAt_of_step C P eMc O Hc Λstar J hs
+  have hs' : P.HoldsAlongRuns C eMc O Hc J fun _ _ _ _ Z c rg q hq E n hn ↦
+      Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq c q hq E G.lieInput_of_compactSpace
+        n hn :=
+    ⟨c, hmono, γs, hev.mono fun γ hev hγ Z hd q E rg hZ hκ n hn ↦
+      hev hγ rg Z hd q E hZ hκ _ n hn⟩
+  refine (hs'.exists_forallWLConstructionsBelow_holdsAtStopping_and T hC hΛ hL R hR).imp
+    fun _ h ↦ ⟨h.1, h.2.mono ?_⟩
+  rintro w - ⟨c, hmono, hΦ, hr, hCfam, hRw⟩
+  exact ⟨c, hmono, ⟨hΦ, hr.one_le_νx, hr.one_le_ν⟩, hCfam, hRw⟩
 
 /-- The unrestricted step gives the same conclusion for all constructions
 ([WL] `cor:dressed-every-step`, `lem:cross-total`). -/

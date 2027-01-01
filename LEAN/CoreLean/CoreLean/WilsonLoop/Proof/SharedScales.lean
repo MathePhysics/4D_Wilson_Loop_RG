@@ -1,8 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LabelNoLargeFieldsAt
-public import CoreLean.WilsonLoop.Core.LabelShift
-public import CoreLean.WilsonLoop.Proof.HistoryVolume
+public import CoreLean.WilsonLoop.Proof.ShiftedRegionHistory
 
 /-!
 # Matched labels, birth scales and young labels at the shared scales of two runs
@@ -88,23 +87,8 @@ matched components are compared scale by scale. -/
 theorem AgreeShifted.birthScale_blockPreimage (h : ℓA.AgreeShifted ℓB) (hC : C.IsShift C')
     (h1 : ℓB.Z 1 = ∅) {X : Finset (Site C.size)} (hX : X.Nonempty) :
     ℓB.birthScale (blockPreimage C.L C'.size X) = ℓA.birthScale X + 1 := by
-  have hs := hC.size_eq.symm
-  -- at the scales `j + 1 ≥ 2` the preimage meets `Z^B_{j+1}` iff `X` meets `Z^A_j`
-  have key : ∀ j, 1 ≤ j →
-      ((ℓB.Z (j + 1) ∩ blockPreimage C.L C'.size X).Nonempty ↔ (ℓA.Z j ∩ X).Nonempty) :=
-    fun j hj ↦ by rw [h.Z_succ hj, ← blockPreimage_inter, blockPreimage_nonempty hs C.odd_L]
-  have hXB := (blockPreimage_nonempty hs C.odd_L).2 hX
-  have hbA := one_le_birthScale (ℓ := ℓA) hX
-  refine le_antisymm (birthScale_le ((key _ hbA).2 (nonempty_inter_Z_birthScale hX))) ?_
-  -- the preimage does not meet `Z^B_0 = ∅` nor `Z^B_1 = ∅`
-  obtain ⟨j, hj⟩ : ∃ j, ℓB.birthScale (blockPreimage C.L C'.size X) = j + 1 :=
-    Nat.exists_eq_succ_of_ne_zero (Nat.one_le_iff_ne_zero.1 (one_le_birthScale hXB))
-  have hne := nonempty_inter_Z_birthScale (ℓ := ℓB) hXB
-  rw [hj] at hne ⊢
-  rcases Nat.eq_zero_or_pos j with rfl | hj1
-  · rw [h1, empty_inter] at hne
-    exact absurd hne not_nonempty_empty
-  · exact Nat.succ_le_succ (birthScale_le ((key j hj1).1 hne))
+  simpa only [birthScale_toRegionHistory] using
+    (h.toRegionHistory h1).birthScale_blockPreimage hC hX
 
 /-! ### Young labels at the shared scales -/
 

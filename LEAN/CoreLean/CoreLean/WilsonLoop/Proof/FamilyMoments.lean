@@ -120,21 +120,20 @@ private theorem norm_sub_counterterm_le {M MA T b : ℂ} {β A E₀ Cβ Cac K₉
 
 /-- **The second moments of the polarisation of a family less its counterterm vanish** (Core
 `lem:cell-energy`, the proof, "The moments"): for a simple group there are numbers `C_m` and
-`δ_m > 0`, which depend on `L`, the numbers `P₀`, the block size `M`, `α₀`, `α₁` and `K₉` only, such
-that for every covariant family `𝐄` of regular terms with the bound `E₀` and every coefficient `β`
-of it with the reference length `ℓ_r`, the second moments of the polarisation of the total of
-`𝐄 − β 𝒜` at the minimal configurations are at most
-`C_m E₀ (e^{−δ_m ℓ_𝕋/a_{j+1}} + e^{−δ_m ℓ_r/a_{j+1}})`. -/
+`δ_m > 0`, which depend on `L`, the numbers `P₀`, the block size `M`, the radius `ρ₀` and `K₉` only,
+such that for every covariant family `𝐄` which is regular at the small fields
+(`RegularFamily.IsSmallRegular`) with the bound `E₀` and every coefficient `β` of it with the
+reference length `ℓ_r`, the second moments of the polarisation of the total of `𝐄 − β 𝒜` at the
+minimal configurations are at most `C_m E₀ (e^{−δ_m ℓ_𝕋/a_{j+1}} + e^{−δ_m ℓ_r/a_{j+1}})`. -/
 theorem exists_norm_polarisationMoment_subAction_le (hsimple : G.IsSimple) {L : ℕ} (hL : 28 ≤ L)
-    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) (eM : ℕ) {α₀ α₁ : ℝ}
-    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (K₉ : ℝ) :
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) (eM : ℕ) {ρ₀ : ℝ}
+    (hρ₀ : 0 < ρ₀) (K₉ : ℝ) :
     ∃ Cm ≥ (0 : ℝ), ∃ δm > (0 : ℝ), ∀ C : CubeSystem, C.L = L → C.eM = eM →
       ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
       ∀ Pp : PairSpaceParams N C G, Pp.setting.consts.SameNumbers P₀ → Pp.βd ≤ P₀.βb →
       ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
         {E₀ κ : ℝ}, 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ →
-        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-          E₀ κ → c.IsCovariantFamily hj E →
+        E.IsSmallRegular Pp ρ₀ E₀ κ → c.IsCovariantFamily hj E →
       ∀ {ℓr β : ℝ}, 0 ≤ ℓr → c.IsRefCoeff K₉ ℓr hj E E₀ β → ∀ μ ν κ' l,
         ‖polarisationMoment (c.familyTotal hj (E.subAction β)) μ ν κ' l‖ ≤
           Cm * E₀ * (Real.exp (-δm * C.cellNum (j + 1)) +
@@ -143,11 +142,11 @@ theorem exists_norm_polarisationMoment_subAction_le (hsimple : G.IsSimple) {L : 
   swap
   · exact ⟨0, le_rfl, 1, one_pos, fun C hC ↦ absurd (hC ▸ C.odd_L) hodd⟩
   have hM : (0 : ℝ) < (L : ℝ) ^ eM := pow_pos (by exact_mod_cast (by omega : 0 < L)) _
-  obtain ⟨Cβ, hCβ, Hβ⟩ := exists_norm_familyCoeff_le hL hP₀ eM hα₀ hα₁
-  obtain ⟨δ, hδ, Hdec⟩ := exists_isPolarisationConstants (N := N) (G := G) _
+  obtain ⟨Cβ, hCβ, Hβ⟩ := exists_norm_familyCoeff_le_of_isSmallRegular hL hP₀ eM hρ₀
+  obtain ⟨δ, hδ, Hdec⟩ := exists_isPolarisationConstants_of_isSmallRegular (N := N) (G := G) _
     (SeqDom.torus L hodd (by omega)) P₀ hP₀
-  obtain ⟨C₉, hC₉, Hdec⟩ := Hdec eM hα₀ hα₁
-  obtain ⟨a, c₀, C₀, ha, hc₀, hC₀, Hnear⟩ := exists_hasNearBounds_toTermFamily (G := G) _
+  obtain ⟨C₉, hC₉, Hdec⟩ := Hdec eM hρ₀
+  obtain ⟨a, c₀, C₀, ha, hc₀, hC₀, Hnear⟩ := exists_hasNearBounds_of_isSmallRegular (G := G) _
     (SeqDom.torus L hodd (by omega)) P₀ hP₀
   obtain ⟨Cac, δac, hCac, hδac, Hact⟩ := exists_norm_polarisationMoment_action_sub_le hsimple _
     (SeqDom.torus L hodd (by omega)) P₀ hP₀
@@ -167,17 +166,18 @@ theorem exists_norm_polarisationMoment_subAction_le (hsimple : G.IsSimple) {L : 
       c.R₂_mul_M₁_le
   have hR : 27 ≤ c.minimiser.R₂ := by omega
   have hK := c.fits_torus hj
-  have hE₀ := hE.nonneg fun _ ↦ ⟨_, PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le⟩
+  have hE₀ := hE.nonneg hρ₀.le
   have hβ' := hβ.abs_le hℓ hE₀ (Hβ C rfl hCM c hc Pp hPp hβd hj E hκ hE)
   -- the family
   obtain ⟨z⟩ := zone_chart_univ Pp.setting.hG G.isClosed_mats C.seqDom P₀ hP₀ C.seqDom
     Pp.setting.pair rfl hPp Pp.setting.layer_ϱb.ge
     (Pp.setting.pair.two_mul_mul_pow_mc_le (by rw [C.seqDom_L]; omega)) (Nat.succ_pos j) hj
-  have hNB := Hnear Pp rfl hPp hL hβd hj z E hα₀ hα₁ hE
+  have hNB := Hnear Pp rfl hPp hL hβd z hρ₀ hE
+  obtain ⟨𝔘, hEi, h𝔘⟩ := hE.exists_isInvariant
   have hF : ∀ᶠ B in 𝓝 0, c.familyTotal hj E B = partialPhi C.seqDom z E.toTermFamily
       (C.cellDomains hj Finset.univ Finset.univ)
         (zoneField C.seqDom Pp.setting.pair hj (C.toScales.cellNum_eq_nn hj).symm B) :=
-    hE.eventually_torusTotal_torusMovedMinimiser_eq_partialPhi hP₀ hPp hL hc hK hR hLe z hα₀ hα₁
+    hEi.eventually_torusTotal_torusMovedMinimiser_eq_partialPhi hP₀ hPp hL hc hK hR hLe z h𝔘
   have hD := CubeSystem.cellDomains_subset (hj := hj) Finset.univ Finset.univ
   have hC2 := hNB.contDiffAt_of_eventually_eq hD (C.toScales.cellNum_eq_nn hj).symm hF
   have h₁ := norm_polarisationMoment_sub_beta_le (n := C.cellNum (j + 1)) (even_two_mul _) hC2 hcov

@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ConstructionCredit
 public import CoreLean.WilsonLoop.Core.ConstructionSequence
 public import CoreLean.WilsonLoop.Core.StepRelativeRate
-public import CoreLean.WilsonLoop.Proof.TermGenealogy
+public import CoreLean.WilsonLoop.Proof.GenealogyBirth
 
 /-!
 # The genealogy of the terms of a construction — Core `lem:step-gluing`, `lem:operation-gluing`
@@ -487,11 +487,22 @@ theorem tsum_prod_mul_exp_historyVolume_le_one (hs : Φ.s.IsAdmissible D C) (hB 
 
 /-! ### The history volumes of the last density -/
 
+/-- The ancestor regions of a term of the last density, including its history through relics
+([WL] `lem:matched-decomposition`, Supplement `S-def:matched-terms`(iii)). -/
+def descentRegions (i : 𝓡.last.density.Index) : RegionHistory C n :=
+  𝓡.genealogy.descentRegions (n := n) ⟨le_rfl, i⟩
+
 /-- **The history volume `P_n(X)` of a component of a term of the last density** ([WL]
 `eq:history-quantities`), continuing through the components of the second class
 (`TermGenealogy.historyVolume`). -/
 def historyVolume (i : 𝓡.last.density.Index) (X : Finset (C.pi n hn).Idx) : ℕ :=
   𝓡.genealogy.historyVolume (n := n) ⟨le_rfl, i⟩ X
+
+/-- The continued volume of [WL] `eq:history-quantities` is the volume of the ancestor regions. -/
+theorem historyVolume_eq (i : 𝓡.last.density.Index)
+    {X : Finset (C.pi n hn).Idx} (hX : X ∈ (𝓡.last.density.term i).label.largeComponents) :
+    𝓡.historyVolume i X = (𝓡.descentRegions i).historyVolume ((C.pi n hn).unionSites X) :=
+  (𝓡.genealogy.historyVolume_descentRegions (n := n) ⟨le_rfl, i⟩ hX).symm
 
 /-- The volume read from the label is at most the history volume. -/
 theorem historyVolume_label_le_historyVolume (i : 𝓡.last.density.Index)

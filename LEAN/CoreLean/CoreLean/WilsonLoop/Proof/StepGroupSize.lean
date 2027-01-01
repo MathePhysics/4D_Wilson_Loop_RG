@@ -81,7 +81,7 @@ theorem vertexSet_subset_occurringVertices :
 ([WL] `thm:size-bound`). An occurrence must be tied to a member. -/
 theorem exists_single_member_of_vertexSet_eq_singleton
     {v : TermConstituent γ t.label.ord_le hk} (hv : v.isLeft) (he : A.vertexSet = {v}) :
-    ∃ W, A.constituents = {.inl (.inl W)} := by
+    A.IsSingleMember := by
   classical
   have hconst : A.constituents = {v} := by
     refine eq_singleton_iff_nonempty_unique_mem.2 ⟨A.isMergeConnected.1, ?_⟩

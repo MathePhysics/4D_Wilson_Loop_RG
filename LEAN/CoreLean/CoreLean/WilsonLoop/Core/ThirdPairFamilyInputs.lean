@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.InnerFamilyExcess
 public import CoreLean.WilsonLoop.Core.InnerFamilyExplicit
+public import CoreLean.WilsonLoop.Core.RegularRealPoints
 public import CoreLean.WilsonLoop.Core.ThirdCentreRegular
 public import CoreLean.WilsonLoop.Core.ThirdCentreTransition
 public import CoreLean.WilsonLoop.Core.ThirdGluedGauge
@@ -88,8 +89,7 @@ theorem IsThirdZone.thirdPairOuter (H : P.IsThirdZone W X Y w n j h ρ θb K b q
         (current (aC D.toSeqDom) P.lie ((V z).cast D.size_eq_N0)) (P.U.cast D.size_eq_N0)
         (F z).A (F z).K (F z).ψ (F z).p) :
     let A := fun z ↦ Form1.cast D.size_eq_N0.symm (F z).A
-    let L := fun z ↦ (⟨(F z).K, (F z).ψ, (F z).p⟩ :
-      SecondEntryForms N (SequenceAverages.N0 D.toSeqDom)).cast D.size_eq_N0.symm
+    let L := fun z ↦ (F z).toSecondEntryForms.cast D.size_eq_N0.symm
     (∀ y ∈ Set.Icc (-1 : ℝ) 1, let z := (y : ℂ) * Complex.I
       P.Holds P.O P.dO (V z) (A z) (L z) ∧ P.Holds P.E P.dOZ (V z) (A z) (L z) ∧
       ∀ x ∈ P.E, unitNorm P.U (A z) (C.spacing P.h) x ≤ 2 * q) ∧

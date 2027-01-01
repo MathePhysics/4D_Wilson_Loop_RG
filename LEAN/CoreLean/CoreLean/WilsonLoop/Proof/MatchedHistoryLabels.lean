@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.MatchedTerms
-public import CoreLean.WilsonLoop.Proof.OperationData
+public import CoreLean.WilsonLoop.Core.TwinTerms
+public import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 public import CoreLean.WilsonLoop.Proof.SharedParameters
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
 
@@ -35,9 +35,9 @@ large cutoff.
   this property when the first two steps of run A are not both rare.
 * `ParameterConstants.TubeSetting.IsShift.oldOrder_succ_eq_one`: where the operation of run A is
   not active and that of run B at the same shared scale is, the latter has the old order `1`.
-* `ParameterConstants.TubeSetting.IsShift.exists_areMatched`: **Supplement `S-lem:matched-terms`**
-  for the terms, at every order: every term of `ϱ^A_n` is matched with a term of `ϱ^B_{n+1}`
-  (`Density.AreMatched`, `Core/MatchedTerms.lean`), by induction over the orders.
+* `ParameterConstants.TubeSetting.IsShift.exists_areMatched_isTrivialAtFirstStep` proves
+  Supplement `S-lem:matched-terms` in the forward direction for labels and marks at every order.
+  `ParameterConstants.TubeSetting.IsShift.exists_areMatched` forgets the extra-step marks.
 * `ParameterConstants.TubeSetting.IsShift.exists_agreeShifted_of_mem_labels`: **Supplement
   `S-lem:matched-terms`** for the labels, at every order: every label of `ϱ^A_n` agrees at the
   shared scales with a label of `ϱ^B_{n+1}` without large fields at the extra step.
@@ -108,6 +108,69 @@ at active orders; the run data of a tube pin the depth there
 (the remark before Core `prop:step-locality`). -/
 def RunData.IsShiftWidths {C C' : CubeSystem} (𝔇 : RunData C G) (𝔇' : RunData C' G) : Prop :=
   ∀ j ≤ C.k, (𝔇.op j).IsActive C j → (𝔇'.op (j + 1)).width = (𝔇.op j).width
+
+open CubeSystem Density in
+/-- A step at a shared scale can repeat the choices of the previous run while preserving
+triviality at run B's extra step (Supplement `S-def:matched-terms`(i), `S-lem:matched-terms`). -/
+private theorem Density.exists_areMatched_stepOpt_isTrivialAtFirstStep
+    {C C' : CubeSystem} (hC : C.IsShift C') {n : ℕ} {ϱ : Density C G n}
+    {ϱ' : Density C' G (n + 1)} {hk : n < C.k} {hk' : n + 1 < C'.k}
+    {𝔥 : ϱ.TermMarks hk.le} {𝔥' : ϱ'.TermMarks hk'.le}
+    (h : ∀ t, ∃ t', AreMatched 𝔥 𝔥' t t' ∧ IsTrivialAtFirstStep .trivial (𝔥' t'))
+    {c : DensityConstants C G} {c' : DensityConstants C' G} (σ : Option (ϱ.StepData c hk))
+    {σ' : Option (ϱ'.StepData c' hk')} (hσ' : σ'.isSome) (a a' : ℝ)
+    (i : ((ϱ.stepOpt σ).mulFactor a).Index) :
+    ∃ i', AreMatched (stepOptIndex .historyMark 𝔥 a σ) (stepOptIndex .historyMark 𝔥' a' σ') i i' ∧
+      IsTrivialAtFirstStep .trivial (stepOptIndex .historyMark 𝔥' a' σ' i') := by
+  obtain ⟨σ', rfl⟩ := Option.isSome_iff_exists.1 hσ'
+  cases σ with
+  | none => exact i.elim
+  | some σ =>
+    obtain ⟨t', hm, ht⟩ := h i.1
+    obtain ⟨p', hp', hans⟩ := hm.agreeShifted.exists_stepTermIndex hC hm.Z_one
+      (σ.setting i.1).hLR i.2
+    refine ⟨⟨t', p'⟩, ⟨hp', (Label.step_Z_one p'.choice (σ'.setting t').hLR).trans hm.Z_one,
+      hm.marks.stepIndex .historyMark i.2 p' hans⟩, ?_⟩
+    exact HistorySlot.forall_succ_iff.2
+      ⟨fun q hq ↦ (p'.index_castSucc .historyMark (𝔥' t') q).trans (ht q hq),
+        fun _ hq ↦ absurd hq (Nat.succ_ne_zero n)⟩
+
+open CubeSystem Density in
+/-- In the induction of Supplement `S-lem:matched-terms`, both the step and the operation
+preserve the trivial marks of the extra step. Where run A's operation is inactive, an active
+operation of run B reads old order one, where there are no large fields. -/
+theorem RunData.exists_areMatched_next_isTrivialAtFirstStep
+    {C C' : CubeSystem} {𝔇 : RunData C G} {𝔇' : RunData C' G} (hC : C.IsShift C')
+    {n : ℕ} {ϱ : Density C G n} {ϱ' : Density C' G (n + 1)}
+    {f : ∀ i, (ϱ.term i).ComponentForm} {f' : ∀ i, (ϱ'.term i).ComponentForm}
+    {hk : n < C.k} {hk' : n + 1 < C'.k} {𝔥 : ϱ.TermMarks hk.le} {𝔥' : ϱ'.TermMarks hk'.le}
+    {a a' : ℝ} (h : ∀ t, ∃ t', AreMatched 𝔥 𝔥' t t' ∧ IsTrivialAtFirstStep .trivial (𝔥' t'))
+    (hσ' : (𝔇'.stepData f' hk').isSome) (hJ' : 𝔇'.HasROperationData f' hk' 𝔥' a')
+    (hP : (𝔇.op (n + 1)).IsActive C (n + 1) →
+      (𝔇'.op (n + 2)).toOperationParams = (𝔇.op (n + 1)).toOperationParams)
+    (hP' : ¬(𝔇.op (n + 1)).IsActive C (n + 1) → (𝔇'.op (n + 2)).IsActive C' (n + 2) →
+      (𝔇'.op (n + 2)).oldOrder (n + 2) = 1)
+    (t : (𝔇.next f hk 𝔥 a).Index) :
+    ∃ t', AreMatched (𝔇.nextMarks f hk 𝔥 a) (𝔇'.nextMarks f' hk' 𝔥' a') t t' ∧
+      IsTrivialAtFirstStep .trivial (𝔇'.nextMarks f' hk' 𝔥' a' t') := by
+  obtain ⟨⟨i, hi⟩, p⟩ := t
+  obtain ⟨i', hm, ht⟩ := Density.exists_areMatched_stepOpt_isTrivialAtFirstStep hC h
+    (𝔇.stepData f hk) hσ' a a' i
+  have hLR := C.lt_L_mul_R_of_le_L 𝔇.hL (n + 1)
+  suffices ∃ p', AreMatched (𝔇.nextMarks f hk 𝔥 a) (𝔇'.nextMarks f' hk' 𝔥' a')
+      ⟨⟨i, hi⟩, p⟩ ⟨⟨i', hJ' i'⟩, p'⟩ by
+    obtain ⟨p', hp'⟩ := this
+    refine ⟨_, hp', fun q hq ↦ ?_⟩
+    exact (Label.operationIndex_of_forall_not (m := .historyMark) (p := p')
+      (𝔥 := 𝔇'.freshMarks f' hk' 𝔥' a' i') fun _ _ he _ ↦ by omega).trans (ht q hq)
+  by_cases ha : (𝔇.op (n + 1)).IsActive C (n + 1)
+  · obtain ⟨p', hp', hmk⟩ := hm.agreeShifted.exists_operation_of_isActive hC
+      .historyMark hm.marks (hP ha) ha hLR p
+    exact ⟨p', hp', Finset.subset_empty.1 ((Label.rLabel_Z_subset p'.2.choice
+      (hC.lt_L_mul_R_succ hLR) 1).trans hm.Z_one.subset), hmk⟩
+  obtain ⟨hS, hS'⟩ := hm.markedOldComponents_eq_empty hP' ha
+  exact ⟨(fun _ ↦ 1, default), hm.rCoreMeanOn_of_eq_empty (𝔇.nextData f hk 𝔥 a)
+    (𝔇'.nextData f' hk' 𝔥' a') _ _ _ _ _ _ _ _ _ _ hS hS' hi _ p _⟩
 
 namespace ParameterConstants
 
@@ -181,20 +244,41 @@ theorem IsShift.oldOrder_succ_eq_one (h : S.IsShift S') (hR : S.IsRunData 𝔇)
     omega
   · omega
 
-/-- **Supplement `S-lem:matched-terms` for the terms, at every order**: for the tube settings `S`
-of run A and `S'` of run B, run data of the two tubes whose operations have the same widths at the
-shared scales where that of run A is active, under which both runs have the step data of the
-construction at every step and drop no term in the operations, and histories `x`, `x'` of the two
-tubes, every term of the density `ϱ^A_n` of run A is matched with a term of `ϱ^B_{n+1}` of run B
-(`Density.AreMatched`): their labels and their marks agree at the shared scales, and the label of
-run B has no large field at the extra step.
+/-- For each term of run A, the forward matching in Supplement `S-lem:matched-terms`
+can be chosen with trivial marks at the extra step of run B (`S-def:matched-terms`(i)).
+Use the term of small fields at order one, then repeat the step and operation at each
+shared scale. In particular the extra step is trivial even before later treatments. -/
+theorem IsShift.exists_areMatched_isTrivialAtFirstStep [ConnectedSpace G.carrier]
+    (h : S.IsShift S') (hR : S.IsRunData 𝔇)
+    (hR' : S'.IsRunData 𝔇') (hop' : S'.IsOperationNumbers 𝔇') (hreg' : S'.HasRegularHistories 𝔇')
+    (hw : 𝔇.IsShiftWidths 𝔇') (β β' : ℕ → (ℕ → ℝ) → ℝ) {x x' : ℕ → ℝ}
+    (hx' : S'.tube.IsHistory S'.K S'.k x') :
+    ∀ {n : ℕ} (hn : n ≤ S.k), (∀ j < n + 1, 𝔇'.IsStepNumbers (S'.parameterSystem x').coupling j) →
+      ∀ t : (S.historyDensity 𝔇 β x n hn).Index, ∃ t' : (S'.historyDensity 𝔇' β' x' (n + 1)
+        ((Nat.succ_le_succ hn).trans_eq h.k_eq.symm)).Index,
+        Density.AreMatched (S.historyMarks 𝔇 β x n hn) (S'.historyMarks 𝔇' β' x' (n + 1) _) t t' ∧
+        CubeSystem.IsTrivialAtFirstStep .trivial (S'.historyMarks 𝔇' β' x' (n + 1) _ t') := by
+  intro n hn hnum' t
+  induction n with
+  | zero =>
+    obtain ⟨t', ht', htop⟩ := S'.hasTrivialTopTerm_historyDensity 𝔇' β' x' hR'
+      ((Nat.succ_le_succ hn).trans_eq h.k_eq.symm) hnum'
+    exact ⟨t', Density.areMatched_of_ord_eq_zero _ _ t htop, fun q _ ↦ congrFun ht' q⟩
+  | succ n ih =>
+    have hk' : n + 1 + 1 ≤ S'.k := (Nat.succ_le_succ hn).trans_eq h.k_eq.symm
+    obtain ⟨σ, -, hσ⟩ := 𝔇'.exists_stepData_eq_some
+      (S'.exists_isConstruction_historyDensity 𝔇' β' x' hR' hk' (hnum' (n + 1) (by omega)))
+    exact RunData.exists_areMatched_next_isTrivialAtFirstStep (𝔇 := 𝔇)
+      (f := S.historyForm 𝔇 β x n _) (a := historyCoeff β x n) h.cubeSystem
+      (ih (Nat.le_of_succ_le hn) fun j hj ↦ hnum' j (by omega))
+      (Option.isSome_iff_exists.2 ⟨σ, hσ⟩)
+      (S'.hasROperationData_historyDensity 𝔇' β' x' hR' hop' hx' hreg' hk'
+        fun j hj ↦ hnum' j (by omega))
+      (fun ha ↦ h.toOperationParams_succ hR hR' hw hn ha)
+      (fun ha ha' ↦ h.oldOrder_succ_eq_one hR hR' ha ha') t
 
-By induction over the orders: at the order `0` the term of run B with the trivial extra step
-(`Density.exists_label_term_stepOpt_eq_top`); then the step (`Density.exists_areMatched_stepOpt`)
-and the operation (`Density.exists_areMatched_rCoreMeanOn`), whose data are the same in the two runs
-where that of run A is active (`TubeSetting.IsShift.toOperationParams_succ`), and of the old order
-`1` in run B where that of run B is active and that of run A is not
-(`TubeSetting.IsShift.oldOrder_succ_eq_one`). -/
+/-- The label and shared marks of the matched term at every order
+(Supplement `S-lem:matched-terms`), forgetting the extra-step marks. -/
 theorem IsShift.exists_areMatched [ConnectedSpace G.carrier] (h : S.IsShift S') (hR : S.IsRunData 𝔇)
     (hR' : S'.IsRunData 𝔇') (hop' : S'.IsOperationNumbers 𝔇') (hreg' : S'.HasRegularHistories 𝔇')
     (hw : 𝔇.IsShiftWidths 𝔇') (β β' : ℕ → (ℕ → ℝ) → ℝ) {x x' : ℕ → ℝ}
@@ -202,32 +286,12 @@ theorem IsShift.exists_areMatched [ConnectedSpace G.carrier] (h : S.IsShift S') 
     ∀ {n : ℕ} (hn : n ≤ S.k), (∀ j < n + 1, 𝔇'.IsStepNumbers (S'.parameterSystem x').coupling j) →
       ∀ t : (S.historyDensity 𝔇 β x n hn).Index, ∃ t' : (S'.historyDensity 𝔇' β' x' (n + 1)
         ((Nat.succ_le_succ hn).trans_eq h.k_eq.symm)).Index,
-        Density.AreMatched (S.historyMarks 𝔇 β x n hn) (S'.historyMarks 𝔇' β' x' (n + 1) _) t t'
-  | 0, hn, hnum', t => by
-    have h1 : 0 + 1 ≤ S'.k := (Nat.succ_le_succ hn).trans_eq h.k_eq.symm
-    obtain ⟨σ, -, hσ⟩ := 𝔇'.exists_stepData_eq_some
-      (S'.exists_isConstruction_historyDensity 𝔇' β' x' hR' h1 (hnum' 0 (Nat.zero_lt_one)))
-    obtain ⟨i, hi⟩ := Density.exists_label_term_stepOpt_eq_top
-      (σ := 𝔇'.stepData (S'.historyForm 𝔇' β' x' 0 _) h1) (by rw [hσ]; rfl) (historyCoeff β' x' 0)
-      (((S'.historyDensity 𝔇' β' x' 0 (Nat.le_of_succ_le h1)).term
-        PUnit.unit).label.eq_top_of_ord_zero)
-    obtain ⟨p, hp⟩ := Density.exists_label_term_rCoreMeanOn_eq_top (𝔇'.nextData _ h1 _ _) _ _ _
-      _ _ _ (S'.hasROperationData_historyDensity 𝔇' β' x' hR' hop' hx' hreg' h1
-        fun j hj ↦ hnum' j (by omega)) hi
-    exact ⟨p, Density.areMatched_of_ord_eq_zero _ _ t hp⟩
-  | n + 1, hn, hnum', t => by
-    have hk' : n + 1 + 1 ≤ S'.k := (Nat.succ_le_succ hn).trans_eq h.k_eq.symm
-    have ih := h.exists_areMatched hR hR' hop' hreg' hw β β' (x := x) hx' (Nat.le_of_succ_le hn)
-      fun j hj ↦ hnum' j (by omega)
-    obtain ⟨σ, -, hσ⟩ := 𝔇'.exists_stepData_eq_some
-      (S'.exists_isConstruction_historyDensity 𝔇' β' x' hR' hk' (hnum' (n + 1) (by omega)))
-    exact Density.exists_areMatched_rCoreMeanOn h.cubeSystem
-      (Density.exists_areMatched_stepOpt h.cubeSystem ih _
-        (σ' := 𝔇'.stepData (S'.historyForm 𝔇' β' x' (n + 1) _) hk') (by rw [hσ]; rfl) _ _)
-      (fun ha ↦ h.toOperationParams_succ hR hR' hw hn ha)
-      (fun ha ha' ↦ h.oldOrder_succ_eq_one hR hR' ha ha') _ (𝔇'.nextData _ hk' _ _)
-      (S'.hasROperationData_historyDensity 𝔇' β' x' hR' hop' hx' hreg' hk'
-        fun j hj ↦ hnum' j (by omega)) _ _ _ _ _ _ _ _ _ _ t
+        Density.AreMatched (S.historyMarks 𝔇 β x n hn)
+          (S'.historyMarks 𝔇' β' x' (n + 1) _) t t' := by
+  intro n hn hnum' t
+  obtain ⟨t', hm, -⟩ :=
+    h.exists_areMatched_isTrivialAtFirstStep hR hR' hop' hreg' hw β β' hx' hn hnum' t
+  exact ⟨t', hm⟩
 
 /-- **Supplement `S-lem:matched-terms` for the labels, at every order** (with [WL]
 `lem:shared-parameters`): for the tube settings `S` of run A and `S'` of run B, run data of the two

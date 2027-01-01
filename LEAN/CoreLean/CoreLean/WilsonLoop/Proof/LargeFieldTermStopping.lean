@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.DressedAtStoppingConstants
-public import CoreLean.WilsonLoop.Proof.LargeFieldTermBound
+import CoreLean.WilsonLoop.Proof.ComponentHistory
+public import CoreLean.WilsonLoop.Proof.DressedFormStopping
+public import CoreLean.WilsonLoop.Proof.SummedStoppingTerms
 public import CoreLean.WilsonLoop.Proof.TrivialTermBounds
 
 /-!
@@ -23,8 +24,9 @@ with `B_E(𝒞) = F_E(c) B ḡ² (1 + log ḡ⁻²)^{6p₀} P_q(𝒞)` (`cor:rem
 
 ## Main statements
 
-* `ParameterConstants.TubeSetting.largeFieldTermBound_stoppingTerms`: the bound of the labelled
-  terms from bounds of the carried loops on the terms of the density.
+* `ParameterConstants.TubeSetting.largeFieldTermBound_summedStoppingTerms`,
+  `ParameterConstants.TubeSetting.largeFieldTermBound_stoppingTerms`: the bound of the labelled
+  terms from bounds of the summed loop, or of the carried loops, on the terms of the density.
 * `ZeroCouplingSetting.WLConstruction.IsDressedAtStopping.exists_largeFieldTermBound`,
   `ZeroCouplingSetting.WLConstruction.IsDressedAtStopping.hasLargeFieldTermBounds`: the bound with
   the quantities of the stopping step.
@@ -68,6 +70,28 @@ variable [CompactSpace G.carrier] [NeZero N] {L : ℕ}
   (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ) (W : GField G (S.cubeSystem.cellNum 0) → ℂ)
   (hW : Measurable W) {n : ℕ} {hn : n ≤ S.k}
 
+/-- **The bound of the labelled terms with large fields for a summed loop** ([WL] `eq:term-bound`
+for `ℓ ≠ ℓ₀`, `eq:stopping-identity`): if on every term of `ϱ^h_n` with large fields the summed loop
+is at most `|κ₀| e^{B + I} e^{C_w V}` on the support of the term, with the total history volume `V`
+of its label (`e^{C_w V} = ∏_{X ∈ Z} e^{C_w P(X)}`,
+`StoppingTerms.historyWeight_eq_exp_historyVolume_univ`), then the labelled terms with this loop
+(`summedStoppingTerms`) have the bound `StoppingTerms.LargeFieldTermBound B I C_w`. -/
+theorem largeFieldTermBound_summedStoppingTerms {κ₀ : ℂ} (hκ : κ₀ ≠ 0)
+    (hfin : (S.historyDensity 𝔇 β x n hn).totalMass ≠ ⊤)
+    (hB : ∃ B, ∀ i y, ‖S.carriedLoop 𝔇 β x W hW n hn i y‖ ≤ B)
+    (D : S.SummedStoppingTermsData 𝔇 β x W hW n hn κ₀) {B I Cw : ℝ}
+    (h : ∀ i, ¬((S.historyDensity 𝔇 β x n hn).term i).label.NoLargeFields →
+      ∀ y, ((S.historyDensity 𝔇 β x n hn).term i).integrand y ≠ 0 →
+        ‖D.loop i y‖ ≤ ‖κ₀‖ * (Real.exp (B + I) *
+          Real.exp (Cw * ((S.historyDensity 𝔇 β x n hn).term i).label.historyVolume univ))) :
+    (S.summedStoppingTerms 𝔇 β x W hW n hn κ₀ hfin hB D).LargeFieldTermBound B I Cw := by
+  intro ℓ hℓ z hz
+  rw [StoppingTerms.historyWeight_eq_exp_historyVolume_univ]
+  obtain ⟨⟨i, rfl⟩, y⟩ := z
+  have hi : ¬((S.historyDensity 𝔇 β x n hn).term i).label.NoLargeFields := fun h0 ↦
+    hℓ (Subtype.ext (Label.noLargeFields_iff_eq_top.1 h0))
+  exact (norm_div _ _).trans_le ((div_le_iff₀' (norm_pos_iff.2 hκ)).2 (h i hi y hz))
+
 /-- **The bound of the labelled terms with large fields from the terms of the density** ([WL]
 `eq:term-bound` for `ℓ ≠ ℓ₀`, `eq:stopping-identity`): if on every term of `ϱ^h_n` with large
 fields the carried loop is at most `|κ₀| e^{B + I} e^{C_w V}` on the support of the term, with
@@ -84,13 +108,8 @@ theorem largeFieldTermBound_stoppingTerms {κ₀ : ℂ} (hκ : κ₀ ≠ 0)
       ∀ y, ((S.historyDensity 𝔇 β x n hn).term i).integrand y ≠ 0 →
         ‖S.carriedLoop 𝔇 β x W hW n hn i y‖ ≤ ‖κ₀‖ * (Real.exp (B + I) *
           Real.exp (Cw * ((S.historyDensity 𝔇 β x n hn).term i).label.historyVolume univ))) :
-    (S.stoppingTerms 𝔇 β x W hW n hn κ₀ hfin hB D).LargeFieldTermBound B I Cw := by
-  intro ℓ hℓ z hz
-  rw [StoppingTerms.historyWeight_eq_exp_historyVolume_univ]
-  obtain ⟨⟨i, rfl⟩, y⟩ := z
-  have hi : ¬((S.historyDensity 𝔇 β x n hn).term i).label.NoLargeFields := fun h0 ↦
-    hℓ (Subtype.ext (Label.noLargeFields_iff_eq_top.1 h0))
-  exact (norm_div _ _).trans_le ((div_le_iff₀' (norm_pos_iff.2 hκ)).2 (h i hi y hz))
+    (S.stoppingTerms 𝔇 β x W hW n hn κ₀ hfin hB D).LargeFieldTermBound B I Cw :=
+  S.largeFieldTermBound_summedStoppingTerms 𝔇 β x W hW hκ hfin hB (.ofStoppingTermsData hB D) h
 
 end ParameterConstants.TubeSetting
 
@@ -124,29 +143,9 @@ theorem IsDressedAtStopping.exists_largeFieldTermBound (h : w.IsDressedAtStoppin
           ((c E.repConst).remainderFactor * (B₁ * logPowerRate 2 (6 * w.PC.p₀) g) * E.perimeterSum)
           ((c E.repConst).insertionFactor * (B₂ * logPowerRate 2 w.PC.insertionExponent g) *
             E.perimeterSum) ((c 0).Cfam + 1) := by
-  obtain ⟨B₁, hB₁, hBE⟩ :=
-    ParameterConstants.TubeSetting.exists_constBound_runBounds_le_sq_mul_log (G := G) hPC hΛ (c 0)
-  obtain ⟨B₂, hB₂, hBI⟩ :=
-    ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le hPC hΛ (c 0)
-      P w.eMc w.O w.Hc
+  obtain ⟨B₁, hB₁, hBE⟩ := exists_constBound_stoppingEnsemble_le hPC hΛ hmono
+  obtain ⟨B₂, hB₂, hBv⟩ := h.hasCrossRatesAtStopping.exists_norm_value_le hA hPC hΛ hmono
   refine ⟨B₁, B₂, hB₁, hB₂, fun {g} hg hle {mT q K} hmq hK E hE hq D ↦ ?_⟩
-  set E' := w.stoppingEnsemble hg hle hK.le E with hE'
-  set Z := w.stoppingChainRunSetting hg hle hK.le hmq with hZ
-  have hEP : E'.perimeterSum = E.perimeterSum := E.perimeterSum_cast _
-  have hc : c 0 ≤ c E.repConst := hmono self_mem_Ici E.repConst_nonneg E.repConst_nonneg
-  have hu (p : ℝ) := logPowerRate_eq 2 p hg (ConstructionConstants.lt_one (w.le_γ₀ hle)).le
-  have hidx : (w.PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q =
-      w.rg.stoppingIndex g q :=
-    stoppingIndex_stoppingTubeSetting (hg := hg) (hle := hle) hK.le
-  have hcB : (Z.setting.runBounds (c E.repConst) Z.run.x E' Z.setting.k).constBound ≤
-      (c E.repConst).remainderFactor * (B₁ * logPowerRate 2 (6 * w.PC.p₀) g) *
-        E.perimeterSum := by
-    rw [hu, ← hEP]
-    exact hBE (c E.repConst) hc Z.setting Z.isHistory
-      (sub_level_le_stoppingTubeSetting hg hle hmq hK.le) le_rfl
-      (Nat.sub_le_sub_left (w.level_le_stoppingIndex hg hle q) K) E'
-  have hCfam : (c E.repConst).Cfam = (c 0).Cfam :=
-    congrArg DressedLoopConstants.Cfam hc.toDressedLoopConstants_eq.symm
   refine ParameterConstants.TubeSetting.largeFieldTermBound_stoppingTerms _ _ _ _ _ _
     (E.prod_normalisation_ne_zero w.rg K q g)
     ((w.stoppingTubeSetting hg hle mT q K hK.le).totalMass_historyDensity_ne_top _ _ _
@@ -159,52 +158,33 @@ theorem IsDressedAtStopping.exists_largeFieldTermBound (h : w.IsDressedAtStoppin
       ⟨1, E.norm_castObservable_le_one _ _⟩)
     D fun i _ y hy ↦ ?_
   obtain ⟨F, hF, hval⟩ := h.isDressedAt hg hle hmq hK E hE hq i
-  have hR : ∑' W, F.regularWeight
-      ((w.stoppingTubeSetting hg hle mT q K hK.le).cubeSystem.toScales.spacing 0 : ℂ)
-      G.lieInput_of_compactSpace y W ≤ (c E.repConst).insertionFactor *
-      (B₂ * logPowerRate 2 w.PC.insertionExponent g) * E.perimeterSum := by
-    refine (hF.summable_and_tsum_regular_le_ordinary hΛ hy).2.trans ?_
-    have := hBI (c E.repConst) hc Z (q := q) (by rwa [hidx])
-      (by rw [hidx]; exact h.one_le_νx hg hle hK E.repConst_nonneg hq)
-      (by rw [hidx]; exact h.one_le_ν hg hle hK E.repConst_nonneg hq)
-      ⟨_, le_rfl, Nat.sub_pos_of_lt hK, i, y, hy⟩ (by rw [hidx]; rfl) Z.isHistory (E := E')
-      (sub_level_le_stoppingTubeSetting hg hle hmq hK.le)
-    rwa [hu, ← hEP]
-  refine ((congrArg norm (hval y hy)).trans_le
-    (hF.norm_value_le_of_tsum_regularWeight_le hy _ hR zero_le_one
-      (hA hg hle hK E.repConst_nonneg hq))).trans ?_
-  rw [hCfam, mul_assoc]
-  gcongr
-  exact hcB
+  exact (congrArg norm (hval y hy)).trans_le ((hBv hg hle hmq hK E hq
+    ⟨_, le_rfl, Nat.sub_pos_of_lt hK, i, y, hy⟩ rfl _ hF).trans
+      (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+        (Real.exp_le_exp.2 (add_le_add (hBE hg hle hmq hK E) le_rfl)) (Real.exp_pos _).le)
+        (norm_nonneg _)))
 
 /-- **The bound of the terms with large fields for a construction whose ensembles are dressed at
 the stopping step, with `eq:attached-condition`** ([WL] `lem:term-bound`, `eq:term-bound` for
 `ℓ ≠ ℓ₀`, `eq:attached-weight`, `eq:nonvanishing-quantities`), with `C_w = C_fam + 1` for the
 constant `C_fam` of the constants `c(0)` of the class: the quantities of the stopping step
-(`RGConstruction.StoppingQuantities.ofRates`) are formed with the factors `F_E(c(c_𝒞))`,
-`F_I(c(c_𝒞))` and the rates `B ḡ² (1 + log ḡ⁻²)^{6p₀}`, `B ḡ² (1 + log ḡ⁻²)^{m'}`. -/
+(`classQuantities`) are formed with the factors `F_E(c(c_𝒞))`, `F_I(c(c_𝒞))` and the rates
+`B ḡ² (1 + log ḡ⁻²)^{6p₀}`, `B ḡ² (1 + log ḡ⁻²)^{m'}`. -/
 theorem IsDressedAtStopping.hasLargeFieldTermBounds (h : w.IsDressedAtStopping c)
     (hA : w.AttachedConditionAtStopping c) (hPC : w.PC.toConstructionExponents.IsStageZero)
     (hΛ : 0 < Λstar)
     (hmono : MonotoneOn c (Ici 0)) : w.HasLargeFieldTermBounds Λstar ((c 0).Cfam + 1) := by
   obtain ⟨B₁, B₂, hB₁, hB₂, hB⟩ := h.exists_largeFieldTermBound hA hPC hΛ hmono
-  have hp₀ : 0 ≤ 6 * w.PC.p₀ := by linarith [hPC.thirtySeven_div_two_lt_p₀]
-  have hrE := isStoppingRate_logPowerRate (fun t ↦ (c t).remainderFactor_nonneg)
-    (DressedRunConstants.monotone_remainderFactor.comp_monotoneOn hmono) hB₁ two_ne_zero hp₀
-  have hrI := isStoppingRate_logPowerRate (fun t ↦ (c t).insertionFactor_nonneg)
-    (DressedRunConstants.monotone_insertionFactor.comp_monotoneOn hmono) hB₂ two_ne_zero
-    w.PC.insertionExponent_nonneg
-  have hry := isStoppingRate_logPowerRate (F := 0) (fun _ ↦ le_rfl) monotoneOn_const le_rfl
-    one_ne_zero w.PC.leadingWordExponent_nonneg
-  refine fun mT q hmq ↦ ⟨.ofRates hrE hrI hry.rate_nonneg hry.tendsto_rate one_pos,
+  refine fun mT q hmq ↦ ⟨classQuantities hPC hmono hB₁ hB₂ le_rfl mT q,
     fun g hg hle E hE hq K hK D ↦ ?_⟩
   refine (hB hg hle hmq hK E hE hq D).mono ?_ ?_
-  · rw [RGConstruction.StoppingQuantities.ofRates_remainderSum, E.repConst_data,
+  · rw [classQuantities_remainderSum, E.repConst_data,
       E.perimeterSum_data]
-  · rw [RGConstruction.StoppingQuantities.ofRates_insertionTotal, E.repConst_data,
+  · rw [classQuantities_insertionTotal, E.repConst_data,
       E.perimeterSum_data]
     exact le_add_of_nonneg_right (mul_nonneg zero_le_two (mul_nonneg (mul_nonneg
-      (c E.repConst).remainderFactor_nonneg (hrE.rate_nonneg g)) (Nat.cast_nonneg _)))
+      (c E.repConst).remainderFactor_nonneg
+        (mul_nonneg hB₁ (logPowerRate_nonneg _ _ _))) (Nat.cast_nonneg _)))
 
 end ZeroCouplingSetting.WLConstruction
 

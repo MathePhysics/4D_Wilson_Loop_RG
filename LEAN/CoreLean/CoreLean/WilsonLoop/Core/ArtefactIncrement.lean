@@ -40,10 +40,13 @@ pair `p ↦ p'` from it, the step "The squares" of the proof.
   offsets from the corner `y₀` are at most `3h + 1 = L + h`, and the values of `Y` and of `∇_Ũ Y`
   at the corner `y`.  The hypotheses are stated at the base sites within the `ℓ^∞`-distance `2L`
   of `y₀`, and for `Y` at `y` only.  The sums of `lem:artefact-increment` need the comparison only
-  for the `p'` whose site `y₀` lies in the cube (split `ζ(y)(A - B) + (ζ(y) - ζ(z)) B`); then every
-  corner read here, a forward shift of a base site, lies within `2L + 2 ≤ 4L` fine spacings of the
-  cube, and every shortest path between two sites within `2L` of `y₀` stays within `4L` of `y₀`
-  (on a torus of side `≤ 8L` the ball is all of it), so the source's hypotheses give these.
+  for the `p'` whose site `y₀` lies in the cube (split `ζ(y)(A - B) + (ζ(y) - ζ(z)) B`).
+  The direct fine plaquette and difference tests then read corners within `2L + 2 ≤ 4L` fine
+  spacings of the cube. Every shortest path between two sites within `2L` of `y₀` stays within
+  `4L` of `y₀` (on a torus of side `≤ 8L` the ball is all of it). Computing the shifted coarse
+  field can reach farther than `2L + 2`. In `D_{Ũ,κ} Y_κ(y)`, the bond starting at `y + eκ`
+  has its far block centred at `y₀ + 2L eκ`. Both ends of every fine bond used for these
+  averages lie within `2L + h ≤ 4L`, so the source supplies the data for all three tests.
 * **The average** is the holomorphic one of `MovedAverageAt`, which agrees with the block average
   on small fields (`Core/MultiscaleBridge.lean`).
 
@@ -122,6 +125,10 @@ every parallel plaquette `p = p_{μν}(z)` of `T^{(-1)}` whose first corner `z` 
 `Δ(p')`, with the axial path `τ_z` from `y₀` to `z` of `lem:average-curvature`,
 `t² ‖𝔎^A(p') - Ad_{V(τ_z)} 𝔎^B(p)‖ ≤ C ϱ (a₀/t)^β`, where `𝔎^A` is the form `incrementForm` of
 `(Ũ, Y)` at the spacing `a₀` and `𝔎^B` that of `(V, ξ)` at the spacing `a`.
+
+The radius `2L + 2` covers the corners of the direct fine plaquette and difference tests.
+For the fine bonds entering the shifted values of `Y` in the coarse difference use `2L + h`,
+including the far block in the longitudinal direction. Both radii are at most `4L`.
 
 The proof splits `𝔎` into the curl and the commutator.  The curls are compared through
 `Q₂ D_V ξ`: `lem:curl-average` with the derivative of the remainder `r₁` (`lem:moved-average`(iii)),

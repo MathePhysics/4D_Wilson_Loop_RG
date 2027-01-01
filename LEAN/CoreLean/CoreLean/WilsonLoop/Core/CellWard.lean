@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Logic.Function.DependsOn
 public import CoreLean.WilsonLoop.Core.GaugeWard
 public import CoreLean.WilsonLoop.Core.SecondOrder
 public import CoreLean.WilsonLoop.Core.SmoothPairSpace
@@ -190,6 +191,18 @@ theorem fderiv_fderiv_pairGradient_eq_zero (hsimple : G.IsSimple)
 
 /-! ### A regular term in the chart at the trivial pair -/
 
+/-- The two copies of the bonds of `Q` read by the free pair chart in `lem:cell-smooth`. -/
+def cellPairBonds (Q : Finset (Site n)) : Set (CellPairIdx n) :=
+  {i | Sum.elim (· ∈ bondsIn Q) (· ∈ bondsIn Q) i}
+
+@[simp]
+theorem inl_mem_cellPairBonds {Q : Finset (Site n)} {b : Fin 4 × Site n} :
+    Sum.inl b ∈ cellPairBonds Q ↔ b ∈ bondsIn Q := Iff.rfl
+
+@[simp]
+theorem inr_mem_cellPairBonds {Q : Finset (Site n)} {b : Fin 4 × Site n} :
+    Sum.inr b ∈ cellPairBonds Q ↔ b ∈ bondsIn Q := Iff.rfl
+
 variable (hG) in
 /-- Core `lem:cell-smooth`. The pair of an exponent (in units of `a₀ B`) and a
 free second entry, restricted to the bonds of `Q`. -/
@@ -277,6 +290,18 @@ def pairTerm (E : RegularFamily N (C.pi j hj) (C.cells j hj)) (hG : G.LieInput)
     (X : Finset (C.pi j hj).Idx) (z : (C.cells j hj).Idx)
     (V : CellPairIdx C.size → G.lieCSubmodule hG) : ℂ :=
   E X (pairExp hG ((C.pi j hj).unionSites X) V) z
+
+omit [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
+/-- A regular term reads only the two fields on the bonds of its domain
+(Supplement `prop:theorem-two-pullback` (i)). -/
+theorem dependsOn_pairTerm (hG : G.LieInput) :
+    DependsOn (E.pairTerm hG X z) (cellPairBonds ((C.pi j hj).unionSites X)) := by
+  intro V W h
+  have h₁ (b : bondsIn ((C.pi j hj).unionSites X)) : V (.inl b.1) = W (.inl b.1) :=
+    h _ (inl_mem_cellPairBonds.mpr b.2)
+  have h₂ (b : bondsIn ((C.pi j hj).unionSites X)) : V (.inr b.1) = W (.inr b.1) :=
+    h _ (inr_mem_cellPairBonds.mpr b.2)
+  simp only [pairTerm, pairExp, h₁, h₂]
 
 /-- Core `lem:cell-smooth`, "The third order" and "The quadratic part". At the
 trivial pair the term is analytic, its first derivative is zero and its Hessian

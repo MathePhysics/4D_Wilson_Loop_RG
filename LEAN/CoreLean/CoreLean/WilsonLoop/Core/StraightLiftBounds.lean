@@ -62,15 +62,9 @@ theorem straightStep_gauge (B : Form1 N Fine) :
 /-- Covariance passes to the straight transpose by invariance of the two pairings
 (Supplement, `lem:average-square`). -/
 theorem straightStepT_gauge (Z : Form1 N Coarse) :
-    straightStepT (V.gauge u) (AdF1 (u ∘ up h m k j) Z) = AdF1 u (straightStepT V Z) := by
-  apply sub_eq_zero.1
-  apply (pairForm1_nondegenerate one_pos).1
-  intro B
-  obtain ⟨A, rfl⟩ : ∃ A, AdF1 u A = B := by
-    refine ⟨AdF1 u⁻¹ B, funext fun μ ↦ funext fun z ↦ ?_⟩
-    simp only [AdF1, Pi.inv_apply, ← Ad_mul, mul_inv_cancel, Ad_one]
-  rw [map_sub, LinearMap.sub_apply, pairForm1_straightStepT, straightStep_gauge,
-    SFBounds.pairForm1_AdF1, SFBounds.pairForm1_AdF1, pairForm1_straightStepT, sub_self]
+    straightStepT (V.gauge u) (AdF1 (u ∘ up h m k j) Z) = AdF1 u (straightStepT V Z) :=
+  stepTranspose_gauge Lc (straightStep V) (straightStep (V.gauge u)) u (u ∘ up h m k j)
+    (straightStep_gauge V u) Z
 
 variable (μ : Fin 4) (y : Site (nn h m k (j + 1))) (hj : j < k) (hn : 4 * h + 4 ≤ nn h m k j)
   (hu : ∀ z, IsU (u z)) (hg : GoodAt V (up h m k j y) h)
@@ -277,9 +271,6 @@ theorem Qstep_straightStepT_one_apply (hj : j < k) (X : Form1 N Coarse) (μ : Fi
         ((X μ (y + unit _ μ) - X μ y) + (X μ (y - unit _ μ) - X μ y)) := by
   let L := 2 * h + 1
   have hL : Lc ≠ 0 := Nat.cast_ne_zero.2 (by omega)
-  have hT : straightStepT (1 : Config N Fine) = QstepT h m k j 1 := by
-    rw [straightStepT, straightStep_one]
-    rfl
   let f (p i t : Fin L) := if L + t.val ≤ p.val + i.val then X μ (y + unit _ μ)
     else if p.val + i.val < t.val then X μ (y - unit _ μ) else X μ y
   have hline (x : Pts h) :
@@ -289,25 +280,25 @@ theorem Qstep_straightStepT_one_apply (hj : j < k) (X : Form1 N Coarse) (μ : Fi
     rw [← Fin.sum_univ_eq_sum_range, smul_sum]
     refine sum_congr rfl fun i _ ↦ ?_
     rw [QstepT_one_apply hj, ← Fin.sum_univ_eq_sum_range]
-    congr 1
-    refine sum_congr rfl fun t _ ↦ ?_
+    refine congrArg (Lc⁻¹ • ·) (sum_congr rfl fun t _ ↦ ?_)
     rw [blockIndex_line_sub hj μ y x i.isLt t.isLt]
     unfold f
     split_ifs <;> rfl
   have hsum (g : Fin L → Mat) : (∑ x : Pts h, g (x μ)) = Lc ^ 3 • ∑ p, g p := by
     rw [← Equiv.sum_comp (Fin.insertNthEquiv (fun _ ↦ Fin L) μ), Fintype.sum_prod_type]
     simp [Fin.insertNthEquiv_apply, ← Nat.cast_smul_eq_nsmul ℂ, smul_sum, L]
-  rw [Qstep_one_apply_sum, hT, sum_product, Nat.cast_pow]
+  rw [Qstep_one_apply_sum, straightStepT_one, sum_product, Nat.cast_pow]
   rw [sum_congr rfl (fun x _ ↦ hline x), ← smul_sum, hsum (fun p ↦ ∑ i, ∑ t, f p i t)]
   have e := sum_straight_triples (L := L) (X μ y) (X μ (y + unit _ μ)) (X μ (y - unit _ μ))
   simp only [Fintype.sum_prod_type] at e
   unfold f
   rw [e, smul_smul, smul_smul, smul_add, smul_smul, smul_smul]
-  congr 1
+  refine congrArg₂ (· + ·) ?_ ?_
   · convert one_smul ℂ (X μ y) using 2
     dsimp [L]
     field_simp
-  · congr 1
+  · refine congrArg (fun c : ℂ ↦ c • ((X μ (y + unit _ μ) - X μ y) +
+      (X μ (y - unit _ μ) - X μ y))) ?_
     dsimp [L]
     field_simp
 

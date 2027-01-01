@@ -147,10 +147,7 @@ theorem exists_dist_ef_lt (y : Site (SequenceAverages.N0 sh.fine)) :
   refine ⟨x, ?_⟩
   obtain ⟨x', hx'⟩ := sh.exists_fine_ef_eq x
   have ha := a0_pos sh.fine
-  have h0 : a0 A = A.L * a0 sh.fine := by
-    have h := A.sp_shift 0
-    simp only [sp, pow_zero, one_mul, pow_one, zero_add] at h
-    exact h.symm
+  have h0 : a0 A = A.L * a0 sh.fine := L_mul_a0_fine.symm
   rw [dist_comm, dist_eq_norm]
   refine lt_of_le_of_ne hx fun he ↦ ?_
   rw [← hx', GridMaps.norm_ef_sub (S := sh.fine), h0, mul_div_right_comm] at he

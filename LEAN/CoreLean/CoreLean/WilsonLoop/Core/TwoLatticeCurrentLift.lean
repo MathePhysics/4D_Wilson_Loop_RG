@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.StraightLiftPerturbation
 public import CoreLean.WilsonLoop.Core.TwoLatticeCurrent
 public import CoreLean.WilsonLoop.Core.WeightedPairingStar
 
@@ -69,6 +70,15 @@ theorem straightLiftT_one_apply (hj : j < k) (hn : 4 * h + 4 ≤ Fine) (Z : Form
   · intro κ _ hκ
     simp [straightLift_one_apply hj hn, single1, hκ, ntr]
 
+/-- At the trivial field the lift transpose preserves every real submodule
+and the comparison error vanishes (Supplement, `lem:form-lift`(iv)). -/
+theorem isNearTranspose_straightLiftT_one (hj : j < k) (hn : 4 * h + 4 ≤ Fine)
+    (V : Submodule ℝ Mat) (S : Fin 4 → Set (Site Coarse)) :
+    IsNearTranspose (straightLiftWeight hj) (straightLiftT 1 hj ⊤) V S 0 0 := by
+  intro μ y _ g M _ hV _
+  rw [straightLiftT_one_apply hj hn, sub_self, norm_zero, zero_mul, zero_mul]
+  exact ⟨V.smul_mem _ (V.sum_mem fun b _ ↦ V.smul_mem _ (hV μ b)), le_rfl⟩
+
 /-- **The coarse variation of a unit stencil** (Supplement `lem:two-lattice-products`): at a
 coarse site `y` only the fine sites within the distance `3L` of `Ly` carry weights, at most
 `(6L + 1)⁴ ≤ (7L)⁴` of them, each of the variation at most `2L`; so
@@ -109,7 +119,12 @@ annihilates the constant forms; by `straightLiftT_one_apply` at such a form,
 `Σ_b w(μ, b, y) = L⁴`. -/
 theorem sum_straightLiftWeight (hj : j < k) (hn : 4 * h + 4 ≤ Fine) (μ : Fin 4)
     (y : Site Coarse) : ∑ b, straightLiftWeight (h := h) (m := m) hj μ b y = Lr ^ 4 := by
-  sorry
+  have he := straightLiftT_one_const (N := 1) hj hn (fun _ ↦ 1) μ y
+  rw [straightLiftT_one_apply hj hn, unitTranspose_apply, ← sum_smul, smul_smul] at he
+  symm
+  apply (inv_mul_eq_one₀ (by positivity : Lr ^ 4 ≠ 0)).mp
+  apply smul_left_injective ℝ (one_ne_zero (α := Matrix (Fin 1) (Fin 1) ℂ))
+  simpa only [one_smul] using he
 
 end Weights
 

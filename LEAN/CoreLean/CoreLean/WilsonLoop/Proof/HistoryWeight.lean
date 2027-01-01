@@ -20,10 +20,13 @@ region of large fields of the term, and sums the masses with their history facto
 ## Main statements
 
 * `Label.sum_historyVolume_largeComponents`: summed over the components of `Z_n`, the history
-  volume is that of `Z_n` (by `Label.historyVolume_biUnion`, `Proof/HistoryVolume.lean`).
-* `StoppingTerms.historyWeight_eq_exp`: `∏_X e^{b P(X)} = e^{b P}`, with
-  `StoppingTerms.sum_historyVolume`: `P` is the history volume of the region of large fields, and
-  `StoppingTerms.historyWeight_eq_exp_historyVolume_univ`: that of the whole torus.
+  volume is that of `Z_n` (by `Label.historyVolume_biUnion`, `Proof/HistoryVolume.lean`);
+  `RegionHistory.sum_historyVolume_largeComponents` is the same for a history which shares only the
+  last region with the label.
+* `StoppingTerms.sum_historyVolume`: `P` is the history volume of the region of large fields.  The
+  identity `∏_X e^{b P(X)} = e^{b P}` (`StoppingTerms.historyWeight_eq_exp`) and its form with the
+  whole torus (`StoppingTerms.historyWeight_eq_exp_historyVolume_univ`) are the case of the history of
+  the labels in `Proof/ComponentHistory.lean`.
 * `StoppingTerms.LargeFieldWeight.summable_and_tsum_indicator_mass_mul_historyWeight_le`: the sum of
   the masses with their history factors, by `prop:large-field-weight`.
 
@@ -45,6 +48,16 @@ namespace WilsonLoop
 
 /-! ### The history volume over the components -/
 
+/-- **The volumes of a history over the components of a label with the same last region**
+([WL] `eq:history-quantities`): they add up to the volume of the last region.  The regions at the
+earlier orders may differ from those of the label. -/
+theorem RegionHistory.sum_historyVolume_largeComponents {C : CubeSystem} {n : ℕ}
+    (R : RegionHistory C n) (ℓ : Label C n) (h : ℓ.Z n = R.Z n) :
+    ∑ X ∈ ℓ.largeComponents, R.historyVolume ((C.pi n ℓ.ord_le).unionSites X) =
+      R.historyVolume (R.Z n) := by
+  rw [← R.historyVolume_biUnion ℓ.pairwiseDisjoint_unionSites_largeComponents,
+    ℓ.biUnion_largeComponents, h]
+
 namespace Label
 
 variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
@@ -53,9 +66,8 @@ variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
 `∑_X P(X) = P(Z_ord)` (the history volume `P` of a term in [WL] `sec:cauchy-proof`). -/
 theorem sum_historyVolume_largeComponents :
     ∑ X ∈ ℓ.largeComponents, ℓ.historyVolume ((C.pi ord ℓ.ord_le).unionSites X) =
-      ℓ.historyVolume (ℓ.Z ord) := by
-  rw [← ℓ.historyVolume_biUnion ℓ.pairwiseDisjoint_unionSites_largeComponents,
-    biUnion_largeComponents]
+      ℓ.historyVolume (ℓ.Z ord) :=
+  ℓ.toRegionHistory.sum_historyVolume_largeComponents ℓ rfl
 
 end Label
 
@@ -84,39 +96,18 @@ theorem sum_historyVolume (ℓ : T.expansion.Index) :
   exact sum_coe_sort (T.label ℓ).largeComponents fun X ↦
     ((T.label ℓ).historyVolume ((T.cubeSystem.pi K' (T.label ℓ).ord_le).unionSites X) : ℝ)
 
-/-- `∏_X e^{b P(X)} = e^{b P}`. -/
-theorem historyWeight_eq_exp (b : ℝ) (ℓ : T.expansion.Index) :
-    T.historyWeight b ℓ = Real.exp (b * ∑ X, T.historyVolume ℓ X) := by
-  rw [historyWeight, mul_sum, Real.exp_sum]
-  rfl
-
-/-- `∏_X e^{b P(X)} = e^{b V}`, with the total history volume `V = P(𝕋)` of the label: the
-history volume of the region of large fields is that of the whole torus
-(`Label.historyVolume_Z`). -/
-theorem historyWeight_eq_exp_historyVolume_univ (b : ℝ) (ℓ : T.expansion.Index) :
-    T.historyWeight b ℓ = Real.exp (b * (T.label ℓ).historyVolume univ) := by
-  rw [historyWeight_eq_exp, sum_historyVolume, Label.historyVolume_Z]
-
-theorem historyWeight_pos (b : ℝ) (ℓ : T.expansion.Index) : 0 < T.historyWeight b ℓ := by
-  rw [historyWeight_eq_exp]
-  exact Real.exp_pos _
+theorem historyWeight_pos (b : ℝ) (ℓ : T.expansion.Index) : 0 < T.historyWeight b ℓ :=
+  prod_pos fun _ _ ↦ Real.exp_pos _
 
 /-- The history factor of `ℓ₀` is `1`: it has no components. -/
 @[simp]
 theorem historyWeight_trivialTerm (b : ℝ) : T.historyWeight b T.trivialTerm = 1 := by
   simp [historyWeight, univ_eq_empty]
 
-theorem one_le_historyWeight {b : ℝ} (hb : 0 ≤ b) (ℓ : T.expansion.Index) :
-    1 ≤ T.historyWeight b ℓ := by
-  rw [historyWeight_eq_exp]
-  exact Real.one_le_exp (mul_nonneg hb (sum_nonneg fun X _ ↦ T.historyVolume_nonneg ℓ X))
-
 /-- The history factor increases with the coefficient `b`. -/
 theorem historyWeight_mono {b b' : ℝ} (hb : b ≤ b') (ℓ : T.expansion.Index) :
-    T.historyWeight b ℓ ≤ T.historyWeight b' ℓ := by
-  rw [historyWeight_eq_exp, historyWeight_eq_exp]
-  exact Real.exp_le_exp.2
-    (mul_le_mul_of_nonneg_right hb (sum_nonneg fun X _ ↦ T.historyVolume_nonneg ℓ X))
+    T.historyWeight b ℓ ≤ T.historyWeight b' ℓ :=
+  prod_le_prod₀ (fun _ _ ↦ (Real.exp_pos _).le) fun X _ ↦ T.attachedWeight_le_exp_mul hb ℓ X
 
 /-- **The masses with their history factors** ([WL] `prop:large-field-weight` with the weights
 `ω(X) = e^{b P(X)}`, `0 ≤ b ≤ B_h`): `∑_{ℓ ≠ ℓ₀} Z_ℓ e^{b P} ≤ δ_LF Z_{ℓ₀}`. -/

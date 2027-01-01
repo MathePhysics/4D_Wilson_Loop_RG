@@ -62,22 +62,35 @@ theorem blockData_plaqDev_le_of_mem_gaugeBall {m : ℕ} [NeZero m] {V : GField G
   field_simp
   linarith
 
-/-- Fine plaquettes of size `(g/2) L^{-2n}` cost at most `¾` per site of the last
-layer after multiplication by `g⁻²` ([WL] `eq:trivial-term-action`). -/
-theorem Label.NoLargeFields.norm_weightedAction_le {ℓ : Label C n} {V : GField G C.size}
-    (h : ℓ.NoLargeFields) (hg : 0 < g) (hp : ℓ.LayerPlaquettesLE V (fun _ ↦ g / 2)) :
-    ‖weightedAction (fun _ ↦ (g ^ 2)⁻¹) V.toConfig‖ ≤ 3 / 4 * (C.cellNum n : ℝ) ^ 4 := by
+/-- The plaquette count of [WL] `eq:trivial-term-action` with any weight bounded
+in absolute value by one. Here `g / 2` bounds the scaled plaquette deviations. -/
+theorem Label.NoLargeFields.norm_weightedAction_le_of_abs_le {ℓ : Label C n}
+    {V : GField G C.size} (h : ℓ.NoLargeFields)
+    (hp : ℓ.LayerPlaquettesLE V (fun _ ↦ g / 2)) {ψ : Site C.size → ℝ}
+    (hψ : ∀ x, |ψ x| ≤ 1) :
+    ‖weightedAction ψ V.toConfig‖ ≤ 3 / 4 * g ^ 2 * (C.cellNum n : ℝ) ^ 4 := by
   have hL : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
   have hs := C.L_pow_mul_cellNum (ℓ.ord_le.trans (Nat.le_add_left C.k C.mT))
-  refine (norm_plaquetteAction_le_of_plaqDev_le (fun _ ↦ (g ^ 2)⁻¹) V univ
-    (fun _ ↦ g / 2 / ((C.L : ℝ) ^ n) ^ 2) (A := (g ^ 2)⁻¹) (by positivity) ?_).trans_eq ?_
+  refine (norm_plaquetteAction_le_of_plaqDev_le (fun p ↦ ψ p.1) V univ
+    (fun _ ↦ g / 2 / ((C.L : ℝ) ^ n) ^ 2) zero_le_one ?_).trans_eq ?_
   · intro p hμν _
-    refine ⟨mem_univ _, (abs_of_pos (by positivity)).le, (le_div_iff₀' (by positivity)).2 ?_⟩
+    refine ⟨mem_univ _, hψ _, (le_div_iff₀' (by positivity)).2 ?_⟩
     exact hp.plaqDev_le_of_noLargeFields h p.1 hμν.ne
   · rw [sum_const, card_univ, nsmul_eq_mul, Fintype.card_fun, Fintype.card_fin, ZMod.card,
       ← hs, Nat.cast_pow, Nat.cast_mul, Nat.cast_pow]
     field_simp
     ring
+
+/-- Fine plaquettes of size `(g/2) L^{-2n}` cost at most `¾` per site of the last
+layer after multiplication by `g⁻²` ([WL] `eq:trivial-term-action`). -/
+theorem Label.NoLargeFields.norm_weightedAction_le {ℓ : Label C n} {V : GField G C.size}
+    (h : ℓ.NoLargeFields) (hg : 0 < g) (hp : ℓ.LayerPlaquettesLE V (fun _ ↦ g / 2)) :
+    ‖weightedAction (fun _ ↦ (g ^ 2)⁻¹) V.toConfig‖ ≤ 3 / 4 * (C.cellNum n : ℝ) ^ 4 := by
+  have hA := h.norm_weightedAction_le_of_abs_le hp (ψ := 1) (by simp)
+  rw [show (fun _ : Site C.size ↦ (g ^ 2)⁻¹) = (g ^ 2)⁻¹ • (1 : Site C.size → ℝ)
+    from funext fun _ ↦ (mul_one _).symm, weightedAction_smul, norm_mul, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_pos (by positivity)]
+  exact (mul_le_mul_of_nonneg_left hA (by positivity)).trans_eq (by field_simp)
 
 namespace HistoryTests
 
