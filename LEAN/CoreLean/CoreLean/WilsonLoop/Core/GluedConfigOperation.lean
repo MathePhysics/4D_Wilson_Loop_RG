@@ -77,12 +77,11 @@ theorem forSmall_labelMoves (B : OperationBase G) {ϑ : OperationConstants G B �
     have h₁ := mul_nonneg hCςK hρ₀
     rw [hs]
     linarith only [h₁, hε₀, hρ₀]
-  have hts : S.t₀ ≤ s := by
-    obtain ⟨m₃, m₂, h₃, h₃₀, h₂₀, h₂, hle⟩ := L.input_centre.exists_le
-    have h₁ := S.hς
-    have h₄ := mul_nonneg hCςK hε₀.le
+  have hςs : S.ς ≤ s := by
+    have h₁ : S.ς ≤ K.Cς * S.Φ.ρ.ρ₀ n := S.hς
+    have h₄ : 0 ≤ K.Cς * a.ε n := mul_nonneg hCςK hε₀.le
     rw [hs]
-    linarith only [h₁, h₄, h₃₀, h₂₀, hle, L.input_centre.base_nonneg, hε₀, hρ₀]
+    linarith only [h₁, h₄, hε₀, hρ₀]
   have hdep := Hdep ⟨X, hX⟩
   rw [← hs] at hdep
   obtain ⟨hd₁, hd₂⟩ := le_min_iff.1 hdep
@@ -91,7 +90,7 @@ theorem forSmall_labelMoves (B : OperationBase G) {ϑ : OperationConstants G B �
   have hlab : (S.args z).labelData X = hXs'.pairLabelData S.A.hL S.A.𝔫 (S.A.centre.label X) (hXs'.lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v z).F.pairConfig n) (S.ℓ.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.v z).F.pairConfig n)) ((S.v z).f X).box ((S.v z).f X).old.toComplex)
       (((S.v z).f X).starForms S.ℓ X) 0 := dite_eq_left hX
   have h := (hc K).2 ⟨hMc, hεc⟩ (S.minimiserSetting hMc) (hX := hXs') (Z := S.A.centre.label X) (by rw [mul_div_cancel₀ _ (two_ne_zero' ℝ)]; exact hcomp.regularCentre) hs₀ hd₁
-    (fun m hm ↦ (hcomp.coord_le m hm).trans ((mul_le_mul_of_nonneg_left (hεm (S.old + m) n hm.le hnk) hCςK).trans hsε)) (fun i hi ↦ (hcomp.last_move i hi).mono subset_rfl hts) (A := ((S.v z).f X).starForms S.ℓ X) (δ := s) hs₀.le
+    (fun m hm ↦ (hcomp.coord_le m hm).trans ((mul_le_mul_of_nonneg_left (hεm (S.old + m) n hm.le hnk) hCςK).trans hsε)) (fun i hi ↦ (hcomp.last_move i hi).mono subset_rfl hςs) (A := ((S.v z).f X).starForms S.ℓ X) (δ := s) hs₀.le
     (fun m hm ↦ (hcomp.coord_move m hm).mono subset_rfl ((mul_le_mul_of_nonneg_left (hεm (S.old + m) n hm.le hnk) hCςK).trans hsε)) (by linarith only [hd₂, hpow]) i hi
   rw [hcomp.labelData_eq, hlab]
   exact h.mono subset_rfl (by linarith only [hd₃, hpow])

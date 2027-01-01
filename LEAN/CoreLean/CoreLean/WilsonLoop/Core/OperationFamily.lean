@@ -220,13 +220,16 @@ structure OperationFamily (G : GaugeGroup N) [CompactSpace G.carrier] {B : Opera
   Fz : ℂ → BaseForms N Φ.D₀.toSeqDom
   v : ℂ → A.TermPiecePoint
   t₀ : ℝ
+  /-- The bound of the third field, of the data of the label, and of the field of the second link. It is of the order of `a_⋆`, while `t₀` is of the order of `ρ_{0,n}`. -/
+  t₁ : ℝ
   τ₀ : ℝ
   e₃ : ℝ
   ς : ℝ
   ht₀ : 0 ≤ t₀
+  ht₁ : t₀ ≤ t₁
   he₃ : 0 ≤ e₃ ∧ e₃ ≤ K.Cς * Φ.ρ.ρ₀ n
   hς : ς ≤ K.Cς * Φ.ρ.ρ₀ n
-  hv : Φ.IsPointFamily A 𝒟 (Real.exp K.κ₁) K.ν K.m (flowGaugeRadius B.hr B.hG B.L) K.cb (fun j ↦ K.Cς * a.ε j) t₀ τ₀ e₃ ς p Pz Fz v
+  hv : Φ.IsPointFamily A 𝒟 (Real.exp K.κ₁) K.ν K.m (flowGaugeRadius B.hr B.hG B.L) K.cb (fun j ↦ K.Cς * a.ε j) t₀ t₁ τ₀ e₃ ς p Pz Fz v
   hpj : p.j = n
   hpΩ : ∀ i, p.Ω i = C.toScales.toTorus ((A.h𝒳.chainNewSeq A.hL).Ω i)
   /-- The pair is a pair on `Y ∩ W` with the treated components in `Y` (Core, `def:label`), and it is continued by its gauge field. -/
@@ -253,7 +256,7 @@ def ForSmallOperations (B : OperationBase G)
     (Q : ∀ {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ}, OperationFamily G K T f c ϖ a C n → Prop) : Prop :=
   ∃ (m₀ : ℕ) (ε₀ : ℝ) (b₀ : OperationConstants G B → ℝ), 0 < ε₀ ∧ (∀ K, 0 < b₀ K) ∧ ∀ K : OperationConstants G B, m₀ ≤ K.eMc → K.nb.ε ≤ ε₀ → K.cb ≤ b₀ K.boundaryFree →
     ∃ f₀ c₀ ϑ₀ : ℝ, 1 ≤ f₀ ∧ 0 < c₀ ∧ 0 < ϑ₀ ∧ ∀ (T : ThresholdData) (f c ϖ : ℝ), f₀ ≤ f → 0 < c → c ≤ c₀ → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ →
-      ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationFamily G K T f c ϖ a C n), S.t₀ ≤ ϑ₀ → S.τ₀ ≤ ϑ₀ → S.aStar ≤ ϑ₀ → Q S
+      ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationFamily G K T f c ϖ a C n), S.t₁ ≤ ϑ₀ → S.τ₀ ≤ ϑ₀ → S.aStar ≤ ϑ₀ → Q S
 
 variable {B : OperationBase G} {P Q : ∀ {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ}, OperationFamily G K T f c ϖ a C n → Prop}
 

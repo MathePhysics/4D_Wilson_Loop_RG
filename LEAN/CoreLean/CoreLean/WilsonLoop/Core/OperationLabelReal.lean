@@ -118,12 +118,11 @@ theorem forSmall_eventually_pairLabelData_mem_carrier (B : OperationBase G) : Fo
     have h₁ : 0 ≤ K.Cς * S.Φ.ρ.ρ₀ n := mul_nonneg hCςK hρ₀
     rw [hs]
     linarith only [h₁, hε₀, hρ₀]
-  have hts : S.t₀ ≤ s := by
-    obtain ⟨m₃, m₂, h₃, h₃₀, h₂₀, h₂, hle⟩ := L.input_centre.exists_le
+  have hςs : S.ς ≤ s := by
     have h₁ : S.ς ≤ K.Cς * S.Φ.ρ.ρ₀ n := S.hς
     have h₄ : 0 ≤ K.Cς * a.ε n := mul_nonneg hCςK hε₀.le
     rw [hs]
-    linarith only [h₁, h₄, h₃₀, h₂₀, hle, L.input_centre.base_nonneg, hε₀, hρ₀]
+    linarith only [h₁, h₄, hε₀, hρ₀]
   have hzero : (((0 : ℝ) : ℂ) * Complex.I) = 0 := by rw [Complex.ofReal_zero, zero_mul]
   have hof : Tendsto (fun x : ℝ ↦ (x : ℂ)) (𝓝 0) (𝓝 0) := Complex.continuous_ofReal.tendsto' 0 0 Complex.ofReal_zero
   have h𝔱 : S.A.𝔫.UsesMeanTransports := by
@@ -193,7 +192,7 @@ theorem forSmall_eventually_pairLabelData_mem_carrier (B : OperationBase G) : Fo
   have hmove (j : ℕ) (hj : j ≤ C.k) : G.IsMoveOn ((hXs.stageLocalSeq S.A.hL S.A.𝔫 (S.op n).depth).layerBonds j hj) ((S.A.centre.label X).data.toComplex j) (2 * s) (W.toComplex j) := fun d hd ↦ by
     have h₁ : G.IsMoveOn {d} ((S.A.centre.label X).data.toComplex j) s (Wz 0 j) := by
       rw [hWz]
-      exact (hcomp.last_move j hj).mono (singleton_subset_iff.2 hd) hts
+      exact (hcomp.last_move j hj).mono (singleton_subset_iff.2 hd) hςs
     have h₂ : G.IsMoveOn {d} (Wz 0 j) (s / 3) (W.toComplex j) := by
       rw [hW]
       refine hx ⟨j, Nat.lt_succ_iff.2 hj⟩ d hd ?_

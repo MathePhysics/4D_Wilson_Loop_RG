@@ -142,12 +142,15 @@ theorem forSmall_secondClause [ConnectedSpace G.carrier] (B : OperationBase G) (
                 (m.secondTransform D ⟨W (y * Complex.I), form (y * Complex.I), g₀ (y * Complex.I)⟩ (𝔄 (y * Complex.I)) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I)))) x) →
             ∃ (Zr : MinimiserCentre G C.toScales) (h₀ : Finset (C.pi n S.t.1.label.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n))
               (v₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A₀ : Form1 N C.size) (θ χ₂ : Site C.size → ℝ) (B₀ : ℂ → FlowBase N C.toScales) (𝔄 y₃ 𝒜 y₂ : ℂ → Form1 N C.size) (J : ℂ → LinkArgument N C.toScales)
-              (E : ℂ → LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales) (u₀ k₃ h υ g₂ k₂ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
+              (E : ℂ → LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales) (u₀ k₃ h υ gJ k₂ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
+            -- the gauges and the form of the boxes, and the transformation `k₂`, are those of the maps
+            (h₀ = m.h₀ ∧ v₀ = m.v ∧ A₀ = m.A₀ ∧ ∀ z, k₂ z = S.A.h𝒳.secondGauge S.A.hL S.A.𝔫 D.Y₂ m.𝒜₂ m.E₂ m.υ₂ m.g₂
+              (m.secondData D ⟨W z, form z, g₀ z⟩ (g₂ z) (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z))) (m.secondTransform D ⟨W z, form z, g₀ z⟩ (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z)))) ∧
             let 𝔖 := S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)
             let Q := fun z ↦ S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ Zr (S.A.centre.chainOf S.ξ.treated fc) S.t.1.label.linkSupport K.m.Cfl K.m.Cl (6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ t τ₀ (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) (B₀ z) (𝔄 z)
-              ((v z).outerPieceArguments D (pieceParameterLine s z)) h₀ v₀ A₀ θ (u₀ z) (y₃ z) (k₃ z) χ₂ (J z) (h z) (𝒜 z) (E z) (υ z) (y₂ z) (g₂ z) (k₂ z)
+              ((v z).outerPieceArguments D (pieceParameterLine s z)) h₀ v₀ A₀ θ (u₀ z) (y₃ z) (k₃ z) χ₂ (J z) (h z) (𝒜 z) (E z) (υ z) (y₂ z) (gJ z) (k₂ z)
             let I := fun z ↦ S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) t τ₀ (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) (B₀ z) (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z)) (y₃ z) (k₃ z) (J z)
-            (0 ≤ Zr.bound ∧ Zr.bound * Zr.radius ≤ flowGaugeRadius B.hr B.hG B.L) ∧ (∀ z, k₂ z = fun x ↦ h z (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * υ z (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * (g₂ z x)⁻¹) ∧
+            (0 ≤ Zr.bound ∧ Zr.bound * Zr.radius ≤ flowGaugeRadius B.hr B.hG B.L) ∧ (∀ z, k₂ z = fun x ↦ h z (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * υ z (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * (gJ z x)⁻¹) ∧
             (∀ y ∈ Set.Icc (-1 : ℝ) 1, (∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), Q z ∧ I z ∧ (v z).F.pairConfig = expMul (C.spacing 0 : ℂ) (𝔄 z) (J z).config ∧ (J z).form = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ RetainedSmallField.fineSet S.Φ.D₀.toSeqDom p.X) (Fz z).base)) ∧
               𝔖.IsHolomorphicAt (fun z ↦ (⟨(J z).toFlowBase, 𝒜 z, E z⟩ : FlowArgument N C.toScales)) (y * Complex.I) ∧
               (∀ b ∈ bondsIn 𝔖.X, AnalyticAt ℂ (fun z ↦ y₂ z b.1 b.2) (y * Complex.I) ∧ AnalyticAt ℂ (fun z ↦ 𝔄 z b.1 b.2) (y * Complex.I)) ∧ (∀ x ∈ 𝔖.Y, AnalyticAt ℂ (fun z ↦ (k₂ z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I))) ∧
@@ -255,7 +258,7 @@ theorem forSmall_secondClause [ConnectedSpace G.carrier] (B : OperationBase G) (
     fun z ↦ m.E₂ (m.secondData D ⟨W z, form z, g₀ z⟩ (g₂ z) (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z))), fun z ↦ S.t.1.label.referenceTransform (S.op n) S.ξ.treated S.A.𝔫 S.A.R S.A.size S.A.centre.box ((v z).outerPieceArguments D (pieceParameterLine s z)).config,
     fun z ↦ m.firstGauge D ⟨W z, form z, g₀ z⟩ (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z)).form₃, fun z ↦ m.secondTransform D ⟨W z, form z, g₀ z⟩ (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z)),
     fun z ↦ m.υ₂ (m.secondData D ⟨W z, form z, g₀ z⟩ (g₂ z) (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z))), fun z ↦ m.g₂ (m.secondFlow (m.secondData D ⟨W z, form z, g₀ z⟩ (g₂ z) (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z)))),
-    fun z ↦ S.A.h𝒳.secondGauge S.A.hL S.A.𝔫 D.Y₂ m.𝒜₂ m.E₂ m.υ₂ m.g₂ (m.secondData D ⟨W z, form z, g₀ z⟩ (g₂ z) (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z))) (m.secondTransform D ⟨W z, form z, g₀ z⟩ (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z))), ?_, fun z ↦ funext fun _ ↦ rfl, fun y hy ↦ ⟨?_, hholo hy |>.1, fun b hb ↦ ⟨(hholo hy).2.1 b hb, ((hLF.analytic y hy).1 b.1 b.2).2.2⟩, (hholo hy).2.2⟩, fun y hy ↦ ⟨?_, ?_, fun x hx hx' ↦ (hgauge y hy x hx hx').symm⟩, ?_, ?_⟩
+    fun z ↦ S.A.h𝒳.secondGauge S.A.hL S.A.𝔫 D.Y₂ m.𝒜₂ m.E₂ m.υ₂ m.g₂ (m.secondData D ⟨W z, form z, g₀ z⟩ (g₂ z) (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z))) (m.secondTransform D ⟨W z, form z, g₀ z⟩ (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z))), ⟨rfl, rfl, rfl, fun _ ↦ rfl⟩, ?_, fun z ↦ funext fun _ ↦ rfl, fun y hy ↦ ⟨?_, hholo hy |>.1, fun b hb ↦ ⟨(hholo hy).2.1 b hb, ((hLF.analytic y hy).1 b.1 b.2).2.2⟩, (hholo hy).2.2⟩, fun y hy ↦ ⟨?_, ?_, fun x hx hx' ↦ (hgauge y hy x hx hx').symm⟩, ?_, ?_⟩
   · -- the polydisc of the centre
     have hbd : m.Zr₂.bound = B.Kd.B₆ := by rw [hZ₂.isReferenceCentre.bound_eq, K.hνZ.2.2, K.hKd]
     have hB₆ : 0 ≤ B.Kd.B₆ := by

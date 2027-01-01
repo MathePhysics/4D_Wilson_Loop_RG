@@ -66,25 +66,30 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
     have := hϑ K
     rw [hσ]
     positivity
-  have hδ (K : OperationConstants G B) : 0 < σ K / (Λ K * (K.Cς + 1)) := div_pos (hσ₀ K) (mul_pos (hΛ₀ K) (by linarith only [K.hCς]))
-  refine ((forSmall_constants B 0 one_pos).and (forSmall_sizes B hδ)).mono ?_
-  intro K T f c ϖ a C n S ⟨⟨hM, _, _⟩, _, _, hρn⟩ L Ω hΩ TX hTX
+  have hδ (K : OperationConstants G B) : 0 < σ K / 2 / (Λ K * (K.Cς + 1)) := div_pos (half_pos (hσ₀ K)) (mul_pos (hΛ₀ K) (by linarith only [K.hCς]))
+  refine (((forSmall_constants B 0 one_pos).and (forSmall_sizes B hδ)).and (forSmall_thirdNumber B fun K ↦ half_pos (hσ₀ K))).mono ?_
+  intro K T f c ϖ a C n S ⟨⟨⟨hM, _, _⟩, _, _, hρn⟩, ht₁σ⟩ L Ω hΩ TX hTX
   have hεn := (hρn n le_rfl).1.2
   -- the common bound `X = C_ς ρ₀(n)` of the sources, and the size `s` of the charts
   obtain ⟨X, hX⟩ : ∃ X, X = K.Cς * S.Φ.ρ.ρ₀ n := ⟨_, rfl⟩
   have he₃ : 0 ≤ S.e₃ ∧ S.e₃ ≤ X := hX ▸ S.he₃
   have hςX : S.ς ≤ X := hX ▸ S.hς
   have hX₀ : 0 ≤ X := he₃.1.trans he₃.2
-  obtain ⟨s, hs⟩ : ∃ s, s = Λ K * X := ⟨_, rfl⟩
-  have hs₀ : 0 ≤ s := hs ▸ mul_nonneg (hΛ₀ K).le hX₀
+  obtain ⟨s, hs⟩ : ∃ s, s = Λ K * X + S.t₁ := ⟨_, rfl⟩
+  have ht₁ : 0 ≤ S.t₁ := S.ht₀.trans S.ht₁
+  have hΛX : 0 ≤ Λ K * X := mul_nonneg (hΛ₀ K).le hX₀
+  have hs₀ : 0 ≤ s := hs ▸ add_nonneg hΛX ht₁
+  have ht₁s : S.t₁ ≤ s := hs ▸ le_add_of_nonneg_left hΛX
   have hsσ : s ≤ σ K := by
     have h₁ : K.Cς + 1 ≠ 0 := by linarith only [K.hCς]
-    have h₂ : X ≤ (K.Cς + 1) * (σ K / (Λ K * (K.Cς + 1))) := by
+    have h₂ : X ≤ (K.Cς + 1) * (σ K / 2 / (Λ K * (K.Cς + 1))) := by
       rw [hX]
       exact (mul_le_mul_of_nonneg_left hεn K.hCς).trans (mul_le_mul_of_nonneg_right (by linarith only []) (hδ K).le)
+    have h₃ : Λ K * X ≤ σ K / 2 := by
+      refine (mul_le_mul_of_nonneg_left h₂ (hΛ₀ K).le).trans_eq ?_
+      field_simp [(hΛ₀ K).ne']
     rw [hs]
-    refine (mul_le_mul_of_nonneg_left h₂ (hΛ₀ K).le).trans_eq ?_
-    field_simp [(hΛ₀ K).ne']
+    linarith only [h₃, ht₁σ]
   rw [hσ, le_min_iff, le_min_iff, le_min_iff, le_min_iff, le_min_iff] at hsσ
   obtain ⟨⟨hsc₁, hsc₂⟩, ⟨hsr, hsF⟩, hsN, hsϑ⟩ := hsσ
   have hϑs : (K₁ + K₂) * s ≤ ϑ K := (le_div_iff₀' (by linarith only [hK₁', hK₂'])).1 hsϑ
@@ -97,9 +102,12 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
   have hMX : 0 ≤ (C.M : ℝ) * X := mul_nonneg (Nat.cast_nonneg _) hX₀
   have hm₀ : 0 ≤ m := hm ▸ mul_nonneg (hD₀ K) hMX
   have hC₂₈ : 0 ≤ K.m.C₂₈ := K.hm.2.2
-  have hsum : s = 41 * X + 22 * m + (C.L : ℝ) ^ 2 * X + 2 * (C.L * (K.m.C₂₈ * X)) + 4 * (K.m.C₂₈ * X) + 2 * (K.m.C₂₈ * (C.M * X)) + 41 * (C.L * X) := by
-    rw [hs, hΛ, hm, hCM, hCL]
-    ring
+  have hsum : 41 * X + 22 * m + (C.L : ℝ) ^ 2 * X + 2 * (C.L * (K.m.C₂₈ * X)) + 4 * (K.m.C₂₈ * X) + 2 * (K.m.C₂₈ * (C.M * X)) + 41 * (C.L * X) ≤ s := by
+    have h₁ : 41 * X + 22 * m + (C.L : ℝ) ^ 2 * X + 2 * (C.L * (K.m.C₂₈ * X)) + 4 * (K.m.C₂₈ * X) + 2 * (K.m.C₂₈ * (C.M * X)) + 41 * (C.L * X) = Λ K * X := by
+      rw [hΛ, hm, hCM, hCL]
+      ring
+    rw [h₁, hs]
+    exact le_add_of_nonneg_right ht₁
   have p₁ : 0 ≤ (C.L : ℝ) ^ 2 * X := mul_nonneg (sq_nonneg _) hX₀
   have p₂ : 0 ≤ K.m.C₂₈ * X := mul_nonneg hC₂₈ hX₀
   have p₃ : 0 ≤ (C.L : ℝ) * (K.m.C₂₈ * X) := mul_nonneg (Nat.cast_nonneg _) p₂
@@ -207,7 +215,7 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
   -- the transformations and the moves along the family
   have hnear (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) := (L.near y hy).self_of_nhds
   have hF₁ (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : ∀ b ∈ bondsIn S.outerSites, (S.args (y * Complex.I)).form₁ b.1 b.2 ∈ G.lieC ∧ S.ℓ.toDomainSeq.spacingAt b.2 * ‖(S.args (y * Complex.I)).form₁ b.1 b.2‖ ≤ s :=
-    fun b hb ↦ ((hform y hy).2.self_of_nhds b (hTB hb)).imp_right fun h ↦ h.trans hts
+    fun b hb ↦ ((hform y hy).2.self_of_nhds b (hTB hb)).imp_right fun h ↦ h.trans ht₁s
   have hcZ : S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₂ S.Y₃ S.centre S.centre.arguments = S.centre.field₂.toConfig := Label.AreSmallOld.secondConfig_centre hcen
   have hcZ₃ : S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre S.centre.arguments = S.centre.field₃.toConfig := Label.AreSmallOld.firstConfig_centre hcen
   obtain ⟨Fc, hFc⟩ := hmove L.output_centre L.gauge_centre L.input_centre fun b _ ↦ by
@@ -267,7 +275,7 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
     obtain ⟨F₀, hF₀, hF₀'⟩ := hpairF y hy
     exact H₃ (C := C) hCL hL (n := n) (ℓ := S.ℓ) (P := S.ops) (𝒳 := S.ξ.treated) S.A.h𝒳 (𝔟 := S.A.𝔫.toBoundaryParams) (Z := S.centre) (Y₁ := S.D.Y₁) (Y := S.sites) (T := S.outerSites) (α := S.t₀) h𝔫.r_eq G₁ G₂ G₃ ht₀ hplS hcen.averages₁ hcen.averages_field₂
       (s := s) (s₀ := 41 * X) (F := F) (Fc := Fc) (F₀ := F₀) (k := L.k₂ (y * Complex.I)) (kc := L.kc₂) (q := q) (c₂ := S.config₂ (y * Complex.I)) (A := S.args (y * Complex.I)) hF (hgauge (hsec O (L.gauge_eq _) I).2).2 hFc hkc hF₀ hF₀'
-      (fun X hX i hi b hb ↦ (hlabel y hy X hX i hi b hb).mono subset_rfl hts) hs₀ hsc₂ (hLt.trans hsc₂) (by linarith only [hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]) i hi
+      (fun X hX i hi b hb ↦ (hlabel y hy X hX i hi b hb).mono subset_rfl ht₁s) hs₀ hsc₂ (hLt.trans hsc₂) (by linarith only [hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]) i hi
   -- the base of the family is that of the pair
   have hJan (t : ℝ) (ht : t ∈ Set.Icc (-1 : ℝ) 1) : ∀ b ∈ bondsIn S.outerSites, AnalyticAt ℂ (fun z ↦ (L.J z).form b.1 b.2) (t * Complex.I) := fun b hb ↦ by
     by_cases h : b.2.cast S.Φ.D₀.size_eq_N0 ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet S.Φ.D₀.toSeqDom S.p.X) b.1
@@ -287,7 +295,7 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
       (A := fun z ↦ (L.J z).form) (y := L.y₂) (H := fun z ↦ (S.args z).form₁) (W₀ := fun z ↦ (L.J z).config) (W := S.config₂) (k := L.k₂)
       (fun t ht ↦ (L.near t ht).mono fun z hz ↦ hz.1.linkArgument.isFlowBase.isBaseRep)
       (fun t ht ↦ (L.near t ht).mono fun z hz ↦ ⟨fun x hx ↦ (hsec hz.1 (L.gauge_eq z) hz.2.1).1 x (hTY hx), fun b hb ↦ hz.1.secondConfig.form_mem b (bondsIn_mono hTX₂ hb)⟩)
-      (fun t ht ↦ (hform t ht).2.mono fun z hz b hb ↦ (hz b (hTB hb)).imp_right fun h ↦ h.trans hts)
+      (fun t ht ↦ (hform t ht).2.mono fun z hz b hb ↦ (hz b (hTB hb)).imp_right fun h ↦ h.trans ht₁s)
       (fun t ht ↦ (L.near t ht).mono fun z hz ↦ (hgauge (hsec hz.1 (L.gauge_eq z) hz.2.1).2).1)
       (fun t ht ↦ (L.near t ht).mono fun z hz ↦ hz.1.secondConfig.eq_gauge.mono hTY)
       hJan (fun t ht b hb ↦ ((L.analytic t ht).2.1 b (bondsIn_mono hTX₂ hb)).1) (fun t ht b hb ↦ (hform t ht).1 b (hTB hb)) (fun t ht x hx ↦ (L.analytic t ht).2.2 x (hTY hx)) hreal⟩
@@ -311,7 +319,7 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
     have q₄ : K.m.C₂₈ * (C.M * S.ς) ≤ K.m.C₂₈ * (C.M * X) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hςX (Nat.cast_nonneg _)) hC₂₈
     exact (H₂ (C := C) hCL (n := n) (ℓ := S.ℓ) (P := S.op S.n) (𝒳 := S.ξ.treated) (h𝒳 := S.A.h𝒳) (hL := S.A.hL) (𝔫 := S.A.𝔫) (ν := K.ν) (Y := S.D.Y₃) (Y₂ := S.D.Y₂) (Z := S.centre) (h₀ := L.h₀) (v := L.v₀) (T := S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) (α := S.t₀)
       h𝔫.r_eq heMc hYu₂ hD₂₃ (fun _ hx ↦ Finset.mem_inter.2 ⟨(Finset.mem_inter.1 hx).1, Finset.mem_union_left _ (Finset.mem_inter.1 (Finset.mem_inter.1 hx).2).2⟩) (Finset.inter_subset_right.trans Finset.inter_subset_left) G₅ G₄ ht₀ (hpl outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams] (S.A.h𝒳.chainOuterSeq_Ω_subset_chainOldΩ S.A.hL S.A.𝔫.toBoundaryParams.M₁_le S.A.𝔫.toBoundaryParams.eMc_add_two_le) hT₂).1 hcen.averages₂ hcen.averages_field₃
-      (s := s) O.firstFrame O.frame (fun x hx ↦ I.norm_gauge_le x hx) (fun b hb ↦ (hform₂ y hy b hb).imp_right fun h ↦ h.trans hts) L.output_centre.firstFrame hfc (fun x hx ↦ L.input_centre.norm_gauge_le x hx) hC₂₈ hς₀ (mul_nonneg hC₂₈ (mul_nonneg (Nat.cast_nonneg _) hς₀)) (hLt.trans hsc₁) hts
+      (s := s) O.firstFrame O.frame (fun x hx ↦ I.norm_gauge_le x hx) (fun b hb ↦ (hform₂ y hy b hb).imp_right fun h ↦ h.trans ht₁s) L.output_centre.firstFrame hfc (fun x hx ↦ L.input_centre.norm_gauge_le x hx) hC₂₈ hς₀ (mul_nonneg hC₂₈ (mul_nonneg (Nat.cast_nonneg _) hς₀)) (hLt.trans hsc₁) hts
       (by linarith only [q₃, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]) (by linarith only [q₁, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅, show K.m.C₂₈ * (S.ς + S.ς) = 2 * (K.m.C₂₈ * S.ς) by ring]) (by linarith only [q₄, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]) hsc₁ i hi).mono subset_rfl hsϑ₁
   · -- the data of the label are holomorphic
     have h₁ := (L.third.joint S.D S.hD S.s S.hs_mem y hy i hi b hb).1
@@ -321,7 +329,7 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
   · exact ((hthird y hy i hi).1 b hb).1.mono (hLt.trans hsϑ₃)
   · exact (((hthird y hy i hi).1 b hb).2 hbℓ).1.mono hsϑ₂
   · exact (((hthird y hy i hi).1 b hb).2 hbℓ).2.mono hsϑ₂
-  · exact (hlabel y hy X hX i hi b (Finset.mem_inter.2 ⟨hbℓ, hbX⟩)).mono subset_rfl (hts.trans hsϑ₃)
+  · exact (hlabel y hy X hX i hi b (Finset.mem_inter.2 ⟨hbℓ, hbX⟩)).mono subset_rfl (ht₁s.trans hsϑ₃)
   · intro d _
     exact congrArg (fun U : Config N C.size ↦ U d.1 d.2) (L.argument_eq y hy)
   · exact fun d hd ↦ (hbX d (bondsIn_mono (hcells i hi b hb) hd)).symm

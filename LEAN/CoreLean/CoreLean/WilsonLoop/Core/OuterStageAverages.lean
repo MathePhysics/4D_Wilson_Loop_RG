@@ -124,7 +124,7 @@ theorem forSmall_stageAverages (B : OperationBase G) {ϑ : OperationConstants G 
         (V'.toComplex i) (ϑ K) (C.complexAverages S.centre.field₂.toConfig i)) := by
   choose β hβ₀ Hav using fun K : OperationConstants G B ↦ Label.AreSmallOld.exists_realAverages_lastStage (G := G) (hr := B.hr) (hG := B.hG) (K := B.Kₘ) B.hKₘ (hϑ K)
   have ht₀ : ForSmallOperations B fun {K _ _ _ _ _ _ _} S ↦ S.t₀ ≤ β K ∧ S.aStar ≤ β K :=
-    ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, β K, le_rfl, one_pos, hβ₀ K, fun T f c ϖ hf _ _ _ h₁ h₂ h₃ ↦ (forSmall_basic T (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ one_pos 0).mono fun a C _ n S ht hτ ha ↦ ⟨ht, ha⟩⟩⟩
+    ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, β K, le_rfl, one_pos, hβ₀ K, fun T f c ϖ hf _ _ _ h₁ h₂ h₃ ↦ (forSmall_basic T (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ one_pos 0).mono fun a C _ n S ht hτ ha ↦ ⟨S.ht₁.trans ht, ha⟩⟩⟩
   have hdiv (K : OperationConstants G B) : 0 < β K / (K.Cς + 1) := div_pos (hβ₀ K) (by linarith only [K.hCς])
   refine ((((ht₀.and (forSmall_sizes B hdiv)).and (forSmall_constants B 0 B.Kₘ.a₁v_pos)).and (forSmall_centrePlaquettes B hβ₀)).and (forSmall_secondCharts B hβ₀)).mono ?_
   intro K T f c ϖ a C n S ⟨⟨⟨⟨⟨ht, haS⟩, _, hεn, hρn⟩, hMc, _, hε₁⟩, Hplaq⟩, Hch⟩ L X hX hXY X₀ hX₀ hΛ hdeep
@@ -163,7 +163,7 @@ theorem forSmall_stageAverages (B : OperationBase G) {ϑ : OperationConstants G 
     exact (S.hop.aStar_eq n).trans_le haS
   have hlast : ∀ i (hi : i ≤ C.k), G.IsMoveOn (((S.A.h𝒳 X hX).stageLocalSeq S.A.hL S.A.𝔫 S.ops.depth).layerBonds i hi) ((S.A.centre.label X).data.toComplex i) (β K) ((S.A.h𝒳 X hX).lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v z).F.pairConfig n) V₀ ((S.v z).f X).box ((S.v z).f X).old.toComplex i) := fun i hi ↦ by
     rw [hV₀]
-    exact (hcomp.last_move i hi).mono subset_rfl ht
+    exact (hcomp.last_move i hi).mono subset_rfl hς
   have hchart : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi ∩ C.bondsWithin i hi (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport))) ((S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre).data.toComplex i) (β K)
       (outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args z).cutReference (S.v z).F.pairConfig) (S.args z).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args z)) i) := by
     rw [hz]

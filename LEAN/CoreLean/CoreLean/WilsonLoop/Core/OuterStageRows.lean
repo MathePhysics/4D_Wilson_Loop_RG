@@ -158,7 +158,7 @@ theorem forSmall_stageRows [ConnectedSpace G.carrier] (B : OperationBase G) {β 
   obtain ⟨Wd, hWd⟩ : ∃ Wd : ComplexData N C.toScales, Wd = hXs'.lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v z).F.pairConfig n) (S.ℓ.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.v z).F.pairConfig n)) ((S.v z).f X).box ((S.v z).f X).old.toComplex := ⟨_, rfl⟩
   obtain ⟨Af, hAf⟩ : ∃ Af : StageForms N C n S.ops, Af = ((S.v z).f X).starForms S.ℓ X := ⟨_, rfl⟩
   rw [← hWd, ← hAf] at hmv
-  have hlast : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((hXs'.stageLocalSeq S.A.hL S.A.𝔫 S.ops.depth).layerBonds i hi) ((S.A.centre.label X).data.toComplex i) S.t₀ (Wd i) := fun i hi ↦ by
+  have hlast : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((hXs'.stageLocalSeq S.A.hL S.A.𝔫 S.ops.depth).layerBonds i hi) ((S.A.centre.label X).data.toComplex i) S.ς (Wd i) := fun i hi ↦ by
     rw [hWd]
     exact hcomp.last_move i hi
   have hcoord : ∀ (m : ℕ) (hm : S.old + m < n), G.IsMoveOn ((hXs'.stageLocalSeq S.A.hL S.A.𝔫 m).layerBonds (S.old + m) (hm.trans_le S.ℓ.ord_le).le) (hXs'.pairLabelData S.A.hL S.A.𝔫 (S.A.centre.label X) Wd (fun _ _ ↦ 0) m (S.old + m)) (K.Cς * a.ε (S.old + m))
@@ -481,12 +481,11 @@ theorem forSmall_stageRows [ConnectedSpace G.carrier] (B : OperationBase G) {β 
     have hmd : m + 1 ≤ S.ops.depth := by omega
     have hUN : ∀ d ∈ bondsIn ((C.pi S.n S.ℓ.ord_le).unionSites X), hXs'.pairLabelConfig S.A.hL S.A.𝔫 (S.A.centre.label X) Wd
         (fun _ _ ↦ 0) (m + 1) d.1 d.2 = hXs'.pairMinimiser S.A.hL S.A.𝔫 (S.A.centre.label X) S.ops.depth Wd d.1 d.2 := by
-      obtain ⟨m₃, m₂, h₃, h₃₀, h₂₀, h₂, hle⟩ := L.input_centre.exists_le
-      have hts : S.t₀ ≤ (K.Cς + 1) * (a.ε n + S.Φ.ρ.ρ₀ n) := by
-        have h₁ := S.hς
-        have h₄ := mul_nonneg hCςK hε₀.le
-        linarith only [h₁, h₄, h₃₀, h₂₀, hle, L.input_centre.base_nonneg, hε₀, hρ₀ n]
-      refine (hc K).2 ⟨hMc, hεc⟩ hS h𝔱 (hX := hXs') (Z := S.A.centre.label X) (by rw [mul_div_cancel₀ _ (two_ne_zero' ℝ)]; exact hcomp.regularCentre) hy₀ (Hdep ⟨X, hX⟩) (fun m' hm' ↦ ?_) (fun i hi ↦ (hlast i hi).mono subset_rfl hts) (m + 1) hmd
+      have hςs : S.ς ≤ (K.Cς + 1) * (a.ε n + S.Φ.ρ.ρ₀ n) := by
+        have h₁ : S.ς ≤ K.Cς * S.Φ.ρ.ρ₀ n := S.hς
+        have h₄ : 0 ≤ K.Cς * a.ε n := mul_nonneg hCςK hε₀.le
+        linarith only [h₁, h₄, hε₀, hρ₀ n]
+      refine (hc K).2 ⟨hMc, hεc⟩ hS h𝔱 (hX := hXs') (Z := S.A.centre.label X) (by rw [mul_div_cancel₀ _ (two_ne_zero' ℝ)]; exact hcomp.regularCentre) hy₀ (Hdep ⟨X, hX⟩) (fun m' hm' ↦ ?_) (fun i hi ↦ (hlast i hi).mono subset_rfl hςs) (m + 1) hmd
       exact (hcomp.coord_le m' hm').trans ((mul_le_mul_of_nonneg_left (hεm (S.old + m') n (Nat.le_of_lt hm') hnk) hCςK).trans hyε)
     obtain ⟨hwm, ϑ, hϑ₀, hϑ, hϑD, -⟩ := hprod _ hW₁.1 hW₁.2
     obtain ⟨Y₀, hY₀, hY₀n, hY₀e⟩ := Hrow hCL (X := X) (P := S.op n) hXs' S.A.hL S.A.𝔫 (S.A.centre.label X) (A := Af) (m := m) hm hb hbℓ hbi (δ := K.Cς * a.ε n) (t := t) hδ

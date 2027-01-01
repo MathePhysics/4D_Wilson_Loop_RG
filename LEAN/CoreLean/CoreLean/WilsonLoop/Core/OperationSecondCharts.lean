@@ -57,25 +57,30 @@ theorem forSmall_secondCharts (B : OperationBase G) {ϑ : OperationConstants G B
     have := hϑ K
     rw [hσ]
     positivity
-  have hδ (K : OperationConstants G B) : 0 < σ K / (Λ K * (K.Cς + 1)) := div_pos (hσ₀ K) (mul_pos (hΛ₀ K) (by linarith only [K.hCς]))
-  refine ((forSmall_constants B 0 one_pos).and (forSmall_sizes B hδ)).mono ?_
-  intro K T f c ϖ a C n S ⟨⟨hM, _, _⟩, _, _, hρn⟩ L
+  have hδ (K : OperationConstants G B) : 0 < σ K / 2 / (Λ K * (K.Cς + 1)) := div_pos (half_pos (hσ₀ K)) (mul_pos (hΛ₀ K) (by linarith only [K.hCς]))
+  refine (((forSmall_constants B 0 one_pos).and (forSmall_sizes B hδ)).and (forSmall_thirdNumber B fun K ↦ half_pos (hσ₀ K))).mono ?_
+  intro K T f c ϖ a C n S ⟨⟨⟨hM, _, _⟩, _, _, hρn⟩, ht₁σ⟩ L
   have hεn := (hρn n le_rfl).1.2
   -- the common bound `X = C_ς ρ₀(n)` of the sources, and the size `s` of the charts
   obtain ⟨X, hX⟩ : ∃ X, X = K.Cς * S.Φ.ρ.ρ₀ n := ⟨_, rfl⟩
   have he₃ : 0 ≤ S.e₃ ∧ S.e₃ ≤ X := hX ▸ S.he₃
   have hςX : S.ς ≤ X := hX ▸ S.hς
   have hX₀ : 0 ≤ X := he₃.1.trans he₃.2
-  obtain ⟨s, hs⟩ : ∃ s, s = Λ K * X := ⟨_, rfl⟩
-  have hs₀ : 0 ≤ s := hs ▸ mul_nonneg (hΛ₀ K).le hX₀
+  obtain ⟨s, hs⟩ : ∃ s, s = Λ K * X + S.t₁ := ⟨_, rfl⟩
+  have ht₁ : 0 ≤ S.t₁ := S.ht₀.trans S.ht₁
+  have hΛX : 0 ≤ Λ K * X := mul_nonneg (hΛ₀ K).le hX₀
+  have hs₀ : 0 ≤ s := hs ▸ add_nonneg hΛX ht₁
+  have ht₁s : S.t₁ ≤ s := hs ▸ le_add_of_nonneg_left hΛX
   have hsσ : s ≤ σ K := by
     have h₁ : K.Cς + 1 ≠ 0 := by linarith only [K.hCς]
-    have h₂ : X ≤ (K.Cς + 1) * (σ K / (Λ K * (K.Cς + 1))) := by
+    have h₂ : X ≤ (K.Cς + 1) * (σ K / 2 / (Λ K * (K.Cς + 1))) := by
       rw [hX]
       exact (mul_le_mul_of_nonneg_left hεn K.hCς).trans (mul_le_mul_of_nonneg_right (by linarith only []) (hδ K).le)
+    have h₃ : Λ K * X ≤ σ K / 2 := by
+      refine (mul_le_mul_of_nonneg_left h₂ (hΛ₀ K).le).trans_eq ?_
+      field_simp [(hΛ₀ K).ne']
     rw [hs]
-    refine (mul_le_mul_of_nonneg_left h₂ (hΛ₀ K).le).trans_eq ?_
-    field_simp [(hΛ₀ K).ne']
+    linarith only [h₃, ht₁σ]
   rw [hσ, le_min_iff, le_min_iff] at hsσ
   obtain ⟨hsc₁, hsN, hsϑ⟩ := hsσ
   have hsϑ₁ : K₁ * s ≤ ϑ K := (le_div_iff₀' hK₁').1 hsϑ
@@ -86,9 +91,12 @@ theorem forSmall_secondCharts (B : OperationBase G) {ϑ : OperationConstants G B
   have hMX : 0 ≤ (C.M : ℝ) * X := mul_nonneg (Nat.cast_nonneg _) hX₀
   have hm₀ : 0 ≤ m := hm ▸ mul_nonneg (hD₀ K) hMX
   have hC₂₈ : 0 ≤ K.m.C₂₈ := K.hm.2.2
-  have hsum : s = 41 * X + 22 * m + (C.L : ℝ) ^ 2 * X + 2 * (C.L * (K.m.C₂₈ * X)) + 4 * (K.m.C₂₈ * X) + 2 * (K.m.C₂₈ * (C.M * X)) + 41 * (C.L * X) := by
-    rw [hs, hΛ, hm, hCM, hCL]
-    ring
+  have hsum : 41 * X + 22 * m + (C.L : ℝ) ^ 2 * X + 2 * (C.L * (K.m.C₂₈ * X)) + 4 * (K.m.C₂₈ * X) + 2 * (K.m.C₂₈ * (C.M * X)) + 41 * (C.L * X) ≤ s := by
+    have h₁ : 41 * X + 22 * m + (C.L : ℝ) ^ 2 * X + 2 * (C.L * (K.m.C₂₈ * X)) + 4 * (K.m.C₂₈ * X) + 2 * (K.m.C₂₈ * (C.M * X)) + 41 * (C.L * X) = Λ K * X := by
+      rw [hΛ, hm, hCM, hCL]
+      ring
+    rw [h₁, hs]
+    exact le_add_of_nonneg_right ht₁
   have p₁ : 0 ≤ (C.L : ℝ) ^ 2 * X := mul_nonneg (sq_nonneg _) hX₀
   have p₂ : 0 ≤ K.m.C₂₈ * X := mul_nonneg hC₂₈ hX₀
   have p₃ : 0 ≤ (C.L : ℝ) * (K.m.C₂₈ * X) := mul_nonneg (Nat.cast_nonneg _) p₂
@@ -198,7 +206,7 @@ theorem forSmall_secondCharts (B : OperationBase G) {ϑ : OperationConstants G B
     have q₄ : K.m.C₂₈ * (C.M * S.ς) ≤ K.m.C₂₈ * (C.M * X) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hςX (Nat.cast_nonneg _)) hC₂₈
     exact (H₂ (C := C) hCL (n := n) (ℓ := S.ℓ) (P := S.op S.n) (𝒳 := S.ξ.treated) (h𝒳 := S.A.h𝒳) (hL := S.A.hL) (𝔫 := S.A.𝔫) (ν := K.ν) (Y := S.D.Y₃) (Y₂ := S.D.Y₂) (Z := S.centre) (h₀ := L.h₀) (v := L.v₀) (T := S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) (α := S.t₀)
       h𝔫.r_eq heMc hYu₂ hD₂₃ (fun _ hx ↦ Finset.mem_inter.2 ⟨(Finset.mem_inter.1 hx).1, Finset.mem_union_left _ (Finset.mem_inter.1 (Finset.mem_inter.1 hx).2).2⟩) (Finset.inter_subset_right.trans Finset.inter_subset_left) G₅ G₄ ht₀ (hpl outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams] (S.A.h𝒳.chainOuterSeq_Ω_subset_chainOldΩ S.A.hL S.A.𝔫.toBoundaryParams.M₁_le S.A.𝔫.toBoundaryParams.eMc_add_two_le) hT₂).1 hcen.averages₂ hcen.averages_field₃
-      (s := s) O.firstFrame O.frame (fun x hx ↦ I.norm_gauge_le x hx) (fun b hb ↦ (hform₂ y hy b hb).imp_right fun h ↦ h.trans hts) L.output_centre.firstFrame hfc (fun x hx ↦ L.input_centre.norm_gauge_le x hx) hC₂₈ hς₀ (mul_nonneg hC₂₈ (mul_nonneg (Nat.cast_nonneg _) hς₀)) (hLt.trans hsc₁) hts
+      (s := s) O.firstFrame O.frame (fun x hx ↦ I.norm_gauge_le x hx) (fun b hb ↦ (hform₂ y hy b hb).imp_right fun h ↦ h.trans ht₁s) L.output_centre.firstFrame hfc (fun x hx ↦ L.input_centre.norm_gauge_le x hx) hC₂₈ hς₀ (mul_nonneg hC₂₈ (mul_nonneg (Nat.cast_nonneg _) hς₀)) (hLt.trans hsc₁) hts
       (by linarith only [q₃, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]) (by linarith only [q₁, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅, show K.m.C₂₈ * (S.ς + S.ς) = 2 * (K.m.C₂₈ * S.ς) by ring]) (by linarith only [q₄, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]) hsc₁ i hi).mono subset_rfl hsϑ₁
   · obtain ⟨O, I, -, -⟩ := hnear y hy
     have hTY : T' ⊆ S.setting₂.Y := fun _ hz ↦ Finset.mem_inter.2 ⟨Finset.mem_sdiff.2 ⟨(Finset.mem_inter.1 (hT' hz)).1, Finset.mem_compl.1 (Finset.mem_inter.1 (Finset.mem_inter.1 (hT' hz)).2).1⟩, (Finset.mem_inter.1 (Finset.mem_inter.1 (hT' hz)).2).2⟩

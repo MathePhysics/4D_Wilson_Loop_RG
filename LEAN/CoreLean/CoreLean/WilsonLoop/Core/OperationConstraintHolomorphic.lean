@@ -192,7 +192,7 @@ theorem OperationFamily.analyticAt_pairLabelData {B : OperationBase G} {K : Oper
     {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ S.ℓ.toDomainSeq.layerBonds i hi ∩ C.bondsWithin i hi (S.ℓ.componentInterior X)) :
     AnalyticAt ℂ (fun z ↦ (S.centre.pairLabelData S.ops S.ξ.treated (S.args z) S.Y₂ i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) ((y : ℂ) * Complex.I) := by
   have hXs : S.ℓ.IsSmallOld (S.op n).toOperationParams X := S.A.h𝒳 X hX
-  have hcomp : S.A.IsComponentBounded hX S.Φ.nb.Kd S.Φ.nb.ε S.t₀ S.ς (fun j ↦ K.Cς * a.ε j) (S.v (y * Complex.I)).F.pairConfig ((S.v (y * Complex.I)).f X) := S.hv.component S.D S.hD y hy X (mem_componentsIn.2 ⟨hX, hXY⟩) hX
+  have hcomp : S.A.IsComponentBounded hX S.Φ.nb.Kd S.Φ.nb.ε S.ς S.ς (fun j ↦ K.Cς * a.ε j) (S.v (y * Complex.I)).F.pairConfig ((S.v (y * Complex.I)).f X) := S.hv.component S.D S.hD y hy X (mem_componentsIn.2 ⟨hX, hXY⟩) hX
   have hf (z : ℂ) : (S.v z).f = (S.v Complex.I).f := (S.hv.fields z).1
   have hdef := hcomp.defined
   rw [hf] at hdef

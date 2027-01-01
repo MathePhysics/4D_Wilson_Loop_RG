@@ -139,7 +139,7 @@ theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q :
     rw [hδse]
     exact lt_min one_pos (div_pos (lt_min (hϑ K) (hκg K)) (mul_pos two_pos (add_pos one_pos (hD K))))
   have hargs : ForSmallOperations B fun {K _ _ _ _ _ _ _} S ↦ K.cb ≤ θ K ∧ S.t₀ ≤ u ∧ S.τ₀ ≤ u := by
-    refine ⟨0, 1, θ, one_pos, hθ₀, fun K _ _ hb ↦ ⟨1, 1, u, le_rfl, one_pos, hu₀, fun T f c ϖ _ _ _ _ _ _ _ ↦ ⟨1 / 2, by norm_num, by norm_num, fun γ _ _ _ _ _ n S ht hτ _ ↦ ⟨?_, ht, hτ⟩⟩⟩⟩
+    refine ⟨0, 1, θ, one_pos, hθ₀, fun K _ _ hb ↦ ⟨1, 1, u, le_rfl, one_pos, hu₀, fun T f c ϖ _ _ _ _ _ _ _ ↦ ⟨1 / 2, by norm_num, by norm_num, fun γ _ _ _ _ _ n S ht hτ _ ↦ ⟨?_, S.ht₁.trans ht, hτ⟩⟩⟩⟩
     rwa [hθb K] at hb
   refine (((hrow.and (forSmall_siteBound B hδ hβ₀ hD hτκ₀)).and ((forSmall_sourceNumbers B hκσ₀ hκσb hτσ₀).and hargs)).and
     (((forSmall_operationCouplings B hτe₀).and (forSmall_operationDepth B (τ := fun K ↦ min (τe K) (κg K / (4 * K.Cα))) fun K ↦ lt_min (hτe₀ K) (div_pos (hκg K) (mul_pos four_pos (hCα₀ K))))).and

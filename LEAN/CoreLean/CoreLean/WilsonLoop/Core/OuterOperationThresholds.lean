@@ -90,7 +90,7 @@ theorem forSmall_outerNumbers (B : OperationBase G) (Q : OuterConstants) : ∃ �
     · simp only [min_le_iff, le_refl, true_or, or_true, implies_true, and_self]
   have hbase : ForSmallOperations B fun {_ _ _ _ _ _ _ _} S ↦ S.t₀ ≤ flowGaugeRadius B.hr B.hG B.L ∧ S.τ₀ ≤ 1 / (4096 * (B.L : ℝ) ^ 2) := by
     refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, min (flowGaugeRadius B.hr B.hG B.L) (1 / (4096 * (B.L : ℝ) ^ 2)), le_rfl, one_pos, lt_min hfG (by positivity), fun T f c ϖ _ _ _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
-    exact (forSmall_basic T (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ one_pos 0).mono fun a C _ n S ht hτ _ ↦ ⟨ht.trans (min_le_left _ _), hτ.trans (min_le_right _ _)⟩
+    exact (forSmall_basic T (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ one_pos 0).mono fun a C _ n S ht hτ _ ↦ ⟨(S.ht₁.trans ht).trans (min_le_left _ _), hτ.trans (min_le_right _ _)⟩
   refine ⟨ϑ, hϑ, (((forSmall_constants B Q.ϱ hε₂).and (forSmall_sizes B hδ)).and hbase).mono ?_⟩
   intro K T f c ϖ a C n S ⟨⟨⟨hM, hϱ, hε⟩, ⟨hβ₀, hεn, hr⟩⟩, ⟨ht₀, hτ₀⟩⟩
   have hv := S.hΦ.valid

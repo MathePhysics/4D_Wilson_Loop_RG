@@ -117,7 +117,7 @@ theorem nonempty_secondLink (S : OperationFamily G K T f c ϖ a C n) : Nonempty 
 
 /-- The points of the family have the third field (Core, `prop:chain-membership`(iii)). -/
 abbrev HasThirdField (S : OperationFamily G K T f c ϖ a C n) : Prop :=
-  S.Φ.IsThirdFamily S.A S.𝒟 (Real.exp K.κ₁) K.ν K.cb S.t₀ S.v
+  S.Φ.IsThirdFamily S.A S.𝒟 (Real.exp K.κ₁) K.ν K.cb S.t₁ S.v
 
 /-- **The second link with the third field**, whose boundary field has the profile of the layers in the gauge `k₂` (Core, `eq:boundary-field-condition`). -/
 structure ThirdLink (S : OperationFamily G K T f c ϖ a C n) extends S.SecondLink where

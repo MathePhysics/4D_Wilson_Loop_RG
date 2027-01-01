@@ -97,6 +97,11 @@ theorem frameSetting (S : OperationFamily G K T f c ϖ a C n) (h : B.L * B.Kₘ.
 
 end OperationFamily
 
+/-- **The number of the third field is small** (Core, `eq:a-star`): it is below any number which is chosen before the couplings. -/
+theorem forSmall_thirdNumber (B : OperationBase G) {δ : OperationConstants G B → ℝ} (hδ : ∀ K, 0 < δ K) : ForSmallOperations B fun {K _ _ _ _ _ _ _} S ↦ S.t₁ ≤ δ K := by
+  refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, δ K, le_rfl, one_pos, hδ K, fun T f c ϖ _ _ _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
+  exact (forSmall_basic T (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ one_pos 0).mono fun a C _ n S ht _ _ ↦ ht
+
 /-- **The threshold and the radii are positive and small.** -/
 theorem forSmall_sizes (B : OperationBase G) {δ : OperationConstants G B → ℝ} (hδ : ∀ K, 0 < δ K) : ForSmallOperations B fun {K _ _ _ _ a _ n} S ↦
     0 < S.Φ.ρ.β ∧ a.ε n ≤ δ K ∧ ∀ i ≤ n, (0 < S.Φ.ρ.ρ₀ i ∧ S.Φ.ρ.ρ₀ i ≤ δ K) ∧ 0 < S.Φ.ρ.ρ₁ i ∧ S.Φ.ρ.ρ₁ i ≤ δ K := by

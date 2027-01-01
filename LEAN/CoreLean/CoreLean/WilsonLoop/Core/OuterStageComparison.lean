@@ -135,10 +135,18 @@ theorem forSmall_stageComparison [ConnectedSpace G.carrier] (B : OperationBase G
   have hC₁ : 0 < C₀ + 1 := by linarith only [hC₀]
   obtain ⟨E, hE, hweight⟩ := forSmall_stageWeight B hδ (β := fun K ↦ β K / (C₀ + 1)) (D := Dw) (fun K ↦ div_pos (hβ K) hC₁) hDw₀
   -- the numbers of the data
-  have hbase : ForSmallOperations B fun {K _ _ _ _ _ _ _} S ↦ (S.t₀ ≤ η K ∧ S.t₀ ≤ u) ∧ S.τ₀ ≤ u ∧ S.aStar ≤ min (c K) 1 := by
-    refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, min (min (η K) u) (min (c K) 1), le_rfl, one_pos, lt_min (lt_min (hη₀ K) hu₀) (lt_min (hc K) one_pos), fun T f c' ϖ _ _ _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
+  have hbase₀ : ForSmallOperations B fun {K _ _ _ _ _ _ _} S ↦ S.t₀ ≤ u ∧ S.τ₀ ≤ u ∧ S.aStar ≤ min (c K) 1 := by
+    refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, min u (min (c K) 1), le_rfl, one_pos, lt_min hu₀ (lt_min (hc K) one_pos), fun T f c' ϖ _ _ _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
     exact (forSmall_basic T (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ one_pos 0).mono fun a C _ n S ht hτ ha ↦
-      ⟨⟨ht.trans ((min_le_left _ _).trans (min_le_left _ _)), ht.trans ((min_le_left _ _).trans (min_le_right _ _))⟩, hτ.trans ((min_le_left _ _).trans (min_le_right _ _)), ha.trans (min_le_right _ _)⟩
+      ⟨(S.ht₁.trans ht).trans (min_le_left _ _), hτ.trans (min_le_left _ _), ha.trans (min_le_right _ _)⟩
+  have hηC (K : OperationConstants G B) : 0 < η K / (K.Cς + 1) := div_pos (hη₀ K) (by linarith only [K.hCς])
+  have hbase : ForSmallOperations B fun {K _ _ _ _ _ _ _} S ↦ (S.ς ≤ η K ∧ S.t₀ ≤ u) ∧ S.τ₀ ≤ u ∧ S.aStar ≤ min (c K) 1 := by
+    refine (hbase₀.and (forSmall_sizes B (δ := fun K ↦ η K / (K.Cς + 1)) hηC)).mono ?_
+    intro K T f c' ϖ a C n S ⟨⟨h₁, h₂, h₃⟩, _, _, h₄⟩
+    have h₅ : K.Cς * S.Φ.ρ.ρ₀ n ≤ (K.Cς + 1) * (η K / (K.Cς + 1)) :=
+      mul_le_mul (by linarith only []) (h₄ n le_rfl).1.2 (h₄ n le_rfl).1.1.le (by linarith only [K.hCς])
+    rw [mul_div_cancel₀ (η K) (by linarith only [K.hCς] : K.Cς + 1 ≠ 0)] at h₅
+    exact ⟨⟨S.hς.trans h₅, h₁⟩, h₂, h₃⟩
   -- the decay over the collar of the old region
   have hdecay : ForSmallOperations B fun {_ _ _ _ _ a C n} S ↦ Real.exp (-(κ₀ * (C.L * C.M * C.R (S.old + 1)))) ≤ a.ε n := by
     refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun T f c' ϖ _ _ _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
