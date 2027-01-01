@@ -7,7 +7,7 @@ public import CoreLean.WilsonLoop.Core.InterpolatedGauge
 # The averages of a gauged move over a family
 
 Core, `def:chain-pair`(iii)–(v), `lem:gauged-covariance`, `lem:average-domain`: on its outer bonds a link of the chain has the averages of the gauged move `𝒢(H; W)` of the configuration `W` before the link.  For a family of pairs `W = (e^{ia₀A}U)^k` is a complex transform of a small complex move of a fixed gauge field.
-The gauged move is covariant, so that its averages are holomorphic where `A`, `k`, and `H` are.
+The gauged move is covariant, so that its averages are holomorphic where `A`, `k`, and `H` are.  The parameters of a family are in a complex normed space `𝓔`.
 
 ## Main statements
 
@@ -31,7 +31,7 @@ open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators RetainedGa
 variable {N : ℕ} {G : GaugeGroup N}
 
 /-- `Ad_{k⁻¹}X` is holomorphic where `k` and `X` are. -/
-theorem analyticAt_Ad_inv {k : ℂ → (Matrix (Fin N) (Fin N) ℂ)ˣ} {X : ℂ → Matrix (Fin N) (Fin N) ℂ} {z₀ : ℂ} (hk : AnalyticAt ℂ (fun z ↦ (k z : Matrix (Fin N) (Fin N) ℂ)) z₀) (hX : AnalyticAt ℂ X z₀) : AnalyticAt ℂ (fun z ↦ Ad (k z)⁻¹ (X z)) z₀ := by
+theorem analyticAt_Ad_inv {𝓔 : Type*} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔] {k : 𝓔 → (Matrix (Fin N) (Fin N) ℂ)ˣ} {X : 𝓔 → Matrix (Fin N) (Fin N) ℂ} {z₀ : 𝓔} (hk : AnalyticAt ℂ (fun z ↦ (k z : Matrix (Fin N) (Fin N) ℂ)) z₀) (hX : AnalyticAt ℂ X z₀) : AnalyticAt ℂ (fun z ↦ Ad (k z)⁻¹ (X z)) z₀ := by
   simp only [Ad, inv_inv]
   exact (hk.val_units_inv.fun_mul hX).fun_mul hk
 
@@ -71,15 +71,15 @@ variable [NeZero N]
 /-- **The transformation of a gauged move over a family** (Core, `lem:gauged-covariance`, `lem:admissible-explicit`): there is `ρ > 0`, depending on `G` and `L` only, such that under the conditions `IsComplexMoveOn` on the cell of a site `x`, in the unit of its layer, near a parameter, the transformation of
 `𝒢(H(z); W(z))` at `x` is holomorphic there if `A`, `H`, and `k` are on the cell. -/
 theorem exists_analyticAt_moveGauge [CompactSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
-    ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R) {U : GField G S.size} {A H : ℂ → Form1 N S.size} {k : ℂ → Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {W : ℂ → Config N S.size} {z₀ : ℂ}
+    ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R) {𝓔 : Type} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔] {U : GField G S.size} {A H : 𝓔 → Form1 N S.size} {k : 𝓔 → Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {W : 𝓔 → Config N S.size} {z₀ : 𝓔}
       {j : ℕ} {hj : j ≤ S.k} {y : (S.cells j hj).Idx} {x : Site S.size}, x ∈ (S.cells j hj).sites y → D.toDomSeq.sc x = j → (∀ᶠ z in 𝓝 z₀, IsComplexMoveOn G ρ ρ (S.spacing j) ((S.cells j hj).sites y) U (A z) (H z) (k z) (W z)) →
       (∀ b ∈ bondsIn ((S.cells j hj).sites y), AnalyticAt ℂ (fun z ↦ A z b.1 b.2) z₀ ∧ AnalyticAt ℂ (fun z ↦ H z b.1 b.2) z₀) → (∀ x ∈ (S.cells j hj).sites y, AnalyticAt ℂ (fun z ↦ (k z x : Matrix (Fin N) (Fin N) ℂ)) z₀) →
       AnalyticAt ℂ (fun z ↦ (D.moveGauge (H z) (W z) x : Matrix (Fin N) (Fin N) ℂ)) z₀ := by
   obtain ⟨ρ, hρ, hc⟩ := exists_moveChartAt G L
   refine ⟨ρ / 2, by positivity, ?_⟩
-  intro S hS e he R _ D U A H k W z₀ j hj y x hx hxj h hAH hk
+  intro S hS e he R _ D 𝓔 _ _ U A H k W z₀ j hj y x hx hxj h hAH hk
   have ha := S.spacing_pos j
-  have hchart {z : ℂ} (hz : IsComplexMoveOn G (ρ / 2) (ρ / 2) (S.spacing j) ((S.cells j hj).sites y) U (A z) (H z) (k z) (W z)) :
+  have hchart {z : 𝓔} (hz : IsComplexMoveOn G (ρ / 2) (ρ / 2) (S.spacing j) ((S.cells j hj).sites y) U (A z) (H z) (k z) (W z)) :
       D.MoveChartAt (AdF1 (fun x ↦ (k z x)⁻¹) (H z)) (moveC U.toConfig (((S.spacing 0 : ℝ) : ℂ) • A z)) x := by
     refine hc hS D U (A z) _ j hj y x hx hxj (fun q hq ↦ (hz.plaq_le q hq).trans (mul_le_mul_of_nonneg_right (by linarith only [hρ]) (sq_nonneg _))) (fun b hb ↦ ⟨(hz.base_le b hb).1, (hz.base_le b hb).2.trans (by linarith only [hρ])⟩) fun b hb ↦ ?_
     exact (hz.adF1_inv hG ha.le b hb).2.trans (by linarith only)
@@ -122,7 +122,7 @@ theorem exists_analyticAt_moveGauge [CompactSpace G.carrier] (hG : G.LieInput) (
 /-- **The average of the move before the transformation, over a family** (Core, `lem:average-domain`(ii)): there is `ρ > 0`, depending on `G` and `L` only, such that under the conditions `IsComplexMoveOn` on the blocks of a bond `b` of `T^{(i)}`, in the unit `a_i`, near a parameter, the average `M^i(e^{ia₀H(z)}W(z))` is holomorphic
 there at `b` if `A`, `H`, and `k` are on the blocks. -/
 theorem exists_analyticAt_complexAverage_moveC [CompactSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
-    ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {U : GField G S.size} {A H : ℂ → Form1 N S.size} {k : ℂ → Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {W : ℂ → Config N S.size} {z₀ : ℂ}
+    ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {𝓔 : Type} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔] {U : GField G S.size} {A H : 𝓔 → Form1 N S.size} {k : 𝓔 → Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {W : 𝓔 → Config N S.size} {z₀ : 𝓔}
       {i : ℕ} {hi : i ≤ S.k} {b : Fin 4 × Site (S.cellNum i)}, (∀ᶠ z in 𝓝 z₀, IsComplexMoveOn G ρ ρ (S.spacing i) (S.bondCells hi b) U (A z) (H z) (k z) (W z)) →
       (∀ d ∈ bondsIn (S.bondCells hi b), AnalyticAt ℂ (fun z ↦ A z d.1 d.2) z₀ ∧ AnalyticAt ℂ (fun z ↦ H z d.1 d.2) z₀) → (∀ x ∈ S.bondCells hi b, AnalyticAt ℂ (fun z ↦ (k z x : Matrix (Fin N) (Fin N) ℂ)) z₀) →
       AnalyticAt ℂ (fun z ↦ (S.complexAverage i hi (moveC (W z) (((S.spacing 0 : ℝ) : ℂ) • H z)) b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) z₀ := by
@@ -132,7 +132,7 @@ theorem exists_analyticAt_complexAverage_moveC [CompactSpace G.carrier] (hG : G.
     omega
   obtain ⟨c, hc, hdef⟩ := exists_isAverageDefined_gauge_moveC (G := G) hL0
   refine ⟨min (c / 5) (1 / 256), by positivity, ?_⟩
-  intro S hS hmT U A H k W z₀ i hi b h hAH hk
+  intro S hS hmT 𝓔 _ _ U A H k W z₀ i hi b h hAH hk
   subst hS
   obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = min (c / 5) (1 / 256) := ⟨_, rfl⟩
   rw [← hρ] at h
@@ -143,7 +143,7 @@ theorem exists_analyticAt_complexAverage_moveC [CompactSpace G.carrier] (hG : G.
   have ha := S.spacing_pos i
   have hLi : (1 : ℝ) ≤ (S.L : ℝ) ^ i := one_le_pow₀ (Nat.one_le_cast.2 S.L_pos)
   -- the move before the transformation
-  obtain ⟨V, hV⟩ : ∃ V : ℂ → Config N S.size, ∀ z, V z = moveC (moveC U.toConfig (((S.spacing 0 : ℝ) : ℂ) • A z)) (((S.spacing 0 : ℝ) : ℂ) • AdF1 (fun x ↦ (k z x)⁻¹) (H z)) := ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨V, hV⟩ : ∃ V : 𝓔 → Config N S.size, ∀ z, V z = moveC (moveC U.toConfig (((S.spacing 0 : ℝ) : ℂ) • A z)) (((S.spacing 0 : ℝ) : ℂ) • AdF1 (fun x ↦ (k z x)⁻¹) (H z)) := ⟨_, fun _ ↦ rfl⟩
   have hc₁ := S.centre_mem_bondCells_left hi b
   have hc₂ := S.centre_mem_bondCells_right hi b
   have heq : ∀ᶠ z in 𝓝 z₀, S.complexAverage i hi (moveC (W z) (((S.spacing 0 : ℝ) : ℂ) • H z)) b.1 b.2 = k z ((S.cells i hi).centre b.2) * S.complexAverage i hi (V z) b.1 b.2 * (k z ((S.cells i hi).centre (b.2 + unit _ b.1)))⁻¹ := by
@@ -191,7 +191,7 @@ theorem exists_analyticAt_complexAverage_moveC [CompactSpace G.carrier] (hG : G.
 /-- **The average of a gauged move over a family** (Core, `def:chain-pair`(iii)–(v), `lem:gauged-covariance`, `lem:average-domain`(ii)): there is `ρ > 0`, depending on `G` and `L` only, with the following property.  Let the conditions `IsComplexMoveOn` hold near a parameter on the blocks of a bond `b` of `T^{(i)}`, in the unit `a_i`,
 and on the cells of the two centres of these blocks, in the units of their layers, and let `A`, `H`, and `k` be holomorphic there.  Then the average `M^i(𝒢(H(z); W(z)))` is holomorphic at the parameter at the bond `b`. -/
 theorem exists_analyticAt_complexAverage_gaugedMove [CompactSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
-    ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R) {U : GField G S.size} {A H : ℂ → Form1 N S.size} {k : ℂ → Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {W : ℂ → Config N S.size} {z₀ : ℂ}
+    ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R) {𝓔 : Type} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔] {U : GField G S.size} {A H : 𝓔 → Form1 N S.size} {k : 𝓔 → Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {W : 𝓔 → Config N S.size} {z₀ : 𝓔}
       {i : ℕ} {hi : i ≤ S.k} {b : Fin 4 × Site (S.cellNum i)}, letI cell x := (S.cells _ (D.toDomSeq.sc_le x)).sites ((S.cells _ (D.toDomSeq.sc_le x)).cubeOf x)
       letI isCentre x := x = (S.cells i hi).centre b.2 ∨ x = (S.cells i hi).centre (b.2 + unit _ b.1)
       (∀ᶠ z in 𝓝 z₀, IsComplexMoveOn G ρ ρ (S.spacing i) (S.bondCells hi b) U (A z) (H z) (k z) (W z)) → (∀ x, isCentre x → ∀ᶠ z in 𝓝 z₀, IsComplexMoveOn G ρ ρ (D.spacingAt x) (cell x) U (A z) (H z) (k z) (W z)) →
@@ -200,7 +200,7 @@ theorem exists_analyticAt_complexAverage_gaugedMove [CompactSpace G.carrier] (hG
   obtain ⟨ρ₁, hρ₁, h₁⟩ := exists_analyticAt_moveGauge (N := N) hG L
   obtain ⟨ρ₂, hρ₂, h₂⟩ := exists_analyticAt_complexAverage_moveC (N := N) hG L
   refine ⟨min ρ₁ ρ₂, by positivity, ?_⟩
-  intro S hS hmT e he R _ D U A H k W z₀ i hi b hb hx T hbT hxT hAH hk
+  intro S hS hmT e he R _ D 𝓔 _ _ U A H k W z₀ i hi b hb hx T hbT hxT hAH hk
   have hg (x) (hx' : x = (S.cells i hi).centre b.2 ∨ x = (S.cells i hi).centre (b.2 + unit _ b.1)) : AnalyticAt ℂ (fun z ↦ (D.moveGauge (H z) (W z) x : Matrix (Fin N) (Fin N) ℂ)) z₀ :=
     h₁ hS D (CubeGrid.mem_sites.2 rfl) rfl ((hx x hx').mono fun z hz ↦ hz.mono subset_rfl (min_le_left _ _) (min_le_left _ _)) (fun d hd ↦ hAH d (bondsIn_mono (hxT x hx') hd)) fun y hy ↦ hk y (hxT x hx' hy)
   have hav := h₂ hS hmT (hb.mono fun z hz ↦ hz.mono subset_rfl (min_le_right _ _) (min_le_right _ _)) (fun d hd ↦ hAH d (bondsIn_mono hbT hd)) fun x hx ↦ hk x (hbT hx)
