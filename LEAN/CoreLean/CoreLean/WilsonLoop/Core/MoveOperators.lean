@@ -25,7 +25,8 @@ exist at the pair of `e^{ia₀A}U` and its current on the bonds of `Ω`.  In Cor
 
 ## Main statements
 
-* `CoreLean.RetainedVariational.domainCurrent_moveC_le`: the bound of the current.
+* `CoreLean.RetainedVariational.norm_current_moveC_le_of_six`, `domainCurrent_moveC_le`: the bound of the
+  current.
 * `CoreLean.RetainedVariational.exists_hasMoveOperators`: the operators exist.
 
 ## References
@@ -58,24 +59,18 @@ private theorem sc_sub_one_le (hRM : S.L ≤ S.R * S.L ^ S.mM) (hL : 2 ≤ S.L) 
     have h₂ := S.toDomSeq.sc_le_succ_of_dinf_le_pow (_root_.CoreLean.WilsonLoop.L_le_toDomSeq_RM hRM) (x := z) (y := x) h₁
     omega
 
-/-- **The current of a small complex move on the bonds of the Dirichlet domain** (Core,
-`eq:current-expansion`, `eq:current-remainder`), in the unit of the block. -/
-theorem domainCurrent_moveC_le (hG : G.LieInput) (hcx : G.carrier ≤ G.complexified)
-    (hRM : S.L ≤ S.R * S.L ^ S.mM) (hL : 2 ≤ S.L) {Ω : Set (Tor (ellT S.L S.mT))}
-    {Z : Set (Site (SequenceAverages.N0 S))}
-    (hZ : ∀ x ∈ S.ef ⁻¹' Ω, ∀ z, Blocks.dinf z x ≤ 2 → z ∈ Z)
+/-- **The current of a small complex move** (Core, `eq:current-expansion`, `eq:current-remainder`),
+in the unit of the block, at a bond of a set `Z` whose six plaquettes have their corners in `Z`. -/
+theorem norm_current_moveC_le_of_six (hG : G.LieInput) (hcx : G.carrier ≤ G.complexified)
+    (hRM : S.L ≤ S.R * S.L ^ S.mM) (hL : 2 ≤ S.L) {Z : Set (Site (SequenceAverages.N0 S))}
     {U : Config N (SequenceAverages.N0 S)} (hU : LatticeKappa.IsGField G U) {α s : ℝ} (hα : 0 ≤ α)
     (hαs : α ≤ 1 / (48 * Real.sqrt N)) (hs : 0 ≤ s) (hss : s ≤ 1 / (48 * Real.sqrt N))
     (hB : RetainedBaseFieldBounds (S := S) hG Z U α) {A : Form1 N (SequenceAverages.N0 S)}
-    (hA : ∀ μ x, A μ x ∈ G.lieC) (hAs : backgroundFieldNorm U A ≤ s) (μ : Fin 4)
-    (x : Site (SequenceAverages.N0 S)) :
-    vectorBlockSpacing S x ^ 3 * ‖domainCurrent hG Ω (AverageHolo.moveC U (aC S • A)) μ x‖ ≤
+    (hA : ∀ μ x, A μ x ∈ G.lieC) (hAs : backgroundFieldNorm U A ≤ s) {μ : Fin 4}
+    {x : Site (SequenceAverages.N0 S)} (hx : x ∈ Z) (hx' : x + unit _ μ ∈ Z)
+    (hsix : SupportCont.Six (PlaqIn Z) μ x) :
+    vectorBlockSpacing S x ^ 3 * ‖current (aC S) hG (AverageHolo.moveC U (aC S • A)) μ x‖ ≤
       (S.L : ℝ) ^ 3 * (α + (1 + 2560 * N) * s) := by
-  by_cases hx : x ∈ bondsOf (S.ef ⁻¹' Ω) μ
-  swap
-  · simp only [domainCurrent, ite_eq_right hx, norm_zero, mul_zero]
-    positivity
-  simp only [domainCurrent, ite_eq_left hx]
   obtain ⟨j, hj⟩ : ∃ j, j = S.toDomSeq.sc x - 1 := ⟨_, rfl⟩
   have hL₁ : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have ha₀ := a0_pos S
@@ -94,42 +89,40 @@ theorem domainCurrent_moveC_le (hG : G.LieInput) (hcx : G.carrier ≤ G.complexi
   have hxa : vectorBlockSpacing S x ≤ S.L * a := by
     rw [ha, vectorBlockSpacing, mul_left_comm, ← pow_succ']
     exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL₁ (by omega)) ha₀.le
-  have hΩ {z : Fine} (hz : Blocks.dinf z x ≤ 2) : z ∈ Z ∩ S.toDomSeq.Ω j :=
-    ⟨hZ x hx.1 z hz, (S.toDomSeq.mem_iff z j).2 (hj ▸ sc_sub_one_le hRM hL hz)⟩
-  obtain ⟨T, hT⟩ : ∃ T : Set Fine, T = {z | Blocks.dinf z x ≤ 2} := ⟨_, rfl⟩
-  have hTm (z : Fine) : z ∈ T ↔ Blocks.dinf z x ≤ 2 := by rw [hT]; rfl
+  obtain ⟨T, hT⟩ : ∃ T : Set Fine, T = {z | z ∈ Z ∧ Blocks.dinf z x ≤ 2} := ⟨_, rfl⟩
+  have hTm (z : Fine) : z ∈ T ↔ z ∈ Z ∧ Blocks.dinf z x ≤ 2 := by rw [hT]; rfl
+  have hΩ {z : Fine} (hz : z ∈ T) : z ∈ Z ∩ S.toDomSeq.Ω j :=
+    ⟨((hTm z).1 hz).1, (S.toDomSeq.mem_iff z j).2 (hj ▸ sc_sub_one_le hRM hL ((hTm z).1 hz).2)⟩
   -- the star of the bond lies within the distance two
-  have h₀ : x ∈ T := (hTm x).2 (by rw [Blocks.dinf_self]; exact Nat.zero_le 2)
+  have h₀ : x ∈ T := (hTm x).2 ⟨hx, by rw [Blocks.dinf_self]; exact Nat.zero_le 2⟩
   have hp (ν : Fin 4) (y : Fine) : Blocks.dinf (y + unit _ ν) y ≤ 1 := CoreLean.dinf_add_unit y ν
   have hm (ν : Fin 4) (y : Fine) : Blocks.dinf (y - unit _ ν) y ≤ 1 := by
     have h := hp ν (y - unit _ ν)
     rwa [sub_add_cancel, Blocks.dinf_comm] at h
-  have hstep {y z : Fine} (h₁ : Blocks.dinf z y ≤ 1) (h₂ : Blocks.dinf y x ≤ 1) : z ∈ T :=
-    (hTm z).2 ((Blocks.dinf_triangle z y x).trans (Nat.add_le_add h₁ h₂))
-  have h1 {z : Fine} (h : Blocks.dinf z x ≤ 1) : z ∈ T := (hTm z).2 (h.trans (by decide))
+  have hstep {y z : Fine} (hz : z ∈ Z) (h₁ : Blocks.dinf z y ≤ 1) (h₂ : Blocks.dinf y x ≤ 1) :
+      z ∈ T := (hTm z).2 ⟨hz, (Blocks.dinf_triangle z y x).trans (Nat.add_le_add h₁ h₂)⟩
+  have h1 {z : Fine} (hz : z ∈ Z) (h : Blocks.dinf z x ≤ 1) : z ∈ T :=
+    (hTm z).2 ⟨hz, h.trans (by decide)⟩
   have hint : IsInteriorBond S T μ x := by
-    refine ⟨⟨h₀, h1 (hp μ x)⟩, fun ν _ ↦ ⟨⟨h₀, h1 (hp μ x), h1 (hp ν x), hstep (hp ν _) (hp μ x)⟩,
-      h1 (hm ν x), hstep (hp μ _) (hm ν x), ?_, ?_⟩⟩
+    refine ⟨⟨h₀, h1 hx' (hp μ x)⟩, fun ν hν ↦ ?_⟩
+    obtain ⟨⟨-, h₂, -, h₄⟩, ⟨h₅, h₆, h₇, h₈⟩⟩ := hsix ν hν
+    rw [add_right_comm] at h₄ h₈
+    refine ⟨⟨h₀, h1 hx' (hp μ x), h1 h₂ (hp ν x), hstep h₄ (hp ν _) (hp μ x)⟩,
+      h1 h₅ (hm ν x), hstep h₇ (hp μ _) (hm ν x), ?_, ?_⟩
     · rw [sub_add_cancel]; exact h₀
-    · rw [add_right_comm, sub_add_cancel]; exact h1 (hp μ x)
-  have hsix : SupportCont.Six (PlaqIn Z) μ x := by
-    have hsub {i k : Fin 4} {y : Fine} (h : PlaqIn T i k y) : PlaqIn Z k i y :=
-      ⟨(hΩ ((hTm _).1 h.1)).1, (hΩ ((hTm _).1 h.2.2.1)).1, (hΩ ((hTm _).1 h.2.1)).1, by
-        rw [add_right_comm]; exact (hΩ ((hTm _).1 h.2.2.2)).1⟩
-    exact fun ν hν ↦ ⟨hsub (hint.2 ν hν).1, hsub (hint.2 ν hν).2⟩
+    · rw [add_right_comm, sub_add_cancel]; exact h1 hx' (hp μ x)
   have hJ : a ^ 3 * ‖current (aC S) hG U μ x‖ ≤ α := by
-    have h := (hB j hjk).2 μ x (hΩ ((hTm x).1 h₀)) (hΩ ((hTm _).1 (h1 (hp μ x)))) hsix
+    have h := (hB j hjk).2 μ x (hΩ h₀) (hΩ (h1 hx' (hp μ x))) hsix
     rw [hsp, le_div_iff₀' (pow_pos hapos 3)] at h
     exact h
   have hmain := WalkFamilies.norm_current_moveC_le hG hcx (Z := T) hU hA haa hα hs hαs hss
     (fun i k y _ hy ↦ by
-      have h := (hB j hjk).1 i k y ⟨hΩ ((hTm _).1 hy.1), hΩ ((hTm _).1 hy.2.1),
-        hΩ ((hTm _).1 hy.2.2.1), hΩ ((hTm _).1 hy.2.2.2)⟩
+      have h := (hB j hjk).1 i k y ⟨hΩ hy.1, hΩ hy.2.1, hΩ hy.2.2.1, hΩ hy.2.2.2⟩
       rwa [hsp] at h)
-    (fun y hy i ↦ (mul_norm_le_backgroundFieldNorm (hnear ((hTm y).1 hy)) i).trans hAs)
-    (fun y hy i k ↦ (sq_mul_norm_Dfw_le_backgroundFieldNorm hapos.le (hnear ((hTm y).1 hy))
+    (fun y hy i ↦ (mul_norm_le_backgroundFieldNorm (hnear ((hTm y).1 hy).2) i).trans hAs)
+    (fun y hy i k ↦ (sq_mul_norm_Dfw_le_backgroundFieldNorm hapos.le (hnear ((hTm y).1 hy).2)
       k i).trans hAs) hint hJ
-    ((pow_three_mul_norm_Ds2_D1_le_backgroundFieldNorm hapos.le (hnear ((hTm x).1 h₀)) μ).trans hAs)
+    ((pow_three_mul_norm_Ds2_D1_le_backgroundFieldNorm hapos.le (hnear ((hTm x).1 h₀).2) μ).trans hAs)
   calc vectorBlockSpacing S x ^ 3 * ‖current (aC S) hG (AverageHolo.moveC U (aC S • A)) μ x‖
       ≤ (S.L * a) ^ 3 * ‖current (aC S) hG (AverageHolo.moveC U (aC S • A)) μ x‖ :=
         mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (vectorBlockSpacing_pos S x).le hxa 3)
@@ -137,6 +130,38 @@ theorem domainCurrent_moveC_le (hG : G.LieInput) (hcx : G.carrier ≤ G.complexi
     _ = (S.L : ℝ) ^ 3 * (a ^ 3 * ‖current (aC S) hG (AverageHolo.moveC U (aC S • A)) μ x‖) := by
         ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hmain (by positivity)
+
+/-- **The current of a small complex move on the bonds of the Dirichlet domain** (Core,
+`eq:current-expansion`, `eq:current-remainder`), in the unit of the block. -/
+theorem domainCurrent_moveC_le (hG : G.LieInput) (hcx : G.carrier ≤ G.complexified)
+    (hRM : S.L ≤ S.R * S.L ^ S.mM) (hL : 2 ≤ S.L) {Ω : Set (Tor (ellT S.L S.mT))}
+    {Z : Set (Site (SequenceAverages.N0 S))}
+    (hZ : ∀ x ∈ S.ef ⁻¹' Ω, ∀ z, Blocks.dinf z x ≤ 2 → z ∈ Z)
+    {U : Config N (SequenceAverages.N0 S)} (hU : LatticeKappa.IsGField G U) {α s : ℝ} (hα : 0 ≤ α)
+    (hαs : α ≤ 1 / (48 * Real.sqrt N)) (hs : 0 ≤ s) (hss : s ≤ 1 / (48 * Real.sqrt N))
+    (hB : RetainedBaseFieldBounds (S := S) hG Z U α) {A : Form1 N (SequenceAverages.N0 S)}
+    (hA : ∀ μ x, A μ x ∈ G.lieC) (hAs : backgroundFieldNorm U A ≤ s) (μ : Fin 4)
+    (x : Site (SequenceAverages.N0 S)) :
+    vectorBlockSpacing S x ^ 3 * ‖domainCurrent hG Ω (AverageHolo.moveC U (aC S • A)) μ x‖ ≤
+      (S.L : ℝ) ^ 3 * (α + (1 + 2560 * N) * s) := by
+  by_cases hx : x ∈ bondsOf (S.ef ⁻¹' Ω) μ
+  swap
+  · simp only [domainCurrent, ite_eq_right hx, norm_zero, mul_zero]
+    positivity
+  simp only [domainCurrent, ite_eq_left hx]
+  have hp (ν : Fin 4) (y : Fine) : Blocks.dinf (y + unit _ ν) y ≤ 1 := CoreLean.dinf_add_unit y ν
+  have hm (ν : Fin 4) (y : Fine) : Blocks.dinf (y - unit _ ν) y ≤ 1 := by
+    have h := hp ν (y - unit _ ν)
+    rwa [sub_add_cancel, Blocks.dinf_comm] at h
+  have h1 {z : Fine} (h : Blocks.dinf z x ≤ 1) : z ∈ Z := hZ x hx.1 z (h.trans (by decide))
+  have hstep {y z : Fine} (h₁ : Blocks.dinf z y ≤ 1) (h₂ : Blocks.dinf y x ≤ 1) : z ∈ Z :=
+    hZ x hx.1 z ((Blocks.dinf_triangle z y x).trans (Nat.add_le_add h₁ h₂))
+  have h₀ : x ∈ Z := hZ x hx.1 x (by rw [Blocks.dinf_self]; exact Nat.zero_le 2)
+  refine norm_current_moveC_le_of_six hG hcx hRM hL hU hα hαs hs hss hB hA hAs h₀ (h1 (hp μ x))
+    fun ν _ ↦ ⟨⟨h₀, h1 (hp ν x), h1 (hp μ x), hstep (hp μ _) (hp ν x)⟩,
+      h1 (hm ν x), ?_, hstep (hp μ _) (hm ν x), ?_⟩
+  · rw [sub_add_cancel]; exact h₀
+  · rw [sub_add_cancel]; exact h1 (hp μ x)
 
 /-- **The operators at a move** `V = e^{ia₀A}U`: they exist at the pair of `V` and its current on the
 bonds of the Dirichlet domain, and the lift `H₁` is holomorphic in the pair. -/

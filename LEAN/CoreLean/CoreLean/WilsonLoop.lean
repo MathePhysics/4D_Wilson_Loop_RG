@@ -1500,6 +1500,7 @@ public import CoreLean.WilsonLoop.Core.GammaLower
 public import CoreLean.WilsonLoop.Core.GaugeActionAE
 public import CoreLean.WilsonLoop.Core.GaugeActionEquiv
 public import CoreLean.WilsonLoop.Core.GaugeDefectForm
+public import CoreLean.WilsonLoop.Core.GaugeFieldCones
 public import CoreLean.WilsonLoop.Core.GaugeFieldValues
 public import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
 public import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
@@ -2300,6 +2301,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserCriticalEquation
 public import CoreLean.WilsonLoop.Core.MinimiserDerivativeCentre
 public import CoreLean.WilsonLoop.Core.MinimiserDerivativeContinuation
 public import CoreLean.WilsonLoop.Core.MinimiserDerivativeReal
+public import CoreLean.WilsonLoop.Core.MinimiserDerivativeRow
 public import CoreLean.WilsonLoop.Core.MinimiserDilation
 public import CoreLean.WilsonLoop.Core.MinimiserExistence
 public import CoreLean.WilsonLoop.Core.MinimiserFamilyOnBonds
@@ -2334,6 +2336,7 @@ public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 public import CoreLean.WilsonLoop.Core.MoveCharts
 public import CoreLean.WilsonLoop.Core.MoveExcess
 public import CoreLean.WilsonLoop.Core.MoveFamilies
+public import CoreLean.WilsonLoop.Core.MoveFieldBounds
 public import CoreLean.WilsonLoop.Core.MoveGaugeBlock
 public import CoreLean.WilsonLoop.Core.MoveGaugeBound
 public import CoreLean.WilsonLoop.Core.MoveGaugeComplex
