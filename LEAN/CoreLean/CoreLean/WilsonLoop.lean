@@ -1018,6 +1018,7 @@ public import CoreLean.WilsonLoop.Core.CriticalCurrent
 public import CoreLean.WilsonLoop.Core.CriticalExistence
 public import CoreLean.WilsonLoop.Core.CriticalExpansion
 public import CoreLean.WilsonLoop.Core.CriticalExpansionGrid
+public import CoreLean.WilsonLoop.Core.CriticalFieldChart
 public import CoreLean.WilsonLoop.Core.CriticalFields
 public import CoreLean.WilsonLoop.Core.CriticalFieldsClosed
 public import CoreLean.WilsonLoop.Core.CriticalMinimality

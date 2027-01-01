@@ -2,6 +2,7 @@ module
 
 public import CoreLean.LocalUnitsCovChart2
 public import CoreLean.MW2f3a
+public import CoreLean.RetainedContinuationIndependence
 public import CoreLean.UnitLatticeIVSecond
 
 /-!
@@ -26,6 +27,9 @@ bound of `Ad_u` is needed.  The algebra is upstream's.
 * `CoreLean.WalkLocal.LiftCovHyp.of_charts`: they are covariant if both configurations are in the
   charts of the averages.
 * `CoreLean.WalkLocal.LiftCovHyp.dirichletH1_gauge`: the covariance of `H₁`.
+* `CoreLean.WalkLocal.LiftCovHyp.continuationPairData`: the operators exist at the transformed pair.
+* `CoreLean.WalkLocal.LiftCovHyp.dirichletH1_eq`: the same for another continuation of the
+  transformed configuration beyond the Dirichlet domain (`lem:continuation-independence`).
 
 ## References
 
@@ -337,5 +341,159 @@ theorem LiftCovHyp.dirichletH1_gauge
       (retainedLayerInverseL hG ΩD V (dirichletG1 hG ΩD V J) ν)))
   exact layerResponse_cov h (dirichletG1 hG ΩD V J) (dirichletG1 hG ΩD (V.gauge u) (AdF1 u J))
     (fun A ↦ dirichletG1_cov h J A) ν
+
+/-! ### The existence of the operators at the transformed pair -/
+
+/-- The kernel of a compressed inverse is invertible at the second of two conjugate operators if it
+is at the first. -/
+theorem isUnit_ckern_of_conj {V : Type*} [AddCommGroup V] [Module ℂ V]
+    {P T T' A Ai : Module.End ℂ V} (h₁ : A * Ai = 1) (h₂ : Ai * A = 1) (hPA : P * A = A * P)
+    (hT : T' * A = A * T) (h : IsUnit (CompressedInverse.ckern P T)) :
+    IsUnit (CompressedInverse.ckern P T') := by
+  have hP : P = A * P * Ai := by rw [← hPA, mul_assoc, h₁, mul_one]
+  have hT' : T' = A * T * Ai := by rw [← hT, mul_assoc, h₁, mul_one]
+  have hK : CompressedInverse.ckern P T' = A * CompressedInverse.ckern P T * Ai := by
+    have e₁ : P * T' * P = A * (P * T * P) * Ai := by
+      calc P * T' * P = P * (A * T * Ai) * (A * P * Ai) := by rw [← hT', ← hP]
+        _ = P * A * T * (Ai * A) * P * Ai := by simp only [mul_assoc]
+        _ = A * (P * T * P) * Ai := by rw [h₂, hPA]; simp only [mul_assoc, one_mul, mul_one]
+    have e₂ : 1 - P = A * (1 - P) * Ai := by
+      rw [mul_sub, sub_mul, mul_one, h₁, ← hP]
+    rw [CompressedInverse.ckern, CompressedInverse.ckern, mul_add, add_mul, ← e₁, ← e₂]
+  have uA : IsUnit A := ⟨⟨A, Ai, h₁, h₂⟩, rfl⟩
+  have uAi : IsUnit Ai := ⟨⟨Ai, A, h₂, h₁⟩, rfl⟩
+  exact hK ▸ (uA.mul h).mul uAi
+
+private theorem isUnit_kerLin_cov (h : LiftCovHyp hG V u ΩD)
+    (F F' : Module.End ℂ Forms) (hF : ∀ A, F' (AdF1 u A) = AdF1 u (F A))
+    (hK : IsUnit (kerLin (ι := retainedLayerBonds S ΩD) (V := lieCE hG)
+      (retainedLayerGreenKernel hG (ΩD := ΩD) V F))) :
+    IsUnit (kerLin (ι := retainedLayerBonds S ΩD) (V := lieCE hG)
+      (retainedLayerGreenKernel hG (ΩD := ΩD) (V.gauge u) F')) := by
+  have h₁ := adLayerL2_mul_inv (ΩD := ΩD) hG u h.mem h.mem_inv
+  have h₂ := adLayerL2_inv_mul (ΩD := ΩD) hG u h.mem h.mem_inv
+  have hK' := kerLin_layer_cov h F F' hF
+  have e : kerLin (ι := retainedLayerBonds S ΩD) (V := lieCE hG)
+      (retainedLayerGreenKernel hG (ΩD := ΩD) (V.gauge u) F') =
+      adLayerL2 hG u h.mem * kerLin (ι := retainedLayerBonds S ΩD) (V := lieCE hG)
+        (retainedLayerGreenKernel hG (ΩD := ΩD) V F) * adLayerL2 hG (fun x ↦ (u x)⁻¹) h.mem_inv := by
+    rw [← hK', mul_assoc, h₁, mul_one]
+  have uT : IsUnit (adLayerL2 (ΩD := ΩD) hG u h.mem) := ⟨⟨_, _, h₁, h₂⟩, rfl⟩
+  have uT' : IsUnit (adLayerL2 (ΩD := ΩD) hG (fun x ↦ (u x)⁻¹) h.mem_inv) := ⟨⟨_, _, h₂, h₁⟩, rfl⟩
+  exact e ▸ (uT.mul hK).mul uT'
+
+/-- The averages `Q'` of a `0`-form of the domain at the transformed configuration. -/
+private theorem scalarAverage_cov (h : LiftCovHyp hG V u ΩD) (hY : SFCov.ChartBoth S V u)
+    (hV : ∀ f : Form0 N (SequenceAverages.N0 S), SequenceOperators.piF0 hG (S.ef ⁻¹' ΩD) f = f →
+      piB S hG (S.ef ⁻¹' ΩD) (SequenceOperators.Qpseq S (fun _ ↦ True) logM V f) =
+        SequenceOperators.Qpseq S (fun _ ↦ True) logM V f)
+    (f : Form0 N (SequenceAverages.N0 S)) (hf : SequenceOperators.piF0 hG (S.ef ⁻¹' ΩD) f = f) :
+    piB S hG (S.ef ⁻¹' ΩD) (SequenceOperators.Qpseq S (fun _ ↦ True) logM (V.gauge u) f) =
+      SequenceOperators.Qpseq S (fun _ ↦ True) logM (V.gauge u) f := by
+  have hP₀ : SequenceOperators.piF0 hG (S.ef ⁻¹' ΩD) * SFCov.AdL0 S (fun x ↦ (u x)⁻¹) =
+      SFCov.AdL0 S (fun x ↦ (u x)⁻¹) * SequenceOperators.piF0 hG (S.ef ⁻¹' ΩD) :=
+    SFBounds.piF0_AdL0 S hG (S.ef ⁻¹' ΩD) (fun x ↦ (u x)⁻¹) h.mem_inv
+  have hPB : piB S hG (S.ef ⁻¹' ΩD) * SFCov.AdLB S u = SFCov.AdLB S u * piB S hG (S.ef ⁻¹' ΩD) :=
+    SFBounds.piB_AdLB S hG (S.ef ⁻¹' ΩD) u h.mem
+  obtain ⟨f₀, hf₀⟩ : ∃ f₀ : Form0 N (SequenceAverages.N0 S),
+    f₀ = SFCov.AdL0 S (fun x ↦ (u x)⁻¹) f := ⟨_, rfl⟩
+  have hf₁ : f = fun z ↦ Ad (u z) (f₀ z) := by
+    rw [hf₀]
+    exact (LinearMap.congr_fun (SFCov.AdL0_mul_inv S u) f).symm
+  have hf₂ : SequenceOperators.piF0 hG (S.ef ⁻¹' ΩD) f₀ = f₀ := by
+    have e := LinearMap.congr_fun hP₀ f
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hf] at e
+    rw [hf₀]
+    exact e
+  obtain ⟨q, hq⟩ : ∃ q : BPt S → Mat, q = SequenceOperators.Qpseq S (fun _ ↦ True) logM V f₀ :=
+    ⟨_, rfl⟩
+  have hQ : SequenceOperators.Qpseq S (fun _ ↦ True) logM (V.gauge u) f = SFCov.AdLB S u q := by
+    rw [hf₁, hq]
+    exact funext fun y ↦ SFCov.Qpseq_gauge_chart S V u f₀ y (hY y).1 (hY y).2
+  have hq' : piB S hG (S.ef ⁻¹' ΩD) q = q := by rw [hq]; exact hV f₀ hf₂
+  have e := LinearMap.congr_fun hPB q
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hq'] at e
+  rw [hQ]
+  exact e
+
+/-- The averages `Q` of a `1`-form of the domain at the transformed configuration. -/
+private theorem vectorAverage_cov (h : LiftCovHyp hG V u ΩD)
+    (hV : ∀ A : Forms, piF1 hG (S.ef ⁻¹' ΩD) A = A → ∀ c : retainedLayerBonds S ΩD,
+      SequenceAverages.Qseq S (fun _ ↦ True) logM V A c.val ∈ G.lieC)
+    (A : Forms) (hA : piF1 hG (S.ef ⁻¹' ΩD) A = A) (c : retainedLayerBonds S ΩD) :
+    SequenceAverages.Qseq S (fun _ ↦ True) logM (V.gauge u) A c.val ∈ G.lieC := by
+  have hP : piF1 hG (S.ef ⁻¹' ΩD) * SFCov.AdL1 S (fun x ↦ (u x)⁻¹) =
+      SFCov.AdL1 S (fun x ↦ (u x)⁻¹) * piF1 hG (S.ef ⁻¹' ΩD) :=
+    SFBounds.piF1_AdL1 S hG (S.ef ⁻¹' ΩD) (fun x ↦ (u x)⁻¹) h.mem_inv
+  obtain ⟨A₀, hA₀⟩ : ∃ A₀ : Forms, A₀ = SFCov.AdL1 S (fun x ↦ (u x)⁻¹) A := ⟨_, rfl⟩
+  have hA₁ : A = AdF1 u A₀ := by
+    rw [hA₀]
+    exact (LinearMap.congr_fun (SFCov.AdL1_mul_inv S u) A).symm
+  have hA₂ : piF1 hG (S.ef ⁻¹' ΩD) A₀ = A₀ := by
+    have e := LinearMap.congr_fun hP A
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hA] at e
+    rw [hA₀]
+    exact e
+  rw [hA₁, h.Qseq]
+  exact GaugeGroup.Ad_mem_lieC hG (h.mem _) (hV A₀ hA₂ c)
+
+/-- **The operators exist at the transformed pair** (Core, the text before
+`lem:complex-minimisers`): if the operators of a Dirichlet domain exist at `(V, J)`, then they
+exist at `(V^u, Ad_uJ)`, where they are the conjugates by `Ad_u`. -/
+theorem LiftCovHyp.continuationPairData (h : LiftCovHyp hG V u ΩD) (hY : SFCov.ChartBoth S V u)
+    {J : Forms} (hd : RetainedContinuationPairData hG ΩD V J) :
+    RetainedContinuationPairData hG ΩD (V.gauge u) (AdF1 u J) := by
+  obtain ⟨hn, hg, hl⟩ := hd
+  have hP₁ := SFBounds.piF1_AdL1 S hG (S.ef ⁻¹' ΩD) u h.mem
+  have a₁ := SFCov.AdL1_mul_inv S u
+  have a₂ := SFCov.AdL1_inv_mul S u
+  have hΔ : (SFBounds.DeltaAD S hG (fun _ ↦ True) logM (V.gauge u) 1 (S.ef ⁻¹' ΩD) (aC_ne S) -
+      dirichletDeltaPi S hG data[V.gauge u, AdF1 u J, ΩD]) * SFCov.AdL1 S u =
+      SFCov.AdL1 S u * (SFBounds.DeltaAD S hG (fun _ ↦ True) logM V 1 (S.ef ⁻¹' ΩD) (aC_ne S) -
+        dirichletDeltaPi S hG data[V, J, ΩD]) := by
+    rw [sub_mul, mul_sub, h.DeltaAD]
+    congr 1
+    exact LinearMap.ext fun A ↦ dirichletDeltaPi_cov h J A
+  have hΔc : dirichletGcOperator hG ΩD (V.gauge u) (AdF1 u J) * SFCov.AdL1 S u =
+      SFCov.AdL1 S u * dirichletGcOperator hG ΩD V J := by
+    rw [dirichletGcOperator, dirichletGcOperator, sub_mul, mul_sub, h.DeltaAD]
+    congr 1
+    exact LinearMap.ext fun A ↦ dirichletDelta2_cov h J A
+  refine ⟨⟨⟨?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
+  · exact isUnit_ckern_of_conj (SFCov.AdL0_mul_inv S u) (SFCov.AdL0_inv_mul S u)
+      (SFBounds.piF0_AdL0 S hG (S.ef ⁻¹' ΩD) u h.mem) (SFCov.DeltaP_gauge_chart S V u hY 1) hn.base.1
+  · exact isUnit_ckern_of_conj (SFCov.AdLB_mul_inv S u) (SFCov.AdLB_inv_mul S u)
+      (SFBounds.piB_AdLB S hG (S.ef ⁻¹' ΩD) u h.mem)
+      (SFCov.Mop_gauge_chart S hG V u h.mem hY 1 (S.ef ⁻¹' ΩD)) hn.base.2.1
+  · exact isUnit_ckern_of_conj a₁ a₂ hP₁ h.DeltaAD hn.base.2.2
+  · exact isUnit_ckern_of_conj a₁ a₂ hP₁ hΔ hn.first
+  · exact isUnit_ckern_of_conj a₁ a₂ hP₁ hΔc hn.second
+  · exact isUnit_kerLin_cov h _ _ (fun A ↦ SFCov.cinv_conj _ _ _ _ _ a₁ a₂ hP₁ h.DeltaAD A)
+      hn.baseLayer
+  · exact isUnit_kerLin_cov h _ _ (fun A ↦ dirichletGpi_cov h J A) hn.firstLayer
+  · exact isUnit_kerLin_cov h _ _ (fun A ↦ SFCov.cinv_conj _ _ _ _ _ a₁ a₂ hP₁ hΔc A)
+      hn.secondLayer
+  · exact scalarAverage_cov h hY hn.scalarAverage
+  · exact vectorAverage_cov h hn.vectorAverage
+  · exact isUnit_ckern_of_conj a₁ a₂ hP₁ (dirichletG1Operator_cov h J) hg
+  · exact isUnit_kerLin_cov h _ _ (fun A ↦ dirichletG1_cov h J A) hl
+
+/-- **The lift at two frames and two continuations** (Core, `lem:continuation-independence`(i) with
+`eq:background-covariance`): let `V₁ = V^u` on the bonds of the Dirichlet domain, and let the
+operators exist at `(V, J)` and at `(V₁, J₁)`, where `J₁ = Ad_uJ` at the bonds of the domain which
+lie in no plaquette with a bond outside it.  Then `H₁(V₁, J₁)(Ad_{u(c₋)}ν) = Ad_uH₁(V, J)ν`. -/
+theorem LiftCovHyp.dirichletH1_eq (h : LiftCovHyp hG V u ΩD) (hY : SFCov.ChartBoth S V u)
+    (hΩ : S.IsWide ΩD) (hm : 2 ≤ S.mM) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) {J J₁ : Forms}
+    {V₁ : Config N (SequenceAverages.N0 S)}
+    (hV₁ : ∀ i x, x ∈ bondsOf (S.ef ⁻¹' ΩD) i → V₁ i x = (V.gauge u) i x)
+    (hJ₁ : ∀ i x, x ∈ bondsOf (S.ef ⁻¹' ΩD) i → (i, x) ∉ retainedContinuationBoundary ΩD →
+      J₁ i x = AdF1 u J i x)
+    (hd : RetainedContinuationPairData hG ΩD V J)
+    (hd₁ : RetainedContinuationPairData hG ΩD V₁ J₁) (ν : LBond S → Mat) :
+    dirichletH1 hG ΩD V₁ J₁ (fun c ↦ Ad (SFCov.uC S u c) (ν c)) =
+      AdF1 u (dirichletH1 hG ΩD V J ν) := by
+  obtain ⟨-, -, -, -, -, -, hH, -⟩ := retained_continuation_operators hG ΩD hΩ hm hRM V₁
+    (V.gauge u) J₁ (AdF1 u J) hV₁ hJ₁ hd₁ (h.continuationPairData hY hd)
+  rw [hH, h.dirichletH1_gauge J ν]
 
 end CoreLean.WalkLocal
