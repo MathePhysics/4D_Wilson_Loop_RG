@@ -52,7 +52,7 @@
 \maketitle
 
 \begin{abstract}
-We study the correlation functions of local polynomials in the curvature and its ordered covariant derivatives. We fix the finite parts by testing one insertion against observations supported away from it. Subject to the estimates stated below for the block transformations, this gives a common prescription for every finite number of insertions and a continuum limit at distinct points. Reflection in the faces of small cubes allows us to move the points independently. We also study the recovery of these fields from simple Wilson loops. The contractions between different parts of one contour supply invariant tensors which need not be detected by the values of characters on smooth connections. We give a separate prescription for contact terms.
+We study the correlation functions of local polynomials in the curvature and its ordered covariant derivatives. We fix the finite parts by testing one insertion against observations supported away from it. Using the block estimates for the Wilson measure, we obtain a common prescription for every finite number of insertions and a continuum limit at distinct points. Reflection in the faces of small cubes allows us to move the points independently. We also study the recovery of these fields from simple Wilson loops. The contractions between different parts of one contour supply invariant tensors which need not be detected by the values of characters on smooth connections. We give a separate prescription for contact terms.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -84,7 +84,7 @@ Here $p$ runs over unoriented plaquettes, $\dd U$ is product Haar probability on
 We assign weight $2+r$ to a curvature with $r$ covariant derivatives. We consider every polynomial invariant under simultaneous conjugation of the resulting arrays. This also covers polynomials in the connection and its ordinary derivatives which are invariant under local gauge transformations. In radial gauge the connection jet is a polynomial in the curvature jets. We retain total derivatives. For a multiple of an equation of motion we use the subtraction by a Haar derivative in \eref{eq:J1}. This fixes what we mean by a redundant insertion at distinct points.
 
 \begin{theorem}\label{thm:P}
-Assume the estimates specified in Section~\ref{sec:inputs} for the straight block transformation. There is a linear prescription $P\mapsto [P]_K$ by gauge-invariant local lattice polynomials, given in \eref{eq:P2} on homogeneous polynomials, with $[1]_K=1$. Fix $s\geq 0$, any finite $m\geq 1$, labels $P_i$ of arbitrary finite weights, and pairwise distinct points $x_i$ of the torus. For any microscopic lattice sites $x_{i,K}$ tending to $x_i$ the limit
+Fix the parameters of W and use the results of C, S, W, and I specified in Section~\ref{sec:inputs}. There is a linear prescription $P\mapsto [P]_K$ by gauge-invariant local lattice polynomials, given in \eref{eq:P2} on homogeneous polynomials, with $[1]_K=1$. Fix $s\geq 0$, any finite $m\geq 1$, labels $P_i$ of arbitrary finite weights, and pairwise distinct points $x_i$ of the torus. For any microscopic lattice sites $x_{i,K}$ tending to $x_i$ the limit
 \begin{equ}[eq:P1]
     S^T(P_1,x_1;\ldots;P_m,x_m)
     =\lim_{K\to\infty}\E_{K,T}\prod_{i=1}^m[P_i]_K(x_{i,K})
@@ -98,14 +98,11 @@ The assertion includes points at equal times. We take the empty correlation to b
 
 \subsection{Estimates Used in the Proof}\label{sec:inputs}
 
-We specify the dependence on the four papers. The comparison of the unmarked measures uses the density induction of C, the stopping and two-cutoff estimates of S, the tuning and summability estimates of W, and the scalar iteration, pressure and reflection bounds of I. We list the precise one-step inputs in Section~\ref{sec:R1}. Two uniformity requirements on the local estimates are important. We state them explicitly as hypotheses on their use here.
+We use the density induction of C, the stopping and two-cutoff estimates of S, the tuning and summability estimates of W, and the scalar iteration, pressure and reflection bounds of I. We list the one-step inputs in Section~\ref{sec:R1}. Two points require further argument when one passes from the Wilson loop functions to local polynomials.
 
-\begin{enumerate}
-    \item In the scalar iteration we require the absolute bounds for the local integration in I, Part M, with the cutoffs and collars fixed at a given grid as in Section~\ref{sec:S3}. We require them on the common interior charts for $|\zeta-x|\leq c_0x$ in the strength and on the enlarged coefficient balls there. For a quotient and its cover the bounds must hold before summation over the determining supports, with a spare exponential in the size of the support. They must apply also with the smaller stored price for differences of failure coefficients.
-    \item With fixed scalar data we require the same absolute bounds on the incident sums of the connected series with independently varied local coefficients, including the terms with mandatory failure labels. We use the mixed charts, radii and prices of Sections~\ref{sec:R1} and~\ref{sec:R2}. A variation at one specified site must be allowed on these balls. The required deterministic bounds are the local common-frame and substituted-block bounds of I, before the sum over translates. We need each fixed finite order of differentiation on interior charts, with constants allowed to depend on that order.
-\end{enumerate}
+First, two cutoffs at the same retained grid need not give the same strength. The comparison at identical strengths in \cite[ll.~3212--3216]{I} does not estimate this difference. We choose the displacement cutoff and the integration collars as functions of the grid alone. We bound the absolute change of the grouped classical exponent on the complex charts and use this bound to continue in the strength in Lemma~\ref{lem:raw-strength}. Differentiating the difference of the quotient and cover maps gives the exponential in the last line of \eref{eq:S3}.
 
-We give the parameter and single-site arguments in Sections~\ref{sec:S3}, \ref{sec:R2}, and~\ref{sec:G2}. The estimates for the integrated scalar density alone would not justify either uniformity requirement. In particular a comparison made at identical strengths would lose the small factor in front of the change of strength in \eref{eq:S3}. No hypothesis here concerns convergence of moments of local polynomials.
+Second, an insertion at a given site has to be estimated before summing over the possible positions of that site. In Lemma~\ref{lem:rooted-integral} we vary the corresponding local coefficient in the raw logarithm. Every surviving record contains the projected site. We obtain a bound for the whole sum at this site, including terms carrying failure labels. In the deterministic substitution the corresponding distinction saves a factor $M^4$ at each ordinary step.
 
 We first compare the pressure on two periods. This identifies the scalar strength without identifying retained links for the two different block transformations. We then follow one marked coefficient through the straight transformation. We identify its slowly decaying components by evaluating them on polynomial solutions of the linearised field equation. Exterior observations determine their coefficients. In Section~\ref{sec:P} we use the reflected bounds of Section~\ref{sec:M} to pass to arbitrary separated lists. The number of observations enters this last argument only after the local prescription has been fixed.
 
@@ -233,7 +230,7 @@ We use the following results from I in addition to the fixed-loop theorem of W.
 
 \begin{enumerate}
     \item Use the scalar formula \cite[(M.4.1)]{I}, its finite corrections \cite[(M.4.2)]{I}, the straight case of the no-exit argument \cite[l.~2246]{I}, and the induction \cite[ll.~3067--3217]{I}. Up to a sufficiently fine fixed stop, $X$ can be required to be larger than any prescribed fixed threshold. At fixed physical stop it stays bounded above as $K$ increases. On successive grids $|X'-X|\leq C_M$. For every lower bound on the terminal period in grid units used here we may increase that bound once. The estimates are uniform on repetitions. There are only $n$ residues of $K$ for a fixed $M$.
-    \item Use the integrated logarithm \cite[Proposition~M.4]{I}, parts (A1) and (A2), with the verification at \cite[ll.~2928--3066]{I}. A connected record includes its arguments, all decisions, paths, and labels. Local suprema precede summation. The pre-adjustment exponent can be enlarged by fixed factors at the bottom of the ladder. The old mandatory labels are exhausted. A new nonempty failure set has an additional exponential price. In particular a physical derivative of the nondeterministic ordinary logarithm costs $C_M X^{-1/8}$ on an interior ball, and a derivative of the labelled part costs $C_M e^{-c_M X}$ at the reserved price. These are bounds on the series, as in \cite[ll.~3090--3099]{I}.
+    \item Use the integrated logarithm \cite[Proposition~M.4]{I}, parts (A1) and (A2), with the verification at \cite[ll.~2928--3066]{I}. A connected record includes its arguments, all decisions, paths, and labels. Local suprema precede summation. The pre-adjustment exponent can be enlarged by fixed factors at the bottom of the ladder. The old mandatory labels are exhausted. A new nonempty failure set has an additional exponential price. In particular a variation of the incoming lists in the nondeterministic ordinary logarithm costs $C_M X^{-1/8}$ on an interior ball, and a derivative of the labelled part costs $C_M e^{-c_M X}$ at the reserved price. These are bounds on the series, as in \cite[ll.~3090--3099]{I}.
     \item For the deterministic part use the common frame, substituted free blocks and smooth frame estimates \cite[ll.~3116--3135]{I}, and exact flux reproduction \cite[l.~2061]{I}. For ordinary and labelled adjustments use the folding identity and failure compensation \cite[l.~3137]{I}. At the switch use the per-label bound \cite[ll.~3171--3201]{I}. The switch changes the representation of the scalar density and the kernel used at subsequent steps. No derivative of its chosen depth occurs here.
     \item For starting with a fixed loop use the open iteration \cite[ll.~3220--3414]{I} and its period comparison. We shall close the open slots at a finite number of bonds per loop. We use the unmarked and open estimates at common radii, as in \cite[ll.~3590--3600]{I}.
 
@@ -319,7 +316,7 @@ It remains to compare each endpoint with its lift. The lifted stationary solutio
 On the common set both integrals use the same Haar probability. The logarithms of the integrals with the lifted exponents are Cauchy at fixed $j$ by the supremum estimate. Their counterparts on the original periods thus have limiting oscillation $O(j^{-2})$. Restoring the discarded mass and the two constants proves \eref{eq:S1}.
 \end{proof}
 
-We will also use the individual size estimate \eref{eq:M3} and the strength comparison \eref{eq:M1} in Section~\ref{sec:M2}. They apply whenever the straight construction has reached this grid with the bounded lower lists and the plaquette comparisons of I. Their proofs concern the original $Z_K$ alone.
+We will also use the individual size estimate \eref{eq:M3} and the strength comparison \eref{eq:M1} in Section~\ref{sec:M1}. They apply whenever the straight construction has reached this grid with the bounded lower lists and the plaquette comparisons of I. Their proofs concern the original $Z_K$ alone.
 
 \subsection{One Choice of Grids and Local Kernels}\label{sec:S2}
 
@@ -353,7 +350,7 @@ Keep the unmodified classical reference, saddle, and precision of I in the calcu
 
 For the remaining parts use the same expansion $c(0)+c(v)-c(0)+\chi(a_{\mathcal P}-c(v))$ of \cite[ll.~2984--2996]{I}. External $V$ is a parameter, so its links and tests add to the determining supports and no integration sites are added by them. The old-link Taylor and contact costs are exactly the lower-list costs in \cite[ll.~2998--3011 and 3039--3046]{I}. In particular the real gap is used on the original exponent before this ordinary perturbation. No estimate on a derivative of a rough choice is invoked.
 
-At reached large indices we use $x\leq C (1+j)(\log(2+j))^C$ by \eref{eq:M1}. To avoid circularity use this as a bootstrap on the input. It holds at the bare scale by the tube. On one further step the new term is smaller than any fixed inverse power of $j$, the same lower balls are retained with slack, and the strength increment is bounded. The proof of \eref{eq:M1} at the candidate output uses exactly those bounds and the unchanged mass. The constants there can be fixed first for the enlarged balls in \cite{I}, independently of the bootstrap constant. The lower bound of \eref{eq:M1} at the candidate output excludes an exit at large $j$, as in \cite[l.~2262]{I}. Increasing the minimum $j$ gives the construction down to all sufficiently fine fixed stops.
+At a reached input we use \eref{eq:M1} to bound the cost $C_M x e^{-c_M R_j}$ by any fixed inverse power of $j$ for sufficiently large $j$. Lemma~\ref{lem:raw-strength} below verifies the one-step bounds with this extra interaction and explains the induction giving the required range of strengths.
 
 Consequently for a marked set of retained sites at level $j$ the sites, original bonds, and independent seeds required to sample their field lie in a physical enlargement of radius
 \begin{equ}[eq:S2]
@@ -366,6 +363,125 @@ Indeed one step adds at most $C_M(R_j+1)$ output cells. Sum at the geometrically
 
 We describe the parameter comparison in detail. It concerns the common part of the histories, after the switch. At fixed grid all sufficiently late cutoffs are in that part. Denote by $a_j=(P,q)$ the cover list in the weighted ladder and mandatory norms, and by $v_j^\Gamma$ both finite corrections at period $\Gamma$. In differences use the smaller common stored log price $\sqrt{1+j}$ per failure for the labelled entries. Each actual history retains its full price $\lambda X_j$. This distinction is only needed to permit comparison of dissimilar strengths.
 
+\begin{lemma}\label{lem:raw-strength}
+Put $J=1+j$ and let $x$ be the input strength at the step ending at $j$. Suppose
+\begin{equ}
+    J^{31/32}\leq x\leq J^{33/32}\;.
+\end{equ}
+Use the straight reference of the step and hold it fixed. At a fixed step write $a$ for the incoming lower lists, including any finite corrections. Apart from the explicit constants and classical reference, write the raw output as in \cite[ll.~3090--3099]{I},
+\begin{equ}
+    \mathcal F_{j,x}(a)=(T_{\rm raw}P+D,0)+\big(E_{j,x}(a),G_{j,x}(a)\big)\;.
+\end{equ}
+Here $D$ contains the field-dependent determinant, $P$ is the ordinary part of $a$, and $G$ contains the nonempty new failure labels. We include the change of chord from Section~\ref{sec:S2} in $E,G$.
+
+For clarity, if $b_{A,I}$ is the chart supremum of one record, the incidence norm at support exponent $k$ and log weight $\nu$ per failure is
+\begin{equ}
+    \sup_z\sum_{A\ni z,I}e^{k|A|+\nu|I|}b_{A,I}\;.
+\end{equ}
+We sum over all records with these indices. A plus sign in the subscript denotes the enlarged support exponent and mixed chart radius of \cite[ll.~3084--3099]{I}.
+
+There is a choice of the decomposition depending on $j$ for which $T_{\rm raw}$ and $D$ are independent of $x$. On a fixed enlarged input ball we may omit the incoming log weight per old failure. The norm on the resulting larger ball still includes the support exponent and the sum over all old failure sets. For $|\zeta-x|\leq c_0 x$, with $c_0>0$ fixed, the two remainders extend holomorphically in the strength and in the coefficients on the interior of these balls. With constants allowed to depend on the ball, we have
+\begin{equ}
+    \|E_{j,\zeta}\|_+\leq C_M x^{-1/8}\;,\qquad
+    \|G_{j,\zeta}\|_{+,4\lambda x}\leq C_M e^{-c_M x}\;.
+\end{equ}
+Here $\lambda>0$ is chosen inside the outgoing reserve, and the norms include a spare exponential in the determining support before projection. The estimates hold on the cover and on the allowed quotients. On the real axis they hold also at an initial or switching step, with the raw reference of that step.
+\end{lemma}
+
+\begin{proof}
+To compare different strengths we need the same integration domains and the same indices of the connected series. We achieve this by choosing the displacement cutoff from the grid. Put
+\begin{equ}
+    y=J^{16/15}\;,\qquad h=y^{-3/8}=J^{-2/5}\;,\qquad
+    K_c=\lceil A_*\log(2+y)\rceil\;,\qquad N_c=\lfloor K_c/200\rfloor\;.
+\end{equ}
+Use $h$ for the displacement threshold and $K_c$ for the collar in \cite[ll.~2939--2967]{I}. The number $y$ only specifies these choices and a unit in which to apply the classical inequality. The action and the noise still have strength $x$. In particular no coupling on the original trajectory is changed. The events, clipping, real anchors, forests, taper, and groupings now have the same indices throughout the strength interval.
+
+For large $J$, increasing $A_*$ for the finitely many reduced tail rates $c$ in this step, we have
+\begin{equ}
+    xh^3\leq x^{-1/8}\;,\qquad
+    xh^2\geq J^{1/6}\;,\qquad x e^{-cN_c}\leq C x^{-1/8}\;.
+\end{equ}
+Indeed $x\leq y$ gives the first inequality and $31/32-4/5>1/6$ gives the second. The same choices work for the finitely many first ratios in Section~\ref{sec:S2}. The proof of the lemma only uses the assumed range at the input.
+
+\emph{The estimate on a partial family.}
+Write $v$ for the real displacement in the group logarithm. For a compatible selection $\mathcal A$ of declarations let $n_B$ and $n_{\rm cut}$ denote its total numbers of output failures and displacement flags. Let $H_0$ be the real precision at the fixed physical centre with the full output mask. For $P\in\mathcal A$ write $r_P(V,v)$ for the short remainder per unit strength, including the subtraction of the relocated linear and quadratic terms. The output field is $V$, with real centre $V_0$. The saddle, the precision per unit strength, and $r_P$ do not involve the lower lists. In physical coordinates the remainder denoted by $R_P$ in I at strength $y$ is $y r_P$. This follows directly from the subtraction in \cite[ll.~2873--2877]{I}. The taper uses $v$ itself, and the drift in \cite[ll.~1966--1972]{I} is formed from the action per unit strength. The perturbation of the chord is kept out of this comparison.
+
+Apply \cite[ll.~2840--2909]{I} with $z=\sqrt y\,v$. Its hypotheses concern the classical step, the flag events, and the actual real precision. There is no scalar iteration at strength $y$ to construct. Dividing the real estimate by $y$ gives, on the declared events and with arbitrary exterior displacements,
+\begin{equ}
+    \frac{1}{2}v^tH_0v+\sum_{P\in\mathcal A}r_P(V_0,v)
+    \geq a\big(\|v\|^2+n_B\big)\;.
+\end{equ}
+We need more than the real part of the continued inequality. The absolute difference estimate in \cite[ll.~2911--2926]{I}, divided by $y$, gives for an active displacement of $V$ of size at most $\rho_0$
+\begin{equ}
+    \sum_{P\in\mathcal A}|r_P(V,v)-r_P(V_0,v)|
+    \leq C_M\rho_0\big(\|v\|^2+n_B\big)\;.
+\end{equ}
+Indeed the fixed-size flags contribute at most $16b^{-2}\|v\|^2$, where $b$ is the fixed taper cutoff. The remaining collar cost is at most
+\begin{equ}
+    C_M e^{-cN_c}(1+K_c)^4
+    \big(n_B+h^{-2}\|v\|^2\big)\;,
+\end{equ}
+since $h^2 n_{\rm cut}\leq\|v\|^2$. The inner sets are disjoint. This proves the bound with no factor counting the number of components. It is important that the difference estimate is on the grouped remainder, since the separate constant and linear terms would give a cost throughout the collar.
+
+Let $S$ contain the whole integration collars of the group and any other retained coordinates. With $D_S=((H_0^{-1})_{SS})^{-1}$, minimise the real quadratic over the exterior. This leaves all the events and remainders unchanged. The minimising extension has norm at most $C_M\|v_S\|$ by the spectral bounds of I. Apply the last two estimates to this extension. Writing $Q_0$ for the real marginal quadratic plus the sum of the real remainders and $\Delta Q$ for their change on the chart, we have
+\begin{equ}
+    \operatorname{Re}\big(\zeta(Q_0+\Delta Q)\big)
+    \geq x\big((1-c_0)Q_0-(1+c_0)|\Delta Q|\big)\;.
+\end{equ} Choosing the chart inside the allowance of \cite[ll.~2921--2926]{I}, and then $c_0$ sufficiently small, gives
+\begin{equ}[eq:complex-marginal-gap]
+    \operatorname{Re}\left[\zeta\left(\frac{1}{2}v_S^tD_Sv_S+
+    \sum_{P\in\mathcal A}r_P(V,v)\right)\right]
+    \geq c_M x\big(\|v_S\|^2+n_B\big)\;.
+\end{equ}
+The chart choices here are made once with strict room in the real gap. They are the choices of I with a fixed smaller constant in the permitted loss. The inverse-polynomial radii and fixed enlargements in \cite[ll.~3106--3114]{I} allow this choice before the iteration. We use the same real matrix for different subfamilies.
+
+\emph{Gaussian integration.}
+Take $v$ as integration variable in the continued formula. On $a_S$ real coordinates the normalised marginal at the real centre is
+\begin{equ}
+    \left(\frac{\zeta}{2\pi}\right)^{a_S/2}
+    (\det D_S)^{1/2}\exp\left(-\frac{\zeta}{2}v_S^tD_Sv_S\right)\,\dd v_S\;,
+\end{equ}
+with the branch positive at $\zeta=x$. This formula follows first for positive real $\zeta$ by completing the square and then on the disc by holomorphy. We integrate the unused coordinates before taking absolute values. Otherwise even the empty selection could cost a constant to the power of the volume. In the estimates put $z=\sqrt x\,v$, so the extra prefactor is bounded by $(1+c_0)^{a_S/2}$. The determinant ratios in the marginal expansions of \cite[ll.~3021--3031]{I} are unchanged. In the quadratic terms the multiplier in the $z$ variables is $\zeta/x$. Thus the row and column estimates there, including continuation of the precision in $V$, cost at most
+\begin{equ}
+    \exp\left(\varepsilon\sum_i (|S_i|+\|z_{S_i}\|^2)\right)
+\end{equ}
+for any prescribed small $\varepsilon$, after the fixed choices of approximation range, separation of groups, and chart. The spanning tree factors are unchanged. The explicit Gaussian and chord normalising constants have already been removed. We do not take a complex logarithm of a physical partition function or of the chord normaliser.
+
+The relative taper determinant depends on the fixed displacements, by \cite[ll.~2117--2137]{I}. For any fixed $t>0$ the optional Haar factor outside a selected collar satisfies
+\begin{equ}
+    \left|j_{\rm Haar}(v_e){\bf1}_{|v_e|\leq h}-1\right|
+    \leq C_t x^{-1}\exp(t|z_e|^2)\;.
+\end{equ}
+Inside the cutoff use the quadratic error of the Jacobian. Outside it use $|z_e|^2>xh^2\geq J^{1/6}$. After the small quadratic losses in \eref{eq:complex-marginal-gap}, split off a further fixed fraction of the Gaussian at each displacement flag. The envelope for a group, apart from a constant per retained coordinate and the occurrence and tree factors, is therefore
+\begin{equ}
+    e^{-c_M\|z_S\|^2}
+    \prod_{P\in\mathcal A}
+    \exp\big(C_M|D_P|-c_M x n_B(P)-c_M xh^2 n_{\rm cut}(P)\big)\;.
+\end{equ}
+Here $D_P$ includes the entire determining neighbourhood. The estimate holds before summing the majorants for the individual chart suprema.
+
+\emph{The coefficient balls.}
+Keep the union of contacting collars when evaluating an incoming function. The auxiliary argument in \cite[ll.~2978--2988]{I} is determined by the real anchor, the decisions, and $v$. The two copies of the clipped central function still cancel on a contact. Positive degrees of inactive arguments are zero, and the other Taylor indices and their determining sets are independent of $\zeta$ and of the input coefficients. The bound in \cite[ll.~2990--3004]{I} uses $h$ only as an upper bound on an exterior displacement. Its geometric ratio decreases when $x^{-3/8}$ is replaced by $h$. In a free scalar difference the first factor is bounded by $h$. For the classical series the two costs are $C_M|\zeta|h^3$ and $C_M|\zeta|e^{-cN_c}$ by \cite[ll.~3007--3011]{I}. The extra chord of Section~\ref{sec:S2} costs $C_M|\zeta|e^{-c_M R_j}$ including its deterministic reading. All these bounds are $O_M(x^{-1/8})$.
+
+An old mandatory occurrence requires a contact, by the singleton cancellation and real margins in \cite[l.~2965]{I}. The assignment of the occurrence uses the unweighted sum of its local norms over the old labels. In fact, dropping exclusions after taking absolute values gives just the incident sum over all records meeting the assigned declaration, irrespective of their old failure sets. The singleton choices themselves cost at most $2^{C_M|D_P|}$. No old failure variable is passed to the output. Thus the unweighted ball suffices, even for incoming coefficients with no interpretation as a density. An incoming log weight $\sqrt{1+j+n}$ only reduces this ball. We do not replace the stored weight of an actual trajectory.
+
+The same majorants allow the marked factors of (A2). With $g=x^{-1/2}$ at the real centre, the first factor of a free marked difference is still bounded by $g|z_e|$ throughout the disc, since the integration variable $v$ stays real. For the unmarked estimate set the amplification parameter $\alpha$ of I to zero. With marks present the argument of \cite[ll.~3013--3017]{I} uses a further arbitrarily small Gaussian allowance. The incident free sum is then at most $C_M(x^{-1/8}+\alpha)$. At a declaration the contact sum in \cite[ll.~3040--3046]{I} costs at most
+\begin{equ}
+    \exp\big(C_M(1+K_c)^4(1+\log x)^5
+    (n_B(P)+n_{\rm cut}(P))\big)\;.
+\end{equ}
+Its logarithm per flag is $O_M((1+\log J)^9)=o(xh^2)$. This also pays for counting the possible declarations, after reserving a fixed multiple of $\lambda x$ per new failure and a positive fraction of the flag decay. Choose $\lambda$ small enough for the weight $4\lambda x$ and a remaining exponential $e^{-c_M x}$ on nonempty sets.
+
+The three sums over connected families in \cite[ll.~3048--3059]{I} now have exactly the same kernels. More explicitly, at each sum let $u$ be the preceding incident bound and $C_1$ the row sum of the joining kernel. With a spare exponent $s_0>0$ a vertex of size $m$ pays at most $\exp(2C_1 u m)$ for its children. Taking $\alpha$ small, then $J$ large, ensures $2C_1 u<s_0$ at all three sums, each of which at most doubles the bound. The final change of root leaves the spare exponent on the sizes before projection of \cite[ll.~3062--3065]{I}. This proves the asserted norm bounds.
+
+Every finite term is holomorphic in the strength and in each finite set of coefficient directions. The Gaussian envelope just obtained permits integration on fixed real domains. At each incident cell the series converges absolutely, locally uniformly in the parameters. For an infinite list one can equivalently apply the Cauchy formula to each record and sum the absolute integrals at a specified cell. For example one can dominate the lists on finitely many circles simultaneously by the sum of the centre majorant and the majorant of each direction times its circle radius. This sum is in the enlarged ball if the sum of those radius costs fits the fixed margin. Thus each coefficient of the Taylor series in a unit direction has an incidence bound $C r^{-m}$ at order $m$, for a common interior radius $r$. Summing the geometric tail gives a remainder bound uniform in the incident cell. Polarisation gives the mixed derivatives. This avoids interchanging the supremum over cells with a sum over unrestricted translations.
+\end{proof}
+
+\emph{Choice of displacement threshold.} One may also keep the displacement cutoff $j^{-3/8}$ with collars chosen at $y=j$. The only loss in the unmarked estimate comes from $xh^3=O(J^{-3/32})$. The flag price $xh^2$ is still at least $cJ^{7/32}$. The same circles therefore give a strength derivative of order $J^{-3/32}x^{-1}=O(J^{-1-1/16})$, which suffices for \eref{eq:S3}. Choosing $y=J^{16/15}$ has the advantage of retaining the power $x^{-1/8}$ in the raw estimate of I.
+
+We record why the range of $x$ in the lemma suffices for the whole iteration. At the first step $x\asymp K$ and $K-j$ is bounded. At each subsequent step assume the range only at the input. Lemma~\ref{lem:raw-strength} supplies the real estimates used in \cite[ll.~3161--3169 and 3203--3210]{I}. The increment is bounded, and the ordinary and finite lists remain in the prescribed balls even at a candidate exit. At the switch the calculation precedes the reference change, for which we keep the separate estimate of \cite[ll.~3171--3201]{I}. Thus the output strength is already large enough for the fixed-period pressure comparison of Lemma~\ref{res:strength}. Its proof applies since the integrated mass is unchanged. It gives \eref{eq:M1} at that output. The fixed logarithmic losses in \eref{eq:M1} fit strictly between the two powers required at the next step, since the index changes by only $n$. This closes the induction down to any sufficiently fine fixed grid.
+
+\begin{proposition}\label{prop:strength-comparison}
 Let $x=X_{j+n}$ and $X_j=x+t_j$. For some $\eta>0$ and $\rho<1$ the following inequalities hold for two sufficiently late histories. A preceding $\Delta$ denotes a difference, and $d_j=\|\Delta a_j\|$. Denote the shortest output period in mesh units by $l$. Constants are uniform in $j$ above the fixed lower index.
 \begin{equ}[eq:S3]
     \begin{aligned}
@@ -375,35 +491,41 @@ Let $x=X_{j+n}$ and $X_j=x+t_j$. For some $\eta>0$ and $\rho<1$ the following in
         +C e^{-cl}(d_{j+n}+j^{-1-\eta}|\Delta x|)\;.
     \end{aligned}
 \end{equ}
+\end{proposition}
 
-\begin{proof}[Proof of \eref{eq:S3}]
+\begin{proof}
+We first work before extracting the new strength. Throughout the segment between the two input lists use the smaller input weight $\sqrt{1+j+n}$. It is below both actual input weights by \eref{eq:M1}. The segment therefore has a fixed neighbourhood in the enlarged ball of Lemma~\ref{lem:raw-strength}. The incoming strengths and the interval between them lie in the range of that lemma. One may first change the lists at fixed strength, then change the strength at fixed lists. Only the two endpoints have to come from the iteration.
 
-In implementing the common steps take the real cutoff on physical displacements $v$ to be $j^{-3/8}$, and the collar parameter of \cite[l.~2939]{I} to be $\lceil A_*\log(2+j)\rceil$. Keep all decompositions, truncations, forests, and chart bases fixed at a given grid, independent of $x$ and the lower lists. Their one-step estimates still apply with a slightly smaller power. Indeed throughout the interval of strengths \eref{eq:M1}, $x j^{-9/8}\leq C j^{-1/8}(\log j)^C$, $x j^{-3/4}\geq c j^{1/4}(\log j)^{-C}$, and $x e^{-c\lfloor A_*\log(2+j)/200\rfloor}$ is as small as required by increasing $A_*$.
-
-These are respectively the cubic cost, the displacement price and the long classical cost. Every fixed logarithmic loss fits a reduction of the power, for instance to $1/32$. The contact count of \cite[l.~3044]{I} remains negligible compared with the displacement price. The charts, spectral matrices and their approximations do not use the strength, since the straight classical reference is common and its weight is one.
-
-Here is a useful way to perform the strength differentiation. Keep the physical real displacements as integration variables, including in the occupation indicators, shortest-log domains, clips, and the taper. Only the Gaussian precision is multiplied by the strength. On a set of $a$ real displacement coordinates with marginal precision $D$ the normalised density used at strength $\zeta$ is
+Put $\mathcal N=(E,G)$ in the notation of the lemma. On the two parameter circles, of fixed radius in a unit list direction and of radius $c_0x/2$ in the strength, keep the same supports and real decisions. In the following estimates one can use the outgoing log weight $4\lambda x$ at the real centre of each strength circle. For $r=0,1,2$, Cauchy's formula gives
 \begin{equ}
-    (\zeta/(2\pi))^{a/2}(\det D)^{1/2}\exp(-\zeta v^tDv/2)\;.
+    \|D_a^r\mathcal N\|_+\leq C_M x^{-1/8}\;,\qquad
+    \|\partial_x D_a^r\mathcal N\|_+\leq C_M x^{-9/8}\;.
 \end{equ}
+For $G$ both bounds can be replaced by $C_M e^{-c_M x}$. The same estimates hold with part of the spare support exponent retained. Since $x\geq J^{31/32}$, the two powers are bounded by $J^{-31/256}$ and $J^{-279/256}$, respectively. Thus we can take $\eta=1/16$ in \eref{eq:S3}.
 
-Use the positive branch at real $x$ and continue on $|\zeta-x|\leq c_0 x$ with fixed sufficiently small $c_0$. The Gaussian formulae in \cite[ll.~3021--3037]{I} are identities on that disc by Gaussian integration or continuation from positive real values. The ratios of marginal determinants in the joining walks have no strength dependence. The quadratic walk bounds use $|\zeta|\,|v|^2$ in place of $|z|^2$, where $z=\sqrt x\,v$ is used for estimates only.
+The linear functional which extracts the curvature coefficient from the new ordinary source is bounded by the prepared affine readings of \cite[ll.~3155--3169]{I}. The moved ordinary levels have zero constant and quadratic readings at both endpoints. The field-dependent determinant is identical. The difference in the extracted increments therefore satisfies the first inequality in \eref{eq:S3}. This only applies the reading to a difference of endpoint values of $\mathcal N$. The intermediate lists need not be physical or independent of the auxiliary arguments.
 
-In the bound for a group use the same complex multiplier on its real marginal quadratic and on its grouped classical exponent. Their real sum gains the factor $\operatorname{Re}\zeta/x$ in the real gap. All errors for continuation in the external arguments and for approximating the marginal matrices cost at most $1+c_0$ times the old errors. Choose the rate and chart reserves strictly inside that gap. The prefactor change costs at most $(1+c_0)^{a/2}$ per marginal, paid per retained coordinate as in \cite[l.~3037]{I}. Coordinates integrated out of a normalised marginal cost nothing. The explicit full Gaussian normalisation and chord normalisation are extensive constants removed before comparison. The full field-dependent log determinant is independent of $x$. Thus no volume factor enters this bound.
+After vacuum subtraction the reference change in the straight case contributes the difference of increments times a common bounded energy. On the difference of the zero-reading ordinary levels the deterministic shift has norm at most $1/4$ by \cite[l.~3146]{I}. For the labelled part denote by $\mathcal A_a$ the multiplication by $\exp(\sum_{p\in I}d_p)$ of \cite[ll.~3182--3201]{I}. After the switch the ordinary assignments have both incidence bounds of that formula, uniformly on the ball. Their differences obey the corresponding linear bound since the folds, kernels of the auxiliary averages, and choices in splitting ties are fixed. In differentiating the multiplier one can distinguish one attachment and sum the rest by the exponential. This costs at most $C_M(1+|I|)$ in addition to the fixed loss in log weight per label. The difference between $4\lambda x$ and $\sqrt{1+j}$ absorbs both costs. This argument also applies if an assignment uses an extracted source, by the bounds just obtained for its difference. Consequently the variation of the compensated labelled output is exponentially small in the smaller input strength times $d_{j+n}+|\Delta x|$. Together these estimates prove the second inequality with, for instance, $\rho=1/2$ for large $j$.
 
-More explicitly this continuation leaves the free scalar terms of \cite[ll.~2998--3017]{I} bounded by $C j^{-1/32}$ in incidence, and each contracted star of contacts has the estimate of \cite[ll.~3039--3046]{I} with a reduced positive constant in the exponent. The old mandatory estimates in that argument sum the incoming occurrences at their actual determining support using the incidence bound, with each old failure witnessed at a contact by \cite[l.~2965]{I}. No incoming label is copied into the output. The argument uses an upper bound on the unweighted incoming sum, since weighting the old labels by at least one only increases this sum.
+\emph{The finite correction.}
+Let $\Pi$ denote projection to the quotient at the appropriate grid. For $v$ the incoming finite correction write the raw discrepancy as
+\begin{equ}
+    \begin{aligned}
+        B(x,a,v)&=B_0(x,a)+B_1(x,a,v)\;,\\
+        B_0(x,a)&=\mathcal F^\Gamma_{j,x}(\Pi a)-\Pi\mathcal F_{j,x}(a)\;,\\
+        B_1(x,a,v)&=\int_0^1 D_a\mathcal F^\Gamma_{j,x}(\Pi a+t v)[v]\,\dd t\;.
+    \end{aligned}
+\end{equ}
+At $v=0$ a determining set of size below $c l$ lifts uniquely at its incident root, by \cite[ll.~3062--3065 and 3148--3153]{I}. This includes the preimages of folded tails, the sites fixing the choice of marginal, and the whole checking neighbourhood of each declaration. Since the indices agree on the parameter circles, the short terms of $B_0$ cancel there as well. The bound on the remaining terms has a factor $e^{-c l}$ by Lemma~\ref{lem:raw-strength} and the determinant and deterministic bounds of \cite[ll.~3101--3127]{I}. Apply Cauchy's formula to this difference. For the strength derivative only the difference of the $\mathcal N$ terms contributes. In the norm before adjustment this gives
+\begin{equ}
+    \|B_0\|+\|D_a B_0\|\leq C_M e^{-c l}\;,\qquad
+    \|\partial_x B_0\|\leq C_M e^{-c l}x^{-9/8}\;.
+\end{equ}
+Estimating the two derivatives separately before cancelling the common records would lose the exponential.
 
-In particular one can use a ball in the smaller common input price along the segment of the two lists. The full outgoing reserve is supplied afresh by the real gap. The compensated switch is outside the common interval. The two incidence costs for ordinary compensation in \cite[ll.~3189--3201]{I} are bounded on the same enlarged balls. On complex lists use the same absolute exponential estimate. They fit in the price between the raw output and the smaller stored comparison price. The extra chord term of Section~\ref{sec:S2} is linear in $\zeta$ before expansion and negligible throughout the disc.
+For $B_1$ keep $v$ fixed first. Its norm and the norm of its list derivative cost $C_M\|v\|$ by the crude deterministic bound and the first two list derivatives above. Its strength derivative costs $C_M x^{-9/8}\|v\|$. Along the segment of the two finite corrections we have $\|v\|\leq C_M e^{-cMl}$ by \cite[(M.4.2)]{I} at the input grid. A change of $v$ itself costs $C_M\|\Delta v\|$. In both terms the classical energy on periodic lifts is evaluated exactly as in \cite[ll.~2209--2216]{I}. In particular the strength derivative never acts on a discarded winding contribution to that energy.
 
-Here we use hypothesis (i) of Section~\ref{sec:inputs}. It gives absolute convergence of the tree sums and the integrated logarithm on this strength disc and a fixed enlarged coefficient ball, with the individual chart suprema of (A2). All input parameter dependence in this construction is holomorphic by using the fixed real variables just described, polynomial insertions, and the uniformly convergent series. In particular one does not differentiate an $x$-dependent indicator or substitute a complex value into an incoming real auxiliary variable. Applying Cauchy's formula on these balls gives the small ordinary error of size $C j^{-1/32}$, its list derivative of the same order, and its strength derivative bounded by $C j^{-1-\eta}$, say with $\eta=1/64$. The nonempty labelled output has the stronger exponential estimate at comparison price, also on both circles.
-
-In the extraction of the strength the shifted ordinary levels have zero constant and quadratic readings. The determinant term is identical. The remaining reading is bounded linearly on the small source, as in \cite[ll.~3155--3169]{I}. On the segment use the linear reading of the prepared polynomial at identity, whether or not the intermediate lists are physical. Only the endpoints need the physical identification. Thus the estimate on $\Delta t_j$ follows.
-
-In the new lower action subtract the vacuum and the common classical energy with its new coefficient. The difference of the changes of reference is $\Delta t_j$ times that energy, with a fixed norm. The deterministic shift on the difference of the original zero-reading levels costs at most $1/4$ by \cite[l.~3146]{I}. The remaining changes of ordinary assignments on nonempty failure sets are multiplied by exponentially small coefficients. This proves the first two inequalities in \eref{eq:S3}, with $\rho$ for instance $1/2$ at sufficiently large $j$.
-
-For the last inequality we apply the Cauchy estimate to the difference between the map on the quotient and the projection of the cover map, both taken before adjustment, as in \cite[ll.~3148--3153]{I}. At zero incoming finite correction only determining records of length $\geq c l$ can disagree. Keep half the spare exponent before the parameter circles. The same lifting test works throughout both circles because it concerns the indices and decisions. For the strength derivative only the small error depends on $x$ after the explicit extensive constants have been removed. The resulting derivative bounds are $Ce^{-cl}$ in the lists and $Ce^{-cl}j^{-1-\eta}$ in strength, decreasing $c,\eta$ if needed.
-
-At nonzero finite correction integrate its first derivative as well. The norm of that correction at input is $O(e^{-cMl})$ by \cite[(M.4.2)]{I}. The mixed derivatives on the interior have the same fixed bound, with the extra $j^{-1-\eta}$ when differentiating the small strength-dependent part. A difference in the finite corrections themselves incurs just the fixed crude bound. Project the ordinary reference and assignment changes exactly. The common compensation on a labelled discrepancy and its derivative use the same incident bounds with the spare outgoing price. This proves \eref{eq:S3}.
+Finally, the ordinary changes on the cover are projected exactly. On the labelled discrepancy the same projected assignments multiply the full coefficient, by \cite[l.~3187]{I}. The bounds for the multiplier above apply to $B$ and its variations with the spare outgoing weight. In the term with the difference of the multipliers, $B$ already has the factor $e^{-c l}$. The strength dependence of the ordinary assignments is either absent or through the small new source. Equivalently one may use the exponential in the labelled estimate, keeping half the support reserve for $e^{-c l}$. This proves the last inequality of \eref{eq:S3}. No derivative of the switch depth is taken.
 \end{proof}
 
 \subsection{The Pressure Detects a Change of Strength}\label{sec:S4}
@@ -472,7 +594,7 @@ A polynomial at one site changes the density by a factor supported near that sit
 
 \subsection{The Source and Its Two Readings}\label{sec:R2}
 
-We use hypothesis (ii) of Section~\ref{sec:inputs} here. The distinction between the two types of coefficients in the logarithm is important. With no failure labels a single source can be read as a conditional expectation. With a nonempty failure set we keep the coefficient of the full logarithm, since an individual unmarked coefficient can vanish.
+We must distinguish the two types of coefficient in the logarithm. With no failure labels a single source can be read as a conditional expectation. With a nonempty failure set we keep the coefficient of the full logarithm, since an individual unmarked coefficient can vanish.
 
 Use commuting parameters $z_i$ with $z_i^2=0$, and the same convention for the failure labels $u_p$. On each quotient before the first integration multiply the Wilson density by $\prod_i(1+z_i F_i)$. Conditional on the retained links, write the result after a step in the form
 \begin{equ}[eq:R1]
@@ -489,20 +611,67 @@ We first work on the cover, with an isolated mark at the origin, a retained vert
 
 Use the ladder of I, with levels $0,\ldots,s$, top radius $r_*$ and exponent $k_*$ independent of large $M$, and fixed bottom radius $r_0$ and exponent $k_0$ after $M$ is chosen. In each ordinary level take the sum of $e^{k_i|A|}b_A$ at this one root, with the recorded mixed charts of I. For a mandatory record include $e^{\lambda X|I|}$ and put it at level zero. The constants and exponent margins may be taken at a fixed multiple of the weakest input values, as in \cite[ll.~3088--3114 and 3281]{I}. A sum at one root bounds the incidence norm of that one family. A collection of translates or separated roots is controlled at a smaller exponent by summing $O((1+l)^4)$ possible roots at support size $l$. We will use both facts.
 
-We spell out the use of (A1) and (A2) in \cite[Proposition~M.4]{I}. Put $x=g^{-2}$ for the strength of the step. For an incoming occurrence $p$ let $D_p$ be its set of marked slots, $I_p$ its failure set, $A_p$ its determining support, and $b_p$ its local supremum. The incoming bound (A1) is
+\begin{lemma}\label{lem:rooted-integral}
+Fix the unmarked transition. For an ordinary or mandatory scalar direction $F$ in the incoming mixed charts with a specified root let $\|F\|_{\rm in}$ be the sum at that root with the incoming weights just described. In the coefficient of its parameter in the raw logarithm remove the ordinary deterministic substitution. The remaining ordinary sum at the projected root is bounded by $C_M g\|F\|_{\rm in}$, where $g=x^{-1/2}$. The sum with nonempty new failure set is bounded by $C_M e^{-c_M x}\|F\|_{\rm in}$ at the enlarged outgoing weight. These estimates allow a fixed loss of support exponent and hold on the mixed charts of I.
+
+The deterministic substitution is bounded from level $i$ to $i^+=\min(i+1,s)$ before averaging over any translates. On smaller charts the same bounds hold at each fixed finite order of differentiation in the active physical arguments, with constants depending on the order. At identity this includes the sum of the absolute Taylor coefficients at that order with a smaller support exponent.
+\end{lemma}
+
+\begin{proof}
+\emph{Varying one coefficient.}
+We first establish the localisation of the derivative, for which the weaker power $x^{-1/8}$ suffices. Let $a$ denote the incoming lower lists of Lemma~\ref{lem:raw-strength}. We work with the fixed forest expression before any extraction of the new vacuum or strength. Add $tF$ to the incoming logarithm, with a minus sign in the corresponding action coordinate. For a mandatory direction vary the coefficient of its own old label monomial. In both cases use the existing sets of determining sites, enlarged to include the root and the paths to it. The incidence norm of the variation is bounded by $C_M|t|\|F\|_{\rm in}$. Thus for a unit direction we may use a fixed parameter circle, independently of the period and the number of earlier integrations. The circle belongs to the space of coefficients. In particular it does not change the classical reference, the assignment of real branches, or any normaliser.
+
+On a finite quotient expand the raw connected logarithm with these coefficients. Taking the coefficient of $t$ is exactly insertion of one occurrence carrying the new slot. This follows term by term by the product rule, or by reducing the power series modulo $t^2$. The same calculation works with the old singleton subtractions since their signs and overlap rules are independent of $t$. The identity is applied before extracting the actual output failure set. Consequently it involves no division by the body of a nonempty failure coefficient.
+
+Keep the index of the chosen occurrence in every term. A record without this occurrence has zero derivative. All other records include its determining support, hence the projected root. To keep these indices in the absolute estimate, take separate copies of an input occurrence for $a$ and $F$ and use the sum of their absolute bounds on the circle. This is the same enlarged incidence ball. Cauchy's integral at that root bounds the entire differentiated sum of $E,G$ by $C_M x^{-1/8}$ and $C_M e^{-c_M x}$, respectively. The analogous estimate at zero finite correction for the quotient minus the cover has the additional factor $e^{-c_M l}$, by the lifting argument in Section~\ref{sec:S3}. A second direction in the unmarked lists is handled on a second circle. All bounds pass to the isolated cover root by the absolute tails.
+
+\emph{The stronger bound and several slots.}
+We verify that the marked count in \cite[ll.~2965--3059]{I} also applies to a scalar slot. Give the slot a one-dimensional coefficient space, with no endpoint matrices, and take its owner to be the cell of its root. For a product of slots retain each owner and its joining path. Write $D_p$ for the slots of occurrence $p$, $I_p$ for its old failure labels, and $b_p$ for its chart supremum. The input bound (A1) is
 \begin{equ}
     \sup_e\sum_{p:\,e\in D_p}
-    e^{k|A_p|+\lambda_{\rm in} x |I_p|}b_p\leq B\;.
+    e^{k|A_p|+\lambda_{\rm in}x|I_p|}b_p\leq B\;.
 \end{equ}
-For a single scalar slot the sum is precisely the sum at its root, with the indicated weights. Thus we can put any nonzero rooted direction in this ball by dividing by a fixed multiple of its norm. In applying (A2) we first remove the ordinary deterministic readings. Write $L^{(m)}$ for the remaining terms of degree $m$ in the incoming marked occurrences and $\|\cdot\|'$ for the outgoing incidence norm of that proposition, including the weights of the new failures and the old slots.
+For one scalar slot this is the rooted input bound at the weakest rate. For several it follows from an incidence bound at their owners. Conversely, for an incidence at a cell $z$ one may sum over possible owners at a smaller exponent. At support size $l$ each such owner lies within distance $l$ of $z$, so the polynomial count above applies. The argument permits a fixed bound on the number of slots with one owner. In particular adding a bounded number of scalar slots per cell to the path slots of I changes this bound only by a fixed amount.
 
-The summands in the absolute bound of (A2) are nonnegative. Keeping a single degree $m\geq 1$ gives
+Here are the uses of geometry in the count. In the Taylor sum of \cite[ll.~2970--3004]{I} the traversal starts at a specified owner and passes through the entire old connected support. It costs $C(1+d)^4(1+|A_p|/M)$ output cells with $d=C(1+\log M)^2$. The input support includes the owners of the slots. In old cell units their multiplicity is bounded by a fixed $b_0$, so $|D_p|\leq b_0|A_p|$. Choosing $\mu b_0$ below the spare input exponent pays for $e^{\mu|D_p|}$. Moving to output cells costs a fixed multiplicity depending on $M$ in the distance sums below. The scalar factor needs no path-order estimate. When there are open indices as well, multiplying their tensor by a scalar costs just its modulus.
+
+For each marked occurrence choose one of its slots $e(p)$. In a nonzero product all the chosen slots are distinct. Write $o(e)$ for the owner and $v_p$ for the site of the first displacement factor of a free difference. For any fixed small spare rate $s_0>0$, the polynomial ball count gives
+\begin{equ}
+    \sup_v\sum_e \exp\big(-2s_0\,{\rm dist}(o(e),v)\big)\leq C_{M,s_0}\;.
+\end{equ}
+Pay $s_0\,{\rm dist}(o(e(p)),v_p)$ out of the determining support. Bounding $u$ by $C_t\exp(tu^2)$ for $u\geq 0$ then bounds the product of the remaining weighted $|z_{v_p}|$ by $C_t^m\exp(t C_{M,s_0}\|z_S\|^2)$ for $m$ occurrences. This holds even if every $v_p$ is the same. Choose $t$ within the Gaussian allowance of Lemma~\ref{lem:raw-strength}. Each factor $g$ left by the free difference pays for the amplification $\alpha/g$.
+
+A contact need not supply a factor $g$. Its assigned slot does, however, have a path to the declaration. Thus the contact product in \cite[l.~3042]{I} is bounded by the same product over the enlarged set of slots. Within distance $R=C_{s_0}(1+\log(1/g))$ of $D_P$ there are at most $C_M |D_P|(1+R)^4$ possible slots. Farther away sum half the distance exponential, taking $C_{s_0}$ large enough to absorb $g^{-1}$. The resulting log cost is at most $C_M|D_P|(1+\log(1/g))^5$, already allowed for in Lemma~\ref{lem:raw-strength}. None of the remaining tree counts distinguishes scalar and path slots. This proves (A2) for the enlarged family, including the actual old mandatory terms.
+
+Let $L^{(m)}$ denote the remaining terms of degree $m$ in incoming marked occurrences. Write $\|\cdot\|'$ for the outgoing incidence norm of \cite[l.~2941]{I}. Keeping a single degree $m\geq 1$ in the absolute sum gives
 \begin{equ}
     \big\|\,|L^{(m)}|\,\big\|'\leq C(g/\alpha)^m\;,\qquad
     \big\|\,|L^{(m)}_{I\ne\varnothing}|\,\big\|'
     \leq C e^{-c x}(g/\alpha)^m\;.
 \end{equ}
-With only one slot the square-zero relation leaves just $m=1$. All its determining supports contain the cell of the projected root, so the incidence bound at that cell controls the entire rooted sum. Scaling back gives a bound proportional to the incoming norm. With several slots the degree counts marked occurrences, not the number of distinct labels in their union. An incoming occurrence may already contain several labels. For this reason we use connectedness to estimate the cost of joining distant centres in Section~\ref{sec:R5}. The estimates above do not include the deterministic readings removed at the start of the step.
+For a single slot only $m=1$ survives. Returning to the original units gives the first assertion. With several slots a single incoming occurrence can contain more than one label. We therefore use the distance between centres in Section~\ref{sec:R5}, without claiming one factor $g$ per label.
+
+\emph{The deterministic term.}
+For an ordinary record of size $l$ use the leading real anchor at level $i$ and the free equation blocks of \cite[ll.~3117--3127 and 3283--3290]{I}. The chart inclusion there is per link. The joint change to the common frame acts on both arguments. It cancels in an invariant scalar. If only the regular sum is invariant, first average each proposed regular record over simultaneous site gauge transformations of both arguments as in \cite[l.~3258]{I}. This costs at most the original bound, by covariance of the chart domains. The identity for the sum and its compensation on failures are detailed in Section~\ref{sec:R3}.
+
+With truncation radius $q_i$ as in \cite[l.~3119]{I} the old link moves by at most $CM^{-1}(r_{i^+}+r_i)$ on the free block discs of radius $c r_i$. There are at most $C(1+l/M)$ independent blocks by the traversal starting at the prescribed root. At degree $b$ in one block, polarisation costs at most $e^b$ and the inserted tails supply $(Ce^{-c q_i})^b$. Thus, at a fixed enlarged output exponent $D_1 k_i$, the sum for this record is at most
+\begin{equ}
+    b_A\exp\big(C D_1 k_i(1+q_i)^4(1+l/M)\big)
+    (1-Ce^{-c q_i}/r_i)^{-C(1+l/M)}
+    \leq C_{M,i} b_A e^{k_i l/4}\;.
+\end{equ}
+The constant is bounded independently of large $M$ at the top. There is no sum over the old roots of one output cell. The estimate uses only the outer supremum on the indicated polydisc and requires no vanishing of low Taylor coefficients. Summation gives the deterministic bound. An old mandatory term has no such reading, since on the central regular substitution there is no witness for its old failure. At the first block we use the crude bound for its fixed ratio.
+
+\emph{Derivatives.}
+For a record of enlarged size $l$ the number of active physical coordinates is at most $C_M(1+l)$. Hold the real auxiliary arguments and all decisions fixed. On an interior chart at distance $\delta_0>0$ from the boundary, the sum of the absolute derivatives of order $r$ is at most
+\begin{equ}
+    r!\big(C_M(1+l)/\delta_0\big)^r
+    \sup_{\rm outer}|F_A|\;.
+\end{equ}
+Apply product Cauchy in the active coordinates and count the ordered choices of the differentiated coordinates. Identifying repeated arguments adds their derivatives and is covered by counting the occurrences before identification. A fixed decrease in the support exponent absorbs this polynomial for each finite $r$. At the top of the deterministic ladder we may count the actual blocks and link coordinates of the enlarged support, with the fixed top chart margin. No new choice of block size is needed when $r$ increases. On the passing branch one can take the physical derivatives at identity with the auxiliary centre fixed. In the tree coordinates of Section~\ref{sec:J2} the sites in a rooted record have distance at most its size from the root. A further part of the same exponential therefore pays the weight in $E_r$.
+
+For prepared auxiliary arguments one differentiates the translated smooth probability kernels of \cite[l.~3129]{I}. For fixed $r$ their product costs at most $C_{r,i}(1+l)^r$ in total variation, by summing the choices of factors. This assertion concerns the smoothed reading only. No derivative of an unsmoothed real auxiliary argument or of a test at the boundary of a branch has been used.
+\end{proof}
 
 On completely passing data the unlabelled single coefficient is the ratio of the physical marked and unmarked densities, since the empty failure coefficient has body one. Thus the sum is gauge invariant and independent of the auxiliary choices there. This assertion is at first on periodic data. For an isolated root pass to ever larger repetitions using \eref{eq:R1} and the exponential tails. Equivalently one can fold larger and larger passing boxes about that root. The mixed-chart identities are needed below only on such passing arrays. We maintain this invariance and independence separately for each ordinary level total. Off passing data it is required only of the physical extraction.
 
@@ -567,7 +736,7 @@ An increase $z_i d_p$ in the ordinary negative log at a failure is compensated b
 
 Indeed for the distinguished assignment sum first at its old mark root, then over the labelled record incident at the assigned failure. Conversely for an old marked labelled term the scalar multipliers cost the two incidence bounds of \cite[ll.~3189--3201]{I}. The switch uses the same spare price. Nonempty labelled inputs have no ordinary deterministic propagation. They are consumed by the raw integration with the other old failures. The differential bounds of (A2) apply to them at the stored incoming price.
 
-To see the differential estimate directly, insert an anchored ordinary or labelled direction of norm one in the raw input with a scalar parameter on a fixed small circle, keeping all decisions and kernels unchanged. Its incidence norm is bounded. The coefficients linear in the parameter have the old support in the connected record, hence the projected root. Cauchy's formula under the rooted sum gives $C_M X^{-1/8}$ and $C_M e^{-c_M X}$ as in \cite[l.~3099]{I}. Equivalently use the degree-one marked estimate of (A2). In particular neither the determinant nor the changes of the scalar coordinates need be differentiated.
+For the remaining raw derivative apply Lemma~\ref{lem:rooted-integral} at the old root. Its $O_M(g)$ ordinary bound implies the weaker $O_M(X^{-1/8})$ used here, and the new mandatory part remains exponentially small after the preceding compensation. The determinant and the scalar coordinates are held fixed.
 
 On a passing array, subtracting the deterministically shifted families from the exact ratio leaves an anchor-independent new ordinary total at level zero. Subtract its two readings and store them in $c',A'$. This projection and its section have fixed cost. The ordinary matching tails have exactly zero readings. The deterministic part of $J A$ costs a finite amount, with quadratic reading precisely $M^{-4} A$ and zero constant. This proves the stated smallness of the quadratic-row error independently of the size of the deterministic off-diagonal block.
 
@@ -816,7 +985,7 @@ Here $\Pi$ is the orthogonal projection onto the skew algebra, and divergence is
 
 Against any observable independent of the differentiated output bonds the conditional integral is zero. This assertion also holds with any number of older factors, which are fixed when integrating this noise. In \eref{eq:R1} insert such a term in the logarithm with the parameter of the source it corrects. The coefficient of this parameter is a sum, since its square is zero. In a product term containing corrections take a latest one. At the same step other corrections have disjoint determining links in the output, by the separation imposed below.
 
-If observations on a later retained grid are present, the sets on which they depend on the current grid must miss these bonds. This is ensured by \eref{eq:S2}. Integrate first over the later noise and then by parts on the current group. The term vanishes. Hence the additions have no effect on the original moments. This proof does not assert that the conditional density given $V$ is unchanged. Its change is the reason for making the addition.
+If observations on a later retained grid are present, the sets on which they depend on the current grid must miss these bonds. This is ensured by \eref{eq:S2}. Integrate first over the later noise and then by parts on the current group. The term vanishes. Hence the additions have no effect on the original moments. The addition changes the conditional density given $V$, which is precisely the effect we need.
 
 For a single source, the coefficient of \eref{eq:G1} in the integrated logarithm, on passing data, has ordinary leading expression
 \begin{equ}[eq:G2]
@@ -824,9 +993,9 @@ For a single source, the coefficient of \eref{eq:G1} in the integrated logarithm
 \end{equ}
 where $H$ is the regular stationary output energy at the current depth, before any switch of reference. To check it, at the unmodified stationary input the deterministic output is the inverse drift $Q(V)$ of \cite[l.~1972]{I}. The defining equation of the flow is $V=J(sG(V))Y_s$ with $G=\nabla H$ and $J$ the local inverse of $\Pi$. Thus $s^{-1}\Pi(VY_s^{-1})=G(V)$. Formula \eref{eq:G2} follows. At the switch one may use the pre-switch expression at that step. The finite-range modification of Section~\ref{sec:S2} costs at most $C_{M,u}\exp(-c_M R_j)$ there in the enlarged rooted norm. The divergence term costs $C_{M,u}/x$.
 
-Here and below the ordinary error from integrating a fixed such direction at output grid $j$ is at most $C_{M,u} j^{-\eta}$ in the bottom rooted norm, for some $\eta>0$. Its nonempty mandatory part is exponentially small at stored price. To verify this application of I, keep the exterior variables $V$ in the determining support. The first term of \eref{eq:G1} is a finite sum of products of a polynomial in those exterior variables with a drift reading of the old field and the seeds. The latter has the same local expansions with active derivatives as the chord of Section~\ref{sec:S2}.
+Here and below the ordinary error from integrating a fixed such direction at output grid $j$ is at most $C_{M,u} j^{-\eta}$ in the bottom rooted norm, for some $\eta>0$. Its nonempty mandatory part is exponentially small at stored price. To apply Lemma~\ref{lem:rooted-integral}, keep the exterior variables $V$ in the determining support. The first term of \eref{eq:G1} is a finite sum of products of a polynomial in those exterior variables with a drift reading of the old field and the seeds. The latter has the same local expansions with active derivatives as the chord of Section~\ref{sec:S2}.
 
-When a selector changes, all its links are kept real as in \cite[ll.~2517--2525 and 2984--2996]{I}. Its zero-displacement reading is just the deterministic term. The free positive-degree terms in an old displacement have the $g|z_e|$ factor of \cite[ll.~2998--3017]{I}. Other contacts meet a declaration with the price at lines 3033--3046. The output-only divergence has no such terms. This proves the bound by (A2), or by a coefficient derivative in the ordinary interaction with the link variables $V$ held fixed.
+When a selector changes, all its links are kept real as in \cite[ll.~2517--2525 and 2984--2996]{I}. Its zero-displacement reading is just the deterministic term. The free positive-degree terms in an old displacement have the $g|z_e|$ factor of \cite[ll.~2998--3017]{I}. Other contacts meet a declaration with the price of \cite[ll.~3033--3046]{I}. The output-only divergence has no such terms. This proves the bound by (A2), or by a coefficient derivative in the ordinary interaction with the link variables $V$ held fixed.
 
 With simultaneous marks there is a fixed multiplicity at each root, and \eref{eq:G1} is a closed slot. The same argument retains the union of all the marked supports, as required in Section~\ref{sec:R5}. The new direction is chosen numerically from the previous cover lists, at the physical strength, before any of the next integrations. We never differentiate an active mask, the logarithm of a possibly zero failure coefficient, or a source-dependent choice of kernel.
 
