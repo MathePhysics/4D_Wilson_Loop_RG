@@ -496,24 +496,123 @@ variable {C : CubeSystem} {e₁ R n : ℕ} {he : e₁ ≤ C.mT} [NeZero R] {D : 
   {A₀ B : Finset (C.pi n hn).Idx} {s : 𝓔 → (C.pi n hn).Idx → ℂ} {F : 𝓔 → PairFrame N C.size}
   {𝔟 : 𝓔 → LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ} {e₀ : 𝓔}
 
-/-- **The field on the cubes along a holomorphic family** (Core `def:chain-fields`,
-`prop:parameter-field`(iii), (iv)): let the parameters live on the cubes of `B`, and let the frame and
-the data at `e₀` be those of the proposition for all parameters of this kind, the frame for the
-smaller local domains and the data with half the size.  If the parameters are holomorphic at `e₀`, and
-the frame and the data are so in the cubes of `B` and of the centre, then the field is holomorphic at
-`e₀`. -/
-theorem analyticAt_paramCubeField [CompactSpace G.carrier]
-    (hs : ∀ᶠ e in 𝓝 e₀, CubeSystem.IsCubeParameters κ A₀ B (s e))
-    (hsa : ∀ i ∈ B, AnalyticAt ℂ (fun e ↦ s e i) e₀)
-    (hc : 0 < E.c₁₂)
+/-- **The field is defined near a point of a holomorphic family** (Core, `def:walk-expansion`: the sets `𝔔` are open), for all parameters which live on the cubes of `B`, if at the point the frame is one of the proposition for the smaller local domains. -/
+theorem eventually_isCubeFieldDefined [CompactSpace G.carrier]
     (hdef : ∀ s' : (C.pi n hn).Idx → ℂ, CubeSystem.IsCubeParameters κ A₀ B s' →
       D.IsCubeFieldDefined E.shrink A₀ s' (F e₀) B)
-    (h𝔟 : ∀ s' : (C.pi n hn).Idx → ℂ, CubeSystem.IsCubeParameters κ A₀ B s' →
-      D.IsSmallCubeData E A₀ s' (F e₀) 2 (𝔟 e₀))
     (hlie : ∀ᶠ e in 𝓝 e₀, (∀ μ ν x, (F e).K μ ν x ∈ G.lieC ∧ (F e).K μ ν x = -(F e).K ν μ x) ∧
       (∀ x, (F e).ψ x ∈ G.lieC) ∧ ∀ μ x, (F e).p μ x ∈ G.lieC)
-    (h𝔟c : ∀ᶠ e in 𝓝 e₀, ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
-      (C.pi n hn).unionSites (A₀ ∪ B) → ParameterFamilies.gaugeRow ((F e).toGauge D)⁻¹ (𝔟 e) c ∈ G.lieC)
+    (hWc : ∀ᶠ e in 𝓝 e₀, ∀ μ x, x ∈ (C.pi n hn).unionSites (A₀ ∪ B) → (F e).config μ x ∈ G.complexified)
+    (hWa : ∀ μ x, x ∈ (C.pi n hn).unionSites (A₀ ∪ B) → x + unit _ μ ∈ (C.pi n hn).unionSites (A₀ ∪ B) →
+      AnalyticAt ℂ (fun e ↦ ((F e).config μ x : Matrix (Fin N) (Fin N) ℂ)) e₀)
+    (hKa : ∀ μ ν x, x ∈ (C.pi n hn).unionSites (A₀ ∪ B) →
+      x + unit _ μ ∈ (C.pi n hn).unionSites (A₀ ∪ B) → x + unit _ ν ∈ (C.pi n hn).unionSites (A₀ ∪ B) →
+      x + unit _ μ + unit _ ν ∈ (C.pi n hn).unionSites (A₀ ∪ B) →
+      AnalyticAt ℂ (fun e ↦ (F e).K μ ν x) e₀)
+    (hψa : ∀ x ∈ (C.pi n hn).unionSites (A₀ ∪ B), AnalyticAt ℂ (fun e ↦ (F e).ψ x) e₀)
+    (hpa : ∀ μ x, x ∈ (C.pi n hn).unionSites (A₀ ∪ B) → x + unit _ μ ∈ (C.pi n hn).unionSites (A₀ ∪ B) →
+      AnalyticAt ℂ (fun e ↦ (F e).p μ x) e₀) :
+    ∀ᶠ e in 𝓝 e₀, ∀ s' : (C.pi n hn).Idx → ℂ, CubeSystem.IsCubeParameters κ A₀ B s' → D.IsCubeFieldDefined E A₀ s' (F e) B := by
+  classical
+  -- parameters which do not vanish on the cubes of `B`
+  obtain ⟨t, ht⟩ : ∃ t : (C.pi n hn).Idx → ℂ, t = fun i ↦ if i ∈ B then ((Real.exp κ / 2 : ℝ) : ℂ) else 0 :=
+    ⟨_, rfl⟩
+  have hexp : 0 < Real.exp κ := Real.exp_pos κ
+  have htB : CubeSystem.IsCubeParameters κ A₀ B t := by
+    refine ⟨fun i hi _ ↦ ?_, fun i _ ↦ ?_⟩
+    · rw [ht]
+      exact ite_eq_right hi
+    · rw [ht]
+      change ‖(if i ∈ B then ((Real.exp κ / 2 : ℝ) : ℂ) else 0)‖ < Real.exp κ
+      split_ifs
+      · rw [Complex.norm_real, Real.norm_of_nonneg (half_pos hexp).le]
+        exact half_lt_self hexp
+      · rwa [norm_zero]
+  have hmem {i : (C.pi n hn).Idx} (hi : i ∈ B) (hi₀ : i ∉ A₀) : i ∈ CubeSystem.parameterCubes A₀ t := by
+    refine CubeSystem.mem_parameterCubes.2 ⟨hi₀, ?_⟩
+    rw [ht]
+    change (if i ∈ B then ((Real.exp κ / 2 : ℝ) : ℂ) else 0) ≠ 0
+    rw [ite_eq_left hi]
+    exact Complex.ofReal_ne_zero.2 (half_pos hexp).ne'
+  have hX : CubeSystem.fieldCubes A₀ t ⊆ A₀ ∪ B := htB.fieldCubes_subset
+  have hY {y : Site (SequenceAverages.N0 D.toSeqDom)}
+      (hy : y ∈ YSigma (S := D.toSeqDom) C.eM n (D.torusRegion A₀)
+        (D.torusCubes (CubeSystem.parameterCubes A₀ t))) :
+      y.cast D.size_eq_N0.symm ∈ (C.pi n hn).unionSites (A₀ ∪ B) := by
+    rw [ySigma_torusRegion] at hy
+    exact CubeGrid.unionSites_mono hX hy
+  have hY' {y : Site (SequenceAverages.N0 D.toSeqDom)} {ν : Fin 4}
+      (hy : y + unit _ ν ∈ YSigma (S := D.toSeqDom) C.eM n (D.torusRegion A₀)
+        (D.torusCubes (CubeSystem.parameterCubes A₀ t))) :
+      y.cast D.size_eq_N0.symm + unit _ ν ∈ (C.pi n hn).unionSites (A₀ ∪ B) := by
+    have h1 := hY hy
+    rwa [Site.cast_add_unit] at h1
+  -- the hypotheses for the cubes of `B` near the point
+  have hWc' : ∀ᶠ e in 𝓝 e₀, ∀ ν y, y ∈ YSigma (S := D.toSeqDom) C.eM n (D.torusRegion A₀)
+      (D.torusCubes (CubeSystem.parameterCubes A₀ t)) → y + unit _ ν ∈ YSigma (S := D.toSeqDom) C.eM n
+        (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ t)) →
+      ((F e).toQuad D).U ν y ∈ G.complexified := by
+    filter_upwards [hWc] with e he ν y hy _
+    change (F e).config.cast D.size_eq_N0 ν y ∈ G.complexified
+    rw [Config.cast_apply_eq]
+    exact he ν _ (hY hy)
+  have hUa' : ∀ ν y, y ∈ YSigma (S := D.toSeqDom) C.eM n (D.torusRegion A₀)
+      (D.torusCubes (CubeSystem.parameterCubes A₀ t)) → y + unit _ ν ∈ YSigma (S := D.toSeqDom) C.eM n
+        (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ t)) →
+      AnalyticAt ℂ (fun e ↦ (((F e).toQuad D).U ν y : Matrix (Fin N) (Fin N) ℂ)) e₀ := by
+    intro ν y hy hy'
+    refine (hWa ν _ (hY hy) (hY' hy')).congr (.of_forall fun e ↦ ?_)
+    change _ = ((F e).config.cast D.size_eq_N0 ν y : Matrix (Fin N) (Fin N) ℂ)
+    rw [Config.cast_apply_eq]
+  have hKa' : ∀ ν ρ y, y ∈ YSigma (S := D.toSeqDom) C.eM n (D.torusRegion A₀)
+      (D.torusCubes (CubeSystem.parameterCubes A₀ t)) → y + unit _ ν ∈ YSigma (S := D.toSeqDom) C.eM n
+        (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ t)) →
+      y + unit _ ρ ∈ YSigma (S := D.toSeqDom) C.eM n
+        (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ t)) →
+      y + unit _ ν + unit _ ρ ∈ YSigma (S := D.toSeqDom) C.eM n
+        (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ t)) →
+      AnalyticAt ℂ (fun e ↦ ((F e).toQuad D).K ν ρ y) e₀ := by
+    intro ν ρ y h₁ h₂ h₃ h₄
+    refine hKa ν ρ _ (hY h₁) (hY' h₂) (hY' h₃) ?_
+    have h5 := hY' h₄
+    rwa [Site.cast_add_unit] at h5
+  have hpa' : ∀ ν y, y ∈ YSigma (S := D.toSeqDom) C.eM n (D.torusRegion A₀)
+      (D.torusCubes (CubeSystem.parameterCubes A₀ t)) → y + unit _ ν ∈ YSigma (S := D.toSeqDom) C.eM n
+        (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ t)) →
+      AnalyticAt ℂ (fun e ↦ ((F e).toQuad D).p ν y) e₀ := by
+    intro ν y hy hy'
+    refine (hpa ν _ (hY hy) (hY' hy')).congr (.of_forall fun e ↦ ?_)
+    change _ = Form1.cast D.size_eq_N0 (F e).p ν y
+    rw [Form1.cast_apply_eq]
+  have hd : ∀ᶠ e in 𝓝 e₀, E.IsDefinedAt (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ t))
+      (D.torusParameters t) ((F e).toQuad D) := by
+    have h1 := (hdef t htB).isDefinedAt
+    refine ParameterFamilies.eventually_isDefinedAt (Φ := fun e ↦ (F e).toQuad D)
+      (s := fun _ ↦ D.torusParameters t) h1
+      (hlie.mono fun e he ↦ ⟨fun _ _ ↦ (G.lieCSubmodule hG).zero_mem, fun _ _ _ ↦ (he.1 _ _ _).1,
+        fun _ ↦ he.2.1 _, fun ν y ↦ ?_⟩) (hlie.mono fun e he _ _ _ ↦ (he.1 _ _ _).2) hWc'
+      (fun _ _ ↦ analyticAt_const) hUa' hKa' (fun y hy ↦ hψa _ (hY hy)) hpa'
+    change Form1.cast D.size_eq_N0 (F e).p ν y ∈ G.lieC
+    rw [Form1.cast_apply_eq]
+    exact he.2.2 _ _
+  filter_upwards [hlie, hd] with e he hd s' hs'
+  have hadm := hd.adm
+  rw [ySigma_torusRegion] at hadm
+  refine ⟨hs', fun _ _ _ ↦ (he.1 _ _ _).1, he.2.1, he.2.2, fun _ _ _ ↦ (he.1 _ _ _).2, hadm.mono fun y hy ↦ ?_⟩
+  refine CubeGrid.unionSites_mono (fun i hi ↦ ?_) hy
+  rcases Finset.mem_union.1 hi with hi | hi
+  · exact Finset.mem_union_left _ hi
+  · obtain ⟨hi₀, hi₁⟩ := CubeSystem.mem_parameterCubes.1 hi
+    exact Finset.mem_union_right _ (hmem (by_contra fun hiB ↦ hi₁ (hs'.eq_zero i hiB hi₀)) hi₀)
+
+/-- **The field on the cubes along a holomorphic family**, if it is defined with small data at all points near `e₀` (Core `def:chain-fields`, `prop:parameter-field`(iii), (iv)). -/
+theorem analyticAt_paramCubeField_of_eventually [CompactSpace G.carrier]
+    (hs : ∀ᶠ e in 𝓝 e₀, CubeSystem.IsCubeParameters κ A₀ B (s e))
+    (hsa : ∀ i ∈ B, AnalyticAt ℂ (fun e ↦ s e i) e₀)
+    (hdef : ∀ᶠ e in 𝓝 e₀, ∀ s' : (C.pi n hn).Idx → ℂ, CubeSystem.IsCubeParameters κ A₀ B s' →
+      D.IsCubeFieldDefined E A₀ s' (F e) B)
+    (h𝔟 : ∀ s' : (C.pi n hn).Idx → ℂ, CubeSystem.IsCubeParameters κ A₀ B s' →
+      ∀ᶠ e in 𝓝 e₀, D.IsSmallCubeData E A₀ s' (F e) 1 (𝔟 e))
     (hWc : ∀ᶠ e in 𝓝 e₀, ∀ μ x, x ∈ (C.pi n hn).unionSites (A₀ ∪ B) → (F e).config μ x ∈ G.complexified)
     (hWa : ∀ μ x, x ∈ (C.pi n hn).unionSites (A₀ ∪ B) → x + unit _ μ ∈ (C.pi n hn).unionSites (A₀ ∪ B) →
       AnalyticAt ℂ (fun e ↦ ((F e).config μ x : Matrix (Fin N) (Fin N) ℂ)) e₀)
@@ -614,35 +713,14 @@ theorem analyticAt_paramCubeField [CompactSpace G.carrier]
     rw [Form1.cast_apply_eq]
   have hd : ∀ᶠ e in 𝓝 e₀, E.IsDefinedAt (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ t))
       (D.torusParameters (s e)) ((F e).toQuad D) := by
-    have h1 := (hdef t htB).isDefinedAt
-    refine ParameterFamilies.eventually_isDefinedAt (Φ := fun e ↦ (F e).toQuad D)
-      (s := fun e ↦ D.torusParameters (s e)) ⟨h1.cells, fun c hc ↦
-        hs.self_of_nhds.norm_lt _ (gridIndex_notMem_of_mem_torusCubes hc), h1.lie, h1.skew, h1.adm⟩
-      (hlie.mono fun e he ↦ ⟨fun _ _ ↦ (G.lieCSubmodule hG).zero_mem, fun _ _ _ ↦ (he.1 _ _ _).1,
-        fun _ ↦ he.2.1 _, fun ν y ↦ ?_⟩) (hlie.mono fun e he _ _ _ ↦ (he.1 _ _ _).2) hWc' hsa' hUa' hKa'
-      (fun y hy ↦ hψa _ (hY hy)) hpa'
-    change Form1.cast D.size_eq_N0 (F e).p ν y ∈ G.lieC
-    rw [Form1.cast_apply_eq]
-    exact he.2.2 _ _
+    filter_upwards [hdef, hs] with e h1 hse
+    have h2 := (h1 t htB).isDefinedAt
+    exact ⟨h2.cells, fun c hc ↦ hse.norm_lt _ (gridIndex_notMem_of_mem_torusCubes hc), h2.lie, h2.skew, h2.adm⟩
   have hcm {c : LBond D.toSeqDom} (hc : c.1.2.1 ∈ ParameterFamilies.region D.toSeqDom C.eM n (D.torusRegion A₀)
       (D.torusCubes (CubeSystem.parameterCubes A₀ t))) :
       (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈ (C.pi n hn).unionSites (A₀ ∪ B) :=
     CubeGrid.unionSites_mono hX (centre_mem_of_mem_region hc)
-  have hb : ∀ᶠ e in 𝓝 e₀, E.IsSmallData (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ t)) 1
-      (ParameterFamilies.gaugeRow ((F e).toGauge D)⁻¹ (𝔟 e)) := by
-    refine ParameterFamilies.eventually_isSmallData
-      (𝔟 := fun e ↦ ParameterFamilies.gaugeRow ((F e).toGauge D)⁻¹ (𝔟 e)) hc (h𝔟 t htB)
-      (h𝔟c.mono fun e he c hc ↦ he c (hcm (ParameterFamilies.zSigma_subset_region hc))) fun c hc ↦ ?_
-    have hr := ParameterFamilies.zSigma_subset_region hc
-    have hx : BlockFormDirichlet.LayerBump.initialFine D.toSeqDom c ∈ YSigma (S := D.toSeqDom) C.eM n
-        (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ t)) := by
-      change D.toSeqDom.ef (BlockFormDirichlet.LayerBump.initialFine D.toSeqDom c) ∈
-        ParameterFamilies.region D.toSeqDom C.eM n (D.torusRegion A₀)
-          (D.torusCubes (CubeSystem.parameterCubes A₀ t))
-      rwa [BlockFormDirichlet.LayerBump.ef_initialFine]
-    exact analyticAt_Ad_inv
-      (k := fun e ↦ (F e).toGauge D (BlockFormDirichlet.LayerBump.initialFine D.toSeqDom c))
-      (X := fun e ↦ 𝔟 e c) (hka _ (hY hx)) (h𝔟a c (hcm hr))
+  have hb := h𝔟 t htB
   have H : AnalyticAt ℂ (fun e ↦ E.framedField (D.torusRegion A₀)
       (D.torusCubes (CubeSystem.parameterCubes A₀ t)) (D.torusParameters (s e)) ((F e).toQuad D)
       ((F e).toGauge D) (𝔟 e)) e₀ := by
@@ -667,6 +745,66 @@ theorem analyticAt_paramCubeField [CompactSpace G.carrier]
       exact hc' (Finset.mem_image_of_mem _ (CubeSystem.mem_parameterCubes.2
         ⟨(CubeSystem.mem_parameterCubes.1 hi).1, h3⟩))
   rw [paramCubeField, Form1.cast_apply_eq, ParameterFamilies.framedField, ParameterFamilies.framedField, h2]
+
+/-- **The field on the cubes along a holomorphic family** (Core `def:chain-fields`,
+`prop:parameter-field`(iii), (iv)): let the parameters live on the cubes of `B`, and let the frame and
+the data at `e₀` be those of the proposition for all parameters of this kind, the frame for the
+smaller local domains and the data with half the size.  If the parameters are holomorphic at `e₀`, and
+the frame and the data are so in the cubes of `B` and of the centre, then the field is holomorphic at
+`e₀`. -/
+theorem analyticAt_paramCubeField [CompactSpace G.carrier]
+    (hs : ∀ᶠ e in 𝓝 e₀, CubeSystem.IsCubeParameters κ A₀ B (s e))
+    (hsa : ∀ i ∈ B, AnalyticAt ℂ (fun e ↦ s e i) e₀)
+    (hc : 0 < E.c₁₂)
+    (hdef : ∀ s' : (C.pi n hn).Idx → ℂ, CubeSystem.IsCubeParameters κ A₀ B s' →
+      D.IsCubeFieldDefined E.shrink A₀ s' (F e₀) B)
+    (h𝔟 : ∀ s' : (C.pi n hn).Idx → ℂ, CubeSystem.IsCubeParameters κ A₀ B s' →
+      D.IsSmallCubeData E A₀ s' (F e₀) 2 (𝔟 e₀))
+    (hlie : ∀ᶠ e in 𝓝 e₀, (∀ μ ν x, (F e).K μ ν x ∈ G.lieC ∧ (F e).K μ ν x = -(F e).K ν μ x) ∧
+      (∀ x, (F e).ψ x ∈ G.lieC) ∧ ∀ μ x, (F e).p μ x ∈ G.lieC)
+    (h𝔟c : ∀ᶠ e in 𝓝 e₀, ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
+      (C.pi n hn).unionSites (A₀ ∪ B) → ParameterFamilies.gaugeRow ((F e).toGauge D)⁻¹ (𝔟 e) c ∈ G.lieC)
+    (hWc : ∀ᶠ e in 𝓝 e₀, ∀ μ x, x ∈ (C.pi n hn).unionSites (A₀ ∪ B) → (F e).config μ x ∈ G.complexified)
+    (hWa : ∀ μ x, x ∈ (C.pi n hn).unionSites (A₀ ∪ B) → x + unit _ μ ∈ (C.pi n hn).unionSites (A₀ ∪ B) →
+      AnalyticAt ℂ (fun e ↦ ((F e).config μ x : Matrix (Fin N) (Fin N) ℂ)) e₀)
+    (hKa : ∀ μ ν x, x ∈ (C.pi n hn).unionSites (A₀ ∪ B) →
+      x + unit _ μ ∈ (C.pi n hn).unionSites (A₀ ∪ B) → x + unit _ ν ∈ (C.pi n hn).unionSites (A₀ ∪ B) →
+      x + unit _ μ + unit _ ν ∈ (C.pi n hn).unionSites (A₀ ∪ B) →
+      AnalyticAt ℂ (fun e ↦ (F e).K μ ν x) e₀)
+    (hψa : ∀ x ∈ (C.pi n hn).unionSites (A₀ ∪ B), AnalyticAt ℂ (fun e ↦ (F e).ψ x) e₀)
+    (hpa : ∀ μ x, x ∈ (C.pi n hn).unionSites (A₀ ∪ B) → x + unit _ μ ∈ (C.pi n hn).unionSites (A₀ ∪ B) →
+      AnalyticAt ℂ (fun e ↦ (F e).p μ x) e₀)
+    (hka : ∀ x ∈ (C.pi n hn).unionSites (A₀ ∪ B),
+      AnalyticAt ℂ (fun e ↦ ((F e).gauge x : Matrix (Fin N) (Fin N) ℂ)) e₀)
+    (h𝔟a : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
+      (C.pi n hn).unionSites (A₀ ∪ B) → AnalyticAt ℂ (fun e ↦ 𝔟 e c) e₀) (μ : Fin 4) (x : Site C.size) :
+    AnalyticAt ℂ (fun e ↦ D.paramCubeField E A₀ (s e) (F e) (𝔟 e) μ x) e₀ := by
+  refine analyticAt_paramCubeField_of_eventually hs hsa (eventually_isCubeFieldDefined hdef hlie hWc hWa hKa hψa hpa)
+    (fun t htB ↦ ?_) hWc hWa hKa hψa hpa hka h𝔟a μ x
+  have hX : CubeSystem.fieldCubes A₀ t ⊆ A₀ ∪ B := htB.fieldCubes_subset
+  have hY {y : Site (SequenceAverages.N0 D.toSeqDom)}
+      (hy : y ∈ YSigma (S := D.toSeqDom) C.eM n (D.torusRegion A₀)
+        (D.torusCubes (CubeSystem.parameterCubes A₀ t))) :
+      y.cast D.size_eq_N0.symm ∈ (C.pi n hn).unionSites (A₀ ∪ B) := by
+    rw [ySigma_torusRegion] at hy
+    exact CubeGrid.unionSites_mono hX hy
+  have hcm {c : LBond D.toSeqDom} (hc : c.1.2.1 ∈ ParameterFamilies.region D.toSeqDom C.eM n (D.torusRegion A₀)
+      (D.torusCubes (CubeSystem.parameterCubes A₀ t))) :
+      (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈ (C.pi n hn).unionSites (A₀ ∪ B) :=
+    CubeGrid.unionSites_mono hX (centre_mem_of_mem_region hc)
+  refine ParameterFamilies.eventually_isSmallData
+    (𝔟 := fun e ↦ ParameterFamilies.gaugeRow ((F e).toGauge D)⁻¹ (𝔟 e)) hc (h𝔟 t htB)
+    (h𝔟c.mono fun e he c hc ↦ he c (hcm (ParameterFamilies.zSigma_subset_region hc))) fun c hc ↦ ?_
+  have hr := ParameterFamilies.zSigma_subset_region hc
+  have hx : BlockFormDirichlet.LayerBump.initialFine D.toSeqDom c ∈ YSigma (S := D.toSeqDom) C.eM n
+      (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ t)) := by
+    change D.toSeqDom.ef (BlockFormDirichlet.LayerBump.initialFine D.toSeqDom c) ∈
+      ParameterFamilies.region D.toSeqDom C.eM n (D.torusRegion A₀)
+        (D.torusCubes (CubeSystem.parameterCubes A₀ t))
+    rwa [BlockFormDirichlet.LayerBump.ef_initialFine]
+  exact analyticAt_Ad_inv
+    (k := fun e ↦ (F e).toGauge D (BlockFormDirichlet.LayerBump.initialFine D.toSeqDom c))
+    (X := fun e ↦ 𝔟 e c) (hka _ (hY hx)) (h𝔟a c (hcm hr))
 
 end DomainSeq
 

@@ -739,6 +739,7 @@ public import CoreLean.WilsonLoop.Core.ChainRegularLevel
 public import CoreLean.WilsonLoop.Core.ChainRegularPairs
 public import CoreLean.WilsonLoop.Core.ChainRegularTerm
 public import CoreLean.WilsonLoop.Core.ChainRelics
+public import CoreLean.WilsonLoop.Core.ChainRowsHolomorphic
 public import CoreLean.WilsonLoop.Core.ChainSecondArgument
 public import CoreLean.WilsonLoop.Core.ChainSecondBonds
 public import CoreLean.WilsonLoop.Core.ChainSecondBoundary
@@ -1406,6 +1407,7 @@ public import CoreLean.WilsonLoop.Core.FinerRealTerm
 public import CoreLean.WilsonLoop.Core.FinerSecondOrder
 public import CoreLean.WilsonLoop.Core.FinerSum
 public import CoreLean.WilsonLoop.Core.FinerTerm
+public import CoreLean.WilsonLoop.Core.FirstConfigFamily
 public import CoreLean.WilsonLoop.Core.FirstFieldBounds
 public import CoreLean.WilsonLoop.Core.FirstFixedPoint
 public import CoreLean.WilsonLoop.Core.FirstFormBound
@@ -2593,6 +2595,7 @@ public import CoreLean.WilsonLoop.Core.OperationArgumentFamily
 public import CoreLean.WilsonLoop.Core.OperationAverageFailure
 public import CoreLean.WilsonLoop.Core.OperationBareDensity
 public import CoreLean.WilsonLoop.Core.OperationBaseCurrent
+public import CoreLean.WilsonLoop.Core.OperationBoxesDefined
 public import CoreLean.WilsonLoop.Core.OperationChain
 public import CoreLean.WilsonLoop.Core.OperationCouplings
 public import CoreLean.WilsonLoop.Core.OperationExpansion
@@ -2608,6 +2611,7 @@ public import CoreLean.WilsonLoop.Core.OperationFieldAtTerm
 public import CoreLean.WilsonLoop.Core.OperationFields
 public import CoreLean.WilsonLoop.Core.OperationFirstArgument
 public import CoreLean.WilsonLoop.Core.OperationFirstField
+public import CoreLean.WilsonLoop.Core.OperationFirstFieldHolomorphic
 public import CoreLean.WilsonLoop.Core.OperationFlowBase
 public import CoreLean.WilsonLoop.Core.OperationGauge
 public import CoreLean.WilsonLoop.Core.OperationGaugeAction
@@ -2617,7 +2621,9 @@ public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.OperationLayerRatio
 public import CoreLean.WilsonLoop.Core.OperationLift
 public import CoreLean.WilsonLoop.Core.OperationLinkData
+public import CoreLean.WilsonLoop.Core.OperationLinkFamily
 public import CoreLean.WilsonLoop.Core.OperationLinkMaps
+public import CoreLean.WilsonLoop.Core.OperationLinkPoint
 public import CoreLean.WilsonLoop.Core.OperationLocality
 public import CoreLean.WilsonLoop.Core.OperationMember
 public import CoreLean.WilsonLoop.Core.OperationPairForms
@@ -2719,6 +2725,7 @@ public import CoreLean.WilsonLoop.Core.PairDirichletAverages
 public import CoreLean.WilsonLoop.Core.PairExtension
 public import CoreLean.WilsonLoop.Core.PairFamilies
 public import CoreLean.WilsonLoop.Core.PairFamiliesOpen
+public import CoreLean.WilsonLoop.Core.PairFieldHolomorphic
 public import CoreLean.WilsonLoop.Core.PairFlowBase
 public import CoreLean.WilsonLoop.Core.PairFrameGauge
 public import CoreLean.WilsonLoop.Core.PairGridGood
@@ -2876,6 +2883,7 @@ public import CoreLean.WilsonLoop.Core.PotentialsAtBackground
 public import CoreLean.WilsonLoop.Core.PotentialsAtZero
 public import CoreLean.WilsonLoop.Core.PreparatoryNumbers
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
+public import CoreLean.WilsonLoop.Core.PrincipalConstraintAnalytic
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintClose
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintDilation
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintLocality

@@ -43,7 +43,15 @@ theorem exists_forall_mul_exp_mul_pow_le (k : ℕ) (A : ℝ) {δ b : ℝ} (hδ :
   rw [mul_pow]
   field_simp
 
-/-- **The second field over the pairs of an argument** (Core, `prop:membership-operation`, its second field; `prop:parameter-field`(iii), (v), `lem:first-frame-admissible`, `lem:boundary-field-second`): let the first link have its conclusions with the constant `K₁` and with a number `ς` which is at least the constants of the reference field, of the boxes and of the base, and at most `C_m M⁷ρ₀(n)`. For small couplings the pair `(c₃, J(c₃))` of the first configuration has a frame with the transformation `k₃` of the link and with values in `G^c`, at which the field `𝐇₂` is defined, and the constraint field is small for every factor up to `b₀`. The field has its values in `𝔤^c`, in the gauge `k₃` it is at most a multiple of `ρ₀(n)/a₀` on every bond, and near the boundary of `Y₂` it has the profile of the layers with the constant `cb`.
+omit [CompactSpace G.carrier] in
+/-- A field which is defined at parameters `s'` is defined at all parameters which vanish where `s'` vanish: the conditions on the frame are conditions on the cubes of the field only (Core, `prop:parameter-field`). -/
+theorem DomainSeq.IsCubeFieldDefined.of_fieldCubes {C : CubeSystem} {n : ℕ} {hn : n ≤ C.k} {R : ℕ} [NeZero R] {e : ℕ} {he : e ≤ C.mT} {D : DomainSeq C.toScales e he R} {hG : G.LieInput} {κ : ℝ} {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {A₀ B₀ : Finset (C.pi n hn).Idx} {s s' : (C.pi n hn).Idx → ℂ} {F : PairFrame N C.size}
+    (h : D.IsCubeFieldDefined E A₀ s' F B₀) (hs : CubeSystem.IsCubeParameters κ A₀ B₀ s) (hsub : CubeSystem.fieldCubes A₀ s ⊆ CubeSystem.fieldCubes A₀ s') : D.IsCubeFieldDefined E A₀ s F B₀ :=
+  { h with
+    parameters := hs
+    adm := h.adm.mono fun _ hx ↦ CubeGrid.unionSites_mono hsub hx }
+
+/-- **The second field over the pairs of an argument** (Core, `prop:membership-operation`, its second field; `prop:parameter-field`(iii), (v), `lem:first-frame-admissible`, `lem:boundary-field-second`): let the first link have its conclusions with the constant `K₁` and with a number `ς` which is at least the constants of the reference field, of the boxes and of the base, and at most `C_m M⁷ρ₀(n)`. For small couplings the pair `(c₃, J(c₃))` of the first configuration has a frame with the transformation `k₃` of the link and with values in `G^c`, which does not depend on the parameters of the field `𝐇₂`, and in this frame the field is defined at all parameters of the pieces, and the constraint field is small for every factor up to `b₀`. The field has its values in `𝔤^c`, in the gauge `k₃` it is at most a multiple of `ρ₀(n)/a₀` on every bond, and near the boundary of `Y₂` it has the profile of the layers with the constant `cb`.
 The constants `C_b` and `C_m` are chosen before the block size `M`, which is large against them (Core, `eq:boundary-constants`). -/
 theorem forSmall_secondField [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) :
     ∃ KΛ : ℝ, 0 ≤ KΛ ∧ ∀ (b₀ K₁ : OperationConstants G B → ℝ) (Cm : OperationConstants G B → ℝ → ℝ), (∀ K, 1 ≤ K₁ K) →
@@ -51,7 +59,7 @@ theorem forSmall_secondField [ConnectedSpace G.carrier] (B : OperationBase G) (h
       ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ →
         ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n) (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
           (q : PairSize) (p : PairData S.Φ.D₀.toSeqDom N) (Fp : BaseForms N S.Φ.D₀.toSeqDom), S.IsMember q Cb 𝒟 Yp fc p Fp →
-          ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁),
+          ∀ D ∈ 𝒟,
           ∀ (Zr : MinimiserCentre G C.toScales) (A : S.t.1.label.ChainArguments N) (W₀ : Config N C.size) (form₀ 𝔄 y₃ : Form1 N C.size) (g₀ k₃ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)
             (h₀ : Finset (C.pi n S.t.1.label.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)) (Cfl Cl e t ϑ τ₀ ς : ℝ),
             form₀ = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom p.X) Fp.base) → W₀ = expMul (C.spacing 0 : ℂ) form₀ (S.A.centre.chainOf S.ξ.treated fc).base.toConfig →
@@ -62,7 +70,7 @@ theorem forSmall_secondField [ConnectedSpace G.carrier] (B : OperationBase G) (h
             ∃ F : PairFrame N C.size, F.gauge = k₃ ∧
               F.pairConfig = S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.t.1.label.linkSupport ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃) (S.A.centre.chainOf S.ξ.treated fc) A ∧
               (∀ μ x, F.pairEntry (C.spacing 0 : ℂ) μ x = current (C.spacing 0 : ℂ) S.A.𝔫.cubeTest.hG (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.t.1.label.linkSupport ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃) (S.A.centre.chainOf S.ξ.treated fc) A) μ x) ∧
-              (∀ μ x, F.config μ x ∈ G.complexified) ∧
+              (∀ μ x, F.config μ x ∈ G.complexified) ∧ ∀ s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁),
               (∀ b : ℝ, 1 ≤ b → b ≤ b₀ K →
                 outerWalkSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams, S.A.E.eW_le].IsCubeFieldDefined S.A.E.outer.shrink (S.t.1.label.chainFieldCentre (S.op n).toOperationParams S.ξ.treated D.Y₃) (pieceParameters D s).s₂ F (shrink 1 D.Y₃) ∧
                 outerWalkSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams, S.A.E.eW_le].IsSmallCubeData S.A.E.outer (S.t.1.label.chainFieldCentre (S.op n).toOperationParams S.ξ.treated D.Y₃) (pieceParameters D s).s₂ F b
@@ -137,7 +145,7 @@ theorem forSmall_secondField [ConnectedSpace G.carrier] (B : OperationBase G) (h
   have hτ : 0 < m / Q := div_pos hm₀ hQ₀
   have hle {x e : ℝ} (hx : x ≤ m / Q) (he₀ : 0 ≤ e) (he : e ≤ Q) : e * x ≤ m :=
     (mul_le_mul_of_nonneg_left hx he₀).trans ((mul_le_mul_of_nonneg_right he hτ.le).trans (mul_div_cancel₀ m hQ₀.ne').le)
-  refine ((forSmall_basic T (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ hτ (max 8 B.L)).and (forSmall_layerRadii T (by linarith only [h₁, h₂]) (by linarith only [h₂]) hτ)).mono fun a C hnum n S 𝒟 Yp fc q p Fp hA D hD s hs Zr A W₀ form₀ 𝔄 y₃ g₀ k₃ h₀ Cfl Cl e t ϑ τ₀ ς hform hW₀ hZ hout hcut hϑ hτ₀ htς hϑς hτς hΛς hς ↦ ?_
+  refine ((forSmall_basic T (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ hτ (max 8 B.L)).and (forSmall_layerRadii T (by linarith only [h₁, h₂]) (by linarith only [h₂]) hτ)).mono fun a C hnum n S 𝒟 Yp fc q p Fp hA D hD Zr A W₀ form₀ 𝔄 y₃ g₀ k₃ h₀ Cfl Cl e t ϑ τ₀ ς hform hW₀ hZ hout hcut hϑ hτ₀ htς hϑς hτς hΛς hς ↦ ?_
   obtain ⟨⟨hpos, hsm, -, -, hR⟩, hmono, -⟩ := hnum
   have hn : n ≤ C.k := S.t.1.label.ord_le
   have hCM : (C.M : ℝ) = M := by rw [hM, CubeSystem.M, S.hCL, S.hCe]; push_cast; rfl
@@ -249,7 +257,7 @@ theorem forSmall_secondField [ConnectedSpace G.carrier] (B : OperationBase G) (h
         (mul_le_mul_of_nonneg_left e₁ (hZb ▸ hZb₀)).trans (mul_le_mul_of_nonneg_right (le_abs_self _) e₂)
       linarith only [e₂, e₄, hεr]
   have hr₁ : r₀ ≤ (exists_secondField_boundary_frame (G := G) B.hr B.hG B.L).choose := hr₀ ▸ (min_le_left _ _).trans (min_le_right _ _)
-  have hr₂ : r₀ ≤ (DomainSeq.exists_minimiserAt_mem_complexified (G := G) B.hr B.hG B.L).choose := hr₀ ▸ (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  have hr₂ : r₀ ≤ (DomainSeq.exists_minimiserAt_mem_complexified (G := G) B.hr B.hG B.L).choose := hr₀ ▸ (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
   -- the first configuration has values in `G^c`
   have hc₃ : ∀ μ x, S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.t.1.label.linkSupport ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃) (S.A.centre.chainOf S.ξ.treated fc) A μ x ∈ G.complexified := by
     exact hcx G.carrier_le_complexified (S := C.toScales) S.hCL hmT (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).D' hmin.toMinimiserUniquenessHyp.two_mul_L_le
@@ -285,7 +293,26 @@ theorem forSmall_secondField [ConnectedSpace G.carrier] (B : OperationBase G) (h
     calc 24 + 2 * (200 * B.L) ≤ (20 + 2 * (200 * B.L)) * 2 := by omega
       _ ≤ (20 + 2 * (200 * B.L)) * B.L := Nat.mul_le_mul_left _ ((by norm_num : 2 ≤ 28).trans B.hL)
   have hcentre : S.t.1.label.chainFieldCentre (S.op n).toOperationParams S.ξ.treated D.Y₃ ⊆ shrink 1 D.Y₃ := S.A.h𝒳.chainFieldCentre_subset.trans (Label.labelFieldCentre_subset_shrink hu₃)
-  have hpar : CubeSystem.IsCubeParameters S.A.κ (S.t.1.label.chainFieldCentre (S.op n).toOperationParams S.ξ.treated D.Y₃) (shrink 1 D.Y₃) (pieceParameters D s).s₂ := by
+  have hpar : CubeSystem.IsCubeParameters S.A.κ (S.t.1.label.chainFieldCentre (S.op n).toOperationParams S.ξ.treated D.Y₃) (shrink 1 D.Y₃) ((shrink 1 D.Y₃).piecewise 1 0) := by
+    refine ⟨fun i hi _ ↦ Finset.piecewise_eq_of_notMem _ _ _ hi, fun i _ ↦ ?_⟩
+    rw [S.hκ]
+    by_cases hi : i ∈ shrink 1 D.Y₃
+    · rw [Finset.piecewise_eq_of_mem _ _ _ hi, Pi.one_apply, norm_one]
+      exact Real.one_lt_exp_iff.2 (one_pos.trans_le K.hκ₁)
+    · rw [Finset.piecewise_eq_of_notMem _ _ _ hi, Pi.zero_apply, norm_zero]
+      exact Real.exp_pos _
+  -- the frame
+  obtain ⟨F₀, hF₀, hs₀⟩ := hA.exists_baseCurrentForms (hρd ▸ hmono₀) (D := D) hY₄ hform hW₀ hτ₀ hout.isFlowBase.isBaseRep
+  rw [← hρd] at hs₀
+  rw [← hk₁] at hout
+  obtain ⟨F, hFk, hFc, hFe, hFm, hFB, hdefs₁⟩ := hout.exists_secondFieldFrame (K := A₀) (E := S.A.E.outer.shrink) (by rw [S.hCL]; exact hA₀) hZ.isReferenceField.mem_regularFields (by rw [hβν]; norm_num) hk₁ς n₅
+    (by linarith only [n₃, hm₃, hk₁ς, hτ₀]) hc₃ hF₀ hs₀ hadm hsup.outer_domain hroom hcentre hpar
+  have hkc (x : Site C.size) : F.gauge x ∈ G.lieCStabilizer := by
+    rw [hFk]
+    exact G.complexified_le_lieCStabilizer B.hG ((sup_le G.carrier_le_complexified le_rfl) (hout.isFirstConfig.gauge_mem x))
+  refine ⟨F, hFk, hFc, hFe, hFm, fun s hs ↦ ?_⟩
+  -- the parameters of a piece
+  have hpar' : CubeSystem.IsCubeParameters S.A.κ (S.t.1.label.chainFieldCentre (S.op n).toOperationParams S.ξ.treated D.Y₃) (shrink 1 D.Y₃) (pieceParameters D s).s₂ := by
     refine ⟨fun i hi _ ↦ Finset.piecewise_eq_of_notMem _ _ _ hi, fun i _ ↦ ?_⟩
     rw [S.hκ]
     by_cases hi : i ∈ shrink 1 D.Y₃
@@ -293,12 +320,16 @@ theorem forSmall_secondField [ConnectedSpace G.carrier] (B : OperationBase G) (h
       exact ((norm_le_pi_norm (s 1) i).trans (norm_le_pi_norm s 1)).trans_lt (mem_ball_zero_iff.1 hs)
     · rw [show (pieceParameters D s).s₂ i = 0 from Finset.piecewise_eq_of_notMem _ _ _ hi, norm_zero]
       exact Real.exp_pos _
-  -- the frame
-  obtain ⟨F₀, hF₀, hs₀⟩ := hA.exists_baseCurrentForms (hρd ▸ hmono₀) (D := D) hY₄ hform hW₀ hτ₀ hout.isFlowBase.isBaseRep
-  rw [← hρd] at hs₀
-  rw [← hk₁] at hout
-  obtain ⟨F, hFk, hFc, hFe, hFm, hFB, hdefs⟩ := hout.exists_secondFieldFrame (K := A₀) (E := S.A.E.outer.shrink) (by rw [S.hCL]; exact hA₀) hZ.isReferenceField.mem_regularFields (by rw [hβν]; norm_num) hk₁ς n₅
-    (by linarith only [n₃, hm₃, hk₁ς, hτ₀]) hc₃ hF₀ hs₀ hadm hsup.outer_domain hroom hcentre hpar
+  have hdefs := hdefs₁.of_fieldCubes hpar' fun i hi ↦ by
+    rcases mem_union.1 hi with hi | hi
+    · exact mem_union_left _ hi
+    · obtain ⟨hi₀, hi₁⟩ := CubeSystem.mem_parameterCubes.1 hi
+      refine mem_union_right _ (CubeSystem.mem_parameterCubes.2 ⟨hi₀, ?_⟩)
+      have hi₂ : i ∈ shrink 1 D.Y₃ := by
+        by_contra h
+        exact hi₁ (Finset.piecewise_eq_of_notMem _ _ _ h)
+      rw [Finset.piecewise_eq_of_mem _ _ _ hi₂]
+      exact one_ne_zero
   have hdef := hdefs.of_shrink
   -- the boxes
   have hfa : ∀ (r' : ℝ) (hr' : G.IsLogRadius r'), r' = B.r → fieldAverage C.toScales B.hr n hn (S.A.centre.chainOf S.ξ.treated fc).base = fieldAverage C.toScales hr' n hn (S.A.centre.chainOf S.ξ.treated fc).base := by
@@ -335,10 +366,7 @@ theorem forSmall_secondField [ConnectedSpace G.carrier] (B : OperationBase G) (h
     rw [hX]
     ring
   have hdata (b : ℝ) (hb₁ : 1 ≤ b) (hb : b * X ≤ S.A.E.outer.c₁₂) := hfin b hb₁ ((hroom' b (zero_le_one.trans hb₁)).trans hb)
-  have hkc (x : Site C.size) : F.gauge x ∈ G.lieCStabilizer := by
-    rw [hFk]
-    exact G.complexified_le_lieCStabilizer B.hG ((sup_le G.carrier_le_complexified le_rfl) (hout.isFirstConfig.gauge_mem x))
-  refine ⟨F, hFk, hFc, hFe, hFm, fun b hb hb' ↦ ⟨hdefs, (hdata b hb (hbX b (hb'.trans (hbm ▸ le_max_left _ _)))).1⟩, fun μ x ↦ DomainSeq.paramCubeField_mem_lieC (hkc x) μ, fun μ x ↦ ?_, fun x hx hx' ↦ ?_⟩
+  refine ⟨fun b hb hb' ↦ ⟨hdefs, (hdata b hb (hbX b (hb'.trans (hbm ▸ le_max_left _ _)))).1⟩, fun μ x ↦ DomainSeq.paramCubeField_mem_lieC (hkc x) μ, fun μ x ↦ ?_, fun x hx hx' ↦ ?_⟩
   · -- the field on every bond
     have hc₀' : 0 < S.A.E.outer.c₁₂ := hc₁₂ ▸ K.Wc.c₁₂_pos
     have hX₁ : X ≤ S.A.E.outer.c₁₂ := by
