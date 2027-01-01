@@ -801,6 +801,7 @@ public import CoreLean.WilsonLoop.Core.CoefficientOfForm
 public import CoreLean.WilsonLoop.Core.Collar
 public import CoreLean.WilsonLoop.Core.CollarCount
 public import CoreLean.WilsonLoop.Core.CollarFlow
+public import CoreLean.WilsonLoop.Core.CollarFlowBase
 public import CoreLean.WilsonLoop.Core.CollarLayers
 public import CoreLean.WilsonLoop.Core.CollarResponse
 public import CoreLean.WilsonLoop.Core.CollarStageAction
@@ -1415,6 +1416,7 @@ public import CoreLean.WilsonLoop.Core.FlowBaseSegment
 public import CoreLean.WilsonLoop.Core.FlowCurrent
 public import CoreLean.WilsonLoop.Core.FlowDatum
 public import CoreLean.WilsonLoop.Core.FlowExcessFamily
+public import CoreLean.WilsonLoop.Core.FlowGaugeOutside
 public import CoreLean.WilsonLoop.Core.FlowHolomorphic
 public import CoreLean.WilsonLoop.Core.FlowHolomorphicInputs
 public import CoreLean.WilsonLoop.Core.FlowHolomorphicStep
