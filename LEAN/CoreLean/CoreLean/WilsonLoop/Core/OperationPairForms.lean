@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ExplicitPairRep
 public import CoreLean.WilsonLoop.Core.FirstLinkUnitNorm
-public import CoreLean.WilsonLoop.Core.OperationArgumentFamily
+public import CoreLean.WilsonLoop.Core.OperationMember
 public import CoreLean.WilsonLoop.Core.OperationPieceGeometry
 public import CoreLean.WilsonLoop.Core.OuterOperationMargins
 
@@ -14,8 +14,8 @@ Core, `def:evaluation-pairs`, `def:chain-base`(iii), `prop:first-configuration`:
 ## Main statements
 
 * `DomainSeq.cast_restrictOn_bounds`: the bounds of a form on the domain of a pair, on the lattice of the label.
-* `OperationSetting.IsArgumentFamily.forms`: **the two forms of a member of the family**.
-* `OperationSetting.IsArgumentFamily.isBoxArgument`: **the hypotheses on the boxes**.
+* `OperationSetting.IsMember.forms`: **the two forms of a pair of an argument**.
+* `OperationSetting.IsMember.isBoxArgument`: **the hypotheses on the boxes**.
 -/
 
 @[expose] public section
@@ -78,39 +78,37 @@ theorem DomainSeq.cast_restrictOn_bounds (hG : G.LieInput) {C : CubeSystem} {R�
     rw [e₃]
     exact h₁
 
-namespace OperationSetting.IsArgumentFamily
+namespace OperationSetting.IsMember
 
 variable [CompactSpace G.carrier] {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} {S : OperationSetting G K T f c ϖ a C n} {Cb : ℝ} {𝒟 : Set S.t.1.label.ChainDomains} {Yp : Finset (C.pi n S.t.1.label.ord_le).Idx}
-  {fc : Finset (C.pi n S.t.1.label.ord_le).Idx → Label.ComponentFields C n (S.op n).toOperationParams G} {p : PairData S.Φ.D₀.toSeqDom N} {Pz : ℂ → PairData S.Φ.D₀.toSeqDom N} {Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom}
+  {fc : Finset (C.pi n S.t.1.label.ord_le).Idx → Label.ComponentFields C n (S.op n).toOperationParams G} {p : PairData S.Φ.D₀.toSeqDom N} {Fp : BaseForms N S.Φ.D₀.toSeqDom} {q : PairSize}
 
-/-- **The two forms of a member of the family** (Core, `def:evaluation-pairs`, `def:chain-base`(iii)): the form `𝐒₀` of the base and the form `A'` of the pair, continued by zero, have values in `𝔤^c`, and in the layer `m` of the new sequence they are at most `ρ_{1,m}/a_m`, with the first differences of `𝐒₀` at most `ρ_{1,m}/a_m²` in
+/-- **The two forms of a pair of an argument** (Core, `def:evaluation-pairs`, `def:chain-base`(iii)): the form `𝐒₀` of the base and the form `A'` of the pair, continued by zero, have values in `𝔤^c`, and in the layer `m` of the new sequence they are at most `ρ_{1,m}/a_m`, with the first differences of `𝐒₀` at most `ρ_{1,m}/a_m²` in
 the domain of the pair; and the pair is `𝐔 = e^{ia₀A'}U` on every bond. -/
-theorem forms (hA : S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz) {y : ℝ} (hy : y ∈ Set.Icc (-1 : ℝ) 1) {T₀ : Finset (Site C.size)} (hT₀ : T₀ = (C.pi n S.t.1.label.ord_le).unionSites Yp ∩ (S.t.1.label.support ∪ S.t.1.label.treatedRegion S.ξ.treated)) {form₀ A' : Form1 N C.size}
-    (h₀ : form₀ = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom (Pz (y * Complex.I)).X) (Fz (y * Complex.I)).base)) (hA' : A' = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom (Pz (y * Complex.I)).X) (Fz (y * Complex.I)).A)) :
+theorem forms (hA : S.IsMember q Cb 𝒟 Yp fc p Fp) {T₀ : Finset (Site C.size)} (hT₀ : T₀ = (C.pi n S.t.1.label.ord_le).unionSites Yp ∩ (S.t.1.label.support ∪ S.t.1.label.treatedRegion S.ξ.treated)) {form₀ A' : Form1 N C.size}
+    (h₀ : form₀ = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom p.X) Fp.base)) (hA' : A' = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom p.X) Fp.A)) :
     (∀ μ x, form₀ μ x ∈ G.lieC ∧ C.spacing ((S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc x) * ‖form₀ μ x‖ ≤ S.Φ.ρ.ρ₁ ((S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc x)) ∧
       (∀ μ ν x, plaqCorners x μ ν ⊆ T₀ → C.spacing ((S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc x) ^ 2 * ‖gradU (C.spacing 0 : ℂ) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig form₀ (μ, ν) x‖ ≤ S.Φ.ρ.ρ₁ ((S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc x)) ∧
       (∀ μ x, A' μ x ∈ G.lieC ∧ C.spacing ((S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc x) * ‖A' μ x‖ ≤ S.Φ.ρ.ρ₁ ((S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc x)) ∧
-      (Pz (y * Complex.I)).Ub.cast S.Φ.D₀.size_eq_N0.symm = expMul (C.spacing 0 : ℂ) A' (S.A.centre.chainOf S.ξ.treated fc).base.toConfig := by
-  obtain ⟨P, hP⟩ : ∃ P, P = Pz (y * Complex.I) := ⟨_, rfl⟩
-  obtain ⟨F, hF⟩ : ∃ F, F = Fz (y * Complex.I) := ⟨_, rfl⟩
-  obtain ⟨hPj, hPΩ, hPX, hPU⟩ := hA.fixed (y * Complex.I)
-  obtain ⟨⟨ro, tw, Ro, -, hbase⟩, hE⟩ := hA.mem y hy
-  have hoff := hA.off (y * Complex.I)
-  rw [← hP] at hPj hPΩ hPX hPU hoff h₀ hA' ⊢
-  rw [← hP, ← hF] at hE hbase
+      p.Ub.cast S.Φ.D₀.size_eq_N0.symm = expMul (C.spacing 0 : ℂ) A' (S.A.centre.chainOf S.ξ.treated fc).base.toConfig := by
+  obtain ⟨P, hP⟩ : ∃ P, P = p := ⟨_, rfl⟩
+  obtain ⟨F, hF⟩ : ∃ F, F = Fp := ⟨_, rfl⟩
+  have hPj := hA.order
+  have hoff := hA.off
+  have hE := hA.explicit
+  have hform := hA.base
+  have hXP := hA.set
+  have hΩP := hA.domains
+  have hUP := hA.gauge
+  rw [← hT₀] at hXP
+  rw [← hP] at hPj hXP hΩP hUP hoff h₀ hA' ⊢
+  rw [← hP, ← hF] at hE hform
   rw [← hF] at h₀ hA'
-  dsimp only at hE
   have hv : S.Φ.ρ.IsValid N S.Φ.D₀.toSeqDom.L := S.hΦ.valid
-  replace hPj : P.j = n := hPj.trans hA.order
-  have hXP : P.X = C.toScales.toTorus T₀ := by rw [hT₀]; exact hPX.trans hA.set
-  have hΩP : ∀ i, P.Ω i = C.toScales.toTorus ((S.A.h𝒳.chainNewSeq S.A.hL).Ω i) := fun i ↦ (congrFun hPΩ i).trans (hA.domains i)
-  have hUP : P.U = (S.A.centre.chainOf S.ξ.treated fc).base.toConfig.cast S.Φ.D₀.size_eq_N0 := hPU.trans hA.gauge
   have hsc (x : Site C.size) : (S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc x ≤ P.j := by
     rw [hPj]
     exact (S.A.h𝒳.chainNewSeq S.A.hL).sc_le_of_notMem (by simp [Label.AreSmallOld.chainNewSeq_Ω_succ (h𝒳 := S.A.h𝒳) (hL := S.A.hL)])
-  have hfac {i : ℕ} (hi : i ≤ P.j) : S.Φ.ρ.factor .strict P.j i * S.Φ.ρ.ρ₁ i ≤ S.Φ.ρ.ρ₁ i := mul_le_of_le_one_left (hv.ρ₁_nonneg i) (hv.factor_mem .strict hi).2
-  have hform := hbase.form
-  dsimp only at hform
+  have hfac {i : ℕ} (hi : i ≤ P.j) : S.Φ.ρ.factor q P.j i * S.Φ.ρ.ρ₁ i ≤ S.Φ.ρ.ρ₁ i := mul_le_of_le_one_left (hv.ρ₁_nonneg i) (hv.factor_mem q hi).2
   rw [hXP, hUP] at hform hE
   rw [hXP] at h₀ hA'
   rw [← hT₀] at hoff
@@ -131,9 +129,9 @@ theorem forms (hA : S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz) {y : ℝ} (hy : y 
     rw [h₂, smul_zero, expU_zero, one_mul]
     exact hoff (μ, x) hx
 
-/-- **The hypotheses on the boxes at a member of the family** (Core, `prop:first-configuration`): for a set `Y₃` of cubes in the domain of the pair, `ε = C_bρ_{1,n}`, and every constant `C₃` with `2C₃ ≤ C_b`, if `2C_α ≤ C_b` and `ρ_{0,n}` is below the constant of the averages. In the components the form `A'` is at most `ρ_{1,n}/a_n`. -/
-theorem isBoxArgument (hA : S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz) {y : ℝ} (hy : y ∈ Set.Icc (-1 : ℝ) 1) {C₃ ε : ℝ} (hC₃ : 0 ≤ C₃) (hCb₃ : 2 * C₃ ≤ Cb) (hCα : 2 * K.Cα ≤ Cb) (hε : ε = Cb * S.Φ.ρ.ρ₁ n) (hreg : S.Φ.ρ.ρ₀ n ≤ regAvgSmallConst G B.r B.L) {Y₃ : Finset (C.pi n S.t.1.label.ord_le).Idx} (hY₃ : Y₃ ⊆ Yp)
-    {A' : Form1 N C.size} (hA' : A' = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom (Pz (y * Complex.I)).X) (Fz (y * Complex.I)).A)) :
+/-- **The hypotheses on the boxes at a pair of an argument** (Core, `prop:first-configuration`): for a set `Y₃` of cubes in the domain of the pair, `ε = C_bρ_{1,n}`, and every constant `C₃` with `2C₃ ≤ C_b`, if `2C_α ≤ C_b` and `ρ_{0,n}` is below the constant of the averages. In the components the form `A'` is at most `ρ_{1,n}/a_n`. -/
+theorem isBoxArgument (hA : S.IsMember q Cb 𝒟 Yp fc p Fp) {C₃ ε : ℝ} (hC₃ : 0 ≤ C₃) (hCb₃ : 2 * C₃ ≤ Cb) (hCα : 2 * K.Cα ≤ Cb) (hε : ε = Cb * S.Φ.ρ.ρ₁ n) (hreg : S.Φ.ρ.ρ₀ n ≤ regAvgSmallConst G B.r B.L) {Y₃ : Finset (C.pi n S.t.1.label.ord_le).Idx} (hY₃ : Y₃ ⊆ Yp)
+    {A' : Form1 N C.size} (hA' : A' = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom p.X) Fp.A)) :
     S.t.1.label.IsBoxArgument (S.op n) S.ξ.treated S.A.𝔫 S.A.R B.hr K.c₉ K.B₈ (B.Kd.trivialRadius B.Kₘ.a₁v) B.Kd.B₆ C₃ ε Y₃ (S.A.centre.chainOf S.ξ.treated fc).base A' S.A.centre.box ∧
       ∀ X ∈ S.ξ.treated, ∀ b ∈ bondsIn ((C.pi n S.t.1.label.ord_le).unionSites X), C.spacing n * ‖A' b.1 b.2‖ ≤ S.Φ.ρ.ρ₁ n := by
   obtain ⟨T₀, hT₀⟩ : ∃ T₀ : Finset (Site C.size), T₀ = (C.pi n S.t.1.label.ord_le).unionSites Yp ∩ (S.t.1.label.support ∪ S.t.1.label.treatedRegion S.ξ.treated) := ⟨_, rfl⟩
@@ -143,25 +141,23 @@ theorem isBoxArgument (hA : S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz) {y : ℝ} 
   have hs {X : Finset (C.pi n S.t.1.label.ord_le).Idx} (hX : X ∈ S.ξ.treated) {x : Site C.size} (hx : x ∈ (C.pi n S.t.1.label.ord_le).unionSites X) : (S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc x = n :=
     le_antisymm ((S.A.h𝒳.chainNewSeq S.A.hL).sc_le_of_notMem (by simp [Label.AreSmallOld.chainNewSeq_Ω_succ (h𝒳 := S.A.h𝒳) (hL := S.A.hL)])) (((S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.mem_iff x n).1 (S.A.h𝒳.unionSites_subset_chainNewSeq_Ω S.A.hL hX hx))
   have hA'n : ∀ X ∈ S.ξ.treated, ∀ b ∈ bondsIn ((C.pi n S.t.1.label.ord_le).unionSites X), C.spacing n * ‖A' b.1 b.2‖ ≤ S.Φ.ρ.ρ₁ n := fun X hX b hb ↦ by
-    have h₁ := ((hA.forms hy hT₀ rfl hA').2.2.1 b.1 b.2).2
+    have h₁ := ((hA.forms hT₀ rfl hA').2.2.1 b.1 b.2).2
     rwa [hs hX (mem_bondsIn.1 hb).1] at h₁
   refine ⟨⟨fun X hX hXY ↦ ?_, fun X hX hXY b hb ↦ ?_, fun X hX hXY ↦ by rw [hε]; exact hA.box X hX (hXY.trans hY₃)⟩, hA'n⟩
-  · obtain ⟨hPj, hPΩ, hPX, hPU⟩ := hA.fixed (y * Complex.I)
-    have hE := (hA.mem y hy).2
-    dsimp only at hE
-    rw [hPj.trans hA.order, hPX.trans (hA.set.trans (congrArg C.toScales.toTorus hT₀.symm)), hPU.trans hA.gauge] at hE
+  · have hE := hA.explicit
+    rw [hA.order, hA.set.trans (congrArg C.toScales.toTorus hT₀.symm), hA.gauge] at hE
     have hXT : (C.pi n S.t.1.label.ord_le).unionSites X ⊆ T₀ := hT₀ ▸ subset_inter (CubeGrid.unionSites_mono (hXY.trans hY₃)) fun x hx ↦ mem_union_right _ (Label.mem_treatedRegion.2 ⟨X, hX, hx⟩)
     refine (Scales.plaqSmallOn_fieldAverage (S := C.toScales) B.hr hn (Label.isUnion_cells_unionSites S.t.1.label X) (hv.ρ₀_nonneg n) (hreg.trans_eq (by rw [show C.L = B.L from S.hCL])) fun q hq ↦ ?_).mono ?_
     · obtain ⟨x, μ, ν⟩ := q
       obtain ⟨hlt, hc⟩ := mem_plaquettesIn.1 hq
-      have hlay : InLayer S.Φ.D₀.toSeqDom (Pz (y * Complex.I)).Ω n n (x.cast S.Φ.D₀.size_eq_N0) := by
+      have hlay : InLayer S.Φ.D₀.toSeqDom p.Ω n n (x.cast S.Φ.D₀.size_eq_N0) := by
         refine ⟨le_rfl, ?_, fun h ↦ absurd h (lt_irrefl n)⟩
-        rw [(congrFun hPΩ n).trans (hA.domains n)]
+        rw [hA.domains n]
         exact S.Φ.D₀.ef_cast_mem_toTorus_iff.2 (S.A.h𝒳.unionSites_subset_chainNewSeq_Ω S.A.hL hX (hc (mem_plaqCorners_self x μ ν)))
       have hp := hE.plaq_real n (x.cast S.Φ.D₀.size_eq_N0) hlay μ ν hlt.ne ((plaqIn_fineSet_cast_iff (S.Φ.D₀.ef_preimage_toTorus T₀)).2 (hc.trans hXT))
       rw [plaq_cast, S.Φ.D₀.a0_toSeqDom, S.Φ.D₀.sp_toSeqDom] at hp
       rw [coe_plaqDev]
-      exact hp.trans (mul_le_mul_of_nonneg_right (mul_le_of_le_one_left (hv.ρ₀_nonneg n) (hv.factor_mem .strict le_rfl).2) (sq_nonneg _))
+      exact hp.trans (mul_le_mul_of_nonneg_right (mul_le_of_le_one_left (hv.ρ₀_nonneg n) (hv.factor_mem q le_rfl).2) (sq_nonneg _))
     · have h₄ : S.Φ.ρ.ρ₀ n ≤ K.Cα * S.Φ.ρ.ρ₁ n := (hv.ρ₀_le n).trans_eq (by rw [S.hρ]; rfl)
       have h₅ : 2 * K.Cα * S.Φ.ρ.ρ₁ n ≤ Cb * S.Φ.ρ.ρ₁ n := mul_le_mul_of_nonneg_right hCα hρ₁
       rw [hε]
@@ -169,7 +165,7 @@ theorem isBoxArgument (hA : S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz) {y : ℝ} 
   · rw [hε]
     exact (mul_le_mul_of_nonneg_left (hA'n X hX b hb) (by linarith only [hC₃])).trans (mul_le_mul_of_nonneg_right hCb₃ hρ₁)
 
-end OperationSetting.IsArgumentFamily
+end OperationSetting.IsMember
 
 end CoreLean.WilsonLoop
 

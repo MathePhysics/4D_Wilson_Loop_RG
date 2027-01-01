@@ -58,7 +58,7 @@ theorem HasSupportMovedMinimiser.exists_firstLinkBase [ConnectedSpace G.carrier]
       IsRegularData 𝔫.cubeTest.hr (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)) ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) (h𝒳.firstLink 𝔫.toBoundaryParams hL Z).data nb.ε →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG ((C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd nb.ε (h𝒳.firstLink 𝔫.toBoundaryParams hL Z).data (h𝒳.firstLink 𝔫.toBoundaryParams hL Z) →
       (∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ ℓ.treatedBoxBonds P X, Z.boxField.toConfig b.1 b.2 = ℓ.boxPairBackgroundAt P X 𝔫 (R X) s (z X) (fieldAverage C.toScales 𝔫.cubeTest.hr n ℓ.ord_le Z.base).toConfig b.1 b.2) →
-      ∃ Zr : MinimiserCentre G C.toScales, h𝒳.IsFirstCentre hL 𝔫 R s ν Y z Zr Z (CR * α) ∧
+      ∃ Zr : MinimiserCentre G C.toScales, h𝒳.IsFirstCentre hL 𝔫 R s ν Y z Zr Z (CR * α) ∧ Zr.radius = Kd.Cd * nb.ε ∧
         -- the pairs
         ∀ {R₀ : ℕ} [NeZero R₀] (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₀) {αr : ℕ → ℝ} {Kreg : ℝ} {reg : ℕ → ℝ} {Q : PairSetting hG D₀.toSeqDom} {ρ : StepRadii} {σ : PairSize} {p : PairData D₀.toSeqDom N × BaseForms N D₀.toSeqDom}, Q.βd = ν.βd →
         p ∈ formedSet Q ρ (stepRoots hG D₀.toSeqDom αr (rootBases K hr hG nb Kreg reg D₀)) σ → p.1.j = n → (∀ i, p.1.Ω i = C.toScales.toTorus ((h𝒳.chainNewSeq hL).Ω i)) → p.1.X = C.toScales.toTorus ((C.pi n ℓ.ord_le).unionSites Yp ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)) →
@@ -72,7 +72,7 @@ theorem HasSupportMovedMinimiser.exists_firstLinkBase [ConnectedSpace G.carrier]
   have hXT : (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).X ⊆ (C.pi n ℓ.ord_le).unionSites Yp ∩ (ℓ.supportPlus ∪ ℓ.treatedRegion 𝒳) := inter_subset_inter_right hYp
   obtain ⟨Zr, -, h₂, h₃⟩ := MinimiserConstants.exists_isFirstCentre (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (ν := ν) (Y := Y) (R := R) (s := s) (z := z) (Z := Z) (T := (C.pi n ℓ.ord_le).unionSites Yp ∩ (ℓ.supportPlus ∪ ℓ.treatedRegion 𝒳)) hS hK hMc hR h𝔫 hn hY hν₀ hν₁ hε hCd' hνr hνb hα hαR
     (by rw [hCL]; exact hαc) (by rw [hCL]; exact hαε) hXT hreg hax hdata hcen hbox
-  refine ⟨Zr, h₃, ?_⟩
+  refine ⟨Zr, h₃, h₂.radius_eq, ?_⟩
   intro R₀ _ D₀ αr Kreg reg Q ρ σ p hQ hp hpj hpΩ hpX hpU a tb ha hac haε hαr htb htbc hρ hAε hAν
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq

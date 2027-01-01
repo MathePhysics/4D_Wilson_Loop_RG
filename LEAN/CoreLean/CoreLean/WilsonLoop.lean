@@ -1307,6 +1307,7 @@ public import CoreLean.WilsonLoop.Core.ExplicitFamilyOpen
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.ExplicitLocal
 public import CoreLean.WilsonLoop.Core.ExplicitMove
+public import CoreLean.WilsonLoop.Core.ExplicitNearSegment
 public import CoreLean.WilsonLoop.Core.ExplicitOpen
 public import CoreLean.WilsonLoop.Core.ExplicitPairRep
 public import CoreLean.WilsonLoop.Core.ExplicitRepresentative
@@ -2616,7 +2617,9 @@ public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.OperationLayerRatio
 public import CoreLean.WilsonLoop.Core.OperationLift
 public import CoreLean.WilsonLoop.Core.OperationLinkData
+public import CoreLean.WilsonLoop.Core.OperationLinkMaps
 public import CoreLean.WilsonLoop.Core.OperationLocality
+public import CoreLean.WilsonLoop.Core.OperationMember
 public import CoreLean.WilsonLoop.Core.OperationPairForms
 public import CoreLean.WilsonLoop.Core.OperationPairMove
 public import CoreLean.WilsonLoop.Core.OperationPieceGeometry
@@ -2760,6 +2763,7 @@ public import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
 public import CoreLean.WilsonLoop.Core.ParameterCoefficientSchwarz
 public import CoreLean.WilsonLoop.Core.ParameterExpansion
 public import CoreLean.WilsonLoop.Core.ParameterFamilies
+public import CoreLean.WilsonLoop.Core.ParameterFamiliesShrink
 public import CoreLean.WilsonLoop.Core.ParameterFamilyFields
 public import CoreLean.WilsonLoop.Core.ParameterFamilyFrames
 public import CoreLean.WilsonLoop.Core.ParameterFamilyGradient
@@ -2770,6 +2774,7 @@ public import CoreLean.WilsonLoop.Core.ParameterFamilyTerms
 public import CoreLean.WilsonLoop.Core.ParameterFieldAtOne
 public import CoreLean.WilsonLoop.Core.ParameterFieldComponents
 public import CoreLean.WilsonLoop.Core.ParameterFieldDecay
+public import CoreLean.WilsonLoop.Core.ParameterFieldHolomorphic
 public import CoreLean.WilsonLoop.Core.ParameterFieldOnCubes
 public import CoreLean.WilsonLoop.Core.ParameterFieldOnSupport
 public import CoreLean.WilsonLoop.Core.ParameterLocalisation
@@ -4166,6 +4171,7 @@ public import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
 public import CoreLean.WilsonLoop.Core.UnitBondProjOne
 public import CoreLean.WilsonLoop.Core.UnitBound
 public import CoreLean.WilsonLoop.Core.UnitBoundCentre
+public import CoreLean.WilsonLoop.Core.UnitBoundaryCutoff
 public import CoreLean.WilsonLoop.Core.UnitBprime
 public import CoreLean.WilsonLoop.Core.UnitCentralMapAnalytic
 public import CoreLean.WilsonLoop.Core.UnitCentralMapStencil

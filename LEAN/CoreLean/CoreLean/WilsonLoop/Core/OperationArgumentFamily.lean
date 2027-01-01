@@ -7,7 +7,7 @@ public import CoreLean.WilsonLoop.Core.OperationFields
 
 Core, `prop:membership-operation`: the pairs from the real pairs to an argument, over the gauge field at which the chain of an operation is centred.
 
-* `OperationSetting.IsArgumentFamily`.
+* `OperationSetting.IsArgumentChain`, `OperationSetting.IsArgumentFamily`.
 -/
 
 @[expose] public section
@@ -27,10 +27,9 @@ namespace OperationSetting
 
 variable (S : OperationSetting G K T f c ϖ a C n)
 
-/-- **A family of pairs from the real pairs to an argument of an operation** (Core, `prop:membership-operation`): the pairs lie in `𝔈_n(Y; θρ)` for the new sequence, over the gauge field at which the chain is centred, and the fields `fc`
+/-- **The chain of an argument of an operation** (Core, `prop:membership-operation`): the stages of the chain on the domain `Y` of the pair, the centres of the boxes, and the gauge field at which the chain is centred, with its regularity, without the pair itself. The fields `fc`
 of the treated components are those of a point of the operation. -/
-structure IsArgumentFamily (Cb : ℝ) (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
-    (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom) : Prop where
+structure IsArgumentChain (Cb : ℝ) (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G) : Prop where
   stage : ∀ D ∈ 𝒟, S.A.IsPieceStage D ∧ D.Y = Yp
   component : ∀ D ∈ 𝒟, ∀ X (hX : X ∈ S.ξ.treated), X ⊆ D.Y₂ → ∃ x V w, S.IsComponentPoint hX x V w (fc X)
   /-- The terms of the operators of the parameter fields read the second entry of a pair only, and the torus is large (Core, `prop:parameter-field`, `thm:r-operation`). -/
@@ -53,14 +52,19 @@ structure IsArgumentFamily (Cb : ℝ) (𝒟 : Set S.t.1.label.ChainDomains) (Yp 
     S.t.1.label.boxPairBackgroundAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (fieldAverage C.toScales S.A.𝔫.cubeTest.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base).toConfig b.1 b.2
   cutReference : ∀ X ∈ S.ξ.treated, X ⊆ Yp → ∀ b ∈ S.t.1.label.treatedBoxBonds (S.op n) X, S.A.centre.chain.cutReference.toComplex n b.1 b.2 =
     S.t.1.label.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (fieldAverage C.toScales S.A.𝔫.cubeTest.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base).toConfig n b.1 b.2
+  /-- The domain of the term is not empty (Core, `def:density`). -/
+  nonempty : S.A.D.Nonempty
+
+/-- **A family of pairs from the real pairs to an argument of an operation** (Core, `prop:membership-operation`): the pairs lie in `𝔈_n(Y; θρ)` for the new sequence, over the gauge field at which the chain is centred, and the fields `fc`
+of the treated components are those of a point of the operation. -/
+structure IsArgumentFamily (Cb : ℝ) (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
+    (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom) : Prop extends S.IsArgumentChain Cb 𝒟 Yp fc where
   order : p.j = n
   domains : ∀ i, p.Ω i = C.toScales.toTorus ((S.A.h𝒳.chainNewSeq S.A.hL).Ω i)
   /-- The pair is a pair on `Y ∩ W` (Core, `def:label`), with the part of `Y` in the treated components, and it is continued by its gauge field. -/
   set : p.X = C.toScales.toTorus ((C.pi n S.t.1.label.ord_le).unionSites Yp ∩ (S.t.1.label.support ∪ S.t.1.label.treatedRegion S.ξ.treated))
   off : ∀ z, ∀ b ∉ bondsIn ((C.pi n S.t.1.label.ord_le).unionSites Yp ∩ (S.t.1.label.support ∪ S.t.1.label.treatedRegion S.ξ.treated)),
     (Pz z).Ub b.1 (b.2.cast S.Φ.D₀.size_eq_N0) = (S.A.centre.chainOf S.ξ.treated fc).base.toConfig b.1 b.2
-  /-- The domain of the term is not empty (Core, `def:density`). -/
-  nonempty : S.A.D.Nonempty
   gauge : p.U = (S.A.centre.chainOf S.ξ.treated fc).base.toConfig.cast S.Φ.D₀.size_eq_N0
   at_I : Pz Complex.I = p
   fixed : ∀ z, (Pz z).j = p.j ∧ (Pz z).Ω = p.Ω ∧ (Pz z).X = p.X ∧ (Pz z).U = p.U
