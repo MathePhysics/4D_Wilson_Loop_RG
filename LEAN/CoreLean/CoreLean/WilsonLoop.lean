@@ -2296,6 +2296,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserCollar
 public import CoreLean.WilsonLoop.Core.MinimiserComparison
 public import CoreLean.WilsonLoop.Core.MinimiserComparisonDefs
 public import CoreLean.WilsonLoop.Core.MinimiserCriticalEquation
+public import CoreLean.WilsonLoop.Core.MinimiserDerivativeCentre
 public import CoreLean.WilsonLoop.Core.MinimiserDerivativeContinuation
 public import CoreLean.WilsonLoop.Core.MinimiserDerivativeReal
 public import CoreLean.WilsonLoop.Core.MinimiserDilation

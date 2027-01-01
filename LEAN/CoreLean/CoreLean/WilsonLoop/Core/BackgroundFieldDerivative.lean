@@ -101,7 +101,7 @@ theorem IsBackgroundFieldAt.hasDerivAt_constraintChartMove
       (Qseq S (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) U).toContinuousLinearMap 0)
     (hSize : ∀ j < S.k, 4 * hS S + 2 ≤ MultiscaleAverages.nn (hS S) S.mT S.k j)
     (hchart : ∀ p : BPt S, PrincipalAdmissibleTransformationAnalyticChart S .mean U U p)
-    {δ μ : LBond S → Mat} (hδ : ∀ c, δ c ∈ G.lie) (hμL : ∀ c, μ c ∈ G.lieC)
+    {δ μ : LBond S → Mat} (hδ : ∀ c, δ c ∈ G.lie)
     (hμ : HasDerivAt (fun t : ℝ ↦
       constraintField S .mean (retainedBackgroundMovedData V₀ (t • δ)) V₀) μ 0)
     (hev : ∀ᶠ t : ℂ in 𝓝 0, ψ (t • δ) = φ (t • δ)) (ν : Fin 4)
@@ -112,23 +112,72 @@ theorem IsBackgroundFieldAt.hasDerivAt_constraintChartMove
           (U ν x : Mat)) 0 := by
   have hφ : DifferentiableAt ℂ φ 0 :=
     (h.analyticAt 0 (fun _ ↦ G.lie_subset_lieC G.zero_mem_lie) (by simpa using hr.le)).differentiableAt
-  refine ((h.slice δ hδ).hasDerivAt_constraintChartMove hμ hμL h.map_zero hφ ?_ h.nested.firstLayer
-    hSize hchart ν x).congr_of_eventuallyEq (hev.mono fun t ht ↦ by simp only [ht])
-  intro c hc
-  -- the average of the derivative is the derivative of the constraint field
   have hline : HasDerivAt (fun t : ℝ ↦ t • δ) δ 0 :=
     ((hasDerivAt_id (0 : ℝ)).smul_const δ).congr_deriv (one_smul ℝ δ)
   have hφ' : HasDerivAt (fun t : ℝ ↦ φ (t • δ)) (fderiv ℂ φ 0 δ) 0 :=
     (hφ.hasFDerivAt.restrictScalars ℝ).comp_hasDerivAt_of_eq (0 : ℝ) hline (zero_smul ℝ δ).symm
-  have hX : HasDerivAt (fun t : ℝ ↦ relativeAverage S U (φ (t • δ)))
-      (Qseq S (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) U (fderiv ℂ φ 0 δ)) 0 :=
-    (hQ.restrictScalars ℝ).comp_hasDerivAt_of_eq (0 : ℝ) hφ' (by rw [zero_smul, h.map_zero])
-  have hXc := (hasDerivAt_pi.1 hX) c
   have hball : ∀ᶠ t : ℝ in 𝓝 0, ‖t • δ‖ < r := by
     have ht : Tendsto (fun t : ℝ ↦ ‖t • δ‖) (𝓝 0) (𝓝 0) := by
       simpa using (hline.continuousAt.norm.tendsto)
     exact ht.eventually (gt_mem_nhds hr)
-  refine hXc.unique (((hasDerivAt_pi.1 hμ) c).congr_of_eventuallyEq (hball.mono fun t ht ↦ ?_))
-  exact congrFun (h.constraint_eq (t • δ) (fun c ↦ G.smul_mem_lie (hδ c) t) ht) ⟨c, hc⟩
+  -- the average of the derivative is the derivative of the constraint field
+  have hK : ∀ c ∈ retainedLayerBonds S Ω,
+      Qseq S (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) U (fderiv ℂ φ 0 δ) c = μ c := by
+    intro c hc
+    have hX : HasDerivAt (fun t : ℝ ↦ relativeAverage S U (φ (t • δ)))
+        (Qseq S (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) U (fderiv ℂ φ 0 δ)) 0 :=
+      (hQ.restrictScalars ℝ).comp_hasDerivAt_of_eq (0 : ℝ) hφ' (by rw [zero_smul, h.map_zero])
+    refine ((hasDerivAt_pi.1 hX) c).unique
+      (((hasDerivAt_pi.1 hμ) c).congr_of_eventuallyEq (hball.mono fun t ht ↦ ?_))
+    exact congrFun (h.constraint_eq (t • δ) (fun c ↦ G.smul_mem_lie (hδ c) t) ht) ⟨c, hc⟩
+  -- the derivative is supported, so that its averages have values in the complexified algebra
+  have hπ : piF1 hG (S.ef ⁻¹' Ω) (fderiv ℂ φ 0 δ) = fderiv ℂ φ 0 δ := by
+    have h₁ : HasDerivAt (fun t : ℝ ↦ piF1 hG (S.ef ⁻¹' Ω) (φ (t • δ)))
+        (piF1 hG (S.ef ⁻¹' Ω) (fderiv ℂ φ 0 δ)) 0 :=
+      ((LinearMap.toContinuousLinearMap (piF1 hG (S.ef ⁻¹' Ω))).restrictScalars
+        ℝ).hasFDerivAt.comp_hasDerivAt (0 : ℝ) hφ'
+    exact h₁.unique (hφ'.congr_of_eventuallyEq (hball.mono fun t ht ↦ h.piF1_eq (t • δ)
+      (fun c ↦ G.lie_subset_lieC (G.smul_mem_lie (hδ c) t)) ht.le))
+  -- the lift reads the retained rows only
+  obtain ⟨P, hP⟩ : ∃ P : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat),
+      P = retainedLayerExtendL Ω ∘ₗ retainedLayerRestrictL Ω := ⟨_, rfl⟩
+  have hH (b : LBond S → Mat) : dirichletH1 hG Ω U (current (aC S) hG U) (P b) =
+      dirichletH1 hG Ω U (current (aC S) hG U) b := by
+    rw [hP]
+    exact dirichletH1_extend_restrict (Ω := Ω) hG U (current (aC S) hG U) b
+  have hPmem (b : LBond S → Mat) {c : LBond S} (hc : c ∈ retainedLayerBonds S Ω) :
+      P b c = b c := by
+    rw [hP]
+    simp [retainedLayerExtendL, retainedLayerRestrictL, hc]
+  have hPnot (b : LBond S → Mat) {c : LBond S} (hc : c ∉ retainedLayerBonds S Ω) :
+      P b c = 0 := by
+    rw [hP]
+    simp [retainedLayerExtendL, retainedLayerRestrictL, hc]
+  have hs := h.slice δ hδ
+  have hs' : DataActionSlice hG Ω U φ δ fun t ↦
+      P (constraintField S .mean (retainedBackgroundMovedData V₀ (t • δ)) V₀) :=
+    { wide := hs.wide
+      separation := hs.separation
+      operators := hs.operators
+      average := hs.average
+      critical := hs.critical
+      path := by
+        obtain ⟨a, D, A, hp⟩ := hs.path
+        refine ⟨a, D, A, ?_⟩
+        simp only [hH]
+        exact hp }
+  have hPμ : HasDerivAt (fun t : ℝ ↦
+      P (constraintField S .mean (retainedBackgroundMovedData V₀ (t • δ)) V₀)) (P μ) 0 :=
+    ((LinearMap.toContinuousLinearMap P).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt (0 : ℝ) hμ
+  have hPL (c : LBond S) : P μ c ∈ G.lieC := by
+    by_cases hc : c ∈ retainedLayerBonds S Ω
+    · rw [hPmem μ hc, ← hK c hc]
+      exact hs.average _ hπ ⟨c, hc⟩
+    · rw [hPnot μ hc]
+      exact G.lie_subset_lieC G.zero_mem_lie
+  have hmain := hs'.hasDerivAt_constraintChartMove hPμ hPL h.map_zero hφ
+    (fun c hc ↦ (hK c hc).trans (hPmem μ hc).symm) h.nested.firstLayer hSize hchart ν x
+  rw [hH] at hmain
+  exact hmain.congr_of_eventuallyEq (hev.mono fun t ht ↦ by simp only [ht])
 
 end CoreLean.RetainedVariational
