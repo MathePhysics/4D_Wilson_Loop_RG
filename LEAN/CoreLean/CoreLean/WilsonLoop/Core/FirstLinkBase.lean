@@ -43,7 +43,7 @@ theorem MinimiserConstants.IsSame.rootBases_eq {r r' : ℝ} {L L' : ℕ} {K' : M
 variable {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ} {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
 
 /-- **The centre and the bases of the first link** (Core, `def:chain-base`(i), (iii), `lem:root-base`, `prop:first-configuration`): let the gauge field `U` of the centre be regular with the constant `α` on `Y ∩ (W⁺ ∪ 𝒵)`, and in the axial gauge of the new sequence, and let `Y₃^∼ ⊆ Y`. Then the averages of `U` have a centre for the first link,
-and for every pair of the constructions over `U` on `Y ∩ (W ∪ 𝒵)` the configuration of its base, with its form, is a base of the flow with the constant `A(C_Rα + t_b)`. -/
+and for every pair of the constructions over `U` on `Y ∩ (W ∪ 𝒵)` the configuration of its base, with its form, is a base of the flow with the constant `A(C_Rα + t_b)`, and so is `U` with the form zero. -/
 theorem HasSupportMovedMinimiser.exists_firstLinkBase [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) (hL₀ : 28 ≤ L) (hav : K.a₀v ≤ baseRadius hr hG L) :
     ∃ c A ϱ₀ : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {nb : BaseNumbers}, nb.Kd = Kd → 0 ≤ nb.ε → nb.ε ≤ c → 0 ≤ nb.η → A * nb.η ≤ nb.ε → ϱ₀ ≤ nb.ϱ → Kd.Cd' * nb.ε ≤ K.a₁v →
       ∀ {eMc : ℕ}, nb.ϱ ≤ ((27 * L ^ eMc : ℕ) : ℝ) → L * K.R₂ * K.M₁ ≤ L ^ eMc → ∀ {cR CR : ℝ}, K.IsLocalReferenceConstants hG eMc cR CR →
@@ -63,8 +63,9 @@ theorem HasSupportMovedMinimiser.exists_firstLinkBase [ConnectedSpace G.carrier]
         ∀ {R₀ : ℕ} [NeZero R₀] (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R₀) {αr : ℕ → ℝ} {Kreg : ℝ} {reg : ℕ → ℝ} {Q : PairSetting hG D₀.toSeqDom} {ρ : StepRadii} {σ : PairSize} {p : PairData D₀.toSeqDom N × BaseForms N D₀.toSeqDom}, Q.βd = ν.βd →
         p ∈ formedSet Q ρ (stepRoots hG D₀.toSeqDom αr (rootBases K hr hG nb Kreg reg D₀)) σ → p.1.j = n → (∀ i, p.1.Ω i = C.toScales.toTorus ((h𝒳.chainNewSeq hL).Ω i)) → p.1.X = C.toScales.toTorus ((C.pi n ℓ.ord_le).unionSites Yp ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)) →
         p.1.U = Z.base.toConfig.cast D₀.size_eq_N0 → ∀ {a tb : ℝ}, 0 ≤ a → a ≤ c → 2 * ((L : ℝ) ^ 2 * a) ≤ nb.ε → (∀ l ≤ n, αr l ≤ a) → 0 ≤ tb → tb ≤ c → (∀ i ≤ n, ρ.factor σ n i * ρ.ρ₁ i ≤ tb) → A * (CR * α + tb) ≤ nb.ε → A * (CR * α + tb) ≤ ν.radius →
-        ∃ g₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsFlowBase hG ν (SupportField.restrict (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).X Z.base) Zr (A * (CR * α + tb))
-          ⟨expMul (C.spacing 0 : ℂ) (Form1.cast D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet D₀.toSeqDom p.1.X) p.2.base)) Z.base.toConfig, Form1.cast D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet D₀.toSeqDom p.1.X) p.2.base), g₀⟩ := by
+        (∃ g₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsFlowBase hG ν (SupportField.restrict (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).X Z.base) Zr (A * (CR * α + tb))
+          ⟨expMul (C.spacing 0 : ℂ) (Form1.cast D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet D₀.toSeqDom p.1.X) p.2.base)) Z.base.toConfig, Form1.cast D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet D₀.toSeqDom p.1.X) p.2.base), g₀⟩) ∧
+        ∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsFlowBase hG ν (SupportField.restrict (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).X Z.base) Zr (A * (CR * α + tb)) ⟨Z.base.toConfig, 0, g⟩ := by
   obtain ⟨c, A, ϱ₀, hc, hA, hflow⟩ := hS.exists_isFlowBase_of_mem_formedSet hK hL₀ hav
   refine ⟨c, A, ϱ₀, hc, hA, ?_⟩
   intro nb hKd hε hεc hη hηε hϱ hCd' eMc hϱ' hMc cR CR hR ν hν₀ hν₁ hβ hνr hνb C n ℓ P 𝒳 h𝒳 hL 𝔫 h𝔫 hn Y Yp hY hYp R s z Z α hα hαR hαc hαε hαt hreg hax hdata hcen hbox

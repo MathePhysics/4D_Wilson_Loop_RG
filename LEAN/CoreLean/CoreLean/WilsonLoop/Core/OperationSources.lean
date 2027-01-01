@@ -133,8 +133,8 @@ theorem forSmall_secondSource (B : OperationBase G) : ForSmallOperations B fun {
   have hg : S.A.IsPieceGeometry := S.hv.geometry
   obtain ⟨-, -, hD₂₃, -, hc₂, -, -⟩ := hg.outerStageDomains (D := S.D) hst
   -- the bound at one member, or at the centre
-  have key {𝔄 y₃ 𝒜 y₂ : Form1 N C.size} {A : S.ℓ.ChainArguments N} {Bf : FlowBase N C.toScales} {k₃ h υ g₂ k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {J : LinkArgument N C.toScales} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
-      (hO : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς Bf 𝔄 A L.h₀ L.v₀ L.A₀ L.θ L.u₀ y₃ k₃ L.χ₂ J h 𝒜 E υ y₂ g₂ k₂)
+  have key {𝔄 y₃ 𝒜 y₂ : Form1 N C.size} {A : S.ℓ.ChainArguments N} {Bf : FlowBase N C.toScales} {u₀ k₃ h υ g₂ k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {J : LinkArgument N C.toScales} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
+      (hO : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς Bf 𝔄 A L.h₀ L.v₀ L.A₀ L.θ u₀ y₃ k₃ L.χ₂ J h 𝒜 E υ y₂ g₂ k₂)
       (hI : S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre S.t₀ S.τ₀ S.ς Bf 𝔄 A y₃ k₃ J)
       (hP : S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd S.D.Y₃ S.D.Y₂ S.centre S.Φ.ρ.ρ₀ K.cb 𝔄 A J L.χ₂ 𝒜) :
       S.setting₂.linkSource K.ν.rate K.ν.βd S.realField 𝒜 E x ≤ S.secondProfile x := by

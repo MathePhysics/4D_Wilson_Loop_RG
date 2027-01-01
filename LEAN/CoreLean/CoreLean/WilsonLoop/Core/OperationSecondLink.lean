@@ -41,7 +41,6 @@ structure SecondLink (S : OperationFamily G K T f c ϖ a C n) where
   Zr : MinimiserCentre G C.toScales
   h₀ : Finset (C.pi S.n S.ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum S.n)
   v₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
-  u₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   A₀ : Form1 N C.size
   θ : Site C.size → ℝ
   χ₂ : Site C.size → ℝ
@@ -53,13 +52,15 @@ structure SecondLink (S : OperationFamily G K T f c ϖ a C n) where
   y₂ : ℂ → Form1 N C.size
   J : ℂ → LinkArgument N C.toScales
   E : ℂ → LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales
+  /-- The transformation `u₀[𝐔]` of the boxes. -/
+  u₀ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   k₃ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   h : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   υ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   g₂ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   k₂ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   near : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς (Bf z) (𝔄 z)
-    (S.args z) h₀ v₀ A₀ θ u₀ (y₃ z) (k₃ z) χ₂ (J z) (h z) (𝒜 z) (E z) (υ z) (y₂ z) (g₂ z) (k₂ z) ∧
+    (S.args z) h₀ v₀ A₀ θ (u₀ z) (y₃ z) (k₃ z) χ₂ (J z) (h z) (𝒜 z) (E z) (υ z) (y₂ z) (g₂ z) (k₂ z) ∧
     S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre S.t₀ S.τ₀ S.ς (Bf z) (𝔄 z) (S.args z) (y₃ z) (k₃ z) (J z) ∧
     -- the argument is the pair, and the base is that of its root, with the form which the pair carries on its domain
     (S.v z).F.pairConfig = expMul (C.spacing 0 : ℂ) (𝔄 z) (J z).config ∧ (J z).form = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ RetainedSmallField.fineSet S.Φ.D₀.toSeqDom S.p.X) (S.Fz z).base)
@@ -81,13 +82,14 @@ structure SecondLink (S : OperationFamily G K T f c ϖ a C n) where
   yc₂ : Form1 N C.size
   Jc : LinkArgument N C.toScales
   Ec : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales
+  uc₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   kc₃ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   hc : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   υc : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   gc₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   kc₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
   output_centre : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς Bc 0
-    S.centre.arguments h₀ v₀ A₀ θ u₀ yc₃ kc₃ χ₂ Jc hc 𝒜c Ec υc yc₂ gc₂ kc₂
+    S.centre.arguments h₀ v₀ A₀ θ uc₀ yc₃ kc₃ χ₂ Jc hc 𝒜c Ec υc yc₂ gc₂ kc₂
   input_centre : S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre S.t₀ S.τ₀ S.ς Bc 0 S.centre.arguments yc₃ kc₃ Jc
   gauge_centre : kc₂ = fun x ↦ hc (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * υc (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * (gc₂ x)⁻¹
   real_centre : (∀ b ∈ bondsIn S.setting₂.X, Jc.config b.1 b.2 ∈ G.carrier ∧ yc₂ b.1 b.2 ∈ G.lie) ∧ ∀ y ∈ S.setting₂.Y, kc₂ y ∈ G.carrier
@@ -96,7 +98,7 @@ structure SecondLink (S : OperationFamily G K T f c ϖ a C n) where
 
 /-- The second link at the members of the family. -/
 theorem SecondLink.output {S : OperationFamily G K T f c ϖ a C n} (L : S.SecondLink) (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς
-    (L.Bf (y * Complex.I)) (L.𝔄 (y * Complex.I)) (S.args (y * Complex.I)) L.h₀ L.v₀ L.A₀ L.θ L.u₀ (L.y₃ (y * Complex.I)) (L.k₃ (y * Complex.I)) L.χ₂ (L.J (y * Complex.I)) (L.h (y * Complex.I)) (L.𝒜 (y * Complex.I)) (L.E (y * Complex.I)) (L.υ (y * Complex.I)) (L.y₂ (y * Complex.I))
+    (L.Bf (y * Complex.I)) (L.𝔄 (y * Complex.I)) (S.args (y * Complex.I)) L.h₀ L.v₀ L.A₀ L.θ (L.u₀ (y * Complex.I)) (L.y₃ (y * Complex.I)) (L.k₃ (y * Complex.I)) L.χ₂ (L.J (y * Complex.I)) (L.h (y * Complex.I)) (L.𝒜 (y * Complex.I)) (L.E (y * Complex.I)) (L.υ (y * Complex.I)) (L.y₂ (y * Complex.I))
     (L.g₂ (y * Complex.I)) (L.k₂ (y * Complex.I)) :=
   (L.near y hy).self_of_nhds.1
 
@@ -108,9 +110,9 @@ theorem SecondLink.form_eq {S : OperationFamily G K T f c ϖ a C n} (L : S.Secon
 
 /-- The second link of an operation exists. -/
 theorem nonempty_secondLink (S : OperationFamily G K T f c ϖ a C n) : Nonempty S.SecondLink := by
-  obtain ⟨Zr, h₀, v₀, u₀, A₀, θ, χ₂, Bf, 𝔄, y₃, 𝒜, y₂, J, E, k₃, h, υ, g₂, k₂, HZ, Hk, H, Hp, Hr, Bc, yc₃, 𝒜c, yc₂, Jc, Ec, kc₃, hc, υc, gc₂, kc₂, Hc, Hi, Hk', Hc₁, Hc₂, Hpc, Hfc⟩ := S.hv.second S.D S.hD S.s S.hs_mem
+  obtain ⟨Zr, h₀, v₀, A₀, θ, χ₂, Bf, 𝔄, y₃, 𝒜, y₂, J, E, u₀, k₃, h, υ, g₂, k₂, HZ, Hk, H, Hp, Hr, Bc, yc₃, 𝒜c, yc₂, Jc, Ec, uc₀, kc₃, hc, υc, gc₂, kc₂, Hc, Hi, Hk', Hc₁, Hc₂, Hpc, Hfc⟩ := S.hv.second S.D S.hD S.s S.hs_mem
   exact ⟨{ Zr := Zr, h₀ := h₀, v₀ := v₀, u₀ := u₀, A₀ := A₀, θ := θ, χ₂ := χ₂, Bf := Bf, 𝔄 := 𝔄, y₃ := y₃, 𝒜 := 𝒜, y₂ := y₂, J := J, E := E, k₃ := k₃, h := h, υ := υ, g₂ := g₂, k₂ := k₂, centre_le := HZ, profile := fun y hy ↦ (Hp y hy).1, frame := fun y hy ↦ (Hp y hy).2.1, frame_gauge := fun y hy ↦ (Hp y hy).2.2, gauge_eq := Hk, gauge_centre := Hk',
-           near := fun y hy ↦ (H y hy).1, input_centre := Hi, analytic := fun y hy ↦ ⟨(H y hy).2.1, (H y hy).2.2.1, (H y hy).2.2.2⟩, real := Hr.mono fun _ hx ↦ hx.2, Bc := Bc, yc₃ := yc₃, 𝒜c := 𝒜c, yc₂ := yc₂, Jc := Jc, Ec := Ec, kc₃ := kc₃, hc := hc, υc := υc, gc₂ := gc₂, kc₂ := kc₂,
+           near := fun y hy ↦ (H y hy).1, input_centre := Hi, analytic := fun y hy ↦ ⟨(H y hy).2.1, (H y hy).2.2.1, (H y hy).2.2.2⟩, real := Hr.mono fun _ hx ↦ hx.2, Bc := Bc, yc₃ := yc₃, 𝒜c := 𝒜c, yc₂ := yc₂, Jc := Jc, Ec := Ec, uc₀ := uc₀, kc₃ := kc₃, hc := hc, υc := υc, gc₂ := gc₂, kc₂ := kc₂,
            output_centre := Hc, real_centre := ⟨Hc₁, Hc₂⟩, profile_centre := Hpc, frame_centre := Hfc }⟩
 
 /-- The points of the family have the third field (Core, `prop:chain-membership`(iii)). -/

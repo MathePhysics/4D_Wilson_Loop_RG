@@ -60,7 +60,7 @@ theorem forSmall_secondRadius (T : ThresholdData) (hp : 0 < T.p₀) (hq : 0 ≤ 
       _ = Cρ * s.α₀ i * T.Cα₀ := by ring
 
 /-- **The centres and the bases of the first two links of an operation** (Core, `prop:membership-operation`, `def:chain-base`, `lem:root-base`): let the block sizes `M_c`, `M` and the size `ϱ` of the sequences of the bases be large, and let `ε` and `η/ε` be small. Then for small couplings the averages of the gauge field of an argument have centres
-for the first two links at every stage, with the constant `C_RC_bρ_{1,n}` of the reference field and with gauges of the boxes in which the field is small with the constant `K_ΛMC_bρ_{1,n}`. The configuration of the base of every pair of the family is a base of both flows with the constant `τ₀ = A(C_RC_b + 1)ρ_{1,n}`, where `A` and `K_Λ` depend on `L`, `G`, and `β_d` only.
+for the first two links at every stage, with the constant `C_RC_bρ_{1,n}` of the reference field and with gauges of the boxes in which the field is small with the constant `K_ΛMC_bρ_{1,n}`. The configuration of the base of every pair of the family is a base of both flows with the constant `τ₀ = A(C_RC_b + 1)ρ_{1,n}`, where `A` and `K_Λ` depend on `L`, `G`, and `β_d` only. The gauge field itself is a base of both flows too, with the form zero (Core, `lem:layer-base`(i)).
 The constant of the reference field and `τ₀` are below any number chosen before the thresholds, and the polydiscs of the centres have the radius `C_dε`. -/
 theorem forSmall_linkBases [ConnectedSpace G.carrier] (B : OperationBase G) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) :
     ∃ (m₀ e₀ : ℕ) (ε₀ ϱ₀ A KΛ : ℝ), 0 < ε₀ ∧ 1 ≤ A ∧ 0 ≤ KΛ ∧ ∀ K : OperationConstants G B, m₀ ≤ K.eMc → e₀ ≤ K.e → K.nb.ε ≤ ε₀ → K.nb.η ≤ ε₀ * K.nb.ε → ϱ₀ ≤ K.nb.ϱ → ∀ Cb : ℝ, 0 ≤ Cb →
@@ -70,7 +70,7 @@ theorem forSmall_linkBases [ConnectedSpace G.carrier] (B : OperationBase G) {ϑ 
           B.CR * (Cb * S.Φ.ρ.ρ₁ n) ≤ ϑ K ∧ A * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n) ≤ ϑ K ∧ ∀ D ∈ 𝒟, ∃ Zr Zr₂ : MinimiserCentre G C.toScales, (Zr.radius = B.Kd.Cd * K.nb.ε ∧ Zr₂.radius = B.Kd.Cd * K.nb.ε) ∧
             S.A.h𝒳.IsFirstCentre S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₃ S.A.centre.box Zr (S.A.centre.chainOf S.ξ.treated fc) (B.CR * (Cb * S.Φ.ρ.ρ₁ n)) ∧
             S.A.h𝒳.IsSecondCentre S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₂ S.A.centre.box Zr₂ (S.A.centre.chainOf S.ξ.treated fc) (B.CR * (Cb * S.Φ.ρ.ρ₁ n)) (KΛ * (B.L : ℝ) ^ K.e * (Cb * S.Φ.ρ.ρ₁ n)) ∧
-            ∀ y ∈ Set.Icc (-1 : ℝ) 1, (∃ g₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+            (∀ y ∈ Set.Icc (-1 : ℝ) 1, (∃ g₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
               (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).IsFlowBase B.hG K.ν
                 (SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base) Zr (A * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n))
                 ⟨expMul (C.spacing 0 : ℂ) (Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom (Pz (y * Complex.I)).X) (Fz (y * Complex.I)).base)) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig,
@@ -79,7 +79,10 @@ theorem forSmall_linkBases [ConnectedSpace G.carrier] (B : OperationBase G) {ϑ 
               (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).IsFlowBase B.hG K.ν
                 (SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X (S.A.centre.chainOf S.ξ.treated fc).base) Zr₂ (A * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n))
                 ⟨expMul (C.spacing 0 : ℂ) (Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom (Pz (y * Complex.I)).X) (Fz (y * Complex.I)).base)) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig,
-                  Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom (Pz (y * Complex.I)).X) (Fz (y * Complex.I)).base), g₂⟩ := by
+                  Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom (Pz (y * Complex.I)).X) (Fz (y * Complex.I)).base), g₂⟩) ∧
+            -- the gauge field is a base of both flows over itself, with the form zero
+            (∃ gc₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).IsFlowBase B.hG K.ν (SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base) Zr (A * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n)) ⟨(S.A.centre.chainOf S.ξ.treated fc).base.toConfig, 0, gc₀⟩) ∧
+              ∃ gc₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).IsFlowBase B.hG K.ν (SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X (S.A.centre.chainOf S.ξ.treated fc).base) Zr₂ (A * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n)) ⟨(S.A.centre.chainOf S.ξ.treated fc).base.toConfig, 0, gc₂⟩ := by
   have hL : 28 ≤ B.L := B.hL
   have hL₀ : 0 < B.L := (by norm_num : 0 < 28).trans_le hL
   have hav : B.Kₘ.a₀v ≤ baseRadius B.hr B.hG B.L := B.ha₀''.trans ((min_le_right _ _).trans (min_le_left _ _))
@@ -208,20 +211,32 @@ theorem forSmall_linkBases [ConnectedSpace G.carrier] (B : OperationBase G) {ϑ 
   obtain ⟨Zr₂, hZr₂, hrad₂, hbase₂⟩ := H₂ (nb := K.nb) K.hKd hε₀.le ((hε.trans (min_le_left _ _)).trans hc₁₃) K.hη.le hηε₂ ((le_max_right _ _).trans hϱ) (K.hKd ▸ K.hε.2) (eMc := K.eMc) K.hϱ hMc (cR := cR) (CR := B.CR) hR (ν := K.ν) K.hν.1 K.hν.2.1 (by rw [K.hν.2.2.2.2]; linarith only [B.hβd.1])
     (K.hKd ▸ K.hνZ.2.1) (K.hKd ▸ K.hνZ.2.2) (C := C) (n := n) (ℓ := S.t.1.label) (P := S.op n) (𝒳 := S.ξ.treated) S.A.h𝒳 S.A.hL (𝔫 := S.A.𝔫) hu S.one_le S.lt (Y := D.Y₂) (Yp := D.Y) ⟨hY₂₀, hu₂⟩ hY₂₄ (R := S.A.R) (s := S.A.size) (z := S.A.centre.box)
     (Z := S.A.centre.chainOf S.ξ.treated fc) (α := Cb * S.Φ.ρ.ρ₁ n) hα₀ (hα.trans hmR) (hα₁.trans hma) (hα₂.trans hmε) (ht.trans (hmc.trans hc₁₃)) hArg.regular (tΛ := B₀ ((1 + B.βd) / 2) * (B.L : ℝ) ^ K.e * (Cb * S.Φ.ρ.ρ₁ n)) hframe hcen.regular₂ (K.hKd ▸ hcen.centre₂) fun X hX hXY b hb ↦ hArg.cutReference X hX (hXY.trans (hY₂₃.trans hYY)) b hb
-  refine ⟨Zr, Zr₂, ⟨hrad, hrad₂⟩, hZr, hZr₂, fun y hy ↦ ?_⟩
-  obtain ⟨hPj, hPΩ, hPX, hPU⟩ := hArg.fixed (y * Complex.I)
-  have hroots : S.Φ.roots = stepRoots B.hG S.Φ.D₀.toSeqDom S.Φ.αr (rootBases B.Kₘ B.hr B.hG K.nb S.Φ.ρ.Kreg S.Φ.ρ.reg S.Φ.D₀) := by
-    rw [StepFrame.roots, S.hmin.isSame.rootBases_eq S.Φ.c.hr B.hr S.Φ.c.hG, S.hnb]
-  have hmem := hArg.mem y hy
-  rw [hroots] at hmem
-  have hx₀ : 0 ≤ B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n := add_nonneg ht₀ hρn
-  have hτ₁ : A₁ * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n) ≤ A * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n) := mul_le_mul_of_nonneg_right hAA₁ hx₀
-  have hτ₂ : A₂ * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n) ≤ A * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n) := mul_le_mul_of_nonneg_right hAA₂ hx₀
-  obtain ⟨g₀, h₀⟩ := hbase S.Φ.D₀ (αr := S.Φ.αr) (Kreg := S.Φ.ρ.Kreg) (reg := S.Φ.ρ.reg) (Q := S.Φ.Q₀) (ρ := S.Φ.ρ) (σ := .strict) (p := (Pz (y * Complex.I), Fz (y * Complex.I))) S.hβd.symm hmem (hPj.trans hArg.order) (fun i ↦ (congrFun hPΩ i).trans (hArg.domains i)) (hPX.trans hArg.set)
-    (hPU.trans hArg.gauge) (a := ϖ * (m / Q)) (tb := S.Φ.ρ.ρ₁ n) hϖ₀ (hϖ₁.trans (hmc.trans hc₁₂)) (hϖ₂.trans hmε) hαr hρn (((hρ₁ n).trans hQm).trans (hmc.trans hc₁₂)) (fun i hi ↦ (mul_le_of_le_one_left (hv.ρ₁_nonneg i) (hv.factor_mem .strict hi).2).trans (hρi i hi)) (hτ₁.trans (hτ₀.trans hmε)) (hτ₁.trans (hτ₀.trans hmν))
-  obtain ⟨g₂, h₂'⟩ := hbase₂ S.Φ.D₀ (αr := S.Φ.αr) (Kreg := S.Φ.ρ.Kreg) (reg := S.Φ.ρ.reg) (Q := S.Φ.Q₀) (ρ := S.Φ.ρ) (σ := .strict) (p := (Pz (y * Complex.I), Fz (y * Complex.I))) S.hβd.symm hmem (hPj.trans hArg.order) (fun i ↦ (congrFun hPΩ i).trans (hArg.domains i)) (hPX.trans hArg.set)
-    (hPU.trans hArg.gauge) (a := ϖ * (m / Q)) (tb := S.Φ.ρ.ρ₁ n) hϖ₀ (hϖ₁.trans (hmc.trans hc₁₃)) (hϖ₂.trans hmε) hαr hρn (((hρ₁ n).trans hQm).trans (hmc.trans hc₁₃)) (fun i hi ↦ (mul_le_of_le_one_left (hv.ρ₁_nonneg i) (hv.factor_mem .strict hi).2).trans (hρi i hi)) (hτ₂.trans (hτ₀.trans hmε)) (hτ₂.trans (hτ₀.trans hmν))
-  exact ⟨⟨g₀, { h₀ with isBaseRep := h₀.isBaseRep.mono hτ₁ }⟩, g₂, { h₂' with isBaseRep := h₂'.isBaseRep.mono hτ₂ }⟩
+  have main (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : ((∃ g₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+          (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).IsFlowBase B.hG K.ν
+            (SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base) Zr (A * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n))
+            ⟨expMul (C.spacing 0 : ℂ) (Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom (Pz (y * Complex.I)).X) (Fz (y * Complex.I)).base)) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig,
+              Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom (Pz (y * Complex.I)).X) (Fz (y * Complex.I)).base), g₀⟩) ∧
+          ∃ g₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+          (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).IsFlowBase B.hG K.ν
+            (SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X (S.A.centre.chainOf S.ξ.treated fc).base) Zr₂ (A * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n))
+            ⟨expMul (C.spacing 0 : ℂ) (Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom (Pz (y * Complex.I)).X) (Fz (y * Complex.I)).base)) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig,
+              Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom (Pz (y * Complex.I)).X) (Fz (y * Complex.I)).base), g₂⟩) ∧
+      (∃ gc₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).IsFlowBase B.hG K.ν (SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base) Zr (A * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n)) ⟨(S.A.centre.chainOf S.ξ.treated fc).base.toConfig, 0, gc₀⟩) ∧
+        ∃ gc₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).IsFlowBase B.hG K.ν (SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X (S.A.centre.chainOf S.ξ.treated fc).base) Zr₂ (A * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n)) ⟨(S.A.centre.chainOf S.ξ.treated fc).base.toConfig, 0, gc₂⟩ := by
+    obtain ⟨hPj, hPΩ, hPX, hPU⟩ := hArg.fixed (y * Complex.I)
+    have hroots : S.Φ.roots = stepRoots B.hG S.Φ.D₀.toSeqDom S.Φ.αr (rootBases B.Kₘ B.hr B.hG K.nb S.Φ.ρ.Kreg S.Φ.ρ.reg S.Φ.D₀) := by
+      rw [StepFrame.roots, S.hmin.isSame.rootBases_eq S.Φ.c.hr B.hr S.Φ.c.hG, S.hnb]
+    have hmem := hArg.mem y hy
+    rw [hroots] at hmem
+    have hx₀ : 0 ≤ B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n := add_nonneg ht₀ hρn
+    have hτ₁ : A₁ * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n) ≤ A * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n) := mul_le_mul_of_nonneg_right hAA₁ hx₀
+    have hτ₂ : A₂ * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n) ≤ A * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n) := mul_le_mul_of_nonneg_right hAA₂ hx₀
+    obtain ⟨⟨g₀, h₀⟩, gc₀, hc₀⟩ := hbase S.Φ.D₀ (αr := S.Φ.αr) (Kreg := S.Φ.ρ.Kreg) (reg := S.Φ.ρ.reg) (Q := S.Φ.Q₀) (ρ := S.Φ.ρ) (σ := .strict) (p := (Pz (y * Complex.I), Fz (y * Complex.I))) S.hβd.symm hmem (hPj.trans hArg.order) (fun i ↦ (congrFun hPΩ i).trans (hArg.domains i)) (hPX.trans hArg.set)
+      (hPU.trans hArg.gauge) (a := ϖ * (m / Q)) (tb := S.Φ.ρ.ρ₁ n) hϖ₀ (hϖ₁.trans (hmc.trans hc₁₂)) (hϖ₂.trans hmε) hαr hρn (((hρ₁ n).trans hQm).trans (hmc.trans hc₁₂)) (fun i hi ↦ (mul_le_of_le_one_left (hv.ρ₁_nonneg i) (hv.factor_mem .strict hi).2).trans (hρi i hi)) (hτ₁.trans (hτ₀.trans hmε)) (hτ₁.trans (hτ₀.trans hmν))
+    obtain ⟨⟨g₂, h₂'⟩, gc₂, hc₂'⟩ := hbase₂ S.Φ.D₀ (αr := S.Φ.αr) (Kreg := S.Φ.ρ.Kreg) (reg := S.Φ.ρ.reg) (Q := S.Φ.Q₀) (ρ := S.Φ.ρ) (σ := .strict) (p := (Pz (y * Complex.I), Fz (y * Complex.I))) S.hβd.symm hmem (hPj.trans hArg.order) (fun i ↦ (congrFun hPΩ i).trans (hArg.domains i)) (hPX.trans hArg.set)
+      (hPU.trans hArg.gauge) (a := ϖ * (m / Q)) (tb := S.Φ.ρ.ρ₁ n) hϖ₀ (hϖ₁.trans (hmc.trans hc₁₃)) (hϖ₂.trans hmε) hαr hρn (((hρ₁ n).trans hQm).trans (hmc.trans hc₁₃)) (fun i hi ↦ (mul_le_of_le_one_left (hv.ρ₁_nonneg i) (hv.factor_mem .strict hi).2).trans (hρi i hi)) (hτ₂.trans (hτ₀.trans hmε)) (hτ₂.trans (hτ₀.trans hmν))
+    exact ⟨⟨⟨g₀, { h₀ with isBaseRep := h₀.isBaseRep.mono hτ₁ }⟩, g₂, { h₂' with isBaseRep := h₂'.isBaseRep.mono hτ₂ }⟩, ⟨gc₀, { hc₀ with isBaseRep := hc₀.isBaseRep.mono hτ₁ }⟩, gc₂, { hc₂' with isBaseRep := hc₂'.isBaseRep.mono hτ₂ }⟩
+  exact ⟨Zr, Zr₂, ⟨hrad, hrad₂⟩, hZr, hZr₂, fun y hy ↦ (main y hy).1, (main 0 ⟨by norm_num, zero_le_one⟩).2⟩
 
 end CoreLean.WilsonLoop
 

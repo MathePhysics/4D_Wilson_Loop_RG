@@ -177,12 +177,12 @@ theorem exists_isMoveOn_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieI
       (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆ (C.pi n ℓ.ord_le).unionSites Y → T ⊆ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) → T ⊆ ℓ.chainOuterRegion P.toOperationParams 𝒳 → outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].IsBlockUnion T →
       (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).ContainsLayerBlocks T → 0 ≤ α → outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].PlaqDevLE T α Z.base →
       (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).AveragesAgree 𝔫.cubeTest.hr T Z.base → (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).AveragesAgree 𝔫.cubeTest.hr T Z.field₃ →
-      ∀ {C₂₈ τ₀ ς δ τ s : ℝ} {B Bc : FlowBase N C.toScales} {y₃ yc 𝔞 𝔞c : Form1 N C.size} {k₃ kc u₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {θ : Site C.size → ℝ} {c₃ : Config N C.size} {A : ℓ.ChainArguments N},
+      ∀ {C₂₈ τ₀ ς δ τ s : ℝ} {B Bc : FlowBase N C.toScales} {y₃ yc 𝔞 𝔞c : Form1 N C.size} {k₃ kc u₀ uc : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {θ : Site C.size → ℝ} {c₃ : Config N C.size} {A : ℓ.ChainArguments N},
         -- the pair
         h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z C₂₈ τ₀ ς B h₀ y₃ k₃ → h𝒳.IsSecondFrame 𝔫.toBoundaryParams hL Y₂ ((C.pi n ℓ.ord_le).unionSites Y) (expMul (C.spacing 0 : ℂ) y₃ B.config) c₃ A.config A.boxField A.cutReference θ u₀ k₃ v 𝔞 τ δ →
         (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳), ‖(B.gauge x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ς) → (∀ b ∈ bondsIn T, A.form₂ b.1 b.2 ∈ G.lieC ∧ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].spacingAt b.2 * ‖A.form₂ b.1 b.2‖ ≤ s) →
         -- the centre
-        h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z C₂₈ τ₀ ς Bc h₀ yc kc → h𝒳.IsSecondFrame 𝔫.toBoundaryParams hL Y₂ ((C.pi n ℓ.ord_le).unionSites Y) (expMul (C.spacing 0 : ℂ) yc Bc.config) Z.field₃.toConfig Z.arguments.config Z.arguments.boxField Z.arguments.cutReference θ u₀ kc v 𝔞c τ δ →
+        h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z C₂₈ τ₀ ς Bc h₀ yc kc → h𝒳.IsSecondFrame 𝔫.toBoundaryParams hL Y₂ ((C.pi n ℓ.ord_le).unionSites Y) (expMul (C.spacing 0 : ℂ) yc Bc.config) Z.field₃.toConfig Z.arguments.config Z.arguments.boxField Z.arguments.cutReference θ uc kc v 𝔞c τ δ →
         (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳), ‖(Bc.gauge x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ς) →
         0 ≤ C₂₈ → 0 ≤ ς → 0 ≤ δ → (C.L : ℝ) ^ 2 * α ≤ c → α ≤ s → C.L * (C₂₈ * (τ₀ + ς)) ≤ s → 2 * (C₂₈ * (ς + ς)) ≤ s → 2 * δ ≤ s → s ≤ c →
         ∀ i (hi : i ≤ C.k), G.IsMoveOn ((h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).layerBonds i hi ∩ C.bondsWithin i hi T) ((h𝒳.secondLink 𝔫.toBoundaryParams hL Z).data.toComplex i) (K * s)
@@ -192,7 +192,7 @@ theorem exists_isMoveOn_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieI
   have hK₁' : 0 < K₁ := one_pos.trans_le hK₁
   have hK₂' : 0 < K₂ := one_pos.trans_le hK₂
   refine ⟨min c₁ (min c₂ (c₂ / K₁)), K₂ * K₁, by positivity, one_le_mul_of_one_le_of_one_le hK₂ hK₁, ?_⟩
-  intro C hCL n ℓ P 𝒳 h𝒳 hL 𝔫 ν Y Y₂ Z h₀ v T α hrr he hYu hYY hTY hTO hTb hTc hα hU hav hav₃ C₂₈ τ₀ ς δ τ s B Bc y₃ yc 𝔞 𝔞c k₃ kc u₀ θ c₃ A Fr F hγ hH Frc Fc hγc hC hς hδ hα' hαs hs₁ hs₂ hs₃ hsc i hi
+  intro C hCL n ℓ P 𝒳 h𝒳 hL 𝔫 ν Y Y₂ Z h₀ v T α hrr he hYu hYY hTY hTO hTb hTc hα hU hav hav₃ C₂₈ τ₀ ς δ τ s B Bc y₃ yc 𝔞 𝔞c k₃ kc u₀ uc θ c₃ A Fr F hγ hH Frc Fc hγc hC hς hδ hα' hαs hs₁ hs₂ hs₃ hsc i hi
   subst hrr
   have hs : 0 ≤ s := hα.trans hαs
   have hsc₁ : s ≤ c₁ := hsc.trans (min_le_left _ _)

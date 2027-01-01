@@ -29,23 +29,25 @@ open AverageHolo RetainedAdmissiblePair RetainedGauge Lattices.SeqDom SequenceIn
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
 /-- **The bases near the segment** (Core, `def:chain-base`(iii), `lem:frame-base`(ii)): there are `c > 0` and `K ≥ 1`, depending on `G` and `L` only, with the following property.  Let the configurations `W(z)` and the forms `𝐒(z)`, holomorphic at the points of the segment, be there the configuration and the form of a base of the flow with the constant `τ₀`, and let `𝐒` have values
-in `𝔤` at the real parameters near zero.  Then there is a family of transformations `g₀(z)`, holomorphic at the points of the segment and with values in `G` at the real parameters near zero, with which `W(z)`, `𝐒(z)` are bases near the segment with every constant `τ₁ > τ₀`, `τ₁ ≤ c`. -/
+in `𝔤` at the real parameters near zero.  Then there is a family of transformations `g₀(z)`, holomorphic at the points of the segment and with values in `G` at the real parameters near zero, with which `W(z)`, `𝐒(z)` are bases near the segment with every constant `τ₁ > τ₀`, `τ₁ ≤ c`, and `‖g₀(z) - 1‖ ≤ Kτ₁`. -/
 theorem exists_family_isFlowBase (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c K : ℝ, 0 < c ∧ 1 ≤ K ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R'] (𝔖 : LocalisedSetting he R he' R') (ν : FlowNumbers) {B₃ : ℝ}, 2 * S.L ≤ R' * S.L ^ e' →
       𝔖.D'.MinimiserUniquenessHyp hr 𝔖.Y hG ν.a₀v ν.a₁v B₃ → 𝔖.D'.HasCollar 𝔖.Y → 0 ≤ ν.a₀v → ν.a₀v ≤ c → ∀ {U : SupportField G 𝔖.X} {Z : MinimiserCentre G S} {t τ₀ τ₁ : ℝ}, IsReferenceField 𝔖 hG t U → 0 ≤ t → t ≤ c →
       (∀ x ∈ 𝔖.X, ∀ m < 𝔖.D.toDomSeq.sc x, (TransportRule.mean S hr hG).chainStep hr (U.extend 1) m x = 1) → 𝔖.IsReferenceCentre hr hG ν U Z → 0 ≤ Z.bound → Z.bound * Z.radius ≤ c → 0 ≤ τ₀ → τ₀ < τ₁ → τ₁ ≤ c → K * τ₁ ≤ ν.radius → ∀ {A : ℂ → Form1 N S.size} {W : ℂ → Config N S.size},
         (∀ y ∈ Icc (-1 : ℝ) 1, ∃ g₀ : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, 𝔖.IsFlowBase hG ν U Z τ₀ ⟨W (y * Complex.I), A (y * Complex.I), g₀⟩) → (∀ y ∈ Icc (-1 : ℝ) 1, ∀ μ x, AnalyticAt ℂ (fun z ↦ A z μ x) (y * Complex.I) ∧ AnalyticAt ℂ (fun z ↦ (W z μ x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) →
         (∀ᶠ x : ℝ in 𝓝 0, ∀ b ∈ bondsIn 𝔖.X, A x b.1 b.2 ∈ G.lie) → ∃ g : ℂ → Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
-          (∀ y ∈ Icc (-1 : ℝ) 1, (∀ x, AnalyticAt ℂ (fun z ↦ (g z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) ∧ ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), 𝔖.IsFlowBase hG ν U Z τ₁ ⟨W z, A z, g z⟩) ∧ ∀ᶠ x : ℝ in 𝓝 0, ∀ x', g x x' ∈ G.carrier := by
+          (∀ y ∈ Icc (-1 : ℝ) 1, (∀ x, AnalyticAt ℂ (fun z ↦ (g z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) ∧ ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), 𝔖.IsFlowBase hG ν U Z τ₁ ⟨W z, A z, g z⟩ ∧ ∀ x, ‖(g z x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ K * τ₁) ∧ ∀ᶠ x : ℝ in 𝓝 0, ∀ x', g x x' ∈ G.carrier := by
   obtain ⟨c₁, K, hc₁, hK, hfam⟩ := exists_eventually_isFlowBase hr hG (N := N) L
   obtain ⟨c₂, hc₂, hform⟩ := exists_gauge_eq_moveGauge hr hG (N := N) L
   obtain ⟨c₃, K₃, hc₃, hK₃, hnear⟩ := exists_norm_gauge_sub_one_le hr hG (N := N) L
   obtain ⟨ρ₄, hρ₄, han⟩ := DomainSeq.exists_analyticAt_moveGauge hG (N := N) L
   obtain ⟨ρ₅, hρ₅, hmem⟩ := DomainSeq.exists_moveGauge_mem_of_mem_sites G L
   obtain ⟨r₀, hr₀, -, hlog⟩ := G.exists_isMoveOn_of_mem_sup
-  refine ⟨min (min c₁ (min c₂ c₃)) (min (min ρ₄ ρ₅) (min (r₀ / K₃) (1 / (128 * K₃)))), K, by positivity, hK, ?_⟩
+  refine ⟨min (min c₁ (min c₂ c₃)) (min (min ρ₄ ρ₅) (min (r₀ / K₃) (1 / (128 * K₃)))), max K K₃, by positivity, hK.trans (le_max_left _ _), ?_⟩
   intro S hS hmT e e' he he' R R' _ 𝔖 ν B₃ hRM H hcol ha₀ ha U Z t τ₀ τ₁ hU ht htc hax hZ hB hBρ hτ₀ hττ hτc hKτ A W hseg hana hreal
   simp only [le_min_iff] at ha htc hBρ hτc
+  have hτ₁₀ : 0 ≤ τ₁ := hτ₀.trans hττ.le
+  have hKτ' : K * τ₁ ≤ ν.radius := (mul_le_mul_of_nonneg_right (le_max_left _ _) hτ₁₀).trans hKτ
   have hτr : K₃ * τ₀ ≤ r₀ := (mul_le_mul_of_nonneg_left hττ.le hK₃.le).trans ((le_div_iff₀' hK₃).1 hτc.2.2.1)
   have hτ128 : K₃ * τ₀ ≤ 1 / 128 := by
     have h₁ := (le_div_iff₀' (by positivity)).1 hτc.2.2.2
@@ -125,7 +127,13 @@ theorem exists_family_isFlowBase (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
     obtain ⟨j, hj, q, -, -, hcq, hTY, -⟩ := hblock x hx
     exact hTY hcq
   refine ⟨fun z x ↦ expU (Complex.I • l z x), fun y hy ↦ ⟨fun x ↦ analyticAt_expU (hla hy x) Complex.I, ?_⟩, ?_⟩
-  · refine hfam hS hmT 𝔖 ν hRM H hcol ha₀ ha.1.1 hU ht htc.1.1 hZ hB hBρ.1.1 hτ₀ hττ hτc.1.1 hKτ (ϑ := 1 / 64) (by norm_num) (fun v hv ↦ ?_) (fun v hv x hx ↦ ⟨(hls hv x hx).1, (hls hv x hx).2.1⟩) y hy (fun μ x ↦ (hana y hy μ x).1) (fun μ x ↦ (hana y hy μ x).2) (hla hy)
+  · have hnear₁ (z : ℂ) (h : 𝔖.IsFlowBase hG ν U Z τ₁ ⟨W z, A z, fun x ↦ expU (Complex.I • l z x)⟩) (x : Site S.size) : ‖(expU (Complex.I • l z x) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ max K K₃ * τ₁ := by
+      by_cases hx : x ∈ 𝔖.Y
+      · exact (hnear hS 𝔖 ν B₃ H hcol ha₀ ha.1.2.2 U Z t τ₁ _ hU ht htc.1.2.2 hax hZ hB hBρ.1.2.2 h hτc.1.2.2 x hx).1.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hτ₁₀)
+      · rw [hl, ite_eq_right hx, smul_zero, expU_zero, Units.val_one, sub_self, norm_zero]
+        exact mul_nonneg (le_max_of_le_right hK₃.le) hτ₁₀
+    refine Filter.Eventually.mono ?_ fun z h ↦ ⟨h, hnear₁ z h⟩
+    refine hfam hS hmT 𝔖 ν hRM H hcol ha₀ ha.1.1 hU ht htc.1.1 hZ hB hBρ.1.1 hτ₀ hττ hτc.1.1 hKτ' (ϑ := 1 / 64) (by norm_num) (fun v hv ↦ ?_) (fun v hv x hx ↦ ⟨(hls hv x hx).1, (hls hv x hx).2.1⟩) y hy (fun μ x ↦ (hana y hy μ x).1) (fun μ x ↦ (hana y hy μ x).2) (hla hy)
     have h := (hseg v hv).choose_spec
     have hg (x) (hx : x ∈ 𝔖.Y) : expU (Complex.I • l (v * Complex.I) x) = (hseg v hv).choose x := (hls hv x hx).2.2.trans (hms hv x hx).1.symm
     refine ⟨h.isBaseRep, h.isDefined, fun b hb ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
@@ -151,7 +159,6 @@ theorem exists_family_isFlowBase (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
         refine Units.ext ?_
         rw [expU_val, hl, ite_eq_left hx, smul_smul, mul_neg, Complex.I_mul_I, neg_neg, one_smul]
         exact exp_LogM e₂
-      beta_reduce
       rw [h₃, hm]
       exact mul_mem (inv_mem (h₂ x hxq)) (h₂ _ hcq)
     · refine .of_forall fun s ↦ ?_

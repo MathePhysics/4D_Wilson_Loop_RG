@@ -146,8 +146,8 @@ theorem forSmall_secondCharts (B : OperationBase G) {ϑ : OperationConstants G B
     have h₁ := hNs.2
     exact ⟨by linarith only [h₁, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅], by linarith only [h₁, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅], by linarith only [h₁, hτX, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅], by linarith only [hτX, htX, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅], by linarith only [hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]⟩
   -- the second configuration of a pair and of the centre
-  have hsec {B' : FlowBase N C.toScales} {𝔄 : Form1 N C.size} {A : S.ℓ.ChainArguments N} {y₃ 𝒜 y₂ : Form1 N C.size} {k₃ h υ g₂ k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {J : LinkArgument N C.toScales} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
-      (O : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς B' 𝔄 A L.h₀ L.v₀ L.A₀ L.θ L.u₀ y₃ k₃ L.χ₂ J h 𝒜 E υ y₂ g₂ k₂)
+  have hsec {B' : FlowBase N C.toScales} {𝔄 : Form1 N C.size} {A : S.ℓ.ChainArguments N} {y₃ 𝒜 y₂ : Form1 N C.size} {u₀ k₃ h υ g₂ k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {J : LinkArgument N C.toScales} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
+      (O : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς B' 𝔄 A L.h₀ L.v₀ L.A₀ L.θ u₀ y₃ k₃ L.χ₂ J h 𝒜 E υ y₂ g₂ k₂)
       (hk : k₂ = fun x ↦ h (bc S.setting₂.D'.toDomSeq x) * υ (bc S.setting₂.D'.toDomSeq x) * (g₂ x)⁻¹) (I : S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre S.t₀ S.τ₀ S.ς B' 𝔄 A y₃ k₃ J) {T' : Finset (Site C.size)} (hTY : T' ⊆ S.setting₂.Y) (hfar : ∀ x ∈ T', ∀ w ∉ S.Y₂, 6 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n) + 3 * C.L ^ n < dinf x w) :
       (∀ x ∈ S.setting₂.Y, unitNorm S.realField y₂ (S.setting₂.D.spacingAt x) x ≤ m) ∧ ∀ x ∈ T', ∃ w ∈ G.complexified ⊔ G.carrier, ‖(w : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ m ∧ k₂ x = w * (q x : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
     obtain ⟨-, -, -, h₁, h₂⟩ := hin I
@@ -165,8 +165,8 @@ theorem forSmall_secondCharts (B : OperationBase G) {ϑ : OperationConstants G B
   have hNt : √N * S.t₀ ≤ 1 / 512 := by
     have := mul_le_mul_of_nonneg_left hts (Real.sqrt_nonneg (N : ℝ))
     linarith only [this, hNs.1]
-  have hmove {B' : FlowBase N C.toScales} {𝔄 : Form1 N C.size} {A : S.ℓ.ChainArguments N} {y₃ 𝒜 y₂ : Form1 N C.size} {k₃ h υ g₂ k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {J : LinkArgument N C.toScales} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
-      (O : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς B' 𝔄 A L.h₀ L.v₀ L.A₀ L.θ L.u₀ y₃ k₃ L.χ₂ J h 𝒜 E υ y₂ g₂ k₂)
+  have hmove {B' : FlowBase N C.toScales} {𝔄 : Form1 N C.size} {A : S.ℓ.ChainArguments N} {y₃ 𝒜 y₂ : Form1 N C.size} {u₀ k₃ h υ g₂ k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {J : LinkArgument N C.toScales} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
+      (O : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς B' 𝔄 A L.h₀ L.v₀ L.A₀ L.θ u₀ y₃ k₃ L.χ₂ J h 𝒜 E υ y₂ g₂ k₂)
       (hk : k₂ = fun x ↦ h (bc S.setting₂.D'.toDomSeq x) * υ (bc S.setting₂.D'.toDomSeq x) * (g₂ x)⁻¹) (I : S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre S.t₀ S.τ₀ S.ς B' 𝔄 A y₃ k₃ J)
       {T' : Finset (Site C.size)} (hTY : T' ⊆ S.setting₂.Y) (hfar : ∀ x ∈ T', ∀ w ∉ S.Y₂, 6 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n) + 3 * C.L ^ n < dinf x w) :
       ∃ F : Form1 N C.size, ∀ j ≤ C.k, IsComplexMoveOn (S := C.toScales) G s s (C.spacing j) (T' ∩ S.ℓ.toDomainSeq.Ω j) S.centre.base F 0 k₂ (S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₂ S.Y₃ S.centre A) := by
@@ -198,7 +198,7 @@ theorem forSmall_secondCharts (B : OperationBase G) {ϑ : OperationConstants G B
     have q₄ : K.m.C₂₈ * (C.M * S.ς) ≤ K.m.C₂₈ * (C.M * X) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hςX (Nat.cast_nonneg _)) hC₂₈
     exact (H₂ (C := C) hCL (n := n) (ℓ := S.ℓ) (P := S.op S.n) (𝒳 := S.ξ.treated) (h𝒳 := S.A.h𝒳) (hL := S.A.hL) (𝔫 := S.A.𝔫) (ν := K.ν) (Y := S.D.Y₃) (Y₂ := S.D.Y₂) (Z := S.centre) (h₀ := L.h₀) (v := L.v₀) (T := S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) (α := S.t₀)
       h𝔫.r_eq heMc hYu₂ hD₂₃ (fun _ hx ↦ Finset.mem_inter.2 ⟨(Finset.mem_inter.1 hx).1, Finset.mem_union_left _ (Finset.mem_inter.1 (Finset.mem_inter.1 hx).2).2⟩) (Finset.inter_subset_right.trans Finset.inter_subset_left) G₅ G₄ ht₀ (hpl outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams] (S.A.h𝒳.chainOuterSeq_Ω_subset_chainOldΩ S.A.hL S.A.𝔫.toBoundaryParams.M₁_le S.A.𝔫.toBoundaryParams.eMc_add_two_le) hT₂).1 hcen.averages₂ hcen.averages_field₃
-      (s := s) O.firstFrame O.frame (fun x hx ↦ I.norm_gauge_le x (Finset.mem_inter.1 hx).1) (fun b hb ↦ (hform₂ y hy b hb).imp_right fun h ↦ h.trans hts) L.output_centre.firstFrame hfc (fun x hx ↦ L.input_centre.norm_gauge_le x (Finset.mem_inter.1 hx).1) hC₂₈ hς₀ (mul_nonneg hC₂₈ (mul_nonneg (Nat.cast_nonneg _) hς₀)) (hLt.trans hsc₁) hts
+      (s := s) O.firstFrame O.frame (fun x hx ↦ I.norm_gauge_le x hx) (fun b hb ↦ (hform₂ y hy b hb).imp_right fun h ↦ h.trans hts) L.output_centre.firstFrame hfc (fun x hx ↦ L.input_centre.norm_gauge_le x hx) hC₂₈ hς₀ (mul_nonneg hC₂₈ (mul_nonneg (Nat.cast_nonneg _) hς₀)) (hLt.trans hsc₁) hts
       (by linarith only [q₃, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]) (by linarith only [q₁, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅, show K.m.C₂₈ * (S.ς + S.ς) = 2 * (K.m.C₂₈ * S.ς) by ring]) (by linarith only [q₄, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]) hsc₁ i hi).mono subset_rfl hsϑ₁
   · obtain ⟨O, I, -, -⟩ := hnear y hy
     have hTY : T' ⊆ S.setting₂.Y := fun _ hz ↦ Finset.mem_inter.2 ⟨Finset.mem_sdiff.2 ⟨(Finset.mem_inter.1 (hT' hz)).1, Finset.mem_compl.1 (Finset.mem_inter.1 (Finset.mem_inter.1 (hT' hz)).2).1⟩, (Finset.mem_inter.1 (Finset.mem_inter.1 (hT' hz)).2).2⟩

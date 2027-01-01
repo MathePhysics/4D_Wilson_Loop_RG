@@ -37,6 +37,8 @@ structure OperationSetting.IsLinkFamily (S : OperationSetting G K T f c ϖ a C n
   /-- The pairs near the segment have the properties of the first two links, at all parameters of the pieces. -/
   point : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ u : S.A.TermPiecePoint, u.F = S.firstFrame Yp (Pz z) (Fz z) → u.f = fc → u.frame₃ D = F₃ z →
     ∀ s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁), S.IsLinkPoint fc D ν m b₀ ε t tΛ τ₀ ς ⟨W z, form z, g₀ z⟩ (g₂ z) (𝔄 z) u s
+  /-- The transformations of the bases are near `1`. -/
+  gauge_le : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ x, ‖(g₀ z x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ τ₀ ∧ ‖(g₂ z x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ τ₀
   real : ∀ᶠ x : ℝ in 𝓝 0, (∀ μ y, form x μ y ∈ G.lie ∧ W x μ y ∈ G.carrier ∧ 𝔄 x μ y ∈ G.lie) ∧ ∀ y, g₀ x y ∈ G.carrier ∧ g₂ x y ∈ G.carrier
 
 /-- The radius of the logarithm enters the numbers of `LocalisedSetting.exists_family_isFlowBase` only. -/
@@ -46,7 +48,7 @@ private theorem familyNumbers_eq {r r' : ℝ} (hr : G.IsLogRadius r) (hr' : G.Is
   subst h
   exact ⟨rfl, rfl⟩
 
-/-- **The first two links along the family of an argument** (Core, `prop:membership-operation`, `def:chain-base`(iii), `lem:frame-base`(ii)): for small couplings the pairs near the segment which joins a pair of an argument to real pairs have the properties of the first two links at every stage, with numbers `t`, `t_Λ`, `τ₀` of the reference field, of the boxes, and of the bases which are below any number chosen before the thresholds, and with a multiple `ς` of `ρ_{0,n}`. The data of the links are holomorphic along the segment, and real at the real members near zero. -/
+/-- **The first two links along the family of an argument** (Core, `prop:membership-operation`, `def:chain-base`(iii), `lem:frame-base`(ii)): for small couplings the pairs near the segment which joins a pair of an argument to real pairs have the properties of the first two links at every stage, with numbers `t`, `t_Λ`, `τ₀` of the reference field, of the boxes, and of the bases which are below any number chosen before the thresholds, and with a multiple `ς` of `ρ_{0,n}`. The data of the links are holomorphic along the segment, and real at the real members near zero. The gauge field is a base of both links over itself, with the form zero (Core, `lem:layer-base`(i)). -/
 theorem forSmall_argumentLinks [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) (b₀ : OperationConstants G B → ℝ) (Cρ : ℝ) :
     ∃ (ν : OperationConstants G B → LinkNumbers (N := N)) (w₀ m₀ : ℕ) (ε₀ ϱ₀ : ℝ) (e₀ : OperationConstants G B → ℝ → ℕ) (Cr : OperationConstants G B → ℝ) (Cs : OperationConstants G B → ℝ → ℝ), 0 < ε₀ ∧ ∀ K : OperationConstants G B, K.AreWalkNumbers w₀ → m₀ ≤ K.eMc → K.nb.ε ≤ ε₀ → K.nb.η ≤ ε₀ * K.nb.ε → ϱ₀ ≤ K.nb.ϱ →
       ∀ Cb : ℝ, Cr K.sizeFree ≤ Cb → e₀ K.sizeFree Cb ≤ K.e → ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 < c → 15 * c ≤ K.cb → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ Cρ * T.Cα₀ →
@@ -55,6 +57,10 @@ theorem forSmall_argumentLinks [ConnectedSpace G.carrier] (B : OperationBase G) 
           ∃ t tΛ τ₀ : ℝ, (0 ≤ t ∧ t ≤ ϑ K) ∧ 0 ≤ tΛ ∧ (0 < τ₀ ∧ τ₀ ≤ ϑ K) ∧ ∀ D ∈ 𝒟, ∃ m : S.LinkMaps, m.Zr.radius = B.Kd.Cd * K.nb.ε ∧ S.IsLinkMaps fc D (ν K.sizeFree) (Cb * S.Φ.ρ.ρ₁ n) t tΛ m ∧
             S.A.h𝒳.IsFirstCentre S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₃ S.A.centre.box m.Zr (S.A.centre.chainOf S.ξ.treated fc) t ∧
             S.A.h𝒳.IsSecondCentre S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₂ S.A.centre.box m.Zr₂ (S.A.centre.chainOf S.ξ.treated fc) t tΛ ∧
+            -- the gauge field is a base of both flows over itself, with the form zero and with transformations in `G`
+            (∃ gc₀ gc₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, gc₀ x ∈ G.carrier ∧ gc₂ x ∈ G.carrier) ∧ (∀ x, ‖(gc₀ x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ τ₀ ∧ ‖(gc₂ x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ τ₀) ∧
+              (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).IsFlowBase S.A.𝔫.cubeTest.hG K.ν (SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr τ₀ ⟨(S.A.centre.chainOf S.ξ.treated fc).base.toConfig, 0, gc₀⟩ ∧
+              (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).IsFlowBase S.A.𝔫.cubeTest.hG K.ν (SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr₂ τ₀ ⟨(S.A.centre.chainOf S.ξ.treated fc).base.toConfig, 0, gc₂⟩) ∧
             ∃ (W : ℂ → Config N C.size) (form 𝔄 : ℂ → Form1 N C.size) (g₀ g₂ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (F₃ : ℂ → ((C.pi n S.t.1.label.ord_le).Idx → ℂ) → PairFrame N C.size),
               S.IsLinkFamily fc D (ν K.sizeFree) m (b₀ K) (Cb * S.Φ.ρ.ρ₁ n) t tΛ τ₀ (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) Yp Pz Fz W form 𝔄 g₀ g₂ F₃ := by
   obtain ⟨m₁, ε₁, ν, hε₁, H₁⟩ := forSmall_linkMaps B
@@ -63,13 +69,13 @@ theorem forSmall_argumentLinks [ConnectedSpace G.carrier] (B : OperationBase G) 
   have hc₀' : 0 < c₀ := hc₀ ▸ (LocalisedSetting.exists_family_isFlowBase (N := N) B.hr B.hG B.L).choose_spec.choose_spec.1
   have hK₀' : 1 ≤ K₀ := hK₀ ▸ (LocalisedSetting.exists_family_isFlowBase (N := N) B.hr B.hG B.L).choose_spec.choose_spec.2.1
   have hK₀₀ : 0 < K₀ := one_pos.trans_le hK₀'
-  obtain ⟨ϑ', hϑ'⟩ : ∃ ϑ' : OperationConstants G B → ℝ, ϑ' = fun K ↦ min (min (ϑ K) c₀) (min (K.ν.radius / K₀) (ν K.sizeFree).ϑ₁) / 3 := ⟨_, rfl⟩
+  obtain ⟨ϑ', hϑ'⟩ : ∃ ϑ' : OperationConstants G B → ℝ, ϑ' = fun K ↦ min (min (ϑ K) c₀) (min (K.ν.radius / K₀) (ν K.sizeFree).ϑ₁) / (3 * K₀) := ⟨_, rfl⟩
   have hϑ₀' (K : OperationConstants G B) : 0 < ϑ' K := by
     rw [hϑ']
-    exact div_pos (lt_min (lt_min (hϑ K) hc₀') (lt_min (div_pos K.hνZ.1 hK₀₀) (ν K.sizeFree).pos.1)) three_pos
+    exact div_pos (lt_min (lt_min (hϑ K) hc₀') (lt_min (div_pos K.hνZ.1 hK₀₀) (ν K.sizeFree).pos.1)) (mul_pos three_pos hK₀₀)
   obtain ⟨m₂, e₂, ε₂, ϱ₀, A, KΛ, hε₂, hA, hKΛ, H₂⟩ := forSmall_linkBases B hϑ₀'
   have hA₀' : 0 < A := one_pos.trans_le hA
-  obtain ⟨κ, hκ⟩ : ∃ κ : OperationConstants G B → ℝ → ℝ, κ = fun _ Cb ↦ |B.CR * Cb| + KΛ * |Cb| + 3 * (A * (|B.CR * Cb| + 1)) := ⟨_, rfl⟩
+  obtain ⟨κ, hκ⟩ : ∃ κ : OperationConstants G B → ℝ → ℝ, κ = fun _ Cb ↦ |B.CR * Cb| + KΛ * |Cb| + 3 * K₀ * (A * (|B.CR * Cb| + 1)) := ⟨_, rfl⟩
   obtain ⟨w₀, m₃, ε₃, e₃, Cr, Cs, hε₃, H₃⟩ := forSmall_linkPoint B hβ hA₀ b₀ ν κ Cρ
   have hd₀ : 0 < (|B.Kd.B₆| + 1) * (|B.Kd.Cd| + 1) := by positivity
   refine ⟨ν, w₀, max (max m₁ m₂) (max m₃ (B.Kₘ.eM₁ + B.Kₘ.R₂ + 1)), min (min ε₁ ε₂) (min ε₃ (c₀ / ((|B.Kd.B₆| + 1) * (|B.Kd.Cd| + 1)))), ϱ₀, fun K Cb ↦ max e₂ (e₃ K Cb), fun K ↦ max (Cr K) 1, Cs,
@@ -124,21 +130,32 @@ theorem forSmall_argumentLinks [ConnectedSpace G.carrier] (B : OperationBase G) 
   have hτ₀ : 0 < τ := (hρ₁ n).trans_le hρτ
   rw [← htd] at ht
   rw [← hτd] at hτb
-  have hb : 3 * ϑ' K ≤ ϑ K ∧ 3 * ϑ' K ≤ c₀ ∧ K₀ * (3 * ϑ' K) ≤ K.ν.radius ∧ 3 * ϑ' K ≤ (ν K.sizeFree).ϑ₁ := by
-    have e₁ : 3 * ϑ' K = min (min (ϑ K) c₀) (min (K.ν.radius / K₀) (ν K.sizeFree).ϑ₁) := by rw [hϑ']; ring
+  have hb : 3 * K₀ * ϑ' K ≤ ϑ K ∧ 3 * K₀ * ϑ' K ≤ c₀ ∧ K₀ * (3 * K₀ * ϑ' K) ≤ K.ν.radius ∧ 3 * K₀ * ϑ' K ≤ (ν K.sizeFree).ϑ₁ := by
+    have e₁ : 3 * K₀ * ϑ' K = min (min (ϑ K) c₀) (min (K.ν.radius / K₀) (ν K.sizeFree).ϑ₁) := by
+      rw [hϑ']
+      exact mul_div_cancel₀ _ (mul_pos three_pos hK₀₀).ne'
     rw [e₁]
     refine ⟨(min_le_left _ _).trans (min_le_left _ _), (min_le_left _ _).trans (min_le_right _ _), ?_, (min_le_right _ _).trans (min_le_right _ _)⟩
     exact (le_div_iff₀' hK₀₀).1 ((min_le_right _ _).trans (min_le_left _ _))
   obtain ⟨hb₁, hb₂, hb₃, hb₄⟩ := hb
-  have ht3 : t ≤ 3 * ϑ' K := by linarith only [ht, hϑ₀' K]
-  have hτ3 : 3 * τ ≤ 3 * ϑ' K := by linarith only [hτb]
-  refine ⟨t, tΛ, 3 * τ, ⟨ht₀, ht3.trans hb₁⟩, htΛ₀, ⟨by linarith only [hτ₀], hτ3.trans hb₁⟩, fun D hD ↦ ?_⟩
+  have hϑK : ϑ' K ≤ K₀ * ϑ' K := le_mul_of_one_le_left (hϑ₀' K).le hK₀'
+  have ht3 : t ≤ 3 * K₀ * ϑ' K := by linarith only [ht, hϑ₀' K, hϑK]
+  have hτ3 : 3 * τ ≤ 3 * K₀ * ϑ' K := by linarith only [hτb, hϑK]
+  -- the constant of the bases, which bounds their transformations too
+  obtain ⟨τs, hτs⟩ : ∃ τs : ℝ, τs = K₀ * (3 * τ) := ⟨_, rfl⟩
+  have hττs : 3 * τ ≤ τs := by
+    rw [hτs]
+    exact le_mul_of_one_le_left (by linarith only [hτ₀]) hK₀'
+  have hτs3 : τs ≤ 3 * K₀ * ϑ' K := by
+    have e₁ : K₀ * τ ≤ K₀ * ϑ' K := mul_le_mul_of_nonneg_left hτb hK₀₀.le
+    linarith only [e₁, hτs]
+  refine ⟨t, tΛ, τs, ⟨ht₀, ht3.trans hb₁⟩, htΛ₀, ⟨by linarith only [hτ₀, hττs], hτs3.trans hb₁⟩, fun D hD ↦ ?_⟩
   -- the numbers relative to `L^eρ₁`
   have hLe : 1 ≤ (B.L : ℝ) ^ K.e := one_le_pow₀ (by exact_mod_cast hL₀)
-  have hκ' : κ K.sizeFree Cb = B.CR * Cb + KΛ * Cb + 3 * (A * (B.CR * Cb + 1)) := by rw [hκ]; beta_reduce; rw [abs_of_nonneg (mul_nonneg hCR hCb₀.le), abs_of_pos hCb₀]
+  have hκ' : κ K.sizeFree Cb = B.CR * Cb + KΛ * Cb + 3 * K₀ * (A * (B.CR * Cb + 1)) := by rw [hκ]; beta_reduce; rw [abs_of_nonneg (mul_nonneg hCR hCb₀.le), abs_of_pos hCb₀]
   have hx₁ : 0 ≤ B.CR * Cb := mul_nonneg hCR hCb₀.le
   have hx₂ : 0 ≤ KΛ * Cb := mul_nonneg hKΛ hCb₀.le
-  have hx₃ : 0 ≤ 3 * (A * (B.CR * Cb + 1)) := by positivity
+  have hx₃ : 0 ≤ 3 * K₀ * (A * (B.CR * Cb + 1)) := by positivity
   have hLρ : S.Φ.ρ.ρ₁ n ≤ (B.L : ℝ) ^ K.e * S.Φ.ρ.ρ₁ n := le_mul_of_one_le_left (hρ₁ n).le hLe
   have hLρ₀ : 0 ≤ (B.L : ℝ) ^ K.e * S.Φ.ρ.ρ₁ n := (hρ₁ n).le.trans hLρ
   have hκt : t ≤ κ K.sizeFree Cb * (B.L : ℝ) ^ K.e * S.Φ.ρ.ρ₁ n := by
@@ -150,15 +167,16 @@ theorem forSmall_argumentLinks [ConnectedSpace G.carrier] (B : OperationBase G) 
     calc tΛ = KΛ * Cb * ((B.L : ℝ) ^ K.e * S.Φ.ρ.ρ₁ n) := by rw [htΛd]; ring
       _ ≤ κ K.sizeFree Cb * ((B.L : ℝ) ^ K.e * S.Φ.ρ.ρ₁ n) := mul_le_mul_of_nonneg_right (by linarith only [hκ', hx₁, hx₃]) hLρ₀
       _ = _ := by ring
-  have hκτ : 3 * τ ≤ κ K.sizeFree Cb * (B.L : ℝ) ^ K.e * S.Φ.ρ.ρ₁ n := by
-    calc 3 * τ = 3 * (A * (B.CR * Cb + 1)) * S.Φ.ρ.ρ₁ n := by rw [hτd]; ring
-      _ ≤ 3 * (A * (B.CR * Cb + 1)) * ((B.L : ℝ) ^ K.e * S.Φ.ρ.ρ₁ n) := mul_le_mul_of_nonneg_left hLρ hx₃
+  have hκτ : τs ≤ κ K.sizeFree Cb * (B.L : ℝ) ^ K.e * S.Φ.ρ.ρ₁ n := by
+    calc τs = 3 * K₀ * (A * (B.CR * Cb + 1)) * S.Φ.ρ.ρ₁ n := by rw [hτs, hτd]; ring
+      _ ≤ 3 * K₀ * (A * (B.CR * Cb + 1)) * ((B.L : ℝ) ^ K.e * S.Φ.ρ.ρ₁ n) := mul_le_mul_of_nonneg_left hLρ hx₃
       _ ≤ κ K.sizeFree Cb * ((B.L : ℝ) ^ K.e * S.Φ.ρ.ρ₁ n) := mul_le_mul_of_nonneg_right (by linarith only [hκ', hx₁, hx₂]) hLρ₀
       _ = _ := by ring
   -- the centres and the maps
-  obtain ⟨Zr, Zr₂, ⟨hr₁, hr₂⟩, hZ, hZ₂, hseg⟩ := g₂ D hD
+  obtain ⟨Zr, Zr₂, ⟨hr₁, hr₂⟩, hZ, hZ₂, hseg, hself₁, hself₂⟩ := g₂ D hD
   rw [← htd] at hZ
   rw [← htd, ← htΛd] at hZ₂
+  rw [← hτd] at hself₁ hself₂
   obtain ⟨m, hm₁', hm₂', hlm⟩ := g₁ n S 𝒟 Yp fc hArg.toIsArgumentChain D hD Zr Zr₂ t tΛ hr₁ (ht3.trans hb₄) htΛ₀ hZ hZ₂
   subst hm₁' hm₂'
   refine ⟨m, hr₁, hlm, hZ, hZ₂, ?_⟩
@@ -277,27 +295,48 @@ theorem forSmall_argumentLinks [ConnectedSpace G.carrier] (B : OperationBase G) 
   obtain ⟨g₂', hg₂, hg₂r⟩ := hfam (S := C.toScales) S.hCL hmT (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)) K.ν (B₃ := B.Kₘ.B₃) ((Nat.mul_le_mul_right _ (by norm_num : 2 ≤ 4)).trans hmin₂.four_mul_L_le)
     hmin₂.toMinimiserUniquenessHyp hmin₂.hasCollar ha₀ ha₁ hZ₂.isReferenceField ht₀ (ht3.trans hb₂) (hZ.chainStep_secondSetting_eq_one hY₃) hZ₂.isReferenceCentre (hbound hZ₂.isReferenceCentre.bound_eq hr₂).1 (hbound hZ₂.isReferenceCentre.bound_eq hr₂).2 hτ₀.le hττ (hτ3.trans hb₂) ((mul_le_mul_of_nonneg_left hτ3 hK₀₀.le).trans hb₃)
     (A := form) (W := W) (fun y hy ↦ (hseg' y hy).2) hana (hreal.mono fun x hx b _ ↦ (hx b.1 b.2).1)
+  have hup₁ {B' : FlowBase N C.toScales} (h : (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).IsFlowBase B.hG K.ν (SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr (3 * τ) B') :
+      (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).IsFlowBase S.A.𝔫.cubeTest.hG K.ν (SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr τs B' := { h with isBaseRep := h.isBaseRep.mono hττs }
+  have hup₂ {B' : FlowBase N C.toScales} (h : (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).IsFlowBase B.hG K.ν (SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr₂ (3 * τ) B') :
+      (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).IsFlowBase S.A.𝔫.cubeTest.hG K.ν (SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr₂ τs B' := { h with isBaseRep := h.isBaseRep.mono hττs }
   -- the first frames
   have hF (z : ℂ) : ∃ F₃ : ((C.pi n S.t.1.label.ord_le).Idx → ℂ) → PairFrame N C.size, S.IsMember .large Cb 𝒟 Yp fc (Pz z) (Fz z) →
-      (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).IsFlowBase S.A.𝔫.cubeTest.hG K.ν (SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr (3 * τ) ⟨W z, form z, g₀ z⟩ →
-      (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).IsFlowBase S.A.𝔫.cubeTest.hG K.ν (SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr₂ (3 * τ) ⟨W z, form z, g₂' z⟩ →
+      (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).IsFlowBase S.A.𝔫.cubeTest.hG K.ν (SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr τs ⟨W z, form z, g₀ z⟩ →
+      (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).IsFlowBase S.A.𝔫.cubeTest.hG K.ν (SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr₂ τs ⟨W z, form z, g₂' z⟩ →
       ∀ u : S.A.TermPiecePoint, u.F = S.firstFrame Yp (Pz z) (Fz z) → u.f = fc → u.frame₃ D = F₃ → ∀ s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁),
-        S.IsLinkPoint fc D (ν K.sizeFree) m (b₀ K) (Cb * S.Φ.ρ.ρ₁ n) t tΛ (3 * τ) (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) ⟨W z, form z, g₀ z⟩ (g₂' z) (𝔄 z) u s := by
+        S.IsLinkPoint fc D (ν K.sizeFree) m (b₀ K) (Cb * S.Φ.ρ.ρ₁ n) t tΛ τs (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) ⟨W z, form z, g₀ z⟩ (g₂' z) (𝔄 z) u s := by
     by_cases h₁ : S.IsMember .large Cb 𝒟 Yp fc (Pz z) (Fz z)
     swap
     · exact ⟨fun _ ↦ S.firstFrame Yp (Pz z) (Fz z), fun h ↦ absurd h h₁⟩
-    by_cases h₂ : (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).IsFlowBase S.A.𝔫.cubeTest.hG K.ν (SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr (3 * τ) ⟨W z, form z, g₀ z⟩
+    by_cases h₂ : (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).IsFlowBase S.A.𝔫.cubeTest.hG K.ν (SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr τs ⟨W z, form z, g₀ z⟩
     swap
     · exact ⟨fun _ ↦ S.firstFrame Yp (Pz z) (Fz z), fun _ h ↦ absurd h h₂⟩
-    by_cases h₃ : (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).IsFlowBase S.A.𝔫.cubeTest.hG K.ν (SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr₂ (3 * τ) ⟨W z, form z, g₂' z⟩
+    by_cases h₃ : (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).IsFlowBase S.A.𝔫.cubeTest.hG K.ν (SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr₂ τs ⟨W z, form z, g₂' z⟩
     swap
     · exact ⟨fun _ ↦ S.firstFrame Yp (Pz z) (Fz z), fun _ _ h ↦ absurd h h₃⟩
-    obtain ⟨F₃, h⟩ := g₃ 𝒟 Yp fc .large (Pz z) (Fz z) h₁ D hD t tΛ (3 * τ) hκt htΛ₀ hκΛ (by linarith only [hρτ]) hκτ m hlm hZ (W z) (form z) (𝔄 z) (g₀ z) (g₂' z) (hformz z) (hWz z) (h𝔄z z) h₂ h₃
+    obtain ⟨F₃, h⟩ := g₃ 𝒟 Yp fc .large (Pz z) (Fz z) h₁ D hD t tΛ τs hκt htΛ₀ hκΛ (by linarith only [hρτ, hττs]) hκτ m hlm hZ (W z) (form z) (𝔄 z) (g₀ z) (g₂' z) (hformz z) (hWz z) (h𝔄z z) h₂ h₃
     exact ⟨F₃, fun _ _ _ ↦ h⟩
   choose F₃ hF₃ using hF
-  refine ⟨W, form, 𝔄, g₀, g₂', F₃, hformz, hWz, h𝔄z, fun y hy ↦ ⟨fun μ x ↦ ⟨hforma hy μ x, hWa hy μ x, h𝔄a hy μ x⟩, fun x ↦ ⟨(hg₀ y hy).1 x, (hg₂ y hy).1 x⟩⟩, fun y hy ↦ ?_, ?_⟩
+  -- the gauge field over itself
+  have h00 : ((0 : ℝ) : ℂ) * Complex.I = ((0 : ℝ) : ℂ) := by rw [Complex.ofReal_zero, zero_mul]
+  obtain ⟨gc₀, hgc₀, hgc₀r⟩ := hfam (S := C.toScales) S.hCL hmT (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)) K.ν (B₃ := B.Kₘ.B₃) ((Nat.mul_le_mul_right _ (by norm_num : 2 ≤ 4)).trans hmin₁.four_mul_L_le)
+    hmin₁.toMinimiserUniquenessHyp hmin₁.hasCollar ha₀ ha₁ hZ.isReferenceField ht₀ (ht3.trans hb₂) hZ.chainStep_eq_one hZ.isReferenceCentre (hbound hZ.isReferenceCentre.bound_eq hr₁).1 (hbound hZ.isReferenceCentre.bound_eq hr₁).2 hτ₀.le hττ (hτ3.trans hb₂) ((mul_le_mul_of_nonneg_left hτ3 hK₀₀.le).trans hb₃)
+    (A := fun _ ↦ 0) (W := fun _ ↦ (S.A.centre.chainOf S.ξ.treated fc).base.toConfig) (fun _ _ ↦ hself₁) (fun _ _ _ _ ↦ ⟨analyticAt_const, analyticAt_const⟩) (.of_forall fun _ _ _ ↦ G.zero_mem_lie)
+  obtain ⟨gc₂, hgc₂, hgc₂r⟩ := hfam (S := C.toScales) S.hCL hmT (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)) K.ν (B₃ := B.Kₘ.B₃) ((Nat.mul_le_mul_right _ (by norm_num : 2 ≤ 4)).trans hmin₂.four_mul_L_le)
+    hmin₂.toMinimiserUniquenessHyp hmin₂.hasCollar ha₀ ha₁ hZ₂.isReferenceField ht₀ (ht3.trans hb₂) (hZ.chainStep_secondSetting_eq_one hY₃) hZ₂.isReferenceCentre (hbound hZ₂.isReferenceCentre.bound_eq hr₂).1 (hbound hZ₂.isReferenceCentre.bound_eq hr₂).2 hτ₀.le hττ (hτ3.trans hb₂) ((mul_le_mul_of_nonneg_left hτ3 hK₀₀.le).trans hb₃)
+    (A := fun _ ↦ 0) (W := fun _ ↦ (S.A.centre.chainOf S.ξ.treated fc).base.toConfig) (fun _ _ ↦ hself₂) (fun _ _ _ _ ↦ ⟨analyticAt_const, analyticAt_const⟩) (.of_forall fun _ _ _ ↦ G.zero_mem_lie)
+  have e₀ : (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).IsFlowBase B.hG K.ν (SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr (3 * τ) ⟨(S.A.centre.chainOf S.ξ.treated fc).base.toConfig, 0, gc₀ ((0 : ℝ) : ℂ)⟩ ∧ ∀ x, ‖(gc₀ ((0 : ℝ) : ℂ) x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ K₀ * (3 * τ) := by
+    have h := (hgc₀ 0 h0).2.self_of_nhds
+    rwa [h00] at h
+  have e₂ : (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).IsFlowBase B.hG K.ν (SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X (S.A.centre.chainOf S.ξ.treated fc).base) m.Zr₂ (3 * τ) ⟨(S.A.centre.chainOf S.ξ.treated fc).base.toConfig, 0, gc₂ ((0 : ℝ) : ℂ)⟩ ∧ ∀ x, ‖(gc₂ ((0 : ℝ) : ℂ) x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ K₀ * (3 * τ) := by
+    have h := (hgc₂ 0 h0).2.self_of_nhds
+    rwa [h00] at h
+  refine ⟨⟨gc₀ ((0 : ℝ) : ℂ), gc₂ ((0 : ℝ) : ℂ), fun x ↦ ⟨hgc₀r.self_of_nhds x, hgc₂r.self_of_nhds x⟩, fun x ↦ ⟨(e₀.2 x).trans_eq hτs.symm, (e₂.2 x).trans_eq hτs.symm⟩, hup₁ e₀.1, hup₂ e₂.1⟩, ?_⟩
+  refine ⟨W, form, 𝔄, g₀, g₂', F₃, hformz, hWz, h𝔄z, fun y hy ↦ ⟨fun μ x ↦ ⟨hforma hy μ x, hWa hy μ x, h𝔄a hy μ x⟩, fun x ↦ ⟨(hg₀ y hy).1 x, (hg₂ y hy).1 x⟩⟩, fun y hy ↦ ?_, fun y hy ↦ ?_, ?_⟩
   · filter_upwards [hmemz hy, (hg₀ y hy).2, (hg₂ y hy).2] with z e₁ e₂ e₃
-    exact hF₃ z e₁ e₂ e₃
+    exact hF₃ z e₁ (hup₁ e₂.1) (hup₂ e₃.1)
+  · filter_upwards [(hg₀ y hy).2, (hg₂ y hy).2] with z e₂ e₃ x
+    exact ⟨(e₂.2 x).trans_eq hτs.symm, (e₃.2 x).trans_eq hτs.symm⟩
   · filter_upwards [hreal, hg₀r, hg₂r] with x e₁ e₂ e₃
     exact ⟨e₁, fun y ↦ ⟨e₂ y, e₃ y⟩⟩
 
