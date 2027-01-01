@@ -1,0 +1,767 @@
+% !TeX program = pdflatex
+% Standalone source. No cross-document labels, bibliography files or shell commands.
+\IfFileExists{preprint.cls}{\documentclass[11pt]{preprint}}{\documentclass[11pt]{article}}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,mathtools,mathrsfs}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{enumitem}
+\usepackage{etoolbox}
+\setlist[enumerate,1]{label=(\roman*)}
+\IfFileExists{mhenvs.sty}{%
+    \usepackage{mhenvs}
+    \RenewDocumentEnvironment{proof}{O{Proof}}
+        {\trivlist\item[\hskip\labelsep{\itshape ##1.}]\ignorespaces}
+        {\phantom{a}\nobreak\qed\endtrivlist}
+}{%
+    \usepackage{amsthm}
+    \newtheorem{lemma}{Lemma}[section]
+    \newtheorem{theorem}[lemma]{Theorem}
+    \newtheorem{proposition}[lemma]{Proposition}
+    \newtheorem{corollary}[lemma]{Corollary}
+    \theoremstyle{definition}
+    \newtheorem{remark}[lemma]{Remark}
+    \renewcommand{\qedsymbol}{\textit{q.e.d.}}
+}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Renormalised Dyson--Schwinger Equations for Four-Dimensional Yang--Mills Theory}}
+\numberwithin{equation}{section}
+\NewDocumentEnvironment{equ}{o}
+    {\IfNoValueTF{#1}{\begin{equation*}}{\begin{equation}\label{#1}}}
+    {\IfNoValueTF{#1}{\end{equation*}}{\end{equation}}}
+\providecommand{\eref}[1]{\eqref{#1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\providecommand{\institute}[1]{}
+\setlength{\parskip}{0.6em}
+\emergencystretch=3em
+\setlength{\headheight}{14pt}
+\title{Renormalised Dyson--Schwinger Equations\\for Four-Dimensional Yang--Mills Theory}
+\author{}
+\institute{}
+\date{}
+\newcommand{\opdiv}{\operatorname{div}}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\calC}{\mathcal C}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\calP}{\mathscr P}
+\newcommand{\cn}{\mathfrak n}
+\newcommand{\cum}{\operatorname{cum}}
+\newcommand{\expect}[1]{\left\langle #1\right\rangle}
+\newcommand{\Dop}{\mathfrak D}
+\newcommand{\jet}{\mathscr J}
+\begin{document}
+\maketitle
+
+
+\begin{abstract}
+We study the contact terms obtained by varying the links in four-dimensional Yang--Mills theory with the Wilson action. We fix a product normalisation by a conditional measurement on finitely many links and by the exterior tests for the renormalised polynomial fields. Using the marked renormalisation group estimates for these fields, we obtain distributional Dyson--Schwinger identities for arbitrary finite lists of gauge-invariant polynomials in the curvature and its covariant derivatives. The subtraction is needed even for connected functions. In the defining representation of $SU(N)$ we compute the leading mixing of one such contact into the energy density. We also determine the moments of the smeared link force in the unfixed measure and the limit of contracted force insertions along disjoint simple Wilson loops.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+\makeatletter
+\begingroup
+    \setlength{\parskip}{0pt}
+    \patchcmd{\l@section}{1.5em}{2em}{}{}
+    \patchcmd{\l@section}{0.5em \@plus\p@}{0.08em}{}{}
+    \patchcmd{\l@section}{1.0em \@plus\p@}{0.08em}{}{}
+    \small\tableofcontents
+\endgroup
+\makeatother
+\clearpage
+
+\section{Introduction}
+
+Suppose that we vary a gauge field in a direction which vanishes on every solution of the Yang--Mills equation. What should we get on varying the energy density? If we first vary the classical expression and then evaluate it on a solution, we get zero. On the lattice one can choose the direction to be the gradient of the Wilson action. In this case two integrations by parts give a link Laplacian of the energy density. Its contribution can diverge even in a connected correlation with a field a fixed positive distance away.
+
+We study this question for the polynomial fields of the companion paper~\cite{P}, hereafter P. We use the results of P, including the estimates in its proofs, and the four manuscripts on which that construction relies, the Core~\cite{C}, the Supplement~\cite{S}, the Wilson loop paper~\cite{W} and the infinite-volume paper~\cite{I}. We refer to the last two as W and I, using the source versions cited in P. All continuum assertions are under the hypotheses of these constructions, for a compact connected group with simple Lie algebra and sufficiently small renormalised coupling. We first remove the cutoff on a fixed torus. In infinite volume we use the common periodic subsequences, without a uniqueness assumption.
+
+Write $H$ for the Wilson action without the bare strength $\beta=g_0^{-2}$. If $X$ is a vector field on the link space, Haar integration gives
+\begin{equ}
+    \expect{(\beta XH-\opdiv X)B}=\expect{XB}\;.
+\end{equ}
+For a local variation and a product $B$ of fields placed away from it the right side vanishes. Thus every test used in P to fix the finite part of a single field gives zero on this equation insertion. The difficulty arises when the variation reaches one of the fields of $B$. One must then decide how to normalise the product at the meeting point. The need to renormalise products of derivatives of the action also arises in the perturbative Schwinger--Dyson functional studied by Guadagnini and Urso~\cite{GU}.
+
+We fix this extra normalisation by measuring the product with a bare polynomial on a finite array in which the varied links have prescribed neighbours. The weak-coupling limit of the measurement gives the classical variation of a specific representative of the polynomial. We require the exterior observations of the adjusted physical product to agree with those of the field carrying the measured label. This leaves a whole lattice insertion with zero exterior readings. To discard it, one needs an estimate on its coefficients before the first block integration. Lemma~\ref{l:projection} gives such an estimate even when the response being removed diverges.
+
+Theorem~\ref{t:distribution} gives the resulting distributional equation. When we smear the variation in direction $hV$, each ordinary field contributes a finite sum of fields multiplied by derivatives of $h$ at its position. One must vary before taking the quotient by the equations of motion. Corollary~\ref{c:multiple} gives the ordered version for several variations. The finite part matters. In Section~\ref{sec:freedom} we show that extending the list by a single Taylor subtraction procedure which includes the equation variable would give zero. In the chosen prescription some of the derivative contacts are nonzero.
+
+For the energy in the opening example we obtain a coefficient fixed by the original measure before choosing any finite part. With mesh $a$ and the defining normalised trace of $SU(N)$, the leading term of the unadjusted contact in connected correlations is
+\begin{equ}
+    -(12N^2-16)\frac{g_0^2}{a^2}
+\end{equ}
+times the ordinary energy correlation. For $SU(2)$ this equality is exact at the cutoff. For the other groups the remainder in the group Laplacian vanishes through ordinary degree three at the trivial field. To control it after multiplication by the renormalisation coefficient we return to the marked evolution in the proof of Theorem~\ref{t:energy}.
+
+Two further measurements admit direct limits. For products of link forces averaged over the site gauges we obtain the pairing formula of Theorem~\ref{t:noise}. On a simple Wilson loop the contraction of the force with the differentiated loop gives the quadratic Casimir times arclength, also with several marked bonds. Integration by parts on the group is a familiar way to derive the lattice master loop equation, as in Abdelghani and Nissim~\cite{AN}. Theorem~\ref{t:loop} passes a particular signed sum of the lattice deformations to the limit. Identifying individual deformation terms with area derivatives is a separate problem. See Shen, Smith and Zhu~\cite{SSZ} for this step in two dimensions.
+
+\section{The Equation on the Original Lattice}\label{sec:law}
+
+Let $G\subset U(N)$ be compact and connected with simple Lie algebra. We use the normalised trace $\tr=N^{-1}\Tr$ of this embedding. On the skew Lie algebra take the metric $X\cdot Y=-\tr(XY)$ and choose an orthonormal basis $(T_b)_{b=1}^{d_G}$, where $d_G=\dim G$. We extend contractions bilinearly. The projection $\Pi$ onto the skew algebra is orthogonal for the real Hilbert--Schmidt metric $\operatorname{Re}\tr(X^*Y)$. In particular $\Pi U=\Pi((U-U^{-1})/2)$ for a unitary matrix $U$.
+
+Fix the length $u$, odd integer $L$ and sufficiently small renormalised coupling $\bar g$ of W. Use the torus of period $T=2uL^s$, $s\geq0$ an integer, and put $a=uL^{-K}$. Each positive bond $e=(x,\nu)$ from $x$ to $x+ae_\nu$ carries a link $U_e$. Reversal inverts the link and a path is read in traversal order. With $p$ running over unoriented plaquettes, the action and expectation are
+\begin{equ}[eq:law]
+    H=\sum_p(1-\operatorname{Re}\tr U(\partial p))\;,\qquad
+    \expect{B}_{K,T}=\frac{1}{Z_{K,T}}\int B e^{-\beta H}\,\dd U\;.
+\end{equ}
+Here $\dd U$ is product Haar probability on positive bonds and $Z_{K,T}$ is the same integral with $B=1$. We take $\beta=g_0(K,\bar g)^{-2}$ as in \cite[Theorem~4.1]{W}. In particular $\beta\asymp 1+K$ at fixed $\bar g$ and the choice is independent of $T$ and of the insertions. We write $\cum_{K,T}$ for joint cumulants with respect to this probability measure and suppress the subscripts when the lattice is fixed.
+
+Write $L_{e,b}$ for differentiation under left multiplication of $U_e$ by $\exp(tT_b)$ at $t=0$. For a smooth vector field $X$ on the link space put
+\begin{equ}[eq:score]
+    X=\sum_{e,b}v_e^b L_{e,b}\;,\qquad
+    \opdiv X=\sum_{e,b}L_{e,b}v_e^b\;,\qquad
+    \calE_K(X)=\beta XH-\opdiv X\;.
+\end{equ}
+For an invariant insertion we require $v_e=\sum_b v_e^bT_b$ to transform by conjugation at the initial vertex of $e$. Indeed under $U(x,y)\mapsto g(x)U(x,y)g(y)^{-1}$ the left tangents rotate by $\Ad_{g(x)}$, which preserves the metric. Haar divergence commutes with this change of variables. In particular every transport in $v_e$ is differentiated in \eref{eq:score}.
+
+\begin{lemma}\label{l:haar}
+For smooth functions $B_1,\ldots,B_m$ and any smooth $X$, the following identities hold, also by complex linear extension.
+\begin{equ}[eq:sd]
+    \expect{\calE_K(X)\prod_i B_i}
+       =\sum_j\expect{(XB_j)\prod_{i\ne j}B_i}\;,
+\end{equ}
+\begin{equ}[eq:cum]
+    \cum(\calE_K(X),B_1,\ldots,B_m)
+       =\sum_j\cum(B_1,\ldots,XB_j,\ldots,B_m)\;.
+\end{equ}
+For $m=0$ the right sides are zero. With the bilinear transpose $X^\top B=\calE_K(X)B-XB$, one has
+\begin{equ}[eq:orders]
+    \expect{(X_1^\top\cdots X_l^\top 1)B}
+        =\expect{X_l\cdots X_1B}\;.
+\end{equ}
+\end{lemma}
+
+\begin{proof}
+The integral of $L_{e,b}(v_e^b B e^{-\beta H})$ against $\dd U$ vanishes. Summing gives \eref{eq:sd} and moving one derivative at a time gives \eref{eq:orders}. For \eref{eq:cum}, take $B=\exp(\sum_i t_iB_i)$ with commuting $t_i^2=0$, divide by $\expect{B}$ and extract the coefficient of $\prod_i t_i$. The denominator has constant term one.
+\end{proof}
+
+\subsection{The Variational Derivative}
+
+Let $P_{\nu\mu}(x)$ be the plaquette based at $x$ starting in direction $+\nu$ and turning to $+\mu$. We use the skew version of \cite[Section~2]{P},
+\begin{equ}
+    F^a_{\nu\mu}(x)=a^{-2}\Pi P_{\nu\mu}(x)\;,\qquad
+    D^-_\mu B(x)=\frac{B(x)-\Ad_{U(x,x-ae_\mu)}B(x-ae_\mu)}{a}\;.
+\end{equ}
+We set $F^a_{\nu\nu}=0$. On every lattice with at least three sites per axis one has
+\begin{equ}[eq:force]
+    a^{-3}\sum_b (L_{(x,\nu),b}H)T_b
+          =\sum_{\mu\ne\nu}D^-_\mu F^a_{\nu\mu}(x)\;.
+\end{equ}
+For each transverse direction the plaquette at $x$ contributes $-\operatorname{Re}\tr(T_b P_{\nu\mu}(x))$. On the plaquette based at $x-ae_\mu$ the differentiated link occurs in the reverse orientation. Differentiating its inverse gives the opposite sign and transports that plaquette to $x$. This proves \eref{eq:force} and fixes the sign for our traversal convention.
+
+Let $V_\nu$ be an adjoint-covariant polynomial in the curvature and ordered covariant derivatives. Give $D^jF$ weight $2+j$, and let $V$ be homogeneous of weight $w$. We keep any free indices fixed. Take the stencil $V_\nu^a=a^{-w}v_\nu$ obtained by replacing the curvature by $F^a$ and derivatives by transported differences. We allow forward or backward differences, fixed once for the insertion. A stencil is a polynomial in a fixed finite set of links and inverses. We take $V$ nonzero, so $w\geq2$. We smear the resulting equation with a scalar test $h$ by setting
+\begin{equ}[eq:X]
+    X_h^a=a^{1-w}\sum_{x,\nu,b}h(x)v_\nu^b(x)L_{(x,\nu),b}\;,\qquad
+    \calE_K(X_h^a)=a^4\sum_x h(x)e_{V,K}(x)\;.
+\end{equ}
+In particular $e_{V,K}=a^{-3-w}\sum_{\nu,b}(\beta v_\nu^b L_{(x,\nu),b}H-L_{(x,\nu),b}v_\nu^b)$ at $x$. The classical symbol of the first term divided by $\beta$ is $-\sum_{\mu,\nu}V_\nu\cdot D_\mu F_{\mu\nu}$. The insertion in \cite[(3.1)]{P} equals $\beta^{-1}\calE_K(X)$ for the same vector field. Using it in \eref{eq:sd} would multiply the right side by $g_0^2$.
+
+Whenever the varied links miss the other insertions, \eref{eq:sd} vanishes exactly. This includes any fixed collection of disjoint Wilson loop insertions and ordinary points at positive distance from the support of $h$, for all sufficiently large $K$. In particular one cannot measure a finite contact coefficient by testing the equation alone against observations outside a neighbourhood of its support.
+
+\section{Normalising a Product at One Point}\label{sec:calibration}
+
+\subsection{The Two Field Columns}
+
+We use the following results of P. Write $r$ for reduction of an invariant polynomial modulo the Yang--Mills equation and its covariant derivatives, with total derivatives retained. In radial gauge the potential of a formal jet satisfies
+\begin{equ}
+    A_\mu(x)=\int_0^1 t x^\nu F_{\nu\mu}(tx)\,\dd t\;.
+\end{equ}
+At each homogeneous degree $j$ the equation determines a particular solution by the right inverse in \cite[Section~3.1]{P}. The free coordinate is a homogeneous Maxwell potential of degree $j$ modulo gradients, of weight $j+1$. We denote by $\calP_D$ the invariant polynomials in the free coordinates through weight $D$, including $1$, and by $\calP^{[d]}$ the homogeneous part of weight $d$. In particular the positive ordinary degrees at weight at most four consist only of quadratics in the degree-one potential. There is no invariant linear jet for a simple algebra.
+
+For $P\in\calP^{[d]}$ let $J_P$ be the dimensionless stencil of \cite[Section~7.5]{P}. Thus one recovers each homogeneous potential by symmetrised derivatives in the radial formula, projects onto the free coordinate and forms the invariant polynomial. The stencil uses projected plaquettes and transported forward differences in units of the lattice spacing. We take the signed-permutation average with inverse action on the label. Denote the continuum expression obtained by this construction before imposing the field equation by $sP$. Then $rsP=P$. In particular for a smooth connection $A$, the array $B(t,A)$ of transports on a grid of mesh $t$ based at zero satisfies
+\begin{equ}[eq:bare]
+    t^{-d}J_P(B(t,A))=(sP)(A)(0)+O(t)\;.
+\end{equ}
+This expansion holds off shell, with derivatives in smooth parameters in a bounded smooth family. Indeed each plaquette has the expansion $1+t^2F+O(t^3)$ in any fixed spatial differentiability norm. A transported difference is the integral of a transported derivative along a bond divided by its length. Iteration gives the assertion with finitely many further derivatives.
+
+The physical column $\calF_{D,K}$ is the map on $\calP_D$ obtained by the simultaneous prescription of \cite[(10.1), Section~13.5]{P}, before the optional tensor change of basis. We write $F_K(P)$ for its value on $P$. At late cutoffs the physical and bare columns have the same span, and $F_K(1)=1$. The dimensionless coefficients of $F_K(P)$ are bounded by $C a^{-d-1/8}$ by \cite[(10.2), Section~14.1]{P}. Constants in bounds may depend on $u$, which we set to one in scale comparisons. The separated moments converge by \cite[Theorem~1.1]{P}. We denote their distributional extensions by $S_m$, using \cite[Sections~15.2--15.3]{P} on connected functions first, with homogeneous input labels, and extending by multilinearity. We recall the subtraction in Section~\ref{sec:distribution}.
+
+\subsection{Moments of the Displacement}
+
+Take a finite set $S$ of positive bonds in integer coordinates about $y$ containing the supports of the whole bare column through weight $d$. Write $n$ for the initial site of a bond relative to $y$ in these units and $b_\alpha(n)=n^\alpha/\alpha!$. For a multi-index $\alpha$ put
+\begin{equ}[eq:moment]
+    \begin{aligned}
+        Y_\alpha&=\sum_{(n,\nu)\in S,b}b_\alpha(n)v_\nu^b(n)L_{(n,\nu),b}\;,\\
+        X^a_{\alpha,y}&=a^{1+|\alpha|-w}Y_\alpha\;,\qquad
+        H_{\alpha,K}(y)=\calE_K(X^a_{\alpha,y}) F_K(P)(y)\;.
+    \end{aligned}
+\end{equ}
+In the second line the entire array is placed at $y$. The exponent accounts for $a^4$ in the sum over the equation variable, $a^{-3-w}$ in its density and $a^{|\alpha|}$ in the Taylor expansion of $h$. The weight of the resulting contact is
+\begin{equ}[eq:weight]
+    D=d+w-1-|\alpha|\;.
+\end{equ}
+In particular $D+4+|\alpha|=d+3+w$. For $D\geq0$ we shall subtract a linear combination of $\calF_{D,K}$. The differentiated stencil for $D<0$ already tends to zero in supremum norm by the coefficient bound.
+
+Let $\calC_{D,K}$ be the exterior tests for one coordinate normal in \cite[Sections~8.1, 8.4 and 14.1]{P}. We recall precisely the properties we use. The reference end $f_D$ is fixed sufficiently fine, on the common grids of P. On the reference torus the tests are finite differences of conditional measurements with the exterior links at that end set to specified data. Their representatives on the original lattice are bounded uniformly in $K$ and supported a fixed positive distance from the centre. This uses the last independent link densities divided by the exterior density in \cite[(8.1)]{P}. Those densities at the fixed end have positive lower bounds. The matrix
+\begin{equ}
+    A_{D,K}=\calC_{D,K}\calF_{D,K}
+\end{equ}
+and its inverse are bounded at late cutoffs. For weights below four only the identity is needed and one can use the expectation on the reference torus. The same numerical tests at the reference centre determine the subtraction at every translate and period. Although $\calC_{D,K}\calE_K(X^a_{\alpha,y})=0$ at that centre, $\calC_{D,K}H_{\alpha,K}$ may diverge.
+
+\subsection{A Conditional Measurement on Finitely Many Links}
+
+To fix the finite part we give a second experiment in which the field is the bare stencil $J_P$. Take a unit grid containing $S$, the coefficient stencils of $Y_\alpha$, and the ordinary stencils through weight $D$. Subdivide each of its edges into an odd number $m_0\geq7$ of links. The resulting finite patch fits inside the original lattice at all sufficiently late cutoffs. On each edge of $S$ leave only the middle link free. The six three-link alternatives along the incident plaquettes between its endpoints lie off the subdivided grid. They have no common edges, and the corresponding paths at distinct free links are disjoint. Indeed the middle links are at least three steps from the ends of their edges and distinct parallel rows are separated by at least $m_0$ steps.
+
+Prescribe background products $B_e$ on the unit grid. On an active edge put identity on both frozen pieces and give each three-link alternative the product $B_e$. This can be done by assigning one link on each alternative. Prescribe the product $B_e$ on each inactive grid edge and put the remaining links equal to one. Since no plaquette contains two free links, the conditional Wilson probability on these links is
+\begin{equ}[eq:conditional]
+    \prod_{e\in S} k_\beta(U_e B_e^{-1})\,\dd U_e\;,\qquad
+    k_\beta(W)=z_\beta^{-1}\exp(-6\beta(1-\operatorname{Re}\tr W))\;,
+\end{equ}
+where $z_\beta$ is the one-link normalising integral. The conditional probability at the specified data is defined by a ratio of continuous positive densities. Under a change of frame we transport the direction on the free link by the inverse prefix. Consequently the variation of the product is the original left variation in its initial frame, and the resulting scalar measurement is invariant under changes of frame. No factor $m_0$ enters the derivative.
+
+Write $\E_{\beta,B}$ for this expectation, and $H_B=\sum_{e\in S}6(1-\operatorname{Re}\tr(U_e B_e^{-1}))$. All stencils are evaluated on the full edge products. Define
+\begin{equ}[eq:reading]
+    G_{\alpha,\beta}(B)=
+    \E_{\beta,B}\big[(\beta Y_\alpha H_B-\opdiv Y_\alpha)J_P\big]\;.
+\end{equ}
+For a formal solution $A$ in radial gauge take the transports $B(t,A)$ in \eref{eq:bare}. Equivalently use the connection $t A(t\,\cdot)$ on the unit grid. In extracting $[t^D]$ only the potential coefficients through degree $D-1$ enter. For $D=0$ use the flat background. Each coefficient is invariant under simultaneous conjugation and homogeneous in the free coordinates with their assigned weights. Identify such a polynomial with its label. For $Q\in\calP^{[D]}$ put
+\begin{equ}[eq:q]
+    N_{D,\beta}Q=[t^D]\E_{\beta,B(t,A)}J_Q\;,\qquad
+    q_{\alpha,K}=N_{D,\beta}^{-1}[t^D]G_{\alpha,\beta}(B(t,A))\;.
+\end{equ}
+A zero-dimensional homogeneous space gives $q_{\alpha,K}=0$. We embed this homogeneous answer into $\calP_D$.
+
+Our product normalisation requires that the adjusted product have exterior response $A_{D,K}q_{\alpha,K}$. Since the counterterm belongs to the ordinary field span, it is determined by
+\begin{equ}[eq:match]
+    p_{\alpha,K}=A_{D,K}^{-1}\calC_{D,K}H_{\alpha,K}\;,\qquad
+    \widehat H_{\alpha,K}
+     =H_{\alpha,K}-\calF_{D,K}(p_{\alpha,K}-q_{\alpha,K})\;.
+\end{equ}
+The two inverses in \eref{eq:q} and \eref{eq:match} have different meanings. The first uses homogeneous bare symbols in the conditional experiment. The second uses all the physical fields up to weight $D$, including their mixing with lower weights. In particular the factors of the reference mesh in \cite[(10.1)]{P} enter both $\calF_{D,K}$ and $A_{D,K}$. Matching the label coordinates is an additional normalisation condition. In Section~\ref{sec:energy} we shall see that the difference in \eref{eq:match} can diverge even in connected correlations.
+
+\subsection{Evaluation of the Finite Part}
+
+Define $\delta_{h,V}$ by varying $A$ along $hV(A)$. In particular
+\begin{equ}[eq:variation]
+    \begin{aligned}
+        \delta_{h,V}F_{\mu\nu}&=D_\mu(hV_\nu)-D_\nu(hV_\mu)\;,\\
+        \delta_{h,V}D_\mu B&=D_\mu\delta_{h,V}B+[hV_\mu,B]\;.
+    \end{aligned}
+\end{equ}
+Define $\Dop_{V,\alpha}P$ by the finite expansion
+\begin{equ}[eq:classical]
+    r\delta_{h,V}(sP)(y)
+       =\sum_\alpha(\partial^\alpha h)(y)\,(\Dop_{V,\alpha}P)(y)\;.
+\end{equ}
+One must reduce after varying, since varying an equation gives its linearisation. The terms in \eref{eq:classical} are homogeneous of weight \eref{eq:weight} by the product rule, with zero coefficient for negative weight.
+
+\begin{proposition}\label{p:q}
+For each fixed choice of stencils and nonnegative $D$ in \eref{eq:weight}, $N_{D,\beta}=1+O(\beta^{-1})$ and $q_{\alpha,K}=\Dop_{V,\alpha}P+O(\beta^{-1})$ in finite-dimensional norm.
+\end{proposition}
+
+\begin{proof}
+Haar integration on the free links gives exactly $G_{\alpha,\beta}(B)=\E_{\beta,B}Y_\alpha J_P$. In particular the derivative of the vector in \eref{eq:reading} cancels, even when it reads the varied link. After the change $W_e=U_eB_e^{-1}$ the distribution of the displacements is independent of $B$. Its one-link exponent divided by $\beta$ is $3|\xi|^2+O(|\xi|^4)$ at $W=\exp\xi$, and vanishes only at the identity. A ball of radius $\beta^{-1/2}$ gives $z_\beta\geq c\beta^{-d_G/2}$. Quadratic comparison in a symmetric chart bounds the second moment of $\xi$ there by $C/\beta$, and the complementary mass is exponentially small. Inversion symmetry cancels the linear term. Thus for any fixed smooth stencil $J$,
+\begin{equ}
+    \E_{\beta,B}J=J(B)+O(\beta^{-1})
+\end{equ}
+in every fixed $C^k$ norm of the background variables. Indeed one differentiates the stencil alone after the change to $W_e$. Coefficient extraction in \eref{eq:q} uses finitely many such derivatives. Equation \eref{eq:bare} proves the assertion for $N_{D,\beta}$, hence its invertibility at late cutoffs.
+
+It remains to compute $[t^D](Y_\alpha J_P)(B(t,A))$. Put $h_\alpha(z)=z^\alpha/\alpha!$ locally. The left tangent of $t^{1+|\alpha|-w}Y_\alpha$ on a read bond based at $z=tn$ is $t h_\alpha(z)t^{-w}v_\nu(n)$. The last normalised stencil equals $V_\nu(A)(z)+O(t)$ in each required spatial norm. The exact tangent obtained by varying the connection is the integral of the transported $h_\alpha V_\nu$ along the edge. The difference is $t^2$ times a smooth bounded array in the same norms.
+
+To see why such an error is permissible even for high derivatives, take an edge tangent $tR_\nu(z,t)$ in the left frame. Its plaquette tangent is $O(t^2)$ for bounded smooth $R$, since opposite edges enter with opposite signs and their values and frames differ by $O(t)$. In a forward transported difference applied to $B$ the extra term after differentiating $B$ itself is $[R_\nu,\Ad_{U_e}B(z+t e_\nu)]$. For a backward difference the transport is reversed and the direction is carried to its other endpoint. Both operations preserve boundedness after allowing one further spatial derivative. By iteration the variation of $t^{-d}J_P$ is $O(t)$ if $R=O(t)$ in these norms. The estimates apply to smooth arrays on a neighbourhood of the finite stencil, before restriction to its read bonds. We can therefore differentiate \eref{eq:bare} along the exact connection family to obtain
+\begin{equ}
+    t^{-D}(Y_\alpha J_P)(B(t,A))
+       =\delta_{h_\alpha,V}(sP)(A)(0)+O(t)\;.
+\end{equ}
+Only the $\alpha$ derivative of $h_\alpha$ is nonzero at the origin and it equals one. Evaluation on the original solution implements $r$. This identifies the coefficient, and the background derivative bound proves the stated rate.
+\end{proof}
+
+\section{Subtraction of a Divergent Exterior Response}\label{sec:projection}
+
+We need to estimate the part of an insertion left after matching its exterior tests. The difficulty is already present for a single field. Multiplying an estimate on the bare coefficients of a calibrated column by one on the size of the exterior response can cost two powers of the renormalisation matrix. Instead we choose a member of the bare span by following the response backwards through the blocks. The contraction of the complementary coordinates will pay for each successive inverse.
+
+Use the reflected quantity $\cn_{K,T,b}$ of \cite[Sections~9.1--9.2]{P}. For a scalar insertion strictly inside a cell of side $b$, with $T/b$ even, it is the $(b/T)^4$ power of the expectation of its reflected copies filling the torus, with conjugation at reflections. We use compatible cell sizes, powers of $L$ times $u$. The cell and its placement are part of the specification. The mixed chessboard inequality bounds a product in distinct cells by the product of these quantities, with each factor transported to the original cell by the inverse reflections. Expansion of the reflected array of a sum gives the triangle inequality. A factor can be estimated on an individual smaller aligned cell by \cite[(9.5)]{P}.
+
+For a fixed finite span of local invariant polynomials use a coefficient norm in a fixed basis of dimensionless stencils, including $J$ on the bare column. Set
+\begin{equ}
+    \calP_{D,K}^{\rm ext} B
+       =\calF_{D,K}A_{D,K}^{-1}\calC_{D,K}B\;.
+\end{equ}
+We denote this projection by $\mathsf P_K$ when $D$ is fixed. It is unchanged under an invertible change of basis within the column.
+
+\begin{lemma}\label{l:projection}
+Fix $D\geq0$ and a finite span as above. Work at sufficiently late cutoffs. Let $M=L^n$ be the block of P and $k$ the number of ordinary steps after the bounded preliminary steps down to its fixed reference end, so $nk=K-O(1)$. Put
+\begin{equ}[eq:rates]
+    b_1=M^{D+1/8}\;,\qquad a_1=M^{-D-1/4}\;,\qquad \theta=a_1b_1\;.
+\end{equ}
+If $B_K$ has coefficient norm at most $B_*$, possibly depending on $K$, then $\mathsf P_K B_K$ has bare coefficient norm at most $C B_*$. For fixed cell side $b$ and fixed interior margins, uniformly in the larger permitted periods,
+\begin{equ}[eq:resid]
+    \cn_{K,T,b}(B_K-\mathsf P_K B_K)\leq C_b a_1^k B_*\;.
+\end{equ}
+The constants may depend on the fixed stencil space, the weight bound, the reference end and the choices in P. They are independent of $K,B_*$ and the size of the exterior response.
+\end{lemma}
+
+\begin{proof}
+We specify the estimates used from the marked induction in P. The evolution of a single marked coefficient on the cover is linear with the same adjustments on the total mark, by \cite[Sections~7.1--7.4]{P}. Write $\pi$ for its physical Taylor readings on the sampled Maxwell coordinates and $S_i$ for the section with $\pi S_i=1$ propagated from the bare column. In particular the section at the first controlled grid has a bounded inverse from its reading to the original bare coefficients by \cite[Section~7.5]{P}. Denote the mark by $S_i p_i+e_i$ where $\pi e_i=0$, and use the remainder norm of \cite[Section~7.3]{P}. For the step $T_i$, put $D_i=\pi T_i S_i$ and $t_i=\pi T_i e_i$. Equations (7.5)--(7.6) of P, with the rates of its Section~14.1, give
+\begin{equ}[eq:rec]
+    \begin{aligned}
+        p_{i+1}&=D_i p_i+t_i\;,\qquad \|D_i^{-1}\|\leq b_1\;,\\
+        e_{i+1}&=(1-S_{i+1}\pi)T_i e_i\;,\qquad
+        \|e_i\|+|t_i|\leq C a_1^i B_*\;.
+    \end{aligned}
+\end{equ}
+The preliminary steps cost a fixed multiplier on the given finite span. For $D<4$ the only reading is the constant. The same estimates use the constant section and the contraction on its complement, since there are no positive-degree physical rows at these weights in \cite[Sections~6.4 and 7.3]{P}.
+
+First match the terminal reading $p_k$ exactly by a member $G_K$ of the bare span. By \eref{eq:rec} its starting reading must be
+\begin{equ}[eq:back]
+    p_0+\sum_{i=0}^{k-1}D_0^{-1}\cdots D_i^{-1}t_i\;.
+\end{equ}
+Indeed the member of the section propagates by the successive $D_i$ alone. The sum has norm at most $C b_1 B_*\sum_{i\geq0}\theta^i$. This bounds the bare coefficients of $G_K$ by $C B_*$. The difference $B_K-G_K$ thus starts in the same units and ends with zero reading. At $l$ steps above the end its full norm is at most
+\begin{equ}[eq:earlier]
+    C R^l a_1^k B_*
+\end{equ}
+for any fixed $R>\max(1/a_1,b_1)$. Indeed, subtracting $G_K$ leaves $e_i$ unchanged. With terminal reading zero, the absolute value of the remaining reading at step $k-l$ is bounded by
+\begin{equ}
+    C B_*\sum_{i=k-l}^{k-1}b_1^{i-(k-l)+1}a_1^i
+      \leq \frac{C b_1}{1-\theta}\,a_1^{k-l}B_*\;.
+\end{equ}
+The same bound up to a fixed factor holds for the full mark by the bounded slopes of $S_i$ and \eref{eq:rec}. At the initial grid $R^k a_1^k\geq1$.
+
+We explain the passage from a cover reading to the physical exterior integral. Use the projected adjustments of \cite[Section~7.4]{P} on the reference torus. The units \eref{eq:earlier} bound the earlier single marks as required there. Thus the terminal finite-period discrepancy has the same upper bound in terminal units, by \cite[Sections~5.4 and 7.4]{P}. To estimate the exterior integral, stop one ordinary step before the reference end. The number of links there is fixed. By \cite[(8.1) and Section~14.2]{P}, the exterior test on this grid is a bounded conditional function. Indeed the final link densities are bounded above and below at this fixed end, and so is their normalising integral for each prescribed exterior value. All preceding divergence corrections integrate to zero since the bonds they differentiate miss the backward dependence of the test. The absolute marked integral at this earlier stop costs at most $C_f R a_1^k B_*$ by \cite[Section~7.4]{P}, including the scalar denominator. The additional factor $R$ and the fixed finite-difference weights of the tests can be absorbed in $C_f$. Consequently
+\begin{equ}
+    |\calC_{D,K}(B_K-G_K)|\leq C_f a_1^k B_*\;.
+\end{equ}
+This upper estimate uses the marked norm. The inverse estimate of \cite[(8.4)]{P} by itself would give the other direction.
+
+Adding $\calF_{D,K}A_{D,K}^{-1}\calC_{D,K}(B_K-G_K)$ to $G_K$ now costs at most $C b_1^k a_1^k B_*$ in microscopic coefficients by \cite[(10.2)]{P}. By uniqueness of the exterior match the result is $\mathsf P_K B_K$. Its subtraction leaves a zero-test stencil of size $C B_*$. Apply \cite[Section~14.1]{P} in units $B_*/b_1^k$ when $B_*>0$. There the terminal error is $O(\theta^k)$ for initial size $O(b_1^k)$ by \cite[(7.6), (8.4)]{P}. The fixed reflected cell bound has the same rate, giving \eref{eq:resid}. For $B_*=0$ the assertion follows by linearity.
+\end{proof}
+
+\subsection{Application to the Equation Product}
+
+Put $B_{\alpha,K}=X^a_{\alpha,y}F_K(P)(y)$. Against every spectator $Z$ missing the varied links, \eref{eq:sd} gives
+\begin{equ}[eq:replace]
+    \expect{H_{\alpha,K}Z}=\expect{B_{\alpha,K}Z}\;.
+\end{equ}
+In particular the exterior readings agree. The normalised product $\widehat H_{\alpha,K}$ may therefore be replaced against these spectators by
+\begin{equ}[eq:split]
+    \widehat B_{\alpha,K}
+      =(1-\mathsf P_K) B_{\alpha,K}+\calF_{D,K}q_{\alpha,K}\;.
+\end{equ}
+On the finite span, one derivative of a dimensionless word costs a fixed factor. The coefficient norm of $B_{\alpha,K}$ is at most
+\begin{equ}[eq:coeff]
+    C a^{1+|\alpha|-w}a^{-d-1/8}=C a^{-D-1/8}\;.
+\end{equ}
+In particular there is no $\beta$ loss. By Lemma~\ref{l:projection}, Proposition~\ref{p:q} and the fixed-cell bound of \cite[Section~10]{P}, for $D\geq0$ we have
+\begin{equ}[eq:contactbound]
+    \cn_{K,T,b}\big(\widehat H_{\alpha,K}
+             -\calF_{D,K}\Dop_{V,\alpha}P\big)
+          \leq C_b(\theta^k+\beta^{-1})\;.
+\end{equ}
+Indeed the reflected copies have disjoint varied links for large $K$, so \eref{eq:replace} applies in succession to each copy before taking the root. One can then use \eref{eq:split} and the triangle inequality. For $D<0$ we use \eref{eq:coeff} directly. The mixed cell inequality permits any finite number of replacements at centres with fixed positive mutual distances.
+
+\section{The Distributional Equation}\label{sec:distribution}
+
+For each fixed $m$ and joint smooth test $\varphi(x,y_1,\ldots,y_m)$ set
+\begin{equ}
+    \jet_{j,\alpha}\varphi(\mathbf y)
+       =(\partial_x^\alpha\varphi)(y_j,\mathbf y)\;.
+\end{equ}
+On infinite volume take compact supports initially. The derivative precedes restriction. We use $S_m(P_1,\ldots,P_m)(\psi)$ for pairing the ordinary moment with a test $\psi$ of $m$ points.
+
+\begin{theorem}\label{t:distribution}
+Take any finite list of labels $P_j\in\calP^{[d_j]}$ and a variation as in \eref{eq:X}. With the product normalisation \eref{eq:match} and the ordinary subtractions specified below, the moment with one equation density has a distributional continuum limit. It is given by
+\begin{equ}[eq:main]
+    S_{\calE_V;P_1,\ldots,P_m}(\varphi)
+     =\sum_{j,\alpha} S_m(P_1,\ldots,\Dop_{V,\alpha}P_j,\ldots,P_m)
+                         (\jet_{j,\alpha}\varphi)\;.
+\end{equ}
+Only $|\alpha|\leq d_j+w-1$ enter at $j$. The same assertion holds for connected functions on replacing $S$ on both sides by connected functions. The empty right side is zero. Convergence holds at fixed period and along the common periodic limits of P. The latter distributions are tempered.
+\end{theorem}
+
+\begin{proof}
+We start with the lattice moment
+\begin{equ}
+    a^{4(m+1)}\sum_{x,\mathbf y}\varphi(x,\mathbf y)
+        \left\langle e_{V,K}(x)\prod_j F_K(P_j)(y_j)\right\rangle\;.
+\end{equ}
+For each $j,\alpha$ in the theorem we subtract
+\begin{equ}[eq:ct]
+    a^{4m}\sum_{\mathbf y}\jet_{j,\alpha}\varphi(\mathbf y)
+       \left\langle \calF_{D,K}(p_{j,\alpha,K}-q_{j,\alpha,K})(y_j)
+                       \prod_{i\ne j}F_K(P_i)(y_i)\right\rangle\;,
+\end{equ}
+where $D=d_j+w-1-|\alpha|$ and the coefficients are computed for $P_j$. Each subtraction is supported on $x=y_j$ and independent of the spectators. Further subtractions will be confined to the ordinary diagonals $y_i=y_j$.
+
+Apply \eref{eq:sd} to the original moment at each fixed $\mathbf y$ with $h(x)=\varphi(x,\mathbf y)$. When the derivative hits the $j$th stencil, its base is $y_j+an$ with $n$ in a fixed finite set. Taylor expansion in this displacement through order $d_j+w-1$ gives exactly the $B_{j,\alpha,K}$ of \eref{eq:replace} against the tests $\jet_{j,\alpha}\varphi$. Subtracting \eref{eq:ct} gives \eref{eq:split}. This calculation uses the product rule before identifying any positions, so it also holds when ordinary stencils overlap. In particular we have not applied \eref{eq:replace} with an overlapping spectator.
+
+For each $n$ the test remainder divided by $a^{d_j+w}$ is smooth in $\mathbf y$ with every fixed seminorm bounded by finitely many higher seminorms of $\varphi$, by the integral remainder formula. The extra factor $a^{d_j+w}$ leaves an insertion of supremum norm at most $C a^{7/8}$ by \eref{eq:coeff} with $\alpha=0$ applied to the individual bond. The same decomposition holds for connected functions by \eref{eq:cum}.
+
+\emph{Approach to the ordinary diagonals.}
+For ordinary fields, the insertions \eref{eq:split} and the remainder insertions we assign respectively their original weights, $D$ and zero. Write $d_i'$ for these bounds. In units $u=1$ let $\delta$ be the minimum of one and the pairwise periodic distances of the remaining points. For any such list $U_{i,K}$,
+\begin{equ}[eq:growth]
+    \left|\expect{\prod_i U_{i,K}(y_i)}\right|
+       \leq C\max(a,\delta)^{-\sum_i(d_i'+1)}\;.
+\end{equ}
+For the ordinary columns this is \cite[Proposition~15.1]{P}. If $\delta/a$ is bounded, the coefficient estimates of Lemma~\ref{l:projection} and \eref{eq:coeff} suffice for the extra fields. Otherwise take the individual subcells of \cite[Section~9.2]{P} at widths comparable to $\delta$ with a fixed small upper ratio. Terminate at a compatible index $j=\log_L(1/\delta)+O(1)$ with the separations and the period in terminal units sufficiently large for \cite[Section~7.4]{P}. If too few initial steps are available, $\delta/a$ is bounded by a fixed constant.
+
+For the zero-test term of \eref{eq:split}, at $l$ steps above the reference end use \eref{eq:earlier} with $R=M^{D+3/8}$ and $a_1^k B_*=O(\theta^k)$. The same estimate applies after the last correction in Lemma~\ref{l:projection}, since its terminal reading is $O(a_1^k B_*)$ and its earlier growth is bounded by $b_1^l$. Hence the terminal units at grid $j$ cost at most $C M^{l(D+3/8)}$. More explicitly, at $i$ steps above $j$ the bound is $C R^l R^i\theta^k$. In the finite-period estimate of \cite[Section~7.4]{P} use units $C R^l (R')^i$ there with $R'\geq R$ fixed sufficiently large. These dominate even the original stencil at $i=k-l$, since $R^k\geq b_1^k$. The increase from $R$ to $R'$ thus incurs no additional power of the inverse cell side at $i=0$. Shorten the reflected array to sixteen copies. The number of terminal sites is bounded, the lower mass costs a fixed power of $1+X_j$ with $X_j$ the strength of \cite[Lemma~4.1]{P}, and the pressure comparison costs a power of $2+j$, as in \cite[proof of Proposition~15.1]{P}. Both losses are absorbed by the difference between $D+3/8$ and $D+1$. This proves \eref{eq:growth} by the mixed cell inequality. The cumulant bound follows by the finite partition formula.
+
+\emph{Extension.}
+Here are the ordinary subtractions of \cite[Sections~15.2--15.3]{P}. Work on connected functions first. For a block of at least two variables let $d$ be its minimum Euclidean pair distance and $p=\sum_i(d_i'+1)$ within the block. Fix the cutoff $\chi$ of P, one near zero and supported below one tenth of the period, with the same physical choice on the larger tori. Off collisions put
+\begin{equ}
+    \omega_{ij}=\frac{\psi(d_{ij}/d)}{\sum_{k<l}\psi(d_{kl}/d)}\;,\qquad
+    \calR\phi=\phi-\chi(d)\sum_{i<j}\omega_{ij}T^p_{ij}\phi\;.
+\end{equ}
+Here $\psi$ is continuous, nonnegative, positive at one and zero from two onwards. The Taylor polynomial is taken in the shortest displacement at fixed midpoint and other variables through order $p$. Only pairs with $d_{ij}\leq2d$ contribute. Put $\calR\phi=0$ at collisions and use the unaltered test for a singleton. Since $|\calR\phi|\leq C d^{p+1}\|\phi\|_{C^{p+1}}$ near a diagonal, the product with the connected function is bounded by $C d\|\phi\|_{C^{p+1}}$. All terms removed involve only test derivatives on diagonals.
+
+Away from the diagonals, \eref{eq:contactbound} and the separated convergence of P apply. Terms with a remainder insertion vanish there even for the varying tests just obtained. We may thus first exclude a fixed neighbourhood of the diagonals, pass to the Riemann integral and then shrink the excluded neighbourhood uniformly. For moments sum over partitions, applying the subtractions independently in each block. Taylor remainders involve disjoint variables, so a mixed seminorm supplies the product of the block bounds. This proves convergence on joint tests. The limiting slot in \eref{eq:classical} has weight $D$ or is zero, so the ordinary extension is exactly the one used in $S_m$. A constant slot in a connected function of order greater than one gives zero.
+
+All estimates on compact supports hold also in the larger periods. The restrictions $\jet_{j,\alpha}$ are continuous on Schwartz tests, and P gives tempered ordinary extensions. This proves \eref{eq:main} and the assertion at infinite volume.
+\end{proof}
+
+
+\subsection{Several Equation Insertions}
+
+For two variations the left factor in \eref{eq:orders} is $\calE_K(X_1)\calE_K(X_2)-X_1\calE_K(X_2)$. The last term vanishes at fixed positive separation for small $a$. It is needed when the variations meet. We keep the indicated order and use multilinearity in the tests.
+
+\begin{corollary}\label{c:multiple}
+For $l\geq1$ take the ordered insertion of \eref{eq:orders} with directions $h_i V_i$. The distributional formula is the sum over all assignments of the $l$ variations to the $m$ ordinary slots. At a slot $P$ assigned indices $i_1<\cdots<i_k$, use the coefficients of the derivatives of the $h_i$ in
+\begin{equ}[eq:iter]
+    r\,\delta_{h_{i_k},V_{i_k}}\cdots\delta_{h_{i_1},V_{i_1}}(sP)\;.
+\end{equ}
+An empty assignment leaves that slot unchanged. For a joint test differentiate each equation variable to the indicated order and set it equal to the assigned point. For $m=0$ the answer is zero. Averaging over the orders gives a symmetric prescription. The same assignment rule holds for connected functions when the $l$ equation variables are counted as separate entries, retaining their relative order within each moment block.
+\end{corollary}
+
+\begin{proof}
+In the conditional measurement for a nonempty assignment use $\E_{\beta,B}[(Y_{i_1}^\top\cdots Y_{i_k}^\top 1)J_P]$, with transpose for \eref{eq:conditional} and a displacement monomial for each index. Enlarge $S$ to include the whole iterated stencil. It suffices to enlarge by the sum of the finite radii of the directions, since a derivative can also hit an earlier coefficient. The weight is
+\begin{equ}
+    D=d+\sum_{i\ {\rm assigned}}(w_i-1-|\alpha_i|)\;.
+\end{equ}
+In \eref{eq:moment} use the corresponding physical transpose product times $F_K(P)$. The proof of Proposition~\ref{p:q} applies after using \eref{eq:orders} in the conditional integral. To check the classical limit, compose the maps $U_e\mapsto\exp(\epsilon_i t R_{i,e})U_e$, evaluating each direction on the current array, with the last index acting first on the array. Here $R_{i,e}=h_{\alpha_i}(tn)t^{-w_i}v_{i,\nu}(n)$. With two directions the mixed derivative of $J_P$ on the array obtained by first moving along the second and then along the first is, after extracting the mesh powers, $Y_2(Y_1J_P)$. In particular $Y_2$ differentiates the coefficient of $Y_1$ as well. On a smooth array $1+tA_\nu(z)+O(t^2)$ the leading connection changes to $A+\epsilon_i h_{\alpha_i}V_i(A)$. Indeed interpolate the $O(t^2)$ edge difference from exact transports by left multiplication using the log of their ratio. The opposite-edge estimate in Proposition~\ref{p:q} bounds its effect on every normalised jet by $O(t)$, also after a fixed number of parameter derivatives. Induction and the mixed parameter derivative give \eref{eq:iter}. Reducing after each individual variation would lose derivatives of equation terms.
+
+In the physical integral use \eref{eq:orders} before expanding any test. The product rule gives exactly the assignments in the statement. In each group take joint Taylor expansion in its displacements through total order $d+\sum_i(w_i-1)$ with the sum over that group. The differentiated coefficient costs at most $C a^{-D-1/8}$ since only a fixed number of derivatives act on fixed words. For a Taylor remainder the extracted power leaves $O(a^{7/8})$ as before. Apply \eref{eq:match} to each nonempty group, expanding the product of adjusted slots. Every term containing a counterterm is supported where the corresponding variables coincide. The term without them gives the original differentiated integral including its remainders. The growth bound and ordinary extension in Theorem~\ref{t:distribution} now apply to this finite sum.
+
+For the connected statement, expand each resulting ordinary moment into cumulants. Each partition of the ordinary slots and each assignment give a partition of all variables by adjoining each equation variable to the block of its assigned slot. Conversely, a partition of all the variables and assignments internal to its blocks recover exactly these data. Blocks consisting only of equation variables contribute zero by \eref{eq:orders}. Thus the connected term is precisely the sum of the ordinary connected terms for all assignments. This uses the separate equation entries. Taking a cumulant with the entire transpose product as a single entry would keep additional terms.
+\end{proof}
+
+\subsection{Two Choices at Coincidence}\label{sec:freedom}
+
+One can instead apply the ordinary Taylor subtraction to the entire list including one equation density, assigning it weight $w+3$. This gives zero. Indeed its supremum is bounded by $C(1+\beta)a^{-w-3}\leq C'a^{-w-4}$. For $m\geq1$ the connected function has the absolute bound $C a^{-p}$ with $p=w+4+\sum_j(d_j+1)$. By \eref{eq:cum} it vanishes unless the minimum distance is at most $C a$. The subtracted test is then $O(a^{p+1})$, including the value zero at coincidence. The sum on a compact window tends to zero, and the equation singleton vanishes already. Every moment partition contains one such block.
+
+To see the distinction, put
+\begin{equ}[eq:energy]
+    E=\frac{1}{4}\sum_{\mu,\nu}F_{\mu\nu}\cdot F_{\mu\nu}\;,\qquad
+    B_{\rho\lambda}=\sum_\nu F_{\rho\nu}\cdot F_{\lambda\nu}\;.
+\end{equ}
+For the variation $V_\nu=F_{\lambda\nu}$ the product rule and the Bianchi identity give
+\begin{equ}[eq:trans]
+    \delta_{h,V} E=h\,\partial_\lambda E+\sum_\rho(\partial_\rho h) B_{\rho\lambda}\;.
+\end{equ}
+Thus the contact at an energy slot in \eref{eq:main} contains $-\partial_{x^\rho}\delta(x-y)$ with coefficient the field labelled by $rB_{\rho\lambda}$. Choose $\rho=\lambda$ and a constant commuting curvature with sole independent nonzero component $F_{\lambda\sigma}=T_0$. This solves the equation and gives $B_{\lambda\lambda}=|T_0|^2$. The label is nonconstant, so \cite[Section~13.5]{P} gives a nonzero connected pairing with an ordinary reflected field at a fixed separation. A test linear near the energy, zero at its centre and supported away from that other field isolates the derivative contact. One may first smear the equation variable, then approximate the ordinary points by continuity.
+
+There is also a finite choice within \eref{eq:match}. Adding a fixed linear map from the input grade to $\calP^{[D]}$ to the measurement $q_{\alpha,K}$ adds the corresponding derivative contact without affecting the separated equation. If a finite term involves several weights, expand it into homogeneous components before making the ordinary subtractions. Otherwise the Taylor order chosen for the largest weight could change the lower-weight contacts. Under a change of basis $\calF'=\calF T$ preserving the filtration and the identity, the same physical prescription has maps $T_{\rm out}^{-1}\Dop_{V,\alpha}T_{\rm in}$ on the two filtrations. For example, the trace of the first-derivative coefficient in \eref{eq:trans} is $4E$. After recentering $F'_K(E)=F_K(E)+c\,1$ the same trace is $4F'_K(E)-4c\,1$ since the identity has zero variation. Similarly the label $r(\partial_\lambda E)$ and the derivative of the calibrated energy must be compared using the differentiation matrices of \cite[Section~14.3]{P}. Formula \eref{eq:trans} alone does not fix the normalisation of a conserved stress tensor.
+
+The basis change here transports the whole distribution, including its contact terms. If instead one chooses the tensor convention of \cite[Section~17.4]{P} first and then extends on each homogeneous input grade, the two answers agree away from collisions of the ordinary variables. They may differ on those diagonals when $T$ mixes weights.
+
+\section{The Energy Varied along the Wilson Force}\label{sec:energy}
+
+We give an example in which the subtraction can be measured without using the conditional experiment. Take $P=E$ in \eref{eq:energy} and the stencil
+\begin{equ}
+    j(U)=\tfrac{1}{2}|\Pi U|^2\;,\qquad
+    J_E=\operatorname{Av}\sum_{\mu<\nu}j(P_{\mu\nu})\;,
+\end{equ}
+where $\operatorname{Av}$ averages the whole expression over signed permutations about the site. The even scalar subspace through weight four is spanned by $1$ and $E$. Indeed independent reflections require each coordinate to occur evenly in a quadratic contraction and permutations identify the six diagonal pairs. The invariant colour metric is unique up to a scalar. By equivariance of the calibration in P,
+\begin{equ}[eq:z]
+    F_K(E)=z_K J_E+c_K 1\;.
+\end{equ}
+Both coefficients refer to dimensionless stencils. We use $V_\nu=\sum_\mu D_\mu F_{\nu\mu}$, with the exact backward difference in \eref{eq:force}, and take $\alpha=0$. Write $H_{0,K}$ for \eref{eq:moment} in this case. Then $D=6$ and $q_{0,K}\to0$, since $V$ vanishes together with all its derivatives on solutions.
+
+Let $C_{\rm emb}=-\sum_b T_b^2$ and define constants by
+\begin{equ}[eq:metric]
+    k_G |X|^2=-\operatorname{Re}\tr(C_{\rm emb} X^2)\;,\qquad
+    c_{\rm ad}|X|^2=\sum_b|[T_b,X]|^2\;,\qquad
+    \gamma_G=16k_G-2c_{\rm ad}\;.
+\end{equ}
+The forms are invariant and hence proportional to the metric. With the normalised matrix norm, $\sum_b|T_b X|^2=\sum_b|X T_b|^2=k_G|X|^2$. If the first sum vanishes then $X^2=0$, which implies $X=0$. Thus $k_G>0$ and the commutator bound $c_{\rm ad}\leq4k_G$ gives $\gamma_G>0$.
+
+\begin{theorem}\label{t:energy}
+Let $Y_{1,K},\ldots,Y_{m,K}$ be calibrated point fields at mutually separated points a positive distance from $y$, with $m\geq1$. At fixed period and subsequently in the common periodic limits of P,
+\begin{equ}[eq:energyresult]
+    \lim_{K\to\infty} a^2\beta\,
+       \cum_{K,T}(H_{0,K}(y),Y_{1,K},\ldots,Y_{m,K})
+       =-\gamma_G\, S^{\rm c}_{m+1}(E,y;Y_1,\ldots,Y_m)\;,
+\end{equ}
+where $S^{\rm c}$ is the connected ordinary correlation. In the defining embedding of $SU(N)$ we have $\gamma_G=12N^2-16$. For $SU(2)$ the identity with the ordinary connected lattice correlation on the right holds exactly whenever the spectators miss the varied bonds.
+\end{theorem}
+
+\subsection{Two Haar Integrations}
+
+Put $\Delta_S=\sum_{e\in S,b}L_{e,b}^2$. By \eref{eq:force} the dimensionless direction on each bond is $L_{e,b}H$. For every smooth $Z$ missing these bonds, \eref{eq:replace} and a second integration give
+\begin{equ}[eq:twice]
+    \begin{aligned}
+        \expect{H_{0,K}Z}
+        &=a^{-2}z_K\sum_{e\in S,b}\expect{(L_{e,b}H)(L_{e,b}J_E)Z}\\
+        &=\frac{z_K}{a^2\beta}\expect{(\Delta_S J_E)Z}\;.
+    \end{aligned}
+\end{equ}
+The first equation uses the factor $\beta$ in \eref{eq:score}. The second moves a derivative off the Boltzmann density, accounting for $1/\beta$. This identity holds for every spectator subproduct, and therefore also in the corresponding cumulants.
+
+At a flat field one has $\Delta_S J_E=24d_G$. In fact on each of the four bonds of a plaquette the skew projection varies to first order by the generator up to sign and transport. The second derivative of the squared norm divided by two is one for each colour, and there are six summands before averaging. To quantify the resulting identity mixing we use the following elementary estimate, also needed in Section~\ref{sec:noise}.
+
+\begin{lemma}\label{l:small}
+Uniformly in the periodic cubes with at least three sites per axis, for $\beta\geq1$,
+\begin{equ}[eq:small]
+    \sup_p\expect{|U(\partial p)-1|^2}\leq C(1+\log\beta)/\beta\;.
+\end{equ}
+\end{lemma}
+\begin{proof}
+Restrict every link to a ball of radius $c\beta^{-1/2}$ at the identity. With $N_p$ plaquettes, $\beta H\leq C N_p$ there and the negative logarithm of the Haar mass is at most $C N_p(1+\log\beta)$. This bounds $-\log Z_{K,T}$ from above. Nonnegativity of entropy relative to Haar probability gives $\beta\expect{H}\leq-\log Z_{K,T}$. All plaquettes have the same mean action and $|U-1|^2=2(1-\operatorname{Re}\tr U)$.
+\end{proof}
+
+Write $\epsilon_K^2=(1+\log\beta)/\beta$. At fixed reference end each component of the exterior tests is represented by a uniformly bounded function. Since $j(U)\leq C|U-1|^2$, we have $\|\calC_{4,K}J_E\|\leq C\epsilon_K^2$. The $E$ component of $A_{4,K}^{-1}\calC_{4,K}J_E$ is $1/z_K$ by \eref{eq:z}, so $|z_K|\geq c/\epsilon_K^2$. Similarly $\Delta_S J_E-24d_G$ is bounded by a constant times the sum of the plaquette distances to one on the stencil. Indeed on each link the Laplacian acts by the group Laplacian on the plaquette, by bi-invariance, and this is a smooth class function. By \eref{eq:twice} applied to the exterior representatives,
+\begin{equ}
+    p_{0,K}=\frac{z_K}{a^2\beta}\big(24d_G\,1+O(\epsilon_K)\big)
+\end{equ}
+in the fixed label norm. This already proves divergence of the ordinary projection. To see what survives after removing constants, one needs more precision.
+
+\subsection{The Exact Identity for Two Colours}
+
+In the defining representation of $SU(2)$ put $w(U)=\Tr(U)/2$. Then $w$ is real and $j=(1-w^2)/2$. For each bond of the plaquette $\Delta_e w=-3w$ and $\sum_b(L_{e,b}w)^2=1-w^2$. The first identity follows by squaring the three skew Pauli matrices, which are orthonormal in our metric. The second follows by taking the squared components of the skew part with the plaquette based at the varied link. Thus $\Delta_e j=3-8j$ and
+\begin{equ}[eq:two]
+    \Delta_S J_E=72\,1-32J_E\;,\qquad
+    p_{0,K}=\frac{(72z_K+32c_K)1-32 E}{a^2\beta}\;.
+\end{equ}
+Here $A_{6,K}^{-1}\calC_{6,K}$ sends $F_K(E)$ to the energy label in the simultaneous column. For a nonempty list of spectators the identity term disappears. Consequently \eref{eq:match} adds $32 F_K(E)/(a^2\beta)$ in the energy channel besides the finite target. It cancels the connected divergence exactly.
+
+\subsection{The Quadratic Coefficient for a General Group}
+
+For $f(U)=\Pi U$ and the one-group Laplacian $\Delta_G$ we have, near zero in the skew algebra,
+\begin{equ}
+    \begin{aligned}
+        f(e^X)&=X+O(|X|^3)\;,\\
+        L_b f(e^X)&=T_b+\tfrac{1}{2}[T_b,X]+\tfrac{1}{2}\Pi(T_bX^2)+O(|X|^3)\;,\\
+        \Delta_G f(e^X)&=-\Pi(C_{\rm emb}e^X)\;.
+    \end{aligned}
+\end{equ}
+The skew part of $T_b X$ is $[T_b,X]/2$. In $\sum_b|L_b f|^2$ the squares of the commutators give $c_{\rm ad}|X|^2/4$ and the cross terms with $T_bX^2$ give $\operatorname{Re}\tr(C_{\rm emb}X^2)=-k_G|X|^2$. The other term in $\Delta_G j$, namely $f\cdot\Delta_G f$, contributes $-k_G|X|^2$. Both $j$ and $\Delta_G j$ are even under inversion. Since $j(e^X)=|X|^2/2+O(|X|^4)$, we obtain
+\begin{equ}
+    (\Delta_G j)(e^X)=d_G-(4k_G-c_{\rm ad}/2)j(e^X)+O(|X|^4)\;.
+\end{equ}
+Counting the four bonds, we can therefore write exactly
+\begin{equ}[eq:R]
+    \Delta_S J_E=24d_G\,1-\gamma_G J_E+R\;,
+\end{equ}
+where $R$ is a fixed invariant scalar stencil whose Taylor coefficients at the trivial field vanish through ordinary degree three. Small plaquette concentration alone would give insufficient control of $z_K R$.
+
+\begin{proof}[Proof of Theorem~\ref{t:energy}]
+We apply the proof of Lemma~\ref{l:projection} at weight four to $R$ with $B_*=O(1)$. The residual has cell bound $O(a_1^k)$ and the cost in bare coefficients of correcting the terminal match to the exterior match is $O(\theta^k)$. We claim that the bare coefficients of the matched stencil tend to zero.
+
+For each fixed number of initial steps all readings of the propagated $R$ tend to zero. Indeed at this weight the readings see only ordinary degrees zero and two. The deterministic maps on Taylor coefficients are lower triangular by ordinary degree, and the control in each degree contributes no lower terms in the deterministic map. The errors vanish for each fixed number of steps as their grid indices tend to infinity by \cite[Sections~7.3 and 7.5]{P}, including the bounded preliminary steps. Hence $p_0\to0$ and $t_i=p_{i+1}-D_i p_i\to0$ for every fixed $i$ in \eref{eq:back}. The summands there are bounded by $C b_1\theta^i$, uniformly in $k$. Taking the limit on a finite prefix and then increasing its length gives the claim by the bounded starting inverse.
+
+Average this approximation over signed permutations. Although the original exterior test can have a preferred normal, $R$ is a scalar and the cell estimate is available on each transformed cell. Thus
+\begin{equ}[eq:scalar]
+    R=\lambda_K 1+\eta_K J_E+R'_K\;,\qquad
+    |\lambda_K|+|\eta_K|=o(1)\;,\qquad
+    \cn_{K,T,b}(R'_K)\leq C_b a_1^k\;.
+\end{equ}
+Since $|z_K|\leq C b_1^k$ by \cite[(10.2)]{P}, the last term multiplied by $z_K$ has vanishing cell bound. In a connected function with at least one other slot the first term disappears. The middle term after multiplication by $z_K$ contributes $\eta_K$ times the connected function of $F_K(E)$. Applying the mixed cell inequality to every spectator subproduct in \eref{eq:twice} proves \eref{eq:energyresult} by \eref{eq:R}.
+
+For $SU(N)$ with the defining embedding, completeness in the normalised metric gives
+\begin{equ}[eq:completeness]
+    \sum_b(T_b)_{ij}(T_b)_{kl}=\delta_{ij}\delta_{kl}-N\delta_{il}\delta_{jk}\;.
+\end{equ}
+Indeed adjoining $i1$ gives a full skew basis, with bilinear completeness tensor $-N\delta_{il}\delta_{jk}$. Thus $C_{\rm emb}=(N^2-1)1$ and $\sum_b T_b X T_b=X$ on traceless matrices. Expanding the double commutator gives $c_{\rm ad}=2N^2$, proving the stated coefficient. The exact assertion for $SU(2)$ follows from \eref{eq:two}.
+\end{proof}
+
+One can check the coefficient directly in the defining representation. Put $w(U)=\tr U$. Removing the scalar skew part gives
+\begin{equ}
+    j(U)=\tfrac{1}{4}(1-\operatorname{Re}w(U^2))
+         -\tfrac{1}{2}(\operatorname{Im}w(U))^2\;.
+\end{equ}
+Differentiation of both occurrences of $U$ and \eref{eq:completeness} give
+\begin{equ}
+    \Delta_G w(U^2)=(4-2N^2)w(U^2)-2N^2w(U)^2\;.
+\end{equ}
+For $U=e^X$ the imaginary part of $w(U)$ starts in degree three by tracelessness, so its square contributes $O(|X|^4)$ after applying the Laplacian. The real parts of $w(U^2)$ and $w(U)^2$ are $1-2|X|^2$ and $1-|X|^2$ up to terms of order four. Substitution gives $\Delta_G j=d_G-(3N^2-4)j+O(|X|^4)$. There are four links per plaquette.
+
+For $SU(3)$ the coefficient in \eref{eq:energyresult} is $-92$. Only the leading scaled limit is asserted here. Subtracting just this divergence need not give an unscaled limit. To verify that the leading term is detectable, take a reflected probe at the nondegenerate separation in \cite[Section~13.5]{P}.
+
+One can also have divergence when the finite label is nonzero. Fix $\lambda$ and use just $V_\nu^{(\lambda)}=D_\lambda F_{\nu\lambda}$ without summing $\lambda$. In the ordinary expectation without spectators the four contributions are equal by permutation symmetry, so each is $z_K(6d_G+O(\epsilon_K))/(a^2\beta)$. For $\lambda=1$ take the commuting solution $A_2=(x_1+c x_1^3-3c x_1 x_0^2)T_0$ with other components zero. This potential is divergence free and harmonic. Then $V_2^{(1)}=-6c x_1 T_0$ and the variation of the energy at zero under the constant test is $-6c|T_0|^2$. The reduced coefficient is therefore nonconstant for $c\ne0$.
+
+\section{Contact Moments of the Link Force}\label{sec:noise}
+
+One can also ask what happens if we simply multiply the forces of the original action. Here the choice of the base of each coloured component matters. We use the four outgoing links at each vertex. Put
+\begin{equ}
+    Z_{\nu b}(x)=\sqrt{\beta}\,L_{(x,\nu),b}H\;,\qquad
+    Z_a(f)=a^2\sum_{x,\nu,b} f_\nu^b(x)Z_{\nu b}(x)
+\end{equ}
+for smooth real test arrays, compactly supported on infinite volume. In every product we take the gauge average of the whole product, integrating one independent Haar transformation at each vertex. Write this average as $\mathcal G$. It does not change the expectation with invariant spectators. We use no transports between vertices. In particular the scaling of the density here is $a^{-2}$ times the dimensionless $Z_{\nu b}$, whereas the classical divergence in \eref{eq:force} uses $a^{-3}$.
+
+Define $b_{\nu\mu}=7\delta_{\nu\mu}-1$ and
+\begin{equ}
+    Q(f,g)=\sum_{\nu,\mu,b} b_{\nu\mu}
+           \int f_\nu^b(x)g_\mu^b(x)\,\dd^4 x\;.
+\end{equ}
+The matrix has eigenvalue three on the constant vector and seven on its orthogonal complement.
+
+\begin{theorem}\label{t:noise}
+Let $Y_K$ be any product of calibrated ordinary point fields at mutually separated points a positive distance from the supports of $f_1,\ldots,f_l$, or $1$. For each fixed $l$,
+\begin{equ}[eq:noise]
+    \lim_{K\to\infty}
+      \left\langle Y_K\,\mathcal G\left(\prod_{i=1}^l Z_a(f_i)\right)
+      \right\rangle_{K,T}
+     =\expect{Y}_T\sum_{\pi}\prod_{\{i,j\}\in\pi}Q(f_i,f_j)\;,
+\end{equ}
+where the sum is over pairings and is zero for odd $l$. The empty product has value one. The same assertion holds in the common periodic limits.
+\end{theorem}
+
+\begin{proof}
+We first record how to use Lemma~\ref{l:small} in the presence of the possibly unbounded $Y_K$. Take a fixed number of plaquette functions with a fixed number of link derivatives, at the probe sites or within a bounded number of lattice steps of them. Contract the colour indices by the site averages. The resulting bounded local factors have uniformly bounded expectations against $Y_K$. If one of them is bounded by a constant times a plaquette distance to one, the expectation tends to zero uniformly.
+
+Indeed choose a compatible cell side much smaller than the minimum distance to the spectators and between spectators. A translation of the grid keeps every designated point a fixed distance from the walls, since in each coordinate we can exclude short intervals about the finitely many forbidden shifts. For small $a$ the entire stencils lie in the respective cell interiors. Since the occupied cell interiors use disjoint sets of vertices, the site averages factor over the cells after we combine the factors in each interior. If there are tensor contractions, one can expand the finite sums after averaging at each base site. The spectator cell quantities are bounded by \cite[Sections~9.2 and 10]{P}. The others cost at most their suprema by the mixed cell inequality. For the small factor shorten the array to side twice the cell width by \cite[(9.1)]{P}. The pressure cost is bounded at this fixed width. Keep the distance factor in one copy and bound the other fifteen copies by constants. Lemma~\ref{l:small} and Cauchy--Schwarz give a quantity tending to zero even after the sixteenth root. The same argument applies to a sum of boundedly many such terms.
+
+Use $i=(x,\nu,b)$ as a derivative index. At fixed sites and for a product $A$ of the differentiated plaquette functions, Haar integration gives the component identity
+\begin{equ}[eq:recforce]
+    \begin{aligned}
+       \expect{Y_K A\prod_{j=1}^l Z_{i_j}}
+        &=\sum_{j=2}^l
+           \expect{Y_K A (L_{i_1}L_{i_j}H)
+                            \prod_{k\ne 1,j} Z_{i_k}}\\
+        &\quad+\beta^{-1/2}
+              \expect{Y_K(L_{i_1}A)\prod_{k=2}^l Z_{i_k}}\;.
+    \end{aligned}
+\end{equ}
+Here $L_{i_1}Y_K=0$. Start with $A=1$ and iterate until no $Z$ remains. Each differentiated action contributes at most six plaquettes. The derivative tensors rotate in their left frames since the site rotations are independent of the links. Hence the identity can be contracted with the site averages before making estimates. The preceding bounds now give a uniform bound on each fixed-site moment, also for neighbouring and repeated links. Every term in which a derivative falls on $A$ is $O(\beta^{-1/2})$. The other terms are indexed by pairings with a Hessian for each pair.
+
+At a common base vertex the Hessian has the form
+\begin{equ}[eq:hessian]
+    L_{(x,\nu),b}L_{(x,\mu),c}H
+        =b_{\nu\mu}\delta_{bc}+R_{\nu b,\mu c}(x)\;.
+\end{equ}
+The tensor norm of $R$ is bounded by $C\sum_{p\ni x}|U(\partial p)-1|$. For equal bonds we can orient all six plaquettes to start along the bond. Each contributes $-\operatorname{Re}\tr(T_c T_b P)$ with the generator order determined by the derivatives, hence $\delta_{bc}$ at $P=1$. For distinct outgoing bonds the only common plaquette varies as $\exp(sT_b)P\exp(-tT_c)$ based at $x$. Its mixed derivative in the action is $+\operatorname{Re}\tr(T_b P T_c)$, giving $-\delta_{bc}$ at one. These formulas give both the sign and the invariant remainder estimate. Every product containing a remainder has expectation $o(1)$ after the indicated contractions.
+
+Finally group the $l$ vertices by equality. A singleton gives zero after gauge averaging since the adjoint action has no fixed vector. Forces based elsewhere remain unchanged under a change of frame at that vertex, even if they involve the same plaquette. For $k$ distinct vertices the smeared contribution is $O(a^{2l-4k})$ by the uniform bound from \eref{eq:recforce}. Thus only partitions into pairs can survive. Among these, tuples with two distinct vertices within two lattice steps cost an extra $O(a^4)$ by counting. On the remaining tuples a Hessian connecting different vertices vanishes. We can therefore use the constant term of \eref{eq:hessian} at every pair. It is invariant under the common adjoint action at the vertex. The resulting Riemann sums give \eref{eq:noise}. All estimates are uniform on compact supports with the stated margins in the larger periods.
+\end{proof}
+
+The proof also works on joint smooth tests by restricting to each pairing diagonal. This result concerns force contacts in the unfixed measure. It supplies neither a gauge-fixed propagator nor a Gaussian law for the calibrated curvature polynomials.
+
+\section{The Equation on a Wilson Loop}\label{sec:loops}
+
+Take a fixed, simple, oriented native contour $C$ with irreducible unitary representation $\pi$. Write $\chi_\pi=\Tr\pi/\dim\pi$ and denote the Wilson loop insertion by
+\begin{equ}
+    W^a_C=\frac{\chi_\pi(U(C))}{d_K(C)}\;,\qquad
+    \sum_b\dd\pi(T_b)^2=-c_\pi 1\;.
+\end{equ}
+Here $d_K(C)$ is the divisor $\kappa_K^{(q)}(C,\chi_\pi)$ at the chosen level $q$ of \cite[Theorem~1.5]{W}. The Casimir is scalar by irreducibility and is nonnegative by unitarity. For each underlying positive bond $e$ of the refined contour, $\Delta_e W^a_C=-c_\pi W^a_C$. Indeed the bond occurs just once. Both derivatives give a generator before a positive occurrence or a negative generator after an inverse occurrence. The divisor is numerical.
+
+In \eref{eq:sd} use the vector $v_e^b=L_{e,b}W^a_C$ on this bond alone. Its coefficients transform at the initial vertex since $W^a_C$ is invariant. For every smooth spectator $Y_K$,
+\begin{equ}[eq:loop]
+    -\beta\sum_b\expect{(L_{e,b}H)(L_{e,b}W^a_C)Y_K}
+    =c_\pi\expect{W^a_C Y_K}
+        -\sum_b\expect{(L_{e,b}W^a_C)L_{e,b}Y_K}\;.
+\end{equ}
+The contraction is bilinear also for complex characters. When the other insertions miss $e$, the force on the left can be summed along the contour before removal of the cutoff.
+
+\subsection{One or More Marked Bonds}
+
+Use the mixed hypotheses of \cite[Theorem~19.1]{P}. The fixed native ensemble is admissible and vertex-disjoint at a permitted common level of W. We include the finite representation list and its adjoints before choosing the common block in P. The ordinary points tend to distinct points off the contours. Let $Y_K$ comprise the remaining divided loops and any finite list of these ordinary fields. We write $\expect{W_C Y}_T$ for the mixed limit. At infinite volume we take a common subsequence for the indicated mixed observables as in \cite[Section~19]{P} and \cite{I}.
+
+For a tuple of underlying positive bonds $e_1,\ldots,e_l$ on $C$ put $L_i=L_{e_i,b_i}$ and $\rho=e^{-\beta H}$. Define
+\begin{equ}[eq:marks]
+    M_K(e_1,\ldots,e_l;C)
+       =\sum_{b_1,\ldots,b_l}
+          \rho^{-1}(L_1\cdots L_l\rho)
+                     (L_1\cdots L_l W^a_C)\;.
+\end{equ}
+The two derivative tensors transform in the same left frames, so their contraction is gauge invariant. For two marks the first factor is $\beta^2(L_1H)(L_2H)-\beta L_1 L_2H$. The second term accounts for common plaquettes. If no plaquette contains two of the marked links and they are distinct, the density factor is just the product of the negative forces.
+
+\begin{theorem}\label{t:loop}
+For every fixed $l\geq1$ and continuous test $f$ on $C^l$, let $m_e$ denote the midpoint of $e$ and $\dd s$ arclength on the coordinate polygon. Then
+\begin{equ}[eq:measure]
+    \lim_{K\to\infty}a^l\sum_{e_1,\ldots,e_l\in C}
+        f(m_{e_1},\ldots,m_{e_l})\expect{M_K(e_1,\ldots,e_l;C)Y_K}_{K,T}
+    =c_\pi^l\expect{W_C Y}_T\int_{C^l} f\,\dd s^{\otimes l}\;.
+\end{equ}
+Repetitions of bonds are included. For marks distributed among disjoint contours one uses their product in \eref{eq:marks}, the appropriate Casimir for each mark and the product of the corresponding arclength measures. These conclusions pass to the stated infinite-volume limits.
+\end{theorem}
+
+\begin{proof}
+For all sufficiently late cutoffs $Y_K$ misses every varied bond. Integrating by parts $l$ times gives
+\begin{equ}
+    \expect{M_K(e_1,\ldots,e_l;C)Y_K}
+     =(-1)^l\sum_{b_1,\ldots,b_l}
+           \expect{(L_l\cdots L_1 L_1\cdots L_l W^a_C)Y_K}
+     =c_\pi^l\expect{W^a_C Y_K}\;.
+\end{equ}
+In the last step sum first over $b_1$. The resulting $\Delta_{e_1}$ commutes with all remaining derivatives by bi-invariance, including those on the same link. Moving this Laplacian to the right gives $-c_\pi$, and iteration gives the formula. No individual derivatives at a repeated bond have been interchanged. For disjoint contours each Laplacian acts on its own factor. The remaining sum is an arclength Riemann sum multiplied by a single convergent expectation. This also proves bounded total variation at every fixed order. In particular no corner atoms occur.
+\end{proof}
+
+\subsection{Splitting and Joining at Finite Cutoff}
+
+For the defining embedding of $SU(N)$ let $w(A)=\Tr(A)/N$. The two trace contractions following from \eref{eq:completeness} are
+\begin{equ}[eq:traces]
+    \begin{aligned}
+        \sum_b w(T_b A)w(T_b B)&=w(A)w(B)-w(AB)\;,\\
+        \sum_b w(T_b A T_b B)&=w(AB)-N^2 w(A)w(B)\;.
+    \end{aligned}
+\end{equ}
+Here $c_\pi=N^2-1$. Orient each incident plaquette $P$ to start along the positive bond $e$. Take the based holonomy $A$ of $C$ with base just before $e$ for a positive occurrence and just after $e^{-1}$ otherwise, and let $\sigma$ be the sign of the occurrence. Then
+\begin{equ}
+    L_{e,b}w(U(C))=\sigma w(T_b A)\;,\qquad
+    L_{e,b}H=-\frac{1}{2}\sum_{P\ni e}\big(w(T_b P)-w(T_b P^{-1})\big)\;.
+\end{equ}
+The second formula uses the real part in the action. Put $J(P,A)=w(PA)-w(P)w(A)$. For spectators missing $e$, \eref{eq:loop} becomes
+\begin{equ}[eq:plaq]
+    \frac{\beta\sigma}{2d_K(C)}
+       \sum_{P\ni e}\expect{(J(P^{-1},A)-J(P,A))Y_K}
+       =(N^2-1)\expect{W^a_CY_K}\;.
+\end{equ}
+The product of traces occurs inside the same expectation. In particular \eref{eq:measure} for one mark gives the limit of the signed plaquette combination with the parent divisor.
+
+At finite cutoff the same derivation applies to arbitrary words. Work with bare traces and choose one occurrence of sign $\sigma$ in the first word. Use the vector $\sigma w(T_b A)$ at $e$, even if the word returns to this bond. The chosen occurrence in its divergence gives $-(N^2-1)w(A)$. For every other occurrence of sign $\tau$ in that word let $B,D$ denote the two ordered pieces between generator positions, with $A=BD$ at the chosen cut. By \eref{eq:traces} the additional divergence is
+\begin{equ}
+    \sigma\tau\big(w(A)-N^2w(B)w(D)\big)\;.
+\end{equ}
+Empty pieces are allowed. For each occurrence of sign $\tau$ in another trace based at the corresponding generator position with holonomy $A'$, the derivative on the right of \eref{eq:sd} contributes
+\begin{equ}
+    \sigma\tau\big(w(A)w(A')-w(AA')\big)
+\end{equ}
+times the unaffected factors. Thus to obtain the bare plaquette sum on the left of \eref{eq:plaq}, one subtracts both the additional divergences times the spectators and these joining terms from the bare right side. Polynomial spectators contribute their actual link derivatives in \eref{eq:sd}.
+
+The limit in \eref{eq:measure} uses the contracted insertion. Identifying the deformations separately with continuum area derivatives would require control of words sharing edges at the cutoff and of the changes of perimeter and corner factors. The fixed-contour result of W does not apply to those individual words. Similarly \eref{eq:sd} at a point on a line gives no separate limit for a general curvature insertion there.
+
+\clearpage
+\markboth{References}{References}
+\begin{thebibliography}{SSZ}
+\raggedright
+
+\bibitem[C]{C}
+\emph{The Renormalisation Group for Four-Dimensional Lattice Gauge Theories: A Self-Contained Account of the Results Used for the Continuum Limit of Wilson Loops}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/df5e356192def368ae752a418d77acf5899898ef/Continuum\%20Limit\%20Drafts/BALABAN_CORE.tex}{source version \texttt{b2e580000650}}.
+
+\bibitem[S]{S}
+\emph{The Continuum Limit of the Correlation Functions of Wilson Loops in Four-Dimensional Lattice Yang--Mills Theory: Supplement}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/df5e356192def368ae752a418d77acf5899898ef/Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex}{source version \texttt{f90db4af640e}}.
+
+\bibitem[W]{W}
+\emph{The Continuum Limit of the Correlation Functions of Wilson Loops in Four-Dimensional Lattice Yang--Mills Theory}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/df5e356192def368ae752a418d77acf5899898ef/Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex}{source version \texttt{1bf5cbc5a99f}}.
+
+\bibitem[I]{I}
+\emph{Subsequential Infinite-Volume Limits of the Wilson Loop Functions}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/df5e356192def368ae752a418d77acf5899898ef/Continuum\%20Limit\%20Manuscripts/INFINITE_VOLUME.tex}{source version \texttt{996397d8c7d1}}.
+
+\bibitem[P]{P}
+\emph{Renormalised Gauge-Invariant Polynomials in Four-Dimensional Yang--Mills Theory}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/4f73fa301639529206904a9fa49622717ab5a7b4/Continuum\%20Limit\%20Drafts/RENORMALISED_POLYNOMIALS.tex}{revision \texttt{4f73fa301639}}.
+
+\bibitem[AN]{AN}
+O.~Abdelghani and R.~Nissim.
+\emph{Geometric Derivation of the Finite $N$ Master Loop Equation}.
+\href{https://arxiv.org/abs/2309.07399}{arXiv:2309.07399}.
+
+\bibitem[GU]{GU}
+E.~Guadagnini and V.~Urso.
+\emph{Renormalized Schwinger--Dyson functional}.
+\href{https://arxiv.org/abs/2102.00194}{arXiv:2102.00194}.
+
+\bibitem[SSZ]{SSZ}
+H.~Shen, S.~A.~Smith and R.~Zhu.
+\emph{Makeenko--Migdal equations for 2D Yang--Mills: from lattice to continuum}.
+\href{https://arxiv.org/abs/2412.15422}{arXiv:2412.15422}.
+
+\end{thebibliography}
+\end{document}
