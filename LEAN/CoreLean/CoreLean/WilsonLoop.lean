@@ -1410,8 +1410,10 @@ public import CoreLean.WilsonLoop.Core.FirstFixedPoint
 public import CoreLean.WilsonLoop.Core.FirstFormBound
 public import CoreLean.WilsonLoop.Core.FirstFormSeen
 public import CoreLean.WilsonLoop.Core.FirstLinkBase
+public import CoreLean.WilsonLoop.Core.FirstLinkUnitNorm
 public import CoreLean.WilsonLoop.Core.FirstOrderEnergy
 public import CoreLean.WilsonLoop.Core.FirstOrderRealPair
+public import CoreLean.WilsonLoop.Core.FirstPairFrame
 public import CoreLean.WilsonLoop.Core.FirstStepLayer
 public import CoreLean.WilsonLoop.Core.FirstStepRegular
 public import CoreLean.WilsonLoop.Core.FittingSequences
@@ -1507,6 +1509,7 @@ public import CoreLean.WilsonLoop.Core.FormedPairMove
 public import CoreLean.WilsonLoop.Core.FrameCharts
 public import CoreLean.WilsonLoop.Core.FrameChartsSetting
 public import CoreLean.WilsonLoop.Core.FrameMinimiser
+public import CoreLean.WilsonLoop.Core.FramedFieldBounds
 public import CoreLean.WilsonLoop.Core.FreeActionBase
 public import CoreLean.WilsonLoop.Core.FreeActionStationary
 public import CoreLean.WilsonLoop.Core.FreeData
@@ -2599,6 +2602,7 @@ public import CoreLean.WilsonLoop.Core.OperationFailures
 public import CoreLean.WilsonLoop.Core.OperationFamily
 public import CoreLean.WilsonLoop.Core.OperationFieldAtTerm
 public import CoreLean.WilsonLoop.Core.OperationFields
+public import CoreLean.WilsonLoop.Core.OperationFirstArgument
 public import CoreLean.WilsonLoop.Core.OperationFirstField
 public import CoreLean.WilsonLoop.Core.OperationFlowBase
 public import CoreLean.WilsonLoop.Core.OperationGauge
@@ -2610,6 +2614,7 @@ public import CoreLean.WilsonLoop.Core.OperationLayerRatio
 public import CoreLean.WilsonLoop.Core.OperationLift
 public import CoreLean.WilsonLoop.Core.OperationLinkData
 public import CoreLean.WilsonLoop.Core.OperationLocality
+public import CoreLean.WilsonLoop.Core.OperationPairForms
 public import CoreLean.WilsonLoop.Core.OperationPairMove
 public import CoreLean.WilsonLoop.Core.OperationPieceGeometry
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers

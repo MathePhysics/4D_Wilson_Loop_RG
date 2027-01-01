@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ChainPairGeometry
-public import CoreLean.WilsonLoop.Core.FirstFieldBounds
+public import CoreLean.WilsonLoop.Core.FirstLinkUnitNorm
 public import CoreLean.WilsonLoop.Core.FormedPairMove
 public import CoreLean.WilsonLoop.Core.OperationArgumentFamily
 public import CoreLean.WilsonLoop.Core.OperationPieceGeometry
@@ -103,81 +102,22 @@ theorem OperationSetting.IsArgumentFamily.move {S : OperationSetting G K T f c �
   · have h₅ : C.spacing 0 ≤ C.spacing ((S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc b.2) := C.toScales.spacing_monotone (Nat.zero_le _)
     have h₆ := (mul_le_mul_of_nonneg_right h₅ (norm_nonneg (𝔄₀ b.1 b.2))).trans (hval _ (hsc b.2) b)
     linarith only [h₆, hprof b.2, hpos b.2]
-  -- the values and the first differences at a site
-  obtain ⟨i, hi⟩ : ∃ i, i = (S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc x := ⟨_, rfl⟩
-  have hin : i ≤ n := hi ▸ hsc x
+  -- the unit norm at a site, from the bounds in the layers
+  obtain ⟨-, -, -, hY₄, -, -, -⟩ := (S.isPieceGeometry hR).outerStageDomains (D := D) (hA.stage D hD).1
+  rw [(hA.stage D hD).2] at hY₄
+  refine (S.A.h𝒳.unitNorm_le_of_layers S.A.hL S.A.𝔫.toBoundaryParams hY₄ (U := (S.A.centre.chainOf S.ξ.treated fc).base) (c := 𝔄₀) (q := fun i ↦ (1 / 4 : ℝ) ^ (n - i) * q) (fun μ w ↦ hval 0 (Nat.zero_le _) (μ, w)) (fun μ w ↦ hval _ (hsc w) (μ, w)) (fun μ ν w _ hw ↦ ?_) hx).trans (hprof x)
+  obtain ⟨i, hi⟩ : ∃ i, i = (S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc w := ⟨_, rfl⟩
+  have hin : i ≤ n := hi ▸ hsc w
   have hai : 0 < C.spacing i := C.toScales.spacing_pos i
-  have hXn : ∀ w : Site C.size, dinf x w ≤ C.L ^ (S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc x + 1 → w ∈ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X :=
-    fun w hw ↦ S.A.h𝒳.mem_firstSetting_X_of_dinf_le S.A.𝔫.toBoundaryParams hx hw
-  have hgrad (ι : Fin 4 × Fin 4) : C.spacing i ^ 2 * ‖gradU (C.spacing 0 : ℂ) ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base).extend 1).toConfig 𝔄₀ ι x‖ ≤
-      2 * ((1 / 4 : ℝ) ^ (n - i) * q) := by
-    have hqi : 0 ≤ (1 / 4 : ℝ) ^ (n - i) * q := mul_nonneg (by positivity) hq₀
-    rcases Nat.eq_zero_or_pos i with h₀ | h₀
-    · -- the layer zero
-      have ha₀ : (C.spacing 0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (C.toScales.spacing_pos 0).ne'
-      have h₅ := norm_mul_norm_Dfw_le_of_norm_Ad_le (a := (C.spacing 0 : ℂ)) (μ := ι.1) (x := x) (C := 1) ha₀
-        (U := ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base).extend 1).toConfig)
-        (fun Z ↦ by rw [one_mul]; exact (G.opNorm_Ad (GField.isGField_toConfig _ _ _) Z).le) (𝔄₀ ι.2)
-      rw [Complex.norm_real, Real.norm_of_nonneg (C.toScales.spacing_pos 0).le, one_mul] at h₅
-      have h₆ := hval 0 (Nat.zero_le _) (ι.2, x + unit C.size ι.1)
-      have h₇ := hval 0 (Nat.zero_le _) (ι.2, x)
-      dsimp only at h₆ h₇
-      rw [h₀]
-      calc C.spacing 0 ^ 2 * ‖gradU (C.spacing 0 : ℂ) _ 𝔄₀ ι x‖ = C.spacing 0 * (C.spacing 0 * ‖gradU (C.spacing 0 : ℂ) _ 𝔄₀ ι x‖) := by ring
-        _ ≤ C.spacing 0 * (‖𝔄₀ ι.2 (x + unit C.size ι.1)‖ + ‖𝔄₀ ι.2 x‖) := mul_le_mul_of_nonneg_left h₅ (C.toScales.spacing_pos 0).le
-        _ ≤ _ := by rw [mul_add]; linarith only [h₆, h₇]
-    · -- the other layers, in which the plaquettes lie in the domain of the pair
-      have hUU : EqOnBondsIn (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X
-          ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base).extend 1).toConfig (S.A.centre.chainOf S.ξ.treated fc).base.toConfig :=
-        SupportField.eqOnBondsIn_toConfig_extend_restrict _ _ 1
-      have hcor : plaqCorners x ι.1 ι.2 ⊆ T₀ := fun w hw ↦ by
-        have hxw : dinf x w ≤ 2 := by
-          simp only [plaqCorners, mem_insert, mem_singleton] at hw
-          have e₁ := dinf_self_add_unit x ι.1
-          have e₂ := dinf_self_add_unit x ι.2
-          have e₃ := dinf_self_add_unit (x + unit C.size ι.1) ι.2
-          have e₄ := dinf_triangle x (x + unit C.size ι.1) (x + unit C.size ι.1 + unit C.size ι.2)
-          have e₅ := dinf_self x
-          rcases hw with rfl | rfl | rfl | rfl <;> omega
-        obtain ⟨-, -, -, hY₄, -, -, -⟩ := (S.isPieceGeometry hR).outerStageDomains (D := D) (hA.stage D hD).1
-        obtain ⟨v, hv₁, hxv⟩ := mem_siteNbhd.1 (mem_inter.1 hx).2
-        rw [hT₀, ← (hA.stage D hD).2]
-        refine mem_inter.2 ⟨hY₄ ((siteNbhd_mono subset_rfl ?_).trans ((C.pi n S.t.1.label.ord_le).siteNbhd_subset_enlargeSites 1 _) (mem_siteNbhd.2 ⟨v, (mem_inter.1 hv₁).1, (?_ : dinf w v ≤ 3)⟩)), ?_⟩
-        · rw [mul_one, CubeSystem.pi_side]
-          exact ((by norm_num : 3 ≤ 28 * 1).trans (Nat.mul_le_mul (S.A.hL.trans C.L_le_M) (Nat.one_le_pow _ _ C.L_pos)))
-        · have e₁ := dinf_triangle w x v
-          rw [dinf_comm w x] at e₁
-          omega
-        · refine S.A.h𝒳.mem_support_union_of_mem_chainNewSeq S.A.hL (e' := 1) (by have := C.eM₂_add_two_le; omega) h₀ (hin.trans S.t.1.label.ord_le) (x := x) (hi ▸ (S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.mem_sc x) ?_
-          rw [dinf_comm]
-          exact hxw.trans ((by norm_num : 2 ≤ 28 * 1).trans (Nat.mul_le_mul (S.A.hL.trans (pow_one C.L).ge) (Nat.one_le_pow _ _ C.L_pos)))
-      rw [gradU_congr_of_eqOnBondsIn hUU (C.spacing 0 : ℂ) (mem_inter.1 hx).1 (fun μ ↦ hXn _ ((dinf_self_add_unit x μ).trans (Nat.le_add_left _ _))) ι]
-      have h₅ := h₄ ι.1 ι.2 x hcor
-      have h₆ := C.toScales.spacing_le_quarter_pow_mul hL₄ hin
-      have h₇ : C.spacing i ≤ C.spacing n := C.toScales.spacing_monotone hin
-      have h₈ : C.spacing i ^ 2 ≤ (1 / 4 : ℝ) ^ (n - i) * C.spacing n ^ 2 := by
-        calc C.spacing i ^ 2 = C.spacing i * C.spacing i := sq _
-          _ ≤ (1 / 4 : ℝ) ^ (n - i) * C.spacing n * C.spacing n := mul_le_mul h₆ h₇ hai.le (hai.le.trans h₆)
-          _ = _ := by ring
-      have h₉ : C.spacing i ^ 2 * ‖gradU (C.spacing 0 : ℂ) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig 𝔄₀ ι x‖ ≤ (1 / 4 : ℝ) ^ (n - i) * q := by
-        refine (mul_le_mul_of_nonneg_right h₈ (norm_nonneg _)).trans ?_
-        rw [mul_assoc]
-        exact mul_le_mul_of_nonneg_left h₅ (by positivity)
-      linarith only [h₉, hqi]
-  have hqi : 0 ≤ (1 / 4 : ℝ) ^ (n - i) * q := mul_nonneg (by positivity) hq₀
-  have hv₁ : C.spacing i * ‖fun μ ↦ 𝔄₀ μ x‖ ≤ (1 / 4 : ℝ) ^ (n - i) * q := by
-    rw [← le_div_iff₀' hai]
-    exact (pi_norm_le_iff_of_nonneg (div_nonneg hqi hai.le)).2 fun μ ↦ (le_div_iff₀' hai).2 (hval i hin (μ, x))
-  have hv₂ : C.spacing i ^ 2 * ‖fun ι ↦ gradU (C.spacing 0 : ℂ) ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base).extend 1).toConfig 𝔄₀ ι x‖ ≤
-      2 * ((1 / 4 : ℝ) ^ (n - i) * q) := by
-    have hai₂ : 0 < C.spacing i ^ 2 := pow_pos hai 2
-    rw [← le_div_iff₀' hai₂]
-    exact (pi_norm_le_iff_of_nonneg (div_nonneg (by linarith only [hqi]) hai₂.le)).2 fun ι ↦ (le_div_iff₀' hai₂).2 (hgrad ι)
-  have h₅ := hprof x
-  rw [← hi] at h₅
-  have h₆ : (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).D.spacingAt x = C.spacing i := by rw [hi]; rfl
-  rw [unitNorm, h₆]
-  linarith only [hv₁, hv₂, h₅]
+  have h₆ := C.toScales.spacing_le_quarter_pow_mul hL₄ hin
+  have h₈ : C.spacing i ^ 2 ≤ (1 / 4 : ℝ) ^ (n - i) * C.spacing n ^ 2 := by
+    calc C.spacing i ^ 2 = C.spacing i * C.spacing i := sq _
+      _ ≤ (1 / 4 : ℝ) ^ (n - i) * C.spacing n * C.spacing n := mul_le_mul h₆ (C.toScales.spacing_monotone hin) hai.le (hai.le.trans h₆)
+      _ = _ := by ring
+  rw [← hi]
+  refine (mul_le_mul_of_nonneg_right h₈ (norm_nonneg _)).trans ?_
+  rw [mul_assoc]
+  exact mul_le_mul_of_nonneg_left (h₄ μ ν w (hT₀ ▸ hw)) (by positivity)
 
 end CoreLean.WilsonLoop
 

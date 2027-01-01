@@ -80,6 +80,50 @@ theorem _root_.CoreLean.WalkFamilies.IsWalkSupport.mem_of_mem_enl {S : SeqDom} {
 
 end WalkCubes
 
+/-- **The conditions of `prop:parameter-field` at a pair, for walks on a second sequence** (Core, `lem:argument-admissible`(ii), `lem:first-frame-admissible`(iii), `def:support`): the pair is regular in the units of a sequence `D`, and the families belong to a sequence `D'` with smaller domains, such as the cut sequence. The walks read the pair only on a
+support `W₀`, so that the pair is needed on the cubes of `D'` about those of the field within `W₀` only. The configuration of the frame is any one which is that of the pair on its domain. -/
+theorem ArgumentNumbers.Supplies.isCubeFieldDefined_frameOver_of_subset {A : ArgumentNumbers} {C : CubeSystem} {e : ℕ} {he : e ≤ C.mT} {R R' : ℕ} [NeZero R] [NeZero R'] {D : DomainSeq C.toScales e he R} {D' : DomainSeq C.toScales e he R'}
+    {n w : ℕ} {hn : n ≤ C.k} (hK : A.Supplies hG C.L) (heM : e ≤ C.eM) (hDn : D.Ω (n + 1) = ∅) (hDD : ∀ i, D'.Ω i ⊆ D.Ω i) {κ : ℝ} {hw : w ≤ e} {E : ParameterFamilies (D'.reblock w hw).toSeqDom hG C.eM n κ}
+    {βd t α γ₀ : ℝ} (hE : A.AdmitsArguments D' E βd t α γ₀) {A₀ B : Finset (C.pi n hn).Idx} {s : (C.pi n hn).Idx → ℂ} (hs : CubeSystem.IsCubeParameters κ A₀ B s) (hA₀ : A₀ ⊆ B)
+    {W W₀ : Finset (Site C.size)} (hW₀ : WalkFamilies.IsWalkSupport D'.toSeqDom n w E.RW E.ΩD {x | x.cast D'.size_eq_N0.symm ∈ W₀}) (hBW : (C.grid (e + n) (CubeSystem.le_of_le_k hn heM)).enlargeSites 1 ((C.pi n hn).unionSites B) ∩ W₀ ⊆ W)
+    {q : PairOn N W} {U : SupportField G W} {A' : Form1 N C.size} {F : SecondEntryForms N C.size} (h : D.IsRegularArgument hG n βd t α γ₀ ((C.pi n hn).unionSites B) q U A' F)
+    {V : Config N C.size} (hV : EqOnBondsIn W V q.toConfig) :
+    (D'.reblock w hw).IsCubeFieldDefined E A₀ s (q.frameOver (C.spacing 0) F ((C.pi n hn).unionSites B) V) B := by
+  have hdvd : (C.grid (e + n) (CubeSystem.le_of_le_k hn heM)).side ∣ (C.pi n hn).side := pow_dvd_pow C.L (Nat.add_le_add_right heM n)
+  have hempty : ∀ j, n < j → D'.toSeqDom.Ω j = ∅ := fun j hj ↦ by
+    have h₀ : D'.Ω j = ∅ := subset_empty.1 ((D'.Ω_anti (Nat.succ_le_of_lt hj)).trans hE.isWalkFor.Ω_succ.le)
+    change C.toTorus (D'.Ω j) = ∅
+    rw [h₀, Scales.toTorus_empty]
+  have hc := min_le_left E.cE (1 / 48)
+  have hbase := (hK D D' hDn hDD hE.isWalkFor (RX := E.RX) rfl E.hM E.hR E.hD E.isWide (lt_min hE.cE_pos (by norm_num)) le_rfl le_rfl le_rfl (min_le_right _ _) hE.γ_pos hE.β_pos
+    hE.β_le hE.βd_lt_one hE.t_nonneg hE.γ₀_nonneg hE.isSmall (CubeSystem.le_of_le_k hn heM) (W₀ := W₀) ((CubeGrid.isUnion_unionSites B).of_dvd hdvd) hW₀ hBW h).1
+  have hadm : WalkFamilies.Admissible E.hD E.RW (WalkFamilies.QXT (hM := E.hM) (hR := E.hR) G E.ccube E.cE E.RX E.γ E.β)
+      {x | x.cast D'.size_eq_N0.symm ∈ (C.pi n hn).unionSites B} ((q.frame (C.spacing 0) F ((C.pi n hn).unionSites B)).toQuad (D'.reblock w hw)) :=
+    WalkFamilies.admissible_mono_dom (RX := E.RX) (hc.trans hE.cE_le) hc (RetainedUnit.admissible_QXT_of_QGamXT G le_rfl le_rfl hbase)
+  have hsub : (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s) ⊆ (C.pi n hn).unionSites B := CubeGrid.unionSites_mono (hs.fieldCubes_subset.trans (union_subset hA₀ subset_rfl))
+  -- the two frames have the same quadruple on the domain of the pair, which contains the cubes of the walks
+  have heq : ((q.frameOver (C.spacing 0) F ((C.pi n hn).unionSites B) V).toQuad (D'.reblock w hw)).EqOn ((q.frame (C.spacing 0) F ((C.pi n hn).unionSites B)).toQuad (D'.reblock w hw)) {x | x.cast D'.size_eq_N0.symm ∈ W} := by
+    refine ⟨fun _ _ ↦ rfl, fun μ x hx hx' ↦ ⟨?_, rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩
+    have h₁ : x.cast (D'.reblock w hw).size_eq_N0.symm ∈ W := hx
+    have h₂ : (x + unit _ μ).cast (D'.reblock w hw).size_eq_N0.symm ∈ W := hx'
+    rw [Site.cast_add_unit] at h₂
+    change V.cast (D'.reblock w hw).size_eq_N0 μ x = q.toConfig.cast (D'.reblock w hw).size_eq_N0 μ x
+    rw [Config.cast_apply_eq, Config.cast_apply_eq]
+    exact hV (μ, _) (mem_bondsIn.2 ⟨h₁, h₂⟩)
+  have hcubes : ∀ q' r, (WalkBridge.toDomainsDirichlet (D'.reblock w hw).toSeqDom E.hM E.hR E.hD).InD q' → r ≤ E.RW →
+      WalkFamilies.enl q' (r + 9) ⊆ {x | x.cast D'.size_eq_N0.symm ∈ (C.pi n hn).unionSites B} → WalkFamilies.enl q' (r + 9) ⊆ {x | x.cast D'.size_eq_N0.symm ∈ W} := fun q' r hq hr hcub y hy ↦ by
+    have h₁ : y.cast D'.size_eq_N0.symm ∈ (C.pi n hn).unionSites B := hcub hy
+    have h₂ : y.cast D'.size_eq_N0.symm ∈ W₀ := hW₀.mem_of_mem_enl hE.isWalkFor.w_le hempty E.hD hq hr hy
+    exact hBW (mem_inter.2 ⟨CubeGrid.subset_enlargeSites _ 1 _ h₁, h₂⟩)
+  have hadm' := WalkFamilies.admissible_QXT_eqOn_cubes G E.ccube E.cE E.RX E.γ E.β hadm heq hcubes
+  exact
+    { parameters := hs
+      K_mem := h.forms.restrictCells_K_mem hG
+      ψ_mem := h.forms.restrictCells_ψ_mem hG
+      p_mem := h.frame_p_mem _
+      skew := h.forms.restrictCells_K_antisymm
+      adm := GridMaps.admissible_mono hadm' fun x hx ↦ hsub hx }
+
 /-- **The conditions of `prop:parameter-field` at a pair on the support of the walks** (Core, `lem:argument-admissible`(ii), `def:support`): the walks of the families read the pair only on a support `W₀`, so that the pair is
 needed on the cubes about those of the field within `W₀` only. The configuration of the frame is any one which is that of the pair on its domain. -/
 theorem ArgumentNumbers.Supplies.isCubeFieldDefined_frameOver {A : ArgumentNumbers} {C : CubeSystem} {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] {D : DomainSeq C.toScales e he R}
@@ -93,39 +137,7 @@ theorem ArgumentNumbers.Supplies.isCubeFieldDefined_frameOver {A : ArgumentNumbe
   have hZW : (C.grid (e + n) (CubeSystem.le_of_le_k hn heM)).enlargeSites 1 ((C.pi n hn).unionSites B) ⊆ (C.pi n hn).unionSites (Cubes.enlargeIter 1 B) := by
     rw [← CubeGrid.enlargeSites_unionSites]
     exact CubeGrid.enlargeSites_subset_of_dvd hdvd le_rfl _
-  have hempty : ∀ j, n < j → D.toSeqDom.Ω j = ∅ := fun j hj ↦ by
-    have h₀ : D.Ω j = ∅ := subset_empty.1 ((D.Ω_anti (Nat.succ_le_of_lt hj)).trans hE.isWalkFor.Ω_succ.le)
-    change C.toTorus (D.Ω j) = ∅
-    rw [h₀, Scales.toTorus_empty]
-  have hc := min_le_left E.cE (1 / 48)
-  have hbase := (hK D D hE.isWalkFor.Ω_succ (fun _ ↦ subset_rfl) hE.isWalkFor (RX := E.RX) rfl E.hM E.hR E.hD E.isWide (lt_min hE.cE_pos (by norm_num)) le_rfl le_rfl le_rfl (min_le_right _ _) hE.γ_pos hE.β_pos
-    hE.β_le hE.βd_lt_one hE.t_nonneg hE.γ₀_nonneg hE.isSmall (CubeSystem.le_of_le_k hn heM) (W₀ := W₀) ((CubeGrid.isUnion_unionSites B).of_dvd hdvd) hW₀ ((inter_subset_inter_right hZW).trans hBW) h).1
-  have hadm : WalkFamilies.Admissible E.hD E.RW (WalkFamilies.QXT (hM := E.hM) (hR := E.hR) G E.ccube E.cE E.RX E.γ E.β)
-      {x | x.cast D.size_eq_N0.symm ∈ (C.pi n hn).unionSites B} ((q.frame (C.spacing 0) F ((C.pi n hn).unionSites B)).toQuad (D.reblock w hw)) :=
-    WalkFamilies.admissible_mono_dom (RX := E.RX) (hc.trans hE.cE_le) hc (RetainedUnit.admissible_QXT_of_QGamXT G le_rfl le_rfl hbase)
-  have hsub : (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s) ⊆ (C.pi n hn).unionSites B := CubeGrid.unionSites_mono (hs.fieldCubes_subset.trans (union_subset hA₀ subset_rfl))
-  -- the two frames have the same quadruple on the domain of the pair, which contains the cubes of the walks
-  have heq : ((q.frameOver (C.spacing 0) F ((C.pi n hn).unionSites B) V).toQuad (D.reblock w hw)).EqOn ((q.frame (C.spacing 0) F ((C.pi n hn).unionSites B)).toQuad (D.reblock w hw)) {x | x.cast D.size_eq_N0.symm ∈ W} := by
-    refine ⟨fun _ _ ↦ rfl, fun μ x hx hx' ↦ ⟨?_, rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩
-    have h₁ : x.cast (D.reblock w hw).size_eq_N0.symm ∈ W := hx
-    have h₂ : (x + unit _ μ).cast (D.reblock w hw).size_eq_N0.symm ∈ W := hx'
-    rw [Site.cast_add_unit] at h₂
-    change V.cast (D.reblock w hw).size_eq_N0 μ x = q.toConfig.cast (D.reblock w hw).size_eq_N0 μ x
-    rw [Config.cast_apply_eq, Config.cast_apply_eq]
-    exact hV (μ, _) (mem_bondsIn.2 ⟨h₁, h₂⟩)
-  have hcubes : ∀ q' r, (WalkBridge.toDomainsDirichlet (D.reblock w hw).toSeqDom E.hM E.hR E.hD).InD q' → r ≤ E.RW →
-      WalkFamilies.enl q' (r + 9) ⊆ {x | x.cast D.size_eq_N0.symm ∈ (C.pi n hn).unionSites B} → WalkFamilies.enl q' (r + 9) ⊆ {x | x.cast D.size_eq_N0.symm ∈ W} := fun q' r hq hr hcub y hy ↦ by
-    have h₁ : y.cast D.size_eq_N0.symm ∈ (C.pi n hn).unionSites B := hcub hy
-    have h₂ : y.cast D.size_eq_N0.symm ∈ W₀ := hW₀.mem_of_mem_enl hE.isWalkFor.w_le hempty E.hD hq hr hy
-    exact hBW (mem_inter.2 ⟨CubeGrid.unionSites_mono (Cubes.subset_enlargeIter 1 B) h₁, h₂⟩)
-  have hadm' := WalkFamilies.admissible_QXT_eqOn_cubes G E.ccube E.cE E.RX E.γ E.β hadm heq hcubes
-  exact
-    { parameters := hs
-      K_mem := h.forms.restrictCells_K_mem hG
-      ψ_mem := h.forms.restrictCells_ψ_mem hG
-      p_mem := h.frame_p_mem _
-      skew := h.forms.restrictCells_K_antisymm
-      adm := GridMaps.admissible_mono hadm' fun x hx ↦ hsub hx }
+  exact hK.isCubeFieldDefined_frameOver_of_subset heM hE.isWalkFor.Ω_succ (fun _ ↦ subset_rfl) hE hs hA₀ hW₀ ((inter_subset_inter_right hZW).trans hBW) h hV
 
 /-- **A pair on `Y ∩ (W ∪ 𝒵)`, continued by its gauge field, satisfies the hypotheses of `lem:boundary-field-first`** (Core, `def:label`): the form is continued by `0`. Next to the boundary of `W ∪ 𝒵` the sites are in the layer
 `0`, so that the differences of the form continued there have twice the bound of the form. -/
