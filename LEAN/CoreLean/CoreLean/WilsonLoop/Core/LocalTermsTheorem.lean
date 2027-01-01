@@ -68,7 +68,7 @@ def operationBoundaryFields (U : GField G C.size) : ScaleForms N C.size :=
   (t.1.formation.operation ρ (C.lt_L_mul_R_of_le_L hL n)).boundaryFields Φ.c.boundaryParams U
 
 /-- **The fields of a part of the operation** (Core, `def:r-operation`, `lem:r-integrals`): a field `x` of the old term in its history set, and the new field `V`, equal to the old one on the bonds with no end in a box and to `1` on the trees of the boxes, at which
-neither the test function of the old term, nor the tests of the stages, nor the cut-offs of the boxes, nor the tests of the components of the first class vanish. -/
+neither the test function of the old term, nor the tests of the stages, nor the cut-offs of the boxes, nor the tests of the components of the first class, nor those of the cubes outside `W_{n-1}^{∼4}` vanish. -/
 structure IsOperationPoint (x : t.1.Field) (V : GField G (C.cellNum n)) : Prop where
   mem_history : x ∈ t.1.history
   testFunction_ne_zero : t.1.testFunction Φ.c x ≠ 0
@@ -77,6 +77,8 @@ structure IsOperationPoint (x : t.1.Field) (V : GField G (C.cellNum n)) : Prop w
   eq_toBlock : ∀ b : Fin 4 × Site (C.cellNum n), (∀ X ∈ ρ.treated, b ∉ t.1.label.treatedBoxBonds (op n) X) → V b.1 b.2 = t.1.toBlock x b.1 b.2
   eq_one : ∀ X ∈ ρ.treated, ∀ b ∈ t.1.label.boxGaugeTreeAt (op n) X (r X), V b.1 b.2 = 1
   firstClass : ∀ X ∈ ρ.first, t.1.label.componentTest X Φ.c.historyTests V ≠ 0
+  /-- The tests of the cubes of a treated component outside `W_{n-1}^{∼4}` do not vanish at the old field (Core, `lem:box-tests`; for the terms of a fresh density `CoreTerm.HasBoxTests`). -/
+  boxTest_ne_zero : ∀ X ∈ ρ.treated, Φ.c.historyTests.regionTest n t.1.label.ord_le ((C.pi n t.1.label.ord_le).unionSites X \ t.1.label.oldNbhd X (n - 1) 4) (t.1.toBlock x) ≠ 0
 
 /-- **The action of the terms of the new label** (Core, `thm:r-operation`(ii), `def:left-behind`, the set `𝒯_new`), before the new terms of the scale `n` are added: the families of `𝐑`-terms are the old ones, the boundary terms are those whose supports meet
 no treated component, and the relic terms of the regions which stay are the old ones. The constant contains the numbers `𝖪_X` of (K0). -/

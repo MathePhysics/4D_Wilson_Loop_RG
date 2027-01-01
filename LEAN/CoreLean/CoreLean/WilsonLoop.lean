@@ -2772,6 +2772,7 @@ public import CoreLean.WilsonLoop.Core.OperationPairForms
 public import CoreLean.WilsonLoop.Core.OperationPairMove
 public import CoreLean.WilsonLoop.Core.OperationPieceGeometry
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
+public import CoreLean.WilsonLoop.Core.OperationPointData
 public import CoreLean.WilsonLoop.Core.OperationRelicSupport
 public import CoreLean.WilsonLoop.Core.OperationSecondArgument
 public import CoreLean.WilsonLoop.Core.OperationSecondCentre
@@ -2790,6 +2791,7 @@ public import CoreLean.WilsonLoop.Core.OperationSeedRegions
 public import CoreLean.WilsonLoop.Core.OperationSeedTerms
 public import CoreLean.WilsonLoop.Core.OperationSizes
 public import CoreLean.WilsonLoop.Core.OperationSources
+public import CoreLean.WilsonLoop.Core.OperationStagePoints
 public import CoreLean.WilsonLoop.Core.OperationTests
 public import CoreLean.WilsonLoop.Core.OperationTestsBox
 public import CoreLean.WilsonLoop.Core.OperationTestsConstants

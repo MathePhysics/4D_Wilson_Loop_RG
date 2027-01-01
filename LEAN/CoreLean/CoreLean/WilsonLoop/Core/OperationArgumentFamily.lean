@@ -31,9 +31,13 @@ variable (S : OperationSetting G K T f c ϖ a C n)
 of the treated components are those of a point of the operation. -/
 structure IsArgumentChain (Cb : ℝ) (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G) : Prop where
   stage : ∀ D ∈ 𝒟, S.A.IsPieceStage D ∧ D.Y = Yp
-  component : ∀ D ∈ 𝒟, ∀ X (hX : X ∈ S.ξ.treated), X ⊆ D.Y₂ → ∃ x V w, S.IsComponentPoint hX x V w (fc X)
+  /-- The fields of a component in the domain of the second link are those of a point of the operation, and the gauge field at which the chain is centred is the new background of this point on the bonds of the component (Core, `lem:label-data-background`, `prop:chain-real`). -/
+  component : ∀ D ∈ 𝒟, ∀ X (hX : X ∈ S.ξ.treated), X ⊆ D.Y₂ → ∃ x V w, S.IsComponentPoint hX x V w (fc X) ∧
+    EqOnBondsIn ((C.pi n S.t.1.label.ord_le).unionSites X) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig (S.Φ.operationBackground S.A.hL S.t S.ξ x V).toConfig
   /-- The terms of the operators of the parameter fields read the second entry of a pair only, and the torus is large (Core, `prop:parameter-field`, `thm:r-operation`). -/
   pairFunction : S.A.E.IsPairFunction
+  /-- The walks of the third field read the current at their last cube (Core, `prop:parameter-field`(i)). -/
+  readsCurrent : S.A.E.label.ReadsCurrent
   torus : 10 * C.L ^ C.eM < C.L ^ C.mT
   /-- The boxes in the domain of the pair have the centres at the average of the gauge field, with the radius `C_b ρ_{1,n}` of the outer variables (Core, `prop:first-configuration`, before `def:box-pair`). -/
   box : ∀ X ∈ S.ξ.treated, X ⊆ Yp → S.A.centre.box X = S.t.1.label.boxPairCentreAt (S.op n) X S.A.𝔫 (S.A.R X) K.c₉ K.B₈ (B.Kd.trivialRadius B.Kₘ.a₁v) B.Kd.B₆ (Cb * S.Φ.ρ.ρ₁ n)

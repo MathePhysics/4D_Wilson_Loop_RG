@@ -108,8 +108,10 @@ theorem measurableSet_isOperationPoint
       (∀ b : Fin 4 × Site (C.cellNum n), (∀ X ∈ ρ.treated,
         b ∉ t.1.label.treatedBoxBonds (op n) X) → V w b.1 b.2 = t.1.toBlock (x w) b.1 b.2) ∧
       (∀ X ∈ ρ.treated, ∀ b ∈ t.1.label.boxGaugeTreeAt (op n) X (r X), V w b.1 b.2 = 1) ∧
-      ∀ X ∈ ρ.first, t.1.label.componentTest X Φ.c.historyTests (V w) ≠ 0 := by
-    constructor <;> rintro ⟨a, b, c, d, e, f, g⟩ <;> exact ⟨a, b, c, d, e, f, g⟩
+      (∀ X ∈ ρ.first, t.1.label.componentTest X Φ.c.historyTests (V w) ≠ 0) ∧
+      ∀ X ∈ ρ.treated, Φ.c.historyTests.regionTest n t.1.label.ord_le
+        ((C.pi n t.1.label.ord_le).unionSites X \ t.1.label.oldNbhd X (n - 1) 4) (t.1.toBlock (x w)) ≠ 0 := by
+    constructor <;> rintro ⟨a, b, c, d, e, f, g, h⟩ <;> exact ⟨a, b, c, d, e, f, g, h⟩
   simp only [hiff]
   refine measurableSet_setOfPred.2 (.and (measurableSet_setOfPred.1 (hx t.1.measurableSet_history))
     (.and (.not (.eq ((t.1.measurable_testFunction Φ.c).comp hx) measurable_const))
@@ -119,9 +121,11 @@ theorem measurableSet_isOperationPoint
       ((measurable_boxDensityCutoff (hbox X h)).comp hV) measurable_const))
     (.and (.forall fun b ↦ .imp measurable_const (.eq ?_ ?_))
     (.and (.forall fun X ↦ .imp measurable_const (.forall fun b ↦ .imp measurable_const
-      (.eq ?_ measurable_const))) (.forall fun X ↦ .imp measurable_const
+      (.eq ?_ measurable_const))) (.and (.forall fun X ↦ .imp measurable_const
       (.not (.eq ((t.1.label.measurable_componentTest X Φ.c.historyTests).comp hV)
-        measurable_const)))))))))
+        measurable_const))) (.forall fun X ↦ .imp measurable_const
+      (.not (.eq ((Φ.c.historyTests.measurable_regionTest n t.1.label.ord_le _).comp
+        (t.1.measurable_toBlock.comp hx)) measurable_const))))))))))
   · exact (measurable_pi_apply b.2).comp ((measurable_pi_apply b.1).comp hV)
   · exact (measurable_pi_apply b.2).comp ((measurable_pi_apply b.1).comp (t.1.measurable_toBlock.comp hx))
   · exact (measurable_pi_apply b.2).comp ((measurable_pi_apply b.1).comp hV)

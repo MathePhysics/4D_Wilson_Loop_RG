@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AdmissibleSystemOfNumbers
 public import CoreLean.WilsonLoop.Core.AverageRadius
 public import CoreLean.WilsonLoop.Core.BaseStepGauge
 public import CoreLean.WilsonLoop.Core.FrameMinimiser
@@ -89,6 +90,9 @@ structure OperationConstants (G : GaugeGroup N) [CompactSpace G.carrier] (B : Op
   hKreg : 1 ≤ Kreg
   hCς : 0 ≤ Cς
   hfree : B.Kₘ.IsFreeDataConstants B.hr B.hG eMc c₉ B₈
+  /-- The bound of the number `M₀` of the cut-offs of the boxes, which is chosen after the block size and before the couplings. -/
+  M₀ : ℝ
+  hM₀ : 0 ≤ M₀
   /-- The numbers of the radii of the rotations, of the boundary fields, and of the anchors. -/
   cθ : ℝ
   ch : ℝ
@@ -126,7 +130,10 @@ def OperationConstants.sourceFree {G : GaugeGroup N} [CompactSpace G.carrier] {B
 
 /-- The constants before the choice of the block size `M = L^e`, which is chosen so large that the boundary fields have the constant `cb` (Core, `eq:boundary-constants`). -/
 def OperationConstants.sizeFree {G : GaugeGroup N} [CompactSpace G.carrier] {B : OperationBase G} (K : OperationConstants G B) : OperationConstants G B :=
-  { K.sourceFree with e := 0 }
+  { K.sourceFree with
+    e := 0
+    M₀ := 0
+    hM₀ := le_rfl }
 
 /-- The constants before the choice of the constant `cb` of the boundary fields, which is chosen before the block size `M`. -/
 def OperationConstants.boundaryFree {G : GaugeGroup N} [CompactSpace G.carrier] {B : OperationBase G} (K : OperationConstants G B) : OperationConstants G B :=
@@ -159,9 +166,15 @@ structure OperationSetting (G : GaugeGroup N) [CompactSpace G.carrier] {B : Oper
   hanchor : ∀ i ≤ C.k, Φ.c.collection.ρ₂ i = K.cρ * (a.α₀ i / f)
   /-- The plaquettes of the critical gauge fields among the roots are at most the numbers of the regularity (Core, `def:evaluation-pairs`(i), `lem:regular-membership`). -/
   hαr : ∀ l ≤ C.k, Φ.αr l ≤ Φ.ρ.reg l
+  /-- The data of the terms are regular with the constant of the new data of a step (Core, `prop:history-regular`(i)). -/
+  hδd : ∀ j ≤ C.k, Φ.δd j ≤ Φ.c.historyTests.newDataConstant (max (a.ε j) (T.admissibleConstants.cascadeThreshold C.L a.ĝ j))
+  /-- The thresholds and the softness of the tests are those of the system of parameters (`StepFrame.IsFor`). -/
+  hε : ∀ j ≤ C.k, Φ.c.ε j = ENNReal.ofReal (a.ε j)
+  hκs : 0 < Φ.c.κs ∧ Φ.c.κs ≤ 1 / 4
   op : ℕ → ROperationParams
   β : ℝ
   M₀ : ℝ
+  hM₀ : 0 ≤ M₀ ∧ M₀ ≤ K.M₀
   aStar : ℝ
   hop : Φ.IsOperationNumbers op T β M₀ aStar
   /-- The term and the chain of the operation. -/
@@ -170,6 +183,8 @@ structure OperationSetting (G : GaugeGroup N) [CompactSpace G.carrier] {B : Oper
   Rf : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)
   Dc : DensityCouplings N C
   ht : Φ.IsStepTerm hn Rf Dc t.1
+  /-- The data of the term are averages off the domains of the label, and its datum of the order `n` is the block field (`Run.hasAveragedData_after`). -/
+  averaged : t.1.HasAveragedData Φ.c.hr
   ξ : t.1.label.RChoice
   /-- The relic regions of the label are isolated (Core, `def:treated-components`(v), for the labels of a sequence of densities). -/
   isolated : t.1.label.IsolatedRelics
