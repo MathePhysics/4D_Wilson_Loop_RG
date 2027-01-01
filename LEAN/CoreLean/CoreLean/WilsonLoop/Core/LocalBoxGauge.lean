@@ -28,17 +28,17 @@ open Blocks DomainSeq
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
 /-- **The gauge of a cube for a field which is regular near the cube** (Core, `prop:landau-variants`). For `m` large there are `c > 0` and `B` with the following property. Let `□` be a cube of side `q ≤ 104 L^m a_n`, and let the points within the distance `22 L^m a_n` of `□` lie in `Y ⊆ Ω_n`. A gauge field which
-is regular on `Y` with a constant `α ≤ c` has on `□` a gauge with the bounds `B α`. -/
+is regular on `Y` with a constant `α ≤ c` has on `□` a gauge with the bounds `B α`. The bounds of the Hölder numbers are `B₀(β)L^m`, where `B₀` does not depend on `m`. -/
 theorem exists_boxGauge_on (hG : G.LieInput) {L : ℕ} (hL : 5 ≤ L) :
-    ∃ m₀ : ℕ, ∀ m : ℕ, m₀ ≤ m → ∃ (c B : ℝ) (B' : ℝ → ℝ), 0 < c ∧ 0 ≤ B ∧ (∀ β, B ≤ B' β) ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R), m ≤ e → 27 ≤ R →
+    ∃ (m₀ : ℕ) (B₀ : ℝ → ℝ), ∀ m : ℕ, m₀ ≤ m → ∃ (c B : ℝ) (B' : ℝ → ℝ), 0 < c ∧ 0 ≤ B ∧ (∀ β, B ≤ B' β ∧ B' β = B₀ β * (L : ℝ) ^ m) ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R), m ≤ e → 27 ≤ R →
       ∀ {n : ℕ}, n ≤ S.k → ∀ {x₀ : Site S.size} {q : ℕ}, 0 < q → q ≤ 104 * (S.L ^ m * S.L ^ n) → q + S.L ^ n ≤ S.size → ∀ {Y : Finset (Site S.size)}, Y ⊆ D.Ω n →
       (∀ y ∈ Cubes.box x₀ fun _ ↦ q, ∀ z ∉ Y, 22 * (S.L ^ m * S.L ^ n) < dinf y z) →
       ∀ {α : ℝ}, 0 ≤ α → α ≤ c → ∀ {F : GField G S.size}, SupportField.restrict Y F ∈ regularFields D Y hG α →
       ∃ (v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N S.size), IsSmallBoxGauge S G n (B * α) (fun β ↦ B' β * α) (Cubes.box x₀ fun _ ↦ q) F.toConfig v A := by
   obtain ⟨m₀, c, B, B', hc, hB, hBB, H⟩ := exists_boxGauge_of_mem_regularFields (G := G) hG hL
-  refine ⟨m₀, fun m hm => ?_⟩
+  refine ⟨m₀, B', fun m hm => ?_⟩
   have hLm : (0 : ℝ) < (L : ℝ) ^ m := pow_pos (by exact_mod_cast (by omega : 0 < L)) _
-  refine ⟨c / (L : ℝ) ^ m, B * (L : ℝ) ^ m, fun β ↦ B' β * (L : ℝ) ^ m, div_pos hc hLm, by positivity, fun β ↦ mul_le_mul_of_nonneg_right (hBB β) hLm.le, ?_⟩
+  refine ⟨c / (L : ℝ) ^ m, B * (L : ℝ) ^ m, fun β ↦ B' β * (L : ℝ) ^ m, div_pos hc hLm, by positivity, fun β ↦ ⟨mul_le_mul_of_nonneg_right (hBB β) hLm.le, rfl⟩, ?_⟩
   intro S hSL e he R _ D hme hR n hn x₀ q hq hq' hqS Y hY hbox α hα hαc F hF
   subst hSL
   have hmT : m ≤ S.mT := hme.trans he

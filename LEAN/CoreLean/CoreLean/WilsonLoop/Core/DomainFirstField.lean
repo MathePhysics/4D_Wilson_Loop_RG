@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BodyFirstField
 public import CoreLean.WilsonLoop.Core.ChainFirstFieldAtBackground
+public import CoreLean.WilsonLoop.Core.ChainFirstSetting
 
 /-!
 # The first field of a chain on a general domain
@@ -212,9 +213,9 @@ theorem DomainSeq.IsRegularArgument.isArgumentOver_of_support {C : CubeSystem} {
       simp [moveC, hval₀ (μ := b.1) (x := b.2) hb', expU]
 
 /-- **The field `𝐇₃` of a chain on a domain `Y` is defined, with small data** (Core, `prop:membership-operation`, its first field): `Y` and `Y₃` with `Y₃^∼ ⊆ Y` contain every component of `𝒳` which they meet, the pair `q` on `Y` has the representative `(U₀, A', F)` on the layers of the
-new sequence on the part `T = Y ∩ (W ∪ 𝒵)`, where a pair of the label is given (Core, `def:label`), with the bounds `α` of the form and `γ₀` of the second entry, `U₀` is regular on `T` with the constant `t`, and the boxes in `Y` are those at `U₀` and `ε`. Then in the frame of the pair, with any configuration `V` which is that of the pair on the bonds of `Y`, the field is defined for all parameters on the cubes of `Y⁻`, and `a e^{112κ}‖𝔟‖ ≤ c₁₂`. -/
+new sequence on the part `T = Y ∩ (W ∪ 𝒵)`, where a pair of the label is given (Core, `def:label`), with the bounds `α` of the form and `γ₀` of the second entry, `U₀` is regular on `T` with the constant `t`, and the boxes in `Y` are those at `U₀` and `ε`. Then in the frame of the pair, with any configuration `V` which is that of the pair on the bonds of `Y`, the field is defined for all parameters on the cubes of `Y⁻`, and `a e^{112κ}‖𝔟‖ ≤ c₁₂`. Within the distance `7M_ca_n` of the boundary of `Y₃` the field is at most `C₃₆e^{112κ - δ₅M}M^7ε4^{-(n-m)}` (Core, `eq:boundary-field-first`), where `C₃₆` depends on the numbers of the operators and not on the block size. -/
 theorem MinimiserConstants.IsFreeDataConstants.exists_domainFirstField (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) {A : ArgumentNumbers} (hA : A.Supplies hG L) :
-    ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∀ {C : CubeSystem} {𝔫 : StageNumbers C G}, 𝔫.UsesMinimiserConstants K hr hG eMc → eMc ≤ C.eM₂ →
+    ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∃ C₃₆ : ℝ → ℝ → ℝ, (∀ x y : ℝ, 0 ≤ x → 0 ≤ C₃₆ x y) ∧ ∀ {C : CubeSystem} {𝔫 : StageNumbers C G}, 𝔫.UsesMinimiserConstants K hr hG eMc → eMc ≤ C.eM₂ →
       ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {Y₃ Y : Finset (C.pi n ℓ.ord_le).Idx},
       Cubes.IsUnionOfComponents 𝒳 Y₃ → Cubes.IsUnionOfComponents 𝒳 Y → (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₃) ⊆ (C.pi n ℓ.ord_le).unionSites Y →
       ∀ {κ : ℝ} {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {βd Br t α γ₀ : ℝ}, A.AdmitsArguments (h𝒳.chainNewSeq hL) E.new βd t α γ₀ → t ≤ c → 0 ≤ α → 2 * α ≤ 1 → 0 ≤ E.new.C₁₉ → 2 ≤ E.new.θ / 2 * C.M →
@@ -229,9 +230,12 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_domainFirstField (hc : K.I
       ∀ {s₃ : (C.pi n ℓ.ord_le).Idx → ℂ}, CubeSystem.IsCubeParameters κ (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) (Cubes.shrink 1 Y) s₃ → ∀ {V : Config N C.size}, EqOnBondsIn T V q.toConfig → (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), b ∉ bondsIn T → V b.1 b.2 = U₀.toConfig b.1 b.2) →
         newWalkSeq[h𝒳, hL, E.eW_le_eM].IsCubeFieldDefined E.new (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃ (q.frameOver (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) V) (Cubes.shrink 1 Y) ∧
         newWalkSeq[h𝒳, hL, E.eW_le_eM].IsSmallCubeData E.new (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃ (q.frameOver (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) V) a
-          (h𝒳.firstFieldRows hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z E.eW_le_eM (q.frameOver (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) V).pairConfig) := by
+          (h𝒳.firstFieldRows hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z E.eW_le_eM (q.frameOver (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) V).pairConfig) ∧
+        (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₃)).DecaysNearBoundary E.new.β U₀.toConfig (h𝒳.firstField hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z Y s₃ E.new (q.frameOver (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) V))
+          ((C.pi n ℓ.ord_le).unionSites Y₃) (7 * (C.L ^ eMc * C.L ^ n)) n (C₃₆ E.new.C₁₉ E.new.θ * Real.exp (112 * κ - E.new.θ / 2 * C.M) * (C.M : ℝ) ^ 7 * ε) := by
   obtain ⟨c, hc₀, C₃, hC₃, H⟩ := hc.exists_firstField_boundary
-  refine ⟨c, hc₀, C₃, hC₃, ?_⟩
+  choose! C₃₆ hC₃₆ H using H
+  refine ⟨c, hc₀, C₃, hC₃, C₃₆, hC₃₆, ?_⟩
   intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y₃ Y hY₃ hY hY₃Y κ E βd Br t α γ₀ hE htc hα0 hα1 hC₁₉ hθ ε hε h16 h5 hn0 hΩD hroom T hT bd q U₀ A' F hrep hform hsize hreg R ρ B₆ z hbox a ha hc₁₂ s₃ hs V hV hVU
   obtain rfl := h𝔫.L_eq
   have heMc : eMc + 2 ≤ C.eM := (Nat.add_le_add_right hM₂ 2).trans C.eM₂_add_two_le
@@ -266,8 +270,12 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_domainFirstField (hc : K.I
     have hb' := mem_bondsIn.1 (bondsIn_mono hsub hb)
     rw [show Form1.restrictOn (· ∈ T) A' b.1 b.2 = A' b.1 b.2 from Form1.restrictOn_apply_of_mem _ hb']
     exact hbox.norm_le X hX hXY b hb
-  exact (H _ _ hC₁₉ |>.choose_spec.2 C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y₃ Y hY₃ hY hY₃Y _ _ κ E.new rfl rfl (hE.β_le.trans hE.βd_lt_one.le) hθ ε hε h16 h5 U₀ t (2 * α) (Form1.restrictOn (· ∈ T) A') _ hover hE.t_nonneg htc hα1 _
-    hdef R ρ B₆ z hbox' 7 (by norm_num) (fun h ↦ absurd h (by norm_num)) a ha hc₁₂).1
+  have hfin := H E.new.C₁₉ E.new.θ hC₁₉ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y₃ Y hY₃ hY hY₃Y _ _ κ E.new rfl rfl (hE.β_le.trans hE.βd_lt_one.le) hθ ε hε h16 h5 U₀ t (2 * α) (Form1.restrictOn (· ∈ T) A') _ hover hE.t_nonneg htc hα1 _
+    hdef R ρ B₆ z hbox' 7 (by norm_num) (fun h ↦ absurd h (by norm_num)) a ha hc₁₂
+  -- the setting of the link has the domains of the sequence of the walks
+  refine ⟨hfin.1, ?_⟩
+  exact (hfin.2 _ _ _ (LocalisedSetting.mk (D := newWalkSeq[h𝒳, hL, E.eW_le_eM]) (D' := (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₃)).D') (Y := (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₃)).Y)
+    (X := (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₃)).X) (Ω_subset := (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₃)).Ω_subset) (unitCube_subset := (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₃)).unitCube_subset)) rfl).1
 
 end CoreLean.WilsonLoop
 

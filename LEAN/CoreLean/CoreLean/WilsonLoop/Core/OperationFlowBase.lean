@@ -60,16 +60,16 @@ theorem forSmall_secondRadius (T : ThresholdData) (hp : 0 < T.p₀) (hq : 0 ≤ 
       _ = Cρ * s.α₀ i * T.Cα₀ := by ring
 
 /-- **The centres and the bases of the first two links of an operation** (Core, `prop:membership-operation`, `def:chain-base`, `lem:root-base`): let the block sizes `M_c`, `M` and the size `ϱ` of the sequences of the bases be large, and let `ε` and `η/ε` be small. Then for small couplings the averages of the gauge field of an argument have centres
-for the first two links at every stage, with the constant `C_RC_bρ_{1,n}` of the reference field and with gauges of the boxes in which the field is small with the constant `C_ΛC_bρ_{1,n}`. The configuration of the base of every pair of the family is a base of both flows with the constant `τ₀ = A(C_RC_b + 1)ρ_{1,n}`, where `A` depends on `L` and `G` only.
+for the first two links at every stage, with the constant `C_RC_bρ_{1,n}` of the reference field and with gauges of the boxes in which the field is small with the constant `K_ΛMC_bρ_{1,n}`. The configuration of the base of every pair of the family is a base of both flows with the constant `τ₀ = A(C_RC_b + 1)ρ_{1,n}`, where `A` and `K_Λ` depend on `L`, `G`, and `β_d` only.
 The constant of the reference field and `τ₀` are below any number chosen before the thresholds. -/
 theorem forSmall_linkBases [ConnectedSpace G.carrier] (B : OperationBase G) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) :
-    ∃ (m₀ e₀ : ℕ) (ε₀ ϱ₀ A : ℝ) (CΛ : ℕ → ℝ), 0 < ε₀ ∧ 1 ≤ A ∧ ∀ K : OperationConstants G B, m₀ ≤ K.eMc → e₀ ≤ K.e → K.nb.ε ≤ ε₀ → K.nb.η ≤ ε₀ * K.nb.ε → ϱ₀ ≤ K.nb.ϱ → 0 ≤ CΛ K.e ∧ ∀ Cb : ℝ, 0 ≤ Cb →
+    ∃ (m₀ e₀ : ℕ) (ε₀ ϱ₀ A KΛ : ℝ), 0 < ε₀ ∧ 1 ≤ A ∧ 0 ≤ KΛ ∧ ∀ K : OperationConstants G B, m₀ ≤ K.eMc → e₀ ≤ K.e → K.nb.ε ≤ ε₀ → K.nb.η ≤ ε₀ * K.nb.ε → ϱ₀ ≤ K.nb.ϱ → ∀ Cb : ℝ, 0 ≤ Cb →
       ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ →
         ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n) (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
           (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom), S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz →
           B.CR * (Cb * S.Φ.ρ.ρ₁ n) ≤ ϑ K ∧ A * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n) ≤ ϑ K ∧ ∀ D ∈ 𝒟, ∃ Zr Zr₂ : MinimiserCentre G C.toScales,
             S.A.h𝒳.IsFirstCentre S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₃ S.A.centre.box Zr (S.A.centre.chainOf S.ξ.treated fc) (B.CR * (Cb * S.Φ.ρ.ρ₁ n)) ∧
-            S.A.h𝒳.IsSecondCentre S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₂ S.A.centre.box Zr₂ (S.A.centre.chainOf S.ξ.treated fc) (B.CR * (Cb * S.Φ.ρ.ρ₁ n)) (CΛ K.e * (Cb * S.Φ.ρ.ρ₁ n)) ∧
+            S.A.h𝒳.IsSecondCentre S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₂ S.A.centre.box Zr₂ (S.A.centre.chainOf S.ξ.treated fc) (B.CR * (Cb * S.Φ.ρ.ρ₁ n)) (KΛ * (B.L : ℝ) ^ K.e * (Cb * S.Φ.ρ.ρ₁ n)) ∧
             ∀ y ∈ Set.Icc (-1 : ℝ) 1, (∃ g₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
               (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).IsFlowBase B.hG K.ν
                 (SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base) Zr (A * (B.CR * (Cb * S.Φ.ρ.ρ₁ n) + S.Φ.ρ.ρ₁ n))
@@ -85,13 +85,13 @@ theorem forSmall_linkBases [ConnectedSpace G.carrier] (B : OperationBase G) {ϑ 
   have hav : B.Kₘ.a₀v ≤ baseRadius B.hr B.hG B.L := B.ha₀''.trans ((min_le_right _ _).trans (min_le_left _ _))
   obtain ⟨c₂, A₁, ϱ₁, hc₂, hA₁, H₁⟩ := B.moved.exists_firstLinkBase B.hKₘ hL hav
   obtain ⟨c₃, A₂, ϱ₂, hc₃, -, H₂⟩ := B.moved.exists_secondLinkBase B.hKₘ hL hav
-  obtain ⟨e₀, Hb⟩ := Label.AreSmallOld.exists_isBoxFrame_treatedBox_of_subset (N := N) B.hG (L := B.L) ((by norm_num : 5 ≤ 28).trans hL)
-  choose! cΛ BΛ hcΛ hBΛ Hb using Hb
+  obtain ⟨e₀, B₀, hB₀, Hb⟩ := Label.AreSmallOld.exists_isBoxFrame_treatedBox_of_subset (N := N) B.hG (L := B.L) ((by norm_num : 5 ≤ 28).trans hL)
+  choose! cΛ hcΛ Hb using Hb
   obtain ⟨c₁, hc₁, hc₁₂, hc₁₃⟩ : ∃ c₁ : ℝ, 0 < c₁ ∧ c₁ ≤ c₂ ∧ c₁ ≤ c₃ := ⟨min c₂ c₃, lt_min hc₂ hc₃, min_le_left _ _, min_le_right _ _⟩
   obtain ⟨A, hAA₁, hAA₂⟩ : ∃ A : ℝ, A₁ ≤ A ∧ A₂ ≤ A := ⟨max A₁ A₂, le_max_left _ _, le_max_right _ _⟩
   have hA : 1 ≤ A := hA₁.trans hAA₁
   have hA₀ : 0 < A := one_pos.trans_le hA
-  refine ⟨B.Kₘ.eM₁ + B.Kₘ.R₂ + 1, e₀, min c₁ A⁻¹, max ϱ₁ ϱ₂, A, fun m ↦ BΛ m ((1 + B.βd) / 2), lt_min hc₁ (inv_pos.2 hA₀), hA, fun K hm he hε hη hϱ ↦ ⟨hBΛ K.e he _, fun Cb hCb T f c ϖ hf hϖ h₁ h₂ h₃ ↦ ?_⟩⟩
+  refine ⟨B.Kₘ.eM₁ + B.Kₘ.R₂ + 1, e₀, min c₁ A⁻¹, max ϱ₁ ϱ₂, A, B₀ ((1 + B.βd) / 2), lt_min hc₁ (inv_pos.2 hA₀), hA, hB₀ _, fun K hm he hε hη hϱ Cb hCb T f c ϖ hf hϖ h₁ h₂ h₃ ↦ ?_⟩
   -- the block size
   have hpow : B.L * (B.Kₘ.R₂ + 1) * B.Kₘ.M₁ ≤ B.L ^ K.eMc := by
     have e₁ : B.Kₘ.R₂ + 1 ≤ B.L ^ B.Kₘ.R₂ := Nat.lt_pow_self ((by norm_num : 1 < 28).trans_le hL)
@@ -201,13 +201,13 @@ theorem forSmall_linkBases [ConnectedSpace G.carrier] (B : OperationBase G) {ϑ 
   -- the gauges of the boxes
   have hβ₀ : 0 < (1 + B.βd) / 2 := by linarith only [B.hβd.1]
   have hβ₁ : (1 + B.βd) / 2 < 1 := by linarith only [B.hβd.2]
-  have hframe : ∀ X ∈ S.ξ.treated, X ⊆ D.Y₂ → ∃ v A, IsBoxFrame C.toScales G n ((1 + K.ν.βd) / 2) (BΛ K.e ((1 + B.βd) / 2) * (Cb * S.Φ.ρ.ρ₁ n)) (S.t.1.label.treatedBox (S.op n).toOperationParams X) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig v A := fun X hX hXY ↦ by
+  have hframe : ∀ X ∈ S.ξ.treated, X ⊆ D.Y₂ → ∃ v A, IsBoxFrame C.toScales G n ((1 + K.ν.βd) / 2) (B₀ ((1 + B.βd) / 2) * (B.L : ℝ) ^ K.e * (Cb * S.Φ.ρ.ρ₁ n)) (S.t.1.label.treatedBox (S.op n).toOperationParams X) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig v A := fun X hX hXY ↦ by
     obtain ⟨v, A', h⟩ := Hb K.e he (C := C) S.hCL S.hCe (n := n) (S.hCL.le.trans ((le_max_right _ _).trans (hRw n hn))) (ℓ := S.t.1.label) (P := (S.op n).toOperationParams) (𝒳 := S.ξ.treated) (h𝒳 := S.A.h𝒳) (hL := S.A.hL) (α := Cb * S.Φ.ρ.ρ₁ n) hα₀ (hα.trans hmΛ) hArg.regular (X := X) hX
       (subset_inter (CubeGrid.unionSites_mono (hXY.trans (hY₂₃.trans hYY))) fun x hx ↦ mem_union_right _ (Label.mem_treatedRegion.2 ⟨X, hX, hx⟩))
     exact ⟨v, A', by rw [K.hν.2.2.2.2]; exact h _ hβ₀ hβ₁⟩
   obtain ⟨Zr₂, hZr₂, hbase₂⟩ := H₂ (nb := K.nb) K.hKd hε₀.le ((hε.trans (min_le_left _ _)).trans hc₁₃) K.hη.le hηε₂ ((le_max_right _ _).trans hϱ) (K.hKd ▸ K.hε.2) (eMc := K.eMc) K.hϱ hMc (cR := cR) (CR := B.CR) hR (ν := K.ν) K.hν.1 K.hν.2.1 (by rw [K.hν.2.2.2.2]; linarith only [B.hβd.1])
     (K.hKd ▸ K.hνZ.2.1) (K.hKd ▸ K.hνZ.2.2) (C := C) (n := n) (ℓ := S.t.1.label) (P := S.op n) (𝒳 := S.ξ.treated) S.A.h𝒳 S.A.hL (𝔫 := S.A.𝔫) hu S.one_le S.lt (Y := D.Y₂) (Yp := D.Y) ⟨hY₂₀, hu₂⟩ hY₂₄ (R := S.A.R) (s := S.A.size) (z := S.A.centre.box)
-    (Z := S.A.centre.chainOf S.ξ.treated fc) (α := Cb * S.Φ.ρ.ρ₁ n) hα₀ (hα.trans hmR) (hα₁.trans hma) (hα₂.trans hmε) (ht.trans (hmc.trans hc₁₃)) hArg.regular (tΛ := BΛ K.e ((1 + B.βd) / 2) * (Cb * S.Φ.ρ.ρ₁ n)) hframe hcen.regular₂ (K.hKd ▸ hcen.centre₂) fun X hX hXY b hb ↦ hArg.cutReference X hX (hXY.trans (hY₂₃.trans hYY)) b hb
+    (Z := S.A.centre.chainOf S.ξ.treated fc) (α := Cb * S.Φ.ρ.ρ₁ n) hα₀ (hα.trans hmR) (hα₁.trans hma) (hα₂.trans hmε) (ht.trans (hmc.trans hc₁₃)) hArg.regular (tΛ := B₀ ((1 + B.βd) / 2) * (B.L : ℝ) ^ K.e * (Cb * S.Φ.ρ.ρ₁ n)) hframe hcen.regular₂ (K.hKd ▸ hcen.centre₂) fun X hX hXY b hb ↦ hArg.cutReference X hX (hXY.trans (hY₂₃.trans hYY)) b hb
   refine ⟨Zr, Zr₂, hZr, hZr₂, fun y hy ↦ ?_⟩
   obtain ⟨hPj, hPΩ, hPX, hPU⟩ := hArg.fixed (y * Complex.I)
   have hroots : S.Φ.roots = stepRoots B.hG S.Φ.D₀.toSeqDom S.Φ.αr (rootBases B.Kₘ B.hr B.hG K.nb S.Φ.ρ.Kreg S.Φ.ρ.reg S.Φ.D₀) := by

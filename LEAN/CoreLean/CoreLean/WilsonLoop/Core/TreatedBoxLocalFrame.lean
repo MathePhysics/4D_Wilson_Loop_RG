@@ -24,16 +24,20 @@ open Blocks
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
-/-- **The gauge of the box of a component for a field which is regular in the component** (Core, the remark after `prop:second-configuration`, by `lem:box-gauge`): for `m` large there are `c > 0` and `B'(β)` such that for `M = L^m`, `R_n ≥ L` and `α ≤ c` every gauge field in `𝔘(α)` of the new sequence, on a set which contains the
-treated component `X`, has a gauge on the box `Λ_X`, which is a frame with the constant `B'(β)α` for every `0 < β < 1`. The constants depend on `M`. -/
+/-- **The gauge of the box of a component for a field which is regular in the component** (Core, the remark after `prop:second-configuration`, by `lem:box-gauge`): there are `B₀(β)` such that for `m` large and `M = L^m` there is `c > 0` such that for `R_n ≥ L` and `α ≤ c` every gauge field in `𝔘(α)` of the new sequence, on a set which contains the
+treated component `X`, has a gauge on the box `Λ_X`, which is a frame with the constant `B₀(β)Mα` for every `0 < β < 1` (Core, `def:chain-base`(ii): `t_Λ ≤ K_ΛMt`). Only `c` depends on `M`. -/
 theorem Label.AreSmallOld.exists_isBoxFrame_treatedBox_of_subset (hG : G.LieInput) {L : ℕ} (hL₅ : 5 ≤ L) :
-    ∃ m₀ : ℕ, ∀ m : ℕ, m₀ ≤ m → ∃ (c : ℝ) (B' : ℝ → ℝ), 0 < c ∧ (∀ β, 0 ≤ B' β) ∧ ∀ {C : CubeSystem}, C.L = L → C.eM = m → ∀ {n : ℕ}, C.L ≤ C.R n → ∀ {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳}
+    ∃ (m₀ : ℕ) (B₀ : ℝ → ℝ), (∀ β, 0 ≤ B₀ β) ∧ ∀ m : ℕ, m₀ ≤ m → ∃ c : ℝ, 0 < c ∧ ∀ {C : CubeSystem}, C.L = L → C.eM = m → ∀ {n : ℕ}, C.L ≤ C.R n → ∀ {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳}
       {hL : 28 ≤ C.L} {α : ℝ}, 0 ≤ α → α ≤ c → ∀ {U : GField G C.size} {T : Finset (Site C.size)}, SupportField.restrict T U ∈ regularFields (h𝒳.chainNewSeq hL) T hG α → ∀ {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ 𝒳 → (C.pi n ℓ.ord_le).unionSites X ⊆ T →
-      ∃ (v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N C.size), ∀ β : ℝ, 0 < β → β < 1 → IsBoxFrame C.toScales G n β (B' β * α) (ℓ.treatedBox P X) U.toConfig v A := by
-  obtain ⟨m₀, H⟩ := exists_boxGauge_on (G := G) hG hL₅
-  refine ⟨m₀, fun m hm ↦ ?_⟩
+      ∃ (v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N C.size), ∀ β : ℝ, 0 < β → β < 1 → IsBoxFrame C.toScales G n β (B₀ β * (L : ℝ) ^ m * α) (ℓ.treatedBox P X) U.toConfig v A := by
+  obtain ⟨m₀, B₀, H⟩ := exists_boxGauge_on (G := G) hG hL₅
+  have hB₀ (β : ℝ) : 0 ≤ B₀ β := by
+    obtain ⟨c, B, B', -, hB, hBB, -⟩ := H m₀ le_rfl
+    have hLm : (0 : ℝ) < (L : ℝ) ^ m₀ := pow_pos (Nat.cast_pos.2 (by omega)) _
+    exact nonneg_of_mul_nonneg_left ((hBB β).2 ▸ hB.trans (hBB β).1) hLm
+  refine ⟨m₀, B₀, hB₀, fun m hm ↦ ?_⟩
   obtain ⟨c, B, B', hc, hB, hBB, Hb⟩ := H m hm
-  refine ⟨c, B', hc, fun β ↦ hB.trans (hBB β), ?_⟩
+  refine ⟨c, hc, ?_⟩
   intro C hCL hCm n hR ℓ P 𝒳 h𝒳 hL α hα hαc U T hU X hX hXT
   subst hCm
   obtain ⟨x₀, q, hq, hq', hqn, hsub, -⟩ := (h𝒳 X hX).exists_box_treatedBox hL hR
@@ -52,7 +56,7 @@ theorem Label.AreSmallOld.exists_isBoxFrame_treatedBox_of_subset (hG : G.LieInpu
     omega
   have hUX : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) U ∈ regularFields (h𝒳.chainNewSeq hL) ((C.pi n ℓ.ord_le).unionSites X) hG α := SupportField.restrict_mem_regularFields_of_subset hXT hU
   obtain ⟨v, A, h⟩ := Hb (S := C.toScales) hCL (h𝒳.chainNewSeq hL) le_rfl le_rfl ℓ.ord_le hq (hq'.trans (Nat.mul_le_mul_right _ (by norm_num))) ((Nat.add_le_add_left hLn q).trans hqn) (h𝒳.unionSites_subset_chainNewSeq_Ω hL hX) hbox hα hαc hUX
-  exact ⟨v, A, fun β hβ hβ₁ ↦ (h.isBoxFrame β hβ hβ₁).mono hsub⟩
+  exact ⟨v, A, fun β hβ hβ₁ ↦ (hBB β).2 ▸ (h.isBoxFrame β hβ hβ₁).mono hsub⟩
 
 end CoreLean.WilsonLoop
 

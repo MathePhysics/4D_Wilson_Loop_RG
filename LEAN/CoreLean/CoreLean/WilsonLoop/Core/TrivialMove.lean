@@ -66,7 +66,7 @@ theorem exists_trivialMove (hG : G.LieInput) (L : ℕ) (hL28 : 28 ≤ L) (hLo : 
         ((⟨F.toConfig.cast D.size_eq_N0, 0, 0, current (aC D.toSeqDom) hG (F.toConfig.cast D.size_eq_N0)⟩ : Quad (walkSeq D.toSeqDom n mw hmw hC) N).gauge u) (2 / (c / (C₁ * α))) := by
   classical
   obtain ⟨c5', B2', m₁, hc5, hB2, HW⟩ := exists_walkMove_form (N := N) G hG G.isClosed_mats G.isConnected_carrier (SeqDom.torus L hLo (by omega)) hL28
-  obtain ⟨e₀, H⟩ := exists_boxGauge_on (G := G) hG (L := L) (by omega)
+  obtain ⟨e₀, B₀, H⟩ := exists_boxGauge_on (G := G) hG (L := L) (by omega)
   refine ⟨m₁, e₀, fun e he₀ => ?_⟩
   obtain ⟨c₁, B, B', hc₁, hB, -, Hb⟩ := H e he₀
   refine ⟨c₁, B + 1, hc₁, by linarith only [hB], ?_⟩
