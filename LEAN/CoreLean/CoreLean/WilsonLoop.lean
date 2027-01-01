@@ -2181,10 +2181,13 @@ public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.LinkAverages
 public import CoreLean.WilsonLoop.Core.LinkCharts
 public import CoreLean.WilsonLoop.Core.LinkDomains
+public import CoreLean.WilsonLoop.Core.LinkEstimates
+public import CoreLean.WilsonLoop.Core.LinkExponent
 public import CoreLean.WilsonLoop.Core.LinkExtension
 public import CoreLean.WilsonLoop.Core.LinkFactor
 public import CoreLean.WilsonLoop.Core.LinkFamily
 public import CoreLean.WilsonLoop.Core.LinkGeometry
+public import CoreLean.WilsonLoop.Core.LinkMinimiser
 public import CoreLean.WilsonLoop.Core.LinkMove
 public import CoreLean.WilsonLoop.Core.LinkProductBounds
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
@@ -2985,6 +2988,7 @@ public import CoreLean.WilsonLoop.Core.RegularAveragesUniform
 public import CoreLean.WilsonLoop.Core.RegularBoundaryAction
 public import CoreLean.WilsonLoop.Core.RegularCellSum
 public import CoreLean.WilsonLoop.Core.RegularCentre
+public import CoreLean.WilsonLoop.Core.RegularCentreGauge
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
 public import CoreLean.WilsonLoop.Core.RegularDataClosed
 public import CoreLean.WilsonLoop.Core.RegularDataFrontier
