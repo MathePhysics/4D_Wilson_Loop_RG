@@ -160,7 +160,7 @@ theorem LocalisedSetting.exists_flowData_bounds (G : GaugeGroup N) (hG : G.LieIn
       ∀ {Z : Set (Site (SequenceAverages.N0 S₁))}, S₁.ef ⁻¹' Ω ⊆ Z →
       RetainedBaseFieldBounds (S := S₁) hG Z (U.cast hn) t →
       ∀ {A A₂ H : Form1 N S.size} {θ : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-        {E : LBond S₁ → Matrix (Fin N) (Fin N) ℂ} {s : ℂ}, ‖s‖ ≤ 1 →
+        {V : LBond S₁ → (Matrix (Fin N) (Fin N) ℂ)ˣ} {E : LBond S₁ → Matrix (Fin N) (Fin N) ℂ} {s : ℂ}, ‖s‖ ≤ 1 →
       (∀ z ∈ 𝔖.Y, ∀ μ, 𝔖.D.spacingAt z * ‖A μ z‖ ≤ ϑ) →
       (∀ z ∈ 𝔖.Y, ∀ μ, 𝔖.D.spacingAt z * ‖A μ z - A₂ μ z‖ ≤ ϑ) →
       (∀ c ∈ retainedLayerBonds S₁ Ω, ∀ z : Site S.size, z.cast hn = initialFine S₁ c →
@@ -168,14 +168,13 @@ theorem LocalisedSetting.exists_flowData_bounds (G : GaugeGroup N) (hG : G.LieIn
         ‖E c‖ ≤ ϑ ∧ (E c ≠ 0 → 𝔖.D.spacingAt z ≤ S.L * 𝔖.D'.spacingAt z)) →
       (∀ c ∈ retainedLayerBonds S₁ Ω, ∀ (d : LBond S₁ → Matrix (Fin N) (Fin N) ℂ) (m : ℝ), 0 ≤ m →
         (∀ b, criticalRegularConstraintUses S₁ c b → ‖d b‖ ≤ m) →
-        ‖dataDeriv (layerData S₁ ((𝔖.cutConfig U A).cast hn)) d 0 c‖ ≤ CD * (c.ac⁻¹ * m)) →
+        ‖dataDeriv V d 0 c‖ ≤ CD * (c.ac⁻¹ * m)) →
       ∀ (x : Site S.size) (n m : ℝ), 0 ≤ n → 0 ≤ m →
       (∀ z ∈ 𝔖.Y, ∀ μ, 𝔖.D.spacingAt z * ‖H μ z‖ ≤ n * Real.exp (δ * 𝔖.D'.siteDist x z)) →
       (∀ c ∈ retainedLayerBonds S₁ Ω, ∀ z : Site S.size, z.cast hn = initialFine S₁ c →
         ‖E c‖ ≤ m * Real.exp (δ * 𝔖.D'.siteDist x z)) →
       ∀ c ∈ retainedLayerBonds S₁ Ω, ∀ z : Site S.size, z.cast hn = initialFine S₁ c →
-        c.ac * ‖dataDeriv (layerData S₁ ((𝔖.cutConfig U A).cast hn))
-          (fun b ↦ E b + flowRemainder S₁ ((𝔖.cutConfig U A₂).cast hn) ((𝔖.cutConfig U A).cast hn)
+        c.ac * ‖dataDeriv V (fun b ↦ E b + flowRemainder S₁ ((𝔖.cutConfig U A₂).cast hn) ((𝔖.cutConfig U A).cast hn)
             (fun z ↦ θ (z.cast hn.symm)) (H.cast hn) (H.cast hn) E s b) 0 c‖ ≤
           K * (n + m) * (𝔖.D'.spacingAt z / 𝔖.D.spacingAt z) ^ 2 * Real.exp (δ * 𝔖.D'.siteDist x z) := by
   obtain ⟨c₀, C, hc₀, hC, hrem⟩ := exists_norm_flowRemainder_at_bond_le (N := N) G hG hGc ((L - 1) / 2) (by omega)
@@ -196,7 +195,7 @@ theorem LocalisedSetting.exists_flowData_bounds (G : GaugeGroup N) (hG : G.LieIn
     (mul_le_mul_of_nonneg_right (le_self_pow₀ hL₁ two_ne_zero) (by positivity)).trans hϑ₂
   refine ⟨ϑ, CD * (K₂ * ((L : ℝ) ^ 4 * Real.exp (12 * δ * (L : ℝ) ^ 2))), hϑ₀, by positivity, ?_⟩
   intro S e e' he he' R R' _ _ 𝔖 hSL hRM hRM₂ hlog hlog' e₁ he₁ S₁ hS₁ hn Ω hwide hΩ t ht htϑ U hU Z hΩZ hUb
-    A A₂ H θ E s hs hA hA₂ hθE hdL x n m hn₀ hm₀ hH hEm c hc z hz
+    A A₂ H θ V E s hs hA hA₂ hθE hdL x n m hn₀ hm₀ hH hEm c hc z hz
   subst hSL
   have hL₁' : S₁.L = S.L := by rw [hS₁]; rfl
   have hRMeq : S₁.R * S₁.L ^ S₁.mM = R' * S.L ^ e' := by
@@ -393,15 +392,15 @@ theorem LocalisedSetting.exists_flowData_bounds (G : GaugeGroup N) (hG : G.LieIn
 
 /-- **The form `δ = 𝓡𝒜 + H₁𝔏(E + R)` of a step of the flow** (Core, `eq:flow-equation`), at the base with the form
 `A` and the configuration `W`, with the remainder `R` of the datum for the configuration with the form `A₂`, the
-transformation `θ` and the parameter `s`. -/
+transformation `θ` and the parameter `s`.  The derivative `𝔏` is taken at data `V`, which are the averages of `W` on
+the bonds in `Y'` and regular data of the group elsewhere. -/
 def LocalisedSetting.flowForm [NeZero R'] (𝔖 : LocalisedSetting he R he' R') (hG : G.LieInput) {e₁ : ℕ}
     (he₁ : e₁ ≤ e') (U : Config N S.size) (A A₂ : Form1 N S.size) (W : Config N S.size) (H : Form1 N S.size)
+    (V : LBond (𝔖.D'.reblock e₁ he₁).toSeqDom → (Matrix (Fin N) (Fin N) ℂ)ˣ)
     (θ : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)
     (E : LBond (𝔖.D'.reblock e₁ he₁).toSeqDom → Matrix (Fin N) (Fin N) ℂ) (s : ℂ) : Form1 N S.size :=
   𝔖.response hG he₁ U A W H + 𝔖.lift hG he₁ U A W fun c ↦
-    dataDeriv (layerData (𝔖.D'.reblock e₁ he₁).toSeqDom
-        ((𝔖.cutConfig U A).cast (𝔖.D'.reblock e₁ he₁).size_eq_N0))
-      (fun b ↦ E b + flowRemainder (𝔖.D'.reblock e₁ he₁).toSeqDom
+    dataDeriv V (fun b ↦ E b + flowRemainder (𝔖.D'.reblock e₁ he₁).toSeqDom
         ((𝔖.cutConfig U A₂).cast (𝔖.D'.reblock e₁ he₁).size_eq_N0)
         ((𝔖.cutConfig U A).cast (𝔖.D'.reblock e₁ he₁).size_eq_N0)
         (fun z ↦ θ (z.cast (𝔖.D'.reblock e₁ he₁).size_eq_N0.symm))
@@ -432,6 +431,7 @@ theorem LocalisedSetting.exists_flowForm_bounds [CompactSpace G.carrier] [Connec
           ((𝔖.cutForm A).cast (𝔖.D'.reblock C.P.size.m₁ he₁).size_eq_N0)
           ((𝔖.cutCurrent hG W).cast (𝔖.D'.reblock C.P.size.m₁ he₁).size_eq_N0) (3 * τ) ((1 + βd) / 2) τ →
         ∀ {A₂ H : Form1 N S.size} {θ : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+          {V : LBond (𝔖.D'.reblock C.P.size.m₁ he₁).toSeqDom → (Matrix (Fin N) (Fin N) ℂ)ˣ}
           {E : LBond (𝔖.D'.reblock C.P.size.m₁ he₁).toSeqDom → Matrix (Fin N) (Fin N) ℂ} {s : ℂ}, ‖s‖ ≤ 1 →
         (∀ b ∈ bondsIn 𝔖.X, H b.1 b.2 ∈ G.lieC) →
         (∀ z ∈ 𝔖.Y, ∀ μ, 𝔖.D.spacingAt z * ‖A μ z - A₂ μ z‖ ≤ ϑ) →
@@ -443,16 +443,14 @@ theorem LocalisedSetting.exists_flowForm_bounds [CompactSpace G.carrier] [Connec
         (∀ c ∈ retainedLayerBonds (𝔖.D'.reblock C.P.size.m₁ he₁).toSeqDom (S.toTorus 𝔖.Y),
           ∀ (d : LBond (𝔖.D'.reblock C.P.size.m₁ he₁).toSeqDom → Matrix (Fin N) (Fin N) ℂ) (m : ℝ), 0 ≤ m →
           (∀ b, criticalRegularConstraintUses (𝔖.D'.reblock C.P.size.m₁ he₁).toSeqDom c b → ‖d b‖ ≤ m) →
-          ‖dataDeriv (layerData (𝔖.D'.reblock C.P.size.m₁ he₁).toSeqDom
-            ((𝔖.cutConfig (U.extend 1).toConfig A).cast (𝔖.D'.reblock C.P.size.m₁ he₁).size_eq_N0)) d 0 c‖ ≤
-            CD * (c.ac⁻¹ * m)) →
+          ‖dataDeriv V d 0 c‖ ≤ CD * (c.ac⁻¹ * m)) →
         ∀ x ∈ 𝔖.Y, ∀ m : ℝ, 0 ≤ m →
         (∀ c ∈ retainedLayerBonds (𝔖.D'.reblock C.P.size.m₁ he₁).toSeqDom (S.toTorus 𝔖.Y), ∀ z : Site S.size,
           z.cast (𝔖.D'.reblock C.P.size.m₁ he₁).size_eq_N0 =
               initialFine (𝔖.D'.reblock C.P.size.m₁ he₁).toSeqDom c →
             ‖E c‖ ≤ m * Real.exp (δ * 𝔖.D'.siteDist x z)) →
         𝔖.IsFormBoundAt βd (U.extend 1).toConfig
-          (𝔖.flowForm hG he₁ (U.extend 1).toConfig A A₂ W H θ E s) x x
+          (𝔖.flowForm hG he₁ (U.extend 1).toConfig A A₂ W H V θ E s) x x
           (C₀ * (𝔖.weightedUnitNorm δ (U.extend 1).toConfig H x + m)) := by
   obtain ⟨δ₁, hδ₁, hresp⟩ := LocalisedSetting.exists_response_bounds (N := N) hG C hβ hβ₁
   have hθ := C.θ_pos
@@ -470,7 +468,7 @@ theorem LocalisedSetting.exists_flowForm_bounds [CompactSpace G.carrier] [Connec
   refine ⟨max (max ϱ₁ ϱ₂) (L ^ 2 + 8 * |Real.log L| / δ),
     min (min ϑ₁ ϑ₂) (min ϑ₃ (1 / (32 * (1 + (L : ℝ)) ^ 2))), CR + Km + CH * K, by positivity, by positivity, ?_⟩
   intro S e e' he he' R R' _ _ 𝔖 hSL hee' hR hR' hϱ he₁ M₁ n₀ g Y₀ hn₀ hr hcol hwide t τ ht htϑ hτ hτϑ U hU A W hW hop
-    A₂ H θ E s hs hHm hA₂ hθE hdL x hx m hm hEm
+    A₂ H θ V E s hs hHm hA₂ hθE hdL x hx m hm hEm
   subst hSL
   have hϱ₁ := ((le_max_left _ _).trans (le_max_left _ _)).trans hϱ
   have hϱ₂ := ((le_max_right _ _).trans (le_max_left _ _)).trans hϱ
@@ -531,7 +529,7 @@ theorem LocalisedSetting.exists_flowForm_bounds [CompactSpace G.carrier] [Connec
       obtain ⟨z, rfl⟩ : ∃ z : Site S.size, z.cast (𝔖.D'.reblock C.P.size.m₁ he₁).size_eq_N0 = w :=
         ⟨Site.cast (𝔖.D'.reblock C.P.size.m₁ he₁).size_eq_N0.symm w, Site.cast_cast_symm _ _⟩
       exact ⟨z, 𝔖.Y_subset_X ((hΩ z).1 hw), rfl⟩)
-    (hU.retainedBaseFieldBounds ht he₁) (A := A) (A₂ := A₂) (H := H) (θ := θ) (E := E) (s := s) hs
+    (hU.retainedBaseFieldBounds ht he₁) (A := A) (A₂ := A₂) (H := H) (θ := θ) (V := V) (E := E) (s := s) hs
     (fun z hz μ ↦ ((mul_norm_le_unitNorm (𝔖.D.spacingAt_pos z).le μ).trans (hW.unitNorm_le z hz)).trans
       (hτϑ.trans hle₃))
     (fun z hz μ ↦ (hA₂ z hz μ).trans hle₃)

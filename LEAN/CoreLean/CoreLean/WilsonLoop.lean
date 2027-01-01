@@ -126,6 +126,7 @@ public import CoreLean.WilsonLoop.Core.AverageTranslation
 public import CoreLean.WilsonLoop.Core.AveragedData
 public import CoreLean.WilsonLoop.Core.AveragedPlaquettes
 public import CoreLean.WilsonLoop.Core.AveragedPlaquettesLocal
+public import CoreLean.WilsonLoop.Core.AveragesNearCentre
 public import CoreLean.WilsonLoop.Core.AveragesRegularData
 public import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 public import CoreLean.WilsonLoop.Core.AwayFromOldPlaquettes
@@ -1413,6 +1414,10 @@ public import CoreLean.WilsonLoop.Core.FlowDatum
 public import CoreLean.WilsonLoop.Core.FlowExcessFamily
 public import CoreLean.WilsonLoop.Core.FlowNeighbours
 public import CoreLean.WilsonLoop.Core.FlowStep
+public import CoreLean.WilsonLoop.Core.FlowStepCurve
+public import CoreLean.WilsonLoop.Core.FlowStepDatum
+public import CoreLean.WilsonLoop.Core.FlowStepLift
+public import CoreLean.WilsonLoop.Core.FlowSteps
 public import CoreLean.WilsonLoop.Core.FluctCoordRadius
 public import CoreLean.WilsonLoop.Core.FluctIntegralCoupling
 public import CoreLean.WilsonLoop.Core.FluctIntegralSymm
@@ -1447,6 +1452,7 @@ public import CoreLean.WilsonLoop.Core.FluctuationLogCoordinate
 public import CoreLean.WilsonLoop.Core.FluctuationPlaquette
 public import CoreLean.WilsonLoop.Core.FluctuationPolymers
 public import CoreLean.WilsonLoop.Core.FluctuationResponse
+public import CoreLean.WilsonLoop.Core.FormBoundsNear
 public import CoreLean.WilsonLoop.Core.FormMove
 public import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
 public import CoreLean.WilsonLoop.Core.FormPullback
@@ -2804,6 +2810,7 @@ public import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
 public import CoreLean.WilsonLoop.Core.ProblemLatticeSymm
 public import CoreLean.WilsonLoop.Core.ProductDefectPsi
 public import CoreLean.WilsonLoop.Core.ProductForm
+public import CoreLean.WilsonLoop.Core.ProductFormDifference
 public import CoreLean.WilsonLoop.Core.ProductLipschitz
 public import CoreLean.WilsonLoop.Core.ProductRemainder
 public import CoreLean.WilsonLoop.Core.PropagatorNumbers

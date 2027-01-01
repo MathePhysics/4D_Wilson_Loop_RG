@@ -163,13 +163,15 @@ theorem hasDerivAt_flowCurve {Γ W : Config N (SequenceAverages.N0 S)}
   abel
 
 /-- **The datum of the flow** (Core, `eq:flow-datum`): the constraint field of the data at the parameter
-`s + σ`, transformed by `e^{-iσν}θ` with `ν = -κ_W(K)`, against the averages of `W`, has the derivative
-`Q(W)K + 𝔏_W(E + R)` at `σ = 0`. -/
+`s + σ`, transformed by `e^{-iσν}θ` with `ν = -κ_W(K)`, against data `V` which are the averages of `W` on
+the bonds read at `c`, has the derivative `Q(W)K + 𝔏_V(E + R)` at `σ = 0`. -/
 theorem hasDerivAt_constraintField_flowCurve {Γ W : Config N (SequenceAverages.N0 S)}
     {θ : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     {A K : Form1 N (SequenceAverages.N0 S)} {E : LBond S → Matrix (Fin N) (Fin N) ℂ} {s : ℂ}
-    {c : LBond S} (hpair : AnalyticAt ℂ (constraintPair (layerData S W)) (0, 0))
-    (hQ : dataDeriv (layerData S W) (gaugedAverageDeriv S W K) 0 c =
+    {c : LBond S} {V : LBond S → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hpair : AnalyticAt ℂ (constraintPair V) (0, 0))
+    (hV : ∀ b, criticalRegularConstraintUses S c b → V b = layerData S W b)
+    (hQ : dataDeriv V (gaugedAverageDeriv S W K) 0 c =
       Qseq S (fun _ ↦ True) (fun W ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)) W K c)
     (hΓ : ∀ b, criticalRegularConstraintUses S c b →
       SFCov.QGood1 (hS S) S.mT S.k Γ b.scale b.val.2.2 (crd S b.scale b.val.2.1))
@@ -177,16 +179,16 @@ theorem hasDerivAt_constraintField_flowCurve {Γ W : Config N (SequenceAverages.
       layerData S W b = θ (bondStart b) * (expU (s • Complex.I • E b) * layerData S Γ b) *
         (θ (bondEnd b))⁻¹) :
     HasDerivAt (fun σ : ℂ ↦ constraintField S .mean
-        (flowCurve S Γ θ (fun x ↦ -moveGaugeDeriv S W K x) A E s σ) (layerData S W) c)
+        (flowCurve S Γ θ (fun x ↦ -moveGaugeDeriv S W K x) A E s σ) V c)
       (Qseq S (fun _ ↦ True) (fun W ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)) W K c +
-        dataDeriv (layerData S W) (fun b ↦ E b + flowRemainder S Γ W θ A K E s b) 0 c) 0 := by
-  have h₁ := hasDerivAt_constraintField_curve (V₀ := layerData S W) hpair (c := c)
+        dataDeriv V (fun b ↦ E b + flowRemainder S Γ W θ A K E s b) 0 c) 0 := by
+  have h₁ := hasDerivAt_constraintField_curve (V₀ := V) hpair (c := c)
     (V := flowCurve S Γ θ (fun x ↦ -moveGaugeDeriv S W K x) A E s)
     (Y := fun b ↦ E b + flowRemainder S Γ W θ A K E s b + gaugedAverageDeriv S W K b)
     (fun b hb ↦ by
-      rw [hW b hb, flowCurve]
+      rw [hV b hb, hW b hb, flowCurve]
       simp only [zero_smul, smul_zero, RelativeAverage.moveC_zero, expU_zero, add_zero, one_mul])
-    (fun b hb ↦ hasDerivAt_flowCurve (hΓ b hb) (hW b hb))
+    (fun b hb ↦ by rw [hV b hb]; exact hasDerivAt_flowCurve (hΓ b hb) (hW b hb))
   refine h₁.congr_deriv ?_
   have h₂ : ((fun b ↦ E b + flowRemainder S Γ W θ A K E s b + gaugedAverageDeriv S W K b,
       (0 : LBond S → Mat)) : (LBond S → Mat) × (LBond S → Mat)) =
