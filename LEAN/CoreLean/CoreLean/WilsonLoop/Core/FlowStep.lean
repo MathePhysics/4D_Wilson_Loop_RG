@@ -408,16 +408,15 @@ def LocalisedSetting.flowForm [NeZero R'] (𝔖 : LocalisedSetting he R he' R') 
 
 /-- **The bounds of the form of a step** (Core, `lem:collar-flow`, the continuity argument:
 `N(δ_s; x) ≤ C₀n̄(x)` and the display for the first differences of `δ_s`).  For the constants `C` of the operators
-and a bound `CD` of the derivative `𝔏` there is a rate `δ₀ > 0`, and for every rate `δ ≤ δ₀` there are numbers `ϱ`,
+there is a rate `δ₀ > 0`, and for every rate `δ ≤ δ₀` and every bound `CD` of the derivative `𝔏` there are numbers `ϱ`,
 `ϑ > 0` and `C₀` with the following property.  Let the block size be at least `ϱ`, let `U` be a reference field and
 `W` a base with the form `A`, with constants at most `ϑ`, let the forms `A` and `A₂` differ by at most `ϑ` in the
 unit, and let `θ` be within `ϑb/a` of `1` and `‖E‖ ≤ ϑ` at the bonds of the layers, with `E = 0` where `a > Lb`.
 Then the form `δ` satisfies the first and the third condition of `eq:base` at every site `x` of `Y'` with the constant
 `C₀(n_𝒜(x) + m)`, for every bound `‖E(c)‖ ≤ m e^{δd'(x, c₋)}`. -/
 theorem LocalisedSetting.exists_flowForm_bounds [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-    (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) (C : BaseConstants N L) {βd CD : ℝ} (hβ : 0 < βd) (hβ₁ : βd < 1)
-    (hCD : 0 ≤ CD) :
-    ∃ δ₀ > 0, ∀ δ, 0 < δ → δ ≤ δ₀ → ∃ ϱ ϑ C₀ : ℝ, 0 < ϑ ∧ 0 ≤ C₀ ∧
+    (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) (C : BaseConstants N L) {βd : ℝ} (hβ : 0 < βd) (hβ₁ : βd < 1) :
+    ∃ δ₀ > 0, ∀ δ, 0 < δ → δ ≤ δ₀ → ∀ {CD : ℝ}, 0 ≤ CD → ∃ ϱ ϑ C₀ : ℝ, 0 < ϑ ∧ 0 ≤ C₀ ∧
       ∀ {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R] [NeZero R']
         (𝔖 : LocalisedSetting he R he' R'), S.L = L → e' ≤ e → 27 ≤ R → 27 ≤ R' → ϱ ≤ (S.L : ℝ) ^ e' →
         ∀ (he₁ : C.P.size.m₁ ≤ e') {M₁ n₀ : ℕ} {g : CubeGrid S.size} {Y₀ : Finset (Site S.size)}, n₀ ≤ S.k →
@@ -454,7 +453,7 @@ theorem LocalisedSetting.exists_flowForm_bounds [CompactSpace G.carrier] [Connec
           (C₀ * (𝔖.weightedUnitNorm δ (U.extend 1).toConfig H x + m)) := by
   obtain ⟨δ₁, hδ₁, hresp⟩ := LocalisedSetting.exists_response_bounds (N := N) hG C hβ hβ₁
   have hθ := C.θ_pos
-  refine ⟨min δ₁ (C.θ / 4), by positivity, fun δ hδ hδ' ↦ ?_⟩
+  refine ⟨min δ₁ (C.θ / 4), by positivity, fun δ hδ hδ' CD hCD ↦ ?_⟩
   have hδθ : δ ≤ C.θ / 4 := hδ'.trans (min_le_right _ _)
   obtain ⟨ϱ₁, ϑ₁, CR, hϑ₁, hCR, hresp⟩ := hresp δ hδ (hδ'.trans (min_le_left _ _))
   obtain ⟨ϱ₂, ϑ₂, CH, hϑ₂, hCH, hlift⟩ := LocalisedSetting.exists_lift_bounds (N := N) C hG hβ hβ₁ δ hδ hδθ

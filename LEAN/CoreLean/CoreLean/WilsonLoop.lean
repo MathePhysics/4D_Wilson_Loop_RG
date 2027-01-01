@@ -1414,6 +1414,11 @@ public import CoreLean.WilsonLoop.Core.FlowCurrent
 public import CoreLean.WilsonLoop.Core.FlowDatum
 public import CoreLean.WilsonLoop.Core.FlowExcessFamily
 public import CoreLean.WilsonLoop.Core.FlowNeighbours
+public import CoreLean.WilsonLoop.Core.FlowStateBase
+public import CoreLean.WilsonLoop.Core.FlowStateBounds
+public import CoreLean.WilsonLoop.Core.FlowStateForm
+public import CoreLean.WilsonLoop.Core.FlowStateStep
+public import CoreLean.WilsonLoop.Core.FlowStates
 public import CoreLean.WilsonLoop.Core.FlowStep
 public import CoreLean.WilsonLoop.Core.FlowStepCurve
 public import CoreLean.WilsonLoop.Core.FlowStepData

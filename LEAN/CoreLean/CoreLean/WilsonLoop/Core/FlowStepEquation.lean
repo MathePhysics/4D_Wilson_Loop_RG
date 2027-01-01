@@ -40,7 +40,9 @@ operators, numbers `K` of the minimiser with a large block size, a gauge functio
 following property.  Let `W_s = U_{Y'}(𝖣_s)^g` be a base with a constant at most `ϑ` at which the operators
 are defined, let the sources be at most `m > 0` with `|s| m ≤ ϑ`, and let `a‖δ_s‖ ≤ C_δ m` on `Y'`.  Then for
 `K_s |h| m ≤ 1` the configuration after the step of length `h` is `e^{ia₀X}W_s` on the bonds of `X`, with a
-form `X` in `𝔤^c` such that `a₀‖X - hδ_s‖ ≤ K_s (|h| m)²`, and `X = h𝒜` off the bonds of `Y'`. -/
+form `X` in `𝔤^c` such that `a₀‖X - hδ_s‖ ≤ K_s (|h| m)²`, and `X = h𝒜` off the bonds of `Y'`.  The function
+`κ` of the step has its values in `𝔤^c`, and `‖κ(x)‖ ≤ C_m b(x) m'` if `‖δ_s‖ ≤ m'` on the bonds of `Y'` which start in
+the block of `x`. -/
 theorem exists_flowConfig_step {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (hL : 3 ≤ L) (hodd : Odd L) (C : BaseConstants N L) :
@@ -76,6 +78,13 @@ theorem exists_flowConfig_step {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactS
             (𝔖.D'.reblock C.P.size.m₁ he₁).size_eq_N0) (3 * τ) ((1 + ν.βd) / 2) τ →
         (∀ x ∈ 𝔖.Y, ∀ μ, 𝔖.D.spacingAt x *
           ‖𝔖.stepForm hG he₁ (U.extend 1).toConfig Z I s g μ x‖ ≤ Cδ * m) →
+      (∀ x, 𝔨 (I.dataAt s) g (Form1.restrictOn (· ∈ 𝔖.Y)
+        (𝔖.stepForm hG he₁ (U.extend 1).toConfig Z I s g)) x ∈ G.lieC) ∧
+      (∀ x ∈ 𝔖.Y, ∀ m' : ℝ, 0 ≤ m' →
+        (∀ b ∈ bondsIn 𝔖.Y, bc 𝔖.D'.toDomSeq b.2 = bc 𝔖.D'.toDomSeq x →
+          ‖𝔖.stepForm hG he₁ (U.extend 1).toConfig Z I s g b.1 b.2‖ ≤ m') →
+        ‖𝔨 (I.dataAt s) g (Form1.restrictOn (· ∈ 𝔖.Y)
+          (𝔖.stepForm hG he₁ (U.extend 1).toConfig Z I s g)) x‖ ≤ Cm * 𝔖.D'.spacingAt x * m') ∧
       ∀ {h : ℂ}, Ks * (‖h‖ * m) ≤ 1 →
       ∃ X : Form1 N S.size, (∀ b ∈ bondsIn 𝔖.X, X b.1 b.2 ∈ G.lieC) ∧
         EqOnBondsIn 𝔖.X (𝔖.flowConfig hG Z I (s + h)
@@ -143,7 +152,7 @@ theorem exists_flowConfig_step {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactS
   have hKsp : 0 < Ks := by rw [hKs]; positivity
   refine ⟨ϱ, ϑ, Ks, hϑp, hKsp, ?_⟩
   intro S e e' he he' R R' _ 𝔖 hSL hR' hsize hϱ he₁ heM₁ hsupp hG2 t ht htϑ U hU Z hZ 𝔨 h𝔨 τ₀ δ m I hm
-    hI hτ₀ hsrc s hs g hg hgAd τ hτ hτϑ hW hops hδ h hh
+    hI hτ₀ hsrc s hs g hg hgAd τ hτ hτϑ hW hops hδ
   obtain rfl := hSL
   -- the sizes
   have hMc : K.R₂ * K.M₁ ≤ S.L ^ e' :=
@@ -204,8 +213,8 @@ theorem exists_flowConfig_step {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactS
   have hnb (x : Site S.size) (hx : x ∈ 𝔖.Y) : n x ∈ G.lieC ∧ ‖n x‖ ≤ 3 * CΛ * m := by
     obtain ⟨k₁, k₂, -⟩ := hΛ 𝔖 rfl hRM hcol he₁ ht (htϑ.trans (hϑ₀p.trans p₃)) hU hAlie
       (fun b hb ↦ hsrc.move_mem b (hYX hb))
-      (fun x hx μ ↦ (hAs x hx μ).trans (hτϑ.trans (hϑ₀p.trans p₃))) hm.le
-      (fun x hx μ ↦ hsrc.mul_norm_move_le hx μ) x hx
+      (fun x hx μ ↦ (hAs x hx μ).trans (hτϑ.trans (hϑ₀p.trans p₃))) hm.le x hx
+      (fun y hy _ μ ↦ hsrc.mul_norm_move_le hy μ)
     rw [hn]
     unfold stepPoint
     rw [← hWdef, ← hAdef]
@@ -336,6 +345,12 @@ theorem exists_flowConfig_step {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactS
       exact (mul_le_mul_of_nonneg_right (𝔖.spacingAt_le b.2) (norm_nonneg _)).trans (hδ b.2 hby b.1)
     refine h₁.trans_eq ?_
     field_simp
+  have hκ' : 𝔨 (I.dataAt s) g (Form1.restrictOn (· ∈ 𝔖.Y) Δ) = κ := by rw [hκ, ← hlift]
+  refine ⟨fun x ↦ by rw [hκ']; exact hκl x, fun x hx m' hm' h₁ ↦ ?_, fun {h} hh ↦ ?_⟩
+  · rw [hκ']
+    refine hκb x hx m' hm' fun b hb hbc ↦ ?_
+    rw [hliftb b hb]
+    exact h₁ b hb hbc
   -- the length of the step
   have hhm : 864 * ‖h‖ ≤ ρ₁ * ϱ' := by
     have h₁ : 864 / (ρ₁ * ϑ) * (‖h‖ * m) ≤ 1 := by

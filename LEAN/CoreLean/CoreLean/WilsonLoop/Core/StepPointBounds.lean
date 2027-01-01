@@ -4,12 +4,14 @@ public import CoreLean.WilsonLoop.Core.FlowStepCurve
 public import CoreLean.WilsonLoop.Core.DeterminingBlockSites
 public import CoreLean.WilsonLoop.Core.MoveCharts
 public import CoreLean.WilsonLoop.Core.GaugeFieldCones
+public import CoreLean.WilsonLoop.Core.MinimiserDerivativeInputs
 
 /-!
 # The derivative of the axial gauge at a base of the localised sequence
 
 For a base `W = e^{ia₀A}U` over a reference field the derivative `Λ_W K` of the transformation of the
-gauged moves of `W` is in `𝔤^c`, or in `𝔤` for real forms, and it is at most `C sup b‖K‖` on `Y'` (Core,
+gauged moves of `W` is in `𝔤^c`, or in `𝔤` for real forms, and at `x` it is at most `C sup b‖K‖` over
+the sites of the block of `x` (Core,
 `lem:collar-flow`, "Three linear maps").
 
 ## Main statements
@@ -29,15 +31,15 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop.LocalisedSetting
 
-open SequenceIndex PairConcrete WalkLocal RetainedGauge RetainedVariational
+open SmallFieldBlocks SequenceIndex PairConcrete WalkLocal RetainedGauge RetainedVariational
 
 variable {N : ℕ} [NeZero N]
 
 /-- **The bound of `Λ_W`** (Core, `lem:collar-flow`, "Three linear maps"; `lem:gauged-bound`).  There are
 `c₀ > 0` and `C` which depend on `G` and `L` only, such that for a reference field `U` with a constant
 `t ≤ c₀` and a form `A` with values in `𝔤^c` and `b‖A‖ ≤ c₀` on `Y'`, the derivative `Λ_W K` at `W = e^{ia₀A}U` is
-in `𝔤^c` and at most `C m` at the sites of `Y'`, for every form `K` with values in `𝔤^c` and `b‖K‖ ≤ m` on
-`Y'`.  It is in `𝔤` if `A` and `K` are. -/
+in `𝔤^c` and at most `C m` at a site `x` of `Y'`, for every form `K` with values in `𝔤^c` and `b‖K‖ ≤ m`
+at the sites of `Y'` in the block of `x`.  It is in `𝔤` if `A` and `K` are. -/
 theorem exists_moveGaugeDeriv_bounds (G : GaugeGroup N) [CompactSpace G.carrier] (hG : G.LieInput)
     {L : ℕ} (hL : 3 ≤ L) :
     ∃ c₀ C : ℝ, 0 < c₀ ∧ 0 < C ∧ ∀ {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT}
@@ -45,8 +47,9 @@ theorem exists_moveGaugeDeriv_bounds (G : GaugeGroup N) [CompactSpace G.carrier]
       2 * S.L ≤ R' * S.L ^ e' → 𝔖.D'.HasCollar 𝔖.Y → ∀ {e₁ : ℕ} (he₁ : e₁ ≤ e') {t : ℝ}, 0 ≤ t →
       t ≤ c₀ → ∀ {U : SupportField G 𝔖.X}, IsReferenceField 𝔖 hG t U → ∀ {A K : Form1 N S.size},
       (∀ b ∈ bondsIn 𝔖.Y, A b.1 b.2 ∈ G.lieC) → (∀ b ∈ bondsIn 𝔖.Y, K b.1 b.2 ∈ G.lieC) →
-      (∀ x ∈ 𝔖.Y, ∀ μ, 𝔖.D'.spacingAt x * ‖A μ x‖ ≤ c₀) → ∀ {m : ℝ}, 0 ≤ m →
-      (∀ x ∈ 𝔖.Y, ∀ μ, 𝔖.D'.spacingAt x * ‖K μ x‖ ≤ m) → ∀ x ∈ 𝔖.Y,
+      (∀ x ∈ 𝔖.Y, ∀ μ, 𝔖.D'.spacingAt x * ‖A μ x‖ ≤ c₀) → ∀ {m : ℝ}, 0 ≤ m → ∀ x ∈ 𝔖.Y,
+      (∀ y ∈ 𝔖.Y, bc 𝔖.D'.toDomSeq y = bc 𝔖.D'.toDomSeq x → ∀ μ,
+        𝔖.D'.spacingAt y * ‖K μ y‖ ≤ m) →
       moveGaugeDeriv (𝔖.D'.reblock e₁ he₁).toSeqDom
           ((𝔖.cutConfig (U.extend 1).toConfig A).cast (𝔖.D'.reblock e₁ he₁).size_eq_N0)
           (K.cast (𝔖.D'.reblock e₁ he₁).size_eq_N0) (x.cast (𝔖.D'.reblock e₁ he₁).size_eq_N0) ∈
@@ -63,7 +66,7 @@ theorem exists_moveGaugeDeriv_bounds (G : GaugeGroup N) [CompactSpace G.carrier]
   obtain ⟨ρ, C, hρ, hC, hcharts⟩ := exists_hasMoveCharts (N := N) G ((L - 1) / 2) (by omega)
   have hL₀ : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   refine ⟨min ρ (ρ / (L : ℝ) ^ 2), C, by positivity, hC, ?_⟩
-  intro S e e' he he' R R' _ 𝔖 hSL hRM hcol e₁ he₁ t ht htc U hU A K hA hK hAs m hm hKs x hx
+  intro S e e' he he' R R' _ 𝔖 hSL hRM hcol e₁ he₁ t ht htc U hU A K hA hK hAs m hm x hx hKs
   subst hSL
   have hn := (𝔖.D'.reblock e₁ he₁).size_eq_N0
   have hRM₁ : 2 * S.L ≤ (R' * S.L ^ (e' - e₁)) * S.L ^ e₁ :=
@@ -168,7 +171,12 @@ theorem exists_moveGaugeDeriv_bounds (G : GaugeGroup N) [CompactSpace G.carrier]
     (x.cast hn) hxp
   · rwa [hspx, mul_div_cancel₀ m hbx.ne'] at key
   · obtain ⟨y, rfl⟩ : ∃ y : Site S.size, y.cast hn = z := ⟨z.cast hn.symm, Site.cast_cast_symm hn z⟩
-    have h := hTs K hm hKs μ (y.cast hn)
+    have h : vectorBlockSpacing (𝔖.D'.reblock e₁ he₁).toSeqDom (y.cast hn) * ‖T K μ (y.cast hn)‖ ≤
+        m := by
+      rw [hTval, hsp]
+      split_ifs with h₂
+      · exact hKs y h₂.1 (DomainSeq.bc_eq_of_mem_Δy (𝔖.D'.reblock e₁ he₁) p hxp h₁) μ
+      · rw [norm_zero, mul_zero]; exact hm
     have hxy : 𝔖.D'.spacingAt y = 𝔖.D'.spacingAt x := by
       unfold DomainSeq.spacingAt
       rw [hsc h₁, hsc hxp]
