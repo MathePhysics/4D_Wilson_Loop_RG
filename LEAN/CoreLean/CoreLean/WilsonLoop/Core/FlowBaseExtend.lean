@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AverageRadius
 public import CoreLean.WilsonLoop.Core.BodyCentres
 public import CoreLean.WilsonLoop.Core.FlowBaseFamily
 public import CoreLean.WilsonLoop.Core.RootFlowBase
@@ -13,6 +14,7 @@ these bonds lie in the layer zero, thus their values are data, and the base of t
 ## Main statements
 
 * `DomainSeq.IsRegularCentre.exists_isMinimiserAtDefined_data`: the minimiser about a regular centre is defined at the data of the centre.
+* `baseRadius`: the number below which `a^v_0` is for the extension of a base.
 * `HasSupportMovedMinimiser.exists_isFlowBase_extend`: **the continued base is a base of the flow** on the larger support.
 -/
 
@@ -45,12 +47,19 @@ theorem DomainSeq.IsRegularCentre.exists_isMinimiserAtDefined_data (hG : G.LieIn
   · exact ((DomainSeq.isMoveOn_piecewise_centre hG le_rfl hmove _ b.2.1).norm_mul_inv_sub_one_le (by norm_num) (D.mem_layerBonds_lbondSite b)).trans_lt (by norm_num)
   · exact (mul_eq_zero_of_right Z.bound (le_antisymm hrows.2 (norm_nonneg _))).trans_le hc.le
 
+/-- **The number below which `a^v_0` is** for the extension of a base (Core, `sec:constants`): the smallest one of those of the averages at complex data, of the minimiser at the averages of a base, and of the minimiser at the data of its centre. It depends on `G`, `r` and `L` only. -/
+def baseRadius (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) : ℝ :=
+  min (averageRadius hr hG L) (min (exists_isMinimiserAtDefined_of_isBaseRep (N := N) hr hG L).choose (DomainSeq.IsRegularCentre.exists_isMinimiserAtDefined_data (hr := hr) hG L).choose)
+
+theorem baseRadius_pos (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) : 0 < baseRadius hr hG L :=
+  lt_min (averageRadius_pos hr hG L) (lt_min (exists_isMinimiserAtDefined_of_isBaseRep (N := N) hr hG L).choose_spec.choose_spec.1 (DomainSeq.IsRegularCentre.exists_isMinimiserAtDefined_data (hr := hr) hG L).choose_spec.1)
+
 /-- **The base of a pair, continued by its gauge field, is a base of the flow** (Core, `def:chain-pair`, `lem:collar-flow`, `lem:support`): there are `c > 0`, `A₁ ≥ 1` and `ϱ`, depending on `G` and on the numbers of `thm:minimiser` and `thm:background-field` only, with the following
 property. Let `T'` be a support inside the support `Y` of a localised setting, such that both ends of every bond of `Y` which is not a bond of `T'` lie in the layer zero. Let `W = e^{ia₀𝐒}U` be a base over the reference field `U` on `Y`, which on `T'` is the transform by `g₀` of the
 minimiser of its averages about a centre `Z'` with the data of `U`. Then `W` is a base of the flow on `Y`, with the transformation `g₀` on `T'` and `1` elsewhere. -/
 theorem HasSupportMovedMinimiser.exists_isFlowBase_extend [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) :
     ∃ c A₁ ϱ : ℝ, 0 < c ∧ 1 ≤ A₁ ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R'] (𝔖 : LocalisedSetting he R he' R') {ν : FlowNumbers}, K.Fits 𝔖.D' → ϱ ≤ ((R' * S.L ^ e' : ℕ) : ℝ) → L * K.R₂ * K.M₁ ≤ S.L ^ e' → 27 ≤ R' →
-      ν.a₀v = K.a₀v → ν.a₁v = K.a₁v → K.a₀v ≤ c → ∀ {heM₁ : K.eM₁ ≤ S.mT + S.k} (T T' : 𝔖.D'.Support K.eM₁ heM₁ K.R₂), T.sites = 𝔖.Y → T'.sites ⊆ 𝔖.Y →
+      ν.a₀v = K.a₀v → ν.a₁v = K.a₁v → K.a₀v ≤ baseRadius hr hG L → ∀ {heM₁ : K.eM₁ ≤ S.mT + S.k} (T T' : 𝔖.D'.Support K.eM₁ heM₁ K.R₂), T.sites = 𝔖.Y → T'.sites ⊆ 𝔖.Y →
       (∀ b ∈ bondsIn 𝔖.Y, b ∉ bondsIn T'.sites → 𝔖.D'.toDomSeq.sc b.2 = 0 ∧ 𝔖.D'.toDomSeq.sc (b.2 + unit _ b.1) = 0) →
       ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ c → ∀ {U : SupportField G 𝔖.X} {Z Z' : MinimiserCentre G S} {t : ℝ}, IsReferenceField 𝔖 hG t U → 0 ≤ t → t ≤ c → 𝔖.IsReferenceCentre hr hG ν U Z → IsRegularData hr 𝔖.D' 𝔖.Y Z.data ε → 𝔖.D'.IsCentreAt hr hG 𝔖.Y K.a₀v K.a₁v Kd ε Z.data Z →
       IsRegularData hr 𝔖.D' T'.sites Z'.data ε → 𝔖.D'.IsCentreAt hr hG T'.sites K.a₀v K.a₁v Kd ε Z'.data Z' → (∀ i (hi : i ≤ S.k), ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi T'.sites → Z'.data i b.1 b.2 = Z.data i b.1 b.2) →
@@ -59,18 +68,24 @@ theorem HasSupportMovedMinimiser.exists_isFlowBase_extend [ConnectedSpace G.carr
       (∀ x ∈ T'.sites, ∀ X : Matrix (Fin N) (Fin N) ℂ, ‖Ad (g₀ x) X‖ ≤ 2 * ‖X‖ ∧ ‖Ad (g₀ x)⁻¹ X‖ ≤ 2 * ‖X‖) →
       𝔖.IsFlowBase hG ν U Z τ₀ ⟨W, A, fun x ↦ if x ∈ T'.sites then g₀ x else 1⟩ := by
   obtain ⟨c₁, A₂, ϱ₁, hc₁, hA₂, hres⟩ := hS.exists_centredMinimiser_restrict_eq hK
-  obtain ⟨c₂, K₁, hc₂, hK₁, hdef⟩ := exists_isMinimiserAtDefined_of_isBaseRep (N := N) hr hG L
-  obtain ⟨c₃, hc₃, hav⟩ := DomainSeq.exists_complexAverages_minimiserAt_eq (G := G) hr hG L
-  obtain ⟨c₄, hc₄, hdata⟩ := DomainSeq.IsRegularCentre.exists_isMinimiserAtDefined_data (hr := hr) hG L
+  obtain ⟨K₁, hc₂, hK₁, hdef⟩ := (exists_isMinimiserAtDefined_of_isBaseRep (N := N) hr hG L).choose_spec
+  obtain ⟨c₂, hc₂e⟩ : ∃ c₂ : ℝ, c₂ = (exists_isMinimiserAtDefined_of_isBaseRep (N := N) hr hG L).choose := ⟨_, rfl⟩
+  rw [← hc₂e] at hc₂ hdef
+  obtain ⟨hc₃, hav⟩ := (DomainSeq.exists_complexAverages_minimiserAt_eq (G := G) hr hG L).choose_spec
+  obtain ⟨c₃, hc₃e⟩ : ∃ c₃ : ℝ, c₃ = averageRadius hr hG L := ⟨_, rfl⟩
+  change 0 < averageRadius hr hG L at hc₃
+  rw [← hc₃e] at hc₃
+  obtain ⟨-, hdata⟩ := (DomainSeq.IsRegularCentre.exists_isMinimiserAtDefined_data (hr := hr) hG L).choose_spec
   have hCd : 1 ≤ Kd.Cd := Kd.one_le_Cd
   have hCd₀ : 0 < Kd.Cd := zero_lt_one.trans_le hCd
   have hB₆ : 0 ≤ Kd.B₆ := Kd.B₆_nonneg
   obtain ⟨q, hq⟩ : ∃ q : ℝ, q = Kd.Cd * (1 + Kd.B₆) := ⟨_, rfl⟩
   have hq₀ : 0 < q := by rw [hq]; positivity
   have hA₂₀ : 0 ≤ A₂ := zero_le_one.trans hA₂
-  refine ⟨min (min c₁ c₂) (min (min c₃ c₄) (min c₂ c₃ / q)), A₂ * K₁, ϱ₁, by positivity, by nlinarith only [hA₂, hK₁], ?_⟩
+  refine ⟨min (min c₁ c₂) (min c₃ (min c₂ c₃ / q)), A₂ * K₁, ϱ₁, by positivity, by nlinarith only [hA₂, hK₁], ?_⟩
   intro S hSL hmT e e' he he' R R' _ 𝔖 ν hfit hϱ hM hR ha₀ ha₁ hac heM₁ T T' hTY hT' hlay ε hε hεc U Z Z' t hU ht htc hZ hreg hcen hreg' hcen' hZZ τ₀ A W hτ hτc hτν hτε hW g₀ hWg hg hgb hgA
-  simp only [le_min_iff] at hac hεc htc hτc
+  rw [baseRadius, le_min_iff, le_min_iff, ← hc₂e] at hac
+  simp only [le_min_iff] at hεc htc hτc
   have H := hK.minimiserHyp hfit T
   have H' := hK.minimiserHyp hfit T'
   have hcol : 𝔖.D'.HasCollar 𝔖.Y := hTY ▸ H.hasCollar
@@ -92,7 +107,7 @@ theorem HasSupportMovedMinimiser.exists_isFlowBase_extend [ConnectedSpace G.carr
   have hKτ : K₁ * τ₀ ≤ A₂ * K₁ * τ₀ := by
     rw [mul_assoc]
     exact le_mul_of_one_le_left (mul_nonneg (zero_le_one.trans hK₁) hτ) hA₂
-  obtain ⟨-, hmove, hWdef⟩ := hdef hSL hmT 𝔖 ν H.two_mul_L_le hU₀ hcol hν₀ (ha₀.trans_le hac.1.2) hU ht htc.1.2 hZ hbd (hεb.trans (hεq.trans (min_le_left _ _))) hτ hτc.1.2 (hKτ.trans hτν) hW
+  obtain ⟨-, hmove, hWdef⟩ := hdef hSL hmT 𝔖 ν H.two_mul_L_le hU₀ hcol hν₀ (ha₀.trans_le hac.2.1) hU ht htc.1.2 hZ hbd (hεb.trans (hεq.trans (min_le_left _ _))) hτ hτc.1.2 (hKτ.trans hτν) hW
   obtain ⟨V, hV⟩ : ∃ V : ComplexData N S, V = S.complexAverages W := ⟨_, rfl⟩
   rw [← hV] at hmove hWdef hWg
   obtain ⟨P, hP⟩ : ∃ P : Config N S.size, P = 𝔖.D'.minimiserAt hG 𝔖.Y Z V := ⟨_, rfl⟩
@@ -100,11 +115,11 @@ theorem HasSupportMovedMinimiser.exists_isFlowBase_extend [ConnectedSpace G.carr
     hcol.containsLayerBlocks H.two_mul_L_le i hi b hb (Scales.mem_bondsWithin.1 hbY).1 (Scales.mem_bondsWithin.1 hbY).2
   have hPV (i : ℕ) (hi : i ≤ S.k) (b : Fin 4 × Site (S.cellNum i)) (hb : b ∈ 𝔖.D'.layerBonds i hi) (hbY : b ∈ S.bondsWithin i hi 𝔖.Y) : S.complexAverages P i b.1 b.2 = V i b.1 b.2 := by
     rw [hP]
-    exact hav hSL hmT 𝔖.D' H.two_mul_L_le 𝔖.Y hcol ν.a₀v Z hν₀ (ha₀.trans_le hac.2.1.1) hbd (hεr.trans (hεq.trans (min_le_right _ _))) (hεb.trans (hεq.trans (min_le_right _ _))) V hWdef i hi b hb (hcells hi hb hbY)
+    exact hav hSL hmT 𝔖.D' H.two_mul_L_le 𝔖.Y hcol ν.a₀v Z hν₀ (ha₀.trans_le hac.1) hbd ((hεr.trans (hεq.trans (min_le_right _ _))).trans_eq hc₃e) ((hεb.trans (hεq.trans (min_le_right _ _))).trans_eq hc₃e) V hWdef i hi b hb (hcells hi hb hbY)
   -- the averages of the field of the centre are its data
   have hZV (i : ℕ) (hi : i ≤ S.k) (b : Fin 4 × Site (S.cellNum i)) (hb : b ∈ 𝔖.D'.layerBonds i hi) (hbY : b ∈ S.bondsWithin i hi 𝔖.Y) : S.complexAverages Z.field.toConfig i b.1 b.2 = Z.data.toComplex i b.1 b.2 := by
-    have hZc := hdata hSL H.two_mul_L_le hU₀ hcol hν₀ (ha₀.trans_le hac.2.1.2) hZ.toIsRegularCentre hrd
-    have h := hav hSL hmT 𝔖.D' H.two_mul_L_le 𝔖.Y hcol ν.a₀v Z hν₀ (ha₀.trans_le hac.2.1.1) hbd (hεr.trans (hεq.trans (min_le_right _ _))) (hεb.trans (hεq.trans (min_le_right _ _))) Z.data.toComplex hZc i hi b hb (hcells hi hb hbY)
+    have hZc := hdata hSL H.two_mul_L_le hU₀ hcol hν₀ (ha₀.trans_le hac.2.2) hZ.toIsRegularCentre hrd
+    have h := hav hSL hmT 𝔖.D' H.two_mul_L_le 𝔖.Y hcol ν.a₀v Z hν₀ (ha₀.trans_le hac.1) hbd ((hεr.trans (hεq.trans (min_le_right _ _))).trans_eq hc₃e) ((hεb.trans (hεq.trans (min_le_right _ _))).trans_eq hc₃e) Z.data.toComplex hZc i hi b hb (hcells hi hb hbY)
     rwa [show 𝔖.D'.minimiserAt hG 𝔖.Y Z Z.data.toComplex = Z.field.toConfig from hZ.toIsRegularCentre.centredMinimiser_eq fun i hi b _ _ ↦ Data.toComplex_apply _ _ _ _] at h
   -- on the smaller support this minimiser is that of the pair
   have hPT : EqOnBondsIn T'.sites P (𝔖.D'.minimiserAt hG T'.sites Z' V) := by

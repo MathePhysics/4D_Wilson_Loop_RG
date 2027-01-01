@@ -54,12 +54,12 @@ theorem gauge (h : K.IsMinimiserBase hr hG Kd S ϱ ε η j Λ X U W) (q : Site S
   · simp only [Config.gauge, hW b hb, Subgroup.coe_mul]
     group
 
-/-- **The gauge field is its own base** (Core, `def:evaluation-pairs`(i) for `B = 0`): the minimal configuration at regular data, and each of its transforms with values in `G`. -/
+/-- **The gauge field is its own base** (Core, `def:evaluation-pairs`(i) for `B = 0`): the minimal configuration at regular data, and each of its transforms with values in `G`, for the size of its sequence of domains. -/
 theorem real [ConnectedSpace G.carrier] {Kd : BackgroundFieldNumbers} (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) :
     ∃ c ϱ : ℝ, 0 < c ∧ ∀ {S : Scales}, 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}, K.Fits D → ϱ ≤ ((R * S.L ^ e : ℕ) : ℝ) → L * K.R₂ * K.M₁ ≤ S.L ^ e → 27 ≤ R →
       ∀ {heM₁ : K.eM₁ ≤ S.mT + S.k} (T : D.Support K.eM₁ heM₁ K.R₂) {ε : ℝ}, 0 ≤ ε → ε ≤ c → ∀ {V₀ : Data G S}, IsRegularData hr D T.sites V₀ ε → ∀ {F : GField G S.size},
       SupportField.restrict T.sites F = axialMinimiser hr D T.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v V₀ → ∀ (u : Site S.size → G.carrier) (j : ℕ),
-      K.IsMinimiserBase hr hG Kd S ϱ ε 0 j D.Ω T.sites (F.toConfig.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) (F.toConfig.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) := by
+      K.IsMinimiserBase hr hG Kd S ((R * S.L ^ e : ℕ) : ℝ) ε 0 j D.Ω T.sites (F.toConfig.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) (F.toConfig.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) := by
   obtain ⟨c, C, ϱ, hc, -, hpoly⟩ := hS.exists_isMinimiserPolydisc hK
   have hCd' : 0 < max Kd.Cd' 1 := lt_max_of_lt_right one_pos
   refine ⟨min c (K.a₁v / max Kd.Cd' 1), ϱ, lt_min hc (div_pos K.a₁v_pos hCd'), ?_⟩
@@ -78,7 +78,7 @@ theorem real [ConnectedSpace G.carrier] {Kd : BackgroundFieldNumbers} (hS : HasS
   have heq : EqOnBondsIn T.sites F.toConfig (D.centredMinimiser hG T.sites Z V₀.toComplex) := fun b hb ↦ by
     rw [hF']
     exact congrArg (fun U : G.carrier ↦ (U : (Matrix (Fin N) (Fin N) ℂ)ˣ)) (congrFun (hF.trans hFW.symm) ⟨b, hb⟩)
-  refine ⟨e, he, R, inferInstance, D, heM₁, T, Z, V₀.toComplex, 1, u, ⟨hD, hR, hM, hϱ⟩, fun _ _ ↦ Subset.rfl, Subset.rfl, by rwa [hdata], by rwa [hdata], hself, fun x ↦ ⟨0, (G.lieCSubmodule hG).zero_mem, norm_zero.le, ?_⟩, fun b _ ↦ by rw [hfield], fun b hb ↦ ?_⟩
+  refine ⟨e, he, R, inferInstance, D, heM₁, T, Z, V₀.toComplex, 1, u, ⟨hD, hR, hM, le_rfl⟩, fun _ _ ↦ Subset.rfl, Subset.rfl, by rwa [hdata], by rwa [hdata], hself, fun x ↦ ⟨0, (G.lieCSubmodule hG).zero_mem, norm_zero.le, ?_⟩, fun b _ ↦ by rw [hfield], fun b hb ↦ ?_⟩
   · rw [smul_zero, expU_zero, Pi.one_apply]
   · simp only [Config.gauge, heq b hb, Pi.one_apply, one_mul]
 

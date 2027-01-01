@@ -35,11 +35,11 @@ The two smallness conditions concern the plaquette bound and the regularity
 constant of the data. The form is zero for every exponent. -/
 theorem HasSupportMovedMinimiser.exists_isFormedBase_of_isLayerCritical
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) (hL : 3 ≤ L) :
-    ∃ c C ϱ : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {nb : BaseNumbers}, nb.Kd = Kd → nb.ϱ ≤ ϱ →
+    ∃ c C ϱ : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {nb : BaseNumbers}, nb.Kd = Kd →
       nb.ε ≤ c → 0 ≤ nb.η → ∀ {a : ℝ}, 0 ≤ a → a ≤ c →
       2 * ((L : ℝ) ^ 2 * a) ≤ nb.ε → C * a ≤ nb.τ →
       ∀ {S : Scales}, 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-      {D : DomainSeq S e he R}, K.Fits D → ϱ ≤ ((R * S.L ^ e : ℕ) : ℝ) →
+      {D : DomainSeq S e he R}, K.Fits D → ϱ ≤ ((R * S.L ^ e : ℕ) : ℝ) → nb.ϱ ≤ ((R * S.L ^ e : ℕ) : ℝ) →
       L * K.R₂ * K.M₁ ≤ S.L ^ e → 27 ≤ R → ∀ {heM₁ : K.eM₁ ≤ S.mT + S.k}
       (T : D.Support K.eM₁ heM₁ K.R₂) {α : ℕ → ℝ} {n : ℕ} {U : Config N S.size},
       IsLayerCritical hG D.toSeqDom α n (Site.cast D.size_eq_N0 '' (T.sites : Set (Site S.size)))
@@ -49,7 +49,7 @@ theorem HasSupportMovedMinimiser.exists_isFormedBase_of_isLayerCritical
   obtain ⟨c₁, hc₁, hmin⟩ := hK.exists_axialMinimiser_of_isLayerCritical hL
   obtain ⟨c₂, C, hc₂, hC, hform⟩ := exists_isBaseRep_of_isLayerCritical hG hL
   refine ⟨min c₀ (min c₁ c₂), C, ϱ, lt_min hc₀ (lt_min hc₁ hc₂), hC, ?_⟩
-  intro nb hKd hϱ hε hη a ha hac hdata hτ S hm e he R _ D hD hsize hM hR heM₁ T α n U h hα
+  intro nb hKd hε hη a ha hac hdata hτ S hm e he R _ D hD hsize hϱ hM hR heM₁ T α n U h hα
   have hac' := hac.trans (min_le_right _ _)
   refine ⟨?_, 0, fun 𝔖 hX hY ↦
     (hform hD.L_eq hD.four_mul_L_le h ha (hac'.trans (min_le_right _ _)) hα
@@ -73,10 +73,10 @@ region. At positive order the support also contains the entire first domain. A r
 which is a base over itself by definition, is one on its own region only. -/
 theorem HasSupportMovedMinimiser.exists_holds_on_support_of_mem_criticalRoots
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) (hL : 3 ≤ L) :
-    ∃ c B ϱ : ℝ, 0 < c ∧ 0 ≤ B ∧ ∀ {nb : BaseNumbers}, nb.Kd = Kd → nb.ϱ ≤ ϱ →
+    ∃ c B ϱ : ℝ, 0 < c ∧ 0 ≤ B ∧ ∀ {nb : BaseNumbers}, nb.Kd = Kd →
       nb.ε ≤ c → 0 ≤ nb.η → ∀ {a : ℝ}, 0 ≤ a → a ≤ c →
       2 * ((L : ℝ) ^ 2 * a) ≤ nb.ε → B * a ≤ nb.τ →
-      ∀ {C : CubeSystem}, C.L = L → ϱ ≤ ((27 * C.L ^ C.eM : ℕ) : ℝ) →
+      ∀ {C : CubeSystem}, C.L = L → ϱ ≤ ((27 * C.L ^ C.eM : ℕ) : ℝ) → nb.ϱ ≤ ((27 * C.L ^ C.eM : ℕ) : ℝ) →
       L * K.R₂ * K.M₁ ≤ C.L ^ C.eM → ∀ {R : ℕ} [NeZero R]
       (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R) {α : ℕ → ℝ} {Kreg : ℝ} {reg : ℕ → ℝ}
       (q : Root D₀.toSeqDom N), q ∈ criticalRoots hG D₀.toSeqDom α (rootBases K hr hG nb Kreg reg D₀) →
@@ -87,7 +87,7 @@ theorem HasSupportMovedMinimiser.exists_holds_on_support_of_mem_criticalRoots
         (rootBases K hr hG nb Kreg reg D₀).holds q.P.j q.P.Ω (C.toScales.toTorus Z) q.P.U q.P.U := by
   obtain ⟨c, B, ϱ, hc, hB, hbase⟩ := hS.exists_isFormedBase_of_isLayerCritical hK hL
   refine ⟨c, B, ϱ, hc, hB, ?_⟩
-  intro nb hKd hϱ hε hη a ha hac hdata hτ C hCL hsize hM R _ D₀ α Kreg reg q hq hbound
+  intro nb hKd hε hη a ha hac hdata hτ C hCL hsize hϱ hM R _ D₀ α Kreg reg q hq hbound
   obtain ⟨n, Ω, X, U, rfl, -, -, hq⟩ := hq
   dsimp only [selfRoot] at hbound ⊢
   rcases or_left_comm.1 hq with ⟨-, h, -⟩ | hq
@@ -119,7 +119,7 @@ theorem HasSupportMovedMinimiser.exists_holds_on_support_of_mem_criticalRoots
       rw [ite_eq_left hl, Scales.toTorus_univ]
       exact subset_univ _
     · rw [Config.cast_one]
-      refine hbase hKd hϱ hε hη ha hac hdata hτ C.two_le_mT hd hsize hM le_rfl T
+      refine hbase hKd hε hη ha hac hdata hτ C.two_le_mT hd hsize hϱ hM le_rfl T
         (α := fun _ ↦ 0) ?_ (fun _ _ ↦ ha) |>.1
       rw [Config.cast_one]
       refine ⟨hn, T.supportCollar hd.two_le_R₂_mul, fun _ _ ↦ G.carrier.one_mem,
@@ -144,7 +144,7 @@ theorem HasSupportMovedMinimiser.exists_holds_on_support_of_mem_criticalRoots
       rwa [D₀.ef_eq_emb, Site.cast_symm_cast]
     exact Site.cast_mem_image_cast.1 (hX _ hy')
   · exact fun h₁ ↦ (hΩ 1 h₁).trans (Scales.toTorus_mono T.Ω_one_subset)
-  · refine hbase hKd hϱ hε hη ha hac hdata hτ C.two_le_mT hd hsize hM le_rfl T ?_ hα |>.1
+  · refine hbase hKd hε hη ha hac hdata hτ C.two_le_mT hd hsize hϱ hM le_rfl T ?_ hα |>.1
     rw [ht, Config.cast_cast]
     exact hcrit
 
@@ -156,10 +156,10 @@ It also suffices at positive order that the region lies in the first domain.
 The trivial field works on any region, without a condition on the layer constants. -/
 theorem HasSupportMovedMinimiser.exists_holds_of_mem_criticalRoots
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) (hL : 3 ≤ L) :
-    ∃ c B ϱ : ℝ, 0 < c ∧ 0 ≤ B ∧ ∀ {nb : BaseNumbers}, nb.Kd = Kd → nb.ϱ ≤ ϱ →
+    ∃ c B ϱ : ℝ, 0 < c ∧ 0 ≤ B ∧ ∀ {nb : BaseNumbers}, nb.Kd = Kd →
       nb.ε ≤ c → 0 ≤ nb.η → ∀ {a : ℝ}, 0 ≤ a → a ≤ c →
       2 * ((L : ℝ) ^ 2 * a) ≤ nb.ε → B * a ≤ nb.τ →
-      ∀ {C : CubeSystem}, C.L = L → ϱ ≤ ((27 * C.L ^ C.eM : ℕ) : ℝ) →
+      ∀ {C : CubeSystem}, C.L = L → ϱ ≤ ((27 * C.L ^ C.eM : ℕ) : ℝ) → nb.ϱ ≤ ((27 * C.L ^ C.eM : ℕ) : ℝ) →
       L * K.R₂ * K.M₁ ≤ C.L ^ C.eM → ∀ {R : ℕ} [NeZero R]
       (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R) {α : ℕ → ℝ} {Kreg : ℝ} {reg : ℕ → ℝ}
       (q : Root D₀.toSeqDom N), q ∈ criticalRoots hG D₀.toSeqDom α (rootBases K hr hG nb Kreg reg D₀) →
@@ -169,8 +169,8 @@ theorem HasSupportMovedMinimiser.exists_holds_of_mem_criticalRoots
       (rootBases K hr hG nb Kreg reg D₀).holds q.P.j q.P.Ω q.P.X q.P.U q.P.U := by
   obtain ⟨c, B, ϱ, hc, hB, H⟩ := hS.exists_holds_on_support_of_mem_criticalRoots hK hL
   refine ⟨c, B, ϱ, hc, hB, ?_⟩
-  intro nb hKd hϱ hε hη a ha hac hdata hτ C hCL hsize hM R _ D₀ α Kreg reg q hq hterm
-  obtain h | ⟨Z, hz, h1, hΩ, hb⟩ := H hKd hϱ hε hη ha hac hdata hτ hCL hsize hM D₀ q hq
+  intro nb hKd hε hη a ha hac hdata hτ C hCL hsize hϱ hM R _ D₀ α Kreg reg q hq hterm
+  obtain h | ⟨Z, hz, h1, hΩ, hb⟩ := H hKd hε hη ha hac hdata hτ hCL hsize hϱ hM D₀ q hq
     (fun h ↦ (hterm h).1)
   · exact h
   refine (rootBases K hr hG nb Kreg reg D₀).mono hb le_rfl (fun _ _ ↦ Subset.rfl) ?_

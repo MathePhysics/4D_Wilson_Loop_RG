@@ -17,6 +17,7 @@ parameters of the segment is one with a larger constant near the segment: the bo
 
 * `frequently_of_segment`, `eventually_eq_of_segment`: the identity theorem on the segment.
 * `LocalisedSetting.eventually_isBaseRep`: the form of a base.
+* `LocalisedSetting.exists_isMoveOn_complexAverages_of_form`: the averages of a move of a reference field, from the values of the form only.
 * `LocalisedSetting.exists_isMinimiserAtDefined_of_isBaseRep`: the averages of a base are a move of the data of the centre, and the minimiser at them is defined.
 * `LocalisedSetting.exists_eventually_isFlowBase`: **the hypotheses of the flow on a base**.
 -/
@@ -158,15 +159,14 @@ theorem eventually_isBaseRep {βd τ₀ τ₁ : ℝ} (hτ : τ₀ < τ₁) {U : 
     exact mul_nonneg (hτ₀.trans hτ.le) (Real.rpow_nonneg (by positivity) _)
   · exact e₃ x z' hx hz' hd hdL γ hγ
 
-/-- **The averages and the minimiser at a base are defined** (Core, `lem:collar-flow`, `lem:average-domain`(ii), `prop:relative-average-order`(vi)): there are `c > 0` and `K ≥ 1`, depending on `G`, `r` and `L` only, such that for a reference field `U` with a constant `t ≤ c`, a centre `Z` of `U` with a small polydisc, and a form of a base
-`W = e^{ia₀𝐒}U` with the constant `τ ≤ c`, `K τ ≤ ν.radius`, the averages of `W` on the bonds of the layers in `Y'` are defined, they are a move of the data of `Z` by at most `K τ`, and `U_{Y'}(𝖵_W)` is defined. -/
-theorem exists_isMinimiserAtDefined_of_isBaseRep [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
-    ∃ c K : ℝ, 0 < c ∧ 1 ≤ K ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R'] (𝔖 : LocalisedSetting he R he' R') (ν : FlowNumbers) {B₃ : ℝ}, 2 * S.L ≤ R' * S.L ^ e' →
-      𝔖.D'.MinimiserUniquenessHyp hr 𝔖.Y hG ν.a₀v ν.a₁v B₃ → 𝔖.D'.HasCollar 𝔖.Y → 0 ≤ ν.a₀v → ν.a₀v ≤ c → ∀ {U : SupportField G 𝔖.X} {Z : MinimiserCentre G S} {t τ : ℝ}, IsReferenceField 𝔖 hG t U → 0 ≤ t → t ≤ c →
-      𝔖.IsReferenceCentre hr hG ν U Z → 0 ≤ Z.bound → Z.bound * Z.radius ≤ c → 0 ≤ τ → τ ≤ c → K * τ ≤ ν.radius → ∀ {A : Form1 N S.size} {W : Config N S.size}, IsBaseRep 𝔖 hG ν.βd τ (U.extend 1).toConfig A W →
+/-- **The averages of a move of a reference field** (Core, `lem:average-domain`(ii), `prop:relative-average-order`(vi)): there are `c > 0` and `K ≥ 1`, depending on `G`, `r` and `L` only, such that for a reference field `U` with a constant `t ≤ c`, a centre `Z` of `U`, and a form `A` with values in `𝔤^c` and with `a(x)‖A(x)‖ ≤ τ ≤ c` at the sites of `Y'`, the averages of
+`W = e^{ia₀A}U` on the bonds of the layers in `Y'` are defined, and they are a move of the data of `Z` by at most `K τ`. -/
+theorem exists_isMoveOn_complexAverages_of_form [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ c K : ℝ, 0 < c ∧ 1 ≤ K ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R'] (𝔖 : LocalisedSetting he R he' R') (ν : FlowNumbers), 2 * S.L ≤ R' * S.L ^ e' → 𝔖.D'.HasCollar 𝔖.Y →
+      ∀ {U : SupportField G 𝔖.X} {Z : MinimiserCentre G S} {t τ : ℝ}, IsReferenceField 𝔖 hG t U → 0 ≤ t → t ≤ c → 𝔖.IsReferenceCentre hr hG ν U Z → 0 ≤ τ → τ ≤ c → ∀ {A : Form1 N S.size} {W : Config N S.size},
+        EqOnBondsIn 𝔖.Y W (expMul (S.spacing 0 : ℂ) A (U.extend 1).toConfig) → (∀ b ∈ bondsIn 𝔖.Y, A b.1 b.2 ∈ G.lieC) → (∀ x ∈ 𝔖.Y, ∀ μ, 𝔖.D.spacingAt x * ‖A μ x‖ ≤ τ) →
         (∀ i (hi : i ≤ S.k), ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y → S.IsAverageDefined i hi W b) ∧
-        (∀ i (hi : i ≤ S.k), G.IsMoveOn (𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y) (Z.data.toComplex i) (K * τ) (S.complexAverages W i)) ∧
-        𝔖.D'.IsMinimiserAtDefined hG 𝔖.Y ν.a₀v Z (S.complexAverages W) := by
+        ∀ i (hi : i ≤ S.k), G.IsMoveOn (𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y) (Z.data.toComplex i) (K * τ) (S.complexAverages W i) := by
   rcases Nat.eq_zero_or_pos (L / 2) with hL0 | hL0
   · refine ⟨1, 1, one_pos, le_rfl, fun {S} hS ↦ absurd S.three_le_L ?_⟩
     omega
@@ -174,19 +174,17 @@ theorem exists_isMinimiserAtDefined_of_isBaseRep [CompactSpace G.carrier] {r : �
   obtain ⟨c₁, hc₁, hreal⟩ := exists_fieldAverage_eq_complexAverage hr hL0
   obtain ⟨c₂, hc₂, K, hK, hexp⟩ := exists_isAverageExponent (N := N) G.isClosed_mats hL0
   obtain ⟨c₃, hc₃, hdef⟩ := exists_isAverageDefined_gauge_moveC (G := G) hL0
-  obtain ⟨c₄, hc₄, hmin⟩ := DomainSeq.exists_isComplexAxialMinimiserDefined (N := N) hG L
   obtain ⟨K₁, hK₁⟩ : ∃ K₁ : ℝ, K₁ = K * L + 1 := ⟨_, rfl⟩
   have hK₁1 : 1 ≤ K₁ := by rw [hK₁]; exact le_add_of_nonneg_left (by positivity)
-  refine ⟨min (min (min c₁ (min c₂ c₃) / (L : ℝ) ^ 2) c₄) (1 / (8 * K₁)), K₁, by positivity, hK₁1, ?_⟩
-  intro S hS hmT e e' he he' R R' _ 𝔖 ν B₃ hRM H hcol ha₀ ha U Z t τ hU ht htc hZ hB hBρ hτ hτc hKτ A W hW
+  refine ⟨min c₁ (min c₂ c₃) / (L : ℝ) ^ 2, K₁, by positivity, hK₁1, ?_⟩
+  intro S hS hmT e e' he he' R R' _ 𝔖 ν hRM hcol U Z t τ hU ht htc hZ hτ hτc A W heq hmem hval
   subst hS
   have hrad : S.blockRadius = S.L / 2 := by have := S.L_eq_two_mul_blockRadius_add_one; omega
-  rw [le_min_iff, le_min_iff] at ha htc hBρ hτc
   have hscale {q : ℝ} (hq₀ : 0 ≤ q) (hq : q ≤ min c₁ (min c₂ c₃) / (S.L : ℝ) ^ 2) : (S.L : ℝ) ^ 2 * q ≤ c₁ ∧ (S.L : ℝ) ^ 2 * q ≤ c₂ ∧ (S.L : ℝ) ^ 2 * q ≤ c₃ := by
     rw [le_div_iff₀ (by positivity), mul_comm] at hq
     simpa only [le_min_iff] using hq
-  obtain ⟨t₁, t₂, t₃⟩ := hscale ht htc.1.1
-  obtain ⟨-, τ₂, τ₃⟩ := hscale hτ hτc.1.1
+  obtain ⟨t₁, t₂, t₃⟩ := hscale ht htc
+  obtain ⟨-, τ₂, τ₃⟩ := hscale hτ hτc
   have hLτ : S.L * τ ≤ (S.L : ℝ) ^ 2 * τ := by nlinarith only [mul_nonneg (mul_nonneg (by positivity : (0 : ℝ) ≤ S.L) hτ) (sub_nonneg.2 hL)]
   have hα : 0 ≤ (S.L : ℝ) ^ 2 * t := by positivity
   have hYX := 𝔖.Y_subset_X
@@ -197,7 +195,7 @@ theorem exists_isMinimiserAtDefined_of_isBaseRep [CompactSpace G.carrier] {r : �
     have hbΩ : b ∈ S.bondsMeeting i hi (𝔖.D'.Ω i) := Scales.mem_bondsMeeting.2 (𝔖.D'.mem_layerBonds.1 hb).1
     have hbW : S.bondCells hi b ⊆ 𝔖.Y := hcol.containsLayerBlocks hRM i hi b hb (Scales.mem_bondsWithin.1 hbY).1 (Scales.mem_bondsWithin.1 hbY).2
     have hplaq := 𝔖.D'.plaqLeOnBlocks_of_plaqDev_le hRM ht hplaqU hi hbΩ hbW
-    have hlie (d) (hd : d ∈ bondsIn (S.bondCells hi b)) : ((S.spacing 0 : ℂ) • A) d.1 d.2 ∈ G.lieC := (GaugeGroup.lieCSubmodule hG).smul_mem _ (hW.form_mem d (bondsIn_mono (hbW.trans hYX) hd))
+    have hlie (d) (hd : d ∈ bondsIn (S.bondCells hi b)) : ((S.spacing 0 : ℂ) • A) d.1 d.2 ∈ G.lieC := (GaugeGroup.lieCSubmodule hG).smul_mem _ (hmem d (bondsIn_mono hbW hd))
     have hnorm : S.NormLeOnBlocks hi b ((S.spacing 0 : ℂ) • A) (S.L * τ) := by
       refine Scales.normLeOnBlocks_spacing_smul_iff.2 fun ν' x hx _ ↦ ?_
       have hxΩ := 𝔖.D'.bondCells_subset_Ω_pred_of_mem_bondsMeeting hRM hi hbΩ hx
@@ -206,12 +204,12 @@ theorem exists_isMinimiserAtDefined_of_isBaseRep [CompactSpace G.carrier] {r : �
         refine (S.spacing_monotone (by omega : i ≤ i - 1 + 1)).trans ?_
         rw [S.spacing_succ]
         exact mul_le_mul_of_nonneg_left (S.spacing_monotone hsc) (Nat.cast_nonneg _)
-      have h₁ : 𝔖.D'.spacingAt x * ‖A ν' x‖ ≤ τ := (mul_le_mul_of_nonneg_right (𝔖.spacingAt_le x) (norm_nonneg _)).trans ((mul_norm_le_unitNorm (S.spacing_pos _).le ν').trans (hW.unitNorm_le x (hbW hx)))
+      have h₁ : 𝔖.D'.spacingAt x * ‖A ν' x‖ ≤ τ := (mul_le_mul_of_nonneg_right (𝔖.spacingAt_le x) (norm_nonneg _)).trans (hval x (hbW hx) ν')
       refine (mul_le_mul_of_nonneg_right hsp (norm_nonneg _)).trans ?_
       rw [mul_assoc]
       exact mul_le_mul_of_nonneg_left h₁ (Nat.cast_nonneg _)
     have hEq : EqOnBondsIn (S.bondCells hi b) W (AverageHolo.moveC (U.extend 1).toConfig ((S.spacing 0 : ℂ) • A)) := fun d hd ↦ by
-      rw [hW.eq d (bondsIn_mono (hbW.trans hYX) hd), expMul, AverageHolo.moveC, Pi.smul_apply, Pi.smul_apply, smul_smul]
+      rw [heq d (bondsIn_mono hbW hd), expMul, AverageHolo.moveC, Pi.smul_apply, Pi.smul_apply, smul_smul]
     have hE := hexp hrad hmT (hn := hi) hα t₂ (hLτ.trans τ₂) hplaq hlie hnorm
     refine ⟨(Scales.isAverageDefined_congr hEq).2 ?_, _, hE.mem_lieC, hE.norm_le.trans ?_, ?_⟩
     · have h := hdef hrad hmT (hn := hi) hα t₃ (hLτ.trans τ₃) hplaq hlie hnorm 1 fun x _ ↦ by
@@ -224,16 +222,34 @@ theorem exists_isMinimiserAtDefined_of_isBaseRep [CompactSpace G.carrier] {r : �
       congr 1
       refine congrArg Subtype.val ?_
       rw [hZ.data_eq i hi b hb hbY, Data.averages_apply_of_le (hr := hr) (U.extend 1) hi]
-  have hmove (i) (hi : i ≤ S.k) : G.IsMoveOn (𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y) (Z.data.toComplex i) (K₁ * τ) (S.complexAverages W i) := fun b hb ↦ by
+  exact ⟨fun i hi b hb hbY ↦ (hbond i hi b hb hbY).1, fun i hi b hb ↦ by
     obtain ⟨hb₁, hb₂⟩ := Finset.mem_inter.1 hb
     obtain ⟨E, hE₁, hE₂, hE₃⟩ := (hbond i hi b hb₁ hb₂).2
-    exact ⟨E, hE₁, hE₂, by rw [Scales.complexAverages_of_le _ hi, hE₃]⟩
+    exact ⟨E, hE₁, hE₂, by rw [Scales.complexAverages_of_le _ hi, hE₃]⟩⟩
+
+/-- **The averages and the minimiser at a base are defined** (Core, `lem:collar-flow`, `lem:average-domain`(ii), `prop:relative-average-order`(vi)): there are `c > 0` and `K ≥ 1`, depending on `G`, `r` and `L` only, such that for a reference field `U` with a constant `t ≤ c`, a centre `Z` of `U` with a small polydisc, and a form of a base
+`W = e^{ia₀𝐒}U` with the constant `τ ≤ c`, `K τ ≤ ν.radius`, the averages of `W` on the bonds of the layers in `Y'` are defined, they are a move of the data of `Z` by at most `K τ`, and `U_{Y'}(𝖵_W)` is defined. -/
+theorem exists_isMinimiserAtDefined_of_isBaseRep [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ c K : ℝ, 0 < c ∧ 1 ≤ K ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R'] (𝔖 : LocalisedSetting he R he' R') (ν : FlowNumbers) {B₃ : ℝ}, 2 * S.L ≤ R' * S.L ^ e' →
+      𝔖.D'.MinimiserUniquenessHyp hr 𝔖.Y hG ν.a₀v ν.a₁v B₃ → 𝔖.D'.HasCollar 𝔖.Y → 0 ≤ ν.a₀v → ν.a₀v ≤ c → ∀ {U : SupportField G 𝔖.X} {Z : MinimiserCentre G S} {t τ : ℝ}, IsReferenceField 𝔖 hG t U → 0 ≤ t → t ≤ c →
+      𝔖.IsReferenceCentre hr hG ν U Z → 0 ≤ Z.bound → Z.bound * Z.radius ≤ c → 0 ≤ τ → τ ≤ c → K * τ ≤ ν.radius → ∀ {A : Form1 N S.size} {W : Config N S.size}, IsBaseRep 𝔖 hG ν.βd τ (U.extend 1).toConfig A W →
+        (∀ i (hi : i ≤ S.k), ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y → S.IsAverageDefined i hi W b) ∧
+        (∀ i (hi : i ≤ S.k), G.IsMoveOn (𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y) (Z.data.toComplex i) (K * τ) (S.complexAverages W i)) ∧
+        𝔖.D'.IsMinimiserAtDefined hG 𝔖.Y ν.a₀v Z (S.complexAverages W) := by
+  obtain ⟨c₁, K₁, hc₁, hK₁1, hav⟩ := exists_isMoveOn_complexAverages_of_form hr hG (N := N) L
+  obtain ⟨c₄, hc₄, hmin⟩ := DomainSeq.exists_isComplexAxialMinimiserDefined (N := N) hG L
+  refine ⟨min (min c₁ c₄) (1 / (8 * K₁)), K₁, by positivity, hK₁1, ?_⟩
+  intro S hS hmT e e' he he' R R' _ 𝔖 ν B₃ hRM H hcol ha₀ ha U Z t τ hU ht htc hZ hB hBρ hτ hτc hKτ A W hW
+  subst hS
+  rw [le_min_iff, le_min_iff] at ha htc hBρ hτc
+  have hYX := 𝔖.Y_subset_X
+  obtain ⟨hdef₁, hmove⟩ := hav rfl hmT 𝔖 ν hRM hcol hU ht htc.1.1 hZ hτ hτc.1.1 (hW.eq.mono hYX) (fun b hb ↦ hW.form_mem b (bondsIn_mono hYX hb)) fun x hx ν' ↦ (mul_norm_le_unitNorm (S.spacing_pos _).le ν').trans (hW.unitNorm_le x hx)
   have hs : K₁ * τ ≤ 1 / 8 := by
     have := (le_div_iff₀ (by positivity)).1 hτc.2
     linarith only [this]
   have hs₀ : 0 ≤ K₁ * τ := by positivity
   have hrows := DomainSeq.centredRows_mem_rowPolydiscC hG hs₀ (by linarith only [hs, Real.log_two_gt_d9]) hmove
-  refine ⟨fun i hi b hb hbY ↦ (hbond i hi b hb hbY).1, hmove, ?_⟩
+  refine ⟨hdef₁, hmove, ?_⟩
   refine hmin rfl 𝔖.D' hRM 𝔖.Y hcol ν.a₀v Z.radius Z.bound Z.data Z.field hZ.isBase ν.a₀v ha₀ ha.1.2 ?_ _ (fun c ↦ ?_) ⟨hrows.1, hrows.2.trans (hKτ.trans hZ.radius_le)⟩ ?_
   · exact hZ.restrict_field ▸ (H.isMinimal_axialMinimiser (TransportRule.mean S hr hG) hZ.isRegularData).1.1
   · exact ((DomainSeq.isMoveOn_piecewise_centre hG hs₀ hmove _ c.2.1).norm_mul_inv_sub_one_le (by linarith only [hs]) (𝔖.D'.mem_layerBonds_lbondSite c)).trans_lt (by linarith only [hs])
