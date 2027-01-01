@@ -4,6 +4,7 @@ public import CoreLean.RetainedCentralJacobian
 public import CoreLean.WilsonLoop.Core.BackgroundFieldDerivative
 public import CoreLean.WilsonLoop.Core.BackgroundFieldFirstOrder
 public import CoreLean.WilsonLoop.Core.GaugedMove
+public import CoreLean.WilsonLoop.Core.GaugedMoveCovariance
 public import CoreLean.WilsonLoop.Core.LiftCovariance
 public import CoreLean.WilsonLoop.Core.MinimiserDerivativeContinuation
 
@@ -16,6 +17,8 @@ centre, in place of a line.
 ## Main statements
 
 * `CoreLean.RetainedVariational.IsBackgroundFieldAt.hasDerivAt_constraintChartMove_curve`.
+* `CoreLean.RetainedVariational.moveGaugeDeriv_gauge`: the derivative of the transformation of a move
+  is covariant.
 * `CoreLean.RetainedVariational.fderiv_gaugedConfig_of_centre`: the derivative at real rows `B`, in
   the form which `fderiv_gaugedConfig_eq_of_real` continues to complex rows.
 
@@ -94,6 +97,60 @@ theorem IsBackgroundFieldAt.hasDerivAt_constraintChartMove_curve
   exact ((hF.hasFDerivAt.restrictScalars ℝ).comp_hasDerivAt_of_eq (0 : ℝ) hR
     hR₀.symm).congr_deriv hval
 
+/-- **The derivative of the transformation of a move is covariant** (Core, `lem:gauged-covariance`):
+at `V^w` and in the direction `Ad_wK` it is `Ad_w` of that at `V` in the direction `K`. -/
+theorem moveGaugeDeriv_gauge {V : Config N (SequenceAverages.N0 S)}
+    {w : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hSize : ∀ j < S.k, 4 * hS S + 2 ≤ MultiscaleAverages.nn (hS S) S.mT S.k j)
+    (hchart : ∀ p : BPt S, PrincipalAdmissibleTransformationAnalyticChart S .mean V V p)
+    (hnear : ∀ᶠ H : Form1 N (SequenceAverages.N0 S) in 𝓝 0, ∀ p : BPt S,
+      RetainedGauge.AdmissibleTransformationAnalyticChart S .mean V
+        (AverageHolo.moveC V (aC S • H)) p)
+    (hw : ∀ x, ∀ X : Matrix (Fin N) (Fin N) ℂ, ‖Ad (w x) X‖ ≤ 2 * ‖X‖)
+    (K : Form1 N (SequenceAverages.N0 S)) (x : Site (SequenceAverages.N0 S)) :
+    moveGaugeDeriv S (V.gauge w) (AdF1 w K) x = Ad (w x) (moveGaugeDeriv S V K x) := by
+  obtain ⟨Λ, hΛ⟩ : ∃ Λ : Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S),
+      ∀ A, Λ A = AdF1 (fun y ↦ (w y)⁻¹) A :=
+    ⟨LinearMap.toContinuousLinearMap (SFCov.AdL1 S fun y ↦ (w y)⁻¹), fun _ ↦ rfl⟩
+  obtain ⟨M, hM⟩ : ∃ M : Mat →L[ℂ] Mat, ∀ X, M X = Ad (w x) X :=
+    ⟨LinearMap.toContinuousLinearMap
+      (LinearMap.mulLeft ℂ (w x : Mat) ∘ₗ LinearMap.mulRight ℂ (((w x)⁻¹ : Matˣ) : Mat)),
+      fun X ↦ (mul_assoc _ _ _).symm⟩
+  have hinv (A : Form1 N (SequenceAverages.N0 S)) : AdF1 w (Λ A) = A := by
+    rw [hΛ]
+    funext μ y
+    simp only [AdF1]
+    rw [← Ad_mul, mul_inv_cancel, Ad_one]
+  have hinv' : Λ (AdF1 w K) = K := by
+    rw [hΛ]
+    funext μ y
+    simp only [AdF1]
+    rw [← Ad_mul, inv_mul_cancel, Ad_one]
+  have hV := (analyticAt_principalAdmissibleTransformation_zero hSize hchart
+    x).differentiableAt.hasFDerivAt
+  rw [← map_zero Λ] at hV
+  have hcomp := M.hasFDerivAt.comp (0 : Form1 N (SequenceAverages.N0 S))
+    (hV.comp (0 : Form1 N (SequenceAverages.N0 S)) Λ.hasFDerivAt)
+  rw [map_zero Λ] at hcomp
+  have hΛ₀ : Tendsto Λ (𝓝 0) (𝓝 0) := by
+    simpa only [map_zero] using Λ.continuous.tendsto 0
+  have hmain := hcomp.congr_of_eventuallyEq
+    (f₁ := fun A : Form1 N (SequenceAverages.N0 S) ↦
+      (principalAdmissibleTransformation S .mean (V.gauge w)
+        (AverageHolo.moveC (V.gauge w) (aC S • A)) x : Mat))
+    ((hΛ₀.eventually hnear).mono fun A hA ↦ by
+      have hm : AverageHolo.moveC (V.gauge w) (aC S • A) =
+          (AverageHolo.moveC V (aC S • Λ A)).gauge w := by
+        rw [← CoreLean.WilsonLoop.DomainSeq.moveC_gauge_smul_adF1, hinv]
+      have hx := mem_determiningBlockOfFine S x
+      have h₁ := principalAdmissibleTransformation_gauge (k := w)
+        (hA (determiningBlockOfFine S x)) (fun y _ ↦ hw y) hx
+      simp only [Function.comp_apply]
+      rw [hm, h₁, hM, Ad, Units.val_mul, Units.val_mul])
+  rw [moveGaugeDeriv, hmain.fderiv]
+  simp only [ContinuousLinearMap.comp_apply]
+  rw [hinv', hM, moveGaugeDeriv, Ad_smul]
+
 /-- **The derivative of the minimiser at real rows** (Core, `lem:complex-minimisers`(i), (ii), to the
 first order): let `c(B)` be the gauged move of `U` by `ia₀φ(B)`.  At real rows `B` take `c(B)` with the
 data `e^{iB}V₀` as the centre of a second background field, and suppose that near `B`, in a real
@@ -105,6 +162,18 @@ theorem fderiv_gaugedConfig_of_centre [CompactSpace G.carrier]
     (hc : IsContinuedAt hG Ω U V₀ (fun B ↦ aC S • φ B) B)
     (hcov : LiftCovHyp hG (AverageHolo.moveC U (aC S • φ B))
       (gaugedTransform S U (aC S • φ B)) Ω)
+    (hY : SFCov.ChartBoth S (AverageHolo.moveC U (aC S • φ B)) (gaugedTransform S U (aC S • φ B)))
+    (hd : RetainedContinuationPairData hG Ω (AverageHolo.moveC U (aC S • φ B))
+      (domainCurrent hG Ω (AverageHolo.moveC U (aC S • φ B))))
+    (hm : 2 ≤ S.mM)
+    (hchart₁ : ∀ p : BPt S, PrincipalAdmissibleTransformationAnalyticChart S .mean
+      (gaugedConfig S U (aC S • φ B)) (gaugedConfig S U (aC S • φ B)) p)
+    (hnear₁ : ∀ᶠ H : Form1 N (SequenceAverages.N0 S) in 𝓝 0, ∀ p : BPt S,
+      RetainedGauge.AdmissibleTransformationAnalyticChart S .mean
+        (AverageHolo.moveC U (aC S • φ B))
+        (AverageHolo.moveC (AverageHolo.moveC U (aC S • φ B)) (aC S • H)) p)
+    (hw : ∀ x, ∀ X : Matrix (Fin N) (Fin N) ℂ,
+      ‖Ad (gaugedTransform S U (aC S • φ B) x) X‖ ≤ 2 * ‖X‖)
     {φ₁ ψ₁ : (LBond S → Matrix (Fin N) (Fin N) ℂ) → Form1 N (SequenceAverages.N0 S)}
     (h₁ : IsBackgroundFieldAt hG Ω (gaugedConfig S U (aC S • φ B))
       (retainedBackgroundMovedData V₀ B) r B₆ a₅ φ₁) (hr : 0 < r) (ha₅ : 0 < a₅)
@@ -126,8 +195,8 @@ theorem fderiv_gaugedConfig_of_centre [CompactSpace G.carrier]
           (retainedBackgroundMovedData V₀ B))) ν x) :
     fderiv ℂ (fun B ↦ (gaugedConfig S U (aC S • φ B) ν x : Mat)) B δ =
       (Complex.I * aC S) • (gaugedLift hG Ω U (aC S • φ B) (dataDeriv V₀ δ B) ν x -
-        D0 (aC S) (gaugedConfig S U (aC S • φ B)) (moveGaugeDeriv S (gaugedConfig S U (aC S • φ B))
-          (gaugedLift hG Ω U (aC S • φ B) (dataDeriv V₀ δ B))) ν x) *
+        D0 (aC S) (gaugedConfig S U (aC S • φ B))
+          (gaugedKappa hG Ω U (aC S • φ B) (dataDeriv V₀ δ B)) ν x) *
         (gaugedConfig S U (aC S • φ B) ν x : Mat) := by
   obtain ⟨V₁, hV₁⟩ : ∃ V₁ : LBond S → Matˣ, V₁ = retainedBackgroundMovedData V₀ B := ⟨_, rfl⟩
   have hline : HasDerivAt (fun t : ℝ ↦ B + t • δ) δ 0 :=
@@ -204,7 +273,7 @@ theorem fderiv_gaugedConfig_of_centre [CompactSpace G.carrier]
     rw [hV₁]
   rw [← hV₁] at h₁ hψ hcf heq
   have hmain := h₁.hasDerivAt_constraintChartMove_curve hr ha₅ hcollar hsep hρ hψ hQ hSize
-    hc.chart_gauged hcf (R := fun t : ℝ ↦ L (B + t • δ)) (by rw [← hl₀, hL₀]) hR hδ' hμ ν x
+    hchart₁ hcf (R := fun t : ℝ ↦ L (B + t • δ)) (by rw [← hl₀, hL₀]) hR hδ' hμ ν x
   have hconf : HasDerivAt (fun t : ℝ ↦ (gaugedConfig S U (aC S • φ (B + t • δ)) ν x : Mat))
       (fderiv ℂ (fun B ↦ (gaugedConfig S U (aC S • φ B) ν x : Mat)) B δ) 0 :=
     ((hc.analyticAt_config hSize ν x).differentiableAt.hasFDerivAt.restrictScalars
@@ -216,18 +285,30 @@ theorem fderiv_gaugedConfig_of_centre [CompactSpace G.carrier]
   have hlift : dirichletH1 hG Ω (gaugedConfig S U (aC S • φ B))
       (current (aC S) hG (gaugedConfig S U (aC S • φ B))) (dataDeriv V₀ δ B) =
         gaugedLift hG Ω U (aC S • φ B) (dataDeriv V₀ δ B) := by
-    have hJ : current (aC S) hG (gaugedConfig S U (aC S • φ B)) =
-        AdF1 (gaugedTransform S U (aC S • φ B))
-          (current (aC S) hG (AverageHolo.moveC U (aC S • φ B))) :=
-      current_gauge (aC S) hG (AverageHolo.moveC U (aC S • φ B)) hcov.mem
+    have hJ : ∀ i x, x ∈ bondsOf (S.ef ⁻¹' Ω) i → (i, x) ∉ retainedContinuationBoundary Ω →
+        current (aC S) hG (gaugedConfig S U (aC S • φ B)) i x =
+          AdF1 (gaugedTransform S U (aC S • φ B))
+            (domainCurrent hG Ω (AverageHolo.moveC U (aC S • φ B))) i x := by
+      intro i x hx _
+      have h₂ := congrFun (congrFun
+        (current_gauge (aC S) hG (AverageHolo.moveC U (aC S • φ B)) hcov.mem) i) x
+      refine h₂.trans ?_
+      simp only [AdF1, domainCurrent, ite_eq_left hx]
     have hμe : dataDeriv V₀ δ B = fun c ↦ Ad (SFCov.uC S (gaugedTransform S U (aC S • φ B)) c)
         (Ad (SFCov.uC S (gaugedTransform S U (aC S • φ B)) c)⁻¹ (dataDeriv V₀ δ B c)) := by
       funext c
       rw [← Ad_mul, mul_inv_cancel, Ad_one]
-    rw [hJ, gaugedLift, ← hcov.dirichletH1_gauge]
-    exact congrArg (dirichletH1 hG Ω (gaugedConfig S U (aC S • φ B))
-      (AdF1 (gaugedTransform S U (aC S • φ B))
-        (current (aC S) hG (AverageHolo.moveC U (aC S • φ B))))) hμe
-  rw [hderiv, hlift]
+    have hs := h₁.slice 0 fun _ ↦ G.zero_mem_lie
+    have hd₁ : RetainedContinuationPairData hG Ω (gaugedConfig S U (aC S • φ B))
+        (current (aC S) hG (gaugedConfig S U (aC S • φ B))) :=
+      ⟨h₁.nested, hs.operators.fine, hs.operators.layer⟩
+    refine (congrArg (dirichletH1 hG Ω (gaugedConfig S U (aC S • φ B))
+      (current (aC S) hG (gaugedConfig S U (aC S • φ B)))) hμe).trans ?_
+    exact hcov.dirichletH1_eq hY hs.wide hm hsep (fun _ _ _ ↦ rfl) hJ hd hd₁ _
+  have hκ : moveGaugeDeriv S (gaugedConfig S U (aC S • φ B))
+      (gaugedLift hG Ω U (aC S • φ B) (dataDeriv V₀ δ B)) =
+        gaugedKappa hG Ω U (aC S • φ B) (dataDeriv V₀ δ B) :=
+    funext fun y ↦ moveGaugeDeriv_gauge hSize hc.chart_move hnear₁ hw _ y
+  rw [hderiv, hlift, hκ]
 
 end CoreLean.RetainedVariational
