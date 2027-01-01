@@ -54,7 +54,7 @@ theorem forSmall_argumentLinks [ConnectedSpace G.carrier] (B : OperationBase G) 
       ∀ Cb : ℝ, Cr K.sizeFree ≤ Cb → e₀ K.sizeFree Cb ≤ K.e → ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 < c → 15 * c ≤ K.cb → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ Cρ * T.Cα₀ →
         ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n), C.M * (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) ≤ (ν K.sizeFree).ϑ₄ ∧
           ∀ (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G) (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom), S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz →
-          ∃ t tΛ τ₀ : ℝ, (0 ≤ t ∧ t ≤ ϑ K) ∧ 0 ≤ tΛ ∧ (0 < τ₀ ∧ τ₀ ≤ ϑ K) ∧ ∀ D ∈ 𝒟, ∃ m : S.LinkMaps, m.Zr.radius = B.Kd.Cd * K.nb.ε ∧ S.IsLinkMaps fc D (ν K.sizeFree) (Cb * S.Φ.ρ.ρ₁ n) t tΛ m ∧
+          ∃ t tΛ τ₀ : ℝ, (0 ≤ t ∧ t ≤ ϑ K) ∧ 0 ≤ tΛ ∧ (0 < τ₀ ∧ τ₀ ≤ ϑ K) ∧ ∀ D ∈ 𝒟, ∃ m : S.LinkMaps, (m.Zr.radius = B.Kd.Cd * K.nb.ε ∧ m.Zr₂.radius = B.Kd.Cd * K.nb.ε) ∧ S.IsLinkMaps fc D (ν K.sizeFree) (Cb * S.Φ.ρ.ρ₁ n) t tΛ m ∧
             S.A.h𝒳.IsFirstCentre S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₃ S.A.centre.box m.Zr (S.A.centre.chainOf S.ξ.treated fc) t ∧
             S.A.h𝒳.IsSecondCentre S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₂ S.A.centre.box m.Zr₂ (S.A.centre.chainOf S.ξ.treated fc) t tΛ ∧
             -- the gauge field is a base of both flows over itself, with the form zero and with transformations in `G`
@@ -179,7 +179,7 @@ theorem forSmall_argumentLinks [ConnectedSpace G.carrier] (B : OperationBase G) 
   rw [← hτd] at hself₁ hself₂
   obtain ⟨m, hm₁', hm₂', hlm⟩ := g₁ n S 𝒟 Yp fc hArg.toIsArgumentChain D hD Zr Zr₂ t tΛ hr₁ (ht3.trans hb₄) htΛ₀ hZ hZ₂
   subst hm₁' hm₂'
-  refine ⟨m, hr₁, hlm, hZ, hZ₂, ?_⟩
+  refine ⟨m, ⟨hr₁, hr₂⟩, hlm, hZ, hZ₂, ?_⟩
   -- the bases
   obtain ⟨form, hform⟩ : ∃ form : ℂ → Form1 N C.size, form = fun z ↦ Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom (Pz z).X) (Fz z).base) := ⟨_, rfl⟩
   obtain ⟨W, hW⟩ : ∃ W : ℂ → Config N C.size, W = fun z ↦ expMul (C.spacing 0 : ℂ) (form z) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig := ⟨_, rfl⟩

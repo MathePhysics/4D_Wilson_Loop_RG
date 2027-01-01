@@ -2772,9 +2772,12 @@ public import CoreLean.WilsonLoop.Core.OperationPieceGeometry
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
 public import CoreLean.WilsonLoop.Core.OperationRelicSupport
 public import CoreLean.WilsonLoop.Core.OperationSecondArgument
+public import CoreLean.WilsonLoop.Core.OperationSecondCentre
 public import CoreLean.WilsonLoop.Core.OperationSecondCharts
+public import CoreLean.WilsonLoop.Core.OperationSecondClause
 public import CoreLean.WilsonLoop.Core.OperationSecondField
 public import CoreLean.WilsonLoop.Core.OperationSecondLink
+public import CoreLean.WilsonLoop.Core.OperationSecondPoint
 public import CoreLean.WilsonLoop.Core.OperationSeedConditions
 public import CoreLean.WilsonLoop.Core.OperationSeedCount
 public import CoreLean.WilsonLoop.Core.OperationSeedFields
