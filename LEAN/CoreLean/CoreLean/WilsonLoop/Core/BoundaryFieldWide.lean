@@ -107,16 +107,15 @@ theorem exists_exp_le_of_distGE (hS : h𝒳.IsSourceRegion hL Λ D) (hR : 2 ≤ 
         mul_le_mul h₄ (h₃.trans (mul_le_mul_of_nonneg_left h₂ (by norm_num))) (Real.exp_nonneg _) (Real.exp_nonneg _)
       _ = _ := by ring
 
-/-- **A field of the chain with a source, in a frame near the boundary of its domain** (Core, `lem:boundary-field-third`, "The bound"), with the decay of the distance `WMa_n` of the sources from the complements of their components. The constraint field `𝔟` lives on the bonds with an end
+/-- **A field of the chain with a source, in a frame near the boundary of its domain** (Core, `lem:boundary-field-third`, "The bound"), at a site `y` within the distance `r` of a union `Y` of components and of its complement, with the decay of the distance `WMa_n` of the sources from the complements of their components. If `y` is not in the layer `0`, the configuration of the frame is `e^{ia₀A'}U` at the sites near `y`. The constraint field `𝔟` lives on the bonds with an end
 in a region of sources and is at most `r₀` in the units, and the source term decays from a set `𝒩` in these regions (`eq:cut-source-supposition`, with the number `ρ`), of the weighted distance `q` from the sites near `y`. -/
-theorem unit_paramCubeSourceField_le_of_distGE {A₀ B Y : Finset (C.pi n ℓ.ord_le).Idx} {s : (C.pi n ℓ.ord_le).Idx → ℂ} {F : PairFrame N C.size} {𝔧 : Form1 N C.size} {𝔟 : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ} {r₀ ρ α : ℝ} {eMc W : ℕ} {U : Config N C.size} {A' : Form1 N C.size}
-    {y : Site C.size} (hS : h𝒳.IsSourceRegion hL Λ D) (hW : ∀ X ∈ 𝒳, DistGE (W * (C.M * C.L ^ n)) (Λ X) ((C.pi n ℓ.ord_le).unionSites X)ᶜ) (heMc : eMc + 2 ≤ C.eM) (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hβ : E.β ≤ 1) (hθ : 2 ≤ E.θ / 4 * C.M) (h : D.IsCubeFieldDefined E A₀ s F B)
+theorem unit_paramCubeSourceField_le_of_distGE {A₀ B Y : Finset (C.pi n ℓ.ord_le).Idx} {s : (C.pi n ℓ.ord_le).Idx → ℂ} {F : PairFrame N C.size} {𝔧 : Form1 N C.size} {𝔟 : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ} {r₀ ρ α : ℝ} {r W : ℕ} {U : Config N C.size} {A' : Form1 N C.size}
+    {y : Site C.size} (hS : h𝒳.IsSourceRegion hL Λ D) (hW : ∀ X ∈ 𝒳, DistGE (W * (C.M * C.L ^ n)) (Λ X) ((C.pi n ℓ.ord_le).unionSites X)ᶜ) (hr : r + 4 * C.L ^ n ≤ 2 * (C.M * C.L ^ n)) (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hβ : E.β ≤ 1) (hθ : 2 ≤ E.θ / 4 * C.M) (h : D.IsCubeFieldDefined E A₀ s F B)
     (hF : F.IsBoundedOn G ((C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes A₀ s)))
     (h𝔟 : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈ (C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes A₀ s) → 𝔟 c ∈ G.lieC ∧ c.ac * ‖𝔟 c‖ ≤ r₀)
-    (h𝔟₀ : ∀ c, 𝔟 c ≠ 0 → ∃ X ∈ 𝒳, (c.1.2.2, D.lbondSite c) ∈ C.bondsMeeting c.scale c.2.1 (Λ X)) (hr₀ : 0 ≤ r₀) (hU : U.IsGaugeField) (hα : α ≤ 1) {V : Finset (Site C.size)}
-    (hFU : F.IsOverOn D U α A' (siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) (9 * (C.L ^ eMc * C.L ^ n)) ∩ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ (9 * (C.L ^ eMc * C.L ^ n)) ∩ V))
-    (hV : D.toDomSeq.sc y ≠ 0 → ∀ x, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 → x ∈ V) {e' R' : ℕ} {he' : e' ≤ C.mT} (𝔖 : LocalisedSetting he R he' R') (h𝔖 : 𝔖.D = D)
-    (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) (7 * (C.L ^ eMc * C.L ^ n))) (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ (7 * (C.L ^ eMc * C.L ^ n))) {𝒩 : Finset (Site C.size)} {q : ℝ} (hρ : 0 ≤ ρ)
+    (h𝔟₀ : ∀ c, 𝔟 c ≠ 0 → ∃ X ∈ 𝒳, (c.1.2.2, D.lbondSite c) ∈ C.bondsMeeting c.scale c.2.1 (Λ X)) (hr₀ : 0 ≤ r₀) (hU : U.IsGaugeField) (hα : α ≤ 1)
+    (hFU : D.toDomSeq.sc y ≠ 0 → F.IsOverOn D U α A' (univ.filter fun x ↦ dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1)) {e' R' : ℕ} {he' : e' ≤ C.mT} (𝔖 : LocalisedSetting he R he' R') (h𝔖 : 𝔖.D = D)
+    (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) r) (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ r) {𝒩 : Finset (Site C.size)} {q : ℝ} (hρ : 0 ≤ ρ)
     (h𝔧 : D.DecaysFrom 𝒩 (F.config.cast D.size_eq_N0) E.β (E.θ / 2) ρ (D.cubeForce E A₀ s F 𝔧)) (h𝒩 : ∀ v ∈ 𝒩, ∃ X ∈ 𝒳, v ∈ Λ X)
     (hq : ∀ x, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 → ∀ v ∈ 𝒩, q ≤ D.siteDist v (SmallFieldBlocks.bc D.toDomSeq x)) (hc₁₂ : Real.exp (112 * κ) * (16 * r₀ + ρ) ≤ E.c₁₂) :
     unitNorm U (AdF1 F.gauge⁻¹ (D.paramCubeSourceField E A₀ s F 𝔧 𝔟)) (𝔖.D.spacingAt y) y + 𝔖.unitHolder E.β U (AdF1 F.gauge⁻¹ (D.paramCubeSourceField E A₀ s F 𝔧 𝔟)) y ≤
@@ -133,7 +132,7 @@ theorem unit_paramCubeSourceField_le_of_distGE {A₀ B Y : Finset (C.pi n ℓ.or
       yNorm (F.config.cast D.size_eq_N0) E.β (AdF1 (F.toGauge D)⁻¹ (Form1.cast D.size_eq_N0 (D.paramCubeSourceField E A₀ s F 𝔧 𝔟))) (blkPt (x.cast D.size_eq_N0)) ≤
         E.C₁₉ * (8 * summationC1 C.L (1 / 2) (E.θ / 2) * (1 * Real.exp (112 * κ) * (16 * r₀) / 1) + Real.exp (112 * κ) * ρ * Real.exp (-(E.θ / 4 * q))) *
           (16 * Real.exp (-(E.θ / 8 * ((W - 2) * C.M))) * (1 / 4) ^ (n - D.toDomSeq.sc y)) := by
-    obtain ⟨d, hd, he⟩ := hS.exists_exp_le_of_distGE (by omega) hW hY hy hy' (C.seven_mul_add_le hL heMc n) (δ := E.θ / 4) (by have := E.hθ; positivity) hθ hx
+    obtain ⟨d, hd, he⟩ := hS.exists_exp_le_of_distGE (by omega) hW hY hy hy' hr (δ := E.θ / 4) (by have := E.hθ; positivity) hθ hx
     rw [div_div, show (4 * 2 : ℝ) = 8 by norm_num] at he
     refine (D.decaysFrom_paramCubeSourceField_of_le (y := blkPt (x.cast D.size_eq_N0)) (t := d) (q := q) h le_rfl (.of_isBoundedOn hF h𝔟 h𝔧 zero_le_one hr₀ (by rwa [one_mul]))
       (mul_le_mul_of_nonneg_left (D.cubeRowNorm_le (E := E) hr16 fun c hc ↦ (hrow c hc).2) (by positivity)) (fun c _ hc ↦ ?_) hρ h𝔧 fun v hv ↦ ?_).trans (mul_le_mul_of_nonneg_left he (by positivity))
@@ -146,9 +145,9 @@ theorem unit_paramCubeSourceField_le_of_distGE {A₀ B Y : Finset (C.pi n ℓ.or
       rw [D.dF_blkPt_cast, D.siteDist_comm]
       linarith only [hd X hX v hvX v (by simp), hq x hx v hv]
   refine (𝔖.unit_le_of_yNorm h𝔖 (by omega) (by omega) hU E.hβ hβ hα
-    (fun h₀ μ x hx ↦ hFU.config_eq x (mem_inter.2 ⟨hS.mem_boundary hy hy' hx, hV h₀ x hx⟩) μ)
-    (fun h₀ μ x hx ↦ hFU.norm_le x (mem_inter.2 ⟨hS.mem_boundary hy hy' hx, hV h₀ x hx⟩) μ)
-    (fun h₀ i x hx ↦ hFU.norm_gradU_le x (mem_inter.2 ⟨hS.mem_boundary hy hy' hx, hV h₀ x hx⟩) i) (by positivity) key).trans ?_
+    (fun h₀ μ x hx ↦ (hFU h₀).config_eq x (mem_filter.2 ⟨mem_univ x, hx⟩) μ)
+    (fun h₀ μ x hx ↦ (hFU h₀).norm_le x (mem_filter.2 ⟨mem_univ x, hx⟩) μ)
+    (fun h₀ i x hx ↦ (hFU h₀).norm_gradU_le x (mem_filter.2 ⟨mem_univ x, hx⟩) i) (by positivity) key).trans ?_
   rw [sub_eq_add_neg (112 * κ), Real.exp_add]
   unfold boundaryFieldConst
   obtain ⟨c₁, hc₁⟩ : ∃ c₁ : ℝ, c₁ = summationC1 C.L (1 / 2) (E.θ / 2) := ⟨_, rfl⟩

@@ -1520,6 +1520,7 @@ public import CoreLean.WilsonLoop.Core.FrameCharts
 public import CoreLean.WilsonLoop.Core.FrameChartsSetting
 public import CoreLean.WilsonLoop.Core.FrameMinimiser
 public import CoreLean.WilsonLoop.Core.FramedFieldBounds
+public import CoreLean.WilsonLoop.Core.FramedSourceFieldBounds
 public import CoreLean.WilsonLoop.Core.FreeActionBase
 public import CoreLean.WilsonLoop.Core.FreeActionStationary
 public import CoreLean.WilsonLoop.Core.FreeData
@@ -2638,6 +2639,7 @@ public import CoreLean.WilsonLoop.Core.OperationFirstFieldReal
 public import CoreLean.WilsonLoop.Core.OperationFlowBase
 public import CoreLean.WilsonLoop.Core.OperationGauge
 public import CoreLean.WilsonLoop.Core.OperationGaugeAction
+public import CoreLean.WilsonLoop.Core.OperationGluedFrame
 public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
@@ -2674,6 +2676,7 @@ public import CoreLean.WilsonLoop.Core.OperationTestsBox
 public import CoreLean.WilsonLoop.Core.OperationTestsConstants
 public import CoreLean.WilsonLoop.Core.OperationTestsOfFactor
 public import CoreLean.WilsonLoop.Core.OperationTestsSmall
+public import CoreLean.WilsonLoop.Core.OperationThirdField
 public import CoreLean.WilsonLoop.Core.OperationTreatedCosts
 public import CoreLean.WilsonLoop.Core.OperationUntreatedCosts
 public import CoreLean.WilsonLoop.Core.OrderZeroGrid
@@ -3179,6 +3182,7 @@ public import CoreLean.WilsonLoop.Core.SecondFamilyTrivial
 public import CoreLean.WilsonLoop.Core.SecondFormBound
 public import CoreLean.WilsonLoop.Core.SecondFormSeen
 public import CoreLean.WilsonLoop.Core.SecondFrameChain
+public import CoreLean.WilsonLoop.Core.SecondGaugeBound
 public import CoreLean.WilsonLoop.Core.SecondGaugeReal
 public import CoreLean.WilsonLoop.Core.SecondLinkBase
 public import CoreLean.WilsonLoop.Core.SecondLinkCharts

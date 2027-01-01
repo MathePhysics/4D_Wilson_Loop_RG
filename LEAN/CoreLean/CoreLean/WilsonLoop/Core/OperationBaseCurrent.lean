@@ -34,13 +34,14 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {B : O
   {S : OperationSetting G K T f c ϖ a C n} {Cb : ℝ} {𝒟 : Set S.t.1.label.ChainDomains} {Yp : Finset (C.pi n S.t.1.label.ord_le).Idx} {fc : Finset (C.pi n S.t.1.label.ord_le).Idx → Label.ComponentFields C n (S.op n).toOperationParams G}
   {p : PairData S.Φ.D₀.toSeqDom N} {Fp : BaseForms N S.Φ.D₀.toSeqDom} {q : PairSize}
 
-/-- **The forms of the current of the base** (Core, `lem:first-frame-admissible`(i), (iii)) at a pair of an argument: if `W₀` is a base for the first link with the constant `τ₀`, then `J(W₀) = D^*_UK₀ + D_Uψ₀ + p₀` on the sites at which the second field reads its pair, with numbers of at most `10ρ_{0,n} + τ₀` in the units of the new sequence. -/
-theorem exists_baseCurrentForms [ConnectedSpace G.carrier] (hA : S.IsMember q Cb 𝒟 Yp fc p Fp) (hmono₀ : ∀ i ≤ n, S.Φ.ρ.ρ₀ i ≤ S.Φ.ρ.ρ₀ n) {D : S.t.1.label.ChainDomains} (hYp : (C.pi n S.t.1.label.ord_le).enlargeSites 1 ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃) ⊆ (C.pi n S.t.1.label.ord_le).unionSites Yp)
+/-- **The forms of the current of the base on a set of the first link** (Core, `lem:first-frame-admissible`(i), (iii)) at a pair of an argument: if `W₀` is a base for the first link with the constant `τ₀`, then `J(W₀) = D^*_UK₀ + D_Uψ₀ + p₀` on every set `Y₀` of sites of `Y₃ ∩ (W' ∪ 𝒵)`, with numbers of at most `10ρ_{0,n} + τ₀` in the units of the new sequence. -/
+theorem exists_baseCurrentForms_of_subset [ConnectedSpace G.carrier] (hA : S.IsMember q Cb 𝒟 Yp fc p Fp) (hmono₀ : ∀ i ≤ n, S.Φ.ρ.ρ₀ i ≤ S.Φ.ρ.ρ₀ n) {D : S.t.1.label.ChainDomains} (hYp : (C.pi n S.t.1.label.ord_le).enlargeSites 1 ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃) ⊆ (C.pi n S.t.1.label.ord_le).unionSites Yp)
     {W₀ : Config N C.size} {form₀ : Form1 N C.size} (h₀ : form₀ = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom p.X) Fp.base)) (hW : W₀ = expMul (C.spacing 0 : ℂ) form₀ (S.A.centre.chainOf S.ξ.treated fc).base.toConfig) {τ₀ : ℝ} (hτ₀ : 0 ≤ τ₀)
-    (hB : IsBaseRep (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)) B.hG K.ν.βd τ₀ ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base).extend 1).toConfig form₀ W₀) :
+    (hB : IsBaseRep (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)) B.hG K.ν.βd τ₀ ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base).extend 1).toConfig form₀ W₀)
+    {Y₀ : Finset (Site C.size)} (hY₀ : Y₀ ⊆ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).Y) :
     ∃ F₀ : SecondEntryForms N C.size,
-      F₀.IsFormOf G (C.spacing 0 : ℂ) ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base).extend 1).toConfig (secondFieldRegion S.t.1.label S.A.𝔫.toBoundaryParams D.Y₃) (fun b ↦ current (C.spacing 0 : ℂ) B.hG W₀ b.1.1 b.1.2) ∧
-      F₀.IsOfUnitSizeOn (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).D ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base).extend 1).toConfig (secondFieldRegion S.t.1.label S.A.𝔫.toBoundaryParams D.Y₃) K.ν.βd (10 * S.Φ.ρ.ρ₀ n + τ₀) := by
+      F₀.IsFormOf G (C.spacing 0 : ℂ) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig Y₀ (fun b ↦ current (C.spacing 0 : ℂ) B.hG W₀ b.1.1 b.1.2) ∧
+      F₀.IsOfUnitSizeOn (S.A.h𝒳.chainNewSeq S.A.hL) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig Y₀ K.ν.βd (10 * S.Φ.ρ.ρ₀ n + τ₀) := by
   classical
   have hn : n ≤ C.k := S.t.1.label.ord_le
   have hv : S.Φ.ρ.IsValid N S.Φ.D₀.toSeqDom.L := S.hΦ.valid
@@ -115,11 +116,7 @@ theorem exists_baseCurrentForms [ConnectedSpace G.carrier] (hA : S.IsMember q Cb
       have h₃ : S.Φ.ρ.factor q P.j m * S.Φ.ρ.ρ₀ m ≤ S.Φ.ρ.ρ₀ m := mul_le_of_le_one_left (hv.ρ₀_nonneg m) (hv.factor_mem q (hPj.symm ▸ hm)).2
       exact (div_le_self h₂ hv.one_le_CJ).trans (h₃.trans (hmono₀ m hm))
   -- the sites of the region
-  obtain ⟨Y₀, hY₀⟩ : ∃ Y₀ : Finset (Site C.size), Y₀ = secondFieldRegion S.t.1.label S.A.𝔫.toBoundaryParams D.Y₃ := ⟨_, rfl⟩
-  have hYY : ∀ x ∈ Y₀, x ∈ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).Y := fun x hx ↦
-    Label.AreSmallOld.mem_firstSetting_Y_of_mem_secondFieldRegion S.A.h𝒳 S.A.hL S.A.𝔫.toBoundaryParams (x := x) (hY₀ ▸ hx) (by rw [d1_self]; exact Nat.zero_le _)
-  have hYX : Y₀ ⊆ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X := fun x hx ↦
-    (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).Y_subset_X (hYY x hx)
+  have hYY : ∀ x ∈ Y₀, x ∈ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).Y := fun _ hx ↦ hY₀ hx
   have hT : ∀ x ∈ Y₀, (S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc x ≠ 0 → ∀ w, dinf w x ≤ C.L ^ (S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc x + 4 → w ∈ T₀ := fun x hx hx₀ w hw ↦ by
     have hsc : (S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc x ≤ n := (S.A.h𝒳.chainNewSeq S.A.hL).sc_le_of_notMem (by simp [Label.AreSmallOld.chainNewSeq_Ω_succ (h𝒳 := S.A.h𝒳) (hL := S.A.hL)])
     have hp : 0 < C.L ^ (S.A.h𝒳.chainNewSeq S.A.hL).toDomSeq.sc x := Nat.pow_pos C.L_pos
@@ -144,10 +141,26 @@ theorem exists_baseCurrentForms [ConnectedSpace G.carrier] (hA : S.IsMember q Cb
     have h₁ := hB.current_le b.2 (hYY b.2 hx)
     have h₂ : ‖current (C.spacing 0 : ℂ) B.hG W₀ b.1 b.2‖ ≤ ‖fun μ ↦ current (C.spacing 0 : ℂ) B.hG W₀ μ b.2‖ := norm_le_pi_norm (fun μ ↦ current (C.spacing 0 : ℂ) B.hG W₀ μ b.2) b.1
     exact (mul_le_mul (pow_le_pow_left₀ (C.toScales.spacing_pos 0).le (C.toScales.spacing_monotone (Nat.zero_le _)) 3) h₂ (norm_nonneg _) (pow_nonneg (C.toScales.spacing_pos _).le 3)).trans h₁
-  obtain ⟨F₀, hF₀, hs₀⟩ := SecondEntryForms.exists_isFormOf_of_layerZero (S := C.toScales) (D := S.A.h𝒳.chainNewSeq S.A.hL) (G := G) B.hG (U := U₀.toConfig) (fun μ x ↦ (U₀ μ x).2) (F := F₁) (T := T₀) (Y := Y₀) (J := current (C.spacing 0 : ℂ) B.hG W₀) (β := K.ν.βd) (γ := S.Φ.ρ.ρ₀ n) (γ' := τ₀)
+  exact SecondEntryForms.exists_isFormOf_of_layerZero (S := C.toScales) (D := S.A.h𝒳.chainNewSeq S.A.hL) (G := G) B.hG (U := U₀.toConfig) (fun μ x ↦ (U₀ μ x).2) (F := F₁) (T := T₀) (Y := Y₀) (J := current (C.spacing 0 : ℂ) B.hG W₀) (β := K.ν.βd) (γ := S.Φ.ρ.ρ₀ n) (γ' := τ₀)
     (hv.ρ₀_nonneg n) hτ₀ hform₁ hsz₁ (fun b _ ↦ current_mem_lieC (C.spacing 0 : ℂ) B.hG hWm b.1 b.2) hT (fun b hb _ ↦ hcur b hb)
-  have hUX : EqOnBondsIn Y₀ U₀.toConfig ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X U₀).extend 1).toConfig := fun b hb ↦
-      (SupportField.eqOnBondsIn_toConfig_extend_restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X U₀ 1 b (bondsIn_mono hYX hb)).symm
+
+/-- **The forms of the current of the base** (Core, `lem:first-frame-admissible`(i), (iii)) at a pair of an argument: if `W₀` is a base for the first link with the constant `τ₀`, then `J(W₀) = D^*_UK₀ + D_Uψ₀ + p₀` on the sites at which the second field reads its pair, with numbers of at most `10ρ_{0,n} + τ₀` in the units of the new sequence. -/
+theorem exists_baseCurrentForms [ConnectedSpace G.carrier] (hA : S.IsMember q Cb 𝒟 Yp fc p Fp) (hmono₀ : ∀ i ≤ n, S.Φ.ρ.ρ₀ i ≤ S.Φ.ρ.ρ₀ n) {D : S.t.1.label.ChainDomains} (hYp : (C.pi n S.t.1.label.ord_le).enlargeSites 1 ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃) ⊆ (C.pi n S.t.1.label.ord_le).unionSites Yp)
+    {W₀ : Config N C.size} {form₀ : Form1 N C.size} (h₀ : form₀ = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ fineSet S.Φ.D₀.toSeqDom p.X) Fp.base)) (hW : W₀ = expMul (C.spacing 0 : ℂ) form₀ (S.A.centre.chainOf S.ξ.treated fc).base.toConfig) {τ₀ : ℝ} (hτ₀ : 0 ≤ τ₀)
+    (hB : IsBaseRep (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)) B.hG K.ν.βd τ₀ ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base).extend 1).toConfig form₀ W₀) :
+    ∃ F₀ : SecondEntryForms N C.size,
+      F₀.IsFormOf G (C.spacing 0 : ℂ) ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base).extend 1).toConfig (secondFieldRegion S.t.1.label S.A.𝔫.toBoundaryParams D.Y₃) (fun b ↦ current (C.spacing 0 : ℂ) B.hG W₀ b.1.1 b.1.2) ∧
+      F₀.IsOfUnitSizeOn (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).D ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base).extend 1).toConfig (secondFieldRegion S.t.1.label S.A.𝔫.toBoundaryParams D.Y₃) K.ν.βd (10 * S.Φ.ρ.ρ₀ n + τ₀) := by
+  obtain ⟨Y₀, hY₀⟩ : ∃ Y₀ : Finset (Site C.size), Y₀ = secondFieldRegion S.t.1.label S.A.𝔫.toBoundaryParams D.Y₃ := ⟨_, rfl⟩
+  have hYY : Y₀ ⊆ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).Y := fun x hx ↦
+    Label.AreSmallOld.mem_firstSetting_Y_of_mem_secondFieldRegion S.A.h𝒳 S.A.hL S.A.𝔫.toBoundaryParams (x := x) (hY₀ ▸ hx) (by rw [d1_self]; exact Nat.zero_le _)
+  have hYX : Y₀ ⊆ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X := hYY.trans (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).Y_subset_X
+  obtain ⟨F₀, hF₀, hs₀⟩ : ∃ F₀ : SecondEntryForms N C.size,
+      F₀.IsFormOf G (C.spacing 0 : ℂ) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig Y₀ (fun b ↦ current (C.spacing 0 : ℂ) B.hG W₀ b.1.1 b.1.2) ∧
+      F₀.IsOfUnitSizeOn (S.A.h𝒳.chainNewSeq S.A.hL) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig Y₀ K.ν.βd (10 * S.Φ.ρ.ρ₀ n + τ₀) :=
+    hA.exists_baseCurrentForms_of_subset hmono₀ (D := D) hYp (W₀ := W₀) (form₀ := form₀) h₀ hW (τ₀ := τ₀) hτ₀ hB (Y₀ := Y₀) hYY
+  have hUX : EqOnBondsIn Y₀ (S.A.centre.chainOf S.ξ.treated fc).base.toConfig ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base).extend 1).toConfig := fun b hb ↦
+    (SupportField.eqOnBondsIn_toConfig_extend_restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).X (S.A.centre.chainOf S.ξ.treated fc).base 1 b (bondsIn_mono hYX hb)).symm
   rw [← hY₀]
   exact ⟨F₀, SecondEntryForms.IsFormOf.congr hUX hF₀, SecondEntryForms.IsOfUnitSizeOn.congr hs₀ hUX⟩
 
