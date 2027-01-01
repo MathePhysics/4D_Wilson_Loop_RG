@@ -2305,6 +2305,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserComparison
 public import CoreLean.WilsonLoop.Core.MinimiserComparisonDefs
 public import CoreLean.WilsonLoop.Core.MinimiserCriticalEquation
 public import CoreLean.WilsonLoop.Core.MinimiserDataCurve
+public import CoreLean.WilsonLoop.Core.MinimiserDataGauge
 public import CoreLean.WilsonLoop.Core.MinimiserDerivative
 public import CoreLean.WilsonLoop.Core.MinimiserDerivativeCentre
 public import CoreLean.WilsonLoop.Core.MinimiserDerivativeComplex
@@ -2330,6 +2331,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserRealRows
 public import CoreLean.WilsonLoop.Core.MinimiserRegime
 public import CoreLean.WilsonLoop.Core.MinimiserRoots
 public import CoreLean.WilsonLoop.Core.MinimiserSecondCentre
+public import CoreLean.WilsonLoop.Core.MinimiserSecondOrder
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
 public import CoreLean.WilsonLoop.Core.MinimiserSmallerBound
 public import CoreLean.WilsonLoop.Core.MinimiserSmallness
