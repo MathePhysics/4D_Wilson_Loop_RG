@@ -943,6 +943,7 @@ public import CoreLean.WilsonLoop.Core.ConstituentPotHolo
 public import CoreLean.WilsonLoop.Core.ConstituentPotTransform
 public import CoreLean.WilsonLoop.Core.ConstituentPotentials
 public import CoreLean.WilsonLoop.Core.ConstrainedMinimiserVertices
+public import CoreLean.WilsonLoop.Core.ConstraintFieldGauge
 public import CoreLean.WilsonLoop.Core.ConstraintFieldPair
 public import CoreLean.WilsonLoop.Core.ConstraintFirstOrder
 public import CoreLean.WilsonLoop.Core.ConstraintJacobian
@@ -2295,6 +2296,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserAtReferenceCentre
 public import CoreLean.WilsonLoop.Core.MinimiserBase
 public import CoreLean.WilsonLoop.Core.MinimiserBaseForm
 public import CoreLean.WilsonLoop.Core.MinimiserBoundaryParams
+public import CoreLean.WilsonLoop.Core.MinimiserChangeOfFrame
 public import CoreLean.WilsonLoop.Core.MinimiserCollar
 public import CoreLean.WilsonLoop.Core.MinimiserComparison
 public import CoreLean.WilsonLoop.Core.MinimiserComparisonDefs
@@ -2339,6 +2341,7 @@ public import CoreLean.WilsonLoop.Core.MomentumShift
 public import CoreLean.WilsonLoop.Core.MomentumSigma
 public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 public import CoreLean.WilsonLoop.Core.MoveCharts
+public import CoreLean.WilsonLoop.Core.MoveCones
 public import CoreLean.WilsonLoop.Core.MoveExcess
 public import CoreLean.WilsonLoop.Core.MoveFamilies
 public import CoreLean.WilsonLoop.Core.MoveFieldBounds
