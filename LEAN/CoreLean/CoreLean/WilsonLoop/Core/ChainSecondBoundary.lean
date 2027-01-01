@@ -221,6 +221,139 @@ namespace Label.AreSmallOld
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
+/-- **The second field near the boundary, for every frame of the first configuration** (Core,
+`lem:boundary-field-second`): `exists_secondField_boundary_firstConfig` below for a frame `F` with the
+transformation `k₃` whose configuration is `e^{ia₀𝔶₃}W₀` on the bonds of the domain of the first link.
+On the other bonds of `Y₃` the configuration is free, so that `F` can be a frame of the first
+configuration on all of `Y₃`. -/
+theorem exists_secondField_boundary_frame {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (L : ℕ) : ∃ a₁ > (0 : ℝ), ∀ {K₁ : ℝ}, 1 ≤ K₁ →
+    ∃ c₀ > (0 : ℝ), ∃ K𝔟 ≥ (0 : ℝ), ∀ C₁₉ θ : ℝ, 0 ≤ C₁₉ → ∃ C₃₇ ≥ (0 : ℝ),
+      ∀ {C : CubeSystem}, C.L = L → 2 ≤ C.mT → ∀ {n : ℕ}
+      {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+      {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
+      {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ} {ν : FlowNumbers}
+      {Y₃ Y₂ : Finset (C.pi n ℓ.ord_le).Idx}
+      {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
+      {Zr : MinimiserCentre G C.toScales} {Z : ℓ.ChainCentre G} {Wp : Finset (Site C.size)},
+      𝔫.cubeTest.r = r → ℓ.AreConfigDomains 𝒳 Wp Y₂ Y₃ →
+      (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₃)).HasCollar
+        ((C.pi n ℓ.ord_le).unionSites Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) →
+      0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v a₁ →
+      ∀ {Cfl Cl e ϑ t τ₀ β tΛ ς₃ : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ : Form1 N C.size}
+        {A : ℓ.ChainArguments N} {k₃ : Site C.size → GLN}
+        {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)},
+      h𝒳.IsFirstCentre hL 𝔫 R s ν Y₃ z Zr Z t →
+      h𝒳.IsFirstOutput hL 𝔫 R s ν Y₃ Y₂ z Zr Z Wp Cfl Cl e K₁ ϑ τ₀ ς₃ B 𝔄 A h₀ y₃ k₃ →
+      (∀ X ∈ 𝒳, X ⊆ Y₃ → (z X).outer = fieldAverage C.toScales 𝔫.cubeTest.hr n ℓ.ord_le Z.base) →
+      (∀ X ∈ 𝒳, X ⊆ Y₃ → ∃ v A₀, IsBoxFrame C.toScales G n β tΛ
+        (ℓ.treatedBox P.toOperationParams X) Z.base.toConfig v A₀) →
+      (∀ X ∈ 𝒳, X ⊆ Y₃ → ∀ b ∈ ℓ.treatedBoxBonds P X, A.cutReference n b.1 b.2 =
+        ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages A.config n) n b.1 b.2) →
+      0 ≤ ϑ → 0 ≤ τ₀ → 0 ≤ tΛ → t ≤ ς₃ → ϑ ≤ ς₃ → τ₀ ≤ ς₃ → tΛ ≤ ς₃ → C.M * ς₃ ≤ c₀ →
+      ∀ {eW : ℕ} {hw : eW ≤ 𝔫.toBoundaryParams.eMc} {κ : ℝ}
+        (E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔫.toBoundaryParams, hw].toSeqDom hG C.eM n κ),
+      E.C₁₉ = C₁₉ → E.θ = θ → E.β ≤ 1 → 2 ≤ θ / 2 * C.M →
+      ∀ (F : PairFrame N C.size) (s₂ : (C.pi n ℓ.ord_le).Idx → ℂ), F.gauge = k₃ →
+      EqOnBondsIn (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₃)).Y
+        F.config (expMul (C.spacing 0 : ℂ) y₃ B.config) →
+      outerWalkSeq[h𝒳, hL, 𝔫.toBoundaryParams, hw].IsCubeFieldDefined E
+        (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y₃) s₂ F
+          (Cubes.shrink 1 Y₃) →
+      ∀ a : ℝ, 1 ≤ a → 16 * a * Real.exp (112 * κ) * (K𝔟 * (C.M * ς₃)) ≤ E.c₁₂ →
+      outerWalkSeq[h𝒳, hL, 𝔫.toBoundaryParams, hw].IsSmallCubeData E
+        (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y₃) s₂ F a
+        (h𝒳.secondFieldRows hL 𝔫.toBoundaryParams hw A.cutReference A.config
+          F.pairConfig) ∧
+      ∀ (e' R' : ℕ) (he' : e' ≤ C.mT)
+        (𝔖 : LocalisedSetting (hw.trans (by
+          have := 𝔫.toBoundaryParams.eMc_add_two_le; have := C.eM_le_mT; omega))
+          (27 * C.L ^ (𝔫.toBoundaryParams.eMc - eW)) he' R'),
+      𝔖.D = outerWalkSeq[h𝒳, hL, 𝔫.toBoundaryParams, hw] →
+      𝔖.DecaysNearBoundary E.β Z.base.toConfig
+        (AdF1 k₃⁻¹ (h𝒳.secondField hL 𝔫.toBoundaryParams Y₃ s₂ E A.cutReference A.config
+          F))
+        ((C.pi n ℓ.ord_le).unionSites Y₂) (7 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n)) n
+        (C₃₇ * Real.exp (112 * κ - θ / 2 * C.M) * C.M * ς₃) ∧
+      (C₃₇ * C.M * Real.exp (112 * κ - θ / 2 * C.M) ≤ 1 →
+        ∀ y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)
+          (7 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n)),
+        y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ
+          (7 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n)) →
+        unitNorm Z.base.toConfig (AdF1 k₃⁻¹ (h𝒳.secondField hL 𝔫.toBoundaryParams Y₃ s₂ E
+            A.cutReference A.config F)) (𝔖.D.spacingAt y) y +
+          𝔖.unitHolder E.β Z.base.toConfig (AdF1 k₃⁻¹ (h𝒳.secondField hL 𝔫.toBoundaryParams Y₃ s₂ E
+            A.cutReference A.config F)) y ≤ ς₃) ∧
+      ∀ (st : StepNumbers) (D : ThresholdData), st.IsAdmissible D C → D.γ < 1 →
+      ∀ c q b : ℝ, 0 ≤ c → 0 ≤ q → 0 ≤ b →
+      C₃₇ * C.M * Real.exp (112 * κ - θ / 2 * C.M) * ς₃ ≤ b * (c * st.ĝ n * logInv (st.ĝ n) ^ q) →
+      𝔖.IsBoundarySmall E.β Z.base.toConfig
+        (AdF1 k₃⁻¹ (h𝒳.secondField hL 𝔫.toBoundaryParams Y₃ s₂ E A.cutReference A.config
+          F))
+        ((C.pi n ℓ.ord_le).unionSites Y₂) (7 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n)) n b
+        fun i ↦ c * st.ĝ i * logInv (st.ĝ i) ^ q := by
+  obtain ⟨a₁, ha₁, hnear⟩ := exists_isFirstConfigNearBoxes (G := G) hr hG L
+  refine ⟨a₁, ha₁, fun {K₁} hK₁ ↦ ?_⟩
+  obtain ⟨c, hc, K₀, hK₀, hnear⟩ := hnear hK₁
+  obtain ⟨c', hc', K𝔟, hK𝔟, hfield⟩ := exists_secondField_boundary G hG L
+    (K := (9 / 4) ^ 2) (by norm_num) (zero_le_one.trans hK₀)
+  refine ⟨min (min c c') (1 / (8 * K₁ ^ 2)), by positivity, K𝔟, hK𝔟, fun C₁₉ θ hC₁₉ ↦ ?_⟩
+  obtain ⟨C₃₇, hC₃₇, hfield⟩ := hfield C₁₉ θ hC₁₉
+  refine ⟨C₃₇, hC₃₇, ?_⟩
+  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 R s ν Y₃ Y₂ z Zr Z Wp hr𝔫 hY hcol ha₀ hBd hsm Cfl Cl e ϑ t τ₀ β
+    tΛ ς₃ B 𝔄 y₃ A k₃ h₀ hZ hF hout hb hW₀ hϑ hτ₀ htΛ htς hϑς hτς htΛς hς eW hw κ E hE₁₉ hEθ hEβ
+    hθM F s₂ hk hFc hdef a ha hc₁₂
+  simp only [le_min_iff] at hς
+  obtain ⟨⟨hς₁, hς₂⟩, hς₃⟩ := hς
+  rw [le_div_iff₀ (by positivity)] at hς₃
+  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
+  have hς₀ : 0 ≤ ς₃ := hϑ.trans hϑς
+  have hς₄ : ς₃ * (8 * K₁ ^ 2) ≤ 1 :=
+    (mul_le_mul_of_nonneg_right (le_mul_of_one_le_left hς₀ hM) (by positivity)).trans hς₃
+  have hK₁ς : K₁ * ς₃ ≤ K₁ ^ 2 * ς₃ :=
+    mul_le_mul_of_nonneg_right (le_self_pow₀ hK₁ two_ne_zero) hς₀
+  have hbdd : K₁ * (ς₃ + K₁ * ς₃) ≤ 1 / 4 := by linarith
+  have hmove : K₁ * (τ₀ + ς₃) ≤ 1 := by
+    have := mul_le_mul_of_nonneg_left hτς (zero_le_one.trans hK₁)
+    linarith
+  have hN := (hnear hCL hmT hr𝔫 hY.inter_union_treatedRegion hcol ha₀ hBd hsm hZ hF hout hb hW₀ hϑ
+    hτ₀ htΛ htς hϑς hτς htΛς hς₁).congr
+      (c' := F.pairConfig) (hF.isFirstConfig.eq_gauge.trans (fun b hb ↦ by
+        rw [PairFrame.pairConfig, hk]
+        simp only [Config.gauge, hFc b hb])).symm
+  obtain ⟨h₁, h₂⟩ := hfield C hCL n ℓ P 𝒳 h𝒳 hL 𝔫.toBoundaryParams Y₂ Y₃
+    hY.second.subset_of_nonempty_inter hY.first.subset_of_nonempty_inter eW hw κ E hE₁₉ hEθ hEβ hθM
+      A.config A.cutReference F ς₃ hς₀ hς₂ hN ⟨fun x hx ↦ hk ▸ (hF.isBoundedOn hbdd 0).1 x hx,
+        fun x hx ↦ hk ▸ (hF.isBoundedOn hbdd 0).2 x hx⟩
+        s₂ hdef a ha hc₁₂
+  obtain ⟨A₃, hA₃⟩ := hF.isFirstFrame.exists_isOverOn hw 0
+  rw [hk] at h₂
+  have hM' := C.pow_eMc_le_M hL 𝔫.toBoundaryParams.eMc_add_two_le
+  have hp₀ : 0 < C.L ^ 𝔫.toBoundaryParams.eMc := Nat.pow_pos C.L_pos
+  have hp : 0 < C.L ^ n := Nat.pow_pos C.L_pos
+  have hp' : C.L ^ n ≤ C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n := Nat.le_mul_of_pos_left _ hp₀
+  have hM₁ := Nat.mul_le_mul_right (C.L ^ n) hM'
+  rw [mul_assoc] at hM₁
+  -- the sites within `1` of these sites lie in the domain of the first link
+  have hV {x w : Site C.size} (hx : x ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)
+        (9 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n)) ∩
+      siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ
+        (9 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n)) ∩ ℓ.support) (hw' : dinf w x ≤ 1) :
+      w ∈ (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₃)).Y := by
+    obtain ⟨hx₁, hx₂⟩ := mem_inter.1 hx
+    obtain ⟨q, hq, hxq⟩ := mem_siteNbhd.1 (mem_inter.1 hx₁).1
+    refine mem_inter.2 ⟨hY.enlargeSites_subset ((C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _
+      (mem_siteNbhd.2 ⟨q, hq, ?_⟩)), mem_union_left _
+        (ℓ.mem_linkSupport_of_dinf_le_of_mem_support hx₂ (by omega))⟩
+    have h₃ := dinf_triangle w x q
+    rw [mul_one, C.pi_side ℓ.ord_le]
+    omega
+  refine ⟨h₁, h₂ Z.base _ A₃ hmove ⟨fun x hx μ ↦ ?_, fun x hx ↦ hA₃.2 x
+    (hV hx (by rw [dinf_self]; exact Nat.zero_le _)), fun x hx ↦ hA₃.3 x
+      (hV hx (by rw [dinf_self]; exact Nat.zero_le _))⟩⟩
+  have hx₀ := hV (w := x) hx (by rw [dinf_self]; exact Nat.zero_le _)
+  exact (hFc (μ, x) (mem_bondsIn.2 ⟨hx₀, hV hx (dinf_add_unit x μ)⟩)).trans (hA₃.1 x hx₀ μ)
+
 /-- **`lem:boundary-field-second` for the first configuration** (Core): the second field `𝐇₂` of the
 chain, formed at the first configuration `c₃` of `prop:first-configuration` in its frame
 `(W₃, 𝕁_{W₃}, k₃)`, is defined, and near the boundary of `Y₂` the field `𝐇'₂ = Ad_{k₃}⁻¹𝐇₂` is at
@@ -318,46 +451,17 @@ theorem exists_secondField_boundary_firstConfig {r : ℝ} (hr : G.IsLogRadius r)
           (B.pairFrame y₃ k₃ J)))
         ((C.pi n ℓ.ord_le).unionSites Y₂) (7 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n)) n b
         fun i ↦ c * st.ĝ i * logInv (st.ĝ i) ^ q := by
-  obtain ⟨a₁, ha₁, hnear⟩ := exists_isFirstConfigNearBoxes (G := G) hr hG L
+  obtain ⟨a₁, ha₁, H⟩ := exists_secondField_boundary_frame (G := G) hr hG L
   refine ⟨a₁, ha₁, fun {K₁} hK₁ ↦ ?_⟩
-  obtain ⟨c, hc, K₀, hK₀, hnear⟩ := hnear hK₁
-  obtain ⟨c', hc', K𝔟, hK𝔟, hfield⟩ := exists_secondField_boundary G hG L
-    (K := (9 / 4) ^ 2) (by norm_num) (zero_le_one.trans hK₀)
-  refine ⟨min (min c c') (1 / (8 * K₁ ^ 2)), by positivity, K𝔟, hK𝔟, fun C₁₉ θ hC₁₉ ↦ ?_⟩
-  obtain ⟨C₃₇, hC₃₇, hfield⟩ := hfield C₁₉ θ hC₁₉
+  obtain ⟨c₀, hc₀, K𝔟, hK𝔟, H⟩ := H hK₁
+  refine ⟨c₀, hc₀, K𝔟, hK𝔟, fun C₁₉ θ hC₁₉ ↦ ?_⟩
+  obtain ⟨C₃₇, hC₃₇, H⟩ := H C₁₉ θ hC₁₉
   refine ⟨C₃₇, hC₃₇, ?_⟩
   intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 R s ν Y₃ Y₂ z Zr Z Wp hr𝔫 hY hcol ha₀ hBd hsm Cfl Cl e ϑ t τ₀ β
     tΛ ς₃ B 𝔄 y₃ A k₃ h₀ hZ hF hout hb hW₀ hϑ hτ₀ htΛ htς hϑς hτς htΛς hς eW hw κ E hE₁₉ hEθ hEβ
-    hθM J s₂ hdef a ha hc₁₂
-  simp only [le_min_iff] at hς
-  obtain ⟨⟨hς₁, hς₂⟩, hς₃⟩ := hς
-  rw [le_div_iff₀ (by positivity)] at hς₃
-  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
-  have hς₀ : 0 ≤ ς₃ := hϑ.trans hϑς
-  have hς₄ : ς₃ * (8 * K₁ ^ 2) ≤ 1 :=
-    (mul_le_mul_of_nonneg_right (le_mul_of_one_le_left hς₀ hM) (by positivity)).trans hς₃
-  have hK₁ς : K₁ * ς₃ ≤ K₁ ^ 2 * ς₃ :=
-    mul_le_mul_of_nonneg_right (le_self_pow₀ hK₁ two_ne_zero) hς₀
-  have hbdd : K₁ * (ς₃ + K₁ * ς₃) ≤ 1 / 4 := by linarith
-  have hmove : K₁ * (τ₀ + ς₃) ≤ 1 := by
-    have := mul_le_mul_of_nonneg_left hτς (zero_le_one.trans hK₁)
-    linarith
-  have hN := (hnear hCL hmT hr𝔫 hY.inter_union_treatedRegion hcol ha₀ hBd hsm hZ hF hout hb hW₀ hϑ
-    hτ₀ htΛ htς hϑς hτς htΛς hς₁).congr
-      (c' := (B.pairFrame y₃ k₃ J).pairConfig) hF.isFirstConfig.eq_gauge.symm
-  obtain ⟨h₁, h₂⟩ := hfield C hCL n ℓ P 𝒳 h𝒳 hL 𝔫.toBoundaryParams Y₂ Y₃
-    hY.second.subset_of_nonempty_inter hY.first.subset_of_nonempty_inter eW hw κ E hE₁₉ hEθ hEβ hθM
-      A.config A.cutReference (B.pairFrame y₃ k₃ J) ς₃ hς₀ hς₂ hN (hF.isBoundedOn hbdd J)
-        s₂ hdef a ha hc₁₂
-  obtain ⟨A₃, hA₃⟩ := hF.isFirstFrame.exists_isOverOn hw J
-  refine ⟨h₁, h₂ Z.base _ A₃ hmove (hA₃.mono ?_)⟩
-  -- the neighbourhood of `Y₂` lies in `Y₃`
-  refine inter_subset_inter ?_ subset_union_left
-  refine (inter_subset_left.trans (siteNbhd_mono subset_rfl ?_)).trans
-    (((C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _).trans hY.enlargeSites_subset)
-  have h := C.pow_eMc_le_M hL 𝔫.toBoundaryParams.eMc_add_two_le
-  rw [mul_one, C.pi_side ℓ.ord_le, ← mul_assoc]
-  exact Nat.mul_le_mul_right _ (by omega)
+    hθM J s₂
+  exact H hCL hmT hr𝔫 hY hcol ha₀ hBd hsm hZ hF hout hb hW₀ hϑ hτ₀ htΛ htς hϑς hτς htΛς hς E hE₁₉
+    hEθ hEβ hθM (B.pairFrame y₃ k₃ J) s₂ rfl fun _ _ ↦ rfl
 
 end Label.AreSmallOld
 

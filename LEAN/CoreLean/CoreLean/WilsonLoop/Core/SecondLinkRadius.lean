@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ChainSecondBoundary
 public import CoreLean.WilsonLoop.Core.ChainSecondExists
 public import CoreLean.WilsonLoop.Core.FlowBaseExtend
 public import CoreLean.WilsonLoop.Core.FlowBaseSegment
+public import CoreLean.WilsonLoop.Core.MinimiserComplexValues
 
 /-!
 # The number of the first two links against which the constant of the base is small
@@ -21,14 +22,14 @@ namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
-/-- **The number below which `a^v_0` is** in the first two links of a chain (Core, `sec:constants`): the smallest one of the numbers of `prop:second-configuration`, of the boundary field of the second link, and of the bases of the links. -/
+/-- **The number below which `a^v_0` is** in the first two links of a chain (Core, `sec:constants`): the smallest one of the numbers of `prop:second-configuration`, of the boundary field of the second link, of the bases of the links, and of the values of the minimisers in `G^c`. -/
 def secondLinkRadius (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) : ℝ :=
-  min (min (MinimiserConstants.exists_isSecondConfig (G := G) hr hG L).choose (Label.AreSmallOld.exists_secondField_boundary_firstConfig (G := G) hr hG L).choose)
-    (min (baseRadius hr hG L) (LocalisedSetting.exists_family_isFlowBase (N := N) hr hG L).choose)
+  min (min (MinimiserConstants.exists_isSecondConfig_isFirstOutput (G := G) hr hG L).choose (Label.AreSmallOld.exists_secondField_boundary_frame (G := G) hr hG L).choose)
+    (min (baseRadius hr hG L) (min (LocalisedSetting.exists_family_isFlowBase (N := N) hr hG L).choose (DomainSeq.exists_minimiserAt_mem_complexified (G := G) hr hG L).choose))
 
 theorem secondLinkRadius_pos (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) : 0 < secondLinkRadius hr hG L :=
-  lt_min (lt_min (MinimiserConstants.exists_isSecondConfig (G := G) hr hG L).choose_spec.1 (Label.AreSmallOld.exists_secondField_boundary_firstConfig (G := G) hr hG L).choose_spec.1)
-    (lt_min (baseRadius_pos hr hG L) (LocalisedSetting.exists_family_isFlowBase (N := N) hr hG L).choose_spec.choose_spec.1)
+  lt_min (lt_min (MinimiserConstants.exists_isSecondConfig_isFirstOutput (G := G) hr hG L).choose_spec.1 (Label.AreSmallOld.exists_secondField_boundary_frame (G := G) hr hG L).choose_spec.1)
+    (lt_min (baseRadius_pos hr hG L) (lt_min (LocalisedSetting.exists_family_isFlowBase (N := N) hr hG L).choose_spec.choose_spec.1 (DomainSeq.exists_minimiserAt_mem_complexified (G := G) hr hG L).choose_spec.1))
 
 end CoreLean.WilsonLoop
 

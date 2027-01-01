@@ -108,6 +108,28 @@ theorem mem_linkSupport_of_sc_outerWalkSeq_ne_zero (hY₂ : Cubes.IsUnionOfCompo
     (by omega) (by have := 𝔟.eMc_add_two_le; omega) h₀ hx
 
 omit [CompactSpace G.carrier] in
+variable (h𝒳 hL 𝔟 hw) in
+/-- **These sites lie in the support `W` of the label**: `W` contains the sites within `M a₁` of `Ω₁`
+(Core, `def:label`). -/
+theorem mem_support_of_sc_outerWalkSeq_ne_zero (hY₂ : Cubes.IsUnionOfComponents 𝒳 Y₂)
+    {y x : Site C.size}
+    (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂) (7 * (C.L ^ 𝔟.eMc * C.L ^ n)))
+    (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ (7 * (C.L ^ 𝔟.eMc * C.L ^ n)))
+    (h₀ : outerWalkSeq[h𝒳, hL, 𝔟, hw].toDomSeq.sc y ≠ 0)
+    (hx : dinf y x ≤ C.L ^ outerWalkSeq[h𝒳, hL, 𝔟, hw].toDomSeq.sc y + 1) : x ∈ ℓ.support := by
+  rw [sc_outerWalkSeq (h𝒳 := h𝒳) (hL := hL) (𝔟 := 𝔟) (hw := hw) hY₂ hy hy'] at h₀ hx
+  have hpos : 0 < C.L ^ (h𝒳.chainOldSeq hL).toDomSeq.sc y := Nat.pow_pos C.L_pos
+  refine (h𝒳.chainOldSeq hL).mem_of_dinf_le_of_mem_Ω (by norm_num) (e' := 1)
+    (by have := 𝔟.eMc_add_two_le; omega) (Z := ℓ.support)
+    (fun z w hw' hzw ↦ ℓ.mem_support_of_mem_Ω_one (h𝒳.chainOldΩ_one.subset hw') hzw)
+    (Nat.one_le_iff_ne_zero.2 h₀) ((h𝒳.chainOldSeq hL).toDomSeq.sc_le y) (x := y)
+    ((h𝒳.chainOldSeq hL).toDomSeq.mem_sc y) ?_
+  have h₁ : 28 * C.L ^ (h𝒳.chainOldSeq hL).toDomSeq.sc y ≤
+    C.L * C.L ^ (h𝒳.chainOldSeq hL).toDomSeq.sc y := Nat.mul_le_mul_right _ hL
+  rw [dinf_comm, pow_one]
+  omega
+
+omit [CompactSpace G.carrier] in
 /-- The constraint field of `𝐇₂` vanishes on the bonds with no end in a box (Core
 `def:chain-fields`). -/
 theorem exists_mem_bondsMeeting_of_secondFieldRows_ne_zero {W₀ : ComplexData N C.toScales}
@@ -181,7 +203,7 @@ theorem exists_secondField_boundary (L : ℕ) {K C𝔟 : ℝ} (hK : 1 ≤ K) (hC
       F.IsOverOn outerWalkSeq[h𝒳, hL, 𝔟, hw] U.toConfig α A
         (siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂) (9 * (C.L ^ 𝔟.eMc * C.L ^ n)) ∩
           siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ (9 * (C.L ^ 𝔟.eMc * C.L ^ n)) ∩
-          ℓ.linkSupport) →
+          ℓ.support) →
       ∀ (e' R' : ℕ) (he' : e' ≤ C.mT)
         (𝔖 : LocalisedSetting (hw.trans (by have := 𝔟.eMc_add_two_le; have := C.eM_le_mT; omega))
           (27 * C.L ^ (𝔟.eMc - eW)) he' R'),
@@ -240,7 +262,7 @@ theorem exists_secondField_boundary (L : ℕ) {K C𝔟 : ℝ} (hK : 1 ≤ K) (hC
     (hS.unit_paramCubeField_le 𝔟.eMc_add_two_le hY₂ hEβ hθM hdef (hF.mono hsub₁) hrow
       (fun c hc ↦ Label.AreSmallOld.exists_mem_bondsMeeting_of_secondFieldRows_ne_zero hc) hr₀
       U.isGaugeField_toConfig hα hFU
-      (fun h₀ x hx ↦ h𝒳.mem_linkSupport_of_sc_outerWalkSeq_ne_zero hL 𝔟 hw hY₂ hy hy' h₀ hx) 𝔖 h𝔖 hy hy' ((by
+      (fun h₀ x hx ↦ h𝒳.mem_support_of_sc_outerWalkSeq_ne_zero hL 𝔟 hw hY₂ hy hy' h₀ hx) 𝔖 h𝔖 hy hy' ((by
         have h₁ : 0 ≤ 16 * Real.exp (112 * κ) * (K₁ * (3 * C𝔟) * (C.M * ς₃)) := by positivity
         nlinarith : _ ≤ _).trans hc₁₂)).trans_eq (by ring)
   have hC₃₇ : 0 ≤ boundaryFieldConst C.L E.C₁₉ E.θ * (K₁ * (3 * C𝔟)) := by

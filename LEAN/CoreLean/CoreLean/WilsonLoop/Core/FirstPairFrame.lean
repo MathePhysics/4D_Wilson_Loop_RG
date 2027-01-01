@@ -16,19 +16,21 @@ public import CoreLean.WilsonLoop.Core.UnitSizeLayers
 units of the new sequence, and the walks of the second field belong to the outer part of the cut
 sequence, whose domains are smaller.  These walks read the pair within `M_c a₀` of the support `W`
 only, where the pair is known with the neighbourhoods of its sites, since `W'` has one more layer of
-cubes of the side `M a₀`.
+cubes of the side `M a₀`.  Elsewhere the frame is free, so that it can be a frame of the first
+configuration with its current on all of `Y₃`.
 
 ## Main definitions
 
 * `FlowBase.movedPairOn`: the pair `(W, J(W))` of a move `W = e^{ia₀𝔶}W₀` of a base on a set.
-* `FlowBase.movedForms`: the forms of its second entry with respect to `W`.
-* `Label.AreSmallOld.secondFieldRegion`: the sites at which the second field reads the pair.
+* `PairFrame.ofCurrent`: the frame `(W, k)` of the pair `(W^k, J(W^k))` with given forms `K`, `ψ`.
+* `Label.AreSmallOld.secondFieldRegion`: the sites about those at which the second field reads the
+  pair.
 
 ## Main statements
 
 * `Label.isWalkSupport_siteNbhd_support`: the walks around a set in `W` read within `L^e a₀` of `W`.
 * `IsBaseRep.isRegularArgument_movedPairOn`: the pair of a move of a base is a regular argument.
-* `Label.AreSmallOld.isCubeFieldDefined_pairFrame`: `lem:first-frame-admissible`(iii).
+* `Label.AreSmallOld.isCubeFieldDefined_ofCurrent`: `lem:first-frame-admissible`(iii).
 
 ## References
 
@@ -107,14 +109,27 @@ def FlowBase.movedPairOn (B : FlowBase N S) (hG : G.LieInput) (y : Form1 N S.siz
   J b := if b.1 ∈ innerBondsIn Q then
     current (S.spacing 0 : ℂ) hG (expMul (S.spacing 0 : ℂ) y B.config) b.1.1 b.1.2 else 0
 
-/-- **The forms of the current of `W = e^{ia₀𝔶}W₀` with respect to `W`** (Core,
-`def:chain-entries`(i), `lem:argument-admissible`(ii)), from forms `F` over the reference field: those
-of the frame of the pair on `Q`, read on `X`. -/
-def FlowBase.movedForms (B : FlowBase N S) (hG : G.LieInput) (y : Form1 N S.size)
-    (Q X : Finset (Site S.size)) (F : SecondEntryForms N S.size) : SecondEntryForms N S.size where
-  K := ((B.movedPairOn hG y Q).frame (S.spacing 0 : ℂ) F X).K
-  ψ := ((B.movedPairOn hG y Q).frame (S.spacing 0 : ℂ) F X).ψ
-  p := ((B.movedPairOn hG y Q).frame (S.spacing 0 : ℂ) F X).p
+/-- **The frame `(W, k)` of the pair `(W^k, J(W^k))`** with the forms `K` and `ψ` (Core,
+`def:chain-entries`(i)): the third form is the rest `J(W) - D^*_W K - D_W ψ`. -/
+def PairFrame.ofCurrent {m : ℕ} [NeZero m] (a : ℂ) (hG : G.LieInput) (W : Config N m)
+    (k : Site m → (Matrix (Fin N) (Fin N) ℂ)ˣ) (F : SecondEntryForms N m) : PairFrame N m where
+  config := W
+  K := F.K
+  ψ := F.ψ
+  p μ x := current a hG W μ x - Ds2 a W F.K μ x - D0 a W F.ψ μ x
+  gauge := k
+
+/-- The second entry of this frame is the current of the configuration `W^k`, at every bond, for a
+transformation which preserves `𝔤ᶜ`. -/
+theorem PairFrame.pairEntry_ofCurrent {m : ℕ} [NeZero m] (a : ℂ) (hG : G.LieInput) (W : Config N m)
+    {k : Site m → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hk : ∀ x, k x ∈ G.lieCStabilizer)
+    (F : SecondEntryForms N m) (μ : Fin 4) (x : Site m) :
+    (PairFrame.ofCurrent a hG W k F).pairEntry a μ x = current a hG (W.gauge k) μ x := by
+  rw [current_gauge_of_mem_lieCStabilizer a hG W hk]
+  change Ad (k x) (Ds2 a W F.K μ x + D0 a W F.ψ μ x +
+    (current a hG W μ x - Ds2 a W F.K μ x - D0 a W F.ψ μ x)) = _
+  congr 1
+  abel
 
 variable {e R e' R' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {𝔖 : LocalisedSetting he R he' R'}
   {hG : G.LieInput}
@@ -233,12 +248,14 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : C
   (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L)
 
 variable (ℓ) in
-/-- **The sites at which the second field reads its pair** (Core, `lem:first-frame-admissible`(iii)):
-the cubes of the side `M_c a_n` about those of `Y⁻`, within `M_c a₀` of the support `W`. -/
+/-- **The sites about those at which the second field reads its pair** (Core,
+`lem:first-frame-admissible`(iii)): the field reads the pair on the cubes of `Y⁻` within `M_c a₀` of
+the support `W`, and these are the two layers of cubes of the side `M_c a_n` about `Y⁻`, within
+`2M_c a₀` of `W`. -/
 def secondFieldRegion (𝔟 : BoundaryParams C G) (Y : Finset (C.pi n ℓ.ord_le).Idx) :
     Finset (Site C.size) :=
-  (C.grid (𝔟.eMc + n) (CubeSystem.le_of_le_k ℓ.ord_le 𝔟.eMc_le_eM)).enlargeSites 1
-    ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) ∩ siteNbhd ℓ.support (C.L ^ 𝔟.eMc)
+  (C.grid (𝔟.eMc + n) (CubeSystem.le_of_le_k ℓ.ord_le 𝔟.eMc_le_eM)).enlargeSites 2
+    ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) ∩ siteNbhd ℓ.support (2 * C.L ^ 𝔟.eMc)
 
 include h𝒳 in
 omit [NeZero N] [CompactSpace G.carrier] in
@@ -250,7 +267,7 @@ theorem mem_firstSetting_Y_of_mem_secondFieldRegion (𝔟 : BoundaryParams C G)
     x' ∈ (h𝒳.firstSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).Y := by
   obtain ⟨hxY, hxW⟩ := mem_inter.1 hx
   have hpos : 0 < C.L ^ 𝔟.eMc := Nat.pow_pos C.L_pos
-  have hM : C.L ^ 𝔟.eMc + 1 ≤ C.M := by
+  have hM : 2 * C.L ^ 𝔟.eMc + 1 ≤ C.M := by
     have h := C.pow_eMc_le_M hL 𝔟.eMc_add_two_le
     omega
   have hd' : dinf x' x ≤ C.L ^ (h𝒳.chainNewSeq hL).toDomSeq.sc x := by
@@ -262,7 +279,7 @@ theorem mem_firstSetting_Y_of_mem_secondFieldRegion (𝔟 : BoundaryParams C G)
   have hside : (C.grid (𝔟.eMc + n) hen).side = C.L ^ 𝔟.eMc * C.L ^ n := pow_add _ _ _
   refine mem_inter.2 ⟨?_, ?_⟩
   · refine CubeGrid.enlargeSites_unionSites_subset_iff.2 (subset_refl (Cubes.shrink 1 Y)) ?_
-    obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 (CubeGrid.enlargeSites_subset_siteNbhd _ 1 _ hxY)
+    obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 (CubeGrid.enlargeSites_subset_siteNbhd _ 2 _ hxY)
     refine (C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _ (mem_siteNbhd.2 ⟨w, hw, ?_⟩)
     have h₁ : C.L ^ (h𝒳.chainNewSeq hL).toDomSeq.sc x ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos hsc
     have h₂ := Nat.mul_le_mul_right (C.L ^ n) (C.pow_eMc_le_M hL 𝔟.eMc_add_two_le)
@@ -287,14 +304,16 @@ variable {h𝒳 hL} {𝔟 : BoundaryParams C G} {Y : Finset (C.pi n ℓ.ord_le).
 /-- The setting of the new sequence and the domain `Y₃`. -/
 local notation "𝔖₃" => firstSetting h𝒳 𝔟 hL (CubeGrid.unionSites (C.pi n ℓ.ord_le) Y)
 
-/-- **The second field is defined at the frame of the first configuration** (Core,
+/-- **The frame of the first configuration satisfies the conditions of the second field** (Core,
 `lem:first-frame-admissible`(iii)): let `W₀` be a base with the constant `τ₀` over a reference field
-with the constant `t`, and `𝔶` a field with `N(𝔶; x), [𝔶]_β(x) ≤ ν₃` on `Y₃ ∩ (W' ∪ 𝒵)`; let the current
-of `W₀` have forms with numbers of at most `γ₀` where the second field reads the pair, and let the
-families of the second field admit arguments of the sizes `t`, `5(ν₃ + τ₀)`, `γ₀ + C₂₆ν₃`. Then the
-frame `(W₃, J(W₃), k)`, `W₃ = e^{ia₀𝔶}W₀`, satisfies the conditions of `prop:parameter-field` for the outer
-part of the cut sequence on the cubes of `Y₃⁻`. -/
-theorem isCubeFieldDefined_pairFrame [ConnectedSpace G.carrier] {K : ArgumentNumbers} {hG : G.LieInput}
+with the constant `t`, and `𝔶` a field with `N(𝔶; x) ≤ ν₃` on `Y₃ ∩ (W' ∪ 𝒵)` and `[𝔶]_β(x) ≤ ν₃` about the
+sites where the second field reads the pair; let the current
+of `W₀` have forms with numbers of at most `γ₀` about the sites where the second field reads the pair,
+and let the families of the second field admit arguments of the sizes `t`, `5(ν₃ + τ₀)`, `γ₀ + C₂₆ν₃`.
+Let `W` be a configuration which is `e^{ia₀𝔶}W₀` on the bonds of `Y₃ ∩ (W' ∪ 𝒵)`.  Then the frame of the
+pair `(W^k, J(W^k))` with the forms of `J(W₀)` and of the move satisfies the conditions of
+`prop:parameter-field` for the outer part of the cut sequence on the cubes of `Y₃⁻`. -/
+theorem isCubeFieldDefined_ofCurrent [ConnectedSpace G.carrier] {K : ArgumentNumbers} {hG : G.LieInput}
     (hK : K.Supplies hG C.L) {βd τ₀ t ν₃ γ₀ κ : ℝ} {V : SupportField G (𝔖₃).X} {B : FlowBase N C.toScales}
     (hB : IsBaseRep 𝔖₃ hG βd τ₀ (V.extend 1).toConfig B.form B.config)
     (hGc : G.carrier ≤ G.complexified) (hV : V ∈ regularFields (𝔖₃).D (𝔖₃).X hG t)
@@ -302,7 +321,7 @@ theorem isCubeFieldDefined_pairFrame [ConnectedSpace G.carrier] {K : ArgumentNum
     (hντ : ν₃ + τ₀ ≤ 1 / 16) {y : Form1 N C.size}
     (hyc : ∀ b ∈ bondsIn (𝔖₃).X, y b.1 b.2 ∈ G.lieC)
     (hy : ∀ x ∈ (𝔖₃).Y, unitNorm (V.extend 1).toConfig y ((𝔖₃).D.spacingAt x) x ≤ ν₃)
-    (hh : ∀ x ∈ (𝔖₃).Y, (𝔖₃).unitHolder βd (V.extend 1).toConfig y x ≤ ν₃)
+    (hh : ∀ x ∈ secondFieldRegion ℓ 𝔟 Y, (𝔖₃).unitHolder βd (V.extend 1).toConfig y x ≤ ν₃)
     {F₀ : SecondEntryForms N C.size}
     (hF₀ : F₀.IsFormOf G (C.spacing 0 : ℂ) (V.extend 1).toConfig (secondFieldRegion ℓ 𝔟 Y)
       fun b ↦ current (C.spacing 0 : ℂ) hG B.config b.1.1 b.1.2)
@@ -314,24 +333,28 @@ theorem isCubeFieldDefined_pairFrame [ConnectedSpace G.carrier] {K : ArgumentNum
     (hroom : (24 + 2 * E.RW) * C.L ^ eW * C.L ≤ C.L ^ 𝔟.eMc)
     {A₀ : Finset (C.pi n ℓ.ord_le).Idx} (hA₀ : A₀ ⊆ Cubes.shrink 1 Y)
     {s : (C.pi n ℓ.ord_le).Idx → ℂ} (hs : CubeSystem.IsCubeParameters κ A₀ (Cubes.shrink 1 Y) s)
-    (k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+    {W : Config N C.size} (hW : EqOnBondsIn (𝔖₃).Y W (expMul (C.spacing 0 : ℂ) y B.config))
+    (hWc : ∀ μ x, W μ x ∈ G.complexified) (k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
     outerWalkSeq[h𝒳, hL, 𝔟, hw].IsCubeFieldDefined E A₀ s
-      (B.pairFrame y k (B.movedForms hG y (secondFieldRegion ℓ 𝔟 Y)
-        ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y))
-        (F₀ + .ofMove (C.spacing 0 : ℂ) hG (V.extend 1).toConfig B.config y))) (Cubes.shrink 1 Y) := by
+      (.ofCurrent (C.spacing 0 : ℂ) hG W k
+        ((F₀ + .ofMove (C.spacing 0 : ℂ) hG (V.extend 1).toConfig B.config y).restrictCells
+          (secondFieldRegion ℓ 𝔟 Y))) (Cubes.shrink 1 Y) := by
+  obtain ⟨X, hX⟩ : ∃ X : Finset (Site C.size), X = (C.grid (𝔟.eMc + n)
+      (CubeSystem.le_of_le_k ℓ.ord_le 𝔟.eMc_le_eM)).enlargeSites 1
+        ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) := ⟨_, rfl⟩
   have hRM : C.L ≤ 27 * C.L ^ C.eM := by
     have h := Nat.le_self_pow (n := C.eM) (by have := 𝔟.eMc_add_two_le; omega) C.L
     omega
   have harg : (𝔖₃).D.IsRegularArgument hG n βd t (5 * (ν₃ + τ₀)) (γ₀ + 5125 * N * ν₃)
-      ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y)) (B.movedPairOn hG y (secondFieldRegion ℓ 𝔟 Y))
+      X (B.movedPairOn hG y (secondFieldRegion ℓ 𝔟 Y))
       (SupportField.restrict (secondFieldRegion ℓ 𝔟 Y) (V.extend 1)) (movedForm (C.spacing 0) y B.form)
       (F₀ + .ofMove (C.spacing 0 : ℂ) hG (V.extend 1).toConfig B.config y) :=
     hB.isRegularArgument_movedPairOn hGc hRM hE.t_nonneg hV hβ₀ hE.βd_lt_one.le hsmall hντ
       (fun x hx x' hd ↦ h𝒳.mem_firstSetting_Y_of_mem_secondFieldRegion hL 𝔟 hx hd) hyc hy
-      (fun x hx ↦ hh x (h𝒳.mem_firstSetting_Y_of_mem_secondFieldRegion hL 𝔟 hx (by simp [d1_self])))
+      hh
       hF₀ hs₀ _
   have harg' : ((h𝒳.chainNewSeq hL).reblock 𝔟.eMc 𝔟.eMc_le_eM).IsRegularArgument hG n βd t (5 * (ν₃ + τ₀))
-      (γ₀ + 5125 * N * ν₃) ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y))
+      (γ₀ + 5125 * N * ν₃) X
       (B.movedPairOn hG y (secondFieldRegion ℓ 𝔟 Y))
       (SupportField.restrict (secondFieldRegion ℓ 𝔟 Y) (V.extend 1)) (movedForm (C.spacing 0) y B.form)
       (F₀ + .ofMove (C.spacing 0 : ℂ) hG (V.extend 1).toConfig B.config y) :=
@@ -341,14 +364,111 @@ theorem isCubeFieldDefined_pairFrame [ConnectedSpace G.carrier] {K : ArgumentNum
     rw [hΩD]
     exact ℓ.isWalkSupport_siteNbhd_support outerSeq[h𝒳, hL, 𝔟]
       (h𝒳.chainOuterSeq_Ω_one_subset hL 𝔟.M₁_le 𝔟.eMc_add_two_le) inter_subset_right hroom
-  have hdef := hK.isCubeFieldDefined_frameOver_of_subset
+  have hside : (C.grid (𝔟.eMc + n) (CubeSystem.le_of_le_k ℓ.ord_le 𝔟.eMc_le_eM)).side =
+      C.L ^ 𝔟.eMc * C.L ^ n := pow_add _ _ _
+  have hp : 0 < C.L ^ n := Nat.pow_pos C.L_pos
+  have hp₁ : 2 ≤ C.L ^ 𝔟.eMc := by
+    have h₁ : 1 ≤ C.L ^ eW * C.L := Nat.mul_pos (Nat.pow_pos C.L_pos) C.L_pos
+    have h₂ : 24 * (C.L ^ eW * C.L) ≤ (24 + 2 * E.RW) * (C.L ^ eW * C.L) :=
+      Nat.mul_le_mul_right _ (Nat.le_add_right _ _)
+    rw [← mul_assoc (24 + 2 * E.RW)] at h₂
+    omega
+  have hp₂ : C.L ^ 𝔟.eMc ≤ C.L ^ 𝔟.eMc * C.L ^ n := Nat.le_mul_of_pos_right _ hp
+  have hXQ : (C.grid (𝔟.eMc + n) (CubeSystem.le_of_le_k ℓ.ord_le 𝔟.eMc_le_eM)).enlargeSites 1 X ∩
+      siteNbhd ℓ.support (C.L ^ 𝔟.eMc) ⊆ secondFieldRegion ℓ 𝔟 Y := by
+    rw [hX, CubeGrid.enlargeSites_enlargeSites]
+    exact inter_subset_inter_left (siteNbhd_mono subset_rfl (by omega))
+  -- the sites within `2` of those which the walks read
+  have hnear {x w : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y) ∩
+      siteNbhd ℓ.support (C.L ^ 𝔟.eMc)) (hw' : dinf w x ≤ 2) : w ∈ X ∧ w ∈ secondFieldRegion ℓ 𝔟 Y := by
+    obtain ⟨hx₁, hx₂⟩ := mem_inter.1 hx
+    have h₁ : w ∈ X := by
+      rw [hX]
+      refine CubeGrid.siteNbhd_subset_enlargeSites _ 1 _ (mem_siteNbhd.2 ⟨x, hx₁, ?_⟩)
+      rw [hside]
+      omega
+    refine ⟨h₁, mem_inter.2 ⟨?_, ?_⟩⟩
+    · have h₂ := CubeGrid.subset_enlargeSites (C.grid (𝔟.eMc + n)
+        (CubeSystem.le_of_le_k ℓ.ord_le 𝔟.eMc_le_eM)) 1 X h₁
+      rwa [hX, CubeGrid.enlargeSites_enlargeSites] at h₂
+    · obtain ⟨q, hq, hxq⟩ := mem_siteNbhd.1 hx₂
+      exact mem_siteNbhd.2 ⟨q, hq, (dinf_triangle w x q).trans (by omega)⟩
+  have hQY : secondFieldRegion ℓ 𝔟 Y ⊆ (𝔖₃).Y := fun x hx ↦
+    h𝒳.mem_firstSetting_Y_of_mem_secondFieldRegion hL 𝔟 hx (by simp [d1_self])
+  have hKm := harg.forms.restrictCells_K_mem hG
+  have hψm := harg.forms.restrictCells_ψ_mem hG
+  refine hK.isCubeFieldDefined_of_eqOn
     (D := (h𝒳.chainNewSeq hL).reblock 𝔟.eMc 𝔟.eMc_le_eM) (D' := outerSeq[h𝒳, hL, 𝔟])
     (hn := ℓ.ord_le) 𝔟.eMc_le_eM (chainNewSeq_Ω_succ (h𝒳 := h𝒳) (hL := hL))
     (fun i ↦ h𝒳.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le i) hE hs hA₀
-    (W := secondFieldRegion ℓ 𝔟 Y) (W₀ := siteNbhd ℓ.support (C.L ^ 𝔟.eMc)) hW₀ subset_rfl harg'
-    (V := expMul (C.spacing 0 : ℂ) y B.config) (fun b hb ↦
-      (PairOn.toConfig_of_mem (B.movedPairOn hG y (secondFieldRegion ℓ 𝔟 Y)) hb).symm)
-  exact hdef.isCubeFieldDefined_update_gauge k
+    (X := X) (W := secondFieldRegion ℓ 𝔟 Y) (W₀ := siteNbhd ℓ.support (C.L ^ 𝔟.eMc))
+    (by rw [hX]; exact CubeGrid.isUnion_enlargeSites _ 1 _)
+    (by rw [hX]; exact CubeGrid.subset_enlargeSites _ 1 _) hW₀ hXQ harg' hKm hψm
+    (fun μ x ↦ (G.lieCSubmodule hG).sub_mem ((G.lieCSubmodule hG).sub_mem
+      (current_mem_lieC (C.spacing 0 : ℂ) hG hWc μ x) (Ds2_mem (C.spacing 0 : ℂ) hG hWc hKm μ x))
+        (WilsonLoop.D0_mem hG hWc hψm μ x)) harg.forms.restrictCells_K_antisymm
+    ⟨fun _ _ ↦ rfl, fun μ x hx hx' ↦ ?_, fun _ _ _ _ _ _ _ ↦ rfl⟩
+  -- the configuration and the third form at a bond which the walks read
+  obtain ⟨u, hu⟩ : ∃ u : Site C.size, u = x.cast (outerWalkSeq[h𝒳, hL, 𝔟, hw]).size_eq_N0.symm :=
+    ⟨_, rfl⟩
+  have hu₁ : u ∈ (C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y) ∩
+      siteNbhd ℓ.support (C.L ^ 𝔟.eMc) := hu ▸ hx
+  have hcfg : ∀ b ∈ bondsIn (secondFieldRegion ℓ 𝔟 Y),
+      W b.1 b.2 = (B.movedPairOn hG y (secondFieldRegion ℓ 𝔟 Y)).toConfig b.1 b.2 := fun b hb ↦
+    (hW b (bondsIn_mono hQY hb)).trans
+      (PairOn.toConfig_of_mem (B.movedPairOn hG y (secondFieldRegion ℓ 𝔟 Y)) hb).symm
+  have hd (ν : Fin 4) : dinf (u + unit _ ν) u ≤ 1 := dinf_add_unit u ν
+  have hd' (ν : Fin 4) : dinf (u - unit _ ν) u ≤ 1 := dinf_sub_unit u ν
+  have hub (ν : Fin 4) : (ν, u) ∈ bondsIn (secondFieldRegion ℓ 𝔟 Y) := mem_bondsIn.2
+    ⟨(hnear hu₁ (by rw [dinf_self]; exact Nat.zero_le _)).2, (hnear hu₁ ((hd ν).trans one_le_two)).2⟩
+  have hub' (ν : Fin 4) : (ν, u - unit _ ν) ∈ bondsIn (secondFieldRegion ℓ 𝔟 Y) := mem_bondsIn.2
+    ⟨(hnear hu₁ ((hd' ν).trans one_le_two)).2, by
+      rw [sub_add_cancel]; exact (hnear hu₁ (by rw [dinf_self]; exact Nat.zero_le _)).2⟩
+  have hin {T : Finset (Site C.size)} (hT : ∀ w, dinf w u ≤ 2 → w ∈ T) : (μ, u) ∈ innerBondsIn T := by
+    refine mem_innerBondsIn.2 fun ν _ ↦ ⟨plaqCorners_subset_iff.2 ⟨hT _ ?_, hT _ ?_, hT _ ?_, hT _ ?_⟩,
+      plaqCorners_subset_iff.2 ⟨hT _ ?_, hT _ ?_, hT _ ?_, hT _ ?_⟩⟩
+    · rw [dinf_self]; exact Nat.zero_le _
+    · exact (hd ν).trans one_le_two
+    · exact (hd μ).trans one_le_two
+    · exact (dinf_triangle _ (u + unit _ ν) u).trans (add_le_add (dinf_add_unit _ μ) (hd ν))
+    · exact (hd' ν).trans one_le_two
+    · rw [sub_add_cancel, dinf_self]; exact Nat.zero_le _
+    · exact (dinf_triangle _ (u - unit _ ν) u).trans (add_le_add (dinf_add_unit _ μ) (hd' ν))
+    · rw [sub_add_cancel]; exact (hd μ).trans one_le_two
+  have hinQ : (μ, u) ∈ innerBondsIn (secondFieldRegion ℓ 𝔟 Y) := hin fun w hw' ↦ (hnear hu₁ hw').2
+  have hinX : (μ, u) ∈ innerBondsIn X := hin fun w hw' ↦ (hnear hu₁ hw').1
+  constructor
+  · change W.cast (outerWalkSeq[h𝒳, hL, 𝔟, hw]).size_eq_N0 μ x =
+      (B.movedPairOn hG y (secondFieldRegion ℓ 𝔟 Y)).toConfig.cast
+        (outerWalkSeq[h𝒳, hL, 𝔟, hw]).size_eq_N0 μ x
+    rw [Config.cast_apply_eq, Config.cast_apply_eq, ← hu]
+    exact hcfg (μ, u) (hub μ)
+  · obtain ⟨K₁, hK₁⟩ : ∃ K₁, K₁ = ((F₀ + .ofMove (C.spacing 0 : ℂ) hG (V.extend 1).toConfig B.config
+      y).restrictCells (secondFieldRegion ℓ 𝔟 Y)).K := ⟨_, rfl⟩
+    obtain ⟨ψ₁, hψ₁⟩ : ∃ ψ₁, ψ₁ = ((F₀ + .ofMove (C.spacing 0 : ℂ) hG (V.extend 1).toConfig B.config
+      y).restrictCells (secondFieldRegion ℓ 𝔟 Y)).ψ := ⟨_, rfl⟩
+    obtain ⟨Q, hQ⟩ : ∃ Q, Q = B.movedPairOn hG y (secondFieldRegion ℓ 𝔟 Y) := ⟨_, rfl⟩
+    have e₁ : Ds2 (C.spacing 0 : ℂ) W K₁ μ u = Ds2 (C.spacing 0 : ℂ) Q.toConfig K₁ μ u := by
+      refine sum_congr rfl fun ν _ ↦ ?_
+      have h₁ : W.val ⟨u, ν, false⟩ = Q.toConfig.val ⟨u, ν, false⟩ :=
+        congrArg (·⁻¹) (hQ ▸ hcfg (ν, u - unit _ ν) (hub' ν))
+      simp only [Dbw, h₁]
+    have e₂ : D0 (C.spacing 0 : ℂ) W ψ₁ μ u = D0 (C.spacing 0 : ℂ) Q.toConfig ψ₁ μ u := by
+      simp only [D0, Dfw, hQ ▸ hcfg (μ, u) (hub μ)]
+    have e₃ : current (C.spacing 0 : ℂ) hG W μ u = Q.toForm μ u := by
+      rw [PairOn.toForm_of_mem Q (b := (μ, u)) (hub μ), hQ]
+      refine (current_congr_of_eqOnBondsIn (C.spacing 0 : ℂ) hG (hW.mono hQY) hinQ).trans ?_
+      exact (ite_eq_left hinQ).symm
+    have e₄ : (Q.frame (C.spacing 0 : ℂ) (F₀ + .ofMove (C.spacing 0 : ℂ) hG (V.extend 1).toConfig
+        B.config y) X).p μ u = Q.toForm μ u - Ds2 (C.spacing 0 : ℂ) Q.toConfig K₁ μ u -
+          D0 (C.spacing 0 : ℂ) Q.toConfig ψ₁ μ u := by
+      rw [hK₁, hψ₁]
+      exact dite_eq_left hinX
+    change Form1.cast (outerWalkSeq[h𝒳, hL, 𝔟, hw]).size_eq_N0 (fun μ x ↦
+        current (C.spacing 0 : ℂ) hG W μ x - Ds2 (C.spacing 0 : ℂ) W _ μ x -
+          D0 (C.spacing 0 : ℂ) W _ μ x) μ x =
+      Form1.cast (outerWalkSeq[h𝒳, hL, 𝔟, hw]).size_eq_N0 (PairFrame.p _) μ x
+    rw [Form1.cast_apply_eq, Form1.cast_apply_eq, ← hu, ← hK₁, ← hψ₁, ← hQ, e₄, e₁, e₂, e₃]
 
 end Label.AreSmallOld
 
