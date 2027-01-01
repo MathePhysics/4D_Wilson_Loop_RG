@@ -2291,6 +2291,7 @@ public import CoreLean.WilsonLoop.Core.MinimalSymbolContinuous
 public import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
 public import CoreLean.WilsonLoop.Core.MinimalTermCovariance
 public import CoreLean.WilsonLoop.Core.Minimiser
+public import CoreLean.WilsonLoop.Core.MinimiserAtReferenceCentre
 public import CoreLean.WilsonLoop.Core.MinimiserBase
 public import CoreLean.WilsonLoop.Core.MinimiserBaseForm
 public import CoreLean.WilsonLoop.Core.MinimiserBoundaryParams
@@ -2316,6 +2317,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserNearPoint
 public import CoreLean.WilsonLoop.Core.MinimiserOfBound
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.MinimiserRealRow
+public import CoreLean.WilsonLoop.Core.MinimiserRealRows
 public import CoreLean.WilsonLoop.Core.MinimiserRegime
 public import CoreLean.WilsonLoop.Core.MinimiserRoots
 public import CoreLean.WilsonLoop.Core.MinimiserSecondCentre
@@ -2856,6 +2858,7 @@ public import CoreLean.WilsonLoop.Core.RealPairSpace
 public import CoreLean.WilsonLoop.Core.RealPointAverages
 public import CoreLean.WilsonLoop.Core.RealPointMembership
 public import CoreLean.WilsonLoop.Core.RealRegimeGauge
+public import CoreLean.WilsonLoop.Core.RealRowReblock
 public import CoreLean.WilsonLoop.Core.RealUnitAverage
 public import CoreLean.WilsonLoop.Core.ReblockBlockInverse
 public import CoreLean.WilsonLoop.Core.ReblockInvariance
