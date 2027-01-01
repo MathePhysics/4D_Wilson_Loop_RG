@@ -1408,8 +1408,10 @@ public import CoreLean.WilsonLoop.Core.FlowBaseExtend
 public import CoreLean.WilsonLoop.Core.FlowBaseFamily
 public import CoreLean.WilsonLoop.Core.FlowBaseGauge
 public import CoreLean.WilsonLoop.Core.FlowBaseSegment
+public import CoreLean.WilsonLoop.Core.FlowDatum
 public import CoreLean.WilsonLoop.Core.FlowExcessFamily
 public import CoreLean.WilsonLoop.Core.FlowNeighbours
+public import CoreLean.WilsonLoop.Core.FlowStep
 public import CoreLean.WilsonLoop.Core.FluctCoordRadius
 public import CoreLean.WilsonLoop.Core.FluctIntegralCoupling
 public import CoreLean.WilsonLoop.Core.FluctIntegralSymm
@@ -1860,6 +1862,7 @@ public import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 public import CoreLean.WilsonLoop.Core.LatticeTransport
 public import CoreLean.WilsonLoop.Core.LayerArgPotentials
 public import CoreLean.WilsonLoop.Core.LayerBondBridge
+public import CoreLean.WilsonLoop.Core.LayerBondRegion
 public import CoreLean.WilsonLoop.Core.LayerBondRows
 public import CoreLean.WilsonLoop.Core.LayerBondTransport
 public import CoreLean.WilsonLoop.Core.LayerBoundsOn
@@ -2112,6 +2115,7 @@ public import CoreLean.WilsonLoop.Core.LieFormAnalytic
 public import CoreLean.WilsonLoop.Core.LieFormComplex
 public import CoreLean.WilsonLoop.Core.LieFormExtendByZero
 public import CoreLean.WilsonLoop.Core.LieValuedAverages
+public import CoreLean.WilsonLoop.Core.LiftAtSite
 public import CoreLean.WilsonLoop.Core.LiftCovariance
 public import CoreLean.WilsonLoop.Core.LinearAverageOne
 public import CoreLean.WilsonLoop.Core.LinearGauge
@@ -2985,6 +2989,7 @@ public import CoreLean.WilsonLoop.Core.ResponseBounds
 public import CoreLean.WilsonLoop.Core.ResponseDecay
 public import CoreLean.WilsonLoop.Core.ResponseExchange
 public import CoreLean.WilsonLoop.Core.ResponseIdentity
+public import CoreLean.WilsonLoop.Core.ResponseModulus
 public import CoreLean.WilsonLoop.Core.ResponseNearSite
 public import CoreLean.WilsonLoop.Core.ResponseOperator
 public import CoreLean.WilsonLoop.Core.ResponseSplit
