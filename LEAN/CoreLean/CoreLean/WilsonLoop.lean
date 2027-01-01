@@ -940,6 +940,7 @@ public import CoreLean.WilsonLoop.Core.ConfigFamily
 public import CoreLean.WilsonLoop.Core.ConfigLog
 public import CoreLean.WilsonLoop.Core.ConnectedPieces
 public import CoreLean.WilsonLoop.Core.ConnectedRefinement
+public import CoreLean.WilsonLoop.Core.ConstantFieldGauge
 public import CoreLean.WilsonLoop.Core.ConstantFieldsOne
 public import CoreLean.WilsonLoop.Core.ConstantShift
 public import CoreLean.WilsonLoop.Core.ConstituentPot
@@ -1892,6 +1893,8 @@ public import CoreLean.WilsonLoop.Core.LayerBondRegion
 public import CoreLean.WilsonLoop.Core.LayerBondRows
 public import CoreLean.WilsonLoop.Core.LayerBondTransport
 public import CoreLean.WilsonLoop.Core.LayerBoundsOn
+public import CoreLean.WilsonLoop.Core.LayerChainGrowth
+public import CoreLean.WilsonLoop.Core.LayerChains
 public import CoreLean.WilsonLoop.Core.LayerComparison
 public import CoreLean.WilsonLoop.Core.LayerCongr
 public import CoreLean.WilsonLoop.Core.LayerCounts
@@ -2395,7 +2398,9 @@ public import CoreLean.WilsonLoop.Core.MoveGaugeBlock
 public import CoreLean.WilsonLoop.Core.MoveGaugeBound
 public import CoreLean.WilsonLoop.Core.MoveGaugeComplex
 public import CoreLean.WilsonLoop.Core.MoveGaugeFunction
+public import CoreLean.WilsonLoop.Core.MoveGaugeSecondOrder
 public import CoreLean.WilsonLoop.Core.MoveGaugeUnique
+public import CoreLean.WilsonLoop.Core.MoveGaugeUnit
 public import CoreLean.WilsonLoop.Core.MoveOfBase
 public import CoreLean.WilsonLoop.Core.MoveOperators
 public import CoreLean.WilsonLoop.Core.MoveRead
@@ -3033,6 +3038,7 @@ public import CoreLean.WilsonLoop.Core.RetainedTransportRule
 public import CoreLean.WilsonLoop.Core.RetainedUnitFormTorus
 public import CoreLean.WilsonLoop.Core.RetainedVariationalData
 public import CoreLean.WilsonLoop.Core.RootFlowBase
+public import CoreLean.WilsonLoop.Core.RotatedDatum
 public import CoreLean.WilsonLoop.Core.RotatedFamilies
 public import CoreLean.WilsonLoop.Core.RotatedPair
 public import CoreLean.WilsonLoop.Core.RotationTwist
