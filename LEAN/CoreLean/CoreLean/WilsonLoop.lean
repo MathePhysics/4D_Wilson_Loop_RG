@@ -2098,6 +2098,7 @@ public import CoreLean.WilsonLoop.Core.LieFormAnalytic
 public import CoreLean.WilsonLoop.Core.LieFormComplex
 public import CoreLean.WilsonLoop.Core.LieFormExtendByZero
 public import CoreLean.WilsonLoop.Core.LieValuedAverages
+public import CoreLean.WilsonLoop.Core.LiftCovariance
 public import CoreLean.WilsonLoop.Core.LinearAverageOne
 public import CoreLean.WilsonLoop.Core.LinearGauge
 public import CoreLean.WilsonLoop.Core.LinearGaugeField
@@ -2292,6 +2293,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserCollar
 public import CoreLean.WilsonLoop.Core.MinimiserComparison
 public import CoreLean.WilsonLoop.Core.MinimiserComparisonDefs
 public import CoreLean.WilsonLoop.Core.MinimiserCriticalEquation
+public import CoreLean.WilsonLoop.Core.MinimiserDerivativeReal
 public import CoreLean.WilsonLoop.Core.MinimiserDilation
 public import CoreLean.WilsonLoop.Core.MinimiserExistence
 public import CoreLean.WilsonLoop.Core.MinimiserFamilyOnBonds
