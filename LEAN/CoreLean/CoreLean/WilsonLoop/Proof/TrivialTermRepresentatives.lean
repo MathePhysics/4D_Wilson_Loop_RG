@@ -37,9 +37,11 @@ with large fields are one statement on the operation, a `sorry`.
 * **A representative continuous at the trivial field is asked of every term.**  The source asserts
   the value of the whole part, `exp A_j(1)` (Supplement `S-prop:flat-values`: the density of the
   part at `V_j = 1`); that each of its terms has a density continuous at the trivial field is
-  stronger, and is the form in which the Lean value is computed (`Density.hasLabelValue_top`).  It
-  is asked of a representative, not of the integrand itself: the integrands of the terms formed by
-  the `𝐑`-operation with components in the first class read data which
+  stronger.  The value is that of one representative of the flat sum
+  (`Density.hasLabelValue_flatSum`, `Density.flatSum_representative_pos`), and the representatives
+  of the single terms serve only to produce it (`Density.exists_continuousAt_ae_eq_flatSum`).  The
+  continuity is asked of a representative, not of the integrand itself: the integrands of the terms
+  formed by the `𝐑`-operation with components in the first class read data which
   `ROperationData.IsConstruction` determines only almost everywhere, and their values at the single
   trivial field depend on the choice of these data.
 * **The conditions of `lem:operation-tests`.**  The weight `w^r_X(V_n)` of a treated component is

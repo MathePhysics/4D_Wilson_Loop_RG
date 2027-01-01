@@ -23,9 +23,9 @@ of Core `lem:cell-energy` (`Continuum Limit Drafts/BALABAN_CORE.tex`). The displ
 
 * `HasNearBounds.sum_partialKernel_eq`: the second moments of the kernel of a part of the sum are
   the moments `polarisationPairMoment` of the part, up to the factor `N`.
-* `RegularFamily.IsRegular.exists_cellTotal_translate`: the parts of two cells are translates of
+* `RegularFamily.IsInvariant.exists_cellTotal_translate`: the parts of two cells are translates of
   each other.
-* `RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le`: the moments of the part of a
+* `RegularFamily.IsInvariant.norm_polarisationPairMoment_cellTotal_le`: the moments of the part of a
   cell are at most `M⁴` times those of the polarisation of the family and an error of the size
   `A e^{−m/4}`, `m = ℓ_𝕋/(M a_{j+1})`.
 
@@ -115,20 +115,21 @@ def RegularFamily.cellTotal (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j +
   ∑ z ∈ (C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).sites a),
     E.sumIn s hG (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) (U B) z
 
-namespace RegularFamily.IsRegular
+namespace RegularFamily.IsInvariant
 
 variable [CompactSpace G.carrier] [ConnectedSpace G.carrier] {P : PairSpaceParams N C G}
   {P₀ : DerivedConstants P.setting.hG C.L} {r : ℝ} {hr : G.IsLogRadius r} {L : ℕ}
   {K : MinimiserConstants G r L} {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R]
-  {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)} {α₀ α₁ E₀ κ : ℝ}
+  {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)}
+  {𝔘 : PairSets N (C.pi (j + 1) hj)}
 
+omit [ConnectedSpace G.carrier] in
 /-- **The parts of the cells are translates of each other** (Core `lem:cell-energy`, the proof,
 (P)): for two cubes `a`, `a'` of `π_{j+1}` the translation of the unit fields by `a' − a` takes the
 part of `a'` at the minimal configurations to that of `a`, near `0`. -/
 theorem exists_cellTotal_translate
-    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
-    (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-      E₀ κ) (a a' : (C.pi (j + 1) hj).Idx) :
+    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hE : E.IsInvariant G 𝔘)
+    (h𝔘 : HasSmallFields P.setting.hG (C.spacing 0 : ℂ) 𝔘) (a a' : (C.pi (j + 1) hj).Idx) :
     ∃ s, E.cellTotal (C.spacing 0 : ℂ) P.setting.hG
         (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj) a' ∘
           permField (GaugeGroup.LieSpace P.setting.hG) (translateBond s) 1 =ᶠ[𝓝 0]
@@ -144,7 +145,7 @@ theorem exists_cellTotal_translate
       ((C.pi (j + 1) hj).liftSymm (.translation (a' - a))).site = (C.pi (j + 1) hj).sites a' := by
     rw [← CubeGrid.unionSites_singleton, ← CubeGrid.unionSites_image_site, Finset.image_singleton,
       hsite, CubeGrid.unionSites_singleton]
-  have key := hE.eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv h𝕋 hα₀ hα₁
+  have key := hE.eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv h𝕋 h𝔘
     (k := .translation (a' - a)) (fun _ ↦ rfl)
     (C.toScales.fitsHalfTorus_siteBox ((C.pi (j + 1) hj).centre a))
     ((C.pi (j + 1) hj).sites a)
@@ -165,9 +166,9 @@ large (`CubeSystem.le_linearSize_of_mem_outerDomains`).  One unit of the rate `�
 them.  As `m = n/M`, `n = ℓ_𝕋/a_{j+1}`, the error is of the size `e^{−n/(4M)}`: at most the error
 `M⁸ n⁸ e^{−δ n}` of the Core, up to a constant, for `δ ≤ 1/(4M)`. -/
 theorem norm_polarisationPairMoment_cellTotal_le
-    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
-    (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-      E₀ κ) {c : ZoneChart C.seqDom P.setting.pair univ (j + 1) hj} {r₁ A κ₁ δ : ℝ}
+    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hE : E.IsInvariant G 𝔘)
+    (h𝔘 : HasSmallFields P.setting.hG (C.spacing 0 : ℂ) 𝔘)
+    {c : ZoneChart C.seqDom P.setting.pair univ (j + 1) hj} {r₁ A κ₁ δ : ℝ}
     (hN : HasNearBounds c E.toTermFamily r₁ A κ₁ δ)
     (hκ₁ : 2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ₁) {ρ : ℝ} (hρ : 0 < ρ) (hρδ : 2 * ρ ≤ δ)
     (hρM : 2 * ρ * C.M ≤ 1)
@@ -184,7 +185,7 @@ theorem norm_polarisationPairMoment_cellTotal_le
         N * kernelDecayConst ρ * (A * Real.exp (-(((C.pi (j + 1) hj).num : ℝ) / 4 - 3))) *
           expMoment 4 2 (ρ / 2)) := by
   have hpart := fun Λ S ↦ hE.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi
-      h𝕋.good h𝕋.same h𝕋.le_L h𝕋.orbit h𝕋.fits h𝕋.le_R h𝕋.le_pow c hα₀ hα₁ Λ S
+      h𝕋.good h𝕋.same h𝕋.le_L h𝕋.orbit h𝕋.fits h𝕋.le_R h𝕋.le_pow c h𝔘 Λ S
   have hn := (C.toScales.cellNum_eq_nn hj).symm
   set U := torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj
   set d₀ := ((C.pi (j + 1) hj).num : ℝ) / 4 - 3
@@ -205,7 +206,7 @@ theorem norm_polarisationPairMoment_cellTotal_le
       ∑ a, E.cellTotal (C.spacing 0 : ℂ) P.setting.hG U a B + F' B := by
     filter_upwards [hE.eventually_torusTotal_torusMovedMinimiser_eq_partialPhi
       h𝕋.good h𝕋.same h𝕋.le_L h𝕋.orbit h𝕋.fits h𝕋.le_R h𝕋.le_pow
-      c hα₀ hα₁, eventually_all.2 fun a : (C.pi (j + 1) hj).Idx ↦
+      c h𝔘, eventually_all.2 fun a : (C.pi (j + 1) hj).Idx ↦
         hpart (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a)]
       with B h₁ h₂
     rw [h₁, CubeSystem.cellDomains_univ, CubeSystem.partialPhi_eq_sum_innerDomains]
@@ -213,7 +214,7 @@ theorem norm_polarisationPairMoment_cellTotal_le
   have key := norm_polarisationPairMoment_le_of_translates
     (fun a ↦ hN.contDiffAt_of_eventually_eq (CubeSystem.innerDomains_subset hj a) hn (hpart _ _))
     (hN'.contDiffAt_of_eventually_eq hD' hn (Eventually.of_forall fun _ ↦ rfl)) hsum hF
-    (fun a a' ↦ hE.exists_cellTotal_translate h𝕋 hα₀ hα₁ a a') hdec (half_pos hρ)
+    (fun a a' ↦ hE.exists_cellTotal_translate h𝕋 h𝔘 a a') hdec (half_pos hρ)
     a μ ν κ' l
   -- the number of the cells
   have hm : (0 : ℝ) < (C.pi (j + 1) hj).num := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne _))
@@ -223,6 +224,54 @@ theorem norm_polarisationPairMoment_cellTotal_le
     exact_mod_cast C.cellNum_eq_M_mul_num_pi hj
   rw [hcard, hnum, mul_pow, mul_comm ((C.M : ℝ) ^ 4), mul_assoc] at key
   exact le_of_mul_le_mul_left key (by positivity)
+
+end RegularFamily.IsInvariant
+
+/-! ### The families of regular terms -/
+
+namespace RegularFamily.IsRegular
+
+variable [CompactSpace G.carrier] [ConnectedSpace G.carrier] {P : PairSpaceParams N C G}
+  {P₀ : DerivedConstants P.setting.hG C.L} {r : ℝ} {hr : G.IsLogRadius r} {L : ℕ}
+  {K : MinimiserConstants G r L} {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R]
+  {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)} {α₀ α₁ E₀ κ : ℝ}
+
+/-- Special case of `RegularFamily.IsInvariant.exists_cellTotal_translate`. -/
+theorem exists_cellTotal_translate
+    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+      E₀ κ) (a a' : (C.pi (j + 1) hj).Idx) :
+    ∃ s, E.cellTotal (C.spacing 0 : ℂ) P.setting.hG
+        (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj) a' ∘
+          permField (GaugeGroup.LieSpace P.setting.hG) (translateBond s) 1 =ᶠ[𝓝 0]
+      E.cellTotal (C.spacing 0 : ℂ) P.setting.hG
+        (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj) a :=
+  hE.isInvariant.exists_cellTotal_translate h𝕋
+    (hasSmallFields_pairSpace h𝕋.good h𝕋.same h𝕋.le_L hj hα₀ hα₁) a a'
+
+/-- Special case of `RegularFamily.IsInvariant.norm_polarisationPairMoment_cellTotal_le`. -/
+theorem norm_polarisationPairMoment_cellTotal_le
+    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+      E₀ κ) {c : ZoneChart C.seqDom P.setting.pair univ (j + 1) hj} {r₁ A κ₁ δ : ℝ}
+    (hN : HasNearBounds c E.toTermFamily r₁ A κ₁ δ)
+    (hκ₁ : 2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ₁) {ρ : ℝ} (hρ : 0 < ρ) (hρδ : 2 * ρ ≤ δ)
+    (hρM : 2 * ρ * C.M ≤ 1)
+    (hF : ∀ s, E.torusTotal (C.spacing 0 : ℂ) P.setting.hG
+        (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj) ∘
+          permField (GaugeGroup.LieSpace P.setting.hG) (translateBond s) 1 =ᶠ[𝓝 0]
+      E.torusTotal (C.spacing 0 : ℂ) P.setting.hG
+        (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj))
+    (a : (C.pi (j + 1) hj).Idx) (μ ν κ' l : Fin 4) :
+    ‖polarisationPairMoment (E.cellTotal (C.spacing 0 : ℂ) P.setting.hG
+        (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj) a) μ ν κ' l‖ ≤
+      (C.M : ℝ) ^ 4 * (‖polarisationMoment (E.torusTotal (C.spacing 0 : ℂ) P.setting.hG
+          (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj)) μ ν κ' l‖ +
+        N * kernelDecayConst ρ * (A * Real.exp (-(((C.pi (j + 1) hj).num : ℝ) / 4 - 3))) *
+          expMoment 4 2 (ρ / 2)) :=
+  hE.isInvariant.norm_polarisationPairMoment_cellTotal_le h𝕋
+    (hasSmallFields_pairSpace h𝕋.good h𝕋.same h𝕋.le_L hj hα₀ hα₁)
+    hN hκ₁ hρ hρδ hρM hF a μ ν κ' l
 
 end RegularFamily.IsRegular
 

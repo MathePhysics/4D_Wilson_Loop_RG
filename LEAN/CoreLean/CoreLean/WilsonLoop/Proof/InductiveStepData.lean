@@ -2,8 +2,9 @@ module
 
 public import CoreLean.WilsonLoop.Proof.FullyDressedRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
-public import CoreLean.WilsonLoop.Proof.ChainRunSetting
+public import CoreLean.WilsonLoop.Proof.ChainFlatTerm
 public import CoreLean.WilsonLoop.Proof.RunFlatTerm
+import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 
 /-!
 # The data of the inductive step — [WL] `thm:inductive-step`
@@ -32,6 +33,8 @@ The setting in which [WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_L
   run ([WL] `eq:recover-step`).
 * `ParameterConstants.ChainRunSetting.exists_noLargeFields_density`: the run has a term without
   large-field regions at every order at which it has a term.
+* `InductiveStepData.exists_trivialMarks_noLargeFields`: the step has a new term with the trivial
+  marks and without large-field regions.
 * `InductiveStepData.HasNewFlatRegularPart.of_noLargeFields`: on a flat new term a new form is its
   own flat witness.
 
@@ -170,10 +173,9 @@ omit [NeZero L] in
 theorem isSome_stepData_and_nonempty_of_density_succ (Z : PC.ChainRunSetting G P eMc O Hc)
     (n : ℕ) (h : n + 1 ≤ Z.k) (i : (Z.density (n + 1) h).Index) :
     (Z.runData.stepData (Z.setting.historyForm Z.runData Z.run.β Z.run.x n
-      (Nat.le_of_succ_le h)) h).isSome ∧ Nonempty (Z.density n (Nat.le_of_succ_le h)).Index :=
-  Z.runData.isSome_stepData_and_nonempty_of_next
-    (𝔥 := Z.setting.historyMarks Z.runData Z.run.β Z.run.x n (Nat.le_of_succ_le h))
-    (a := TubeSetting.historyCoeff Z.run.β Z.run.x n) i
+      (Nat.le_of_succ_le h)) h).isSome ∧ Nonempty (Z.density n (Nat.le_of_succ_le h)).Index := by
+  rw [Z.density_succ n h] at i
+  exact Z.runData.isSome_stepData_and_nonempty_of_next i
 
 omit [NeZero L] in
 /-- **The step on a flat term** ([WL] `prop:interior-groups`, `sec:reference-gas`).
@@ -183,10 +185,9 @@ theorem exists_noLargeFields_density_succ_of_noLargeFields
     (Z : PC.ChainRunSetting G P eMc O Hc) (n : ℕ) (h : n + 1 ≤ Z.k)
     (i : (Z.density (n + 1) h).Index) {i₀ : (Z.density n (Nat.le_of_succ_le h)).Index}
     (h₀ : ((Z.density n (Nat.le_of_succ_le h)).term i₀).label.NoLargeFields) :
-    ∃ i₁, ((Z.density (n + 1) h).term i₁).label.NoLargeFields :=
-  Z.runData.exists_noLargeFields_next
-    (𝔥 := Z.setting.historyMarks Z.runData Z.run.β Z.run.x n (Nat.le_of_succ_le h))
-    (a := TubeSetting.historyCoeff Z.run.β Z.run.x n)
+    ∃ i₁, ((Z.density (n + 1) h).term i₁).label.NoLargeFields := by
+  rw [Z.density_succ n h]
+  exact Z.runData.exists_noLargeFields_next
     (Z.isSome_stepData_and_nonempty_of_density_succ n h i).1 h₀
 
 omit [NeZero L] in
@@ -222,7 +223,8 @@ as their values and the normalisation `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` of the
 groups of fully dressed forms on terms without large-field regions (`prop:old-regions`(ii) at the
 step `n`, `TubeSetting.HasEnsembleFlatRegularParts`), and a term of
 `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n` (`newIndex`).  The loops at the step are
-`isInductiveStepSetting.isStepLoops`. -/
+`isInductiveStepSetting.isStepLoops`. The value witnesses on both sides allow the
+full interval of [WL] `def:dressed-loop`(i). -/
 structure InductiveStepData (Z : PC.ChainRunSetting G P eMc O Hc) (Λstar : ℝ)
     (γs : StoppingCouplingBound) (c : DressedRunConstants Λstar PC.A₁ PC.p₀) (q : ℕ)
     (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
@@ -316,12 +318,24 @@ theorem withNewIndex_newIndex (p : (Z.setting.historyDensity (Z.run.runData ⟨Z
     Z.setting_eq⟩) Z.run.β Z.run.x (n + 1) h).Index) : (D.withNewIndex p).newIndex = p :=
   rfl
 
-/-- **A flat new term** (the step on the term `ℓ₀` without large-field regions, [WL]
-`prop:interior-groups`): the step has a new term without large-field regions
-(`ChainRunSetting.exists_noLargeFields_density`). -/
+/-- **A flat new term with the trivial marks of the step and the operation** ([WL]
+`prop:interior-groups`, `sec:reference-gas`): the term `ℓ₀` of the order `n + 1`
+(`ChainRunSetting.exists_trivialMarks_noLargeFields`), as a new index of the same step. -/
+theorem exists_trivialMarks_noLargeFields :
+    ∃ p, Z.runData.nextMarks (Z.setting.historyForm Z.runData Z.run.β Z.run.x n
+        (Nat.le_of_succ_le h)) h
+        (Z.setting.historyMarks Z.runData Z.run.β Z.run.x n (Nat.le_of_succ_le h))
+        (TubeSetting.historyCoeff Z.run.β Z.run.x n) p = (fun _ ↦ .trivial) ∧
+      (D.withNewIndex p).newTerm.label.NoLargeFields := by
+  obtain ⟨p, hm, hp⟩ := Z.exists_trivialMarks_noLargeFields (n + 1) h
+  rw [Z.setting.historyMarks_succ] at hm
+  exact ⟨p, hm, hp⟩
+
+/-- **A flat new term** ([WL] `prop:interior-groups`): the step has a new term without large-field
+regions (`exists_trivialMarks_noLargeFields`, without the marks). -/
 theorem exists_noLargeFields :
     ∃ p, (D.withNewIndex p).newTerm.label.NoLargeFields :=
-  Z.exists_noLargeFields_density (n + 1) h D.newIndex
+  D.exists_trivialMarks_noLargeFields.imp fun _ hp ↦ hp.2
 
 /-- **The flat clause at the new term** ([WL] `prop:old-regions`(ii) at the step `n + 1`): the
 regular groups of the form `F` of the new term are regular groups, with the same data

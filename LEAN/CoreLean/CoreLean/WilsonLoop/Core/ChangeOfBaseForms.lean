@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.RelativeAverageLevels
+public import CoreLean.WilsonLoop.Core.AdStableCurves
 public import CoreLean.WilsonLoop.Core.AverageGaugeField
 public import CoreLean.WilsonLoop.Core.ChangeOfBase
 public import CoreLean.WilsonLoop.Core.FinerGauge
@@ -59,16 +60,26 @@ namespace MultiscaleAverages
 variable {h m k j : ℕ} {V V' : Config N (nn h m k j)} {K : Form2 N (nn h m k j)}
   {μ ν : Fin 4} {y : Site (nn h m k (j + 1))}
 
+/-- The average of a `2`-form at a gauge field preserves every real subspace `E` which is stable
+under `Ad` of `G`, as `𝔤` and `𝔤ᶜ` are (Supplement `eq:two-form-average`). -/
+theorem Q2step_mem {E : Submodule ℝ Mat} (hE : ∀ W ∈ G.carrier, ∀ Z ∈ E, Ad W Z ∈ E)
+    (hV : IsGField G V) (hK : ∀ x : Pts h, ∀ a < 2 * h + 1, ∀ b < 2 * h + 1,
+      K μ ν (ofs (up h m k j y) (offP h x) + a • unit _ μ + b • unit _ ν) ∈ E) :
+    Q2step h m k j V K μ ν y ∈ E := by
+  have hs (n : ℕ) {Z : Mat} (hZ : Z ∈ E) : (n : ℂ)⁻¹ • Z ∈ E := by
+    have := E.smul_mem (n : ℝ)⁻¹ hZ
+    rwa [← Complex.coe_smul, ofReal_inv, ofReal_natCast] at this
+  rw [Q2step_apply, WilsonLoop.meanTransport, ← Nat.cast_pow]
+  exact hs _ (hs _ (E.sum_mem fun x _ ↦ E.sum_mem fun a ha ↦ E.sum_mem fun b hb ↦
+    hE _ (hV.hol_mem _) _ (hK x a (mem_range.1 ha) b (mem_range.1 hb))))
+
 /-- The average of a `2`-form preserves `𝔤ᶜ` (Supplement `eq:two-form-average`). -/
 theorem Q2step_mem_lieC (hG : G.LieInput) (hV : IsGField G V)
     (hK : ∀ x : Pts h, ∀ a < 2 * h + 1, ∀ b < 2 * h + 1,
       K μ ν (ofs (up h m k j y) (offP h x) + a • unit _ μ + b • unit _ ν) ∈ G.lieC) :
-    Q2step h m k j V K μ ν y ∈ G.lieC := by
-  rw [Q2step_apply, WilsonLoop.meanTransport]
-  refine (G.lieCSubmodule hG).smul_mem _ ((G.lieCSubmodule hG).smul_mem _
-    ((G.lieCSubmodule hG).sum_mem fun x _ ↦ (G.lieCSubmodule hG).sum_mem fun a ha ↦
-      (G.lieCSubmodule hG).sum_mem fun b hb ↦ ?_))
-  exact G.Ad_mem_lieC_of_mem_carrier (hV.hol_mem _) (hK x a (mem_range.1 ha) b (mem_range.1 hb))
+    Q2step h m k j V K μ ν y ∈ G.lieC :=
+  Q2step_mem (E := (G.lieCSubmodule hG).restrictScalars ℝ)
+    (fun _ hW _ hZ ↦ G.Ad_mem_lieC_of_mem_carrier hW hZ) hV hK
 
 /-- The average of a `2`-form is a `2`-form (Supplement `eq:two-form-average`). -/
 theorem Q2step_swap
@@ -94,24 +105,41 @@ theorem norm_Q2step_le (hV : V.IsGaugeField) {D : ℝ} (hD : 0 ≤ D)
     exact hK x a ha b hb
   simpa using this
 
+/-- **The averages of a `2`-form at two gauge fields which are close on the box of the plaquette**
+(Supplement `eq:two-form-average`, `prop:two-run-gradients`): the transports run along paths of at
+most `4L` bonds of the box. -/
+theorem norm_Q2step_sub_Q2step_le_of_boxR [NeZero N] (hj : j < k) (hV : V.IsGaugeField)
+    (hV' : V'.IsGaugeField) {ε D : ℝ} (hε₀ : 0 ≤ ε)
+    (hε : ∀ ρ z, z ∈ boxR (up h m k j y) (loD h) (hiD h μ ν) →
+      z + unit _ ρ ∈ boxR (up h m k j y) (loD h) (hiD h μ ν) → ‖(V ρ z : Mat) - V' ρ z‖ ≤ ε)
+    (hne : μ ≠ ν)
+    (hK : ∀ x : Pts h, ∀ a < 2 * h + 1, ∀ b < 2 * h + 1,
+      ‖K μ ν (ofs (up h m k j y) (offP h x) + a • unit _ μ + b • unit _ ν)‖ ≤ D) :
+    ‖Q2step h m k j V K μ ν y - Q2step h m k j V' K μ ν y‖ ≤ 8 * (2 * h + 1 : ℕ) * ε * D := by
+  have hD : 0 ≤ D := (norm_nonneg _).trans (hK (ctr h) 0 (by omega) 0 (by omega))
+  refine WilsonLoop.norm_Q2step_sub_map_le V V' K K LinearMap.id μ ν y (by positivity)
+    fun x a ha b hb z hz ↦ ?_
+  subst hz
+  obtain ⟨hlen, hbox⟩ := WilsonLoop.square_path_bounds hj (up h m k j y) hne x ha hb
+  have hhol := Config.norm_hol_sub_hol_le (fun b _ ↦ (val_isU hV' b).norm_le_one)
+    (fun b _ ↦ (val_isU hV b).norm_le_one)
+    fun t ht ↦ Config.norm_val_sub_val_le hV hV' hε (hbox t ht).1 (hbox t ht).2
+  refine (norm_Ad_sub_Ad_le (hol_isU hV _) (hol_isU hV' _) _).trans ?_
+  calc _ ≤ 2 * ((4 * (2 * h + 1) : ℕ) * ε) * D := by
+        gcongr
+        · exact hhol.trans (by gcongr)
+        · exact hK x a ha b hb
+    _ = _ := by push_cast; ring
+
 /-- **The averages of a `2`-form at two gauge fields** (Supplement `lem:change-of-base`(iii), the
 operators): the transports run along paths of at most `4L` bonds. -/
 theorem norm_Q2step_sub_Q2step_le [NeZero N] (hj : j < k) (hV : V.IsGaugeField)
     (hV' : V'.IsGaugeField) {ε D : ℝ} (hε : ∀ ρ z, ‖(V ρ z : Mat) - V' ρ z‖ ≤ ε) (hne : μ ≠ ν)
     (hK : ∀ x : Pts h, ∀ a < 2 * h + 1, ∀ b < 2 * h + 1,
       ‖K μ ν (ofs (up h m k j y) (offP h x) + a • unit _ μ + b • unit _ ν)‖ ≤ D) :
-    ‖Q2step h m k j V K μ ν y - Q2step h m k j V' K μ ν y‖ ≤ 8 * (2 * h + 1 : ℕ) * ε * D := by
-  have hε₀ : 0 ≤ ε := (norm_nonneg _).trans (hε 0 0)
-  have hD : 0 ≤ D := (norm_nonneg _).trans (hK (ctr h) 0 (by omega) 0 (by omega))
-  refine WilsonLoop.norm_Q2step_sub_map_le V V' K K LinearMap.id μ ν y (by positivity)
-    fun x a ha b hb z hz ↦ ?_
-  subst hz
-  have hlen := WilsonLoop.length_square_path_le hj (up h m k j y) hne x ha hb
-  refine (norm_Ad_hol_sub_le hV hV' hε _ _).trans ?_
-  calc _ ≤ 2 * ((4 * (2 * h + 1) : ℕ) * ε) * D := by
-        gcongr
-        exact hK x a ha b hb
-    _ = _ := by push_cast; ring
+    ‖Q2step h m k j V K μ ν y - Q2step h m k j V' K μ ν y‖ ≤ 8 * (2 * h + 1 : ℕ) * ε * D :=
+  norm_Q2step_sub_Q2step_le_of_boxR hj hV hV' ((norm_nonneg _).trans (hε 0 0))
+    (fun ρ z _ _ ↦ hε ρ z) hne hK
 
 end MultiscaleAverages
 
@@ -119,8 +147,8 @@ end MultiscaleAverages
 theorem RelativeAverage.blockAvg_mem_lieC (hG : G.LieInput) {n h : ℕ} [NeZero n] {V : Config N n}
     {y : Site n} (hT : ∀ x, trans V y h x ∈ G.carrier) {l : Form0 N n}
     (hl : ∀ x : Pts h, l (ofs y (offP h x)) ∈ G.lieC) : blockAvg V l y h ∈ G.lieC :=
-  (G.lieCSubmodule hG).smul_mem _ ((G.lieCSubmodule hG).sum_mem fun x _ ↦
-    G.Ad_mem_lieC_of_mem_carrier (hT x) (hl x))
+  blockAvg_mem_of_adStabilizer (W := G.lieCSubmodule hG)
+    (fun x ↦ GaugeGroup.carrier_le_adStabilizer_lieC hG (hT x)) hl
 
 /-- A block average is bounded by the supremum of the form on the block where the transports
 lie in `G` (Core `eq:block-average`). -/
@@ -155,6 +183,14 @@ theorem D0_mem_lieC (hG : G.LieInput) {n : ℕ} {a : ℂ} {U : Config N n} {ψ :
     (hψ' : ψ (x + unit n μ) ∈ G.lieC) : D0 a U ψ μ x ∈ G.lieC :=
   (G.lieCSubmodule hG).smul_mem _
     ((G.lieCSubmodule hG).sub_mem (G.Ad_mem_lieC_of_mem_carrier hU hψ') hψ)
+
+/-- `D_U A` has its values in `𝔤ᶜ` at a plaquette where the links it reads lie in `G`
+(Core `def:differences`). -/
+theorem D1_mem_lieC (hG : G.LieInput) {n : ℕ} {a : ℂ} {U : Config N n} {A : Form1 N n}
+    {μ ν : Fin 4} {x : Site n} (hU : ∀ κ, U κ x ∈ G.carrier) (hA : ∀ κ, A κ x ∈ G.lieC)
+    (hA' : ∀ κ κ', A κ (x + unit n κ') ∈ G.lieC) : D1 a U A μ ν x ∈ G.lieC :=
+  (G.lieCSubmodule hG).sub_mem (D0_mem_lieC hG (hU μ) (hA ν) (hA' ν μ))
+    (D0_mem_lieC hG (hU ν) (hA μ) (hA' μ ν))
 
 namespace WilsonLoop
 
@@ -254,6 +290,17 @@ theorem defectOn_K {z : Site Coarse} (hz : z ∈ D.nbhd) (μ ν : Fin 4) :
 
 theorem defectOn_ψ {z : Site Coarse} (hz : z ∈ D.nbhd) :
     D.defectOn.ψ z = D.based.ψ z - (averageForms D.U D.F).ψ z := ite_eq_left hz
+
+variable (D) in
+/-- The `2`-form `K₂` is the average of `K` at `U` and the form `K_Δ`. -/
+theorem based_K_eq (μ ν : Fin 4) (z : Site Coarse) : D.based.K μ ν z =
+    Q2step h m (k + 1) 0 D.U D.F.K μ ν z + D.defect.K μ ν z := (add_sub_cancel _ _).symm
+
+variable (D) in
+/-- The `0`-form `ψ₂` is the average of `ψ` at `U` and the form `ψ_Δ`. -/
+theorem based_ψ_eq (z : Site Coarse) : D.based.ψ z =
+    SequenceOperators.QpStep h m (k + 1) 0 D.U D.F.ψ z + D.defect.ψ z :=
+  (add_sub_cancel _ _).symm
 
 variable (D) in
 /-- The moved forms are the transforms of the forms at the old base. -/
@@ -379,6 +426,24 @@ theorem spacing_mul_norm_A_le : (fine).spacing 0 * ‖D.A‖ ≤
 variable (D) in
 theorem ρ_nonneg : 0 ≤ D.ρ :=
   (mul_nonneg ((fine).spacing_pos _).le (norm_nonneg _)).trans D.move
+
+variable (D) in
+/-- The two lattices share the data scale (Supplement `lem:change-of-base`(iii)).
+The fine spacing ratio is bounded by the coarse one and hence by its powers `β' ≤ 1`. The
+exponent is independent of the Hölder exponent of the data. -/
+theorem spacing_ratios {β' : ℝ} (hβ : β' ≤ 1) :
+    (fine).spacing 0 / (fine).spacing (D.j + 1) ≤ (coarse).spacing 0 / (fine).spacing (D.j + 1) ∧
+      (coarse).spacing 0 / (fine).spacing (D.j + 1) ≤ 1 ∧
+      (coarse).spacing 0 / (fine).spacing (D.j + 1) ≤
+        ((coarse).spacing 0 / (fine).spacing (D.j + 1)) ^ β' := by
+  have hr := (fine).spacing_pos (D.j + 1)
+  have ha : (coarse).spacing 0 = (fine).spacing 1 := grid_spacing 0
+  have hq := div_pos ((coarse).spacing_pos 0) hr
+  have hq' : (coarse).spacing 0 / (fine).spacing (D.j + 1) ≤ 1 :=
+    (div_le_one hr).2 (ha.trans_le ((fine).spacing_monotone (by omega)))
+  exact ⟨div_le_div_of_nonneg_right
+    (((fine).spacing_monotone (Nat.zero_le 1)).trans_eq ha.symm) hr.le, hq',
+    by simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_ge hq hq' hβ⟩
 
 /-- The plaquettes of the moved field are small as well (Supplement
 `lem:change-of-base`(iv)). -/

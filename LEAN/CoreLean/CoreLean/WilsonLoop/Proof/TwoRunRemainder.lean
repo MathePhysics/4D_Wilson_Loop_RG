@@ -28,6 +28,8 @@ and `𝐕_J` (`TwoRunStep.UnitFrame.VJ_eq`) are the same in the two runs.
   `r_M ≤ ρ`.  Neither depends on the step.
   With `r_M = ρ`, and the numbers of `exists_twoRunNumbers`, which are chosen from `L`, `G`, `β`,
   `M_w` and `κ₁`, they depend on `L`, `G`, `β`, `M_w` and `κ₁` only.
+* The numbers are assumed to satisfy `ν.IsLinearising hG`, as those of the source do; see
+  `Proof/TwoRunFineAction.lean`.
 * A cube of the step is given by its index `k` with values below any `q`.  The function of the cube
   depends on the numbers `k_ν` only, and `StepCubes.stepQ` is the number `q` of the step.
 * Part (iv) of the proposition, on the difference of the terms `𝐕_g(Y; A)`, is not stated here.
@@ -55,7 +57,7 @@ variable (hG : G.LieInput) (ν : TwoRunNumbers)
 /-- **Supplement `prop:two-run-remainder`(ii), the functions of the cubes of two runs at real
 arguments**: at a common coupling `g`, for real `s` with `|s(Δ)| ≤ e^{κ₁}` and `A` with values in
 `𝔤` and `g‖A‖_∞ ≤ c_rr`, `|f^B_□(s; A) - f^A_□(s; A)| ≤ C_rr M⁴ ε_n`. -/
-theorem exists_norm_cubeAction_data_sub_le (hGc : IsClosed G.mats) :
+theorem exists_norm_cubeAction_data_sub_le (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
     ∃ ρ > 0, ∀ rM, 0 < rM → rM ≤ ρ → ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν)
       (F : T.UnitFrame rM), T.α + T.γ ≤ c → ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT)))
       (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ) (g : ℝ)
@@ -66,7 +68,7 @@ theorem exists_norm_cubeAction_data_sub_le (hGc : IsClosed G.mats) :
           T.famA.cubeAction Yc σ s T.quadA k (F.dataA g A)‖ ≤
             C * ((T.A.L : ℝ) ^ T.m) ^ 4 * T.ε := by
   obtain ⟨ρ, hρ, H⟩ := exists_normData_dataB_le hG ν hGc
-  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_norm_cubeAction_sub_le hG ν hGc
+  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_norm_cubeAction_sub_le hG ν hGc hν
   refine ⟨ρ, hρ, fun rM hrM hrM' ↦ ?_⟩
   obtain ⟨a, ha, C, hC, H⟩ := H rM hrM hrM'
   refine ⟨min c₁ (min a (c₁ / C)), by positivity, C₁, hC₁, ?_⟩
@@ -84,7 +86,8 @@ theorem exists_norm_cubeAction_data_sub_le (hGc : IsClosed G.mats) :
 /-- **Supplement `prop:two-run-remainder`(iii), the functions of the cubes of two runs at complex
 arguments**: for `|s(Δ)| ≤ ¼ e^{κ₁}` and `A` with values in `𝔤ᶜ` and `g‖A(b)‖ ≤ ¼ c_rr` at every
 bond, `|f^B_□(s; A) - f^A_□(s; A)| ≤ C_rr M⁴ ε_n^{θ_c}`. -/
-theorem exists_norm_cubeAction_data_sub_le_complex (hGc : IsClosed G.mats) :
+theorem exists_norm_cubeAction_data_sub_le_complex (hGc : IsClosed G.mats)
+    (hν : ν.IsLinearising hG) :
     ∃ ρ > 0, ∀ rM, 0 < rM → rM ≤ ρ → ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν)
       (F : T.UnitFrame rM), T.α + T.γ ≤ c → ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT)))
       (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ) (g : ℝ)
@@ -95,7 +98,7 @@ theorem exists_norm_cubeAction_data_sub_le_complex (hGc : IsClosed G.mats) :
           T.famA.cubeAction Yc σ s T.quadA k (F.dataA g A)‖ ≤
             C * ((T.A.L : ℝ) ^ T.m) ^ 4 * T.ε ^ Complex.twoConstantsExponent := by
   obtain ⟨ρ, hρ, H⟩ := exists_normData_dataB_le hG ν hGc
-  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_norm_cubeAction_sub_le_complex hG ν hGc
+  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_norm_cubeAction_sub_le_complex hG ν hGc hν
   refine ⟨ρ, hρ, fun rM hrM hrM' ↦ ?_⟩
   obtain ⟨a, ha, C, hC, H⟩ := H rM hrM hrM'
   have hc : 0 < min c₁ (min a (c₁ / C)) := by positivity

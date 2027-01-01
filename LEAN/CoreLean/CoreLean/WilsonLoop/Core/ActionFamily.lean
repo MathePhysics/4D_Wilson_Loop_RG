@@ -494,6 +494,19 @@ theorem norm_plaq_sub_one_le_of_mem_pairSpace {P : PairSpaceParams N C G} {j : �
   rw [C.spacing_zero_div_sq_eq_inv]
   ring
 
+/-- **The family of the action is one of regular terms on the spaces of pairs of a cube system**
+(Core `lem:cell-energy`; `def:regular-terms`), for `√N α₀ ≤ ½`, with the bound
+`96 N α₀² e^{80 κ}`. -/
+theorem RegularFamily.isRegular_actionFamily_pairSpace {P : PairSpaceParams N C G} {j : ℕ}
+    {hj : j ≤ C.k} {α₀ α₁ κ : ℝ} (hα₀ : √N * α₀ ≤ 1 / 2) (hκ : 0 ≤ κ) :
+    (actionFamily N (C.pi j hj) (C.cells j hj)).IsRegular G
+      (fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀)
+      (96 * (√N * α₀) ^ 2 * Real.exp (80 * κ)) κ :=
+  isRegular_actionFamily (Nat.le_of_dvd (C.pi j hj).side_pos (CubeSystem.cells_side_dvd_pi hj))
+    hα₀ hκ fun X q hq x μ ν hμν hx ↦ by
+      have h := norm_plaq_sub_one_le_of_mem_pairSpace hq hμν.ne hx
+      rwa [← Nat.cast_pow] at h
+
 /-- **A family of regular terms of a cube system less its counterterm is one** (Core
 `lem:cell-energy`; `def:regular-terms`), for `√N α₀ ≤ ½`, with the bound
 `E₀ + 96 N |β| α₀² e^{80 κ}`. -/
@@ -503,11 +516,9 @@ theorem RegularFamily.IsRegular.subAction_pairSpace {P : PairSpaceParams N C G} 
     (hα₀ : √N * α₀ ≤ 1 / 2) (hκ : 0 ≤ κ) (β : ℂ) :
     (E.subAction β).IsRegular G
       (fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀)
-      (E₀ + ‖β‖ * (96 * (√N * α₀) ^ 2 * Real.exp (80 * κ))) κ :=
-  hE.subAction (Nat.le_of_dvd (C.pi j hj).side_pos (CubeSystem.cells_side_dvd_pi hj)) hα₀ hκ
-    (fun X q hq x μ ν hμν hx ↦ by
-      have h := norm_plaq_sub_one_le_of_mem_pairSpace hq hμν.ne hx
-      rwa [← Nat.cast_pow] at h) β
+      (E₀ + ‖β‖ * (96 * (√N * α₀) ^ 2 * Real.exp (80 * κ))) κ := by
+  have h := hE.add ((isRegular_actionFamily_pairSpace hα₀ hκ).smul (-β))
+  rwa [norm_neg] at h
 
 end CubeSystem
 

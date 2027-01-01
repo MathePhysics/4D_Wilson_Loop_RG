@@ -88,14 +88,8 @@ theorem StepFrame.IsCoefficient.isRefCoeff (hsimple : G.IsSimple) {P₀ : Derive
     exact Finset.sum_congr rfl fun y _ => finsum_congr fun X => finsum_congr fun _ => toTermFamily_levelPoint Φ.D₀ E hj X _ y
   obtain ⟨a, c₀, C₀, -, -, -, hnear⟩ := exists_hasNearBounds_toTermFamily Φ.Pd.setting.hG C.seqDom P₀ hP₀
   have han := (hnear Φ.Pd rfl hP hL hβd hj c (E (j + 1) hj) hα₀ hα₁ hE).analyticAt_polPhi
-  have hR : 27 ≤ Φ.c.minimiser.R₂ := by
-    have h1 := Φ.c.minimiser.twentyOne_mul_le_R₂
-    have h2 := Φ.c.minimiser.one_lt_L
-    omega
-  have hLe : C.L ≤ C.L ^ Φ.c.eMc := by
-    refine le_trans ?_ Φ.c.L_mul_R₂_add_one_mul_M₁_le
-    rw [mul_assoc]
-    exact Nat.le_mul_of_pos_right _ (Nat.mul_pos (Nat.succ_pos _) Φ.c.minimiser.M₁_pos)
+  have hR := Φ.c.twentySeven_le_R₂
+  have hLe := Φ.c.L_le_pow_eMc
   have hF := hE.eventually_torusTotal_eq_polPhi hK (Φ.c.fits_torus hj) hR hLe hP₀ hP hL hα₀ hα₁ c
   have hsymm := fun h : LatticeSymm (C.cellNum (j + 1)) => hE.eventually_polPhi_fieldEquiv hK (Φ.c.fits_torus hj) hR hLe hP₀ hP hL hα₀ hα₁ c (hcov h)
   -- the polarisation
@@ -142,14 +136,8 @@ theorem StepFrame.exists_isCovariantFamily {L : ℕ} (hL : 28 ≤ L) {h : ℕ} (
   subst hCL
   have : NeZero Φ.c.minimiser.R₂ := ⟨Φ.c.minimiser.R₂_pos.ne'⟩
   obtain ⟨τ, hτ, hmem⟩ := H hP₀ hpg C.eM hCe Φ.Pd.Br hα₀ hα₁
-  have hR : 27 ≤ Φ.c.minimiser.R₂ := by
-    have h1 := Φ.c.minimiser.twentyOne_mul_le_R₂
-    have h2 := Φ.c.minimiser.one_lt_L
-    omega
-  have hLe : C.L ≤ C.L ^ Φ.c.eMc := by
-    refine le_trans ?_ Φ.c.L_mul_R₂_add_one_mul_M₁_le
-    rw [mul_assoc]
-    exact Nat.le_mul_of_pos_right _ (Nat.mul_pos (Nat.succ_pos _) Φ.c.minimiser.M₁_pos)
+  have hR := Φ.c.twentySeven_le_R₂
+  have hLe := Φ.c.L_le_pow_eMc
   exact hcov.eventually_torusTotal_fieldEquiv (P := Φ.Pd) Φ.c.minimiser.a₀v_pos hE hK (Φ.c.fits_torus hj) hR hLe hP₀ hP hβd hL hτ (fun hU X => hmem C rfl rfl Φ.Pd hP rfl hj hU X) h
 
 end CoreLean.WilsonLoop

@@ -26,6 +26,8 @@ with given numbers `V(X; t)` (`DensityExpansion.HasHistoryMajorants`) and proves
 
 ## Main definitions
 
+* `DensityExpansion.labelMass` and `DensityExpansion.SameLabelMasses` give the mass at any label
+  and compare these masses across expansions.
 * `DensityExpansion.HasHistoryMajorants`: the majorants of the terms and the payment of their
   histories, with numbers `V(X; t)` for the terms `t` and the components `X` of their regions.
 
@@ -33,6 +35,7 @@ with given numbers `V(X; t)` (`DensityExpansion.HasHistoryMajorants`) and proves
 
 * `TermExpansion.mass_le_mass_regroup`, `TermExpansion.tsum_mass_regroup_mul`: the masses of the
   terms and of their groups.
+* `DensityExpansion.tsum_mass_mul_eq_tsum_labelMass` sums weighted term masses over all labels.
 * `DensityExpansion.HasHistoryMajorants.tsum_le`: the bound of the sum over the labelled terms with
   a given region.
 * `DensityExpansion.mass_le_mass_trivialTerm`: the mass of a term without large fields is at most
@@ -157,6 +160,47 @@ theorem tsum_mass_labelledTerms_mul (p : Label C n → Prop) (w : Label C n → 
       ∑' i : {i : ϱ.Index // p (ϱ.term i).label}, (ϱ.term i.1).mass * w (ϱ.term i.1).label :=
   ϱ.toTermExpansion.tsum_mass_regroup_mul ϱ.labelOf (fun ℓ ↦ p ℓ.1) fun ℓ ↦ w ℓ.1
 
+/-- The mass `Z_ℓ` of a label ([WL] `eq:term-integral`), summed over all terms with that label.
+A label absent from the expansion has mass zero. -/
+def labelMass (ϱ : DensityExpansion C G n) (ℓ : Label C n) : ℝ≥0∞ :=
+  ∑' i : {i : ϱ.Index // (ϱ.term i).label = ℓ}, (ϱ.term i).mass
+
+/-- Two expansions give the same mass to each label ([WL] `eq:term-integral`).
+Their index types and sets of labels may differ. -/
+def SameLabelMasses (ϱ ϱ' : DensityExpansion C G n) : Prop :=
+  ∀ ℓ, ϱ.labelMass ℓ = ϱ'.labelMass ℓ
+
+/-- On the labels of the expansion, `labelMass` is the mass of the corresponding labelled
+term ([WL] `sec:identity`, `eq:term-integral`). -/
+theorem mass_labelledTerms_eq_labelMass (ϱ : DensityExpansion C G n)
+    (ℓ : ϱ.labelledTerms.Index) : ϱ.labelledTerms.mass ℓ = ϱ.labelMass ℓ.1 := by
+  rw [mass_labelledTerms, labelMass]
+  exact (Equiv.subtypeEquivRight (p := fun i ↦ ϱ.labelOf i = ℓ)
+    (q := fun i : ϱ.Index ↦ (ϱ.term i).label = ℓ.1) fun _ ↦ Subtype.ext_iff).tsum_eq
+      fun i ↦ (ϱ.term i.1).mass
+
+/-- Sum the masses with a weight and a restriction depending only on the label, as in
+[WL] `prop:large-field-weight`. The sum on the right ranges over all labels satisfying `p`,
+independently of the expansion. -/
+theorem tsum_mass_mul_eq_tsum_labelMass (ϱ : DensityExpansion C G n) (p : Label C n → Prop)
+    (w : Label C n → ℝ≥0∞) :
+    ∑' i : {i : ϱ.Index // p (ϱ.term i).label}, (ϱ.term i.1).mass * w (ϱ.term i.1).label =
+      ∑' ℓ : {ℓ : Label C n // p ℓ}, ϱ.labelMass ℓ.1 * w ℓ.1 := by
+  rw [← tsum_mass_labelledTerms_mul p w]
+  let f : {ℓ : ϱ.labels // p ℓ.1} → {ℓ : Label C n // p ℓ} := fun ℓ ↦ ⟨ℓ.1.1, ℓ.2⟩
+  have hf : Function.Injective f := by
+    intro a b h
+    exact Subtype.ext (Subtype.ext (congrArg (fun z ↦ z.1) h))
+  refine Eq.trans ?_ (hf.tsum_eq (f := fun ℓ ↦ ϱ.labelMass ℓ.1 * w ℓ.1) ?_)
+  · exact tsum_congr fun ℓ ↦ congrArg (· * w ℓ.1.1) (ϱ.mass_labelledTerms_eq_labelMass ℓ.1)
+  intro ℓ h
+  by_cases hℓ : ℓ.1 ∈ ϱ.labels
+  · exact ⟨⟨⟨ℓ.1, hℓ⟩, ℓ.2⟩, rfl⟩
+  have hempty : IsEmpty {i : ϱ.Index // (ϱ.term i).label = ℓ.1} :=
+    ⟨fun i ↦ hℓ (Or.inr ⟨i.1, i.2⟩)⟩
+  have hz : ϱ.labelMass ℓ.1 = 0 := tsum_empty
+  exact (h (by simp only [hz, zero_mul])).elim
+
 /-- **The mass of a term is at most that of its labelled term**
 (`TermExpansion.mass_le_mass_regroup`). -/
 theorem mass_le_mass_labelledTerms (i : ϱ.Index) :
@@ -202,6 +246,16 @@ theorem HasHistoryMajorants.mono {Bh A A' ι μ : ℝ} {s : ℝ≥0}
     (hA : A ≤ A') : ϱ.HasHistoryMajorants hn Bh A' ι μ s V where
   mass_mul_le U hU i hi := (h.mass_mul_le U hU i hi).trans <| by
     gcongr
+  tsum_prod_le_one := h.tsum_prod_le_one
+
+/-- The majorants hold with every smaller reserve `ι` and every smaller credit `μ` of a box, with
+the same numbers `V`. -/
+theorem HasHistoryMajorants.anti_credit {Bh A ι ι' μ μ' : ℝ} {s : ℝ≥0}
+    {V : ϱ.Index → Finset (C.r n hn).Idx → ℝ≥0∞} (h : ϱ.HasHistoryMajorants hn Bh A ι' μ' s V)
+    (hι : ι ≤ ι') (hμ : μ ≤ μ') : ϱ.HasHistoryMajorants hn Bh A ι μ s V where
+  mass_mul_le U hU i hi := (h.mass_mul_le U hU i hi).trans <| by
+    gcongr
+    exact C.componentCredit_mono hn hι hμ _
   tsum_prod_le_one := h.tsum_prod_le_one
 
 end DensityExpansion

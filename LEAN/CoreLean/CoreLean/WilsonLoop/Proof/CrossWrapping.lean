@@ -8,8 +8,16 @@ public import CoreLean.WilsonLoop.Proof.RootedSums
 /-!
 # The cross and the wrapping species
 
+## Main definitions
+
+* `FullDressedLoopForm.ControlsProductionSize` asks that each recorded size bound the size
+  on the space of the current step ([WL] `def:dressed-loop`(vii), `lem:cross-wrapping`(ii)).
+
 ## Main statements
 
+* `TermGroup.one_le_expDecay_mul_exp_of_isCross` and `one_le_exp_mul_exp_of_not_embeds` compare
+  a reserve `a σ(W)` with the separation of the loops and with the period, when the domain
+  has at most `u σ(W)` cubes.
 * `DressedLoopForm.crossProduction_le` and `wrapProduction_le` spend the extra exponential
   of [WL] `cor:production-bound` on the distance between loops and the period respectively.
 * `DressedLoopForm.HasWeightedSpeciesProduction.tsum_species_le` counts earlier traversals inside
@@ -41,12 +49,20 @@ namespace CoreLean.WilsonLoop
 
 open Blocks Cubes CubeGrid
 
+/-- **The recorded sizes bound the sizes on the space of the step** ([WL]
+`def:dressed-loop`(vii)): `‖Y_W‖_{(n)} + |c_W| ≤ S_W` for every group `W` of the form, with the
+supremum over the space of the current step `n` and the recorded size `S_W`. -/
+def FullDressedLoopForm.ControlsProductionSize {N : ℕ} {G : GaugeGroup N} {C : CubeSystem}
+    {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)} {d : κ → ℕ}
+    {n : ℕ} {v : CoreTerm C G n} (H : FullDressedLoopForm v γ (d := d)) : Prop :=
+  ∀ V ∈ H.groups, H.productionSize V ≤ H.madeSize V
+
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
-  {k : ℕ} {hk : k ≤ C.k}
+  {k : ℕ}
 
 namespace TermGroup
 
-variable (W : TermGroup C γ hk)
+variable {hk : k ≤ C.k} (W : TermGroup C γ hk)
 
 /-- A fine bond of an interval starts in the domain ([WL] `lem:cross-wrapping`(i)). -/
 theorem site_mem_unionSites_domain {q : Σ i, Fin (γ i).length} (hq : q ∈ W.2.places) :
@@ -147,6 +163,62 @@ theorem tsum_generation_le (hjk : j ≤ k)
 
 end TermGroup
 
+namespace TermGroup
+
+/-! ### Paying for the separation and the period -/
+
+variable {D : ℕ∞} {νx : ℝ} {hk : k ≤ C.k} (W : TermGroup C γ hk) {a u : ℝ}
+
+/-- The size comparison in [WL] `lem:cross-wrapping`(i). If each cube accounts for at
+most `z` units of length of side `s`, the reserve `a σ` pays for rate `a / (z u)`. -/
+private theorem one_le_exp_mul_exp_of_le_card_domain_mul {n : ℕ} {s z r : ℝ}
+    (ha : 0 ≤ a) (hu : 0 < u) (hs : 0 < s) (hz : 0 < z)
+    (hσ : (#W.2.domain : ℝ) ≤ u * W.2.size)
+    (hn : (n : ℝ) ≤ z * s * #W.2.domain) (hr : r ≤ a / (z * u)) :
+    1 ≤ Real.exp (-(r * n / s)) * Real.exp (a * W.2.size) := by
+  rw [← Real.exp_add, Real.one_le_exp_iff, add_comm, ← sub_eq_add_neg, sub_nonneg,
+    div_le_iff₀ hs]
+  calc
+    _ ≤ a / (z * u) * (z * s * (u * W.2.size)) :=
+      mul_le_mul hr (hn.trans (mul_le_mul_of_nonneg_left hσ (by positivity)))
+        (by positivity) (by positivity)
+    _ = _ := by field_simp
+
+/-- A connected cross group made at `p` pays for separation in fine bonds in
+[WL] `lem:cross-wrapping`(i). Its existence forces the separation to be finite. -/
+theorem one_le_expDecay_mul_exp_of_isCross {p : (κ × ℕ) ⊕ (C.pi k hk).Idx}
+    (hp : W.IsMadeAt p) (hX : IsTouchConn W.2.domain) (hx : W.2.IsCross)
+    (hD : ∀ i i', i ≠ i' → ∀ q q', D ≤ dinf ((γ i).get q).site ((γ i').get q').site)
+    (ha : 0 ≤ a) (hu : 0 < u) (hσ : (#W.2.domain : ℝ) ≤ u * W.2.size)
+    (hν : νx ≤ a / u) :
+    1 ≤ expDecay (νx / (C.M * (C.L : ℝ) ^ k)) D * Real.exp (a * W.2.size) := by
+  have hd := W.le_card_domain_mul_side_of_isCross hX hx hD
+  obtain ⟨m, rfl⟩ := ENat.ne_top_iff_exists.1
+    (ne_top_of_le_ne_top (ENat.natCast_ne_top _) hd)
+  rw [CubeSystem.pi_side, hp.1] at hd
+  have hM : 0 < C.M := pow_pos C.L_pos _
+  have hL := C.L_pos
+  rw [expDecay_natCast, div_mul_eq_mul_div]
+  refine W.one_le_exp_mul_exp_of_le_card_domain_mul ha hu (by positivity) one_pos hσ ?_ ?_
+  · rw [one_mul, mul_comm]
+    exact_mod_cast hd
+  · rwa [one_mul]
+
+/-- A connected non-cross group made at `p` which fails to embed pays for the shortest
+period in [WL] `lem:cross-wrapping`(i), with the factor `7 C_box` in the rate. -/
+theorem one_le_exp_mul_exp_of_not_embeds {p : (κ × ℕ) ⊕ (C.pi k hk).Idx} {r : ℝ}
+    (hp : W.IsMadeAt p) (hX : IsTouchConn W.2.domain) (hx : ¬W.2.IsCross) (he : ¬W.Embeds)
+    (ha : 0 ≤ a) (hu : 0 < u) (hσ : (#W.2.domain : ℝ) ≤ u * W.2.size)
+    (hr : r ≤ a / (7 * boxConstant * u)) :
+    1 ≤ Real.exp (-(r * C.cellNum k / C.M)) * Real.exp (a * W.2.size) := by
+  have hn := W.cellNum_le_of_not_embeds hX hx he
+  rw [hp.1] at hn
+  have hM : 0 < C.M := pow_pos C.L_pos _
+  exact W.one_le_exp_mul_exp_of_le_card_domain_mul ha hu (by positivity)
+    (by norm_num [boxConstant]) hσ (by exact_mod_cast hn) hr
+
+end TermGroup
+
 variable {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ} {Λ : ℝ}
   {c : DressedLoopConstants Λ} {F : DressedLoopForm t γ (d := d)}
 
@@ -196,22 +268,9 @@ theorem crossProduction_le (h : F.HasEnhancedProduction c p B) {D : ℕ∞}
       ENNReal.ofReal (B * expDecay (νx / (C.M * (C.L : ℝ) ^ k)) D) := by
   refine h.tsum_le (P := {W | F.IsCrossSpecies W}) (expDecay_nonneg _ _)
     (fun _ hW ↦ hW.1) fun W hW hp hX hσ ↦ ?_
-  have hd := W.le_card_domain_mul_side_of_isCross hX hW.2.2 hD
-  obtain ⟨m, rfl⟩ := ENat.ne_top_iff_exists.1
-    (ne_top_of_le_ne_top (ENat.natCast_ne_top _) hd)
-  rw [expDecay_natCast, ← Real.exp_add, Real.one_le_exp_iff, add_comm, ← sub_eq_add_neg, sub_nonneg]
-  rw [CubeSystem.pi_side, hp.1] at hd
-  have hm : (m : ℝ) ≤ #W.2.domain * ((C.M : ℝ) * (C.L : ℝ) ^ k) := by exact_mod_cast hd
-  have hM : 0 < C.M := pow_pos C.L_pos _
-  have hL := C.L_pos
-  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-  have hν' := c.ν_pos
-  calc
-    _ ≤ 7 / 16 * c.ν * m := mul_le_mul_of_nonneg_right hν (by positivity)
-    _ ≤ 7 / 16 * c.ν * (W.2.size * (C.M * (C.L : ℝ) ^ k)) :=
-      mul_le_mul_of_nonneg_left (hm.trans (mul_le_mul_of_nonneg_right hσ (by positivity)))
-        (by positivity)
-    _ = _ := (mul_assoc _ _ _).symm
+  have := c.ν_pos
+  exact W.one_le_expDecay_mul_exp_of_isCross hp hX hW.2.2 hD (by positivity) one_pos
+    (by rwa [one_mul]) (by rwa [div_one])
 
 /-- [WL] `lem:cross-wrapping`(i), second line of `eq:species-production`. -/
 theorem wrapProduction_le (h : F.HasEnhancedProduction c p B)
@@ -220,20 +279,10 @@ theorem wrapProduction_le (h : F.HasEnhancedProduction c p B)
       ENNReal.ofReal (B * Real.exp (-(c.catt * C.cellNum k / C.M))) := by
   refine h.tsum_le (P := {W | F.IsWrappingSpecies W}) (Real.exp_pos _).le
     (fun _ hW ↦ hW.1) fun W hW hp hX hσ ↦ ?_
-  have hn := W.cellNum_le_of_not_embeds hX hW.2.2.1 hW.2.2.2
-  rw [hp.1] at hn
-  have hn' : (C.cellNum k : ℝ) ≤ 7 * boxConstant * C.M * (#W.2.domain : ℝ) := by
-    exact_mod_cast hn
-  have hM : 0 < C.M := pow_pos C.L_pos _
-  have hB : 0 < boxConstant := by norm_num [boxConstant]
-  have hν := c.ν_pos
-  rw [← Real.exp_add, Real.one_le_exp_iff, add_comm, ← sub_eq_add_neg, sub_nonneg,
-    div_le_iff₀ (by positivity)]
-  calc
-    _ ≤ c.ν / (16 * boxConstant) * (7 * boxConstant * C.M * W.2.size) :=
-      mul_le_mul hc (hn'.trans (mul_le_mul_of_nonneg_left hσ (by positivity)))
-        (by positivity) (by positivity)
-    _ = _ := by field_simp
+  have := c.ν_pos
+  refine W.one_le_exp_mul_exp_of_not_embeds hp hX hW.2.2.1 hW.2.2.2 (by positivity)
+    one_pos (by rwa [one_mul]) ?_
+  exact hc.trans_eq (by ring)
 
 /-! ### Production at earlier steps -/
 
@@ -256,6 +305,30 @@ abbrev HasSpeciesProduction (P : Set (TermGroup C γ t.label.ord_le)) (b : ℕ �
 
 end DressedLoopForm
 
+/-- The supremum over the space of the step is at most the supremum over the production domain
+([WL] `eq:production-space`), if the pairs of the space of the step restrict into that domain. The
+form is not assumed to lie in any class. -/
+theorem FullDressedLoopForm.stepNorm_le_productionSup
+    (H : FullDressedLoopForm t γ (d := d)) (bs : ℕ → DressedLoopBounds)
+    {W : TermGroup C γ t.label.ord_le}
+    (hinc : ∀ q ∈ H.stepSpace,
+      (q.1.restrict (subset_univ _), q.2) ∈ H.productionSpace c bs W) :
+    H.stepNorm W ≤ H.productionSup c bs W :=
+  H.toDressedLoopForm.insertionSup_le fun q hq ↦
+    H.enorm_insertion_le_productionSup c bs (p := (q.1.restrict (subset_univ _), q.2)) (hinc q hq)
+
+/-- The size read on the space of the step is at most the supremum over the production domain
+plus `|c_W|` ([WL] `eq:production-space`, `def:dressed-loop`(vii)), if the pairs of the space of
+the step restrict into that domain. The form is not assumed to lie in any class. -/
+theorem FullDressedLoopForm.productionSize_le_productionSup_add
+    (H : FullDressedLoopForm t γ (d := d)) (bs : ℕ → DressedLoopBounds)
+    {W : TermGroup C γ t.label.ord_le}
+    (hinc : ∀ q ∈ H.stepSpace,
+      (q.1.restrict (subset_univ _), q.2) ∈ H.productionSpace c bs W) :
+    H.productionSize W ≤ H.productionSup c bs W + ‖H.subtracted W‖ₑ := by
+  rw [DressedLoopForm.productionSize_eq]
+  exact add_le_add (H.stepNorm_le_productionSup bs hinc) le_rfl
+
 /-- A sufficient condition for the size comparison in [WL] `lem:cross-wrapping`(ii).
 It suffices that the current points restrict into `eq:production-space`. -/
 theorem FullDressedLoopForm.IsFullyDressed.productionSize_le_madeSize [Fintype κ]
@@ -264,12 +337,8 @@ theorem FullDressedLoopForm.IsFullyDressed.productionSize_le_madeSize [Fintype �
     (h : H.IsFullyDressed π c bs a hG) {W : TermGroup C γ t.label.ord_le} (hW : W ∈ H.groups)
     (hinc : ∀ q ∈ H.stepSpace,
       (q.1.restrict (subset_univ _), q.2) ∈ H.productionSpace c bs W) :
-    H.productionSize W ≤ H.madeSize W := by
-  rw [DressedLoopForm.productionSize_eq]
-  refine (add_le_add ?_ le_rfl).trans (h.productionSup_add_le W hW)
-  refine H.toDressedLoopForm.insertionSup_le (S := H.stepSpace) (W := W) fun q hq ↦ ?_
-  exact H.enorm_insertion_le_productionSup c bs (W := W)
-    (p := (q.1.restrict (subset_univ _), q.2)) (hinc q hq)
+    H.productionSize W ≤ H.madeSize W :=
+  (H.productionSize_le_productionSup_add bs hinc).trans (h.productionSup_add_le W hW)
 
 /-- [WL] `lem:cross-wrapping`(ii), second inequality of `eq:species-sums`.
 Use `r D = ν_× d_k / M` or `c_att N_min / M`. The ratio condition is the iterated
@@ -480,7 +549,7 @@ theorem FullDressedLoopForm.IsFullyDressed.hasWeightedSpeciesProduction [Fintype
     {π : ∀ i, UnitaryRep G (d i)} {H : FullDressedLoopForm t γ (d := d)}
     {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
     (h : H.IsFullyDressed π c bs a hG) (hZ : t.label.NoLargeFields)
-    (hsize : ∀ W ∈ H.groups, H.productionSize W ≤ H.madeSize W) :
+    (hsize : H.ControlsProductionSize) :
     H.toDressedLoopForm.HasWeightedSpeciesProduction c {W | H.IsCrossSpecies W}
       (fun j ↦ (bs j).crossProductionBound) ∧
     H.toDressedLoopForm.HasWeightedSpeciesProduction c {W | H.IsWrappingSpecies W}
@@ -498,7 +567,7 @@ theorem FullDressedLoopForm.IsFullyDressed.hasSpeciesProduction [Fintype κ]
     {π : ∀ i, UnitaryRep G (d i)} {H : FullDressedLoopForm t γ (d := d)}
     {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
     (h : H.IsFullyDressed π c bs a hG) (hZ : t.label.NoLargeFields)
-    (hsize : ∀ W ∈ H.groups, H.productionSize W ≤ H.madeSize W) :
+    (hsize : H.ControlsProductionSize) :
     H.toDressedLoopForm.HasSpeciesProduction c {W | H.IsCrossSpecies W}
       (fun j ↦ (bs j).crossProductionBound) ∧
     H.toDressedLoopForm.HasSpeciesProduction c {W | H.IsWrappingSpecies W}

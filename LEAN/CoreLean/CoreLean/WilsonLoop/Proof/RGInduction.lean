@@ -21,8 +21,14 @@ torus size and level, the labelled terms of its run at the stopping step with th
 §9–§11 (`RGConstruction.HasTwoRunTermBounds`: `lem:matched-decomposition`, `cor:unmatched-old`,
 the matched pairs of `sec:cauchy-proof`, the bound of the constants).
 
-From it, `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingEstimates_of_window`
-(`Proof/Construction.lean`) follows by
+**Not used by the main theorem.**  `CoreLean.WilsonLoop.boundAndLimit` rests on
+`CoreLean.WilsonLoop.exists_isWLConstruction_stoppingEstimates_of_window`
+(`Proof/Construction.lean`), which is proved with a summed loop in the place of the carried loop of
+the run (`exists_eventually_hasStoppingEstimates_hasTwoRunTermBounds_of_hasDensities`,
+`Proof/SummedStoppingEstimates.lean`).  The statements of this file are the same estimates with the
+bounds of [WL] `lem:term-bound` for the carried loop itself.
+
+`exists_isWLConstruction_stoppingEstimates_of_window` also follows from the theorem of this file by
 `ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates.hasStoppingEstimates`, which reads
 off the convex
 combination of the stopping identity (`StoppingTerms.toStoppingCombination`) and proves the lower
@@ -206,7 +212,10 @@ over the families).
 Proved from its three parts (`Proof/StoppingTermSteps.lean`), with the constants `C_P = 2`, `C_w`
 and `B_h = 2 C_w + 4` of the large-field weights (`LargeFieldConstants.ofWeightConstant`):
 `eq:two-integrals`, `lem:term-bound` with the leading words, and `prop:large-field-weight`
-(`ZeroCouplingSetting.WLConstruction.HasStoppingValue.hasStoppingTermEstimates`). -/
+(`ZeroCouplingSetting.WLConstruction.HasStoppingValue.hasStoppingTermEstimates`).
+
+The main theorem does not use this statement, but the form with a summed loop
+(`exists_eventually_hasStoppingEstimates_hasTwoRunTermBounds_of_hasDensities`). -/
 theorem exists_eventually_hasStoppingTermEstimates_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -274,7 +283,10 @@ the estimates at the stopping step (`Proof/StoppingTermSteps.lean`: `eq:two-inte
 `lem:term-bound`, `prop:large-field-weight`) and two parts on the two runs
 (`Proof/TwoRunTermSteps.lean`: `lem:matched-decomposition`, and `thm:lf-comparison` with
 `prop:stopping-shells`), by
-`ZeroCouplingSetting.WLConstruction.HasStoppingValue.hasTwoRunTermBounds`. -/
+`ZeroCouplingSetting.WLConstruction.HasStoppingValue.hasTwoRunTermBounds`.
+
+The main theorem does not use this statement, but the form with a summed loop
+(`exists_eventually_hasStoppingEstimates_hasTwoRunTermBounds_of_hasDensities`). -/
 theorem exists_eventually_hasTwoRunTermBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -323,7 +335,9 @@ bound `γ_♯` below a bound `γ_♯⁰`, at constants with the conditions of [W
 the two thresholds (`exists_isWLConstruction_hasDensities_of_window`,
 `ForallWLConstantsBeyond.and`), and so has the two families of estimates for `γ_♯` below their
 bounds; the bound `γ_♯` of this statement is the least of the three
-(`ZeroCouplingSetting.ExistsWLConstructionBelow.and_of_forall`). -/
+(`ZeroCouplingSetting.ExistsWLConstructionBelow.and_of_forall`).
+
+The main theorem does not use this statement (module docstring). -/
 theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)

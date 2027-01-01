@@ -11,6 +11,8 @@ public import CoreLean.WilsonLoop.Proof.TermConstituents
 * `IsStepLoops.exists_mem_bondCubes_of_mem_traversalFill` proves that filling gaps
   in one traversal adds no cubes ([WL] `lem:group-covering`(iii)).
 * `IsStepLoops.dinf_le_of_mem_traversalSites` bounds the diameter of one traversal.
+* `InsertionGroup.reachIndex_le_of_diameter`, `InsertionGroup.comparisonRadius_le_of_diameter`
+  and `InsertionGroup.extentRadius_le_of_diameter` use the diameter of the fine sites.
 * `InsertionGroup.reachIndex_le_div_add_one` and `InsertionGroup.extent_le_of_isTouchConn`
   bound the comparison radii and the extent in terms of the number of cubes of the domain.
 
@@ -19,7 +21,8 @@ public import CoreLean.WilsonLoop.Proof.TermConstituents
 Each traversal of an interval has a fine site in the domain. Thus in fine units the
 diameter bound `N * side` of `lem:coarse-cubes` suffices for the first reach. The comparison
 ball adds at most three increments and changing the centre costs at most one traversal
-in addition to the diameter.
+in addition to the diameter. Keeping the diameter in fine bonds also applies to the
+regular groups of Supplement `prop:operation-groups`(iv), independently of the cube count.
 
 ## References
 
@@ -44,6 +47,14 @@ theorem CubeSystem.pi_side_div_M {C : CubeSystem} {j : ℕ} (hj : j ≤ C.k) :
 theorem Cubes.touch_of_eq_or_adj {x y : Fin 4 → ZMod n}
     (h : x = y ∨ (wallGraph (ZMod n)).Adj x y) : Cubes.Touch x y :=
   h.elim (fun e ↦ by rw [e]; exact Cubes.near_refl _ _) Cubes.touch_of_adj
+
+/-- **The end cubes of a bond lie in the enlargement of every set of cubes which contains one of
+them**: they are equal or share a wall ([WL] `lem:group-covering`(i)). -/
+theorem CubeGrid.bondCubes_subset_enlarge (g : CubeGrid n) {b : Bond n} {Δ : g.Idx}
+    {X : Finset g.Idx} (hb : Δ ∈ g.bondCubes b) (hX : Δ ∈ X) :
+    g.bondCubes b ⊆ Cubes.enlarge X := fun _ hΔ' ↦
+  Cubes.mem_enlarge.2 ⟨Δ, hX, Cubes.touch_of_eq_or_adj
+    (or_iff_not_imp_left.2 (g.isClique_bondCubes b hb hΔ'))⟩
 
 private theorem blockIdx_between {d i : ℕ} (hd : d ≤ s) (hi : i ≤ d) (x : ZMod n)
     (h : s * m = n) : blockIdx s m (x + (i : ZMod n)) = blockIdx s m x ∨
@@ -182,61 +193,81 @@ theorem exists_site_mem_domain (ht : t ∈ W.traversals M) :
   exact ⟨((γ p.1).get p.2).site, mem_biUnion.2 ⟨p.2, by simp, by simp⟩,
     W.bondCubes_subset_domain hp (CubeGrid.cubeOf_site_mem_bondCubes _)⟩
 
-/-- The least reach index is bounded by rounding up the number of cubes in units of
-`C_box` ([WL] `lem:group-covering`(iv)). -/
+variable {D : ℕ}
+
+/-- The first reach of a traversal from a fine-site diameter bound. In the proof of
+[WL] `lem:group-covering`(iv), count whole cube sides before rounding to a positive index. -/
+theorem reachIndex_le_of_diameter (hg : g.side = M * s)
+    (hD : dinfDiam (g.unionSites W.domain) ≤ D) (ht : t ∈ W.traversals M) :
+    W.reachIndex M (boxConstant * M) t ≤ D / g.side / boxConstant + 1 := by
+  obtain ⟨x, hx, hxd⟩ := exists_site_mem_domain ht
+  refine Nat.sInf_le ⟨Nat.le_add_left _ _, fun y hy ↦ mem_siteNbhd.2 ⟨x, hx, ?_⟩⟩
+  refine ((dinf_le_dinfDiam hy (CubeGrid.mem_unionSites.2 hxd)).trans hD).trans ?_
+  have hside : M * (g.side / M) = g.side := Nat.mul_div_cancel' ⟨s, hg⟩
+  rw [mul_right_comm boxConstant M, mul_assoc _ M, hside]
+  have hB : 0 < boxConstant := by norm_num [boxConstant]
+  have hlt := (Nat.div_lt_iff_lt_mul g.side_pos).1 (Nat.lt_mul_div_succ (D / g.side) hB)
+  exact hlt.le.trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.le_succ _)))
+
+/-- The radius of each comparison region in fine bonds ([WL] `lem:group-covering`(iv)).
+Only the three box increments are added to the diameter. -/
+theorem comparisonRadius_le_of_diameter (hg : g.side = M * s)
+    (hD : dinfDiam (g.unionSites W.domain) ≤ D) (ht : t ∈ W.traversals M) :
+    boxConstant * M * (W.reachIndex M (boxConstant * M) t + 2) * (g.side / M) ≤
+      D + 3 * boxConstant * g.side := by
+  have hside : M * (g.side / M) = g.side := Nat.mul_div_cancel' ⟨s, hg⟩
+  rw [mul_right_comm boxConstant M, mul_assoc _ M, hside]
+  calc _
+      ≤ boxConstant * (D / g.side / boxConstant + 1 + 2) * g.side := by
+        gcongr
+        exact reachIndex_le_of_diameter hg hD ht
+    _ = boxConstant * (D / g.side / boxConstant) * g.side + 3 * boxConstant * g.side := by
+        ring
+    _ ≤ _ := Nat.add_le_add_right
+        ((Nat.mul_le_mul_right _ (Nat.mul_div_le _ _)).trans (Nat.div_mul_le_self _ _)) _
+
+/-- The extent radius in fine bonds from the diameter of the whole domain
+([WL] `lem:group-covering`(iv), Supplement `prop:operation-groups`(iv)). Changing traversals
+costs at most a traversal length and one further diameter. -/
+theorem extentRadius_le_of_diameter [Finite κ] (hg : g.side = M * s)
+    (hγ : IsStepLoops γ s m h ℓ Λ a) (hD : dinfDiam (g.unionSites W.domain) ≤ D) :
+    W.extentRadius M (boxConstant * M) ≤ 2 * D + (3 * boxConstant + 1) * g.side := by
+  have hM : 0 < M := Nat.pos_of_mul_pos_right (hg ▸ g.side_pos : 0 < M * s)
+  have hd : g.side / M = s := by rw [hg, Nat.mul_div_cancel_left _ hM]
+  have hl : s ≤ g.side := by rw [hg]; exact Nat.le_mul_of_pos_left _ hM
+  refine Nat.sInf_le fun t ht z hz ↦ ?_
+  obtain ⟨x, hx, hxd⟩ := exists_site_mem_domain ht
+  refine mem_siteNbhd.2 ⟨x, hx, ?_⟩
+  have hdist := fun y hy ↦ dinfDiam_le_iff.1 hD y hy x (CubeGrid.mem_unionSites.2 hxd)
+  rcases mem_union.1 hz with hz | hz
+  · exact (hdist z hz).trans (by omega)
+  obtain ⟨u, hu, hzu⟩ := mem_biUnion.1 hz
+  obtain ⟨v, hv, hzv⟩ := mem_siteNbhd.1 hzu
+  obtain ⟨y, hy, hyd⟩ := exists_site_mem_domain hu
+  rw [hd] at hv hy
+  have hvy := hγ.dinf_le_of_mem_traversalSites hv hy
+  have hyx := hdist y (CubeGrid.mem_unionSites.2 hyd)
+  have hzv' := hzv.trans (comparisonRadius_le_of_diameter hg hD hu)
+  rw [add_mul, one_mul]
+  exact (dinf_triangle z y x).trans
+    ((Nat.add_le_add_right (dinf_triangle z v y) _).trans (by omega))
+
+/-- The least reach index from the number of cubes in a connected domain
+([WL] `lem:group-covering`(iv)). -/
 theorem reachIndex_le_div_add_one (hg : g.side = M * s) (hW : Cubes.IsTouchConn W.domain)
     (ht : t ∈ W.traversals M) :
     W.reachIndex M (boxConstant * M) t ≤ #W.domain / boxConstant + 1 := by
-  have hM : 0 < M := Nat.pos_of_mul_pos_right (hg ▸ g.side_pos : 0 < M * s)
-  obtain ⟨x, hx, hxd⟩ := exists_site_mem_domain ht
-  refine Nat.sInf_le ⟨Nat.le_add_left _ _, fun y hy ↦ mem_siteNbhd.2 ⟨x, hx, ?_⟩⟩
-  refine (hW.dinf_le_card_mul_side (CubeGrid.mem_unionSites.1 hy) hxd).trans ?_
-  rw [hg, Nat.mul_div_cancel_left _ hM]
-  have hN := Nat.lt_mul_div_succ (#W.domain) (by unfold boxConstant; norm_num : 0 < boxConstant)
-  calc #W.domain * (M * s)
-      ≤ boxConstant * (#W.domain / boxConstant + 1) * (M * s) := Nat.mul_le_mul_right _ hN.le
-    _ ≤ boxConstant * M * (#W.domain / boxConstant + 1 + 1) * s := by
-      rw [Nat.mul_add _ (#W.domain / boxConstant + 1) 1, Nat.add_mul]
-      exact le_add_right (by apply le_of_eq; ring)
+  simpa only [Nat.mul_div_cancel _ g.side_pos] using
+    reachIndex_le_of_diameter hg hW.dinfDiam_unionSites_le ht
 
 /-- **[WL] `lem:group-covering`(iv), extent**, for any insertion group with a connected
 domain, on the loops of a step. -/
 theorem extent_le_of_isTouchConn [Finite κ] (hg : g.side = M * s)
     (hγ : IsStepLoops γ s m h ℓ Λ a) (hW : Cubes.IsTouchConn W.domain) :
     W.extent M (boxConstant * M) ≤ 2 * (#W.domain : ℝ) + 3 * boxConstant + 1 := by
-  have hM : 0 < M := Nat.pos_of_mul_pos_right (hg ▸ g.side_pos : 0 < M * s)
-  have hd : g.side / M = s := by rw [hg, Nat.mul_div_cancel_left _ hM]
-  have hside : M * (g.side / M) = g.side := by rw [hd, ← hg]
-  have hl : s ≤ g.side := by rw [hg]; exact Nat.le_mul_of_pos_left _ hM
-  have hrad (u) (hu : u ∈ W.traversals M) :
-      boxConstant * M * (W.reachIndex M (boxConstant * M) u + 2) * (g.side / M) ≤
-        (#W.domain + 3 * boxConstant) * g.side := by
-    rw [hd, hg]
-    calc _
-        ≤ boxConstant * M * (#W.domain / boxConstant + 1 + 2) * s := by
-          gcongr
-          exact reachIndex_le_div_add_one hg hW hu
-      _ = (boxConstant * (#W.domain / boxConstant) + 3 * boxConstant) * (M * s) := by ring
-      _ ≤ _ := by gcongr; exact Nat.mul_div_le _ _
-  have hb : W.extentRadius M (boxConstant * M) ≤
-      (2 * #W.domain + 3 * boxConstant + 1) * g.side := by
-    refine Nat.sInf_le fun t ht z hz ↦ ?_
-    obtain ⟨x, hx, hxd⟩ := exists_site_mem_domain ht
-    refine mem_siteNbhd.2 ⟨x, hx, ?_⟩
-    rw [add_mul, add_mul, mul_assoc 2, one_mul]
-    rcases mem_union.1 hz with hz | hz
-    · have := hW.dinf_le_card_mul_side (CubeGrid.mem_unionSites.1 hz) hxd
-      omega
-    obtain ⟨u, hu, hzu⟩ := mem_biUnion.1 hz
-    obtain ⟨y, hy, hyd⟩ := exists_site_mem_domain hu
-    obtain ⟨v, hv, hzv⟩ := mem_siteNbhd.1 hzu
-    rw [hd] at hv hy
-    have hvy := hγ.dinf_le_of_mem_traversalSites hv hy
-    have hyx := hW.dinf_le_card_mul_side hyd hxd
-    have hzv' := hzv.trans (hrad u hu)
-    rw [add_mul] at hzv'
-    exact (dinf_triangle z y x).trans
-      ((Nat.add_le_add_right (dinf_triangle z v y) _).trans (by omega))
+  have hb := extentRadius_le_of_diameter hg hγ hW.dinfDiam_unionSites_le
+  rw [← mul_assoc, ← add_mul, ← add_assoc] at hb
+  have hside : M * (g.side / M) = g.side := Nat.mul_div_cancel' ⟨s, hg⟩
   rw [extent, hside, div_le_iff₀ (by exact_mod_cast g.side_pos : (0 : ℝ) < g.side)]
   exact_mod_cast hb
 

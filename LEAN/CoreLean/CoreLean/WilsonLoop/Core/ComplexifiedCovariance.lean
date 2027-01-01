@@ -12,7 +12,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.RepresentationExtension
 
 [WL] `lem:complexified-covariance`: let `F` be a holomorphic function of the pairs `q = (𝐔, 𝐉)` on
 the bonds of `X`, with values in the linear maps of the space of a representation `π` of `G`, on a
-set `𝒟` invariant under the gauge transformations with values in `G`, and let
+set `𝒟` invariant under the small gauge transformations with values in `G`, and let
 `F(q^v) = π(v(x)) F(q) π(v(x'))⁻¹` for these.  Then the same law holds for a gauge transformation
 `u_1` with values in `G^c` which a continuous path `u_t`, with `u_0 = 1` and `q^{u_t} ∈ 𝒟`, joins to
 the identity.  At complex elements `π` is read through its holomorphic extension to `G^c`
@@ -22,6 +22,9 @@ the identity.  At complex elements `π` is read through its holomorphic extensio
 
 * `CoreLean.WilsonLoop.PairOn.IsGaugeCovariant`: the covariance law
   `F(q^v) = π(v(x)) F(q) π(v(x'))⁻¹` under the gauge transformations with values in `G`.
+
+* `CoreLean.WilsonLoop.PairOn.IsLocallyGaugeInvariant`: the invariance of a set of pairs under the
+  small gauge transformations with values in `G`.
 
 ## Main statements
 
@@ -49,11 +52,15 @@ the identity.  At complex elements `π` is read through its holomorphic extensio
   lattices.
 * [WL] takes `𝒟` open.  `PairOn.HolomorphicOn` asks for a holomorphic extension of `F` to an open
   subset of the manifold of the pairs which contains `𝒟`, so that this is not needed.
+* [WL] takes `𝒟` invariant under all gauge transformations with values in `G`.  Only the small ones
+  are used (`PairOn.IsLocallyGaugeInvariant`), so the lemma applies to the set `𝒮_n(U)` of
+  `eq:space-of-step` about one configuration `U`.
 * The conditions on the path are asked at the sites of `X` only.
 * The lemma is stated as in [WL], for one matrix-valued function of the pair and one pair of sites
   `x, x'`.  The insertions of the dressed loops are tensor-valued, over several intervals, and
-  depend on outer variables which a gauge transformation moves too (`IsCovariantInsertion`).  The
-  form of the lemma for them comes with its use in [WL] `prop:one-carried`.
+  depend on outer variables which a gauge transformation moves too (`IsCovariantInsertion`).  For
+  one interval and the outer variables zero the lemma is used in
+  `PairOn.HolomorphicOn.norm_le_of_path` ([WL] `prop:one-carried`).
 
 ## References
 
@@ -147,6 +154,28 @@ def IsGaugeCovariant (π : UnitaryRep G d) (x x' : Site n) (D : Set (PairOn N X)
   ∀ v : GaugeTransform G.carrier n, ∀ q ∈ D, F (GaugeTransform.map G.carrier.subtype v • q) =
     (π (v x) : Matrix (Fin d) (Fin d) ℂ) * F q * (π (v x')⁻¹ : Matrix (Fin d) (Fin d) ℂ)
 
+variable (G) in
+/-- **A set of pairs which is invariant under the small gauge transformations with values in `G`**:
+with a pair `p` it contains the transforms `p^{e^{iλ}}` for the `λ` with values in `𝔤` near `0`.
+This is what [WL] `lem:complexified-covariance` uses of the invariance of its set; the set
+`𝒮_n(U)` of `eq:space-of-step` about one configuration `U` has this property, and is not invariant
+under all gauge transformations. -/
+def IsLocallyGaugeInvariant (D : Set (PairOn N X)) : Prop :=
+  ∀ p ∈ D, ∀ᶠ l : Site n → Mat in 𝓝 0, (∀ y, l y ∈ G.lie) → (p.gauge fun y ↦ expU (I • l y)) ∈ D
+
+/-- The transform by `e^{iλ}`, `λ` with values in `𝔤`, is the action of a gauge transformation with
+values in `G`. -/
+theorem exists_map_smul_eq_gauge_expU (p : PairOn N X) {l : Site n → Mat}
+    (hl : ∀ y, l y ∈ G.lie) : ∃ v : GaugeTransform G.carrier n,
+      (∀ y, v y = ⟨expU (I • l y), GaugeGroup.expU_I_smul_mem (hl y)⟩) ∧
+        GaugeTransform.map G.carrier.subtype v • p = p.gauge fun y ↦ expU (I • l y) :=
+  ⟨.ofFun _, fun _ ↦ rfl, rfl⟩
+
+/-- A gauge invariant set is invariant under the small gauge transformations. -/
+theorem IsGaugeInvariant.isLocallyGaugeInvariant {D : Set (PairOn N X)}
+    (hD : IsGaugeInvariant G D) : IsLocallyGaugeInvariant G D := fun p hp ↦
+  .of_forall fun _ hl ↦ let ⟨v, _, hv⟩ := p.exists_map_smul_eq_gauge_expU hl; hv ▸ hD v p hp
+
 /-- **`λ ↦ F(p^{e^{iλ}})` is holomorphic near `0`**, for a function `F` holomorphic on `𝒟` and a
 pair `p` of `𝒟`: it agrees with a holomorphic function `K` where the transform lies in `𝒟`. -/
 theorem HolomorphicOn.exists_eq_gauge_expU {D : Set (PairOn N X)}
@@ -180,7 +209,7 @@ variable [CompactSpace G.carrier] {D : Set (PairOn N X)}
 /-- **The covariance law near the identity**: at a pair `p` of `𝒟`, for the complex gauge
 transformations `e^{iλ}` with small `λ` with values in `𝔤^c`. -/
 theorem HolomorphicOn.exists_covariant_near (hF : HolomorphicOn G D F)
-    (hDc : ∀ p ∈ D, p.MemComplexified G) (hD : IsGaugeInvariant G D)
+    (hDc : ∀ p ∈ D, p.MemComplexified G) (hD : IsLocallyGaugeInvariant G D)
     (hcov : IsGaugeCovariant π x x' D F) {p : PairOn N X} (hp : p ∈ D) :
     ∃ δ > 0, ∀ l : Site n → Mat, (∀ y, l y ∈ G.lieC) → ‖l‖ < δ →
       (p.gauge fun y ↦ expU (I • l y)) ∈ D →
@@ -194,27 +223,24 @@ theorem HolomorphicOn.exists_covariant_near (hF : HolomorphicOn G D F)
       K l - π.complexExp hG (l x) * F p * π.complexExp hG (-l x')) W :=
     hK.sub ((((π.differentiable_complexExp hG).comp (hproj x)).mul_const _).mul
       ((π.differentiable_complexExp hG).comp (hproj x').neg)).differentiableOn
-  obtain ⟨r, hr, hrW⟩ := Metric.isOpen_iff.1 hW 0 hW0
+  obtain ⟨r, hr, hrW⟩ := Metric.mem_nhds_iff.1 (inter_mem (hW.mem_nhds hW0) (hD p hp))
   -- both sides agree for `λ` with values in `𝔤`
   obtain ⟨δ, hδ, h⟩ := RealPoints.real_points_near G G.isClosed_mats hW hdiff hW0
     (fun _ ↦ G.zero_mem_lie) hr fun l hl hlr ↦ by
-      obtain ⟨v, hv⟩ : ∃ v : GaugeTransform G.carrier n,
-          ∀ y, v y = ⟨expU (I • l y), GaugeGroup.expU_I_smul_mem (hl y)⟩ := ⟨.ofFun _, fun _ ↦ rfl⟩
-      have hvp : GaugeTransform.map G.carrier.subtype v • p = p.gauge fun y ↦ expU (I • l y) :=
-        congrArg (p.gauge ·) (funext fun y ↦ congrArg Subtype.val (hv y))
+      obtain ⟨v, hv, hvp⟩ := p.exists_map_smul_eq_gauge_expU hl
       have e : (v x')⁻¹ =
           ⟨expU (I • -l x'), GaugeGroup.expU_I_smul_mem (G.neg_mem_lie (hl x'))⟩ :=
         Subtype.ext (by simp [hv, expU_inv])
-      have hlW : l ∈ W := hrW (by rwa [Metric.mem_ball, dist_eq_norm])
-      have hlD : (p.gauge fun y ↦ expU (I • l y)) ∈ D := hvp ▸ hD v p hp
+      obtain ⟨hlW, hlD⟩ := hrW (by rwa [Metric.mem_ball, dist_eq_norm])
+      replace hlD := hlD hl
       have h := hcov v p hp
       rw [e, hv, hvp, ← π.complexExp_of_mem_lie hG (hl x),
         ← π.complexExp_of_mem_lie hG (G.neg_mem_lie (hl x'))] at h
       rw [sub_eq_zero, ← hval l hlW hlD, h]
   refine ⟨min δ r, lt_min hδ hr, fun l hl hln hlD ↦ ?_⟩
-  have hlW : l ∈ W := hrW (by
+  have hlW : l ∈ W := (hrW (by
     rw [Metric.mem_ball, dist_zero_right]
-    exact hln.trans_le (min_le_right _ _))
+    exact hln.trans_le (min_le_right _ _))).1
   rw [hval l hlW hlD]
   exact sub_eq_zero.1 (h l hl (by rw [sub_zero]; exact hln.trans_le (min_le_left _ _)))
 
@@ -222,7 +248,7 @@ theorem HolomorphicOn.exists_covariant_near (hF : HolomorphicOn G D F)
 in `t` with values in `G^c` and `q^{u_t} ∈ 𝒟`, then `t ↦ π(u_t(x))⁻¹ F(q^{u_t}) π(u_t(x'))` is
 locally constant. -/
 theorem HolomorphicOn.isLocallyConstant_covariant (hF : HolomorphicOn G D F)
-    (hDc : ∀ p ∈ D, p.MemComplexified G) (hD : IsGaugeInvariant G D)
+    (hDc : ∀ p ∈ D, p.MemComplexified G) (hD : IsLocallyGaugeInvariant G D)
     (hcov : IsGaugeCovariant π x x' D F) (hx : x ∈ X) (hx' : x' ∈ X) {q : PairOn N X}
     {T : Type*} [TopologicalSpace T] {u : T → Site n → GLN}
     (hu : ∀ t, ∀ y ∈ X, u t y ∈ G.complexified) (huc : ∀ y ∈ X, Continuous fun t ↦ (u t y : Mat))
@@ -257,12 +283,13 @@ theorem HolomorphicOn.isLocallyConstant_covariant (hF : HolomorphicOn G D F)
     _ = _ := by rw [π.complexExp_neg_mul, mul_one]
 
 /-- **Complexified covariance** ([WL] `lem:complexified-covariance`): let `F` be holomorphic on a
-set `𝒟` of pairs with values in `G^c` and `𝔤^c` which is invariant under the gauge transformations
-`v` with values in `G`, with `F(q^v) = π(v(x)) F(q) π(v(x'))⁻¹`.  If `u_t`, `t ∈ [0, 1]`, is a
+set `𝒟` of pairs with values in `G^c` and `𝔤^c` which is invariant under the small gauge
+transformations with values in `G`, with `F(q^v) = π(v(x)) F(q) π(v(x'))⁻¹` for `q ∈ 𝒟` and all
+gauge transformations `v` with values in `G`.  If `u_t`, `t ∈ [0, 1]`, is a
 continuous path of gauge transformations with values in `G^c`, `u_0 = 1` and `q^{u_t} ∈ 𝒟`, then
 `F(q^{u_1}) = π(u_1(x)) F(q) π(u_1(x'))⁻¹`. -/
 theorem HolomorphicOn.covariant_of_path (hF : HolomorphicOn G D F)
-    (hDc : ∀ p ∈ D, p.MemComplexified G) (hD : IsGaugeInvariant G D)
+    (hDc : ∀ p ∈ D, p.MemComplexified G) (hD : IsLocallyGaugeInvariant G D)
     (hcov : IsGaugeCovariant π x x' D F) (hx : x ∈ X) (hx' : x' ∈ X) {q : PairOn N X}
     {u : ℝ → Site n → GLN} (hu : ∀ t ∈ Icc (0 : ℝ) 1, ∀ y ∈ X, u t y ∈ G.complexified)
     (huc : ∀ y ∈ X, ContinuousOn (fun t ↦ (u t y : Mat)) (Icc 0 1)) (hu0 : ∀ y ∈ X, u 0 y = 1)
@@ -288,7 +315,7 @@ theorem HolomorphicOn.covariant_of_path (hF : HolomorphicOn G D F)
 `F(q^v) = π(v(x)) F(q) π(v(x))⁻¹` and a path `u_t` as in `HolomorphicOn.covariant_of_path` with
 `u_1(x) = 1`. -/
 theorem HolomorphicOn.eq_of_path_of_eq_one (hF : HolomorphicOn G D F)
-    (hDc : ∀ p ∈ D, p.MemComplexified G) (hD : IsGaugeInvariant G D)
+    (hDc : ∀ p ∈ D, p.MemComplexified G) (hD : IsLocallyGaugeInvariant G D)
     (hcov : IsGaugeCovariant π x x D F)
     (hx : x ∈ X) {q : PairOn N X} {u : ℝ → Site n → GLN}
     (hu : ∀ t ∈ Icc (0 : ℝ) 1, ∀ y ∈ X, u t y ∈ G.complexified)

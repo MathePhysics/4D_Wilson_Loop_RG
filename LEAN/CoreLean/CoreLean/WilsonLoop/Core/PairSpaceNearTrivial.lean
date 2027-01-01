@@ -183,26 +183,29 @@ theorem LatticeSymm.act_inv_expMul_one {n : ℕ} [NeZero n] (h : LatticeSymm n) 
   · simp [expMul, hs]
   · simp [expMul, hs, expU_neg]
 
-/-- **The images of the minimal configurations under the symmetries of the lattice lie in the spaces
-of pairs near the trivial data** (Core `lem:cell-energy`, "The kernel of the cell"): for a chart of
-the minimal configurations of a sequence, a symmetry `h` of the lattice and `B` near `0` with values
-in `𝔤^c`, the pair of `h⁻¹ U_j(e^{iB})` on `X` lies in `𝔘^c_j(X; α₀, α₁)`.  Near the trivial field
-the spaces contain all small fields, so their covariance is not needed. -/
-theorem eventually_ofCurrent_act_zoneE_mem_pairSpace (hP₀ : P₀.Good)
-    (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L) {j : ℕ} (hj : j ≤ C.k)
-    {Z : Set (Tor (Lattices.ellT C.seqDom.L C.seqDom.mT))} {m : ℕ} {hm : m ≤ C.seqDom.k}
-    (c : ZoneChart C.seqDom P.setting.pair Z m hm) (h : LatticeSymm C.size)
-    (X : Finset (Site C.size)) {α₀ α₁ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) :
-    ∀ᶠ B in 𝓝 (0 : LBond (zoneT C.seqDom P.setting.pair Z m hm) → G.lieCSubmodule P.setting.hG),
-      PairOn.ofCurrent (C.spacing 0 : ℂ) P.setting.hG X (AverageHolo.act h⁻¹.bond
-          ((zoneE c (dataL P.setting.hG _ B)).cast C.size_eq_N0.symm)) ∈
-        pairSpace P j X α₀ α₁ α₀ := by
-  have hr : 0 < P.setting.consts.C_d * cubeEps C.seqDom P.setting.pair := by
-    have := P.setting.consts.one_le_C_d
-    have := P.setting.consts.C_d'_pos
-    have := P.setting.consts.aV1'_pos
-    unfold cubeEps
-    positivity
+omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
+/-- The radius of the polydisc of the charts of the minimal configurations is positive (Core
+`thm:background-field`(iii)). -/
+theorem PairSpaceParams.zoneRadius_pos (P' : PairSpaceParams N C G) :
+    0 < P'.setting.consts.C_d * cubeEps C.seqDom P'.setting.pair := by
+  have := P'.setting.consts.one_le_C_d
+  have := P'.setting.consts.C_d'_pos
+  have := P'.setting.consts.aV1'_pos
+  unfold cubeEps
+  positivity
+
+omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
+/-- **The image of the field of a chart under a symmetry of the lattice tends to `0` with the data**
+(Core `thm:background-field`(iii), `lem:cell-energy`, "The kernel of the cell"): the configuration
+`h⁻¹ U_j(e^{iB})` is `e^{i a₀ hℋ(B)}` (`LatticeSymm.act_inv_expMul_one`, `cast_zoneE_eq_expMul`),
+with `hℋ(B) → 0` for `B → 0`. -/
+theorem tendsto_fieldEquiv_zoneForm {Z : Set (Tor (Lattices.ellT C.seqDom.L C.seqDom.mT))} {m : ℕ}
+    {hm : m ≤ C.seqDom.k} (c : ZoneChart C.seqDom P.setting.pair Z m hm) (h : LatticeSymm C.size) :
+    Tendsto (fun B : LBond (zoneT C.seqDom P.setting.pair Z m hm) → G.lieCSubmodule P.setting.hG ↦
+      (fun μ x ↦ h.fieldEquiv (Matrix (Fin N) (Fin N) ℂ)
+        (fun b ↦ zoneForm c (dataL P.setting.hG _ B) b.1 b.2) (μ, x) : Form1 N C.size))
+      (𝓝 0) (𝓝 0) := by
+  have hr := P.zoneRadius_pos
   -- the field `ℋ(B)` of the chart tends to `0`
   have hlim : Tendsto (fun B : LBond (zoneT C.seqDom P.setting.pair Z m hm) →
       G.lieCSubmodule P.setting.hG ↦ zoneForm c (dataL P.setting.hG _ B)) (𝓝 0) (𝓝 0) := by
@@ -223,14 +226,31 @@ theorem eventually_ofCurrent_act_zoneE_mem_pairSpace (hP₀ : P₀.Good)
         ((h.fieldEquiv _).continuous.comp (by fun_prop))
     · funext μ x
       exact congrFun (map_zero (h.fieldEquiv (Matrix (Fin N) (Fin N) ℂ))) (μ, x)
-  filter_upwards [(hact.comp hlim).eventually
+  exact hact.comp hlim
+
+/-- **The images of the minimal configurations under the symmetries of the lattice lie in the spaces
+of pairs near the trivial data** (Core `lem:cell-energy`, "The kernel of the cell"): for a chart of
+the minimal configurations of a sequence, a symmetry `h` of the lattice and `B` near `0` with values
+in `𝔤^c`, the pair of `h⁻¹ U_j(e^{iB})` on `X` lies in `𝔘^c_j(X; α₀, α₁)`.  Near the trivial field
+the spaces contain all small fields, so their covariance is not needed. -/
+theorem eventually_ofCurrent_act_zoneE_mem_pairSpace (hP₀ : P₀.Good)
+    (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L) {j : ℕ} (hj : j ≤ C.k)
+    {Z : Set (Tor (Lattices.ellT C.seqDom.L C.seqDom.mT))} {m : ℕ} {hm : m ≤ C.seqDom.k}
+    (c : ZoneChart C.seqDom P.setting.pair Z m hm) (h : LatticeSymm C.size)
+    (X : Finset (Site C.size)) {α₀ α₁ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) :
+    ∀ᶠ B in 𝓝 (0 : LBond (zoneT C.seqDom P.setting.pair Z m hm) → G.lieCSubmodule P.setting.hG),
+      PairOn.ofCurrent (C.spacing 0 : ℂ) P.setting.hG X (AverageHolo.act h⁻¹.bond
+          ((zoneE c (dataL P.setting.hG _ B)).cast C.size_eq_N0.symm)) ∈
+        pairSpace P j X α₀ α₁ α₀ := by
+  have hr := P.zoneRadius_pos
+  filter_upwards [(tendsto_fieldEquiv_zoneForm c h).eventually
     (eventually_ofCurrent_expMul_mem_pairSpace hP₀ hP hL hj X hα₀ hα₁),
     Metric.ball_mem_nhds 0 hr] with B hB hBr
   rw [cast_zoneE_eq_expMul, h.act_inv_expMul_one]
   refine hB fun μ x ↦ ?_
   have hmem := zoneForm_mem_lieC c (B := dataL P.setting.hG _ B) (fun b ↦ (B b).2)
     ((norm_dataL P.setting.hG _ B).trans_lt (by simpa using hBr))
-  simp only [Function.comp_apply, LatticeSymm.fieldEquiv_apply]
+  simp only [LatticeSymm.fieldEquiv_apply]
   exact (G.lieCSubmodule P.setting.hG).smul_of_tower_mem _ (hmem _ _)
 
 /-- **The pairs of the minimal configurations lie in the spaces of pairs near the trivial data**

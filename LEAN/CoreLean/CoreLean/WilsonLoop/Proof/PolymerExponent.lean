@@ -57,6 +57,12 @@ theorem card_vertexCubes_le_polymerCubeSize (Λ : ℝ) :
     (#(M.vertexCubes Λ) : ℝ) ≤ M.polymerCubeSize Λ :=
   le_add_of_nonneg_right (by positivity)
 
+omit [DecidableEq κ] [Finite κ] in
+/-- The number `#(M) + ∑ N(𝒞)` of [WL] `eq:polymer-reach` as a real number. -/
+theorem cast_cubeCount :
+    (M.cubeCount : ℝ) = #M.polymer + ∑ Γ ∈ M.clusters, Cubes.clusterVolume Γ := by
+  simp [cubeCount, Cubes.clusterVolume]
+
 end MarkedConstituent
 
 namespace Cubes
@@ -199,12 +205,10 @@ theorem polymerWeight_mul_exp_le (hF : F.IsDressed π c b a hG)
   obtain ⟨M, hM, rfl⟩ := A.exists_forgetLinks_eq_of_mem_vertexSet hA
   refine Cubes.exp_mul_le_polymerMajorant B 0 _ _ _ _ f _ hα hB hf ?_
   have hE := A.four_mul_polymerCubeSize_add_rootCharge_le hF hP hγ hΛ hM c.ν_pos.le hν hL
-  have hN : (M.cubeCount : ℝ) = #M.polymer + ∑ Γ ∈ M.clusters, Cubes.clusterVolume Γ := by
-    simp [MarkedConstituent.cubeCount, Cubes.clusterVolume]
   simpa only [MarkedConstituent.polymerCubeSize_forgetLinks,
     MarkedConstituent.vertexCubes_forgetLinks, MarkedConstituent.rootCharge_forgetLinks,
     MarkedConstituent.polymer_forgetLinks, MarkedConstituent.clusters_forgetLinks,
-    MarkedConstituent.touched_forgetLinks, hN] using hE
+    MarkedConstituent.touched_forgetLinks, M.cast_cubeCount] using hE
 
 end DressedLoopForm.IsDressed
 

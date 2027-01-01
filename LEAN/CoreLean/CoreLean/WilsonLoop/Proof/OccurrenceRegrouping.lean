@@ -233,13 +233,8 @@ the vertices of each set. -/
 theorem occurrenceFactor_toRight_sup [DecidableEq (TermGroup C γ t.label.ord_le)]
     {𝔉 : Finset (Finset (OccurrenceConstituent C γ t.label.ord_le))}
     (h : (𝔉 : Set (Finset (OccurrenceConstituent C γ t.label.ord_le))).PairwiseDisjoint id) :
-    F.occurrenceFactor (𝔉.sup id).toRight = ∏ A ∈ 𝔉, F.occurrenceFactor A.toRight := by
-  have hd : (𝔉 : Set (Finset (OccurrenceConstituent C γ t.label.ord_le))).PairwiseDisjoint
-      Finset.toRight := fun A hA B hB hAB ↦
-    Finset.disjoint_left.2 fun v hvA hvB ↦ Finset.disjoint_left.1 (h hA hB hAB)
-      (Finset.mem_toRight.1 hvA) (Finset.mem_toRight.1 hvB)
-  rw [Finset.toRight_sup, Finset.sup_eq_biUnion]
-  exact Finset.prod_biUnion hd
+    F.occurrenceFactor (𝔉.sup id).toRight = ∏ A ∈ 𝔉, F.occurrenceFactor A.toRight :=
+  Finset.prod_toRight_sup h _
 
 variable {F} in
 /-- **The validity of the occurrence vertices is local to the groups** ([WL] `prop:regrouping`):

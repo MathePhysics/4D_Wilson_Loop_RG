@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.ReplayedTermsOperation
 public import CoreLean.WilsonLoop.Core.TwinTerms
 public import CoreLean.WilsonLoop.Proof.HistoryMarkReading
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
+public import CoreLean.WilsonLoop.Proof.TwinBirthCompatible
 
 /-!
 # Replay along a history with births prescribed by the final term
@@ -15,10 +16,9 @@ collar theorem then permits the trivial step on the unborn sites. At a young ord
 twin skips the operation. At a later active order all sites have been born and it copies
 the answers on the same marked components.
 
-`exists_replaysWith_historyDensity` proves the induction. Two questions remain for the
-interpretation of Supplement `S-def:matched-terms`(iii) by descent (#81). They are
-`birthMap_compatible` (the marked components) and `label_eq_of_replaysWith_birthMap`
-(the final label).
+`exists_replaysWith_historyDensity` proves the induction. For descent in Supplement
+`S-def:matched-terms`(iii), `birthMap_compatible` identifies the marked components and
+`label_eq_of_replaysWith_birthMap` identifies the final labels.
 
 ## References
 
@@ -138,10 +138,8 @@ theorem exists_replaysWith_historyDensity (hR : S.IsRunData 𝔇)
     let T := S.historyMarks 𝔇 β x n hn t
     let H := S.historyMarks 𝔇 β x (i + 1) hk p
     have he : markAt H (i + 1) = markAt T (i + 1) := hp (Set.mem_Iic.2 le_rfl)
-    have hcast : ∀ q, H (HistorySlot.castSucc q) = M u q.castSucc := by
-      intro q
-      exact Label.operationIndex_of_forall_not (p := p.2) (𝔥 := M u) (m := .historyMark)
-        fun _ _ hq ↦ absurd hq (Nat.ne_of_lt (Nat.succ_lt_succ q.1.isLt))
+    have hcast : ∀ q, H (HistorySlot.castSucc q) = M u q.castSucc :=
+      Label.operationIndex_castSucc .historyMark (M u) p.2
     have hz : stepSites T (i + 1) = ((𝔇.fresh f hk a).term u).label.Z (i + 1) := by
       calc
         _ = stepSites H (i + 1) := Finset.ext fun y ↦
@@ -166,34 +164,71 @@ theorem exists_replaysWith_historyDensity (hR : S.IsRunData 𝔇)
     exact Density.exists_replaysWith_rCoreMeanOn (𝔇.nextData f hk 𝔤 a) _ _ _ _ _ p hstep
       (hdata i hi) ho (birthMap_le_of_oldOrder hR ho) (hmarked i hi ho p hp)
 
-variable [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
-  (hreg : S.HasRegularHistories 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-  (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
-
-include hR hop hreg hx hnum
-
-/-- **Open compatibility step** for [WL] `lem:matched-decomposition`, last sentence
-(#81, tentative). A remaining young mark in the window blocks the term. For the twin,
-the chain must then start empty or violate the box condition. Fusion at the next step
-determines which of the two birth orders is required. -/
-theorem birthMap_compatible (t : (S.historyDensity 𝔇 β x n hn).Index) :
+/-- **Compatibility** for [WL] `lem:matched-decomposition`, last sentence.
+A remaining young mark in the window blocks the term. For the twin, the chain
+would start empty or violate the box condition. The old orders of all active
+operations in the prefix are bounded by the one now being copied. -/
+theorem birthMap_compatible [ConnectedSpace G.carrier]
+    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
+    (hreg : S.HasRegularHistories 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (t : (S.historyDensity 𝔇 β x n hn).Index) :
     S.BirthMapCompatible 𝔇 β x (S.historyMarks 𝔇 β x n hn t) := by
+  -- Preserve the history API. Only monotonicity of active old orders is needed here.
+  have _ := hop
+  have _ := hreg
+  have _ := hx
+  have _ := hnum
   intro i hi ho p hp u hu
   by_cases ha : (𝔇.op (i + 1)).IsActive S.cubeSystem (i + 1)
-  · have hcomp := hu.agreeAbove.largeComponents_eq (birthMap_le_of_oldOrder hR ho ha)
-    -- On these common components compare the two chains, using separation in the fusion case.
-    have _ := @Cubes.not_isBox_union_of_distGE
-    sorry
+  · have hk := hi.trans hn
+    let f := S.historyForm 𝔇 β x i (Nat.le_of_succ_le hk)
+    let a := historyCoeff β x
+    let 𝔤 := S.historyMarks 𝔇 β x i (Nat.le_of_succ_le hk)
+    let M := 𝔇.freshMarks f hk 𝔤 (a i) p.1.1
+    let H := S.historyMarks 𝔇 β x (i + 1) hk p
+    let T := S.historyMarks 𝔇 β x n hn t
+    have he : ∀ j < i + 1, markAt M j = markAt T j := by
+      intro j hj
+      refine Eq.trans (b := markAt H j) ?_ (hp (Set.mem_Iic.2 hj.le))
+      funext y
+      cases j with
+      | zero => rfl
+      | succ j =>
+        have hji : j < i + 1 := Nat.lt_of_succ_lt hj
+        rw [markAt_succ_of_lt (𝔥 := M) hji, markAt_succ_of_lt (𝔥 := H) hji]
+        exact (Label.operationIndex_castSucc .historyMark M p.2
+          ⟨⟨j, Nat.lt_of_succ_lt_succ hj⟩, _⟩).symm
+    have hs : stepSites M (i + 1) = stepSites T (i + 1) := by
+      refine (stepSites_operationIndex p.2 _).symm.trans ?_
+      change stepSites H (i + 1) = _
+      have heq : markAt H (i + 1) = markAt T (i + 1) := hp (Set.mem_Iic.2 le_rfl)
+      exact Finset.ext fun y ↦ mem_stepSites.trans (by rw [heq]; exact mem_stepSites.symm)
+    have hw := retainsWindow_stepOpt (𝔇.retainsWindow_run
+      (Density.initialForm (S.parameterSystem x).coupling) a i (Nat.le_of_succ_le hk)
+      (fun j hj hjA ↦ hR.oldOrder_mono (hj.trans i.le_succ) hk hjA ha))
+      (fun v ↦ (𝔇.recordsBirths_run (Density.initialForm (S.parameterSystem x).coupling)
+        a i _ v).last) (𝔇.stepData f hk) (a i) p.1.1
+    exact congrArg (image (S.cubeSystem.pi (i + 1) hk).unionSites)
+      (markedOldComponents_eq_of_retainsWindow (Q := (𝔇.op (i + 1)).toOperationParams)
+        hw he hs (𝔇.recordsBirths_run (Density.initialForm (S.parameterSystem x).coupling)
+          a n hn t) (le_of_not_gt (mt RunData.mem_youngOrders.2 ho)) hi ho
+        (birthMap_le_of_oldOrder hR ho ha) hu.agreeAbove hu.label_isTrivialBelowAt
+        hu.marks hu.marks_isTrivialBelowAt)
   · have hem : ∀ v, S.historyOldComponents 𝔇 β x i (hi.trans hn) v = ∅ := fun v ↦
       subset_empty.1 ((Density.markedOldComponents_subset v).trans
         (Label.smallOldComponents_eq_empty_of_not_isActive ha).subset)
     exact congrArg (image (S.cubeSystem.pi (i + 1) (hi.trans hn)).unionSites)
       ((hem u).trans (hem p.1.1).symm)
 
-/-- **Open final label step** for [WL] `lem:matched-decomposition`, last sentence (#81,
-tentative). The absence of large fields at scale one and of young relics must force
-erasure of the remaining young regions, including the exceptions for `Ω`. -/
-theorem label_eq_of_replaysWith_birthMap {t' : (S.historyDensity 𝔇 β x n hn).Index}
+/-- **The final label** for [WL] `lem:matched-decomposition`, last sentence.
+A surviving young region would contain a large field at scale one or leave a
+young relic. Erasure of these regions also covers every exception for `Ω`. -/
+theorem label_eq_of_replaysWith_birthMap [ConnectedSpace G.carrier]
+    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
+    (hreg : S.HasRegularHistories 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    {t' : (S.historyDensity 𝔇 β x n hn).Index}
     (h : Density.ReplaysWith (birthMap (S.historyMarks 𝔇 β x n hn t) 𝔇.youngOrders)
       𝔇.youngOrders (birthExceptions (S.historyMarks 𝔇 β x n hn t) 𝔇.youngOrders)
       (S.historyMarks 𝔇 β x n hn) t' t)
@@ -202,6 +237,12 @@ theorem label_eq_of_replaysWith_birthMap {t' : (S.historyDensity 𝔇 β x n hn)
       2 ≤ (𝔇.op r.1).oldOrder r.1) :
     ((S.historyDensity 𝔇 β x n hn).term t').label =
       ((S.historyDensity 𝔇 β x n hn).term t).label := by
+  -- Erasure uses only the run marks and the two conditions on the final label.
+  have _ := hR
+  have _ := hop
+  have _ := hreg
+  have _ := hx
+  have _ := hnum
   let ℓ := ((S.historyDensity 𝔇 β x n hn).term t).label
   let ℓ' := ((S.historyDensity 𝔇 β x n hn).term t').label
   let T := S.historyMarks 𝔇 β x n hn t
@@ -213,7 +254,27 @@ theorem label_eq_of_replaysWith_birthMap {t' : (S.historyDensity 𝔇 β x n hn)
     have hΛ := this.2 j y hy
     have hΛ' := (h.agreeAbove.mem_Λ_iff j y (mem_birthExceptions.1 hy).2.1.le).2 hΛ
     exact iff_of_true (ℓ'.Λ_subset_Ω j hΛ') (ℓ.Λ_subset_Ω j hΛ)
-  sorry
+  have hw := 𝔇.recordsYoungRegions_run (Density.initialForm (S.parameterSystem x).coupling)
+    (historyCoeff β x) n hn t
+  have erased : ∀ j ≤ n, j ∈ 𝔇.youngOrders → ∀ E, BirthRegion T j E → E ⊆ ℓ.Λ j := by
+    intro j hj ho E hE y hy
+    by_contra hnot
+    rcases (hw j hj ho E hE y hy (mem_compl.2 hnot)).2.2 with ⟨z, hz⟩ | hr
+    · exact notMem_empty z (hZ ▸ (mem_inter.1 hz).1)
+    · exact (hrel _ hr).not_gt ho
+  constructor
+  · intro i hi y hb
+    rcases lt_birthMap_iff.1 hb with h2 | ⟨j, hj, ho, E, hE, hy, hij⟩
+    · exact ℓ.Λ_anti (Nat.le_of_lt_succ h2)
+        (by
+          by_contra h
+          have hy : y ∈ ℓ.Z 1 := mem_compl.2 h
+          exact notMem_empty y (hZ ▸ hy))
+    exact ℓ.Λ_anti (Nat.le_of_lt_succ (hij.trans_le birthOrder_le_succ)) (erased j hj ho E hE hy)
+  · intro j y hy
+    obtain ⟨hj, hr⟩ := remaining_of_mem_birthExceptions hy
+    obtain ⟨E, hE, hyE⟩ := exists_birthRegion_of_isRemaining hj hr
+    exact erased j hj (mem_birthExceptions.1 hy).1 E hE hyE
 
 end ParameterConstants.TubeSetting
 

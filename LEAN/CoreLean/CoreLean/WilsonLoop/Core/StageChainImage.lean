@@ -30,6 +30,8 @@ a variable of the integral of the component, with the averages of the data of th
 
 ## Main statements
 
+* `Label.IsSmallOld.exists_stageStep_split`: the kept fields and the chart point of a step whose
+  image has the fields of a given datum.
 * `Label.IsSmallOld.mem_stageChainFieldSet_stageNext_iff`: the variables of the next level with the
   fields of the next data: the kept fields and the averages of the stage.
 * `MinimiserConstants.IsStageNumbers.stageMap_stageCoordinatePoint`: the map of a stage sends this
@@ -159,6 +161,54 @@ theorem eqOn_overwrite_stageReadBonds {V₀ V : Data G C.toScales}
     exact hp b hk
   · rw [Data.toBond_overwrite_of_notMem _ _ hk]
     exact hV ⟨hb, hk⟩
+
+/-- Split a point of the domain of a stage whose image has the fields of `V` (Core,
+`lem:stage-coordinates`, `eq:preparatory-field`). The kept fields agree with `V`, and the
+remaining variables give a point of the chart at `V` mapping to `V_j` on `𝖻(D_j)`. The chain
+datum need only agree with `V` on the bonds read outside the kept variables. -/
+theorem exists_stageStep_split {V₀ V : Data G C.toScales}
+    (hV : Set.EqOn V₀.toBond V.toBond (hX.stageDataReadBonds hL m hm))
+    {w : ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + (m + 1))}
+    (hw : w ∈ hX.stageStepSet hL 𝔫 V₀ m)
+    (hz : hX.stageStep hL 𝔫 V₀ m w ∈
+      ℓ.stageChainFieldSet P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m) V) :
+    ∃ q : ℓ.stageStepSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m) hm,
+      (Equiv.piFinsetUnionSplit (α := fun i ↦ FieldOrCoord G 𝔫.cubeTest.hG C.toScales.Bond i)
+        (ℓ.stageChainIndex_succ_eq (Nat.le_add_right _ m) hm)
+        (ℓ.disjoint_stageKeptIndex_stageInIndex hm)).symm q = w ∧
+      (∀ b (hk : .inl b ∈ ℓ.stageKeptIndex P.toOperationParams X (P.oldOrder n + m) hm),
+        (q.1 ⟨.inl b, hk⟩ : G.carrier) = V.toBond b) ∧
+      stageInEquiv 𝔫 hm q.2 ∈ hX.stageCoordinateDomain hL 𝔫 m hm V ∧
+      hX.stageMap hL 𝔫 m hm V (stageInEquiv 𝔫 hm q.2) =
+        GField.restrict _ ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)) := by
+  set e := Equiv.piFinsetUnionSplit (α := fun i ↦ FieldOrCoord G 𝔫.cubeTest.hG C.toScales.Bond i)
+    (ℓ.stageChainIndex_succ_eq (Nat.le_add_right _ m) hm)
+    (ℓ.disjoint_stageKeptIndex_stageInIndex hm)
+  obtain ⟨⟨k, q⟩, rfl⟩ := e.symm.surjective w
+  rw [hX.stageStep_of_lt hL 𝔫 V₀ hm, piFinsetUnionSkew_piFinsetUnionSplit_symm] at hz
+  rw [hX.stageStepSet_of_lt hL 𝔫 V₀ hm, Set.mem_preimage, Equiv.apply_symm_apply] at hw
+  -- The kept fields are those of `V`.
+  have hkept : ∀ b (hk : .inl b ∈ ℓ.stageKeptIndex P.toOperationParams X (P.oldOrder n + m) hm),
+      (k ⟨.inl b, hk⟩ : G.carrier) = V.toBond b := fun b hk ↦ by
+    have h := hz b ((Finset.subset_union_left.trans (ℓ.stageChainIndex_eq hm).ge) hk)
+    rwa [Equiv.piFinsetUnionSplit_symm_apply_of_mem_left _ _ _ hk] at h
+  -- Overwriting the chain datum now gives the fields of `V` on all the bonds the stage reads.
+  have hread : Set.EqOn (V₀.overwrite _ k).toBond V.toBond (hX.stageReadBonds hL m hm) :=
+    hX.eqOn_overwrite_stageReadBonds hL 𝔫 hm hV hkept
+  refine ⟨(k, q), rfl, hkept, ?_, ?_⟩
+  · rw [← hX.dependsOnBonds_stageCoordinateDomain hL 𝔫 hread]
+    exact hw
+  · -- Read the output variables on the fine bonds of the stage.
+    have h := hX.eqOn_stageStepMap hL 𝔫 hm V₀ k (show q ∈ Prod.mk k ⁻¹' _ from hw)
+    rw [Function.comp_apply, Function.comp_apply] at h
+    rw [← hX.dependsOnBonds_stageMap hL 𝔫 hread]
+    apply (hX.stageOutEquiv 𝔫 hm).symm.injective
+    rw [← h, MeasurableEquiv.eq_symm_apply]
+    funext b
+    rw [hX.stageOutEquiv_apply 𝔫 hm, GField.restrict_apply, GField.cast_apply_eq]
+    generalize_proofs _ hout
+    have h' := hz _ ((Finset.subset_union_right.trans (ℓ.stageChainIndex_eq hm).ge) hout)
+    rwa [Equiv.piFinsetUnionSplit_symm_apply_of_mem_right _ _ _ hout] at h'
 
 /-- **The variables of the level `h + m + 1` with the fields of the next data** (Core,
 `def:successive-sequences`(ii)): the variables with the kept variables `k` and the variables `q`
@@ -385,45 +435,7 @@ theorem IsStageNumbers.mem_stageChainFieldSet_of_stageStep_mem
       ℓ.stageChainFieldSet P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m) V) :
     w ∈ ℓ.stageChainFieldSet P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + (m + 1))
       (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr _ hm V) := by
-  classical
-  set e := Equiv.piFinsetUnionSplit (α := fun i ↦ FieldOrCoord G 𝔫.cubeTest.hG C.toScales.Bond i)
-    (ℓ.stageChainIndex_succ_eq (Nat.le_add_right _ m) hm)
-    (ℓ.disjoint_stageKeptIndex_stageInIndex hm)
-  set e' := Equiv.piFinsetUnionSplit (α := fun i ↦ FieldOrCoord G 𝔫.cubeTest.hG C.toScales.Bond i)
-    (ℓ.stageChainIndex_eq hm) (ℓ.disjoint_stageKeptIndex_stageOutIndex hm)
-  have hwz : hX.stageStep hL 𝔫 V₀ m w =
-      e'.symm ((e w).1, hX.stageStepMap hL 𝔫 hm V₀ (e w).1 (e w).2) := by
-    rw [stageStep_of_lt, ← e.symm_apply_apply w, piFinsetUnionSkew_piFinsetUnionSplit_symm,
-      Equiv.apply_symm_apply]
-  rw [stageStepSet_of_lt _ _ _ _ hm, Set.mem_preimage] at hw
-  -- the kept variables of `w` have the fields of `V`
-  have hkept : ∀ b (hk : .inl b ∈ ℓ.stageKeptIndex P.toOperationParams X (P.oldOrder n + m) hm),
-      ((e w).1 ⟨.inl b, hk⟩ : G.carrier) = V.toBond b := fun b hk ↦ by
-    have h := hz b (Finset.mem_of_subset
-      (by rw [ℓ.stageChainIndex_eq hm]; exact Finset.subset_union_left) hk)
-    rwa [hwz, Equiv.piFinsetUnionSplit_symm_apply_of_mem_left _ _ _ hk] at h
-  -- the stage reads the data `V` at the kept variables of `w`
-  have hread : Set.EqOn (V₀.overwrite _ (e w).1).toBond V.toBond (hX.stageReadBonds hL m hm) :=
-    hX.eqOn_overwrite_stageReadBonds hL 𝔫 hm hV hkept
-  have hdom : stageInEquiv 𝔫 hm (e w).2 ∈ hX.stageCoordinateDomain hL 𝔫 m hm V := by
-    rw [← hX.dependsOnBonds_stageCoordinateDomain hL 𝔫 hread]
-    exact hw
-  -- the stage gives the field `V_j` on `𝖻(D_j)`, so its averages are `M(V_j)`
-  have hmap : hX.stageMap hL 𝔫 m hm V (stageInEquiv 𝔫 hm (e w).2) =
-      GField.restrict _ ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)) := by
-    have h := hX.eqOn_stageStepMap hL 𝔫 hm V₀ _ (show (e w).2 ∈ Prod.mk (e w).1 ⁻¹' _ from hw)
-    rw [Function.comp_apply, Function.comp_apply] at h
-    rw [← hX.dependsOnBonds_stageMap hL 𝔫 hread]
-    apply (hX.stageOutEquiv 𝔫 hm).symm.injective
-    rw [← h, MeasurableEquiv.eq_symm_apply]
-    funext b
-    rw [hX.stageOutEquiv_apply 𝔫 hm, GField.restrict_apply, GField.cast_apply_eq]
-    generalize_proofs _ hout
-    have h' := hz _ (Finset.mem_of_subset
-      (by rw [ℓ.stageChainIndex_eq hm]; exact Finset.subset_union_right) hout)
-    rwa [hwz, Equiv.piFinsetUnionSplit_symm_apply_of_mem_right _ _ _ hout] at h'
-  -- the kept fields are those of `V`, and the averages are `M(V_j)`
-  rw [← e.symm_apply_apply w]
+  obtain ⟨⟨k, q⟩, rfl, hkept, hdom, hmap⟩ := hX.exists_stageStep_split hL 𝔫 hm hV hw hz
   exact (mem_stageChainFieldSet_stageNext_iff 𝔫 hm _ _).2
     ⟨hkept, hN.fst_eq_coarseAverage_of_stageMap_eq hc hX hL hm hdom hmap⟩
 

@@ -226,12 +226,8 @@ theorem factor_mul_exp_historyVolume_le_weightedFactor (hι : ι ≤ 𝔠.reserv
   set b := sInf {b | 𝓡.clocks n le_rfl i X.1 b}
   have hcredit : C.componentCredit hn ι μ (cover (C.pi n hn) (C.r n hn) X.1) ≤
       𝔠.credit C Φ.s op hn X.1 b := by
-    refine le_add_of_le_of_nonneg ?_ (mul_nonneg hω (Nat.cast_nonneg _))
-    unfold CubeSystem.componentCredit
-    gcongr
-    split_ifs
-    · gcongr
-    · exact le_rfl
+    exact le_add_of_le_of_nonneg (C.componentCredit_mono hn hι hμ _)
+      (mul_nonneg hω (Nat.cast_nonneg _))
   rw [weightedFactor, creditedFactor_of_mem heM₁ E₁ β' 𝔠 _ _ i X.2]
   refine mul_ofReal_exp_le ?_
   linarith only [hcredit]

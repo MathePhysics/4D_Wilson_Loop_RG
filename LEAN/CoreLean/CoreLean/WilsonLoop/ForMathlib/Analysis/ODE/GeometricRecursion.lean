@@ -11,6 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 * `le_add_geometric_of_sum_le` propagates a constant plus a geometric error when the
   exponentially weighted row sums of a triangular kernel are small.
 * `le_two_mul_add_geometric_of_recursion` treats a bounded recent part and a geometric tail.
+* `Finset.sum_div_pow_le_of_geometric_tail` bounds such a row, weighted by inverse powers.
 * `Finset.forall_le_mul_of_forall_lt_mul` tests a proposed bound at a maximizer of a ratio.
 * `le_two_mul_of_weighted_recursion` allows feedback from the current index.
 
@@ -111,6 +112,46 @@ theorem le_add_geometric_of_sum_le {n₀ N : ℕ} {e : ℕ → ℝ} {k : ℕ →
         have hAM : A ≤ M := le_add_of_nonneg_right (by positivity)
         linarith only [mul_nonneg (sub_nonneg.mpr hc) (sub_nonneg.mpr hAM)]
 
+/-- A row with a bounded recent part and a geometric tail, summed against the inverse powers of
+a weight `r` which decays more slowly than the tail. The last `m + 1` entries are at most one and
+the older entries are at most `2 * q ^ (n - j)`. No lower bound on the entries is needed.
+
+This is the splitting of the weighted sum in the proof of Supplement `lem:two-run-recursion`. It
+also bounds the number `B_p` in the proof of Supplement `lem:young-constants`, with `r = t`. -/
+theorem Finset.sum_div_pow_le_of_geometric_tail {n m : ℕ} {θ : ℕ → ℝ} {q r : ℝ}
+    (hq : 0 ≤ q) (hqr : q < r) (hr : r ≤ 1)
+    (hnear : ∀ j ≤ n, n < j + m + 1 → θ j ≤ 1)
+    (hfar : ∀ j, j + m + 1 ≤ n → θ j ≤ 2 * q ^ (n - j)) :
+    ∑ j ∈ range (n + 1), θ j / r ^ (n + 1 - j) ≤
+      (m + 1 : ℝ) / r ^ (m + 1) + 2 / (r - q) := by
+  have hr₀ : 0 < r := hq.trans_lt hqr
+  rw [← sum_filter_add_sum_filter_not _ (fun j ↦ n < j + m + 1)]
+  apply add_le_add
+  · have hcard : ((range (n + 1)).filter (fun j ↦ n < j + m + 1)).card ≤ m + 1 := by
+      have hsub : (range (n + 1)).filter (fun j ↦ n < j + m + 1) ⊆ Icc (n - m) n := by
+        intro j hj
+        simp only [mem_filter, mem_range, mem_Icc] at hj ⊢
+        omega
+      refine (card_le_card hsub).trans ?_
+      rw [Nat.card_Icc]
+      omega
+    refine (sum_le_card_nsmul _ _ (1 / r ^ (m + 1)) fun j hj ↦ ?_).trans ?_
+    · obtain ⟨hj', hjn⟩ := mem_filter.mp hj
+      exact div_le_div₀ zero_le_one (hnear j (Nat.le_of_lt_succ (mem_range.mp hj')) hjn)
+        (by positivity) (pow_le_pow_of_le_one hr₀.le hr (by omega))
+    · rw [nsmul_eq_mul, mul_one_div]
+      gcongr
+      exact_mod_cast hcard
+  · have hsum : 2 / (r - q) = 2 / r * (1 - q / r)⁻¹ := by
+      rw [one_sub_div hr₀.ne', inv_div, div_mul_div_cancel₀ hr₀.ne']
+    rw [hsum]
+    refine sum_le_of_lag (n := n) (fun j hj ↦ Nat.le_of_lt_succ
+      (mem_range.mp (mem_filter.mp hj).1)) (by positivity) (by positivity)
+      ((div_lt_one hr₀).mpr hqr) fun j hj ↦ ?_
+    have hjn := le_of_not_gt (mem_filter.mp hj).2
+    rw [Nat.succ_sub (by omega : j ≤ n), pow_succ', div_pow, div_mul_div_comm]
+    exact div_le_div_of_nonneg_right (hfar j hjn) (by positivity)
+
 /-- The weighted row estimate of Supplement `lem:two-run-recursion`. The last `Nt + 1`
 entries are at most one and the older entries decay at least as fast as `ρ ^ 2`. -/
 private theorem sum_div_pow_le {n Nt : ℕ} {θ : ℕ → ℝ} {μ ρ : ℝ}
@@ -122,39 +163,18 @@ private theorem sum_div_pow_le {n Nt : ℕ} {θ : ℕ → ℝ} {μ ρ : ℝ}
       2 * (Nt + 1 : ℝ) + 4 * (1 - ρ)⁻¹ := by
   have hlower (k : ℕ) (hk : k ≤ Nt + 2) : 1 / 2 ≤ μ ^ k :=
     hpow.trans (pow_le_pow_of_le_one hμ₀.le hμ₁ hk)
-  rw [← sum_filter_add_sum_filter_not _ (fun j ↦ n < j + Nt + 1)]
-  apply add_le_add
-  · let s := (range (n + 1)).filter (fun j ↦ n < j + Nt + 1)
-    have hcard : s.card ≤ Nt + 1 := by
-      have hsub : s ⊆ Icc (n - Nt) n := by
-        intro j hj
-        simp only [s, mem_filter, mem_range, mem_Icc] at hj ⊢
-        omega
-      refine (card_le_card hsub).trans ?_
-      rw [Nat.card_Icc]
-      omega
-    calc
-      _ ≤ ∑ _j ∈ s, (2 : ℝ) := by
-        refine sum_le_sum fun j hj ↦ ?_
-        obtain ⟨hj', hjn⟩ := mem_filter.mp hj
-        have hj'' := Nat.le_of_lt_succ (mem_range.mp hj')
-        apply (div_le_iff₀ (by positivity)).mpr
-        linarith only [hnear j hj'' hjn, hlower (n + 1 - j) (by omega)]
-      _ ≤ _ := by
-        rw [sum_const, nsmul_eq_mul, mul_comm]
-        gcongr
-        exact_mod_cast hcard
-  · refine sum_le_of_lag (n := n) (fun j hj ↦ Nat.le_of_lt_succ
-      (mem_range.mp (mem_filter.mp hj).1)) (by norm_num) hρ hρ₁ ?_
-    intro j hj
-    have hjn := le_of_not_gt (mem_filter.mp hj).2
-    have hhalf : 1 / 2 ≤ μ := by simpa using hlower 1 (by omega)
-    rw [div_le_iff₀ (by positivity), Nat.succ_sub (by omega : j ≤ n), pow_succ]
-    calc
-      _ ≤ 2 * (ρ ^ 2) ^ (n - j) := hfar j hjn
-      _ ≤ 2 * (ρ * μ) ^ (n - j) := by rw [sq]; gcongr
-      _ = 4 * ρ ^ (n - j) * (μ ^ (n - j) * (1 / 2)) := by rw [mul_pow]; ring
-      _ ≤ _ := by gcongr
+  have hhalf : 1 / 2 ≤ μ := by simpa using hlower 1 (by omega)
+  have hρ' : 0 < 1 - ρ := sub_pos.mpr hρ₁
+  have hgap : (1 - ρ) / 2 ≤ μ - ρ ^ 2 := by
+    linarith only [mul_le_mul_of_nonneg_left hμ hρ, mul_le_mul_of_nonneg_right hhalf hρ'.le]
+  refine (sum_div_pow_le_of_geometric_tail (sq_nonneg ρ) (by linarith only [hgap, hρ'])
+    hμ₁ hnear hfar).trans (add_le_add ?_ ?_)
+  · rw [div_le_iff₀ (by positivity)]
+    linarith only [mul_le_mul_of_nonneg_left (hlower (Nt + 1) (by omega))
+      (by positivity : (0 : ℝ) ≤ 2 * (Nt + 1))]
+  · calc
+      _ ≤ 2 / ((1 - ρ) / 2) := by gcongr
+      _ = _ := by field_simp; norm_num
 
 /-- Supplement `lem:two-run-recursion` for real sequences. The bound holds for all `n`,
 including the initial interval. We drop `n₀ ≥ 1` and `0 ≤ e j`, retaining `0 ≤ E₀` which

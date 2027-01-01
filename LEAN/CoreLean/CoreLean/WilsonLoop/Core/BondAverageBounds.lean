@@ -150,6 +150,18 @@ theorem mem_Bc_of_mem_layerAveragesThrough {i : Fin 4} {x : Site (SequenceAverag
     exact (Finset.mem_filter.1 hc).2
   exact mem_Bc_of_mem_Bq (b := (x, i)) c h
 
+omit [NeZero N] in
+/-- At most `16` bonds of the layers have a bond of the fine lattice in or between their blocks
+(Core `lem:layer-bonds`), so the norms of `μ` at them have sum at most `16 m`. -/
+theorem sum_layerAveragesThrough_norm_le (hR : 2 * S.L ≤ S.R * S.L ^ S.mM) {μ : LBond S → Mat}
+    {m : ℝ} (hm : 0 ≤ m) {i : Fin 4} {x : Site (SequenceAverages.N0 S)}
+    (h : ∀ c ∈ layerAveragesThrough S x i, ‖μ c‖ ≤ m) :
+    ∑ c ∈ layerAveragesThrough S x i, ‖μ c‖ ≤ 16 * m := by
+  refine (Finset.sum_le_card_nsmul _ _ m h).trans ?_
+  rw [nsmul_eq_mul]
+  exact mul_le_mul_of_nonneg_right (Nat.cast_le_ofNat.2
+    (retainedAverage_support_card (by exact_mod_cast hR) x i)) hm
+
 /-- **The transpose of the averages is bounded in the supremum norm** (Core
 `prop:parameter-field`(viii), the bound of `Q^T`): at a bond `b` of the fine lattice, by the values
 of `μ` at the bonds `c` of the layers with `b` in or between their blocks, of which there are at
@@ -159,16 +171,9 @@ theorem norm_QseqStar_apply_le {V : Config N (SequenceAverages.N0 S)} {CQ : ℝ}
     {μ : LBond S → Mat} {m : ℝ} (hm : 0 ≤ m) {i : Fin 4} {x : Site (SequenceAverages.N0 S)}
     (h : ∀ c, (S.ef x, i) ∈ S.Bc c.1.1 c.1.2.1 c.1.2.2 → ‖μ c‖ ≤ m) :
     ‖QseqStar S (fun _ ↦ True) logM V μ i x‖ ≤ 16 * N * CQ * m := by
-  classical
-  have hR' : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast hR
-  have hcard : ((layerAveragesThrough S x i).card : ℝ) ≤ 16 :=
-    Nat.cast_le_ofNat.2 (retainedAverage_support_card hR' x i)
   have hCQ := hV.nonneg
-  have hsum : ∑ c ∈ layerAveragesThrough S x i, ‖μ c‖ ≤ 16 * m := by
-    refine (Finset.sum_le_card_nsmul _ _ m fun c hc ↦ h c ?_).trans ?_
-    · exact mem_Bc_of_mem_layerAveragesThrough hc
-    · rw [nsmul_eq_mul]
-      exact mul_le_mul_of_nonneg_right hcard hm
+  have hsum := sum_layerAveragesThrough_norm_le hR hm fun c hc ↦
+    h c (mem_Bc_of_mem_layerAveragesThrough hc)
   refine (qseqStar_site_le_of_rows S V hCQ hV.kernel_bound μ i x).trans ?_
   refine (mul_le_mul_of_nonneg_left hsum (by positivity)).trans_eq ?_
   ring

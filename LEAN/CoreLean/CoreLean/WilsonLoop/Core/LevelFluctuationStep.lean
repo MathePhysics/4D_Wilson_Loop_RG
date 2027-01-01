@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.StepFluctuationDensity
 ## Main definitions
 
 * `MatchesDensity`: the density of a step at a configuration of a level is that of the level.
+* `IsLevelStepData` records how the geometry, old terms and cut-off match a level.
 * `levelExponent`: the exponent of the fluctuation integral of a level.
 * `LevelFluctuationIntegral`, `LevelFluctuationStep`: the fluctuation integral and the family
   identity at a single configuration.
@@ -217,6 +218,37 @@ def levelExponent (β : ℕ → ℝ) (hj : j ≤ n)
     (P.levelOldTotal β hj T (P.chainMovedMinimiser n m j hj' g U A).toConfig -
       P.levelOldTotal β hj T U.toConfig)
 
+/-- Data of a fluctuation step on a level of the chain (Core `thm:small-field-step`(iii),
+`eq:step-torus-identity`). The default `Ω := univ` requires the full Dirichlet domain for
+the integral comparison. Passing `Ω := 𝒢.ΩD` makes `domain` reflexive, so the other data
+can be matched before proving fullness. Only the old orders `1,…,j` enter. -/
+structure IsLevelStepData
+    {R₀ : SeqDom} {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L}
+    {ν : SettingNumbers} {κ mm cloc α₀ α₁ E₀ : ℝ} {k mM : ℕ} {ρ : RefNumbers} {𝔫 : FluctNums}
+    {𝒢 : StepGeometry G.lieInput_of_compactSpace R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k j mM}
+    {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞)
+    (eS : 𝒢.S = P.levelSeqDom n m j hj) (g : ℝ) (β : ℕ → ℝ) (χ : ℝ → ℝ) (t : ℝ)
+    (T : Fin j → TermFamily (N := N) (P.levelSeqDom n m j hj)) (rM : ℝ)
+    (Ω : Set 𝒢.Tr := univ) : Prop where
+  /-- The inner region is the torus. -/
+  region : 𝒢.Λ = univ
+  /-- Dirichlet domain of the walk expansion. -/
+  domain : 𝒢.ΩD = Ω
+  /-- Old terms have torus data. -/
+  torus : 𝒢.OD.IsTorus
+  /-- Coupling of this order. -/
+  coupling : 𝒞.g = g
+  /-- Coefficients at the old orders. -/
+  coeff : ∀ i : Fin j, 𝒞.β (i + 1) = β (i + 1)
+  /-- Old families read on the level sequence. -/
+  terms : ∀ i : Fin j, (𝒞.T (i + 1)).E = eS.symm ▸ T i
+  /-- Radius of the coordinates. -/
+  radius : 𝔫.rM = rM
+  /-- Threshold of the potentials. -/
+  threshold : 𝔫.εf = t
+  /-- Common cut-off on the bonds. -/
+  cutoff : ∀ b, X.cut.χ b = χ
+
 omit [ConnectedSpace G.carrier] [Nontrivial (LieSpace G.lieInput_of_compactSpace)] in
 /-- **The fluctuation integral of a step at a configuration of a level** (Core
 `eq:fluctuation-weight`, `thm:fluctuation-integral`): for a torus step `X` whose sequence is that of
@@ -233,12 +265,11 @@ theorem levelFluctuationIntegral_of_matchesDensity
     {𝒢 : StepGeometry G.lieInput_of_compactSpace R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k j mM}
     {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞)
     (𝒱 : LAPots 𝔫 G.lieInput_of_compactSpace R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k j mM ρ α₀ α₁ E₀)
-    (eS : 𝒢.S = P.levelSeqDom n m j hj) (hΛ : 𝒢.Λ = univ) (hΩ : 𝒢.ΩD = univ)
+    (eS : 𝒢.S = P.levelSeqDom n m j hj)
+    (hX : P.IsLevelStepData X eS 𝒞.g β χ 𝔫.εf T 𝔫.rM)
     (hbg : 𝒢.D.U = U.toConfig.cast ((P.size_eq_N0_levelSeqDom hj).trans
       (congrArg SequenceAverages.N0 eS.symm)))
-    (hOD : 𝒢.OD.IsTorus) (hβ : ∀ i : Fin j, 𝒞.β (i + 1) = β (i + 1))
-    (hT : ∀ i : Fin j, (𝒞.T (i + 1)).E = eS.symm ▸ T i)
-    (hcut : IsStepCutoff χ 𝔫.εf) (hχ : ∀ b, X.cut.χ b = χ)
+    (hcut : IsStepCutoff χ 𝔫.εf)
     (hgauss : X.gauss = ∫ A, Real.exp (-unitRealForm G.lieInput_of_compactSpace
       (P.levelUnitData n m j hj U.toConfig) (P.levelSets n m j hj).starBonds A / 2))
     {α : ℝ} (hU : U ∈ P.chainRegularLevel n m α (j + 1) (Nat.succ_le_succ hj))
@@ -248,6 +279,7 @@ theorem levelFluctuationIntegral_of_matchesDensity
         (P.chainGaussForm n m j (Nat.succ_le_succ hj)
           (P.chainFieldAverage n m (j + 1) (Nat.succ_le_succ hj) U))) :
     P.LevelFluctuationIntegral n m j hj U X.gauss (X.integral 𝒱) F := by
+  obtain ⟨hΛ, hΩ, hOD, -, hβ, hT, -, -, hχ⟩ := hX
   suffices hI : X.integral 𝒱 = (F : ℂ) from ⟨hI, by rw [hgauss, hI]⟩
   have hW : 𝒢.W = univ := (hΩ ▸ 𝒢.supportW).eq_univ_of_domain_eq_univ
   obtain ⟨S, _, _, _, _, _, _, _, _, _, hwide, _, W, _⟩ := 𝒢
@@ -327,10 +359,8 @@ theorem eventually_levelFluctuationStep_of_stepTheorem
           {𝒢 : StepGeometry G.lieInput_of_compactSpace R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k j mM}
           {𝒞 : StepCouplings ρ' 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞)
           (𝒱 : LAPots 𝔫 G.lieInput_of_compactSpace R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k j mM
-            ρ' α₀ α₁ E₀) (eS : 𝒢.S = P.levelSeqDom n m j j.is_le), 𝒢.Λ = univ →
-          𝒢.ΩD = univ → 𝒢.OD.IsTorus → 𝒞.g = g j → (∀ i : Fin j, 𝒞.β (i + 1) = β (i + 1)) →
-          (∀ i : Fin j, (𝒞.T (i + 1)).E = eS.symm ▸ T i) →
-          𝔫.rM = rM → 𝔫.εf = t j → (∀ b, X.cut.χ b = χ j) →
+            ρ' α₀ α₁ E₀) (eS : 𝒢.S = P.levelSeqDom n m j j.is_le),
+          P.IsLevelStepData X eS (g j) β (χ j) (t j) T rM →
           ∀ E : TermFamily (N := N) (P.levelSeqDom n m j j.is_le),
           eS.symm ▸ E = X.newE 𝒱 𝒢.Q.Br 𝒢.Q.one_le_Br →
           ∀ (D : StepData G.lieInput_of_compactSpace 𝒢.S aV0 aV1 B₃ εBF 𝒢.W) (h : B₃ * D.ε₁ ≤ cloc)
@@ -351,20 +381,30 @@ theorem eventually_levelFluctuationStep_of_stepTheorem
   obtain ⟨ε₁, hε₁, hd⟩ := hd ρ hρ hr₁ rM hrM
   obtain ⟨ε₂, hε₂, hI⟩ := hI ρ hρ hr₂
   refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, ?_⟩
-  intro g β χ t hg hχ n m j T hT U hU R₀ P₀ ν κ mm cloc α₀ α₁ E₀ k mM ρ' 𝔫 𝒢 𝒞 X 𝒱 eS hΛ hΩ
-    hOD hgj hβ hterms er et hcut E he D h Y hy hbg _ rfl
+  intro g β χ t hg hχ n m j T hT U hU R₀ P₀ ν κ mm cloc α₀ α₁ E₀ k mM ρ' 𝔫 𝒢 𝒞 X 𝒱 eS hX
+    E he D h Y hy hbg _ rfl
   -- the prefactor of `Y` is the normalisation of the level
-  have hpre := hz j.is_le hρ.le hr₃ U hU Y eS hΛ hΩ hbg
+  have hpre := hz j.is_le hρ.le hr₃ U hU Y eS hX.region hX.domain hbg
   have hden := hd j.is_le U hU (hg j).le (hχ j).1.pos.le ((hχ j).2.trans (min_le_left _ _))
-  rw [← er, ← et, ← hgj] at hden
+  rw [← hX.radius, ← hX.threshold, ← hX.coupling] at hden
   have hfl := hI g β χ t hg (fun i ↦ ⟨(hχ i).1, (hχ i).2.trans (min_le_right _ _)⟩) hT U hU
-  change (𝒞.withD D h).g = g j at hgj
-  have hint := P.levelFluctuationIntegral_of_matchesDensity (T := T) Y 𝒱 eS hΛ hΩ hbg hOD hβ
-    hterms (χ := χ j) (by rw [et]; exact (hχ j).1) (by rw [hy]; exact hcut) hpre.gaussian hU hden
+  have hgj : (𝒞.withD D h).g = g j := hX.coupling
+  have hY : P.IsLevelStepData Y eS 𝒞.g β (χ j) 𝔫.εf T 𝔫.rM :=
+    { region := hX.region
+      domain := hX.domain
+      torus := hX.torus
+      coupling := rfl
+      coeff := hX.coeff
+      terms := hX.terms
+      radius := rfl
+      threshold := rfl
+      cutoff := by rw [hy]; exact hX.cutoff }
+  have hint := P.levelFluctuationIntegral_of_matchesDensity Y 𝒱 eS hY hbg
+    (by rw [hX.threshold]; exact (hχ j).1) hpre.gaussian hU hden
     (by rw [hgj]; exact hfl)
   refine ⟨hint, fun hs ↦ hpre.levelFluctuationStep ?_⟩
   rw [← hint.integral_eq, P.levelTotal_eq_finsum_of_eq eS E U.toConfig hbg, he]
-  exact hs.exp_newE_eq hΛ Y hy
+  exact hs.exp_newE_eq hX.region Y hy
 
 /-- **The fluctuation integral and the step identity on the torus** (Core
 `thm:small-field-step`(iii), `eq:step-torus-identity`), uniformly in `blockRegime`. Apply
@@ -409,9 +449,16 @@ theorem eventually_levelFluctuationStep_blockRegime (hL : Odd L) (h28 : 28 ≤ L
   obtain ⟨ε, hε, h⟩ := h ρ hρ (hρ₀.trans (min_le_left _ _)) rM hrM
   refine ⟨ε, hε, fun g β χ t hg hχ n m j E₀ T hT l U hU R₀ P₀ ν κ mm cloc k mM ρ' 𝔫 𝒢 𝒞 X 𝒱 eS
     hΛ hΩ Nt hOD hgj hβ hterms er et hcut E he ↦ ?_⟩
-  exact h g β χ t hg hχ (hon ρ (hρ₀.trans (min_le_right _ _)) g β χ hT l) U hU X 𝒱 eS hΛ hΩ
-    (hOD ▸ P.isTorus_levelOldTermData_cast eS Nt) hgj (fun i ↦ congrFun hβ (i + 1)) hterms er et
-    hcut E he
+  exact h g β χ t hg hχ (hon ρ (hρ₀.trans (min_le_right _ _)) g β χ hT l) U hU X 𝒱 eS
+    { region := hΛ
+      domain := hΩ
+      torus := hOD ▸ P.isTorus_levelOldTermData_cast eS Nt
+      coupling := hgj
+      coeff := fun i ↦ congrFun hβ (i + 1)
+      terms := hterms
+      radius := er
+      threshold := et
+      cutoff := hcut } E he
 
 /-- **The fluctuation integral and the step identity on the torus** (Core
 `thm:small-field-step`(iii), `eq:step-torus-identity`) in `regime`, with the families `Ezero`

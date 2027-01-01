@@ -494,7 +494,7 @@ theorem norm_regularIncrement_le (hx : PlaqIn S μ ν x) :
   exact mul_le_mul_of_nonneg_right (le_max_left _ _) h₁.1
 
 include h₀ in
-/-- The small supremum bound in Supplement `eq:moved-curvature`. -/
+/-- The small supremum bound in Supplement `eq:moved-curvature` for distinct directions. -/
 theorem norm_smallIncrement_le (hne : μ ≠ ν) (hx : PlaqIn S μ ν x) :
     r ^ 2 * ‖smallIncrement a hG V H μ ν x‖ ≤ incrementConstant N * ρ₀ * ρ₁ * (a / r) := by
   have hr := ha.trans_le har
@@ -503,7 +503,7 @@ theorem norm_smallIncrement_le (hne : μ ≠ ν) (hx : PlaqIn S μ ν x) :
   rw [← mul_assoc, ← mul_assoc, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right _ _)) h₀.1) h₁.1)
-    (by positivity)
+    (div_pos ha hr).le
 
 include h₀ in
 /-- The moved plaquette estimate of Supplement `lem:moved-curvature`. -/
@@ -576,6 +576,21 @@ theorem norm_transport_regularIncrement_sub_le_of_ladderIn
   · exact ⟨hz, hi, hj', hij⟩
 
 end Bounds
+
+/-- The small supremum bound in Supplement `eq:moved-curvature` on every plaquette in `S`.
+For equal directions the small increment vanishes. -/
+theorem Bounds.norm_smallIncrement_le_of_plaqIn {N n : ℕ} [NeZero N] [NeZero n] {G : GaugeGroup N}
+    {a r ρ₀ ρ₁ : ℝ} {S : Set (Site n)} {V : Config N n} {H : Form1 N n}
+    {μ ν : Fin 4} {x : Site n} (hG : G.LieInput) (h : Bounds G a r ρ₀ ρ₁ S V H)
+    (ha : 0 < a) (har : a ≤ r) (h₀ : ρ₀ ∈ Set.Icc (0 : ℝ) 1) (h₁ : ρ₁ ∈ Set.Icc (0 : ℝ) 1)
+    (hx : PlaqIn S μ ν x) :
+    r ^ 2 * ‖smallIncrement a hG V H μ ν x‖ ≤ incrementConstant N * ρ₀ * ρ₁ * (a / r) := by
+  have hr := ha.trans_le har
+  obtain rfl | hne := eq_or_ne μ ν
+  · rw [smallIncrement_eq_zero hG (plaq_self μ x), norm_zero, mul_zero]
+    exact mul_nonneg (mul_nonneg (mul_nonneg (incrementConstant_pos N).le h₀.1) h₁.1)
+      (div_pos ha hr).le
+  exact h.norm_smallIncrement_le hG ha har h₀ h₁ hne hx
 
 end MovedCurvature
 

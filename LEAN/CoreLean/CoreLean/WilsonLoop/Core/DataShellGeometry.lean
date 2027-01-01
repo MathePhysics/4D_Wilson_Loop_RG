@@ -275,7 +275,9 @@ theorem data_defect_sum_le {δ β B N F c₁ c₃ c₉ : ℝ}
 
 end Lattices.SeqDom
 
-namespace WalkLocal.LocalSpec
+namespace WilsonLoop
+
+open WalkLocal
 
 /-- The separation at index zero in Supplement `def:two-local-sequences` holds
 even for the union of whole grid cells inside the target ball. -/
@@ -301,6 +303,10 @@ theorem data_separation {S : SeqDom} (D : LocalSpec S) (hj : 0 < D.j)
   rw [Nat.cast_add, Nat.cast_ofNat] at hm
   linarith [dist_triangle u w D.c, dist_triangle w y D.c, dist_comm y w, D.sl_pos 0]
 
-end WalkLocal.LocalSpec
+end WilsonLoop
+
+/-- Supplement `def:two-local-sequences`. See `WilsonLoop.data_separation`. -/
+@[deprecated (since := "2026-12-31")]
+alias WalkLocal.LocalSpec.data_separation := WilsonLoop.data_separation
 
 end CoreLean

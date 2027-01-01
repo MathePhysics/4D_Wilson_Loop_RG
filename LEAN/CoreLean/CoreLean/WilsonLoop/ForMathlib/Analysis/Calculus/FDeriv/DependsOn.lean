@@ -1,9 +1,9 @@
 module
 
 public import Mathlib.Analysis.Calculus.FDeriv.CompCLM
-public import Mathlib.Analysis.Calculus.LineDeriv.Basic
 public import Mathlib.Logic.Function.DependsOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Add
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.ApplyCongr
 
 /-!
 # The derivatives of a map which depends on some of the coordinates
@@ -55,11 +55,7 @@ theorem fderiv (hf : DependsOn f s) : DependsOn (_root_.fderiv 𝕜 f) s := by
 theorem fderiv_apply_eq_zero (hf : DependsOn f s) (x : Π i, E i) {v : Π i, E i}
     (hv : ∀ i ∈ s, v i = 0) : _root_.fderiv 𝕜 f x v = 0 := by
   have := Fintype.ofFinite ι
-  by_cases hd : DifferentiableAt 𝕜 f x
-  · have hc : (fun t : 𝕜 ↦ f (x + t • v)) = fun _ ↦ f x :=
-      funext fun t ↦ hf fun i hi ↦ by simp [hv i hi]
-    rw [← hd.lineDeriv_eq_fderiv, lineDeriv, hc, deriv_const]
-  · rw [fderiv_zero_of_not_differentiableAt hd, zero_apply]
+  rw [fderiv_apply_congr_of_line (w := 0) fun t ↦ hf fun i hi ↦ by simp [hv i hi], map_zero]
 
 /-- **The second derivative of a map of some of the coordinates vanishes in the other directions,
 in its first argument**: `D² f(x)(u, v) = 0` if `u` vanishes on the coordinates which `f` reads. -/

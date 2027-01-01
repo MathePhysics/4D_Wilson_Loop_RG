@@ -25,8 +25,9 @@ property `HasFieldBounds` holds for both.
 
 ## Main statements
 
-* `exists_hasNearBounds_of_hasFieldBounds`: such a family with `ρ = c m` has the facts of
-  `prop:near-derivatives` with the radius `c₀ m` and the constant `(C₀ / m)² E₀`, for all small `m`.
+* `exists_hasNearBounds_of_hasRealFieldBounds`, `exists_hasNearBounds_of_hasFieldBounds`: such a
+  family with `ρ = c m` has the facts of `prop:near-derivatives` with the radius `c₀ m` and the
+  constant `(C₀ / m)² E₀`, for all small `m`.
 
 ## References
 
@@ -73,6 +74,40 @@ structure HasFieldBounds (Q : PairSetting hG S) (hj : j ≤ S.k) (E : TermFamily
     ∀ w : Site (SequenceAverages.N0 S) → Matˣ, (∀ x, w x ∈ G.carrier) →
       E X (gaugePair S w (fieldPair hG X (liftForm hG A))) (levelPoint S j y) =
         fieldTerm hG E X (levelPoint S j y) A
+
+/-- **A family of terms is regular at the small fields, with the gauge invariance at the real ones**
+(Core `prop:near-derivatives`, `lem:cell-energy`): the facts of `HasFieldBounds`, where the gauge
+invariance is asked at the real pairs only: the values at a field with values in `𝔤` and at a second
+field are equal if their pairs are related by a gauge transformation with values in `G`.  The terms
+of both kinds have this invariance (Core `def:regular-terms`(ii), `def:derived-terms`(ii)), and it
+is what the proofs of the two results use. -/
+structure HasRealFieldBounds (Q : PairSetting hG S) (hj : j ≤ S.k) (E : TermFamily (N := N) S)
+    (ρ E₀ κ : ℝ) : Prop where
+  /-- The terms are holomorphic in the field. -/
+  analyticAt : ∀ y, ∀ X ∈ polDomains S hj (levelPoint S j y), ∀ A, xNorm hG X j Q.βd A ≤ ρ →
+    AnalyticAt ℂ (fieldTerm hG E X (levelPoint S j y)) A
+  /-- The bound of the terms. -/
+  norm_le : ∀ y, ∀ X ∈ polDomains S hj (levelPoint S j y), ∀ A, xNorm hG X j Q.βd A ≤ ρ →
+    ‖fieldTerm hG E X (levelPoint S j y) A‖ ≤ E₀ * Real.exp (-κ * linearSize S j X)
+  /-- The terms are equal at a small field with values in `𝔤` and at a small field whose pair is the
+  transform of its pair by a gauge transformation with values in `G`. -/
+  gauge_eq : ∀ y, ∀ X ∈ polDomains S hj (levelPoint S j y),
+    ∀ A A' : Fin 4 → Site (SequenceAverages.N0 S) → G.lieCSubmodule hG,
+      (∀ μ x, (A μ x : Mat) ∈ G.lie) →
+      xNorm hG X j Q.βd A ≤ ρ → xNorm hG X j Q.βd A' ≤ ρ →
+      ∀ w : Site (SequenceAverages.N0 S) → Matˣ, (∀ x, w x ∈ G.carrier) →
+        fieldPair hG X (liftForm hG A') = gaugePair S w (fieldPair hG X (liftForm hG A)) →
+        fieldTerm hG E X (levelPoint S j y) A' = fieldTerm hG E X (levelPoint S j y) A
+
+/-- A family which is regular at the small fields is so with the gauge invariance at the real
+ones. -/
+theorem HasFieldBounds.hasRealFieldBounds {Q : PairSetting hG S} {hj : j ≤ S.k}
+    {E : TermFamily (N := N) S} {ρ E₀ κ : ℝ} (h : HasFieldBounds Q hj E ρ E₀ κ) :
+    HasRealFieldBounds Q hj E ρ E₀ κ where
+  analyticAt := h.analyticAt
+  norm_le := h.norm_le
+  gauge_eq y X hX A _ _ hA _ w hw hp :=
+    (congrArg (E X · (levelPoint S j y)) hp).trans (h.gauge_eq y X hX A hA w hw)
 
 /-- **The pairs of gauge-related minimal configurations are gauge-related** (Core
 `prop:near-derivatives`(iii), the real data): there is a radius `r₃ > 0`, which depends on the
@@ -127,7 +162,7 @@ numbers and `a₀, c > 0`.  There are numbers `a ≤ a₀`, `c₀` and `C₀ > 0
 and `c` only, such that for every `0 < m ≤ a` a family which is regular at the fields of size `c m`,
 with the constants `E₀, κ`, has the facts `HasNearBounds` with the radius `c₀ m`, the constant
 `(C₀ / m)² E₀` and the rate `½ δ`, `δ` the rate of `P₀`. -/
-theorem exists_hasNearBounds_of_hasFieldBounds (hG : G.LieInput) (hGc : IsClosed G.mats)
+theorem exists_hasNearBounds_of_hasRealFieldBounds (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L)
     (hP₀ : P₀.Good) {a₀ c₁ : ℝ} (ha₀ : 0 < a₀) (hc₁ : 0 < c₁) :
     ∃ a c₀ C₀ : ℝ, 0 < a ∧ a ≤ a₀ ∧ 0 < c₀ ∧ 0 < C₀ ∧
@@ -135,7 +170,7 @@ theorem exists_hasNearBounds_of_hasFieldBounds (hG : G.LieInput) (hGc : IsClosed
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb →
     ∀ {j : ℕ} (_ : 1 ≤ j) (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj) {m E₀ κ : ℝ},
       0 < m → m ≤ a → 0 ≤ E₀ → ∀ E : TermFamily (N := N) S,
-      HasFieldBounds Q hj E (c₁ * m) E₀ κ →
+      HasRealFieldBounds Q hj E (c₁ * m) E₀ κ →
       HasNearBounds c E (c₀ * m) ((C₀ / m) ^ 2 * E₀) κ (P₀.δ / 2) := by
   classical
   obtain ⟨c₂, C₂, hc₂, hC₂, hCB⟩ := near_comp_bounds R₀ P₀ hP₀ ha₀ hc₁
@@ -202,14 +237,33 @@ theorem exists_hasNearBounds_of_hasFieldBounds (hG : G.LieInput) (hGc : IsClosed
         simp only [Units.val_mul, expU_val, RetainedWard.expU_inv_val]
         rw [(hT cb).2.2]
         rfl
-    rw [nearTerm, hp, nearTerm_eq c E X _ (hB₁.trans hrad), zoneE_eq c (hB₁.trans hrad)]
-    exact hE.gauge_eq y X hX _ (hxs B' hB₁) w hw
+    rw [zoneE_eq c (hB₁.trans hrad), zoneE_eq c (hB₂.trans hrad)] at hp
+    rw [nearTerm_eq c E X _ (hB₁.trans hrad), nearTerm_eq c E X _ (hB₂.trans hrad)]
+    exact hE.gauge_eq y X hX _ _ (fun μ x ↦ zoneHK_mem_lie c (hB₁.trans hrad) hB' μ x)
+      (hxs B' hB₁) (hxs _ hB₂) w hw hp
   · have h₀ : ‖(0 : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG)‖ < 2 * c₂ * m := by
       rw [norm_zero]; positivity
     rw [((hev y X hX 0 h₀).iteratedFDeriv ℂ 2).eq_of_nhds]
     refine ((key y X hX).2.2.2.1 2 (by norm_num) (by norm_num) 0
       (by rw [norm_zero]; exact hcm.le) v i).trans_eq ?_
     rw [mul_assoc (_ ^ 2) E₀]
+
+/-- The case of a family with the gauge invariance at all the small fields (`HasFieldBounds`) of
+`exists_hasNearBounds_of_hasRealFieldBounds`. -/
+theorem exists_hasNearBounds_of_hasFieldBounds (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set Matˣ)) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L)
+    (hP₀ : P₀.Good) {a₀ c₁ : ℝ} (ha₀ : 0 < a₀) (hc₁ : 0 < c₁) :
+    ∃ a c₀ C₀ : ℝ, 0 < a ∧ a ≤ a₀ ∧ 0 < c₀ ∧ 0 < C₀ ∧
+    ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb →
+      2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb →
+    ∀ {j : ℕ} (_ : 1 ≤ j) (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj) {m E₀ κ : ℝ},
+      0 < m → m ≤ a → 0 ≤ E₀ → ∀ E : TermFamily (N := N) S,
+      HasFieldBounds Q hj E (c₁ * m) E₀ κ →
+      HasNearBounds c E (c₀ * m) ((C₀ / m) ^ 2 * E₀) κ (P₀.δ / 2) := by
+  obtain ⟨a, c₀, C₀, ha, haa, hc₀, hC₀, H⟩ := exists_hasNearBounds_of_hasRealFieldBounds hG hGc
+    hconn R₀ P₀ hP₀ ha₀ hc₁
+  exact ⟨a, c₀, C₀, ha, haa, hc₀, hC₀, fun S Q h₁ h₂ h₃ h₄ h₅ j hj₁ hj c m E₀ κ hm hma hE₀ E hE ↦
+    H S Q h₁ h₂ h₃ h₄ h₅ hj₁ hj c hm hma hE₀ E hE.hasRealFieldBounds⟩
 
 end WilsonLoop
 

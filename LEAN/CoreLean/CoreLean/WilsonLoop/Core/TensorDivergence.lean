@@ -516,6 +516,18 @@ def HasTensorFrame (G : GaugeGroup N) (E : Set Mat) {S : Scales} (j : ℕ)
     ∀ x ∈ Y, ∀ μ, p μ x ∈ E ∧ S.spacing j ^ 3 * ‖p μ x‖ ≤ B * η ∧
       Ad (u x) (g μ x) = Ds1 (S.spacing 0) 1 (fun ρ ↦ T ρ μ) x + p μ x
 
+/-- The tensor form of Supplement `eq:tensor-form` on a patch reads the configuration at the bonds
+which begin within one site of the patch. -/
+theorem HasTensorFrame.congr {G : GaugeGroup N} {α B η : ℝ}
+    {E : Set (Matrix (Fin N) (Fin N) ℂ)} {C : Scales} {j : ℕ}
+    {V V' : Config N C.size} {g : Form1 N C.size} {Y : Finset (Site C.size)}
+    (h : HasTensorFrame G E j V g Y α B η) (hV : ∀ x ∈ siteNbhd Y 1, ∀ μ, V μ x = V' μ x) :
+    HasTensorFrame G E j V' g Y α B η := by
+  obtain ⟨u, T, p, hu, hT⟩ := h
+  refine ⟨u, T, p, fun b hb ↦ ?_, hT⟩
+  have he := hV b.2 (mem_bondsIn.1 hb).1 b.1
+  simpa only [Config.gauge, he] using hu b hb
+
 /-- Equation and value spaces in Supplement `lem:tensor-divergence` (iii) for every bond
 starting in `X`. Backward values of `K` and forward values of `ψ` may lie in the outer
 layer. `exists_forms_of_tensorDivergence` separately bounds `p` at all these first ends. -/

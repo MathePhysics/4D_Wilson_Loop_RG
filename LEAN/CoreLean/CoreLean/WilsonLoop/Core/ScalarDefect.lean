@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BlockTransportUnitary
 public import CoreLean.WilsonLoop.Core.CellUnionBall
+public import CoreLean.WilsonLoop.Core.LocalCubeShift
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.TwoLocalSequences
 public import CoreLean.WilsonLoop.Core.SmallFieldNormGauge
@@ -14,6 +15,7 @@ import CoreLean.ShortestExists
 import CoreLean.ShortestPaths
 import CoreLean.StepPartsReal
 import CoreLean.WilsonLoop.Core.BondLiftLocality
+import CoreLean.WilsonLoop.Core.SmallOnTransports
 
 /-!
 # The scalar defect on shared cubes
@@ -24,6 +26,7 @@ import CoreLean.WilsonLoop.Core.BondLiftLocality
 * `averagingDefect_eq` identifies the source of the difference of the two constraint forms.
 * `shellNorm` uses the covariant Hölder number, already scaled by the shell spacing.
 * `cubeShift_dir` identifies the cutoff of a walk cube.
+* `exists_scalarDefectSources_of_margin` gives both scalar sources under a ten-spacing margin.
 * `exists_scalarDefect_sources` combines the averaging and difference sources with the
   shell bound of Supplement `prop:scalar-defect`.
 
@@ -269,60 +272,6 @@ variable {S : SeqDom} (s : S.IsLocalShift) {e m' : ℕ} (r : ℕ) (hme : m' + 1 
   (heM : e + 1 ≤ S.mM) {j : ℕ} (hj : j ≤ S.k) (c : Tor (ellT S.L S.mT))
 
 local notation "LA" => cubeSpec S e m' r hme heM j hj c
-local notation "LB" => cubeSpec s.fine e m' r hme heM (j + 1) (Nat.succ_le_succ hj) c
-
-/-- The radii of the two sequences agree ([WL] `eq:local-sequence`). -/
-theorem cubeSpec_ρ_succ (n : ℕ) : (LB).ρ (n + 1) = (LA).ρ n := by
-  simp only [cubeSpec, sM, ← Finset.sum_Ico_add' _ n j 1, S.sp_shift]
-
-/-- The grid sides of the local sequences agree (Supplement `def:two-local-sequences`). -/
-theorem cubeSpec_sl_succ (n : ℕ) : (LB).sl (n + 1) = (LA).sl n := by
-  simp only [LocalSpec.sl, cubeSpec, S.sp_shift]
-
-/-- Positive domains of the same cube in both runs ([WL] `eq:shared-shells`). -/
-theorem cubeSpec_Ω_succ (hj₀ : 0 < j) {n : ℕ} (hn : 0 < n) :
-    (LB).Ωl (n + 1) = (LA).Ωl n := by
-  rw [LocalSpec.Ωl_of_ne _ (Nat.succ_ne_zero _), LocalSpec.Ωl_of_ne _ hn.ne',
-    s.cubeSpec_sl_succ r hme heM hj c n]
-  have hρ₁ : (LB).ρ1 = (LA).ρ1 := by
-    simp only [cubeSpec, sM, S.sp_shift]
-  congr 1
-  rw [LocalSpec.tgt, LocalSpec.tgt, show (LB).j = j + 1 from rfl, show (LA).j = j from rfl,
-    s.cubeSpec_ρ_succ r hme heM hj c n, s.cubeSpec_ρ_succ r hme heM hj c j, hρ₁,
-    s.fine_Ω_succ hj₀, s.fine_Ω_succ (Nat.succ_pos j)]
-  simp only [Nat.succ_eq_add_one, Nat.add_lt_add_iff_right, Nat.add_right_cancel_iff]
-  rfl
-
-/-- Shift of the local sequences of a shared cube (Supplement `def:two-local-sequences`(i)).
-`cubeLoc` is `cubeSpec` with the centre of a walk cube. -/
-def cubeShift (hj₀ : 0 < j) : (LA).toSeqDom.IsLocalShift where
-  E := (LB).Ωl 1
-  sub := by
-    change (LA).Ωl 1 ⊆ _
-    rw [← s.cubeSpec_Ω_succ r hme heM hj c hj₀ one_pos]
-    exact (LB).toSeqDom.Ω_succ 1
-  cells := by
-    have h := (LB).toSeqDom.cubes 1 le_rfl (Nat.succ_pos _)
-    simpa only [LocalSpec.toSeqDom, fine_L, fine_k, fine_mT, S.sp_shift, cubeSpec] using h
-  sep := by
-    intro hk
-    change 0 < S.k at hk
-    have h := (LB).toSeqDom.sep 1 le_rfl (Nat.succ_lt_succ hk)
-    change _ → ((LA).Ωl 1).Nonempty → _ < setDist _ ((LA).Ωl 1)
-    rw [← s.cubeSpec_Ω_succ r hme heM hj c hj₀ one_pos]
-    simpa only [LocalSpec.toSeqDom, fine_L, fine_k, fine_mT, S.sp_shift, cubeSpec] using h
-
-/-- Run B really is the `cubeSpec` of the same centre at the next scale. -/
-theorem cubeShift_fine (hj₀ : 0 < j) :
-    (s.cubeShift r hme heM hj c hj₀).fine = (LB).toSeqDom := by
-  let t := s.cubeShift r hme heM hj c hj₀
-  refine (SeqDom.mk.injEq ..).mpr
-    ⟨t.fine_L, t.fine_k, t.fine_mT, t.fine_mM, t.fine_R, heq_of_eq ?_⟩
-  funext n
-  match n with
-  | 0 => rfl
-  | 1 => rfl
-  | n + 2 => exact (s.cubeSpec_Ω_succ r hme heM hj c hj₀ (Nat.succ_pos n)).symm
 
 /-- The side of the walk grid is an integral multiple of the finest local cell side
 ([WL] `eq:local-sequence`). -/
@@ -450,6 +399,28 @@ namespace SequenceOperators
 
 variable (S : SeqDom) {x y z : Site (SequenceAverages.N0 S)}
 
+/-- A site within the weighted distance `8L - 4` of a site of the block of `y` is one of the sites
+of [WL] `eq:shell-norm` at `y`. The `4` leaves room for the radii of the two blocks. -/
+theorem mem_shellSites_of_dF (hy : y ∈ detB S.toDomSeq)
+    (hx : x ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y) (hz : S.dF x z + 4 ≤ 8 * S.L) :
+    z ∈ shellSites S y := by
+  refine ⟨_, bc_mem_detB S z, ?_, mem_blk_bc S z⟩
+  have hxy : S.dF y x ≤ 2 :=
+    ENNReal.toReal_le_of_le_ofReal (by norm_num) (S.wdist_block_le hy hx)
+  linarith [S.dF_triangle y x (bc S.toDomSeq z), S.dF_triangle x z (bc S.toDomSeq z),
+    dF_bc_le S z]
+
+/-- The case of `mem_shellSites_of_dF` for the `ℓ¹`-distance in fine units, which dominates the
+weighted distance (Core `lem:distance`), for the sources of Supplement `prop:form-defect`. -/
+theorem mem_shellSites_of_d1 (hy : y ∈ detB S.toDomSeq)
+    (hx : x ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y) (hz : d1 z x + 4 ≤ 8 * S.L) :
+    z ∈ shellSites S y := by
+  refine mem_shellSites_of_dF S hy hx ?_
+  have hd : (d1 x z : ℝ) + 4 ≤ 8 * S.L := by
+    rw [d1_comm]
+    exact_mod_cast hz
+  linarith [S.dF_le_d1 x z]
+
 /-- Supplement `prop:scalar-defect`. Each reading box has diameter at most `2L - 1`,
 leaving four units for the two block radii. On higher layers even the full `2L`
 comparison ball fits, since the segment stays in the first domain. -/
@@ -457,28 +428,23 @@ theorem mem_shellSites_of_dinf (hR : S.L ≤ S.R * S.L ^ S.mM)
     (hy : y ∈ detB S.toDomSeq) (hx : x ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y)
     (hz : dinf z x ≤ 2 * S.L) (hi : dinf z x < 2 * S.L ∨ 2 ≤ S.toDomSeq.sc y) :
     z ∈ shellSites S y := by
-  refine ⟨_, bc_mem_detB S z, ?_, mem_blk_bc S z⟩
-  have hxy : S.dF y x ≤ 2 :=
-    ENNReal.toReal_le_of_le_ofReal (by norm_num) (S.wdist_block_le hy hx)
+  refine mem_shellSites_of_dF S hy hx ?_
   have hL : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
   have hzx : (d1 x z : ℝ) ≤ 4 * dinf z x := by
     rw [dinf_comm]; exact_mod_cast S.d1_le_four_dinf x z
-  have hmid : S.dF x z + 4 ≤ 8 * S.L := by
-    rcases hi with hi | hi
-    · have : (dinf z x : ℝ) + 1 ≤ 2 * S.L := by exact_mod_cast hi
-      linarith [S.dF_le_d1 x z]
-    rw [← sc_of_mem_blk S hy hx] at hi
-    have hd : (dinf z x : ℝ) ≤ 2 * S.L := by exact_mod_cast hz
-    have hp := pow_le_pow_right₀ (show (1 : ℝ) ≤ S.L by linarith) hi
-    have hseg := S.dF_le_near (c := 1) (by rw [one_mul]; exact_mod_cast hR) x z
-      (by rw [one_mul, dinf_comm]; nlinarith)
-    have hpow : (S.L : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq.sc x - 1) :=
-      le_self_pow₀ (by linarith) (by omega)
-    have h8 : S.dF x z ≤ 8 :=
-      hseg.trans ((div_le_iff₀ (by positivity)).2 (by linarith))
-    linarith
-  linarith [S.dF_triangle y x (bc S.toDomSeq z), S.dF_triangle x z (bc S.toDomSeq z),
-    dF_bc_le S z]
+  rcases hi with hi | hi
+  · have : (dinf z x : ℝ) + 1 ≤ 2 * S.L := by exact_mod_cast hi
+    linarith [S.dF_le_d1 x z]
+  rw [← sc_of_mem_blk S hy hx] at hi
+  have hd : (dinf z x : ℝ) ≤ 2 * S.L := by exact_mod_cast hz
+  have hp := pow_le_pow_right₀ (show (1 : ℝ) ≤ S.L by linarith) hi
+  have hseg := S.dF_le_near (c := 1) (by rw [one_mul]; exact_mod_cast hR) x z
+    (by rw [one_mul, dinf_comm]; nlinarith)
+  have hpow : (S.L : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq.sc x - 1) :=
+    le_self_pow₀ (by linarith) (by omega)
+  have h8 : S.dF x z ≤ 8 :=
+    hseg.trans ((div_le_iff₀ (by positivity)).2 (by linarith))
+  linarith
 
 /-- The first derivative term of [WL] `eq:shell-norm`. -/
 theorem norm_D0_le_shellNorm (U : Config N (SequenceAverages.N0 S)) (β : ℝ)
@@ -543,6 +509,18 @@ theorem mem_cast_dir_iff (w : C₁) : w ∈ D₁ ↔ levelPoint T 1 w ∈ s.fine
   change S.ef (w.cast e₁) ∈ s.E ↔ _
   rw [he, fine_Ω_one]
 
+/-- A coarse site at distance less than `L a₁` from a fine site of shell at least two of run B
+lies in the first domain of run B, as the layers are separated (Supplement
+`def:two-local-sequences`). -/
+theorem mem_cast_dir_of_dist_lt (hR : S.L ≤ S.R * S.L ^ S.mM) {x : F}
+    (hx : 2 ≤ s.fine.toDomSeq.sc x) {w : C₁}
+    (hw : dist (s.fine.ef x) (levelPoint T 1 w) < S.L * a₁) : w ∈ D₁ := by
+  apply (s.mem_cast_dir_iff w).2
+  refine s.fine.layer_bonds_i (c := 1) (by rw [one_mul]; exact_mod_cast hR)
+    (hx.trans (s.fine.toDomSeq.sc_le x)) (s.fine.Ω_anti hx (s.fine.ef_mem_sc x)) ?_
+  rw [dist_comm, one_mul, show sp s.fine.L s.fine.k 2 = S.L * a₁ from SeqDom.sp_succ ..]
+  exact hw
+
 /-- A reading box meets one of the two blocks (Supplement `lem:average-square`). -/
 private theorem dist_reader {x : F} {w : C₁} {κ μ : Fin 4}
     (hb : BoxBond (up (hS S) S.mT (S.k + 1) 0 w) (hS S) κ μ x) :
@@ -565,14 +543,8 @@ private theorem dist_reader {x : F} {w : C₁} {κ μ : Fin 4}
 private theorem mem_dir_of_dist (hR : S.L ≤ S.R * S.L ^ S.mM)
     {x : F} (hi : 2 ≤ s.fine.toDomSeq.sc x) {w : C₁}
     (hw : dist (s.fine.ef x) (levelPoint T 1 w) ≤ 2 * a₁) : w ∈ D₁ := by
-  apply (s.mem_cast_dir_iff w).2
-  refine s.fine.layer_bonds_i (c := 1) (by rw [one_mul]; exact_mod_cast hR)
-    (hi.trans (s.fine.toDomSeq.sc_le x)) (s.fine.Ω_anti hi (s.fine.ef_mem_sc x)) ?_
-  rw [dist_comm, one_mul]
-  have hL : (2 : ℝ) < S.L := by exact_mod_cast S.three_le_L
-  apply hw.trans_lt
-  rw [show sp s.fine.L s.fine.k 2 = S.L * a₁ by simp [sp, sq, mul_assoc]]
-  exact mul_lt_mul_of_pos_right hL (Lattices.sp_pos S.Lpos _)
+  refine s.mem_cast_dir_of_dist_lt hR hi (hw.trans_lt ?_)
+  exact mul_lt_mul_of_pos_right (by exact_mod_cast S.three_le_L) (Lattices.sp_pos S.Lpos _)
 
 /-- The boundary source vanishes above the first shared shell, and on the bottom two
 shells its weighted norm costs at most eight (Supplement `prop:scalar-defect`). -/
@@ -751,8 +723,7 @@ by the two parts of Supplement `prop:scalar-defect`. -/
 private theorem exists_regular (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
     ∃ c : ℝ, 0 < c ∧ ∀ (S : SeqDom), hS S = h → ∀ (s : S.IsLocalShift),
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT (S.k + 1) l) →
-      ∀ j Q U (α : ℝ), 0 < α → α ≤ c →
-      SmallWith (unitaryGauge (N := N)) s.fine j Q U 0 (2 * α) 0 →
+      ∀ (G : GaugeGroup N) j Q U (α : ℝ), 0 < α → α ≤ c → SmallOn G s.fine j Q U α 0 →
       (∀ x, s.fine.toDomSeq.sc x ≤ j + 1) →
       (∀ t ∈ s.E, ∀ z, dist (s.fine.ef z) t ≤ 10 * sp S.L s.fine.k (j + 1) → z ∈ Q) →
       (∀ y ∈ detB s.fine.toDomSeq, ∀ x,
@@ -765,8 +736,12 @@ private theorem exists_regular (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
         ∀ p, (RelativeAverage.trans U (up (hS S) S.mT (S.k + 1) 0 w) (hS S) p :
           Matrix (Fin N) (Fin N) ℂ) ∈ Matrix.unitaryGroup (Fin N) ℂ := by
   obtain ⟨c, hc, hgood⟩ := qgood1_small (unitaryGauge (N := N)) unitaryGauge_isClosed h hh
-  refine ⟨c / 2, by positivity, ?_⟩
-  intro S he s hn j Q U α hα hcα hs hj hQ
+  obtain ⟨d, hd, hu₀⟩ := exists_Wf_mem_unitary_of_smallOn N h hh
+  refine ⟨min (c / 2) d, by positivity, ?_⟩
+  intro S he s hn G j Q U α hα hcα hs hj hQ
+  have hWf := hu₀ s.fine he hn G j Q U α hα.le (hcα.trans (min_le_right _ _)) hs
+  replace hcα := hcα.trans (min_le_left _ _)
+  replace hs := hs.smallWith_of_le (G' := unitaryGauge) G.unitary
   subst h
   obtain ⟨V, hu, hv⟩ := smallWith_gField hs
   have hnear {i : ℕ} (hi : i ≤ j + 1) : sp s.fine.L s.fine.k i ≤ sp s.fine.L s.fine.k (j + 1) :=
@@ -786,26 +761,10 @@ private theorem exists_regular (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
           have := Lattices.sp_pos (k := s.fine.k) s.fine.Lpos i
           linarith [hnear hi]))))
   constructor
-  · intro y hy x
-    obtain ⟨hl, hk, hlat, hΩ, -⟩ := detB_facts s.fine hy
-    rcases Nat.eq_zero_or_pos (s.fine.toDomSeq.sc y) with h0 | hp
-    · rw [Wf, dite_eq_left hl]
-      have hzero (i : ℕ) (hi : i = 0) (hl' : InLat s.fine.L i y) :
-          Wlev s.fine U i y hl' x = 1 := by subst i; rfl
-      rw [hzero _ h0, Units.val_one]
-      exact one_mem _
-    have ht := s.fine.Ω_anti hp hΩ
-    have hball (z) (hz : dinf z y ≤ s.fine.L ^ s.fine.toDomSeq.sc y) : z ∈ Q := by
-      apply hQ _ ht
-      rw [WalkFamilies.dist_ef_le_dinf]
-      have h := mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ) |>.mpr hz)
-        (eta_pos (k := s.fine.k) s.fine.Lpos).le
-      rw [Nat.cast_pow] at h
-      exact h.trans ((hnear (hj y)).trans (le_mul_of_one_le_left
-        (Lattices.sp_pos S.Lpos _).le (by norm_num)))
-    exact Wf_mem_unitary_of_eqOn s.fine U V hn hu hy
-      (fun μ z hz hz' ↦ (hv μ z (hball _ hz) (hball _ hz')).symm)
-      (hg hk (hj y) V hv 0 _ (by rw [levelPoint_crd s.fine hk hlat]; exact ht)) x
+  · intro y hy
+    refine hWf y hy (hj y) fun hp z hz ↦
+      hQ (s.fine.ef y) (s.fine.Ω_anti hp (detB_facts s.fine hy).2.2.2.1) z (hz.trans ?_)
+    linarith [hnear (hj y), Lattices.sp_pos (k := s.fine.k) s.fine.Lpos (j + 1)]
   · intro μ w hw
     have ht := (s.mem_cast_dir_iff w).1 hw
     have h := hg (i := 1) (Nat.succ_pos _) (by omega) U (fun _ _ _ _ ↦ rfl) μ w ht
@@ -827,7 +786,7 @@ private theorem exists_regular (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
 /-- Supplement `prop:scalar-defect` on local sequences with the chart available within
 ten spacings of the largest layer around the first domain. The identity holds for all
 forms, so the support set is arbitrary. -/
-private theorem exists_sources_of_margin (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
+theorem exists_scalarDefectSources_of_margin (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
     ∃ α : ℝ, 0 < α ∧ ∀ aa β : ℝ, 0 < aa → β ∈ Set.Ioo 0 1 → ∃ C : ℝ, 0 < C ∧
       ∀ (S : SeqDom), hS S = h → ∀ (s : S.IsLocalShift),
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT (S.k + 1) l) →
@@ -842,8 +801,8 @@ private theorem exists_sources_of_margin (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
   have hα : 0 < α := by unfold α; positivity
   refine ⟨α, hα, fun aa β ha hβ ↦ ⟨K + 8 + aa, by positivity, ?_⟩⟩
   intro S he s hn hR G j Q U hs hj hQ B v _
-  obtain ⟨hsw, u, A, hu, hA⟩ := hs.exists_unitary_chart
-  obtain ⟨hW, hg⟩ := hr S he s hn j Q U α hα (min_le_left ..) hsw hj hQ
+  obtain ⟨-, u, A, hu, hA⟩ := hs.exists_unitary_chart
+  obtain ⟨hW, hg⟩ := hr S he s hn G j Q U α hα (min_le_left ..) hs hj hQ
   let E := Site.cast (nn_succ_succ (hS S) S.mT S.k 0) ⁻¹' s.dir
   let Y := D0 (aC s.fine) U v
   refine ⟨scalarDefect1 (j := 0) U E Y, scalarBoundarySource U s.dir (aC S) v +
@@ -919,50 +878,23 @@ theorem exists_scalarDefect_sources [NeZero N] (G : GaugeGroup N) (L : ℕ) :
         (U : Config N (SequenceAverages.N0 s.fine)), s.IsCubePair r hM hR G q U α →
         (s.walkCubeShift r hme heM hM hR hq hj).HasScalarDefectSources U
           (s.walkCubeDomB r hme heM hM hR hq) aa β C := by
-  obtain ⟨α, hα, hsrc⟩ := Lattices.SeqDom.IsLocalShift.exists_sources_of_margin N
+  obtain ⟨α, hα, hsrc⟩ := Lattices.SeqDom.IsLocalShift.exists_scalarDefectSources_of_margin N
     (max 1 ((L - 1) / 2)) (le_max_left ..)
   refine ⟨α, hα, fun aa β ha hβ ↦ ?_⟩
   obtain ⟨C, hC, h⟩ := hsrc aa β ha hβ
   refine ⟨C, hC, ?_⟩
   intro S hSL s hM hR e m' r hme heM q hq hj U hs
-  let t := s.walkCubeShift r hme heM hM hR hq hj
-  let b := s.walkCubeSpecB r hme heM hM hR hq
   have hh : hS S = max 1 ((L - 1) / 2) := by
     rw [← hSL]; exact (max_eq_right (one_le_hS S S.three_le_L)).symm
   have hm : 2 ≤ S.mM := by omega
   have hsep : S.L ≤ S.L ^ (e - m') * S.L ^ m' := by
     rw [← pow_add]; exact Nat.le_self_pow (by omega) _
-  refine h (cubeLoc hM hR hme heM (r := r) hq).toSeqDom hh t (hn_of_mM s.fine hm) hsep
-    G (q.1.val + 1) _ U hs.1 ?_ ?_ _
-  · rw [show t.fine = b.toSeqDom from s.walkCubeShift_fine ..]
-    intro x
-    by_contra! hx
-    have hΩ := b.toSeqDom.ef_mem_sc x
-    have ht := b.Ωl_subset_tgt (by omega : b.toSeqDom.toDomSeq.sc x ≠ 0) hΩ
-    rw [b.tgt_gt hx] at ht
-    exact ht
-  · intro w hw z hz
-    have ht := b.Ωl_subset_tgt one_ne_zero hw
-    rw [b.tgt_lt (n := 1) (Nat.succ_lt_succ hj)] at ht
-    let c := cubeC (S := S) hM hR (q := q)
-    have hw' : dist w c ≤ (cubeLoc hM hR hme heM (r := r) hq).ρ 0 :=
-      (Metric.mem_closedBall.mp ht).trans_eq
-        (s.cubeSpec_ρ_succ r hme heM (isWalkCube_of_InD hM hR hq).hj c 0)
-    have hm' : 10 * (S.L : ℝ) ≤ 4 * ((S.L ^ S.mM : ℕ) : ℝ) := by
-      have hp := Nat.pow_le_pow_right S.Lpos hm
-      have := S.three_le_L
-      exact_mod_cast (by nlinarith : 10 * S.L ≤ 4 * S.L ^ S.mM)
-    change dist (s.fine.ef z) w ≤ 10 * sp S.L (S.k + 1) (q.1.val + 1 + 1) at hz
-    rw [S.sp_shift, show sp S.L S.k (q.1.val + 1) = S.L * sp S.L S.k q.1 by
-      rw [sp, sp, pow_succ']; ring] at hz
-    have hzw : dist (s.fine.ef z) w ≤ 4 * sM S q.1 := hz.trans (by
-      rw [sM, ← mul_assoc, ← mul_assoc]
-      exact mul_le_mul_of_nonneg_right hm' (Lattices.sp_pos S.Lpos _).le)
-    change dist (s.fine.ef z) c ≤ ((↑(r + 9) : ℝ) + 1) * sM s.fine (q.1.val + 1)
-    rw [show sM s.fine (q.1.val + 1) = sM S q.1 by simp only [sM, S.sp_shift]]
-    have hρ := rho_zero_add_le hM hR hme heM (r := r) hq
-    push_cast at hρ ⊢
-    linarith [dist_triangle (s.fine.ef z) w c, eta_pos (k := S.k) S.Lpos]
+  have hjk := (isWalkCube_of_InD hM hR hq).hj
+  let c := cubeC (S := S) hM hR (q := q)
+  unfold IsLocalShift.walkCubeShift
+  exact h (cubeLoc hM hR hme heM (r := r) hq).toSeqDom hh (s.cubeShift r hme heM hjk c hj)
+    (hn_of_mM s.fine hm) hsep G (q.1.val + 1) _ U hs.1
+    (s.cubeShift_sc_le r hme heM hjk c hj) (s.cubeShift_margin r hme heM hjk c hj) _
 
 end Sources
 

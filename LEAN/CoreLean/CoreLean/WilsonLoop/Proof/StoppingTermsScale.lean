@@ -123,11 +123,18 @@ theorem leadingWordBound_smulMeasure_iff {y : ℝ} :
     (T.smulMeasure c hc).LeadingWordBound y ↔ T.LeadingWordBound y :=
   Iff.rfl
 
+/-- The bound of the dressed loops does not read the measures of the terms. -/
+@[simp]
+theorem dressedLoopBoundWith_smulMeasure_iff {P : ∀ ℓ, T.Component ℓ → ℕ} {B Cw : ℝ} :
+    (T.smulMeasure c hc).DressedLoopBoundWith P B Cw ↔ T.DressedLoopBoundWith P B Cw :=
+  ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
 variable {T} in
 /-- **The weight of the large-field terms of the run divided by `c ≠ 0`**
-(`prop:large-field-weight`): both sides of `eq:large-field-weight` are multiplied by `c`. -/
-theorem LargeFieldWeight.smulMeasure {Bh δ : ℝ} (h : T.LargeFieldWeight Bh δ) :
-    (T.smulMeasure c hc).LargeFieldWeight Bh δ := by
+(`prop:large-field-weight`), with the volumes `P`: both sides of `eq:large-field-weight` are
+multiplied by `c`. -/
+theorem LargeFieldWeightWith.smulMeasure {P : ∀ ℓ, T.Component ℓ → ℕ} {Bh δ : ℝ}
+    (h : T.LargeFieldWeightWith P Bh δ) : (T.smulMeasure c hc).LargeFieldWeightWith P Bh δ := by
   have hc' : (0 : ℝ) < c := NNReal.coe_pos.2 (pos_iff_ne_zero.2 hc)
   refine ⟨?_, fun ω h1 h2 ↦ ?_⟩
   · rw [TermExpansion.mass_smulMeasure]
@@ -139,11 +146,12 @@ theorem LargeFieldWeight.smulMeasure {Bh δ : ℝ} (h : T.LargeFieldWeight Bh δ
     mul_left_comm]
   exact mul_le_mul_of_nonneg_left hle hc'.le
 
-/-- **The weight of the large-field terms** (`prop:large-field-weight`) does not change when all
-the masses are multiplied by `c ≠ 0` (`LargeFieldWeight.smulMeasure`, for `c` and for `c⁻¹`). -/
+/-- **The weight of the large-field terms** (`prop:large-field-weight`), with the volumes `P`, does
+not change when all the masses are multiplied by `c ≠ 0` (`LargeFieldWeightWith.smulMeasure`, for
+`c` and for `c⁻¹`). -/
 @[simp]
-theorem largeFieldWeight_smulMeasure_iff {Bh δ : ℝ} :
-    (T.smulMeasure c hc).LargeFieldWeight Bh δ ↔ T.LargeFieldWeight Bh δ := by
+theorem largeFieldWeightWith_smulMeasure_iff {P : ∀ ℓ, T.Component ℓ → ℕ} {Bh δ : ℝ} :
+    (T.smulMeasure c hc).LargeFieldWeightWith P Bh δ ↔ T.LargeFieldWeightWith P Bh δ := by
   refine ⟨fun h ↦ ?_, fun h ↦ h.smulMeasure c hc⟩
   have h' := h.smulMeasure c⁻¹ (inv_ne_zero hc)
   have hm (ℓ : T.expansion.Index) :
@@ -157,6 +165,22 @@ theorem largeFieldWeight_smulMeasure_iff {Bh δ : ℝ} :
   have h3 := h'.summable_and_tsum_le ω h1 h2
   simp only [hm] at h3
   exact h3
+
+/-- The weight of the large-field terms (`prop:large-field-weight`) does not change when all the
+masses are multiplied by `c ≠ 0` (`largeFieldWeightWith_smulMeasure_iff` with the volumes read from
+the labels). -/
+@[simp]
+theorem largeFieldWeight_smulMeasure_iff {Bh δ : ℝ} :
+    (T.smulMeasure c hc).LargeFieldWeight Bh δ ↔ T.LargeFieldWeight Bh δ :=
+  largeFieldWeightWith_iff.symm.trans <|
+    (T.largeFieldWeightWith_smulMeasure_iff c hc).trans largeFieldWeightWith_iff
+
+variable {T} in
+/-- The weight of the large-field terms of the run divided by `c ≠ 0`
+(`prop:large-field-weight`). -/
+theorem LargeFieldWeight.smulMeasure {Bh δ : ℝ} (h : T.LargeFieldWeight Bh δ) :
+    (T.smulMeasure c hc).LargeFieldWeight Bh δ :=
+  (T.largeFieldWeight_smulMeasure_iff c hc).2 h
 
 variable {T c hc}
 

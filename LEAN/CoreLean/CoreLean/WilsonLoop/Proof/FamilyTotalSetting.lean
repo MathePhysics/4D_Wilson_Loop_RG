@@ -16,6 +16,7 @@ torus do not enter the polarisation of a family.
 
 * `DensityConstants.fits_torus`: the torus sequence with the block size `M_c` fits the numbers of
   `thm:minimiser`.
+* `DensityConstants.twentySeven_le_R₂`, `DensityConstants.L_le_pow_eMc`: `27 ≤ R₂` and `L ≤ M_c`.
 * `DensityConstants.eventuallyEq_familyTotal`: the totals of a family for two sets of constants have
   the same germ at `0`.
 * `DensityConstants.familyCoeff_congr`: hence they have the same coefficient `β(𝐄)`.
@@ -50,6 +51,20 @@ theorem fits_torus (c : DensityConstants C G) {p : ℕ} (hp : p ≤ C.k) :
           Nat.mul_lt_mul_of_pos_right (by omega) c.minimiser.M₁_pos
       _ ≤ C.L ^ c.eMc := c.R₂_mul_M₁_le
       _ ≤ C.L ^ C.mT := Nat.pow_le_pow_right C.L_pos c.heMc
+
+/-- The separation `R₂` of the minimiser of a density is at least `27` (Core `thm:minimiser`:
+`R₂ ≥ 21 L`, `L ≥ 2`). -/
+theorem twentySeven_le_R₂ (c : DensityConstants C G) : 27 ≤ c.minimiser.R₂ := by
+  have h₁ := c.minimiser.twentyOne_mul_le_R₂
+  have h₂ := c.minimiser.one_lt_L
+  omega
+
+/-- The block size `M_c = L^{eMc}` of a density is at least `L` (Core `thm:minimiser`:
+`M_c ≥ L (R₂ + 1) M₁`). -/
+theorem L_le_pow_eMc (c : DensityConstants C G) : C.L ≤ C.L ^ c.eMc := by
+  refine le_trans ?_ c.L_mul_R₂_add_one_mul_M₁_le
+  rw [mul_assoc]
+  exact Nat.le_mul_of_pos_right _ (Nat.mul_pos (Nat.succ_pos _) c.minimiser.M₁_pos)
 
 variable {c c' : DensityConstants C G} {j : ℕ} {hj : j + 1 ≤ C.k}
 

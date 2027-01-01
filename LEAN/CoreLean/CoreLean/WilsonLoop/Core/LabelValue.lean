@@ -287,6 +287,25 @@ end CoreTerm
 
 namespace ExpansionTerm
 
+section
+
+variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
+
+/-- **The complex measure of a term in block coordinates** ([WL] `eq:term-integral`, proof of
+`lem:flat-values`). If the block map is a measure-preserving equivalence `e` and the integrand
+`F` is integrable, the complex measure of each measurable set is the integral of `F ∘ e⁻¹`
+over that set against `μ`. -/
+theorem complexMeasure_eq_setIntegral_of_measurePreserving
+    (t : ExpansionTerm X) (e : t.Field ≃ᵐ X)
+    (he : ∀ y, t.toBlock y = e y) (hμ : MeasurePreserving e t.measure μ)
+    (hF : Integrable t.integrand t.measure) {s : Set X} (hs : MeasurableSet s) :
+    t.complexMeasure s = ∫ x in s, t.integrand (e.symm x) ∂μ := by
+  rw [complexMeasure_apply _ hF hs, funext he,
+    ← hμ.setIntegral_preimage_emb e.measurableEmbedding]
+  simp only [MeasurableEquiv.symm_apply_apply]
+
+end
+
 variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X] [OpensMeasurableSpace X]
   {μ : Measure X} [IsLocallyFiniteMeasure μ]
 
@@ -304,12 +323,8 @@ theorem hasDensityAt_complexMeasure (t : ExpansionTerm X) (e : t.Field ≃ᵐ X)
     t.measurable_integrand.comp e.symm.measurable
   refine (hasDensityAt_congr fun s hs ↦ ?_).2
     (hc.hasDensityAt_setIntegral (hm.aestronglyMeasurable.congr hg).stronglyMeasurableAtFilter)
-  rw [complexMeasure_apply _ hF hs, ← setIntegral_congr_ae hs (hg.mono fun _ h _ ↦ h)]
-  have hpre : t.toBlock ⁻¹' s = e ⁻¹' s := by
-    ext y
-    simp [he]
-  rw [hpre, ← hμ.setIntegral_preimage_emb e.measurableEmbedding]
-  simp
+  rw [t.complexMeasure_eq_setIntegral_of_measurePreserving e he hμ hF hs]
+  exact setIntegral_congr_ae hs (hg.mono fun _ h _ ↦ h)
 
 end ExpansionTerm
 

@@ -5,6 +5,7 @@ public import CoreLean.SS4b
 public import CoreLean.SFGaugeTransfer
 public import CoreLean.WilsonLoop.Core.BondDisplacement
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
+public import CoreLean.WilsonLoop.Core.FirstRemainderLocal
 public import CoreLean.WilsonLoop.Core.SmoothGaugeCurvature
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 
@@ -73,24 +74,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-- A box of sites grows with its bounds. -/
-theorem LatticePaths.boxR_mono {n : ℕ} {y : Site n} {lo hi lo' hi' : Fin 4 → ℤ} (hlo : lo' ≤ lo)
-    (hhi : hi ≤ hi') : boxR y lo hi ⊆ boxR y lo' hi' := by
-  rintro _ ⟨v, hv, rfl⟩
-  exact ⟨v, fun σ ↦ ⟨(hlo σ).trans (hv σ).1, (hv σ).2.trans (hhi σ)⟩, rfl⟩
-
-/-- A site of a box whose bounds lie in `[-d, d]` is within the `ℓ^∞`-distance `d` of its corner. -/
-theorem LatticePaths.dinf_le_of_mem_boxR_of_bounds {n : ℕ} [NeZero n] {y z : Site n}
-    {lo hi : Fin 4 → ℤ} {d : ℕ} (hz : z ∈ boxR y lo hi) (hd : ∀ σ, -(d : ℤ) ≤ lo σ ∧ hi σ ≤ d) :
-    dinf z y ≤ d := by
-  obtain ⟨v, hv, rfl⟩ := hz
-  have := GridMaps.dinf_ofs_le' y (w := v) (u := 0) (B := d) fun σ ↦ by
-    have := hv σ
-    have := hd σ
-    rw [Pi.zero_apply, sub_zero, abs_le]
-    omega
-  rwa [ofs_zero] at this
 
 /-- **The difference of two commutators** in the unit `t`: if `t ‖Y‖, t ‖X'‖ ≤ ϱ` and
 `t ‖X - X'‖, t ‖Y - Y'‖ ≤ ε`, then `t² ‖[X, Y] - [X', Y']‖ ≤ 4 ϱ ε`. -/
@@ -229,29 +212,6 @@ theorem sq_mul_norm_Q2step_D1_sub_le (hn : 4 * h + 4 ≤ nn h m k j) {V : Config
     ht.le).trans_eq ?_
   field_simp
   ring
-
-/-- The two boxes of the bond `(y₀, μ)` and of its translate by `L e_ν`, `ν ≠ μ`, which the
-remainder of the average reads (Supplement, `lem:moved-average`(iii)), lie within `3h + 1` of
-`y₀`. -/
-theorem dinf_le_of_mem_boxR_union_cPlus {n : ℕ} [NeZero n] {y₀ z : Site n} (hμν : μ ≠ ν)
-    (hz : z ∈ Set.union (boxR y₀ (loD h) (hiD h μ μ))
-      (boxR (RelativeAverage.cPlus y₀ ν h) (loD h) (hiD h μ μ))) : dinf z y₀ ≤ 3 * h + 1 := by
-  rcases hz with hz | ⟨v, hv, rfl⟩
-  · refine LatticePaths.dinf_le_of_mem_boxR_of_bounds hz fun σ ↦ ?_
-    simp only [loD, hiD]
-    split_ifs <;> omega
-  · rw [RelativeAverage.cPlus, ofs_ofs]
-    refine LatticePaths.dinf_le_of_mem_boxR_of_bounds ⟨_, fun σ ↦ ⟨le_rfl, le_rfl⟩, rfl⟩
-      fun σ ↦ ?_
-    have := hv σ
-    simp only [loD, hiD, or_self, Pi.add_apply] at this ⊢
-    by_cases hσ : σ = ν
-    · subst hσ
-      rw [Pi.single_eq_same]
-      push_cast
-      omega
-    · rw [Pi.single_eq_of_ne hσ, zero_add]
-      split_ifs at this <;> omega
 
 local notation "toRunA" => Site.cast (nn_succ_succ _ _ _ 0)
 local notation "M₁" => firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat))

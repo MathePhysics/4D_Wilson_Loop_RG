@@ -9,25 +9,21 @@ public import CoreLean.WilsonLoop.Proof.ReferenceGas
 public import CoreLean.WilsonLoop.Proof.StepFactor
 public import CoreLean.WilsonLoop.Proof.FlatHolonomy
 public import CoreLean.WilsonLoop.Proof.RGInduction
+public import CoreLean.WilsonLoop.Proof.SummedStoppingEstimates
 
 /-!
 # The RG construction of [WL] and its results
 
 The statement about the construction from which [WL] Theorem 1.5 and its Nonvanishing proposition
-are derived is `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window`
-(`Proof/RGInduction.lean`): the construction of [WL]
-(`CoreLean.WilsonLoop.RGConstruction.IsWLConstruction`, `def:construction`) with the labelled
-terms of its run at the stopping step with the estimates of [WL] §8
-(`CoreLean.WilsonLoop.ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates`) and the matched
-labelled terms of two runs with the bounds of [WL] §9–§11
-(`CoreLean.WilsonLoop.RGConstruction.HasTwoRunTermBounds`).  It is proved from the three
-statements which remain to be proved (below).
-This file proves from it `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingEstimates_of_window`,
+are derived is `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingEstimates_of_window`: the
+construction of [WL] (`CoreLean.WilsonLoop.RGConstruction.IsWLConstruction`, `def:construction`)
 with the estimates at the stopping step ([WL] §8,
 `CoreLean.WilsonLoop.RGConstruction.HasStoppingEstimates`) and the bounds on two runs from which
 [WL] §11.2 proves the comparison of two cutoffs
-(`CoreLean.WilsonLoop.RGConstruction.HasTwoRunBounds`), and derives from that
-`CoreLean.WilsonLoop.exists_isWLConstruction_uniformBound_of_window`, the construction with the
+(`CoreLean.WilsonLoop.RGConstruction.HasTwoRunBounds`).  It is proved here from the existence of the
+construction and its estimates, which remain to be proved (below); the estimates read the labelled
+terms of the run with a summed loop (`Proof/SummedStoppingEstimates.lean`).  This file derives from
+it `CoreLean.WilsonLoop.exists_isWLConstruction_uniformBound_of_window`, the construction with the
 uniform bound ([WL] `thm:uniform-bound`), the comparison of two cutoffs ([WL] `thm:cauchy`) and the
 nonvanishing ([WL] `prop:nonvanishing`).  These are three of the four results of [WL] on which
 Theorem 1.5 and the Nonvanishing proposition rest; the fourth, the coupling flow
@@ -47,7 +43,7 @@ applied.
 `CoreLean.WilsonLoop.boundAndLimit` follows by
 `CoreLean.WilsonLoop.RGConstruction.boundAndLimit_of`.
 
-## The three statements which remain
+## The statements which remain
 
 The statement has two parts of different kinds: the existence of the construction of [WL], and
 its estimates.  `RGConstruction.IsWLConstruction` states the identities by which [WL] defines its
@@ -67,16 +63,23 @@ the order of [WL] `app:constants`:
 * `exists_isWLConstruction_hasDensities_of_window` (`Proof/RGExistence.lean`): the construction of
   [WL] exists, with the densities of the Core, for every small bound `γ_♯`, at constants with the
   conditions beyond any given threshold;
-* `exists_eventually_hasStoppingTermEstimates_of_hasDensities` (`Proof/RGInduction.lean`): there
-  is a threshold such that every construction of [WL] with the densities of the Core, at constants
-  with the conditions beyond it, has the estimates of [WL] §8 at the stopping step; it is proved
-  from its three parts, `eq:two-integrals`, `lem:term-bound` and `prop:large-field-weight`
-  (`Proof/StoppingTermSteps.lean`);
-* `exists_eventually_hasTwoRunTermBounds_of_hasDensities` (`Proof/RGInduction.lean`): there is a
-  threshold such that every such construction has the bounds of [WL] §9–§11 on two runs; it is
-  proved from the estimates at the stopping step and its two parts, `lem:matched-decomposition`
-  and the pair bounds of `thm:lf-comparison`, `prop:stopping-shells` and `sec:cauchy-proof`
-  (`Proof/TwoRunTermSteps.lean`).
+* `exists_eventually_hasStoppingEstimates_hasTwoRunTermBounds_of_hasDensities`
+  (`Proof/SummedStoppingEstimates.lean`): there is a threshold such that every construction of [WL]
+  with the densities of the Core, at constants with the conditions beyond it, has the estimates of
+  [WL] §8 at the stopping step and the bounds of [WL] §9–§11 on two runs.  It is proved from its
+  parts: `eq:two-integrals` and `prop:large-field-weight` (`Proof/StoppingTermSteps.lean`);
+  `lem:term-bound` with a summed loop in the place of the carried loop, from the summed loops of
+  Supplement `S-prop:ensemble-operation`
+  (`ParameterConstants.TubeSetting.exists_summedLoopFor`, `Proof/SummedEndpointFamily.lean`); and
+  `lem:matched-decomposition` with the pair bounds of `thm:lf-comparison`, `prop:stopping-shells`
+  and `sec:cauchy-proof` (`Proof/TwoRunTermSteps.lean`).  The pair bounds still rest on the bound
+  of `lem:term-bound` for the carried loop, on the terms keyed by their histories
+  (`exists_eventually_hasHistoryTermBounds_of_hasDensities`).
+
+The same estimates with the bounds of `lem:term-bound` for the carried loop itself are
+`exists_eventually_hasStoppingTermEstimates_of_hasDensities` and
+`exists_eventually_hasTwoRunTermBounds_of_hasDensities` (`Proof/RGInduction.lean`); the theorems
+here do not use them.
 
 The estimates are not stated for a construction chosen by `Classical.choice` from the existence,
 of which nothing could be proved, but for every construction with the two properties; where this
@@ -88,7 +91,7 @@ data) is recorded in the module docstring of `Proof/RGInduction.lean`.
 
 In [WL] the statement `CoreLean.WilsonLoop.exists_isWLConstruction_uniformBound_of_window` is the
 end of §3.2–§12; the part
-`CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window` which remains is the
+`CoreLean.WilsonLoop.exists_isWLConstruction_stoppingEstimates_of_window` which remains is the
 end of §3.2–§11, for the construction of `def:construction`.  The proof goes through the following
 results, in this order.  Each becomes a named theorem about the defined
 construction once the objects it speaks of are defined; the Lean which exists for it is named (in
@@ -291,14 +294,19 @@ two runs of [WL] §11.2 (`RGConstruction.HasTwoRunBounds`), which carry the sequ
 `RGConstruction.HasStoppingEstimates.nonvanishing`), which proves
 `exists_isWLConstruction_uniformBound_of_window`.
 
-It follows from `exists_isWLConstruction_stoppingTermEstimates_of_window`
-(`Proof/RGInduction.lean`), the same statement with the labelled terms at the stopping step ([WL]
-`thm:stopping-identity`, `lem:term-bound`, `prop:large-field-weight`), by
-`ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates.hasStoppingEstimates`, which proves
-`eq:trivial-term-from-below`, and with the matched labelled terms of two runs (`TwoRunTerms`), by
-`RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds`, which proves `lem:old-component`.  The proof
-of that statement goes through [WL] §3.2–§11, along the target proof tree of the module
-docstring, "Implementation notes: the target proof tree". -/
+It is proved from the existence of the construction with the densities of the Core
+(`exists_isWLConstruction_hasDensities_of_window`) and the estimates of every such construction with
+the labelled terms of its run and a summed loop on them ([WL] `thm:stopping-identity`,
+`lem:term-bound`, `prop:large-field-weight`; Supplement `S-prop:ensemble-operation`;
+`exists_eventually_hasStoppingEstimates_hasTwoRunTermBounds_of_hasDensities`,
+`Proof/SummedStoppingEstimates.lean`), where
+`ZeroCouplingSetting.WLConstruction.HasStoppingValue.hasStoppingEstimates_of_summed` proves
+`eq:trivial-term-from-below`; the matched labelled terms of two runs (`TwoRunTerms`) give the bounds
+by `RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds`, which proves `lem:old-component`.  The
+statement with the bounds of the carried loop itself,
+`exists_isWLConstruction_stoppingTermEstimates_of_window` (`Proof/RGInduction.lean`), is not used.
+The proof goes through [WL] §3.2–§11, along the target proof tree of the module docstring,
+"Implementation notes: the target proof tree". -/
 theorem exists_isWLConstruction_stoppingEstimates_of_window (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -310,11 +318,15 @@ theorem exists_isWLConstruction_stoppingEstimates_of_window (G : GaugeGroup N)
       P.ExistsWLConstruction T CW fun w ↦
         w.rg.HasStoppingEstimates Λstar ∧ w.rg.HasTwoRunBounds Λstar := by
   have := hsimple.neZero
-  filter_upwards
-    [exists_isWLConstruction_stoppingTermEstimates_of_window G hsimple Λstar L hΛ hOdd hL]
-    with P ⟨T, hP⟩
-  exact ⟨T, fun CW hCW hW ↦ (hP CW hCW hW).mono fun _ h ↦
-    ⟨h.1.hasStoppingEstimates, h.2.hasTwoRunBounds⟩⟩
+  obtain ⟨Θ, hΘ⟩ := exists_eventually_hasStoppingEstimates_hasTwoRunTermBounds_of_hasDensities G
+    hsimple Λstar L hΛ hOdd hL
+  filter_upwards [exists_isWLConstruction_hasDensities_of_window G hsimple Λstar L hΛ hOdd hL Θ,
+    hΘ] with P ⟨T, hex⟩ hest
+  refine ⟨T, fun CW hCW hwin ↦ ?_⟩
+  obtain ⟨K, hK⟩ := hex CW hCW hwin
+  -- the estimates with the summed loops, below the least of the bounds of `γ_♯`
+  have h := hK.and_of_forall fun C hC eMc O Hc hc ↦ hest T C hC eMc O Hc K hc.1 hc.2
+  exact h.existsWLConstruction.mono fun _ h ↦ ⟨h.2.1, h.2.2.hasTwoRunBounds⟩
 
 /-- **The construction of [WL] and its results** (named after the first of its three conclusions,
 the uniform bound, the comparison of two cutoffs and the nonvanishing).  For a simple group,

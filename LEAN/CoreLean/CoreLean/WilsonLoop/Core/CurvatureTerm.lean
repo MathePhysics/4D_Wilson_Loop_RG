@@ -82,7 +82,7 @@ plaquettes of `V` at most `ω = 6α(a/J)²` on the enlarged cube `Ω`, `J = a_j`
 the coarse bonds equal to the average where both blocks lie in `Ω`), at every fine site `s` of the
 shell `ℓ`, `a ≤ ℓ ≤ L J`, the sources satisfy
 `|s'₁(s)| + ℓ|s'₀(s)| ≤ C α (L a ℓ / J²)(P + ℓ⁻¹ M)`, with `M`, `P` bounds of `B` and `∇_V B`
-within `4a₀` of `s`.
+within `2L - 1` fine steps of `s`, less than the `4a₀` of the source.
 
 This is the second half of the lemma: the first, that the same sources `curvSource1On`,
 `curvSource0On` give the defect of the polarised Hessian for every test in `Ω`, is
@@ -97,8 +97,8 @@ theorem exists_curvatureTerm_sources (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
     PlaqBoundHS V Ω (6 * α * (a / J) ^ 2) →
     (∀ ρ z, RegB (up h m k j z) h ⊆ Ω → RegB (up h m k j (z + unit _ ρ)) h ⊆ Ω →
       V' ρ z = Mcfg h m k (fun _ ↦ True) (fun W ↦ LogM W.val) j V ρ z) →
-    (∀ ρ z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖B ρ z‖ ≤ M) →
-    (∀ q z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖gradU a V B q z‖ ≤ P) →
+    (∀ ρ z, Blocks.dinf z s ≤ 4 * h + 1 → ‖B ρ z‖ ≤ M) →
+    (∀ q z, Blocks.dinf z s ≤ 4 * h + 1 → ‖gradU a V B q z‖ ≤ P) →
     ∀ μ ν, ‖curvSource1On hj a V V' B Ω μ ν s‖ + ℓ * ‖curvSource0On hj a V V' B Ω ν s‖ ≤
       C * (α * ((2 * h + 1 : ℕ) * a * ℓ / J ^ 2)) * (P + ℓ⁻¹ * M) := by
   obtain ⟨c₁, C₁, hc₁, hC₁, H₁⟩ := exists_realSourceOn_shell_bound N h hh

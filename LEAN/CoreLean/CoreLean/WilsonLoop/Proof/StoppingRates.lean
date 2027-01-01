@@ -20,6 +20,9 @@ consequence.
 * `exists_rho_tau_sq_le`: at one coupling, `ρ(g) ≤ C_ρ A g² (1 + log g⁻²)^{4p₀}`,
   `τ(g)² ≤ C_τ² A g² (1 + log g⁻²)^{6p₀}`.
 * `exists_rAmplitude_le`: `𝔢̄(g) ≤ A g^{2m}` for every `m`.
+* `exists_amplitudes_le_sq_mul_log`: the amplitudes of couplings `g_i ≤ c u` against `u`, with a
+  constant which depends on `A₁`, `p₀`, `c_τ` and `c` only.
+* `ParameterConstants.TubeSetting.R_pow_le_mul_log_rpow`: `R_j^n ≤ L^n (1 + log ĝ_j⁻²)^{r n}`.
 * `ParameterConstants.TubeSetting.exists_run_amplitudes_le_sq_mul_log`: **[WL] `eq:sup-amplitudes`
   and `eq:amplitude-bound`**, the bounds of the steps `j ≤ n` of a history at `u ∈ [ĝ_n, 1]`.
 
@@ -117,6 +120,56 @@ theorem exists_rho_tau_sq_le {A₁ p₀ cτ : ℝ} (hA₁ : 0 < A₁) (hp₀ : 1
             (sq_nonneg _)
           linarith [show 0 ≤ (1 + A₁) ^ 4 by positivity]
 
+/-- **The amplitudes of a sequence of couplings against a larger coupling** ([WL]
+`eq:class-parameters`, `def:amplitude`): for `A₁ > 0`, `p₀ > 1/2`, a rate `c_τ > 0` and a ratio `c`
+there is `A ≥ 0` such that, if `0 < g_i ≤ 1` and `g_i ≤ c u` for `i ≤ j`, with `u ∈ (0, 1]`, then
+
+`ρ(g_j) ≤ C_ρ A u² (1 + log u⁻²)^{4p₀}`, `τ(g_j)² ≤ C_τ² A u² (1 + log u⁻²)^{6p₀}` and
+`𝔞_j ≤ (C_τ² + C_ρ) A u² (1 + log u⁻²)^{6p₀}`
+
+for all constants with the rate `c_τ`.  The number `A` depends on `A₁`, `p₀`, `c_τ` and `c` only. -/
+theorem exists_amplitudes_le_sq_mul_log {A₁ p₀ cτ : ℝ} (hA₁ : 0 < A₁) (hp₀ : 1 / 2 < p₀)
+    (hcτ : 0 < cτ) (c : ℝ) :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ (g : ℕ → ℝ) (j : ℕ) {u : ℝ}, 0 < u → u ≤ 1 →
+      (∀ i ≤ j, 0 < g i ∧ g i ≤ 1 ∧ g i ≤ c * u) →
+      ∀ P : ClassParameterConstants A₁ p₀, P.cτ = cτ →
+        P.rho (g j) ≤ P.Cρ * (A * (u ^ 2 * (1 + Real.log (u ^ (-2 : ℤ))) ^ (4 * p₀))) ∧
+        P.tau (g j) ^ 2 ≤ P.Cτ ^ 2 * (A * (u ^ 2 * (1 + Real.log (u ^ (-2 : ℤ))) ^ (6 * p₀))) ∧
+        P.amplitude g j ≤
+          (P.Cτ ^ 2 + P.Cρ) * (A * (u ^ 2 * (1 + Real.log (u ^ (-2 : ℤ))) ^ (6 * p₀))) := by
+  obtain ⟨A, hA0, hA⟩ := exists_rho_tau_sq_le hA₁ hp₀ hcτ
+  obtain ⟨D, hD0, hD⟩ := Real.exists_sq_mul_one_add_log_rpow_le (p := 4 * p₀) (by linarith) c
+  obtain ⟨E, hE0, hE⟩ := Real.exists_sq_mul_one_add_log_rpow_le (p := 6 * p₀) (by linarith) c
+  refine ⟨2 * A * D + A * E, by positivity, fun g j u hu0 hu1 hg P hP ↦ ?_⟩
+  have hl := Real.log_zpow_neg_two_nonneg hu0 hu1
+  have hρ := P.Cρ_nonneg
+  set l := Real.log (u ^ (-2 : ℤ))
+  have hb : ∀ i ≤ j, P.rho (g i) ≤ P.Cρ * (A * D * (u ^ 2 * (1 + l) ^ (4 * p₀))) ∧
+      P.tau (g i) ^ 2 ≤ P.Cτ ^ 2 * (A * E * (u ^ 2 * (1 + l) ^ (6 * p₀))) := fun i hi ↦ by
+    obtain ⟨h0, h1, h2⟩ := hg i hi
+    obtain ⟨hr, ht⟩ := hA _ h0 h1 P hP
+    refine ⟨hr.trans ?_, ht.trans ?_⟩
+    · rw [mul_assoc A]
+      exact mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left (hD _ _ h0 h1 hu0 hu1 h2) hA0) hρ
+    · rw [mul_assoc A]
+      exact mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left (hE _ _ h0 h1 hu0 hu1 h2) hA0) (sq_nonneg _)
+  have hle : (1 + l) ^ (4 * p₀) ≤ (1 + l) ^ (6 * p₀) :=
+    Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
+  have c₁ : A * D ≤ 2 * A * D + A * E := by nlinarith [mul_nonneg hA0 hD0, mul_nonneg hA0 hE0]
+  have c₂ : A * E ≤ 2 * A * D + A * E := by nlinarith [mul_nonneg hA0 hD0]
+  have c₃ : 2 * A * D ≤ 2 * A * D + A * E := by nlinarith [mul_nonneg hA0 hE0]
+  refine ⟨(hb j le_rfl).1.trans (by gcongr), (hb j le_rfl).2.trans (by gcongr), max_le ?_ ?_⟩
+  · refine (hb (j - 1) (Nat.sub_le _ _)).2.trans ?_
+    gcongr
+    exact le_add_of_nonneg_right hρ
+  · calc 2 * P.rho (g j) ≤ P.Cρ * (2 * A * D * (u ^ 2 * (1 + l) ^ (4 * p₀))) := by
+          linarith [(hb j le_rfl).1]
+      _ ≤ _ := by
+          gcongr
+          exact le_add_of_nonneg_left (sq_nonneg _)
+
 /-! ### The amplitudes along a history -/
 
 namespace ParameterConstants.TubeSetting
@@ -140,6 +193,16 @@ theorem coupling_bounds_of_isHistory (S : PC.TubeSetting) {x : ℕ → ℝ}
       ⟨zero_le_two, S.tube.ratio_le.trans (by norm_num)⟩
     exact mul_le_mul_of_nonneg_right h (S.ref_pos j).le
 
+/-- `R_j^n ≤ L^n (1 + log ĝ_j⁻²)^{r n}`: the powers of the cube sizes are powers of the logarithm
+([WL] `lem:tube-cubes`). -/
+theorem R_pow_le_mul_log_rpow (S : PC.TubeSetting) (j n : ℕ) :
+    (S.cubeSystem.R j : ℝ) ^ n ≤
+      (L : ℝ) ^ n * (1 + Real.log (S.ref j ^ (-2 : ℤ))) ^ ((PC.r : ℝ) * n) := by
+  have hl := Real.log_zpow_neg_two_nonneg (S.ref_pos j) (S.ref_lt_one j).le
+  rw [Real.rpow_mul (by linarith), Real.rpow_natCast _ n, ← mul_pow]
+  gcongr
+  exact (S.R_le_mul_log_rpow j).trans (by gcongr; linarith)
+
 /-- `R_j³ 𝔢̄(g_j) ≤ A ĝ_j²` along a history: the numbers `𝔢̄(g_j)` of the `𝐑`-steps absorb the
 powers of the cube sizes `R_j` (the terms of `S^𝐑(ḡ)`, [WL] `cor:remainder-sum`). -/
 theorem exists_run_rAmplitude_le {cstar pstar : ℝ} (hcstar : 0 < cstar) (hpstar : 1 < pstar) :
@@ -160,13 +223,11 @@ theorem exists_run_rAmplitude_le {cstar pstar : ℝ} (hcstar : 0 < cstar) (hpsta
     refine (hE _ h0 h1).trans ?_
     rw [← pow_mul]
     gcongr
-  have hR : (S.cubeSystem.R j : ℝ) ≤ L * (1 + Real.log (S.ref j ^ (-2 : ℤ))) ^ (PC.r : ℝ) :=
-    (S.R_le_mul_log_rpow j).trans (by gcongr; linarith)
+  have hR := S.R_pow_le_mul_log_rpow j 3
   set l := Real.log (S.ref j ^ (-2 : ℤ))
-  calc _ ≤ (L * (1 + l) ^ (PC.r : ℝ)) ^ 3 * (E * (2 * S.ref j) ^ 4) :=
-        mul_le_mul (by gcongr) he (rAmplitude_nonneg _ _ _) (by positivity)
+  calc _ ≤ L ^ 3 * (1 + l) ^ ((PC.r : ℝ) * (3 : ℕ)) * (E * (2 * S.ref j) ^ 4) :=
+        mul_le_mul hR he (rAmplitude_nonneg _ _ _) (by positivity)
     _ = L ^ 3 * E * 2 ^ 4 * ((1 + l) ^ ((PC.r : ℝ) * (3 : ℕ)) * S.ref j ^ 2) * S.ref j ^ 2 := by
-        rw [Real.rpow_mul (by linarith), Real.rpow_natCast _ 3]
         ring
     _ ≤ _ := by gcongr
 
@@ -196,53 +257,22 @@ theorem exists_run_amplitudes_le_sq_mul_log (hPC : PC.toConstructionExponents.Is
   have hpstar : 1 < 2 * PC.p₁ - 14 * PC.r := by
     have : (0 : ℝ) ≤ PC.r := Nat.cast_nonneg _
     linarith [hPC.four_mul_r_add_one_lt]
-  obtain ⟨A, hA0, hA⟩ := exists_rho_tau_sq_le PC.A₁_pos hp₀ hcτ
+  obtain ⟨A, hA0, hA⟩ := exists_amplitudes_le_sq_mul_log PC.A₁_pos hp₀ hcτ 2
   obtain ⟨B, hB0, hB⟩ := exists_run_rAmplitude_le (PC := PC) hcstar hpstar
-  obtain ⟨D, hD0, hD⟩ := Real.exists_sq_mul_one_add_log_rpow_le (p := 4 * PC.p₀)
-    (by linarith) 2
-  obtain ⟨E, hE0, hE⟩ := Real.exists_sq_mul_one_add_log_rpow_le (p := 6 * PC.p₀)
-    (by linarith) 2
-  refine ⟨2 * A * D + A * E + B, by positivity,
-    fun S x hx n hn u hu hu1 j hj ↦ ⟨fun P hP ↦ ?_, ?_⟩⟩
+  refine ⟨A + B, by positivity, fun S x hx n hn u hu hu1 j hj ↦ ⟨fun P hP ↦ ?_, ?_⟩⟩
   · have hu0 : 0 < u := (S.ref_pos n).trans_le hu
     have hl := Real.log_zpow_neg_two_nonneg hu0 hu1
     have hρ := P.Cρ_nonneg
-    set l := Real.log (u ^ (-2 : ℤ))
-    have hb : ∀ i ≤ j, P.rho ((S.parameterSystem x).coupling i) ≤
-        P.Cρ * (A * D * (u ^ 2 * (1 + l) ^ (4 * PC.p₀))) ∧
-        P.tau ((S.parameterSystem x).coupling i) ^ 2 ≤
-        P.Cτ ^ 2 * (A * E * (u ^ 2 * (1 + l) ^ (6 * PC.p₀))) := fun i hi ↦ by
+    have hAB : A ≤ A + B := le_add_of_nonneg_right hB0
+    obtain ⟨h₁, h₂, h₃⟩ := hA (S.parameterSystem x).coupling j hu0 hu1 (fun i hi ↦ by
       obtain ⟨h0, h1, h2⟩ := S.coupling_bounds_of_isHistory hx ((hi.trans hj).trans hn)
-      have h3 : (S.parameterSystem x).coupling i ≤ 2 * u :=
-        h2.trans (by gcongr; exact (S.ref_le_ref (hi.trans hj)).trans hu)
-      obtain ⟨hr, ht⟩ := hA _ h0 h1 P hP
-      refine ⟨hr.trans ?_, ht.trans ?_⟩
-      · rw [mul_assoc A]
-        exact mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left (hD _ _ h0 h1 hu0 hu1 h3) hA0) hρ
-      · rw [mul_assoc A]
-        exact mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left (hE _ _ h0 h1 hu0 hu1 h3) hA0) (sq_nonneg _)
-    have hle : (1 + l) ^ (4 * PC.p₀) ≤ (1 + l) ^ (6 * PC.p₀) :=
-      Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
-    have c₁ : A * D ≤ 2 * A * D + A * E + B := by nlinarith [mul_nonneg hA0 hD0, mul_nonneg hA0 hE0]
-    have c₂ : A * E ≤ 2 * A * D + A * E + B := by nlinarith [mul_nonneg hA0 hD0]
-    have c₃ : 2 * A * D ≤ 2 * A * D + A * E + B := by nlinarith [mul_nonneg hA0 hE0]
-    refine ⟨(hb j le_rfl).1.trans (by gcongr), (hb j le_rfl).2.trans (by gcongr), max_le ?_ ?_⟩
-    · refine (hb (j - 1) (Nat.sub_le _ _)).2.trans ?_
-      gcongr
-      exact le_add_of_nonneg_right hρ
-    · calc 2 * P.rho ((S.parameterSystem x).coupling j)
-          ≤ P.Cρ * (2 * A * D * (u ^ 2 * (1 + l) ^ (4 * PC.p₀))) := by
-            linarith [(hb j le_rfl).1]
-        _ ≤ _ := by
-            gcongr
-            exact le_add_of_nonneg_left (sq_nonneg _)
+      exact ⟨h0, h1, h2.trans (by gcongr; exact (S.ref_le_ref (hi.trans hj)).trans hu)⟩) P hP
+    exact ⟨h₁.trans (by gcongr), h₂.trans (by gcongr), h₃.trans (by gcongr)⟩
   · refine (hB S hx j (hj.trans hn)).trans ?_
     have h := (S.ref_le_ref hj).trans hu
     have := (S.ref_pos j).le
     gcongr
-    exact le_add_of_nonneg_left (by positivity)
+    exact le_add_of_nonneg_left hA0
 
 end ParameterConstants.TubeSetting
 

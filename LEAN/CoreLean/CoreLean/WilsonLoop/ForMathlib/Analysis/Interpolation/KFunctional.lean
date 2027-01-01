@@ -44,8 +44,8 @@ file would stand in a new folder `Mathlib/Analysis/Interpolation/`, after
 of a bounded family for `θ ∈ [0, 1]` (`bddAbove_range_kFunctional`).
 `Real.le_rpow_mul_rpow_of_le` belongs in `Mathlib/Analysis/SpecialFunctions/Pow/Real.lean`.
 
-Open: the concrete form of `eq:coefficient-distance`, that is `interpDist_map_le_exp` for the
-alternating sum `CoreLean.ParamExp.boxDiff` of the Core's `lem:parameter-expansion`.
+`CoreLean.WilsonLoop.pairedDist_boxDiff_le` applies `interpDist_map_le_exp` to the alternating sum
+`CoreLean.ParamExp.boxDiff` of the Core's `lem:parameter-expansion`.
 
 ## References
 
@@ -397,7 +397,7 @@ map `T`: if `T` has the bounds `(r - 1)^{-q}` in `M` and `2^q` in `R`, it costs
 takes a reading to a coefficient of `q` parameters; the first bound is Cauchy's formula on the
 circles of the Core's `lem:parameter-expansion`, the second the alternating sum over the `2^q` real
 vertices.
-The concrete statement, for `CoreLean.ParamExp.boxDiff`, is open. -/
+See `CoreLean.WilsonLoop.pairedDist_boxDiff_le` for the concrete estimate. -/
 theorem interpDist_map_le_exp (hθ : θ ∈ Icc (0 : ℝ) 1) {r : ℝ} (hr : 1 < r) {q : ℕ}
     (hM : ∀ g, M' (T g) ≤ ((r - 1) ^ q)⁻¹ * M g) (hR : ∀ g, R' (T g) ≤ 2 ^ q * R g) (f : V) :
     interpDist M' R' θ (T f) ≤

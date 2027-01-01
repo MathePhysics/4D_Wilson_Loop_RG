@@ -41,7 +41,8 @@ and the expansion of the words of the empty family at the step derived from it i
 
 * `HistoryTests.BoundaryChangeStep.IsLocalisationSetting.mono`: the setting is monotone in the
   threshold; `IsLocalisationSetting.le_threshold`: `ε₁ ≤ c` in it.
-* `HistoryTests.BoundaryChangeStep.evaluationField_apply_of_notMem`: `V^{(n)} = V_n` off
+* `HistoryTests.BoundaryChangeStep.evaluationField_apply_of_notMem_of_isRegularData`,
+  `HistoryTests.BoundaryChangeStep.evaluationField_apply_of_notMem`: `V^{(n)} = V_n` off
   `𝖻(Ω_{n+1})` (Core, the remark after `def:step-setting`, and `thm:minimiser`).
 * `HistoryTests.BoundaryChangeStep.IsLocalisationField.norm_Dfw_le_norm_cubeIndicator`: the local
   bound `|∇_{U_{n+1}}𝐇_Y(s, B')| ≤ C_𝐇|B'|_Y` of `eq:localised-h-bound`.
@@ -251,20 +252,20 @@ variable [NeZero N] {r : ℝ} {L : ℕ} {H : HistoryTests C G} {K : MinimiserCon
 /-- **`V^{(n)} = V_n` off `𝖻(Ω_{n+1})`** (Core, the remark after `def:step-setting`: off `𝖻(𝒪)`
 the field `V^{(n)}` "is given by `V`"; `thm:minimiser`: the minimal configuration `U_{n+1}` has
 the data as averages): in the setting of `thm:minimiser` for the tests, on a label without
-large-field regions and in the setting of the step, for a step whose support has the numbers `M₁`,
-`R₂` of `thm:minimiser`, the field `V^{(n)} = M^n(U_{n+1})` is the field `V_n` of the step at the
-bonds of `T^{(n)}` outside `𝖻(Ω_{n+1})`.  These are bonds of the layer `Γ_n` of the new sequence
+large-field regions and for data regular on the support of the step with a constant `ε₁ ≤ a^v_1`
+(at `n = 0` the support is `Ω₁^∼`, for any region `Ω₁`), for a step whose support has the numbers
+`M₁`, `R₂` of `thm:minimiser`, the field `V^{(n)} = M^n(U_{n+1})` is the field `V_n` of the step at
+the bonds of `T^{(n)}` outside `𝖻(Ω_{n+1})`.  These are bonds of the layer `Γ_n` of the new sequence
 (`Ω_n = 𝕋`), and the minimiser has the data `V_n` as averages there (`fieldsWithData`), at the
 bonds with both ends in the support; at `n = 0` the other bonds carry the datum `V₀ = V_n` of the
 continuation.  So the block field (`blockField`) is `e^{iB'}V^{(n)}` with the field `V^{(n)}` of
 `prop:action-fluctuation`, which is `V_n` off `𝖻(Ω_{n+1})`. -/
-theorem evaluationField_apply_of_notMem (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ)
-    (hS : H.MinimiserSetting K hr hG eMc) (hℓ : ℓ.NoLargeFields)
-    (hset : (ℓ.step σ S.hLR).toDomainSeq.IsStepSetting H.cubeTest.hr H.cubeTest.hG
-      H.cubeTest.a₀v H.cubeTest.a₁v K.B₃ Mc n (Data.afterStep H.cubeTest.hr n hk S.V S.Vn) ε₁)
+theorem evaluationField_apply_of_notMem_of_isRegularData (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ)
+    (hS : H.MinimiserSetting K hr hG eMc) (hℓ : ℓ.NoLargeFields) (hε₁ : ε₁ ≤ H.cubeTest.a₁v)
+    (hreg : IsRegularData H.cubeTest.hr (ℓ.step σ S.hLR).toDomainSeq S.W.sites
+      (Data.afterStep H.cubeTest.hr n hk S.V S.Vn) ε₁)
     {μ : Fin 4} {x : Site (C.cellNum n)} (hb : (μ, x) ∉ C.stepBonds hk σ.region) :
     S.evaluationField μ x = S.Vn μ x := by
-  have hε₁ : ε₁ ≤ H.cubeTest.a₁v := hset.le_a₁v_of_one_le K.one_le_B₃
   rw [CubeSystem.mem_stepBonds, not_or] at hb
   by_cases hW : (C.cells n hk.le).centre x ∈ S.W.sites ∧
       (C.cells n hk.le).centre (x + unit _ μ) ∈ S.W.sites
@@ -272,8 +273,7 @@ theorem evaluationField_apply_of_notMem (S : H.BoundaryChangeStep K.eM₁ K.R₂
       rw [DomainSeq.mem_layerBonds, Label.toDomainSeq_step_Ω, Function.update_self,
         Function.update_of_ne (Nat.succ_ne_self n).symm, hℓ.Ω_eq_univ le_rfl]
       exact ⟨Or.inl (mem_univ _), hb⟩
-    exact hS.stepEvaluationField_apply_of_mem_layerBonds S.W hε₁
-      (fun j hj p hp _ ↦ hset.isRegularData j hj p hp (subset_univ _)) hlayer hW.1 hW.2
+    exact hS.stepEvaluationField_apply_of_mem_layerBonds S.W hε₁ hreg hlayer hW.1 hW.2
   · obtain rfl : n = 0 := by
       by_contra hn
       have h1 : (ℓ.step σ S.hLR).toDomainSeq.Ω 1 = univ := by
@@ -296,6 +296,18 @@ theorem evaluationField_apply_of_notMem (S : H.BoundaryChangeStep K.eM₁ K.R₂
     rw [evaluationField_eq, h₀, Site.cast_cast_symm, background, stepMinimiser,
       stepBackgroundField, SupportField.extend_of_notMem _ _ hy, Data.background_apply,
       Data.afterStep_self]
+
+/-- **`V^{(n)} = V_n` off `𝖻(Ω_{n+1})` in the setting of the step** (Core `def:step-setting`), where
+the data are regular on the torus: the case of `evaluationField_apply_of_notMem_of_isRegularData`
+with the constant `ε₁ ≤ a^v_1` of the setting. -/
+theorem evaluationField_apply_of_notMem (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ)
+    (hS : H.MinimiserSetting K hr hG eMc) (hℓ : ℓ.NoLargeFields)
+    (hset : (ℓ.step σ S.hLR).toDomainSeq.IsStepSetting H.cubeTest.hr H.cubeTest.hG
+      H.cubeTest.a₀v H.cubeTest.a₁v K.B₃ Mc n (Data.afterStep H.cubeTest.hr n hk S.V S.Vn) ε₁)
+    {μ : Fin 4} {x : Site (C.cellNum n)} (hb : (μ, x) ∉ C.stepBonds hk σ.region) :
+    S.evaluationField μ x = S.Vn μ x :=
+  S.evaluationField_apply_of_notMem_of_isRegularData hS hℓ (hset.le_a₁v_of_one_le K.one_le_B₃)
+    (fun j hj p hp _ ↦ hset.isRegularData j hj p hp (subset_univ _)) hb
 
 end HistoryTests.BoundaryChangeStep
 

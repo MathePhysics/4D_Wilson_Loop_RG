@@ -18,12 +18,12 @@ run A with a term of run B.  This file matches every term of run B whose extra s
 a term of run A (`TubeSetting.IsShift.exists_areMatched_of_succ`), by the induction over the orders
 read backwards (`Core/TwinTerms.lean`).
 
-It also reduces the step from the labels of run B to its terms which the second half of [WL]
+It also proves the step from the labels of run B to its terms which the second half of [WL]
 `lem:matched-decomposition` needs (`TubeSetting.exists_isTrivialAtFirstStep_of_mem_labels`: a
 label without large fields at the extra step, with no relic region of a scale at which the
-operation is of an old order `≤ 1`, is the label of a term whose extra step is trivial) to the
-terms on which an operation of the old order `1` has acted
-(`TubeSetting.exists_isTrivialAtFirstStep_of_not_plainOn`, `sorry`).  A term on which no such
+operation is of an old order `≤ 1`, is the label of a term whose extra step is trivial). Terms on
+which an operation of old order `1` has acted use the birth map
+(`TubeSetting.exists_isTrivialAtFirstStep_of_not_plainOn`). A term on which no such
 operation has acted is replayed from the scale `2` on by a term whose first step is trivial
 (`TubeSetting.exists_replaysFrom_historyDensity`, `Core/ReplayedTerms.lean`); that rests only on the
 older `TubeSetting.exists_isStageChainRoom_historyDensity` (`sorry`, `Proof/OperationData.lean`),
@@ -40,7 +40,7 @@ through `TubeSetting.hasROperationData_historyDensity`.
   no operation of an old order `h < e` has acted are replayed from the scale `e` on by terms with
   trivial choices below `e`.
 * `ParameterConstants.TubeSetting.exists_isTrivialAtFirstStep_of_plainOn`,
-  `ParameterConstants.TubeSetting.exists_isTrivialAtFirstStep_of_not_plainOn` (`sorry`): the
+  `ParameterConstants.TubeSetting.exists_isTrivialAtFirstStep_of_not_plainOn` cover the
   terms without and with a mark of an operation of the old order `1`.
 * `ParameterConstants.TubeSetting.exists_isTrivialAtFirstStep_of_mem_labels`: **[WL]
   `lem:matched-decomposition`, last sentence, for the labels of one run**, reduced to
@@ -179,13 +179,13 @@ theorem exists_isTrivialAtFirstStep_of_plainOn [ConnectedSpace G.carrier] (hR : 
     CubeSystem.isTrivialBelow_two_iff.1 ht'.isTrivialBelow⟩
 
 /-- **[WL] `lem:matched-decomposition`, last sentence, for the terms on which an operation of the
-old order `1` has acted** (`sorry`): the case of `exists_isTrivialAtFirstStep_of_mem_labels` which
+old order `1` has acted**: the case of `exists_isTrivialAtFirstStep_of_mem_labels` which
 `exists_isTrivialAtFirstStep_of_plainOn` leaves, a term whose marks carry the mark of an
 operation of an old order `h ≤ 1` (Core `lem:operation-gluing`).
 
 Such an operation, at an order `j`, found a component `E` of the old order `1` which it could treat,
 and marked the slots of its order in `E` with its answers (Core `lem:operation-gluing`): it left
-`E`, or treated it in the first or in the second class.  The planned proof replays the term by a
+`E`, or treated it in the first or in the second class.  The proof replays the term by a
 twin (`Density.ReplaysWith`) which makes the trivial first step and performs no operation of the old
 order `1`, and in which the large fields of `E` are born later, at the birth scale `j` or `j + 1`
 after the last such operation on `E`, and elsewhere at the scale `2` (`CubeSystem.birthMap`).  The
@@ -197,12 +197,11 @@ operations between.  The steps keep the relation (`Density.exists_replaysWith_st
 every order the sites whose large fields are not yet born are separated from the other large fields
 of the term (`Label.IsUnbornRegion`).  For the large fields which the marks record this is
 `CubeSystem.RecordsBirths.lt_birthMap_of_near`, by the freeness (v) of `def:treated-components`.
-Not yet proved are that the recorded large fields (`CubeSystem.stepSites`) are the regions `Z_i` of
-the labels after the steps, that the operations of the old orders `h ≥ 2` may treat the same
-components in the twin and in the term, and that they keep the relation.  At the end every
-such `E` has been erased by a treatment, by `hZ` and `hrel` (a relic of a treatment of the second
-class at `j` is excluded by `hrel` unless a later treatment absorbs it), so that the two labels are
-trivial below the birth scale and equal (`Label.AgreeAbove.eq_of_isTrivialBelowAt`). -/
+The recorded step regions identify the fresh large fields. At old orders `h ≥ 2`,
+`birthMap_compatible` gives the same marked components and the replay copies the
+operation. By `hZ` and `hrel`, every such `E` has been erased by the end of the run. In
+particular a second-class relic at `j` must have been absorbed by a later treatment. Thus the
+two labels are trivial below birth and equal (`label_eq_of_replaysWith_birthMap`). -/
 theorem exists_isTrivialAtFirstStep_of_not_plainOn [ConnectedSpace G.carrier]
     (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)
     (β : ℕ → (ℕ → ℝ) → ℝ) {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ}
@@ -260,7 +259,7 @@ treatments of the old orders `h ≥ 2`: the operations read the label and the ma
 `j ≥ h` only, and the region of large fields of the scale `2` is born at the step `2`
 (`Label.newRegions_subset_of_Zp_subset`).
 The terms on which such an operation has acted, where the first class and the relics of the old
-order `1` enter, are `exists_isTrivialAtFirstStep_of_not_plainOn` (`sorry`). -/
+order `1` enter, are `exists_isTrivialAtFirstStep_of_not_plainOn`. -/
 theorem exists_isTrivialAtFirstStep_of_mem_labels [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇) (β : ℕ → (ℕ → ℝ) → ℝ)
     {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n + 1 ≤ S.k)

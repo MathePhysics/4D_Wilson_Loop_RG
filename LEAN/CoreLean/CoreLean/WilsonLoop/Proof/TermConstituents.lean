@@ -76,12 +76,15 @@ arcs of tied constituents on one loop (`Core/CyclicArcHull.lean`).
   of least start is taken (`CyclicArc.hull`, `CyclicArc.shorterGap`).  The choice depends only on
   the two arcs of a tied pair, resp. on the places occupied by a marked polymer, so the groups of a
   union of compatible groups are those groups ([WL] `prop:regrouping`); and the weight `1` on one
-  choice has sum one, which is all [WL] uses of the weights.  The cube-boundary preference is used
-  by no later proof.
+  choice has sum one, which is all the regrouping uses of the weights.  The comparison of two runs
+  (Supplement `lem:matched-intervals`) needs the choices of [WL], with the cube-boundary preference:
+  `MarkedConstituent.loopArcChoices` and `CyclicArc.arcGapChoices` (`Proof/TermGapChoices.lean`).
 * **The fine bonds in a component.**  A fine bond of a loop is in a component `Y` if the cube of
   `π_k` containing the initial site of the positive bond carrying it lies in `Y`: the reading of the
   expansion of the words at the step, whose tensors act on these transports.  [WL]'s bonds "in `Y`"
   lie in `Y` as segments; the two readings differ on bonds which cross the boundary of `Y`.
+  The segment reading, which Supplement `lem:matched-intervals` needs, is
+  `MarkedConstituent.occupiedBonds` (`Proof/TermGapChoices.lean`).
 * **The groups of an old occurrence are one constituent** (the occurrence vertex), so that the arcs
   which [WL] adds between two tied groups of one occurrence are part of the pieces of the vertex,
   and the arcs between a vertex and another constituent are those of its tied groups

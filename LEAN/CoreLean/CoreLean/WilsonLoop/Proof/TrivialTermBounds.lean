@@ -1,11 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.DressedAtStopping
+public import CoreLean.WilsonLoop.Proof.DressedFormStopping
 public import CoreLean.WilsonLoop.Proof.EnsembleCast
-public import CoreLean.WilsonLoop.Proof.InsertionTotalRate
-public import CoreLean.WilsonLoop.Proof.LeadingWordStopping
-public import CoreLean.WilsonLoop.Proof.RemainderSum
-public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesRate
 public import CoreLean.WilsonLoop.Proof.StoppingTermSplit
 public import CoreLean.WilsonLoop.Proof.StoppingTermsDataDressed
 
@@ -96,44 +92,23 @@ theorem IsDressedAtStopping.exists_trivialTermBound (h : w.IsDressedAtStopping c
           ((w.stoppingTubeSetting hg hle mT q K hK.le).loopPath
             (sub_level_le_stoppingTubeSetting hg hle hmq hK.le) (w.stoppingEnsemble hg hle hK.le E))
           p.2 := by
-  obtain ⟨B₁, hB₁, hBE⟩ :=
-    ParameterConstants.TubeSetting.exists_constBound_runBounds_le_sq_mul_log (G := G) hPC hΛ (c 0)
-  obtain ⟨B₂, hB₂, hBI⟩ :=
-    ParameterConstants.ChainRunSetting.exists_norm_familySum_stoppingIndex_le hPC hΛ (c 0) P
-      w.eMc w.O w.Hc
+  obtain ⟨B₁, hB₁, hBE⟩ := exists_constBound_stoppingEnsemble_le hPC hΛ hmono
+  obtain ⟨B₂, hB₂, hBI⟩ := h.hasCrossRatesAtStopping.exists_norm_familySum_le hPC hΛ hmono
   refine ⟨B₁, B₂, hB₁, hB₂, fun {g} hg hle {mT q K} hmq hK E hE hq ↦ ?_⟩
-  set E' := w.stoppingEnsemble hg hle hK.le E with hE'
-  set Z := w.stoppingChainRunSetting hg hle hK.le hmq with hZ
-  have hEP : E'.perimeterSum = E.perimeterSum := E.perimeterSum_cast _
-  have hc : c 0 ≤ c E.repConst := hmono self_mem_Ici E.repConst_nonneg E.repConst_nonneg
-  have hu (p : ℝ) := logPowerRate_eq 2 p hg (ConstructionConstants.lt_one (w.le_γ₀ hle)).le
-  have hidx : (w.PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q =
-      w.rg.stoppingIndex g q :=
-    stoppingIndex_stoppingTubeSetting (hg := hg) (hle := hle) hK.le
-  have hcB : (Z.setting.runBounds (c E.repConst) Z.run.x E' Z.setting.k).constBound ≤
-      (c E.repConst).remainderFactor * (B₁ * logPowerRate 2 (6 * w.PC.p₀) g) *
-        E.perimeterSum := by
-    rw [hu, ← hEP]
-    exact hBE (c E.repConst) hc Z.setting Z.isHistory
-      (sub_level_le_stoppingTubeSetting hg hle hmq hK.le) le_rfl
-      (Nat.sub_le_sub_left (w.level_le_stoppingIndex hg hle q) K) E'
-  obtain ⟨D, hDc, hDs, hDw⟩ := Z.setting.exists_stoppingTermsData_of_isDressed Z.runData
-    Z.run.β Z.run.x _ (measurable_stoppingObservable hK.le E)
-    (E.prod_normalisation_ne_zero w.rg K q g)
-    (I := (c E.repConst).insertionFactor * (B₂ * logPowerRate 2 w.PC.insertionExponent g) *
-      E.perimeterSum)
-    (Z.setting.runBounds_nonneg (c E.repConst) Z.run.x E' le_rfl).constBound fun i hi ↦ by
+  have hcB := hBE hg hle hmq hK E
+  obtain ⟨D, hDc, hDs, hDw⟩ :=
+    (w.stoppingTubeSetting hg hle mT q K hK.le).exists_stoppingTermsData_of_isDressed _ _ _ _
+      (measurable_stoppingObservable hK.le E) (E.prod_normalisation_ne_zero w.rg K q g)
+      ((w.stoppingTubeSetting hg hle mT q K hK.le).runBounds_nonneg (c E.repConst) (w.rg.invSq K g)
+        (w.stoppingEnsemble hg hle hK.le E) le_rfl).constBound fun i hi ↦ by
       obtain ⟨F, hF, hval⟩ := h.isDressedAt hg hle hmq hK E hE hq i
-      refine ⟨F, hF, fun y hy ↦ ⟨hval y hy, ?_⟩⟩
-      have := hBI (c E.repConst) hc Z (q := q) (by rwa [hidx])
-        (by rw [hidx]; exact h.one_le_νx hg hle hK E.repConst_nonneg hq)
-        (by rw [hidx]; exact h.one_le_ν hg hle hK E.repConst_nonneg hq)
-        ⟨_, le_rfl, Nat.sub_pos_of_lt hK, i, y, hy⟩ (by rw [hidx]; rfl) hi Z.isHistory hF
-      rwa [hu, ← hEP]
+      exact ⟨F, hF, fun y hy ↦ ⟨hval y hy, hBI hg hle hmq hK E hq
+        ⟨_, le_rfl, Nat.sub_pos_of_lt hK, i, y, hy⟩ rfl hi hF⟩⟩
   refine ⟨D, ⟨hDc.trans hcB, fun p _ ↦ ?_, fun p hp ↦ ?_⟩, hDw⟩
   · exact (congrArg norm (hDw p)).trans_le (CoreTerm.norm_leadingWord_le_one _ _ _ _)
   · refine (hDs p hp).trans (sub_le_sub_right (Real.exp_le_exp.2 ?_) 1)
     gcongr
+    exact hcB
 
 /-- **The leading words on `ℓ₀` for loops of small diameter** ([WL] `eq:flat-loop-constant`, with
 the rate `h_y` of `eq:nonvanishing-quantities`): for every construction there is `B ≥ 0` such that
@@ -171,7 +146,7 @@ theorem exists_norm_leadingWord_stoppingEnsemble_sub_one_le (w : P.WLConstructio
 
 /-- **The bounds on the term `ℓ₀` for a construction whose ensembles are dressed at the stopping
 step** ([WL] `lem:term-bound` on `ℓ₀`, `eq:nonvanishing-quantities`, `eq:flat-loop-constant`): the
-quantities of the stopping step (`RGConstruction.StoppingQuantities.ofRates`) are formed with the
+quantities of the stopping step (`classQuantities`) are formed with the
 factors `F_E(c(c_𝒞))`, `F_I(c(c_𝒞))` and the rates `B ḡ² (1 + log ḡ⁻²)^{6p₀}`,
 `B ḡ² (1 + log ḡ⁻²)^{m'}`, `B ḡ (1 + log ḡ⁻²)^m`. -/
 theorem IsDressedAtStopping.hasTrivialTermBounds (h : w.IsDressedAtStopping c)
@@ -179,21 +154,12 @@ theorem IsDressedAtStopping.hasTrivialTermBounds (h : w.IsDressedAtStopping c)
     (hmono : MonotoneOn c (Ici 0)) : w.HasTrivialTermBounds Λstar := by
   obtain ⟨B₁, B₂, hB₁, hB₂, hB⟩ := h.exists_trivialTermBound hPC hΛ hmono
   obtain ⟨By, hBy, hy⟩ := exists_norm_leadingWord_stoppingEnsemble_sub_one_le w
-  have hp₀ : 0 ≤ 6 * w.PC.p₀ := by linarith [hPC.thirtySeven_div_two_lt_p₀]
-  have hrE := isStoppingRate_logPowerRate (fun t ↦ (c t).remainderFactor_nonneg)
-    (DressedRunConstants.monotone_remainderFactor.comp_monotoneOn hmono) hB₁ two_ne_zero hp₀
-  have hrI := isStoppingRate_logPowerRate (fun t ↦ (c t).insertionFactor_nonneg)
-    (DressedRunConstants.monotone_insertionFactor.comp_monotoneOn hmono) hB₂ two_ne_zero
-    w.PC.insertionExponent_nonneg
-  have hry := isStoppingRate_logPowerRate (F := 0) (fun _ ↦ le_rfl) monotoneOn_const hBy
-    one_ne_zero w.PC.leadingWordExponent_nonneg
-  refine fun mT q hmq ↦ ⟨.ofRates hrE hrI hry.rate_nonneg hry.tendsto_rate
-    (mG := min (1 / 10) P.r) (lt_min (by norm_num) P.isLogRadius.pos),
+  refine fun mT q hmq ↦ ⟨classQuantities hPC hmono hB₁ hB₂ hBy mT q,
     fun g hg hle E hE hq K hK ↦ ?_⟩
   obtain ⟨D, hD, hDw⟩ := hB hg hle hmq hK E hE hq
   refine ⟨D, ?_, fun hsmall hflat p hp ↦ ?_⟩
-  · simpa only [RGConstruction.StoppingQuantities.ofRates, E.repConst_data, E.perimeterSum_data]
-      using hD
+  · simpa only [classQuantities_remainderSum, classQuantities_insertionTotal, E.repConst_data,
+      E.perimeterSum_data] using hD
   · refine (congrArg (‖· - 1‖) (hDw p)).trans_le ?_
     exact hy hg hle hmq hK E hsmall hflat ⟨_, le_rfl, Nat.sub_pos_of_lt hK, p.1.1, p.2, hp⟩ rfl
       (Label.noLargeFields_iff_eq_top.2 (congrArg Subtype.val p.1.2))

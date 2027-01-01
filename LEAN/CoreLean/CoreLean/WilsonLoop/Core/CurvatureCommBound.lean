@@ -621,7 +621,8 @@ private theorem commSource_shell_arith {N r L C₁ a J ℓ α ω M P s₁ s₀ :
 `exists_realSourceOn_shell_bound` (plaquettes of `V` at most `ω = 6α(a/J)²` in the normalised
 Hilbert–Schmidt norm on `Ω`, the coarse bonds equal to the average where both blocks lie in `Ω`,
 `a ≤ ℓ ≤ L J`), the commutator sources at a fine site `s` are at most
-`C α (L a ℓ / J²)(P + ℓ⁻¹ M)`, with `M`, `P` bounds of `B` and of `∇_V B` within `4a₀` of `s`;
+`C α (L a ℓ / J²)(P + ℓ⁻¹ M)`, with `M`, `P` bounds of `B` and of `∇_V B` within `2L - 1` fine
+steps of `s` (the source has `4a₀`);
 `c`, `C` depend on `N` and `L` only.
 
 The proof is that of the Supplement, through the values of the functionals on the forms carried
@@ -630,7 +631,7 @@ by one bond (`norm_commSource1On_le`, `norm_commSource0On_le`): the first source
 second is the sum of the curvature remainder of `lem:average-curvature`, of the remainder `valRem`
 of `lem:divergence-relations`, of the order `ω sup ‖T‖`, and of the term `C[T, Δ_B]`
 (`commRestFun_apply`); the reads of one coarse plaquette are bounded by `exists_plaqBox_reads_le`.
-The bounds read `B` within `2a₀` of `s` only. -/
+The bounds read `B` in the boxes of the coarse plaquettes which contain `s` only. -/
 theorem exists_commSourceOn_shell_bound (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ} (_ : j < k), 2 ≤ m + (k - j) →
     ∀ {V : Config N (nn h m k j)} {V' : Config N (nn h m k (j + 1))},
@@ -641,8 +642,8 @@ theorem exists_commSourceOn_shell_bound (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
     PlaqBoundHS V Ω (6 * α * (a / J) ^ 2) →
     (∀ ρ z, RegB (up h m k j z) h ⊆ Ω → RegB (up h m k j (z + unit _ ρ)) h ⊆ Ω →
       V' ρ z = Mcfg h m k (fun _ ↦ True) (fun W ↦ LogM W.val) j V ρ z) →
-    (∀ ρ z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖B ρ z‖ ≤ M) →
-    (∀ q z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖gradU a V B q z‖ ≤ P) →
+    (∀ ρ z, Blocks.dinf z s ≤ 4 * h + 1 → ‖B ρ z‖ ≤ M) →
+    (∀ q z, Blocks.dinf z s ≤ 4 * h + 1 → ‖gradU a V B q z‖ ≤ P) →
     ∀ μ ν, ‖commSource1On a V V' B Ω μ ν s‖ + ℓ * ‖commSource0On a V V' B Ω ν s‖ ≤
       C * (α * ((2 * h + 1 : ℕ) * a * ℓ / J ^ 2)) * (P + ℓ⁻¹ * M) := by
   obtain ⟨c₀, C₁, hc₀, hC₁, Hb⟩ := exists_plaqBox_reads_le N h
@@ -669,8 +670,8 @@ theorem exists_commSourceOn_shell_bound (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
       (hs : s ∈ boxR (up h m k j y) (loD h) (hiD h κ τ))
       (hΩ : boxR (up h m k j y) (loD h) (hiD h κ τ) ⊆ Ω) :=
     Hb hj hn hV hV' ha hω hωc hM hP hκτ hp he hΩ
-      (fun ρ z hz _ ↦ hB ρ z ((dinf_le_of_mem_plaqBox hz hs).trans (by omega)))
-      (fun q z hz ↦ hg q z ((dinf_le_of_mem_plaqBox hz hs).trans (by omega)))
+      (fun ρ z hz _ ↦ hB ρ z (dinf_le_four_mul_add_one_of_mem_plaqBox hz hs))
+      (fun q z hz ↦ hg q z (dinf_le_four_mul_add_one_of_mem_plaqBox hz hs))
   have h₁ := norm_commSource1On_le hj hV V' B Ω ha'
     (K := 4 * Lr h * (a * P) + C₁ * ω * M + M) (w := Real.sqrt N * ω) (by positivity)
     (by positivity)

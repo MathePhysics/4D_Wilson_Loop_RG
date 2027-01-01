@@ -16,8 +16,9 @@ terms of the number `x^W_K` of `eq:loop-numbers`.
 
 ## Main statements
 
-* `ComparisonScales.eventually_mul_exp_neg_le_comparisonRate`: a multiple of `exp (-c K^α)` is at
-  most `w` for large `K`.
+* `ComparisonScales.eventually_mul_exp_neg_rpow_le_comparisonRate`: a multiple of `exp (-c K^β)`,
+  `β > 0`, is at most `w` for large `K`; `ComparisonScales.eventually_mul_exp_neg_le_comparisonRate`
+  is the case `β = α`.
 * `ComparisonScales.eventually_pow_le_comparisonRate`: `r^n ≤ w` for large `K`, uniformly over the
   lags `n ≥ H/2 - j`.
 * `ComparisonScales.eventually_sum_le_loopNumber`: the sum of the `U_{b,i}` over the orders from a
@@ -65,21 +66,21 @@ theorem exists_rpow_neg_aStar_le_comparisonRate :
         ring
     _ = A * S.comparisonRate K := by rw [← Real.rpow_add hK₀, ← sub_eq_add_neg, comparisonRate]
 
-/-- The exponentials in the length `H ∼ K^α/8` of the retained intervals (Supplement
-`def:close-densities`) are smaller than the rate `w` of `eq:comparison-scales`: for `c > 0` and
-every `B`, `B exp (-c K^α) ≤ w` for large `K`. -/
-theorem eventually_mul_exp_neg_le_comparisonRate {c : ℝ} (hc : 0 < c) (B : ℝ) :
-    ∀ᶠ K : ℕ in atTop, B * Real.exp (-c * (K : ℝ) ^ S.α) ≤ S.comparisonRate K := by
+/-- A stretched exponential is smaller than the rate `w` of Supplement `eq:comparison-scales`:
+for `β, c > 0` and every `B`, `B exp (-c K^β) ≤ w` for large `K`. -/
+theorem eventually_mul_exp_neg_rpow_le_comparisonRate {β c : ℝ} (hβ : 0 < β) (hc : 0 < c)
+    (B : ℝ) :
+    ∀ᶠ K : ℕ in atTop, B * Real.exp (-c * (K : ℝ) ^ β) ≤ S.comparisonRate K := by
   obtain ⟨A, hA⟩ := S.exists_rpow_neg_aStar_le_comparisonRate
-  have hlim := ((tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (S.aStar / S.α) c hc).comp
-    ((tendsto_rpow_atTop S.α_pos).comp tendsto_natCast_atTop_atTop)).const_mul (A * |B|)
+  have hlim := ((tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (S.aStar / β) c hc).comp
+    ((tendsto_rpow_atTop hβ).comp tendsto_natCast_atTop_atTop)).const_mul (A * |B|)
   rw [mul_zero] at hlim
   filter_upwards [hlim.eventually_le_const one_pos, eventually_ge_atTop 1] with K hK hK₁
   have hK₀ : (0 : ℝ) < K := by exact_mod_cast hK₁
   have hw := S.comparisonRate_nonneg K
   simp only [Function.comp_apply] at hK
-  rw [← Real.rpow_mul hK₀.le, mul_div_cancel₀ _ S.α_pos.ne'] at hK
-  set E := Real.exp (-c * (K : ℝ) ^ S.α)
+  rw [← Real.rpow_mul hK₀.le, mul_div_cancel₀ _ hβ.ne'] at hK
+  set E := Real.exp (-c * (K : ℝ) ^ β)
   calc B * E ≤ |B| * E := by gcongr; exact le_abs_self B
     _ = |B| * E * (K : ℝ) ^ S.aStar * (K : ℝ) ^ (-S.aStar) := by
         rw [mul_assoc _ ((K : ℝ) ^ S.aStar), ← Real.rpow_add hK₀, add_neg_cancel, Real.rpow_zero,
@@ -87,6 +88,13 @@ theorem eventually_mul_exp_neg_le_comparisonRate {c : ℝ} (hc : 0 < c) (B : ℝ
     _ ≤ |B| * E * (K : ℝ) ^ S.aStar * (A * S.comparisonRate K) := by gcongr; exact hA K hK₁
     _ = A * |B| * ((K : ℝ) ^ S.aStar * E) * S.comparisonRate K := by ring
     _ ≤ S.comparisonRate K := mul_le_of_le_one_left hw hK
+
+/-- The exponentials in the length `H ∼ K^α/8` of the retained intervals (Supplement
+`def:close-densities`) are smaller than the rate `w` of `eq:comparison-scales`: for `c > 0` and
+every `B`, `B exp (-c K^α) ≤ w` for large `K`. -/
+theorem eventually_mul_exp_neg_le_comparisonRate {c : ℝ} (hc : 0 < c) (B : ℝ) :
+    ∀ᶠ K : ℕ in atTop, B * Real.exp (-c * (K : ℝ) ^ S.α) ≤ S.comparisonRate K :=
+  S.eventually_mul_exp_neg_rpow_le_comparisonRate S.α_pos hc B
 
 /-- The geometric term of Supplement `lem:loop-recursion` at a young birth: for `0 ≤ r < 1` and a
 fixed `j`, `r^n ≤ w` for large `K`, uniformly over the lags `n ≥ H/2 - j`. In the proof of

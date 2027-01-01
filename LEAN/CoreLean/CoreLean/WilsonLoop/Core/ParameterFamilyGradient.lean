@@ -129,6 +129,16 @@ def liftTranspose (d : Fine →L[ℂ] (retainedTripleSetRows (S := T) (ZSigma E.
   transpose (pairForm1 (aC T)) (pairForm1 (aC T)) (pairForm1_nondegenerate (a0_pos T))
     (retainedTripleSetLift hG _ (E.operators Yc σ s Φ) ∘ₗ d.toLinearMap)
 
+/-- The transpose in Core `eq:potential-gradients` moves the lifted derivative across
+the trace pairing on ambient one-forms. -/
+theorem liftTranspose_pair
+    (d : Fine →L[ℂ] (retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ) → Mat))
+    (B J : Fine) :
+    pairForm1 (aC T) B (E.liftTranspose Yc σ s Φ d J) =
+      pairForm1 (aC T) (retainedTripleSetLift hG _ (E.operators Yc σ s Φ) (d B)) J := by
+  rw [pairForm1_symm, liftTranspose, transpose_spec, pairForm1_symm]
+  rfl
+
 /-- **The last entry** (Supplement `eq:gradient-representation`), with `A = T(A')`,
 `p = (𝖤 D^*_W - D^*_𝐔)F(W) - Δ'(𝐔)A' - 𝔇(A')ᵀ μ₁ - 𝔇₃(A')ᵀ μ₂`.  The form `𝖤 D^*_W F(W)` is the
 gradient of the action at `A` (`gradAction`), `μ₁ = Hᵀ(𝖭₀(A) + Δ(𝐔)A)` and `μ₂ = Hᵀ 𝐉`. -/

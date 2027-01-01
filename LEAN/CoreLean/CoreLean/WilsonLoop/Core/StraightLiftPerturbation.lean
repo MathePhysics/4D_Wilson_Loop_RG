@@ -111,6 +111,19 @@ local notation "Lc" => ((2 * h + 1 : ℕ) : ℂ)
 
 /-! ### The factors of the lift -/
 
+/-- Two gauge fields which are within `ε` on the positive bonds of a set are within `ε` on every
+oriented bond with both ends in it (Core `def:configurations`(i)). -/
+theorem _root_.CoreLean.Config.norm_val_sub_val_le {n : ℕ} [NeZero n] {V V' : Config N n}
+    (hV : V.IsGaugeField) (hV' : V'.IsGaugeField) {R : Set (Site n)} {ε : ℝ}
+    (hε : ∀ ρ z, z ∈ R → z + unit n ρ ∈ R → ‖(V ρ z : Mat) - V' ρ z‖ ≤ ε) {b : Bond n}
+    (h₀ : b.site ∈ R) (h₁ : b.plus ∈ R) : ‖(V.val b : Mat) - V'.val b‖ ≤ ε := by
+  obtain ⟨z, ρ, p⟩ := b
+  cases p
+  · simp only [Config.val, Bool.false_eq_true, ite_false]
+    rw [WilsonLoop.norm_inv_sub_inv_of_isU (hV _ _) (hV' _ _)]
+    exact hε ρ _ h₁ (by simpa using h₀)
+  · exact hε ρ z h₀ h₁
+
 section Factors
 
 variable {n : ℕ} [NeZero n] [NeZero N] {V V' : Config N n} {ε : ℝ}
@@ -118,14 +131,11 @@ variable {n : ℕ} [NeZero n] [NeZero N] {V V' : Config N n} {ε : ℝ}
 /-- The holonomies of two nearby gauge fields differ by at most `ε` per bond. -/
 theorem norm_hol_sub_hol_le_of_isGaugeField (hV : V.IsGaugeField) (hV' : V'.IsGaugeField)
     (h : ∀ ν z, ‖(V ν z : Mat) - V' ν z‖ ≤ ε) (γ : List (Bond n)) :
-    ‖(V.hol γ : Mat) - V'.hol γ‖ ≤ γ.length * ε := by
-  refine Config.norm_hol_sub_hol_le (fun b _ ↦ (val_isU hV' b).norm_le_one)
-    (fun b _ ↦ (val_isU hV b).norm_le_one) fun b _ ↦ ?_
-  unfold Config.val
-  split_ifs
-  · exact h _ _
-  · rw [WilsonLoop.norm_inv_sub_inv_of_isU (hV _ _) (hV' _ _)]
-    exact h _ _
+    ‖(V.hol γ : Mat) - V'.hol γ‖ ≤ γ.length * ε :=
+  Config.norm_hol_sub_hol_le (fun b _ ↦ (val_isU hV' b).norm_le_one)
+    (fun b _ ↦ (val_isU hV b).norm_le_one) fun b _ ↦
+      Config.norm_val_sub_val_le hV hV' (R := Set.univ) (fun ν z _ _ ↦ h ν z)
+        (Set.mem_univ b.site) (Set.mem_univ b.plus)
 
 /-- The transports of two nearby gauge fields act alike on a matrix. -/
 theorem norm_Ad_hol_sub_le (hV : V.IsGaugeField) (hV' : V'.IsGaugeField)
@@ -299,6 +309,10 @@ theorem exists_nearPair_Qstep (N h : ℕ) [NeZero N] :
 def faceInvForm (V : Config N Fine) (hj : j < k) : Form1 N Coarse →ₗ[ℂ] Form1 N Coarse :=
   LinearMap.pi fun ν ↦ LinearMap.pi fun z ↦
     (faceInv V ν z hj).toLinearMap ∘ₗ (evalL ν z).toLinearMap
+
+omit [NeZero N] in
+theorem faceInvForm_apply (V : Config N Fine) (hj : j < k) (Z : Form1 N Coarse) (μ : Fin 4)
+    (y : Site Coarse) : faceInvForm V hj Z μ y = faceInv V μ y hj (Z μ y) := rfl
 
 omit [NeZero N] in
 /-- The torus lift `𝒯 - 1_F 𝒯 N⁻¹ (Q₁ 𝒯 - 1)` of Supplement `lem:form-lift`(iv). -/

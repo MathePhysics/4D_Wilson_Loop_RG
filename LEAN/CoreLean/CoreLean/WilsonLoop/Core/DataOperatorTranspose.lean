@@ -11,7 +11,7 @@ import CoreLean.WalkBlockInterp
 
 * `HasBlockKernelBound.transpose_pairF` transfers a singleton block estimate across
   the data pairing, including its volume ratio.
-* `HasBlockKernelBound.delta` bounds the three terms of the compressed square defect.
+* `HasBlockKernelBound.add_transpose_add` bounds the three terms of the compressed square defect.
 
 ## Implementation notes
 
@@ -87,7 +87,7 @@ theorem transpose_pairF (h : HasBlockKernelBound singleton singleton T k)
 
 /-- The middle term of Supplement `eq:delta-k-core` is the data transpose of the
 first. The majorant here has the orientation of `DataShell.delta_le`. -/
-theorem delta {l : X → X → ℝ} (h : HasBlockKernelBound singleton singleton T k)
+theorem add_transpose_add {l : X → X → ℝ} (h : HasBlockKernelBound singleton singleton T k)
     (hℓ : ∀ z, 0 < ℓ z) (ht : ∀ f g, pairF ℓ (T f) g = pairF ℓ f (Tt g))
     (hr : HasBlockKernelBound singleton singleton R l) :
     HasBlockKernelBound singleton singleton (T + Tt + R)
@@ -97,5 +97,9 @@ theorem delta {l : X → X → ℝ} (h : HasBlockKernelBound singleton singleton
   exact (norm_add_le _ _).trans (add_le_add
     ((norm_add_le _ _).trans (add_le_add (h hx hf hM hM')
       (h.transpose_pairF hℓ ht hx hf hM hM'))) (hr hx hf hM hM'))
+
+/-- Supplement `eq:delta-k-core`. See `HasBlockKernelBound.add_transpose_add`. -/
+@[deprecated (since := "2026-12-31")]
+alias delta := add_transpose_add
 
 end CoreLean.WilsonLoop.HasBlockKernelBound

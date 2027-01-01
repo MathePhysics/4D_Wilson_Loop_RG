@@ -97,6 +97,13 @@ abbrev fine : SeqDom where
 /-- The size of B's fine lattice in A's parameters. -/
 theorem N0_fine : SequenceAverages.N0 s.fine = nn (hS A) A.mT (A.k + 1) 0 := rfl
 
+variable {s} in
+/-- The spacing of run A is `L` times that of run B. -/
+theorem L_mul_a0_fine : (A.L : ℝ) * a0 s.fine = a0 A := by
+  have h := A.sp_shift 0
+  simp only [sp, pow_zero, one_mul, pow_one, zero_add] at h
+  exact h
+
 /-- The two sequences have the same lattice on each shared scale. -/
 @[simp] theorem fine_TL_succ (n : ℕ) : s.fine.TL (n + 1) = A.TL n := by
   exact congrArg (Lat (ellT A.L A.mT)) (A.sp_shift n)

@@ -91,7 +91,11 @@ terms `λ_K + b^{(S)}_K` being at most `C ρ^K`
 As in `HasPairBounds`, Lean groups terms in the first indexing of the Core
 (`lem:operation-gluing`) by label. If a later treatment gives a term of run B the label of a
 matched term, the estimates apply to the merged term, including the contribution from the
-nontrivial extra step. -/
+nontrivial extra step.
+
+For the runs of a construction the young set is read by descent: `HasHistoryPairEstimates`
+(`Proof/TwoRunHistoryEstimates.lean`).  The set of the pairs which are young by their labels, used
+here, contains it (`StoppingTerms.ComponentHistory.youngSet_subset`). -/
 def HasPairEstimates (Λstar b : ℝ) : Prop :=
   ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
     (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λstar →
@@ -115,7 +119,11 @@ of the pairs (`HasPairEstimates`) with the coefficient `b ≥ 0` of the history 
 of the large-field terms (`HasLargeFieldWeight`, `prop:large-field-weight`) at a coefficient
 `B_h ≥ b` give the bounds of the young pairs (`HasPairBounds`), with the constant `C` of the
 estimates times `max(3, 1 + 2 δ̄_LF)` (`StoppingTerms.TrivialPairEstimate.trivialPairBound`,
-`StoppingTerms.Matching.YoungPairEstimate.youngPairBound`). -/
+`StoppingTerms.Matching.YoungPairEstimate.youngPairBound`).
+
+For the runs of a construction the bounds are proved from the estimates of the pairs which are young
+by descent instead (`HasHistoryPairEstimates.hasPairBounds`,
+`Proof/TwoRunHistoryEstimates.lean`). -/
 theorem HasPairEstimates.hasPairBounds {Λstar b Bh : ℝ} (h : w.HasPairEstimates Λstar b)
     (hLF : w.HasLargeFieldWeight Bh) (hb : 0 ≤ b) (hbh : b ≤ Bh) : w.HasPairBounds Λstar := by
   intro mT q hmq g hg hle E hE hq

@@ -62,6 +62,14 @@ theorem summable_and_tsum_indicator_le_sum_indicator (hf : ∀ i ∈ s, ∀ a �
     (fun a ha ↦ (hcov a ha).elim fun i hi ↦ hf i hi.1 a hi.2) hf
     (fun a ha ↦ (hcov a ha).imp fun _ hi ↦ ⟨hi.1, hi.2, le_rfl⟩) hs
 
+/-- **Restriction of a series to a smaller set**: if `f ≥ 0` on `B` and the sum of `f` over `B`
+converges, then for `A ⊆ B` the sum of `f` over `A` converges and is at most the sum over `B`. -/
+theorem summable_and_tsum_indicator_le_of_subset {α : Type*} {A B : Set α} {f : α → ℝ}
+    (hAB : A ⊆ B) (hf : ∀ a ∈ B, 0 ≤ f a) (hs : Summable (B.indicator f)) :
+    Summable (A.indicator f) ∧ ∑' a, A.indicator f a ≤ ∑' a, B.indicator f a := by
+  simpa only [sum_singleton] using summable_and_tsum_indicator_le_sum_indicator (s := {()})
+    (u := fun _ ↦ B) (fun _ _ ↦ hf) (fun a ha ↦ ⟨(), mem_singleton_self _, hAB ha⟩) (fun _ _ ↦ hs)
+
 /-- **Summability over a finite cover**: a nonnegative real function which is summable on each set
 `s i` of a finite family covering its domain is summable. -/
 theorem Summable.of_finite_cover {α ι : Type*} [Finite ι] {f : α → ℝ} (hf : 0 ≤ f)

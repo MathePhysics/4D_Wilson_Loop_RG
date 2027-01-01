@@ -35,9 +35,11 @@ This file formalises the recovery for an arbitrary function `D` of the loops on 
 (`LoopFunctional`): the objects of the four steps are defined with `limUnder` and the principal
 `Complex.log` (`LoopFunctional.recoveredStepFactor`), and the recovery is **proved**: if `D` has the
 exact factorisation with coefficients `a`, `ζ` and remainders with the properties used in [WL], on
-the squares and circuits of the torus (`LoopFunctional.IsFlatFactorisation`) and along the
-dilations of the loop (`LoopFunctional.IsFlatOnDilations`), then the recovered factor is
-`exp (A(C) + B(C))` (`LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq`).  For an RG
+the circuits of the torus and, in the limit of the covers, on the squares whose sides are large
+multiples of `d` (`LoopFunctional.IsFlatOnGrid`), and along the dilations of the loop
+(`LoopFunctional.IsFlatOnDilations`), then the recovered factor is `exp (A(C) + B(C))`
+(`LoopFunctional.IsFlatOnGrid.recoveredStepFactor_eq`).  The factorisation on the squares of every
+side (`LoopFunctional.IsFlatFactorisation`) is a special case.  For an RG
 construction, `RGConstruction.HasRecoveredStepFactorsAt` says that its step factors on a loop are
 those recovered from given word ratios `D`; it holds for the RG construction of step coefficients
 whose word ratios factorise with them (`FlowData.hasRecoveredStepFactorsAt_rgConstructionOfSteps`).
@@ -55,17 +57,22 @@ whose word ratios factorise with them (`FlowData.hasRecoveredStepFactorsAt_rgCon
 * `LoopFunctional.IsFlatFactorisation`, `LoopFunctional.IsFlatOnDilations`: the exact
   factorisation of the ratios on the squares and circuits of a torus and along the dilations of a
   loop, with the properties of the remainders which the recovery uses.
+* `LoopFunctional.IsFlatOnGrid`: the weaker condition on the squares of sides `(m + 1) d`, `m`
+  large, which the recovery samples; `LoopFunctional.IsFlatOnCircuits`: its part on the circuits.
 * `RGConstruction.HasRecoveredStepFactorsAt`: the step factors of an RG construction on a loop are
   those recovered from given word ratios.
 
 ## Main statements
 
-* `LoopFunctional.IsFlatFactorisation.tendsto_squareRatio`: the iterated limit of the square
-  ratios is `exp (d (S_μ + S_ν))`; `LoopFunctional.IsFlatFactorisation.planeExponent_eq`,
-  `LoopFunctional.IsFlatFactorisation.axisExponent_eq`: the recovered `S_μ + S_ν` and `S_μ`.
-* `LoopFunctional.IsFlatFactorisation.circuitFactor_eq`: the recovered `e^{p a_{+μ}}`.
-* `LoopFunctional.IsFlatFactorisation.lineFactor_eq`: the recovered `e^{A(C)}`.
-* `LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq`: **[WL] `eq:recover-step`**.
+* `LoopFunctional.IsFlatOnGrid.tendsto_squareRatio`: the iterated limit of the square ratios is
+  `exp (d (S_μ + S_ν))`; `LoopFunctional.IsFlatOnGrid.planeExponent_eq`,
+  `LoopFunctional.IsFlatOnGrid.axisExponent_eq`: the recovered `S_μ + S_ν` and `S_μ`.
+* `LoopFunctional.IsFlatOnCircuits.circuitFactor_eq`: the recovered `e^{p a_{+μ}}`.
+* `LoopFunctional.IsFlatOnGrid.lineFactor_eq`: the recovered `e^{A(C)}`.
+* `LoopFunctional.IsFlatOnGrid.recoveredStepFactor_eq`: **[WL] `eq:recover-step`**.
+* `LoopFunctional.IsFlatFactorisation.isFlatOnGrid`: the factorisation on the squares of all sides
+  gives that on the sampled squares; the recovery from it is
+  `LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq`.
 * `FlowData.hasRecoveredStepFactorsAt_rgConstructionOfSteps`: the step coefficients are recovered
   from words which factorise with them.
 * `LoopFunctional.isFlatFactorisation_flat`, `LoopFunctional.isFlatOnDilations_flat`: the
@@ -284,6 +291,51 @@ structure IsFlatFactorisation (a : Fin 4 × Bool → ℂ) (ζ : Fin 4 × Bool �
   /-- The remainders of the circuits are below `π / (L + 1)`. -/
   norm_circuitValue_lt : ∀ μ m, ‖E.circuitValue L p μ m‖ < Real.pi / (L + 1)
 
+/-- **The factorisation on the circuits of the dilated tori** ([WL] `eq:exact-factorisation`,
+`thm:flat-part`, and the paragraph before `eq:recover-step`): the two conditions on the straight
+winding loops which the recovery of `e^{p a_{+μ}}` uses, with the coefficients `a` per traversal
+and `ζ` per corner and the remainders `E`.  They do not involve the unit of the squares.  Both are
+assumed, as in `LoopFunctional.IsFlatFactorisation`, of which they are two fields. -/
+structure IsFlatOnCircuits (a : Fin 4 × Bool → ℂ) (ζ : Fin 4 × Bool → Fin 4 × Bool → ℂ)
+    (E : LoopFunctional) : Prop where
+  /-- `D = exp (A + E)` on the circuits of the dilated tori. -/
+  eq_exp_axis : ∀ (μ : Fin 4) (m : ℕ) (h : 3 ≤ L ^ m * p), D (L ^ m * p) (Loop.axis μ _ h) =
+    Complex.exp (flatExponent a ζ (Loop.axis μ _ h) + E (L ^ m * p) (Loop.axis μ _ h))
+  /-- The remainders of the circuits are below `π / (L + 1)`. -/
+  norm_circuitValue_lt : ∀ μ m, ‖E.circuitValue L p μ m‖ < Real.pi / (L + 1)
+
+/-- **The factorisation on the squares which the recovery samples** ([WL], the paragraph before
+`eq:recover-step`): the recovery compares "squares of sides `(m+1)d` and `md` on a common large
+cover", so only the squares whose sides are positive multiples of the unit `d` enter, and only for
+large multiples.  For the torus with `p` sites per side, the blocking factor `L`, the coefficients
+`a` per traversal and `ζ` per corner and the remainders `E` of the circuits,
+
+* in every coordinate plane there are errors `e m`, tending to `0`, such that for `m` large the
+  value of `D` on the square of side `(m + 1) d` tends along the covers `L^c T` to
+  `exp ((m + 1) d (S_μ + S_ν) + B + e m)`, with the corners `B` of the square;
+* the conditions on the circuits and on the exponent `d (S_μ + S_ν)` are those of
+  `LoopFunctional.IsFlatFactorisation`.
+
+The first condition concerns the limits of `D` alone: the errors `e` are not related to `E`.  It
+follows from the factorisation on the squares of all positive sides
+(`LoopFunctional.IsFlatFactorisation.isFlatOnGrid`).  The fields are assumed hypotheses, expected
+for the words of the construction from `thm:flat-part`, `prop:r-flat-part`,
+`prop:torus-consistency`(ii) and `lem:coefficients`. -/
+structure IsFlatOnGrid (a : Fin 4 × Bool → ℂ) (ζ : Fin 4 × Bool → Fin 4 × Bool → ℂ)
+    (E : LoopFunctional) : Prop where
+  /-- The values on the squares of sides `(m + 1) d`, `m` large, converge along the covers to
+  `exp ((m + 1) d (S_μ + S_ν) + B + e m)`, with errors `e m` which tend to `0`. -/
+  square : ∀ μ ν : Fin 4, μ ≠ ν → ∃ e : ℕ → ℂ, Tendsto e atTop (𝓝 0) ∧
+    ∀ᶠ m : ℕ in atTop, Tendsto (fun c : ℕ ↦ D.squareValue μ ν ((m + 1) * d) (L ^ c * p)) atTop
+      (𝓝 (Complex.exp (↑((m + 1) * d) * (axisSum a μ + axisSum a ν) + squareCorner ζ μ ν + e m)))
+  /-- `D = exp (A + E)` on the circuits of the dilated tori. -/
+  eq_exp_axis : ∀ (μ : Fin 4) (m : ℕ) (h : 3 ≤ L ^ m * p), D (L ^ m * p) (Loop.axis μ _ h) =
+    Complex.exp (flatExponent a ζ (Loop.axis μ _ h) + E (L ^ m * p) (Loop.axis μ _ h))
+  /-- The exponent of the square ratios is below `π` in modulus of its imaginary part. -/
+  abs_im_lt : ∀ μ ν : Fin 4, μ ≠ ν → |((d : ℂ) * (axisSum a μ + axisSum a ν)).im| < Real.pi
+  /-- The remainders of the circuits are below `π / (L + 1)`. -/
+  norm_circuitValue_lt : ∀ μ m, ‖E.circuitValue L p μ m‖ < Real.pi / (L + 1)
+
 /-- **The exact factorisation along the dilations of a loop** ([WL] `eq:exact-factorisation`,
 `thm:flat-part`, `prop:r-flat-part`; the paragraph before `eq:recover-step`: "Dilation of both loop
 and torus multiplies `A` by `L^m`, leaves `B` unchanged and sends the remainder to zero"): for `m`
@@ -324,84 +376,30 @@ theorem isFlatOnDilations_flat [NeZero L] [NeZero p] (a : Fin 4 × Bool → ℂ)
   eventually_eq_exp := Eventually.of_forall fun _ ↦ by simp [flat]
   tendsto := tendsto_const_nhds
 
-namespace IsFlatFactorisation
+section Recovery
 
 variable {D L d p} {a : Fin 4 × Bool → ℂ} {ζ : Fin 4 × Bool → Fin 4 × Bool → ℂ} {E : LoopFunctional}
-  (h : D.IsFlatFactorisation L d p a ζ E)
-include h
 
-/-- **The ratio on a square** of side `s` on the large covers: `exp (s (S_μ + S_ν) + B + E)`, the
-corners `B` not depending on `s`. -/
-theorem eventually_squareValue_eq {μ ν : Fin 4} (hμν : μ ≠ ν) {s : ℕ} (hs : 0 < s) :
-    ∀ᶠ c in atTop, s < L ^ c * p → D.squareValue μ ν s (L ^ c * p) = Complex.exp
-      (s * (axisSum a μ + axisSum a ν) + squareCorner ζ μ ν + E.squareValue μ ν s (L ^ c * p)) := by
-  filter_upwards [h.eventually_eq_exp_square μ ν hμν s hs] with c hc hsn
-  rw [squareValue_of _ hμν hs hsn, squareValue_of _ hμν hs hsn, hc hsn,
-    flatExponent_square _ _ hμν hs hsn]
-
-/-- **The limit of the square ratios along the covers**: for fixed `m`, as the clearance tends to
-infinity, the square ratio tends to `exp (d (S_μ + S_ν) + e((m+2)d) - e((m+1)d))`, with the limits
-`e` of the remainders. -/
-theorem tendsto_squareRatio_cover [NeZero p] {μ ν : Fin 4} (hμν : μ ≠ ν) (hL : 2 ≤ L)
-    (hd : 0 < d) {e : ℕ → ℂ}
-    (he : ∀ s, 0 < s → Tendsto (fun c ↦ E.squareValue μ ν s (L ^ c * p)) atTop (𝓝 (e s)))
-    (m : ℕ) :
-    Tendsto (fun c ↦ D.squareRatio L d p μ ν m c) atTop
-      (𝓝 (Complex.exp (d * (axisSum a μ + axisSum a ν) + e ((m + 2) * d) - e ((m + 1) * d)))) := by
-  have hfit : ∀ᶠ c in atTop, (m + 2) * d < L ^ c * p := by
-    filter_upwards [eventually_ge_atTop ((m + 2) * d)] with c hc
-    calc (m + 2) * d ≤ c := hc
-      _ < L ^ c := Nat.lt_pow_self (by omega)
-      _ ≤ L ^ c * p := Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero (NeZero.ne p))
-  have hev : ∀ᶠ c in atTop, D.squareRatio L d p μ ν m c =
-      Complex.exp (d * (axisSum a μ + axisSum a ν) + E.squareValue μ ν ((m + 2) * d) (L ^ c * p) -
-        E.squareValue μ ν ((m + 1) * d) (L ^ c * p)) := by
-    filter_upwards [hfit, h.eventually_squareValue_eq hμν (s := (m + 2) * d) (by positivity),
-      h.eventually_squareValue_eq hμν (s := (m + 1) * d) (by positivity)] with c hc h₂ h₁
-    rw [squareRatio, h₂ hc, h₁ (lt_of_le_of_lt (by gcongr; omega) hc), ← Complex.exp_sub]
-    congr 1
+/-- **The limit of a square ratio along the covers**: if the values of `D` on the squares of sides
+`(m + 2) d` and `(m + 1) d` tend along the covers to `exp ((m + 2) d S + B + x₂)` and
+`exp ((m + 1) d S + B + x₁)`, their ratio tends to `exp (d S + x₂ - x₁)`: the common term `B` (the
+corners) cancels. -/
+theorem tendsto_squareRatio_of_tendsto_squareValue {μ ν : Fin 4} {m : ℕ} {S B x₁ x₂ : ℂ}
+    (h₂ : Tendsto (fun c : ℕ ↦ D.squareValue μ ν ((m + 2) * d) (L ^ c * p)) atTop
+      (𝓝 (Complex.exp (↑((m + 2) * d) * S + B + x₂))))
+    (h₁ : Tendsto (fun c : ℕ ↦ D.squareValue μ ν ((m + 1) * d) (L ^ c * p)) atTop
+      (𝓝 (Complex.exp (↑((m + 1) * d) * S + B + x₁)))) :
+    Tendsto (fun c ↦ D.squareRatio L d p μ ν m c) atTop (𝓝 (Complex.exp (d * S + x₂ - x₁))) := by
+  have hx : (↑((m + 2) * d) * S + B + x₂) - (↑((m + 1) * d) * S + B + x₁) = d * S + x₂ - x₁ := by
     push_cast
     ring
-  refine Tendsto.congr' (hev.mono fun c hc ↦ hc.symm) ?_
-  refine (Complex.continuous_exp.tendsto _).comp (((tendsto_const_nhds).add ?_).sub ?_)
-  · exact he _ (by positivity)
-  · exact he _ (by positivity)
+  rw [← hx, Complex.exp_sub]
+  exact h₂.div h₁ (Complex.exp_ne_zero _)
 
-/-- **[WL], the square ratios**: the limit of the square ratios, first as the clearance and then as
-`m` tends to infinity, is `exp (d (S_μ + S_ν))`. -/
-theorem tendsto_squareRatio [NeZero p] {μ ν : Fin 4} (hμν : μ ≠ ν) (hL : 2 ≤ L) (hd : 0 < d) :
-    Tendsto (fun m ↦ limUnder atTop fun c ↦ D.squareRatio L d p μ ν m c) atTop
-      (𝓝 (Complex.exp (d * (axisSum a μ + axisSum a ν)))) := by
-  obtain ⟨e, he, he0⟩ := h.tendsto_square μ ν hμν
-  have hlim : ∀ m, (limUnder atTop fun c ↦ D.squareRatio L d p μ ν m c) =
-      Complex.exp (d * (axisSum a μ + axisSum a ν) + e ((m + 2) * d) - e ((m + 1) * d)) :=
-    fun m ↦ (h.tendsto_squareRatio_cover hμν hL hd he m).limUnder_eq
-  simp only [hlim]
-  have hk : ∀ k : ℕ, Tendsto (fun m : ℕ ↦ e ((m + k) * d)) atTop (𝓝 0) := fun k ↦
-    he0.comp (tendsto_atTop_mono (fun m ↦ (Nat.le_add_right m k).trans
-      (Nat.le_mul_of_pos_right _ hd)) tendsto_id)
-  have := ((tendsto_const_nhds (x := (d : ℂ) * (axisSum a μ + axisSum a ν))).add
-    (hk 2)).sub (hk 1)
-  rw [add_zero, sub_zero] at this
-  exact (Complex.continuous_exp.tendsto _).comp this
+namespace IsFlatOnCircuits
 
-/-- **The recovered `S_μ + S_ν`** is `S_μ + S_ν`: the principal logarithm of `exp (d (S_μ + S_ν))`
-is `d (S_μ + S_ν)` because its imaginary part lies in `(-π, π)`. -/
-theorem planeExponent_eq [NeZero p] {μ ν : Fin 4} (hμν : μ ≠ ν) (hL : 2 ≤ L) (hd : 0 < d) :
-    D.planeExponent L d p μ ν = axisSum a μ + axisSum a ν := by
-  have him := abs_lt.1 (h.abs_im_lt μ ν hμν)
-  rw [planeExponent, (h.tendsto_squareRatio hμν hL hd).limUnder_eq,
-    Complex.log_exp him.1 him.2.le, mul_div_cancel_left₀ _ (by exact_mod_cast hd.ne')]
-
-/-- **Three axes determine each `S_μ`**: the recovered `S_μ` is `a_{+μ} + a_{-μ}`. -/
-theorem axisExponent_eq [NeZero p] (hL : 2 ≤ L) (hd : 0 < d) (μ : Fin 4) :
-    D.axisExponent L d p μ = axisSum a μ := by
-  have h₁ : μ ≠ μ + 1 := by fin_cases μ <;> decide
-  have h₂ : μ ≠ μ + 2 := by fin_cases μ <;> decide
-  have h₃ : μ + 1 ≠ μ + 2 := by fin_cases μ <;> decide
-  rw [axisExponent, h.planeExponent_eq h₁ hL hd, h.planeExponent_eq h₂ hL hd,
-    h.planeExponent_eq h₃ hL hd]
-  ring
+variable (h : D.IsFlatOnCircuits L p a ζ E)
+include h
 
 /-- **The ratio on a circuit**: `D_m = exp (L^m p a_{+μ} + E_m)`. -/
 theorem circuitValue_eq (hp : 3 ≤ p) (hL : 1 ≤ L) (μ : Fin 4) (m : ℕ) :
@@ -462,12 +460,57 @@ theorem circuitFactor_eq (hp : 3 ≤ p) (hL : 2 ≤ L) (μ : Fin 4) :
   simp only [pow_zero, one_mul, inv_one, e]
   ring
 
+end IsFlatOnCircuits
+
+namespace IsFlatOnGrid
+
+variable (h : D.IsFlatOnGrid L d p a ζ E)
+include h
+
+/-- The conditions on the circuits among those on the grid. -/
+theorem isFlatOnCircuits : D.IsFlatOnCircuits L p a ζ E where
+  eq_exp_axis := h.eq_exp_axis
+  norm_circuitValue_lt := h.norm_circuitValue_lt
+
+/-- **[WL], the square ratios**: the limit of the square ratios, first as the clearance and then as
+`m` tends to infinity, is `exp (d (S_μ + S_ν))`.  For `m` large the squares of sides `(m + 2) d` and
+`(m + 1) d` are compared on a common cover. -/
+theorem tendsto_squareRatio {μ ν : Fin 4} (hμν : μ ≠ ν) :
+    Tendsto (fun m ↦ limUnder atTop fun c ↦ D.squareRatio L d p μ ν m c) atTop
+      (𝓝 (Complex.exp (d * (axisSum a μ + axisSum a ν)))) := by
+  obtain ⟨e, he0, he⟩ := h.square μ ν hμν
+  have hlim : ∀ᶠ m in atTop, Complex.exp (d * (axisSum a μ + axisSum a ν) + e (m + 1) - e m) =
+      limUnder atTop fun c ↦ D.squareRatio L d p μ ν m c := by
+    filter_upwards [he, (tendsto_add_atTop_nat 1).eventually he] with m h₁ h₂
+    exact (tendsto_squareRatio_of_tendsto_squareValue h₂ h₁).limUnder_eq.symm
+  refine Tendsto.congr' hlim ((Complex.continuous_exp.tendsto _).comp ?_)
+  simpa using (((tendsto_const_nhds (x := (d : ℂ) * (axisSum a μ + axisSum a ν))).add
+    (he0.comp (tendsto_add_atTop_nat 1))).sub he0)
+
+/-- **The recovered `S_μ + S_ν`** is `S_μ + S_ν`: the principal logarithm of `exp (d (S_μ + S_ν))`
+is `d (S_μ + S_ν)` because its imaginary part lies in `(-π, π)`. -/
+theorem planeExponent_eq {μ ν : Fin 4} (hμν : μ ≠ ν) (hd : 0 < d) :
+    D.planeExponent L d p μ ν = axisSum a μ + axisSum a ν := by
+  have him := abs_lt.1 (h.abs_im_lt μ ν hμν)
+  rw [planeExponent, (h.tendsto_squareRatio hμν).limUnder_eq,
+    Complex.log_exp him.1 him.2.le, mul_div_cancel_left₀ _ (by exact_mod_cast hd.ne')]
+
+/-- **Three axes determine each `S_μ`**: the recovered `S_μ` is `a_{+μ} + a_{-μ}`. -/
+theorem axisExponent_eq (hd : 0 < d) (μ : Fin 4) :
+    D.axisExponent L d p μ = axisSum a μ := by
+  have h₁ : μ ≠ μ + 1 := by fin_cases μ <;> decide
+  have h₂ : μ ≠ μ + 2 := by fin_cases μ <;> decide
+  have h₃ : μ + 1 ≠ μ + 2 := by fin_cases μ <;> decide
+  rw [axisExponent, h.planeExponent_eq h₁ hd, h.planeExponent_eq h₂ hd,
+    h.planeExponent_eq h₃ hd]
+  ring
+
 /-- **[WL], the line factor**: the recovered `e^{A(C)}` is `exp (Σ_v N_v(C) a_v)`, since
 `N_{+μ}(C) - N_{-μ}(C) = p w_μ(C)`. -/
 theorem lineFactor_eq [NeZero p] (hp : 3 ≤ p) (hL : 2 ≤ L) (hd : 0 < d) (C : Loop p) :
     D.lineFactor L d p C = Complex.exp (C.orients.map a).sum := by
-  simp only [lineFactor, h.axisExponent_eq hL hd, h.circuitFactor_eq hp hL, ← Complex.exp_int_mul,
-    ← Complex.exp_add, ← Complex.exp_sum]
+  simp only [lineFactor, h.axisExponent_eq hd, h.isFlatOnCircuits.circuitFactor_eq hp hL,
+    ← Complex.exp_int_mul, ← Complex.exp_add, ← Complex.exp_sum]
   congr 1
   rw [Loop.sum_map_orients_eq_sum_count]
   refine Finset.sum_congr rfl fun μ _ ↦ ?_
@@ -504,23 +547,166 @@ theorem tendsto_dilate_mul_lineFactor_zpow [NeZero L] [NeZero p] (hp : 3 ≤ p) 
   rw [add_zero] at this
   exact this
 
-/-- **[WL] `eq:recover-step`**: if the word ratios have the exact factorisation with the
-coefficients `a` per traversal and `ζ` per corner on the squares and circuits of the torus with
-`p ≥ 3` sites per side and along the dilations of a loop `C` of that torus, the step factor
-recovered from them is `exp (A(C) + B(C)) = exp (Σ_v N_v(C) a_v + Σ_{c ∈ 𝒦(C)} ζ_{v_c,w_c})`. -/
+/-- **[WL] `eq:recover-step`**: if the word ratios factorise with the coefficients `a` per traversal
+and `ζ` per corner on the circuits of the torus with `p ≥ 3` sites per side, in the limit of the
+covers on its squares of sides `(m + 1) d` with `m` large (`LoopFunctional.IsFlatOnGrid`), and along
+the dilations of a loop `C` of that torus, the step factor recovered from them is
+`exp (A(C) + B(C)) = exp (Σ_v N_v(C) a_v + Σ_{c ∈ 𝒦(C)} ζ_{v_c,w_c})`. -/
 theorem recoveredStepFactor_eq [NeZero L] [NeZero p] (hp : 3 ≤ p) (hL : 2 ≤ L) (hd : 0 < d)
     {C : Loop p} (hC : D.IsFlatOnDilations L p a ζ E C) :
     D.recoveredStepFactor L d p C = Complex.exp (flatExponent a ζ C) := by
   rw [recoveredStepFactor, (h.tendsto_dilate_mul_lineFactor_zpow hp hL hd hC).limUnder_eq,
     h.lineFactor_eq hp hL hd, ← Complex.exp_add, flatExponent]
 
+end IsFlatOnGrid
+
+namespace IsFlatFactorisation
+
+variable (h : D.IsFlatFactorisation L d p a ζ E)
+include h
+
+/-- **The ratio on a square** of side `s` on the large covers: `exp (s (S_μ + S_ν) + B + E)`, the
+corners `B` not depending on `s`. -/
+theorem eventually_squareValue_eq {μ ν : Fin 4} (hμν : μ ≠ ν) {s : ℕ} (hs : 0 < s) :
+    ∀ᶠ c in atTop, s < L ^ c * p → D.squareValue μ ν s (L ^ c * p) = Complex.exp
+      (s * (axisSum a μ + axisSum a ν) + squareCorner ζ μ ν + E.squareValue μ ν s (L ^ c * p)) := by
+  filter_upwards [h.eventually_eq_exp_square μ ν hμν s hs] with c hc hsn
+  rw [squareValue_of _ hμν hs hsn, squareValue_of _ hμν hs hsn, hc hsn,
+    flatExponent_square _ _ hμν hs hsn]
+
+/-- **The limit on a square along the covers**: the ratio on the square of side `s` tends to
+`exp (s (S_μ + S_ν) + B + e)`, with the limit `e` of the remainders. -/
+theorem tendsto_squareValue [NeZero p] {μ ν : Fin 4} (hμν : μ ≠ ν) (hL : 2 ≤ L) {s : ℕ}
+    (hs : 0 < s) {e : ℂ}
+    (he : Tendsto (fun c ↦ E.squareValue μ ν s (L ^ c * p)) atTop (𝓝 e)) :
+    Tendsto (fun c ↦ D.squareValue μ ν s (L ^ c * p)) atTop
+      (𝓝 (Complex.exp (s * (axisSum a μ + axisSum a ν) + squareCorner ζ μ ν + e))) := by
+  have hfit : ∀ᶠ c in atTop, s < L ^ c * p := by
+    filter_upwards [eventually_ge_atTop s] with c hc
+    exact (hc.trans_lt (Nat.lt_pow_self (by omega))).trans_le
+      (Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero (NeZero.ne p)))
+  refine Tendsto.congr' ?_ ((Complex.continuous_exp.tendsto _).comp (tendsto_const_nhds.add he))
+  filter_upwards [hfit, h.eventually_squareValue_eq hμν hs] with c hc hD using (hD hc).symm
+
+/-- **The factorisation on the squares of all sides gives that on the sampled squares**: the
+errors are the limits of the remainders at the sides `(m + 1) d`. -/
+theorem isFlatOnGrid [NeZero p] (hL : 2 ≤ L) (hd : 0 < d) : D.IsFlatOnGrid L d p a ζ E where
+  square μ ν hμν := by
+    obtain ⟨e, he, he0⟩ := h.tendsto_square μ ν hμν
+    refine ⟨fun m ↦ e ((m + 1) * d), he0.comp (tendsto_atTop_mono (fun m ↦ ?_) tendsto_id),
+      Eventually.of_forall fun m ↦ ?_⟩
+    · exact (Nat.le_succ m).trans (Nat.le_mul_of_pos_right _ hd)
+    · have hs : 0 < (m + 1) * d := by positivity
+      exact h.tendsto_squareValue hμν hL hs (he _ hs)
+  eq_exp_axis := h.eq_exp_axis
+  abs_im_lt := h.abs_im_lt
+  norm_circuitValue_lt := h.norm_circuitValue_lt
+
+/-- The conditions on the circuits among those of the factorisation. -/
+theorem isFlatOnCircuits : D.IsFlatOnCircuits L p a ζ E where
+  eq_exp_axis := h.eq_exp_axis
+  norm_circuitValue_lt := h.norm_circuitValue_lt
+
+/-- **The limit of the square ratios along the covers**: for fixed `m`, as the clearance tends to
+infinity, the square ratio tends to `exp (d (S_μ + S_ν) + e((m+2)d) - e((m+1)d))`, with the limits
+`e` of the remainders. -/
+theorem tendsto_squareRatio_cover [NeZero p] {μ ν : Fin 4} (hμν : μ ≠ ν) (hL : 2 ≤ L)
+    (hd : 0 < d) {e : ℕ → ℂ}
+    (he : ∀ s, 0 < s → Tendsto (fun c ↦ E.squareValue μ ν s (L ^ c * p)) atTop (𝓝 (e s)))
+    (m : ℕ) :
+    Tendsto (fun c ↦ D.squareRatio L d p μ ν m c) atTop
+      (𝓝 (Complex.exp (d * (axisSum a μ + axisSum a ν) + e ((m + 2) * d) - e ((m + 1) * d)))) :=
+  tendsto_squareRatio_of_tendsto_squareValue
+    (h.tendsto_squareValue hμν hL (by positivity) (he _ (by positivity)))
+    (h.tendsto_squareValue hμν hL (by positivity) (he _ (by positivity)))
+
+/-- **[WL], the square ratios**: the limit of the square ratios, first as the clearance and then as
+`m` tends to infinity, is `exp (d (S_μ + S_ν))`. -/
+theorem tendsto_squareRatio [NeZero p] {μ ν : Fin 4} (hμν : μ ≠ ν) (hL : 2 ≤ L) (hd : 0 < d) :
+    Tendsto (fun m ↦ limUnder atTop fun c ↦ D.squareRatio L d p μ ν m c) atTop
+      (𝓝 (Complex.exp (d * (axisSum a μ + axisSum a ν)))) :=
+  (h.isFlatOnGrid hL hd).tendsto_squareRatio hμν
+
+/-- **The recovered `S_μ + S_ν`** is `S_μ + S_ν`: the principal logarithm of `exp (d (S_μ + S_ν))`
+is `d (S_μ + S_ν)` because its imaginary part lies in `(-π, π)`. -/
+theorem planeExponent_eq [NeZero p] {μ ν : Fin 4} (hμν : μ ≠ ν) (hL : 2 ≤ L) (hd : 0 < d) :
+    D.planeExponent L d p μ ν = axisSum a μ + axisSum a ν :=
+  (h.isFlatOnGrid hL hd).planeExponent_eq hμν hd
+
+/-- **Three axes determine each `S_μ`**: the recovered `S_μ` is `a_{+μ} + a_{-μ}`. -/
+theorem axisExponent_eq [NeZero p] (hL : 2 ≤ L) (hd : 0 < d) (μ : Fin 4) :
+    D.axisExponent L d p μ = axisSum a μ :=
+  (h.isFlatOnGrid hL hd).axisExponent_eq hd μ
+
+/-- **The ratio on a circuit**: `D_m = exp (L^m p a_{+μ} + E_m)`. -/
+theorem circuitValue_eq (hp : 3 ≤ p) (hL : 1 ≤ L) (μ : Fin 4) (m : ℕ) :
+    D.circuitValue L p μ m =
+      Complex.exp ((L : ℂ) ^ m * p * a (μ, true) + E.circuitValue L p μ m) :=
+  h.isFlatOnCircuits.circuitValue_eq hp hL μ m
+
+/-- **The logarithms of the circuits**: `log (D_{m+1} / D_m^L) = E_{m+1} - L E_m`, because
+`|E_{m+1} - L E_m| < π`. -/
+theorem log_circuitValue_div (hp : 3 ≤ p) (hL : 1 ≤ L) (μ : Fin 4) (m : ℕ) :
+    Complex.log (D.circuitValue L p μ (m + 1) / D.circuitValue L p μ m ^ L) =
+      E.circuitValue L p μ (m + 1) - L * E.circuitValue L p μ m :=
+  h.isFlatOnCircuits.log_circuitValue_div hp hL μ m
+
+/-- **[WL], the circuits**: the recovered `e^{p a_{+μ}}` is `exp (p a_{+μ})`: the series
+`Σ_m L^{-m-1} (E_{m+1} - L E_m)` telescopes to `-E_0`. -/
+theorem circuitFactor_eq (hp : 3 ≤ p) (hL : 2 ≤ L) (μ : Fin 4) :
+    D.circuitFactor L p μ = Complex.exp (p * a (μ, true)) :=
+  h.isFlatOnCircuits.circuitFactor_eq hp hL μ
+
+/-- **[WL], the line factor**: the recovered `e^{A(C)}` is `exp (Σ_v N_v(C) a_v)`, since
+`N_{+μ}(C) - N_{-μ}(C) = p w_μ(C)`. -/
+theorem lineFactor_eq [NeZero p] (hp : 3 ≤ p) (hL : 2 ≤ L) (hd : 0 < d) (C : Loop p) :
+    D.lineFactor L d p C = Complex.exp (C.orients.map a).sum :=
+  (h.isFlatOnGrid hL hd).lineFactor_eq hp hL hd C
+
+/-- **The dilated loops**: `D(L^m C, L^m T) (e^{A(C)})^{-L^m} = exp (B(C) + E(L^m C, L^m T))`
+for `m` large, which tends to `exp B(C)`. -/
+theorem tendsto_dilate_mul_lineFactor_zpow [NeZero L] [NeZero p] (hp : 3 ≤ p) (hL : 2 ≤ L)
+    (hd : 0 < d) {C : Loop p} (hC : D.IsFlatOnDilations L p a ζ E C) :
+    Tendsto (fun m ↦
+      D (L ^ m * p) (C.refine (L ^ m) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) m)) *
+        D.lineFactor L d p C ^ (-(L ^ m : ℤ))) atTop
+      (𝓝 (Complex.exp (C.corners.map fun c ↦ ζ c.1 c.2).sum)) :=
+  (h.isFlatOnGrid hL hd).tendsto_dilate_mul_lineFactor_zpow hp hL hd hC
+
+/-- **[WL] `eq:recover-step`**: if the word ratios have the exact factorisation with the
+coefficients `a` per traversal and `ζ` per corner on the squares and circuits of the torus with
+`p ≥ 3` sites per side and along the dilations of a loop `C` of that torus, the step factor
+recovered from them is `exp (A(C) + B(C)) = exp (Σ_v N_v(C) a_v + Σ_{c ∈ 𝒦(C)} ζ_{v_c,w_c})`. -/
+theorem recoveredStepFactor_eq [NeZero L] [NeZero p] (hp : 3 ≤ p) (hL : 2 ≤ L) (hd : 0 < d)
+    {C : Loop p} (hC : D.IsFlatOnDilations L p a ζ E C) :
+    D.recoveredStepFactor L d p C = Complex.exp (flatExponent a ζ C) :=
+  (h.isFlatOnGrid hL hd).recoveredStepFactor_eq hp hL hd hC
+
 end IsFlatFactorisation
+
+end Recovery
 
 end LoopFunctional
 
 /-! ### The step factors of an RG construction -/
 
 namespace RGConstruction
+
+/-- The factor of step `j + 1` in [WL] `def:step-factor`, `eq:step-factor`, expressed on the
+lattice of order `j`. Refining the level-`q` loop multiplies its traversal counts by
+`L ^ (K - q - j)` and preserves its corners. -/
+theorem stepFactor_eq_exp_flatExponent
+    {N L : ℕ} [NeZero L] {G : GaugeGroup N} (rg : RGConstruction G L)
+    {K q j : ℕ} (hj : j ≤ K - q) (g : ℝ) {n : ℕ} [NeZero n] (C : Loop n) (π : Irrep G) :
+    rg.stepFactor K q g j C π = Complex.exp
+      (LoopFunctional.flatExponent (rg.stepMass K g (j + 1) π.character)
+        (rg.stepCorner K g (j + 1) π.character)
+        (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) := by
+  have hL : (L : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne L
+  have hpow : (L : ℂ) ^ (K - q) = (L : ℂ) ^ (K - q - j) * (L : ℂ) ^ j := by
+    rw [← pow_add, Nat.sub_add_cancel hj]
+  rw [stepFactor, LoopFunctional.flatExponent_refine, ← List.sum_map_mul_left]
+  simp only [fineStepMass, Nat.cast_pow, hpow, mul_assoc, mul_inv_cancel_left₀ (pow_ne_zero j hL)]
 
 variable {N : ℕ} {G : GaugeGroup N} {L : ℕ} [NeZero L]
 
@@ -594,21 +780,9 @@ theorem hasRecoveredStepFactorsAt_rgConstructionOfSteps
     have h₁ : L ≤ L ^ (K - q - j) := Nat.le_self_pow (by omega) L
     nlinarith [C.two_le_size]
   obtain ⟨E, hE, hC⟩ := hD j hj
-  rw [hE.recoveredStepFactor_eq hp hL (hd _ _ _) hC, LoopFunctional.flatExponent_refine,
-    RGConstruction.stepFactor]
-  congr 1
-  simp only [rgConstructionOfSteps_stepMass, rgConstructionOfSteps_stepCorner,
-    RGConstruction.fineStepMass]
-  congr 1
-  rw [← List.sum_map_mul_left]
-  congr 1
-  refine List.map_congr_left fun v _ ↦ ?_
-  have hL0 : (L : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne L
-  have hpow : (L : ℂ) ^ (K - q) = (L : ℂ) ^ (K - q - j) * (L : ℂ) ^ j := by
-    rw [← pow_add, Nat.sub_add_cancel hjq.le]
-  push_cast
-  rw [hpow]
-  field_simp
+  rw [hE.recoveredStepFactor_eq hp hL (hd _ _ _) hC,
+    RGConstruction.stepFactor_eq_exp_flatExponent _ hjq.le,
+    rgConstructionOfSteps_stepMass, rgConstructionOfSteps_stepCorner]
 
 end FlowData
 

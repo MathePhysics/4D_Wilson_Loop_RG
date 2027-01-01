@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.RetainedBackgroundMovedDataBound
-public import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
+public import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrentBound
+public import CoreLean.WilsonLoop.Core.StraightLiftComplement
+import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
 
 /-!
 # The pulled-back current at the moved gauge field: the third form and the comparison
@@ -17,10 +18,10 @@ public import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
 
 ## Implementation notes
 
-Two statements are open. `MultiscaleAverages.exists_straightLiftT_mem_lieC` says that the
-transposed lift, which is formed with the pairing of all matrices, preserves `𝔤ᶜ`.
-`ChangeOfBase.exists_norm_defect_p_le` is the estimate of `p_Δ`, the last part of the proof of
-Supplement `lem:change-of-base`(iii).
+`MultiscaleAverages.exists_straightLiftT_mem_lieC` says that the transposed lift, which is formed
+with the pairing of all matrices, preserves `𝔤ᶜ`. By duality this is the statement
+`trace_straightLift_single_mul_eq_zero` on the complement of `𝔤ᶜ`. The estimate of `p_Δ` is
+`ChangeOfBase.exists_norm_defect_p_le`.
 
 ## References
 
@@ -59,7 +60,9 @@ theorem MultiscaleAverages.exists_straightLiftT_mem_lieC (G : GaugeGroup N)
         ∀ {g : Form1 N (nn h m k j)},
           (∀ κ b, dinf b (up h m k j y) ≤ 9 * h + 3 → g κ b ∈ G.lieC) →
           ∀ μ, straightLiftT V hj ⊤ g μ y ∈ G.lieC := by
-  sorry
+  obtain ⟨d, hd, hd'⟩ := exists_liftRadius N h
+  exact ⟨d, hd, fun hj _ _ hV _ hP _ hg μ ↦
+    straightLiftT_mem_lieC (GaugeGroup.lieInput_of_isClosed hG) hj hV hd.le hd' hP hg μ⟩
 
 namespace WilsonLoop
 
@@ -71,111 +74,14 @@ variable {h m k : ℕ} [NeZero h] [NeZero m] {β c : ℝ}
 
 local notation "Fine" => nn h m (k + 1) 0
 local notation "Coarse" => nn h m (k + 1) 1
-local notation "liftSite" => up h m (k + 1) 0
-local notation "L" => (2 * h + 1 : ℕ)
 local notation "fine" => grid h m (k + 1)
 local notation "coarse" => grid h m k
 
-omit [NeZero h] [NeZero m] in
-/-- The third averaged form is the transposed lift of `p` (Supplement `lem:form-lift`(iv)). -/
-theorem averageForms_p (W : Config N Fine) (F : SecondEntryForms N Fine) :
-    (averageForms W F).p = straightLiftT W (Nat.succ_pos k) ⊤ F.p := by
-  have hL : ((L : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (by omega : L ≠ 0)
-  apply sub_eq_zero.1
-  apply (pairForm1_nondegenerate (by positivity : (0 : ℝ) < L)).1
-  intro B
-  rw [map_sub, LinearMap.sub_apply, straightLiftT, pairForm1_stepTranspose, averageForms,
-    transpose_spec, Complex.ofReal_natCast, mul_inv_cancel₀ (by exact_mod_cast hL), sub_self]
-
-/-- **The estimate of `p_Δ`** (Supplement `lem:change-of-base`(iii), "the form `p_Δ`"): at the
-bonds based in `S`, `a_j³‖p_Δ‖ ≤ C (a₀ / a_j)^β ϱ γ`. In the local gauge at the site the lifted
-commutator terms of the fine lattice and those of the coarse lattice are both close to
-`i Σ_ν [A'_ν, K_{νμ}] - i [A'_μ, ψ]` at the site (`eq:change-of-base-commutator`). -/
-theorem exists_norm_defect_p_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ)
-    [NeZero h] {β : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1) :
-    ∃ d C : ℝ, 0 < d ∧ 0 ≤ C ∧ ∀ {c : ℝ}, 0 < c → c ≤ d →
-      ∀ {m k : ℕ} [NeZero m] (D : Data (h := h) (m := m) (k := k) G β c), ∀ y ∈ D.S, ∀ μ,
-        (grid h m k).spacing D.j ^ 3 * ‖D.defect.p μ y‖ ≤
-          C * ((grid h m k).spacing 0 / (grid h m k).spacing D.j) ^ β * D.ρ * D.γ := by
-  -- The transposed lifts at the two fields, and on the nearly constant commutators; the
-  -- expansion of the change of transport.
-  have _ := @exists_norm_straightLiftT_sub_le
-  have _ := @exists_norm_straightLiftT_sub_const_le
-  have _ := @norm_changeOfBaseE_add_commutator_le
-  have _ := @Ds2_sub_Ds2_expMul
-  have _ := @D0_sub_D0_expMul
-  sorry
-
 /-! ### The values of `p_Δ` -/
-
-/-- The averages `Ũ` and `V` have their values in `G` at the bonds which the second entry reads
-(Supplement `lem:change-of-base`(i)). -/
-theorem exists_averages_mem [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ)
-    [NeZero h] :
-    ∃ d : ℝ, 0 < d ∧ ∀ {c β : ℝ}, 0 < c → c ≤ d →
-      ∀ {m k : ℕ} [NeZero m] (D : Data (h := h) (m := m) (k := k) G β c), ∀ z ∈ D.nbhd, ∀ ν,
-        D.avgU ν z ∈ G.carrier ∧ D.V ν z ∈ G.carrier := by
-  obtain ⟨r, _, hr, -, H⟩ := RetainedVariational.retained_background_one_step_data_bound hG h
-  obtain ⟨b, _, _, hb, -, -, M⟩ := exists_movedAverageAt G hG h (NeZero.pos h)
-  refine ⟨min (r / 4) (b / 8), by positivity, ?_⟩
-  intro c β hc hcd m k _ D z hz ν
-  have hc₁ : 4 * c ≤ r := by linarith [hcd.trans (min_le_left _ _)]
-  have hc₂ : 8 * c ≤ b := by linarith [hcd.trans (min_le_right _ _)]
-  have ha := (grid h m (k + 1)).spacing_pos 0
-  have hn := four_mul_add_four_le_nn (m := m) (NeZero.pos h) (NeZero.pos m) (Nat.succ_pos k)
-  have hP := D.plaqBoundHS hz ν
-  have hU : D.avgU ν z ∈ G.carrier := by
-    have h₁ := (H D.U D.U D.gauge D.gauge hn (up h m (k + 1) 0 z) ν 0 (4 * c) 0 (by positivity)
-      hc₁ le_rfl hr.le hP (fun _ _ _ ↦ norm_zero.le)
-      fun _ _ _ ↦ by rw [AverageHolo.moveC_zero]).1
-    rw [← Mcfg_apply_eq_avgM_of_loopsIn (inN := fun _ ↦ True)
-      (log := fun W ↦ LogM (W : Mat)) (fun _ _ _ ↦ trivial) fun _ _ ↦ rfl] at h₁
-    exact h₁
-  refine ⟨hU, G.carrier.mul_mem ?_ hU⟩
-  have hA : ‖((grid h m (k + 1)).spacing 0 : ℂ) • D.A‖ < b := by
-    rw [norm_smul, norm_real, Real.norm_of_nonneg ha.le]
-    refine (mul_le_mul_of_nonneg_right ((grid h m (k + 1)).spacing_monotone
-      (Nat.zero_le (D.j + 1))) (norm_nonneg _)).trans_lt (D.move.trans_lt ?_)
-    linarith [D.ρ_le]
-  have hm : 1 ≤ m + k := by have := NeZero.pos m; omega
-  exact ((((M hm D.U D.gauge _ _ hP (by linarith) _ _ ha
-    ((grid h m (k + 1)).spacing_pos (D.j + 1)) D.A hA ν z (Set.Subset.refl _)).real
-      D.real).1).2 _)
 
 namespace Data
 
 variable {D : ChangeOfBase.Data (h := h) (m := m) (k := k) G β c}
-
-/-- The sites within `5L` fine bonds of a site of the neighbourhood lie in `X`. -/
-theorem mem_X_of_dinf_le {z : Site Coarse} (hz : z ∈ D.nbhd) {x : Site Fine}
-    (hx : dinf x (liftSite z) ≤ 5 * L) : x ∈ D.X := by
-  have e : x = ofs (liftSite z) fun i ↦ (x i - liftSite z i).valMinAbs := by
-    funext i
-    simp [ofs]
-  rw [e]
-  refine ofs_mem_X hz fun i ↦ ?_
-  have := dinf_le_iff.1 hx i
-  rw [cd] at this
-  rw [Int.abs_eq_natAbs]
-  exact_mod_cast this
-
-/-- The bonds which the transposed lift reads are interior bonds of `X`. -/
-theorem mem_innerBondsIn_X {z : Site Coarse} (hz : z ∈ D.nbhd) {x : Site Fine}
-    (hx : dinf x (liftSite z) ≤ 9 * h + 3) (κ : Fin 4) : (κ, x) ∈ innerBondsIn D.X := by
-  have key {w : Site Fine} (hw : dinf w x ≤ 2) : w ∈ D.X :=
-    mem_X_of_dinf_le hz ((dinf_triangle w x _).trans (by omega))
-  have h₁ (ν : Fin 4) (w : Site Fine) : dinf (w + unit _ ν) w ≤ 1 := dinf_add_unit w ν
-  have h₂ (ν : Fin 4) (w : Site Fine) : dinf (w - unit _ ν) w ≤ 1 := dinf_sub_unit w ν
-  refine mem_innerBondsIn.2 fun ν _ ↦ ⟨plaqCorners_subset_iff.2 ⟨key (by simp), key ?_, key ?_,
-    key ?_⟩, plaqCorners_subset_iff.2 ⟨key ?_, key ?_, key ?_, key ?_⟩⟩
-  · exact (h₁ _ _).trans (by omega)
-  · exact (h₁ _ _).trans (by omega)
-  · exact (dinf_triangle _ (x + unit _ ν) _).trans (Nat.add_le_add (h₁ _ _) (h₁ _ _))
-  · exact (h₂ _ _).trans (by omega)
-  · simp
-  · exact (dinf_triangle _ (x - unit _ ν) _).trans (Nat.add_le_add (h₁ _ _) (h₂ _ _))
-  · rw [sub_add_cancel]
-    exact (h₁ _ _).trans (by omega)
 
 variable (D) in
 /-- The form `p''` has its values in `𝔤ᶜ` at the interior bonds
@@ -393,7 +299,7 @@ theorem exists_changeOfBase_forms [NeZero N] (G : GaugeGroup N) (hG : IsClosed G
         D.Comparison C := by
   obtain ⟨d₁, C₁, hd₁, hC₁, Hs⟩ := exists_defect_size G hG h
   obtain ⟨d₂, hd₂, Hm⟩ := exists_defect_mem G hG h
-  obtain ⟨d₃, C₃, hd₃, hC₃, Hp⟩ := exists_norm_defect_p_le G hG h hβ
+  obtain ⟨d₃, C₃, hd₃, hC₃, Hp⟩ := exists_norm_defect_p_le G hG h (Set.Ioo_subset_Icc_self hβ)
   obtain ⟨d₄, hd₄, Hpm⟩ := exists_defect_p_mem G hG h
   obtain ⟨d₅, _, hd₅, -, Hv⟩ := exists_average_nbhd G hG h
   obtain ⟨c, hc, hct, hc₁, hc₂, hc₃, hc₄, hc₅⟩ :

@@ -19,6 +19,7 @@ chord–arc bound of the loops turns a diameter into a length along a loop (`lem
 
 * `CoreLean.Blocks.dinf_le_dinfDiam`, `CoreLean.Blocks.dinfDiam_le_iff`: the diameter is the least
   bound on the distances of the points of the set.
+* `CoreLean.Blocks.cast_dinfDiam_le_iff`: the same for a real bound, on a nonempty set.
 * `CoreLean.Blocks.dinfDiam_union_le`: the diameter of a union is at most the sum of the
   diameters and of the distance of a point of one set to a point of the other.
 * `CoreLean.WilsonLoop.dinfDiam_siteNbhd_le`: the `ρ`-neighbourhood of a set has a diameter of
@@ -46,6 +47,15 @@ theorem dinfDiam_le_iff : dinfDiam S ≤ d ↔ ∀ x ∈ S, ∀ y ∈ S, dinf x 
 
 theorem dinf_le_dinfDiam (hx : x ∈ S) (hy : y ∈ S) : dinf x y ≤ dinfDiam S :=
   dinfDiam_le_iff.1 le_rfl x hx y hy
+
+/-- A real number bounds the diameter of a nonempty set iff it bounds all the distances of its
+points. -/
+theorem cast_dinfDiam_le_iff {c : ℝ} (hS : S.Nonempty) :
+    (dinfDiam S : ℝ) ≤ c ↔ ∀ x ∈ S, ∀ y ∈ S, (dinf x y : ℝ) ≤ c := by
+  refine ⟨fun h x hx y hy ↦ (Nat.cast_le.2 (dinf_le_dinfDiam hx hy)).trans h, fun h ↦ ?_⟩
+  obtain ⟨x, hx⟩ := hS
+  have hc : 0 ≤ c := (Nat.cast_nonneg _).trans (h x hx x hx)
+  exact (Nat.le_floor_iff hc).1 (dinfDiam_le_iff.2 fun y hy z hz ↦ Nat.le_floor (h y hy z hz))
 
 theorem dinfDiam_mono (h : S ⊆ T) : dinfDiam S ≤ dinfDiam T :=
   dinfDiam_le_iff.2 fun _ hx _ hy ↦ dinf_le_dinfDiam (h hx) (h hy)

@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BackgroundLayerConditions
 public import CoreLean.WilsonLoop.Core.BoundarySupport
 public import CoreLean.WilsonLoop.Core.ConstructionPairs
+public import CoreLean.WilsonLoop.Proof.CascadeBackgroundThreshold
 public import CoreLean.WilsonLoop.Proof.RunBackgroundPair
 public import CoreLean.WilsonLoop.Proof.TermDataRuns
 
@@ -279,11 +280,8 @@ theorem eventually_hasExplicitConditions_background_of_estimates (C : PreCouplin
     have hL : (2 : ℝ) ≤ (L : ℝ) ^ 2 := by
       have : (3 : ℝ) ≤ L := by exact_mod_cast C.three_le_L
       nlinarith
-    have hnext : ε (i + 1) ≤ 2 * ε i := by
-      rw [heq, heq]
-      exact Z.setting.couplingThreshold_ref_succ_le_two_mul
-        (mul_nonneg (zero_le_one.trans C.one_le_cascadeCoeff) C.A₀_pos.le)
-        (by linarith [C.p₀_nonneg, C.cascadeExponent_pos]) (hi.trans_le hn)
+    have hnext : ε (i + 1) ≤ 2 * ε i :=
+      Z.setting.cascadeBackgroundThreshold_succ_le_two_mul (hi.trans_le hn)
     change B * ε (i + 1) ≤ (L : ℝ) ^ 2 * (B * ε i)
     rw [mul_left_comm]
     exact mul_le_mul_of_nonneg_left

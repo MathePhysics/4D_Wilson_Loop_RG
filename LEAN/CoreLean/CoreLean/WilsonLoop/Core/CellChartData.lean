@@ -15,7 +15,7 @@ the centre of the cell.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.HasFieldBounds.fieldForm_lieLift_eq_partialForm`: the form at a critical
+* `CoreLean.WilsonLoop.HasRealFieldBounds.fieldForm_lieLift_eq_partialForm`: the form at a critical
   field.
 * `CoreLean.WilsonLoop.exists_affine_smul_levelAverage_cutAffineField`: the data of `χL^F`.
 
@@ -55,8 +55,8 @@ theorem zoneField_eq_zoneField_rfl {S : SeqDom} {Q : PairSetting hG S} {j n : �
 "The fine field"; `lem:action-coefficient`(i)): for `W` with `⟨∂W, ∂δ⟩ = 0` for every `δ` with
 `Q_{j+1} δ = 0` and the data `B = a_{j+1} Q_{j+1} W` the tangent of the minimal configurations at
 `B` is `W` up to a gradient, which the form does not see. -/
-theorem HasFieldBounds.fieldForm_lieLift_eq_partialForm {E : TermFamily (N := N) C.seqDom}
-    {ρ E₁ κ : ℝ} (h : HasFieldBounds Q hj E ρ E₁ κ) (hρ : 0 < ρ) (hsimple : SimpleLie hG)
+theorem HasRealFieldBounds.fieldForm_lieLift_eq_partialForm {E : TermFamily (N := N) C.seqDom}
+    {ρ E₁ κ : ℝ} (h : HasRealFieldBounds Q hj E ρ E₁ κ) (hρ : 0 < ρ) (hsimple : SimpleLie hG)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (haV : 0 < Q.P.aV0) (z : ZoneChart C.seqDom Q univ (j + 1) hj) (Λ T : Finset (Site C.size))
     {W : Fin 4 × Site C.size → LieSpace hG}
@@ -75,6 +75,22 @@ theorem HasFieldBounds.fieldForm_lieLift_eq_partialForm {E : TermFamily (N := N)
       (hj.trans (Nat.le_add_left _ _)) W)
   rw [h.partialForm_eq_fieldForm hρ hsimple (C.cellDomains_subset _ _), hB, ← hz]
   exact (h.fieldForm_add_gradient hρ hsimple (C.cellDomains_subset _ _) hl).symm
+
+/-- Special case of `HasRealFieldBounds.fieldForm_lieLift_eq_partialForm`. -/
+theorem HasFieldBounds.fieldForm_lieLift_eq_partialForm {E : TermFamily (N := N) C.seqDom}
+    {ρ E₁ κ : ℝ} (h : HasFieldBounds Q hj E ρ E₁ κ) (hρ : 0 < ρ) (hsimple : SimpleLie hG)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (haV : 0 < Q.P.aV0) (z : ZoneChart C.seqDom Q univ (j + 1) hj) (Λ T : Finset (Site C.size))
+    {W : Fin 4 × Site C.size → LieSpace hG}
+    (hW : ∀ δ, C.toScales.levelAverage (LieSpace hG) (j + 1)
+      (hj.trans (Nat.le_add_left _ _)) δ = 0 → curvaturePairing (LieSpace hG) W δ = 0)
+    {B : Fin 4 × Site (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1)) → LieSpace hG}
+    (hB : B = fun e ↦ (C.spacing (j + 1) • C.toScales.levelAverage (LieSpace hG) (j + 1)
+      (hj.trans (Nat.le_add_left _ _)) W) (e.1, e.2.cast (C.nn_seqDom_eq_cellNum hj))) :
+    fieldForm hG E (C.cellDomains hj Λ T) (C.lieLift hG W) (C.lieLift hG W) =
+      partialForm C.seqDom z E (C.cellDomains hj Λ T) (zoneField C.seqDom Q hj rfl B)
+        (zoneField C.seqDom Q hj rfl B) :=
+  h.hasRealFieldBounds.fieldForm_lieLift_eq_partialForm hρ hsimple hGc hconn haV z Λ T hW hB
 
 omit [NeZero N] in
 /-- The centre of a cell as a point of `T^{(j+1)}` lies at the centre of the cell. -/

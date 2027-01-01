@@ -21,6 +21,10 @@ For `x ≥ 2` and `L ≥ 3` we have `q ≤ 3 e^{-2} ≤ 1/2`, and the sum is at 
 
 * `Real.pow_mul_exp_neg_mul_pow_le`: the comparison of the terms.
 * `Real.summable_pow_mul_exp_neg_mul_pow`, `Real.tsum_pow_mul_exp_neg_mul_pow_le`: the series.
+* `Real.tsum_pow_mul_exp_neg_mul_pow_le_two_mul` bounds the sum by twice its first term for
+  `q ≤ 1/2`.
+* `Real.summable_exp_neg_mul_pow` and `Real.tsum_mul_exp_neg_mul_pow_add_le` give convergence and
+  the tail bound for `a = 1` in [WL] `prop:torus-consistency`(ii).
 * `Real.summable_three_mul_pow_mul_exp_neg_mul_pow`,
   `Real.tsum_three_mul_pow_mul_exp_neg_mul_pow_le`: the series with `a = 3 L` of
   [WL] `lem:cross-wrapping`(ii).
@@ -30,7 +34,8 @@ Mathlib candidates, for `Mathlib/Analysis/SpecialFunctions/Exp.lean`, next to
 
 ## References
 
-* [WL] `Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`, `lem:cross-wrapping`(ii).
+* [WL] `Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`, `lem:cross-wrapping`(ii),
+  `prop:torus-consistency`(ii).
 -/
 
 public section
@@ -68,6 +73,45 @@ theorem tsum_pow_mul_exp_neg_mul_pow_le (ha : 0 ≤ a) (hx : 0 ≤ x) (hL : -1 �
     ((summable_geometric_of_lt_one hq0 hq).mul_left _)).trans_eq ?_
   rw [tsum_mul_left, tsum_geometric_of_lt_one hq0 hq, div_eq_mul_inv]
 
+/-- The geometric majorant costs at most twice the first term when its ratio is at most
+one half, as in [WL] `lem:cross-wrapping`(ii) and `prop:torus-consistency`(ii). -/
+theorem tsum_pow_mul_exp_neg_mul_pow_le_two_mul
+    (ha : 0 ≤ a) (hx : 0 ≤ x) (hL : -1 ≤ L) (hq : a * exp (-(x * (L - 1))) ≤ 1 / 2) :
+    ∑' m : ℕ, a ^ m * exp (-(x * L ^ m)) ≤ 2 * exp (-x) := by
+  refine (tsum_pow_mul_exp_neg_mul_pow_le ha hx hL (hq.trans_lt one_half_lt_one)).trans ?_
+  rw [div_le_iff₀ (by linarith)]
+  nlinarith [exp_pos (-x)]
+
+/-- The exponential series in [WL] `prop:torus-consistency`(ii) converges and costs at most
+twice its first term, since the geometric majorant has ratio at most one half. -/
+private theorem summable_and_tsum_cover_exp_le {y L : ℝ} (hy : 1 ≤ y) (hL : 2 ≤ L) :
+    Summable (fun n : ℕ ↦ exp (-(y * L ^ n))) ∧
+      ∑' n : ℕ, exp (-(y * L ^ n)) ≤ 2 * exp (-y) := by
+  have hprod : 1 ≤ y * (L - 1) := one_le_mul_of_one_le_of_one_le hy (by linarith)
+  have hq : 1 * exp (-(y * (L - 1))) ≤ 1 / 2 := by
+    rw [one_mul, exp_neg, inv_eq_one_div]
+    exact one_div_le_one_div_of_le two_pos (by linarith [add_one_le_exp (y * (L - 1))])
+  have hy₀ := zero_le_one.trans hy
+  have hL' : -1 ≤ L := by linarith
+  simpa only [one_pow, one_mul] using And.intro
+    (summable_pow_mul_exp_neg_mul_pow zero_le_one hy₀ hL' (hq.trans_lt one_half_lt_one))
+    (tsum_pow_mul_exp_neg_mul_pow_le_two_mul zero_le_one hy₀ hL' hq)
+
+/-- The exponential series of [WL] `prop:torus-consistency`(ii) converges for `x ≥ 1`, `L ≥ 2`. -/
+theorem summable_exp_neg_mul_pow (hx : 1 ≤ x) (hL : 2 ≤ L) :
+    Summable fun n : ℕ ↦ exp (-(x * L ^ n)) :=
+  (summable_and_tsum_cover_exp_le hx hL).1
+
+/-- The tail from cover `m` in [WL] `prop:torus-consistency`(ii), with the initial exponent
+and the growth of the margins as in `eq:torus-margin`, `eq:torus-margin-bound`. -/
+theorem tsum_mul_exp_neg_mul_pow_add_le {A x L : ℝ} (hA : 0 ≤ A) (hx : 1 ≤ x) (hL : 2 ≤ L)
+    (m : ℕ) :
+    ∑' n : ℕ, A * exp (-(x * L ^ (n + m))) ≤ 2 * A * exp (-(x * L ^ m)) := by
+  have hy : 1 ≤ x * L ^ m := one_le_mul_of_one_le_of_one_le hx (one_le_pow₀ (by linarith))
+  simp_rw [Nat.add_comm _ m, pow_add, ← mul_assoc]
+  rw [tsum_mul_left, mul_comm 2 A, mul_assoc]
+  exact mul_le_mul_of_nonneg_left (summable_and_tsum_cover_exp_le hy hL).2 hA
+
 /-- The ratio of [WL] `lem:cross-wrapping`(ii): `3 L e^{-x (L - 1)} ≤ 1/2` for `x ≥ 2`, `L ≥ 3`,
 from `L ≤ e^{L - 1}` and `6 ≤ e²`. -/
 theorem three_mul_mul_exp_neg_le_half (hx : 2 ≤ x) (hL : 3 ≤ L) :
@@ -99,11 +143,8 @@ theorem summable_three_mul_pow_mul_exp_neg_mul_pow (hx : 2 ≤ x) (hL : 3 ≤ L)
 /-- **The sum over the steps in [WL] `lem:cross-wrapping`(ii)**: for `x ≥ 2` and `L ≥ 3`,
 `∑_{m ≥ 0} (3L)^m e^{-x L^m} ≤ 2 e^{-x}`. -/
 theorem tsum_three_mul_pow_mul_exp_neg_mul_pow_le (hx : 2 ≤ x) (hL : 3 ≤ L) :
-    ∑' m : ℕ, (3 * L) ^ m * exp (-(x * L ^ m)) ≤ 2 * exp (-x) := by
-  have hq := three_mul_mul_exp_neg_le_half hx hL
-  refine (tsum_pow_mul_exp_neg_mul_pow_le (by linarith) (by linarith) (by linarith)
-    (hq.trans_lt one_half_lt_one)).trans ?_
-  rw [div_le_iff₀ (by linarith)]
-  nlinarith [exp_pos (-x)]
+    ∑' m : ℕ, (3 * L) ^ m * exp (-(x * L ^ m)) ≤ 2 * exp (-x) :=
+  tsum_pow_mul_exp_neg_mul_pow_le_two_mul (by linarith) (by linarith) (by linarith)
+    (three_mul_mul_exp_neg_le_half hx hL)
 
 end Real

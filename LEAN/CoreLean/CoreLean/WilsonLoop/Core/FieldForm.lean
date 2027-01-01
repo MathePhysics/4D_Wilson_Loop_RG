@@ -34,13 +34,13 @@ bilinear form.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.HasFieldBounds.fieldForm_comm`, `fieldForm_gradient`,
+* `CoreLean.WilsonLoop.HasRealFieldBounds.fieldForm_comm`, `fieldForm_gradient`,
   `fieldForm_add_gradient`: it is symmetric, and does not see the gradients.
-* `CoreLean.WilsonLoop.HasFieldBounds.partialForm_eq_fieldForm`: the polarisation of a part of the
-  terms is the form at the derivatives of the minimal configurations.
-* `CoreLean.WilsonLoop.HasFieldBounds.norm_fieldForm_sub_le`: the difference of its values at two
-  fields, in the numbers of `eq:shift-domain` of the fields.
-* `CoreLean.WilsonLoop.HasFieldBounds.iteratedDeriv_two_sum_sumIn`: its value at `(A, A)` for a
+* `CoreLean.WilsonLoop.HasRealFieldBounds.partialForm_eq_fieldForm`: the polarisation of a part of
+  the terms is the form at the derivatives of the minimal configurations.
+* `CoreLean.WilsonLoop.HasRealFieldBounds.norm_fieldForm_sub_le`: the difference of its values at
+  two fields, in the numbers of `eq:shift-domain` of the fields.
+* `CoreLean.WilsonLoop.HasRealFieldBounds.iteratedDeriv_two_sum_sumIn`: its value at `(A, A)` for a
   family of a cube system, as a second derivative of the sums of the family.
 * `CoreLean.WilsonLoop.RegularFamily.cellEnergy_eq_fieldForm`: `𝔈_□(F̂)` is the form at `L^{F̂}`.
 
@@ -104,17 +104,17 @@ theorem fieldForm_apply (A B : 𝔽) : fieldForm hG E D A B = ∑ y, ∑ X ∈ D
     iteratedFDeriv ℂ 2 (fieldTerm hG E X (levelPoint S j y)) 0 ![A, B] :=
   rfl
 
-namespace HasFieldBounds
+namespace HasRealFieldBounds
 
 /-- The terms are holomorphic near the zero field. -/
-theorem analyticAt_zero_of_nonneg (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 ≤ ρ)
+theorem analyticAt_zero_of_nonneg (h : HasRealFieldBounds Q hj E ρ E₀ κ) (hρ : 0 ≤ ρ)
     {y : Site (nn (hS S) S.mT S.k j)} {X : Set (Tor (ellT S.L S.mT))}
     (hX : X ∈ polDomains S hj (levelPoint S j y)) :
     AnalyticAt ℂ (fieldTerm hG E X (levelPoint S j y)) 0 :=
   h.analyticAt y X hX 0 ((xNorm_isSupOf hG X j Q.βd).zero_le.trans hρ)
 
 /-- The form `fieldForm` is symmetric. -/
-theorem fieldForm_comm (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 ≤ ρ)
+theorem fieldForm_comm (h : HasRealFieldBounds Q hj E ρ E₀ κ) (hρ : 0 ≤ ρ)
     (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y)) (A B : 𝔽) :
     fieldForm hG E D A B = fieldForm hG E D B A := by
   refine Finset.sum_congr rfl fun y _ ↦ Finset.sum_congr rfl fun X hX ↦ ?_
@@ -124,7 +124,7 @@ theorem fieldForm_comm (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 ≤ ρ)
 
 /-- **The form vanishes on the gradients**, for simple `𝔤` (Core `lem:cell-energy`, "The fine
 field"): each term is gauge invariant. -/
-theorem fieldForm_gradient (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
+theorem fieldForm_gradient (h : HasRealFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
     (hsimple : SimpleLie hG) (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y))
     (l : Site (SequenceAverages.N0 S) → G.lieCSubmodule hG) (A : 𝔽) :
     fieldForm hG E D (fun μ x ↦ l (x + unit _ μ) - l x) A = 0 := by
@@ -133,7 +133,7 @@ theorem fieldForm_gradient (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
     h.iteratedFDeriv_two_fieldTerm_gradient hρ hsimple y (hD y hX) l A
 
 /-- Two fields which differ by a gradient have the same value of the form. -/
-theorem fieldForm_add_gradient (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
+theorem fieldForm_add_gradient (h : HasRealFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
     (hsimple : SimpleLie hG) (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y))
     {A B : 𝔽} {l : Site (SequenceAverages.N0 S) → G.lieCSubmodule hG}
     (hA : ∀ μ x, A μ x = B μ x + (l (x + unit _ μ) - l x)) :
@@ -148,7 +148,7 @@ theorem fieldForm_add_gradient (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 <
 configurations** (Core `lem:cell-energy`, "The fine field"): the second derivative along the curve
 of the minimal configurations is that in its tangent, since each term has no first derivative at the
 trivial pair. -/
-theorem partialForm_eq_fieldForm (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
+theorem partialForm_eq_fieldForm (h : HasRealFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
     (hsimple : SimpleLie hG) (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y))
     (c : ZoneChart S Q univ j hj) (B B' : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) :
     partialForm S c E D B B' =
@@ -179,7 +179,7 @@ theorem partialForm_eq_fieldForm (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0
     h.fderiv_fieldTerm_zero hρ hsimple y (hD y hX), zero_apply, add_zero]
 
 /-- The form at `(A, A)` is the second derivative of the terms along the real line of `A`. -/
-theorem iteratedDeriv_two_sum_fieldTerm (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 ≤ ρ)
+theorem iteratedDeriv_two_sum_fieldTerm (h : HasRealFieldBounds Q hj E ρ E₀ κ) (hρ : 0 ≤ ρ)
     (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y)) (A : 𝔽) :
     iteratedDeriv 2 (fun s : ℝ ↦
       ∑ y, ∑ X ∈ D y, fieldTerm hG E X (levelPoint S j y) ((s : ℂ) • A)) 0 =
@@ -198,7 +198,7 @@ theorem iteratedDeriv_two_sum_fieldTerm (h : HasFieldBounds Q hj E ρ E₀ κ) (
 /-- **The comparison of the form at two fields** (Core `lem:cell-energy`, "The fine field"): with
 Cauchy's estimate for each term, the difference is bounded by the numbers `‖·‖_X` of `A - B` and
 `B`. -/
-theorem norm_fieldForm_sub_le (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
+theorem norm_fieldForm_sub_le (h : HasRealFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
     (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y)) (A B : 𝔽) :
     ‖fieldForm hG E D A A - fieldForm hG E D B B‖ ≤ ∑ y, ∑ X ∈ D y,
       4 * (E₀ * Real.exp (-κ * linearSize S j X)) / ρ ^ 2 *
@@ -217,6 +217,64 @@ theorem norm_fieldForm_sub_le (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < 
   refine (norm_add_le _ _).trans ?_
   rw [norm_mul, Complex.norm_ofNat]
   linear_combination h₁ + 2 * h₂
+
+end HasRealFieldBounds
+
+/-! ### The fields with values in `𝔤ᶜ` -/
+
+namespace HasFieldBounds
+
+/-- Special case of `HasRealFieldBounds.analyticAt_zero_of_nonneg`. -/
+theorem analyticAt_zero_of_nonneg (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 ≤ ρ)
+    {y : Site (nn (hS S) S.mT S.k j)} {X : Set (Tor (ellT S.L S.mT))}
+    (hX : X ∈ polDomains S hj (levelPoint S j y)) :
+    AnalyticAt ℂ (fieldTerm hG E X (levelPoint S j y)) 0 :=
+  h.hasRealFieldBounds.analyticAt_zero_of_nonneg hρ hX
+
+/-- Special case of `HasRealFieldBounds.fieldForm_comm`. -/
+theorem fieldForm_comm (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 ≤ ρ)
+    (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y)) (A B : 𝔽) :
+    fieldForm hG E D A B = fieldForm hG E D B A :=
+  h.hasRealFieldBounds.fieldForm_comm hρ hD A B
+
+/-- Special case of `HasRealFieldBounds.fieldForm_gradient`. -/
+theorem fieldForm_gradient (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
+    (hsimple : SimpleLie hG) (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y))
+    (l : Site (SequenceAverages.N0 S) → G.lieCSubmodule hG) (A : 𝔽) :
+    fieldForm hG E D (fun μ x ↦ l (x + unit _ μ) - l x) A = 0 :=
+  h.hasRealFieldBounds.fieldForm_gradient hρ hsimple hD l A
+
+/-- Special case of `HasRealFieldBounds.fieldForm_add_gradient`. -/
+theorem fieldForm_add_gradient (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
+    (hsimple : SimpleLie hG) (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y))
+    {A B : 𝔽} {l : Site (SequenceAverages.N0 S) → G.lieCSubmodule hG}
+    (hA : ∀ μ x, A μ x = B μ x + (l (x + unit _ μ) - l x)) :
+    fieldForm hG E D A A = fieldForm hG E D B B :=
+  h.hasRealFieldBounds.fieldForm_add_gradient hρ hsimple hD hA
+
+/-- Special case of `HasRealFieldBounds.partialForm_eq_fieldForm`. -/
+theorem partialForm_eq_fieldForm (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
+    (hsimple : SimpleLie hG) (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y))
+    (c : ZoneChart S Q univ j hj) (B B' : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) :
+    partialForm S c E D B B' =
+      fieldForm hG E D (fderiv ℂ (zoneHK c) 0 B) (fderiv ℂ (zoneHK c) 0 B') :=
+  h.hasRealFieldBounds.partialForm_eq_fieldForm hρ hsimple hD c B B'
+
+/-- Special case of `HasRealFieldBounds.iteratedDeriv_two_sum_fieldTerm`. -/
+theorem iteratedDeriv_two_sum_fieldTerm (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 ≤ ρ)
+    (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y)) (A : 𝔽) :
+    iteratedDeriv 2 (fun s : ℝ ↦
+      ∑ y, ∑ X ∈ D y, fieldTerm hG E X (levelPoint S j y) ((s : ℂ) • A)) 0 =
+        fieldForm hG E D A A :=
+  h.hasRealFieldBounds.iteratedDeriv_two_sum_fieldTerm hρ hD A
+
+/-- Special case of `HasRealFieldBounds.norm_fieldForm_sub_le`. -/
+theorem norm_fieldForm_sub_le (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
+    (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y)) (A B : 𝔽) :
+    ‖fieldForm hG E D A A - fieldForm hG E D B B‖ ≤ ∑ y, ∑ X ∈ D y,
+      4 * (E₀ * Real.exp (-κ * linearSize S j X)) / ρ ^ 2 *
+        (xNorm hG X j Q.βd (A - B) * (2 * xNorm hG X j Q.βd B + xNorm hG X j Q.βd (A - B))) :=
+  h.hasRealFieldBounds.norm_fieldForm_sub_le hρ hD A B
 
 end HasFieldBounds
 
@@ -247,9 +305,10 @@ theorem RegularFamily.sum_fieldTerm_toTermFamily {hG : G.LieInput}
 /-- **The value of the form at `(A, A)` for a family of a cube system** (Core `eq:cell-energy`): the
 second derivative at `s = 0` of the sum of the family over the domains in `Λ` with a base point in
 `T`, at the pair of `e^{i a₀ s A}`. -/
-theorem HasFieldBounds.iteratedDeriv_two_sum_sumIn {hG : G.LieInput} {Q : PairSetting hG C.seqDom}
-    {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)} {ρ E₀ κ : ℝ}
-    (h : HasFieldBounds Q hj E.toTermFamily ρ E₀ κ) (hρ : 0 ≤ ρ) (Λ T : Finset (Site C.size))
+theorem HasRealFieldBounds.iteratedDeriv_two_sum_sumIn {hG : G.LieInput}
+    {Q : PairSetting hG C.seqDom} {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)}
+    {ρ E₀ κ : ℝ} (h : HasRealFieldBounds Q hj E.toTermFamily ρ E₀ κ) (hρ : 0 ≤ ρ)
+    (Λ T : Finset (Site C.size))
     (A : Fin 4 → Site (SequenceAverages.N0 C.seqDom) → G.lieCSubmodule hG) :
     iteratedDeriv 2 (fun s : ℝ ↦ ∑ z ∈ (C.cells (j + 1) hj).pointsIn T,
         E.sumIn (C.spacing 0 : ℂ) hG Λ
@@ -268,7 +327,7 @@ point in the cell, for the family less its counterterm, on a torus of at least e
 `F̂` may have its values in `𝔤^c`. -/
 theorem RegularFamily.cellEnergy_eq_fieldForm {hG : G.LieInput} {Q : PairSetting hG C.seqDom}
     {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)} {β ρ E₀ κ : ℝ}
-    (h : HasFieldBounds Q hj (E.subAction β).toTermFamily ρ E₀ κ) (hρ : 0 ≤ ρ)
+    (h : HasRealFieldBounds Q hj (E.subAction β).toTermFamily ρ E₀ κ) (hρ : 0 ≤ ρ)
     (h8 : 8 * (C.pi (j + 1) hj).side ≤ C.size) (b : (C.pi (j + 1) hj).Idx) (x₀ : Site C.size)
     {F : Fin 4 → Fin 4 → Matrix (Fin N) (Fin N) ℂ}
     {A : Fin 4 → Site (SequenceAverages.N0 C.seqDom) → G.lieCSubmodule hG}
@@ -280,6 +339,17 @@ theorem RegularFamily.cellEnergy_eq_fieldForm {hG : G.LieInput} {Q : PairSetting
   rw [← h.iteratedDeriv_two_sum_sumIn hρ, hA, cellEnergy]
   simp only [E.cellSum_siteBox_eq_sum_sumIn (Nat.le_of_dvd (C.pi (j + 1) hj).side_pos
     (CubeSystem.cells_side_dvd_pi hj)) h8]
+
+/-- Special case of `HasRealFieldBounds.iteratedDeriv_two_sum_sumIn`. -/
+theorem HasFieldBounds.iteratedDeriv_two_sum_sumIn {hG : G.LieInput} {Q : PairSetting hG C.seqDom}
+    {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)} {ρ E₀ κ : ℝ}
+    (h : HasFieldBounds Q hj E.toTermFamily ρ E₀ κ) (hρ : 0 ≤ ρ) (Λ T : Finset (Site C.size))
+    (A : Fin 4 → Site (SequenceAverages.N0 C.seqDom) → G.lieCSubmodule hG) :
+    iteratedDeriv 2 (fun s : ℝ ↦ ∑ z ∈ (C.cells (j + 1) hj).pointsIn T,
+        E.sumIn (C.spacing 0 : ℂ) hG Λ
+          (expMul (C.spacing 0 : ℂ) ((s : ℂ) • C.ofLiftForm A) 1) z) 0 =
+      fieldForm hG E.toTermFamily (C.cellDomains hj Λ T) A A :=
+  h.hasRealFieldBounds.iteratedDeriv_two_sum_sumIn hρ Λ T A
 
 end Cell
 

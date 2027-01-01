@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.Observable
 public import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 public import CoreLean.WilsonLoop.Proof.TubeSettingCover
-public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
+public import CoreLean.WilsonLoop.Proof.FlatSumValue
 
 /-!
 # The conditional words of the run and the recovered step factors — [WL] `eq:recover-step`
@@ -168,26 +168,22 @@ def conditionalWord (n : ℕ) (hn : n ≤ S.k) : ℂ :=
   (S.numeratorDensity 𝔇 β x W hW n hn).labelValue (Label.top S.cubeSystem n hn) 1 /
     (S.historyDensity 𝔇 β x n hn).labelValue (Label.top S.cubeSystem n hn) 1
 
+open scoped ComplexOrder in
 /-- **[WL] `eq:flat-value-ratio`: the part of `ϱ^h_n` with the label of `ℓ₀` has a positive value
 at `V_n = 1`**: its density with respect to the Haar measure at `V_n = 1` exists
 (`Density.HasLabelValue`) and is a positive number, so that the conditional words are quotients by
 it.  At the order `0` the value is `1` (`Density.hasLabelValue_initial`).
 
-At the orders `n ≥ 1` the part is carried by the terms with the label of `ℓ₀`, whose block field
-is a measure-preserving coordinate of their fields (`DensityTerm.blockEquiv`): the value is the
-sum of the values at `V_n = 1` of representatives of their integrands continuous there
-(`Density.exists_hasLabelValue_top_pos`), which needs these integrands to be integrable
-(`integrable_historyDensity`), to have such representatives
-(`exists_continuousAt_ae_eq_integrand_historyDensity_top`), and one of them to be itself
-continuous at `V_n = 1` and positive there (`hasContinuousPositiveTopTerm_historyDensity`: it is
-continuous on the region `topReach` which the fluctuations reach, and the region contains
-`V_n = 1`, `one_mem_topReach`, by the null level sets
-`StepIdentitySetting.ae_plaqDev_stepField_ne`);
-the others are nonnegative (`isPositive_historyDensity`).  There may be several such terms: the
-operation gives the label of `ℓ₀` to a term with large fields all of whose components it treats in
-the first class
-(`Proof/TrivialTermValue.lean`), so the hypothesis of uniqueness of `conditionalWord_eq_carriedLoop`
-fails at the orders at which the operation is active.
+The part is carried by the terms with the label of `ℓ₀`, whose block field is a measure-preserving
+coordinate of their fields (`DensityTerm.blockEquiv`), and its density is the sum of their
+integrands on the block fields (`Density.flatSum`).  The value is that at `V_n = 1` of a function
+almost everywhere equal to this sum and continuous there
+(`exists_continuousAt_ae_eq_flatSum_historyDensity`), and it is positive since the terms are
+nonnegative and one of them is continuous and positive at `V_n = 1`
+(`hasLabelValue_historyDensity_top_of_flatSum`).  There may be several such terms: the operation
+gives the label of `ℓ₀` to a term with large fields all of whose components it treats in the first
+class (`Proof/TrivialTermValue.lean`), so the hypothesis of uniqueness of
+`conditionalWord_eq_carriedLoop` fails at the orders at which the operation is active.
 
 The numbers of the operation (`IsOperationNumbers`) are a hypothesis since [WL] `thm:densities`
 forms the densities "on a torus admitting the steps through `k`"; with them no term of a density of
@@ -203,15 +199,10 @@ theorem exists_hasLabelValue_historyDensity_top_pos [ConnectedSpace G.carrier]
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     ∃ r : ℝ, 0 < r ∧
       (S.historyDensity 𝔇 β x n hn).HasLabelValue (Label.top S.cubeSystem n hn) 1 r := by
-  rcases n with _ | n
-  · exact ⟨1, one_pos, by
-      simpa using Density.hasLabelValue_initial (S.parameterSystem x).coupling hn⟩
-  have h1 := S.one_mem_topReach 𝔇 β x hn
-  exact (S.historyDensity 𝔇 β x (n + 1) hn).exists_hasLabelValue_top_pos
-    (S.historyForm 𝔇 β x (n + 1) hn) (S.isPositive_historyDensity 𝔇 β x (n + 1) hn)
-    (fun i _ ↦ S.integrable_historyDensity 𝔇 β x hR hop hx hn hnum i)
-    (S.exists_continuousAt_ae_eq_integrand_historyDensity_top 𝔇 β x hR hop hx hreg htest hn hnum)
-    (S.hasContinuousPositiveTopTerm_historyDensity 𝔇 β x hR hop hx hn hnum) h1
+  obtain ⟨g, hg, hc⟩ :=
+    S.exists_continuousAt_ae_eq_flatSum_historyDensity 𝔇 β x hR hop hx hreg htest hn hnum
+  obtain ⟨hpos, hv⟩ := S.hasLabelValue_historyDensity_top_of_flatSum 𝔇 β x hR hop hx hn hnum hg hc
+  exact ⟨(g 1).re, (Complex.pos_iff.1 hpos).1, by rwa [← Complex.eq_re_of_ofReal_le hpos.le]⟩
 
 variable {S 𝔇 β x W hW} {n : ℕ} {hn : n ≤ S.k} {i₀ : (S.historyDensity 𝔇 β x n hn).Index}
   (e : ((S.historyDensity 𝔇 β x n hn).term i₀).Field ≃ᵐ GField G (S.cubeSystem.cellNum n))

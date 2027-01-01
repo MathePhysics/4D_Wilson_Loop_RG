@@ -16,9 +16,9 @@ from them.
 
 * `eventually_hasTrivialTermBounds_of_hasDensities`: the bounds on `ℓ₀` with the quantities of
   `eq:nonvanishing-quantities`, and the bound of the leading words of `prop:nonvanishing`, proved in
-  `Proof/TrivialTermBounds.lean` from `cor:dressed-every-step`.  It rests on one
-  statement which is not yet proved, `thm:inductive-step` in the strong class at one new term
-  (`ParameterConstants.TubeSetting.hasInductiveStepChoices`).
+  `Proof/TrivialTermBounds.lean` from `cor:dressed-every-step`. It rests on the open regrouping
+  cases of `thm:inductive-step` in the strong class at one new term
+  (`ParameterConstants.TubeSetting.exists_regroupingCases`).
 * `exists_eventually_hasLargeFieldTermBounds_of_hasDensities`: `eq:term-bound` on the terms
   `ℓ ≠ ℓ₀`, with the constant `C_w = C_fam + 1` of the attached weights, proved in
   `Proof/LargeFieldTermStopping.lean`.  It rests, besides `thm:inductive-step`, on

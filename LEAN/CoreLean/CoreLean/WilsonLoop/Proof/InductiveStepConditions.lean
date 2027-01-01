@@ -20,8 +20,11 @@ localisation parameters large after the reserve `ν`, the rate `κ` and `L`, and
   `B'` of a fluctuation on the support of the step (`sec:localisation-expansion`).
 * `ParameterConstants.ChainRunSetting.localisedFieldBound`: the bound `h_n = 5 C_𝐇 b_n` of the five
   numbers of the field `𝐇(s, B')` (`eq:localised-h-size`).
-* `ParameterConstants.ChainRunSetting.ExpansionCondition`: [WL] `eq:expansion-condition`,
-  `c_𝐉 h_n ≤ ½ min(β, 1) 𝖺_n` with `c_𝐉 = C₂₂ / c_F`.
+* `ParameterConstants.ChainRunSetting.ExpansionConditionAt`: the inequality
+  `c_𝐉 h_n ≤ ½ min(β, 1) 𝖺_n` of [WL] `eq:expansion-condition` with `c_𝐉 = C₂₂ / c_F`, for a real
+  parameter `β`.  The condition of [WL] is its case `β = wlCascadeBeta = 3/80`.
+* `ParameterConstants.ChainRunSetting.ExpansionCondition`: its case `β = β_d`, the Hölder exponent
+  of the class.
 * `markedSizeConstant`, `markedPolymerRate`, `componentRate`: the numbers `c_κ`, `r_κ` of
   `eq:marked-size-constants` and the rate `κ' = κ₁ - 3 - c_κ` of the components.
 * `CountConditions`: [WL] `eq:count-conditions`.
@@ -30,9 +33,10 @@ localisation parameters large after the reserve `ν`, the rate `κ` and `L`, and
 
 ## Main statements
 
-* `PreCouplingConstants.eventually_expansionCondition`: `eq:expansion-condition` holds at every
-  step of every chain run for small `γ`, since `h_n` is of the order `ĝ_n (log ĝ_n⁻²)^{p₀}` and
-  `𝖺_n` of the order `ĝ_n (log ĝ_n⁻²)^{q₀}` with `q₀ > p₀`.
+* `PreCouplingConstants.eventually_expansionConditionAt`: for every fixed `β > 0` the inequality of
+  `eq:expansion-condition` holds at every step of every chain run for small `γ`, since `h_n` is of
+  the order `ĝ_n (log ĝ_n⁻²)^{p₀}` and `𝖺_n` of the order `ĝ_n (log ĝ_n⁻²)^{q₀}` with `q₀ > p₀`;
+  `PreCouplingConstants.eventually_expansionCondition` is the case `β = β_d`.
 * `six_mul_mul_unitConstant_le_blockingThreshold`: the second condition of `eq:count-conditions`
   is a term of `L₀(Λ)` (`app:conditions`, stage 1).
 * `eventually_countConditions`: `eq:count-conditions` holds for all large `κ₁`
@@ -51,6 +55,13 @@ localisation parameters large after the reserve `ν`, the rate `κ` and `L`, and
   of the terms and the rate `κ₁` of the localisation parameters are parameters as well; [WL]
   fixes `κ` at stage 3 with `κ ≥ 2⁹ (2 + 16 log 2)` (`WLConstantConditions.two_pow_nine_mul_le_κ`)
   and `κ₁` after it.
+* **The number `β` of `eq:expansion-condition`** is the constant `3/80` of the layer factors in
+  [WL] (`app:conventions`(i), `app:constants`, stage 0).  `ExpansionCondition`, and with it
+  `StepConditions`, has the Hölder exponent `β_d` of the class instead.  Neither of the two
+  conditions implies the other for all values of the constants, as `β_d ∈ (0, 1)` is free; both
+  hold for small `γ`.  The condition with `3/80` is joined to `StepConditions` in
+  `Proof/LayerExpansionCondition.lean` (`eventually_stepConditions_and_layerExpansion`), and it is
+  the one to use for the moved pairs of `lem:word-expansion`.
 * **Conditions still to be named.**  `eq:marked-data-conditions`, the condition
   `b_n ≤ ½ min(ε_H, r_α)` of `prop:marked-size` and the conditions of `lem:group-weight`
   (`4 Λ̄ M c'_π 𝔯_{n+1} ≤ ν`) read numbers of the Core which Lean does not have yet (`C₁₀`, `q`,
@@ -116,37 +127,58 @@ the constant `C_𝐇`. -/
 def localisedFieldBound (CH r : ℝ) (n : ℕ) : ℝ :=
   5 * CH * Z.moveFieldBound r n
 
-/-- **[WL] `eq:expansion-condition`** at the step `n`: `c_𝐉 h_n ≤ ½ min(β, 1) 𝖺_n`, with
-`c_𝐉 = C₂₂ / c_F` (the number `C₂₂ ≥ 13` of Core `prop:space-stability` and the constant `c_F` of
-`eq:space-of-step`), the bound `h_n` of the localised field for the constant `C_𝐇`
-(`localisedFieldBound`), the Hölder exponent `β = β_d` of the class and the radius
+/-- **The inequality of [WL] `eq:expansion-condition`** at the step `n`, for a real parameter `β`:
+`c_𝐉 h_n ≤ ½ min(β, 1) 𝖺_n`, with `c_𝐉 = C₂₂ / c_F` (the number `C₂₂ ≥ 13` of Core
+`prop:space-stability` and the constant `c_F` of `eq:space-of-step`), the bound `h_n` of the
+localised field for the constant `C_𝐇` (`localisedFieldBound`) and the radius
 `𝖺_n = ½ c_𝖿 min(α_{0,n}, α_{1,n})` of the space of the step (`eq:step-radius`; the radius of
-`TubeSetting.runBounds` at the step `n`).  Under it the moved pairs of the expansion of the words
-lie in the space of the step `n` (`lem:word-expansion`). -/
+`TubeSetting.runBounds` at the step `n`).  The condition of [WL] is the case
+`β = wlCascadeBeta = 3/80`, the constant of the layer factors (`app:conventions`(i)), from which
+[WL] concludes that the moved pairs of the expansion of the words lie in the space of the step `n`
+(`lem:word-expansion`); that conclusion is not part of this inequality between numbers. -/
+def ExpansionConditionAt (β : ℝ) {Λ : ℝ} (c : DressedLoopConstants Λ) (C₂₂ CH r : ℝ) (n : ℕ) :
+    Prop :=
+  C₂₂ / c.cF * Z.localisedFieldBound CH r n ≤
+    1 / 2 * min β 1 * stepRadius c.cf ((Z.setting.parameterSystem Z.run.x).α₀ n)
+      ((Z.setting.parameterSystem Z.run.x).α₁ n)
+
+/-- **The inequality of [WL] `eq:expansion-condition` with the Hölder exponent `β = β_d` of the
+class** at the step `n`: `c_𝐉 h_n ≤ ½ min(β_d, 1) 𝖺_n`, the case `β = c.βd` of
+`ExpansionConditionAt` (`expansionConditionAt_βd`).  In [WL] the number `β` of this condition is the
+constant `3/80` of the layer factors (`app:conventions`(i)), which is
+`ExpansionConditionAt wlCascadeBeta`; for a free `β_d` neither condition implies the other. -/
 def ExpansionCondition {Λ : ℝ} (c : DressedLoopConstants Λ) (C₂₂ CH r : ℝ) (n : ℕ) : Prop :=
   C₂₂ / c.cF * Z.localisedFieldBound CH r n ≤
     1 / 2 * min c.βd 1 * stepRadius c.cf ((Z.setting.parameterSystem Z.run.x).α₀ n)
       ((Z.setting.parameterSystem Z.run.x).α₁ n)
 
+omit [NeZero L] in
+/-- `ExpansionCondition` is the case `β = β_d` of `ExpansionConditionAt`. -/
+theorem expansionConditionAt_βd {Λ : ℝ} (c : DressedLoopConstants Λ) (C₂₂ CH r : ℝ) (n : ℕ) :
+    Z.ExpansionConditionAt c.βd c C₂₂ CH r n ↔ Z.ExpansionCondition c C₂₂ CH r n :=
+  Iff.rfl
+
 end ParameterConstants.ChainRunSetting
 
-/-- **[WL] `eq:expansion-condition` holds for small `γ`** ([WL] `sec:localisation-expansion`:
-"which holds for `γ` small, since `h_k = 10 C_𝐇 c₀ r_y ϑ_k` is a constant times
-`ĝ_k (log ĝ_k⁻²)^{p₀}`, while `𝖺_k` is … of the order of `ĝ_k (log ĝ_k⁻²)^{q₀}`, and
+/-- **The inequality of [WL] `eq:expansion-condition` holds for small `γ`, for every fixed `β > 0`**
+([WL] `sec:localisation-expansion`: "which holds for `γ` small, since `h_k = 10 C_𝐇 c₀ r_y ϑ_k` is a
+constant times `ĝ_k (log ĝ_k⁻²)^{p₀}`, while `𝖺_k` is … of the order of `ĝ_k (log ĝ_k⁻²)^{q₀}`, and
 `q₀ = q₁ > p₀`"): for the constants `C` with the exponents of stage 0 (`p₀ + 3r < q₀ ≤ q₁`), every
-choice of the constants of the class, of `C₂₂`, `C_𝐇` and the log radius `r` before `γ`, for all
-small `γ`, the condition holds at every step of every chain run of the constants `C` at `γ`. -/
-theorem PreCouplingConstants.eventually_expansionCondition {L : ℕ} [NeZero L]
+choice of `β`, of the constants of the class, of `C₂₂`, `C_𝐇` and the log radius `r` before `γ`,
+for all small `γ`, the inequality holds at every step of every chain run of the constants `C` at
+`γ`.  No relation between `β` and the Hölder exponent of the class is assumed. -/
+theorem PreCouplingConstants.eventually_expansionConditionAt {L : ℕ} [NeZero L]
     (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
     (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants)
-    (Hc : HistoryPlaquetteConstants) {Λ : ℝ} (c : DressedLoopConstants Λ) (C₂₂ CH r : ℝ) :
+    (Hc : HistoryPlaquetteConstants) {β : ℝ} (hβ : 0 < β) {Λ : ℝ} (c : DressedLoopConstants Λ)
+    (C₂₂ CH r : ℝ) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
       (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (n : ℕ),
-        Z.ExpansionCondition c C₂₂ CH r n := by
+        Z.ExpansionConditionAt β c C₂₂ CH r n := by
   have hr : (0 : ℝ) ≤ C.r := Nat.cast_nonneg _
   have hq₀ : C.p₀ < C.q₀ := by linarith [hC.p₀_add_three_mul_r_lt]
-  have hcf : 0 < 1 / 2 * min c.βd 1 * c.cf :=
-    mul_pos (mul_pos one_half_pos (lt_min c.βd_pos one_pos)) c.cf_pos
+  have hcf : 0 < 1 / 2 * min β 1 * c.cf :=
+    mul_pos (mul_pos one_half_pos (lt_min hβ one_pos)) c.cf_pos
   filter_upwards [C.eventually_forall_chainRunSetting_ref P eMc O Hc
     (eventually_couplingThreshold_lt_stepRadius
       (C₂₂ / c.cF * (5 * CH) * (2 * (1 + 2 * L ^ 3 * unitConst r L)) * 2 *
@@ -159,6 +191,19 @@ theorem PreCouplingConstants.eventually_expansionCondition {L : ℕ} [NeZero L]
   simp only [toParameterConstants_toPreCouplingConstants]
   congr 1
   ring
+
+/-- **The inequality of [WL] `eq:expansion-condition` with the Hölder exponent `β_d` of the class
+holds for small `γ`**: the case `β = β_d` of `eventually_expansionConditionAt`. -/
+theorem PreCouplingConstants.eventually_expansionCondition {L : ℕ} [NeZero L]
+    (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
+    (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants)
+    (Hc : HistoryPlaquetteConstants) {Λ : ℝ} (c : DressedLoopConstants Λ) (C₂₂ CH r : ℝ) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
+      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (n : ℕ),
+        Z.ExpansionCondition c C₂₂ CH r n := by
+  filter_upwards [C.eventually_expansionConditionAt hC P eMc O Hc c.βd_pos c C₂₂ CH r]
+    with γ h hγ Z n
+  exact (Z.expansionConditionAt_βd c C₂₂ CH r n).1 (h hγ Z n)
 
 /-! ### The count conditions -/
 
@@ -242,14 +287,15 @@ variable {L : ℕ} [NeZero L] {PC : ParameterConstants L} {P : ZeroCouplingSetti
 step `n` of the chain run `Z`, for the constants `c` of the class, the numbers `LP` of the
 localisation expansion with the rate `κ₁` (the constant `C_𝐇 = LP.fieldConst κ₁`), the number
 `C₂₂` of Core `prop:space-stability` and the rate `κ` of the terms: `eq:expansion-condition` at
-the step `n` and `eq:count-conditions` with the reserve `ν` of the class.  They read the step and
-the constants, not the term of the step.  The Core's values are `C₂₂ = spaceStabilityC22 N` and
-the log radius `r` of the group; the statements hold for every value.  The other conditions of the
+the step `n`, with the Hölder exponent `β_d` for its number `β` (`ExpansionCondition`), and
+`eq:count-conditions` with the reserve `ν` of the class.  They read the step and the constants, not
+the term of the step.  The Core's values are `C₂₂ = spaceStabilityC22 N` and the log radius `r` of
+the group; the statements hold for every value.  The other conditions of the
 step are listed in the module docstring. -/
 structure StepConditions (Z : PC.ChainRunSetting G P eMc O Hc) {Λstar : ℝ}
     (c : DressedRunConstants Λstar PC.A₁ PC.p₀) (n : ℕ) {r : ℝ} (LP : LocalisationNumbers G r L)
     (κ₁ C₂₂ κ : ℝ) : Prop where
-  /-- [WL] `eq:expansion-condition` at the step `n`. -/
+  /-- The inequality of [WL] `eq:expansion-condition` at the step `n`, with `β = β_d`. -/
   expansionCondition :
     Z.ExpansionCondition c.toDressedLoopConstants C₂₂ (LP.fieldConst κ₁) r n
   /-- [WL] `eq:count-conditions`. -/

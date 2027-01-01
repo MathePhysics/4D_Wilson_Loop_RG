@@ -546,27 +546,29 @@ private theorem rescale_firstRemainder {l : ℕ} (hl : 0 < l) {a t C x z : ℝ} 
   refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hM (by positivity)) ht.le).trans ?_
   exact le_of_eq (by field_simp)
 
+open Classical in
 /-- Supplement `lem:moved-average`(i) and the first two estimates of (iii) for any
-radius at most `movedAverageRadius`. -/
-theorem exists_movedAverageAt_of_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
+radius at most `movedAverageRadius`, testing only the bonds of the box of the average. -/
+theorem exists_movedAverageAt_of_restrictF [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
     (h : ℕ) (hh : 1 ≤ h) {c : ℝ} (hc : c ≤ movedAverageRadius G hG h) :
     ∃ C₂ C₃ : ℝ, 0 ≤ C₂ ∧ 0 ≤ C₃ ∧
       ∀ {m k : ℕ}, 1 ≤ m + k → ∀ (U : Config N (nn h m (k + 1) 0)), IsGField G U →
       ∀ (R : Set (Site (nn h m (k + 1) 0))) (ω : ℝ), PlaqBoundHS U R ω → ω ≤ c →
-      ∀ (a t : ℝ), 0 < a → 0 < t → ∀ X : Form1 N (nn h m (k + 1) 0), ‖(a : ℂ) • X‖ < c →
+      ∀ (a t : ℝ), 0 < a → 0 < t → ∀ X : Form1 N (nn h m (k + 1) 0),
       ∀ (μ : Fin 4) (y : Site (nn h m (k + 1) 1)),
+        ‖restrictF ((a : ℂ) • X) (InBoxB (up h m (k + 1) 0 y) h μ)‖ < c →
         boxR (up h m (k + 1) 0 y) (loD h) (hiD h μ μ) ⊆ R → MovedAverageAt G U a t X μ y C₂ C₃ := by
   classical
   let L : ℝ := (2 * h + 1 : ℕ)
   obtain ⟨C₂, C₃, h₂, h₃, kernel⟩ := exists_zeroBackgroundAt G hG h
   refine ⟨C₂, C₃ * (L⁻¹) ^ 2, h₂, by positivity, ?_⟩
-  intro m k hmk U hU R ω hP hω a t ha ht X hX μ y hy
+  intro m k hmk U hU R ω hP hω a t ha ht X μ y hX hy
   have hn : 4 * h + 4 ≤ nn h m (k + 1) 0 := by
     simpa only [nn, Nat.sub_zero, Nat.add_assoc] using
       four_mul_add_four_le_nn hh hmk (Nat.succ_pos 0)
   let w := up h m (k + 1) 0 y
   have H := kernel U hU.gauge hn w μ (hP.mono hy (hω.trans hc)) ((a : ℂ) • X)
-    ((norm_restrictF_le _ _).trans_lt (hX.trans_le hc))
+    (hX.trans_le hc)
   have hD := hasFDerivAt_firstRemainder_apply U a X μ y H.diff
   refine ⟨?_, ?_, ?_, ?_, hD.differentiableAt, ?_⟩
   · rw [firstAverage, Config.cast_apply_cast, Mcfg_LogM, firstAverage, Config.cast_apply_cast,
@@ -595,6 +597,22 @@ theorem exists_movedAverageAt_of_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed
         (norm_restrictF_le _ _) (norm_nonneg _) (by positivity))
     simp only [norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le] at hZ
     exact hZ
+
+/-- Supplement `lem:moved-average`(i) and the first two estimates of (iii) for any
+radius at most `movedAverageRadius`. -/
+theorem exists_movedAverageAt_of_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) {c : ℝ} (hc : c ≤ movedAverageRadius G hG h) :
+    ∃ C₂ C₃ : ℝ, 0 ≤ C₂ ∧ 0 ≤ C₃ ∧
+      ∀ {m k : ℕ}, 1 ≤ m + k → ∀ (U : Config N (nn h m (k + 1) 0)), IsGField G U →
+      ∀ (R : Set (Site (nn h m (k + 1) 0))) (ω : ℝ), PlaqBoundHS U R ω → ω ≤ c →
+      ∀ (a t : ℝ), 0 < a → 0 < t → ∀ X : Form1 N (nn h m (k + 1) 0), ‖(a : ℂ) • X‖ < c →
+      ∀ (μ : Fin 4) (y : Site (nn h m (k + 1) 1)),
+        boxR (up h m (k + 1) 0 y) (loD h) (hiD h μ μ) ⊆ R → MovedAverageAt G U a t X μ y C₂ C₃ := by
+  classical
+  obtain ⟨C₂, C₃, h₂, h₃, H⟩ := exists_movedAverageAt_of_restrictF G hG h hh hc
+  refine ⟨C₂, C₃, h₂, h₃, ?_⟩
+  intro m k hmk U hU R ω hP hω a t ha ht X hX μ y hy
+  exact H hmk U hU R ω hP hω a t ha ht X μ y ((norm_restrictF_le _ _).trans_lt hX) hy
 
 /-- **One moved average**, Supplement `lem:moved-average`(i) and the first two estimates
 of (iii). The Core `prop:relative-average` radius `movedAverageRadius G hG h` works at

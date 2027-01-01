@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.ProductionBound
+public import CoreLean.WilsonLoop.Proof.StepGroupCovering
 
 /-!
 # The tails of the groups made at a step — [WL] `prop:new-deviation`, `eq:new-tail`
@@ -23,8 +24,9 @@ to a species, and for every `t`, not only `t ≥ 3`:
 * `InsertionGroup.stepReachIndex_self_le`: at its own step, `t^{(j)}_𝔫(W) ≤ t_𝔫(W) + 1`.
 * `InsertionGroup.stepReachIndex_self_le_div_add_two`: for a connected domain,
   `t^{(j)}_𝔫(W) ≤ ⌊#_j(X_W) / C_box⌋ + 2` ([WL] `lem:group-covering`(iv)).
-* `InsertionGroup.mul_le_add_mul_size`: `η r ≤ ν + (7/16) ν σ(W)` for `r ≤ #_j(X_W) + 2` and
-  `0 ≤ η ≤ (5/16) ν`.
+* `tailRate_mul_le_add_mul_size` and `InsertionGroup.mul_le_add_mul_size`:
+  `η r ≤ ν + (7/16) ν σ` for `0 ≤ η ≤ (5/16) ν`, first for `σ ≥ 0` and `r ≤ σ + 2`, then
+  for the geometric size and `r ≤ #_j(X_W) + 2`.
 * `StepGroup.weightedSize_le_ofReal_exp_mul`: moving a part of the size exponent into a factor.
 * `StepGroup.tsum_weightedSize_le_mul_tailSum`: **the tail comparison** for the groups made at a
   traversal of the step (`eq:new-tail`, before the coefficient of `eq:new-per-insertion`).
@@ -72,6 +74,16 @@ theorem DressedLoopConstants.tailRate_le {Λ : ℝ} (c : DressedLoopConstants Λ
   rw [tailRate, div_le_iff₀ (by positivity)]
   nlinarith
 
+/-- [WL] `prop:new-deviation`, "The tails". The spare exponent absorbs the tail rate for
+any nonnegative real size `σ` with `r ≤ σ + 2`, including an assigned size on a tagged group. -/
+theorem tailRate_mul_le_add_mul_size {η ν σ r : ℝ} (hη : 0 ≤ η) (hην : η ≤ 5 / 16 * ν)
+    (hσ : 0 ≤ σ) (hr : r ≤ σ + 2) : η * r ≤ ν + 7 / 16 * ν * σ := by
+  have hν : 0 ≤ ν := by linarith
+  calc
+    η * r ≤ η * (σ + 2) := mul_le_mul_of_nonneg_left hr hη
+    _ ≤ 5 / 16 * ν * (σ + 2) := mul_le_mul_of_nonneg_right hην (by positivity)
+    _ ≤ _ := by linarith [mul_nonneg hν hσ]
+
 /-! ### The reach of a group at its own step -/
 
 namespace InsertionGroup
@@ -111,16 +123,9 @@ omit [NeZero n] in
 /-- **The tail rate is paid by the spare exponent** ([WL] `prop:new-deviation`, "The tails"):
 for `r ≤ #_j(X_W) + 2` and `0 ≤ η ≤ (5/16) ν`, `η r ≤ ν + (7/16) ν σ(W)`. -/
 theorem mul_le_add_mul_size (M : ℕ) {η ν : ℝ} (hη : 0 ≤ η) (hην : η ≤ 5 / 16 * ν) {r : ℝ}
-    (hr : r ≤ #W.domain + 2) : η * r ≤ ν + 7 / 16 * ν * W.size M := by
-  have hν : 0 ≤ ν := by linarith
-  have hσ := W.card_domain_le_size M
-  have hr' : r ≤ W.size M + 2 := by linarith
-  rcases le_total 0 r with h0 | h0
-  · calc η * r ≤ 5 / 16 * ν * (W.size M + 2) :=
-          mul_le_mul hην hr' h0 (by linarith)
-      _ ≤ ν + 7 / 16 * ν * W.size M := by
-          nlinarith [W.one_le_size M]
-  · nlinarith [W.one_le_size M]
+    (hr : r ≤ #W.domain + 2) : η * r ≤ ν + 7 / 16 * ν * W.size M :=
+  tailRate_mul_le_add_mul_size hη hην (zero_le_one.trans (W.one_le_size M))
+    (hr.trans (add_le_add_left (W.card_domain_le_size M) 2))
 
 end InsertionGroup
 

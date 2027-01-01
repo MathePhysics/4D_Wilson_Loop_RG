@@ -20,6 +20,10 @@ lattice with `2 L^{m_T + q}` sites per side.
 * `ZeroCouplingSetting.WLConstruction.IsDressedAtStopping`: the ensembles are dressed at the
   stopping step with the constants `c(c_𝒞)`, and the scale `a_{K'}` satisfies the two conditions of
   `lem:cross-total`.
+* `ZeroCouplingSetting.WLConstruction.HasCrossRatesAtStopping`: these two conditions alone.
+* `ZeroCouplingSetting.ChainRunProperty`, `ZeroCouplingSetting.WLConstruction.HoldsAtStopping`: a
+  property of an ensemble at a step of a chain run, and the constructions which have it at the
+  stopping step.
 
 ## Main statements
 
@@ -140,6 +144,56 @@ structure IsDressedAtStopping {Λ : ℝ} (c : ℝ → DressedRunConstants Λ w.P
       1 ≤ (c t).ν / (2 * unitConstant Λ) /
           (w.stoppingTubeSetting hg hle mT q K hK.le).cubeSystem.M *
         (L : ℝ) ^ (w.rg.stoppingIndex gbar q - q)
+
+/-- **The conditions of [WL] `lem:cross-total` at the stopping step**, for the constants `c(t)` of
+the class: at every level `q ≥ q_♯(t, ḡ)` and every target `(K, ḡ)` with `K > j_q`, the scale
+`a_{K'}` of the step `K' = K - j_q` satisfies `ν_× a_{K'}/M ≥ 1` and `ν a_{K'}/(2 u_⋆ M) ≥ 1`. -/
+structure HasCrossRatesAtStopping {Λ : ℝ} (c : ℝ → DressedRunConstants Λ w.PC.A₁ w.PC.p₀) :
+    Prop where
+  /-- `ν_× a_{K'}/M ≥ 1`. -/
+  one_le_νx : ∀ {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ w.rg.constants.γ₀) {mT q K : ℕ}
+    (hK : w.rg.stoppingIndex gbar q < K) {t : ℝ}, 0 ≤ t → w.rg.constants.qsharp t gbar ≤ q →
+      1 ≤ (c t).remainder.νx / (w.stoppingTubeSetting hg hle mT q K hK.le).cubeSystem.M *
+        (L : ℝ) ^ (w.rg.stoppingIndex gbar q - q)
+  /-- `ν a_{K'}/(2 u_⋆ M) ≥ 1`. -/
+  one_le_ν : ∀ {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ w.rg.constants.γ₀) {mT q K : ℕ}
+    (hK : w.rg.stoppingIndex gbar q < K) {t : ℝ}, 0 ≤ t → w.rg.constants.qsharp t gbar ≤ q →
+      1 ≤ (c t).ν / (2 * unitConstant Λ) /
+          (w.stoppingTubeSetting hg hle mT q K hK.le).cubeSystem.M *
+        (L : ℝ) ^ (w.rg.stoppingIndex gbar q - q)
+
+variable {w} in
+/-- A construction whose ensembles are dressed at the stopping step has the conditions of
+`lem:cross-total` there. -/
+theorem IsDressedAtStopping.hasCrossRatesAtStopping {Λ : ℝ}
+    {c : ℝ → DressedRunConstants Λ w.PC.A₁ w.PC.p₀} (h : w.IsDressedAtStopping c) :
+    w.HasCrossRatesAtStopping c :=
+  ⟨h.one_le_νx, h.one_le_ν⟩
+
+/-- **A property of an ensemble at a step of a chain run**, for constants of the class and an RG
+construction: the arguments are the chain run, the constants, the construction, the level `q`, the
+bound `K - q ≤ m_T + k`, the ensemble on `𝕋_q` and the step `n ≤ k`. The class of the carried loops
+(`TubeSetting.IsEnsembleDressedAt`) and that of the summed loops are such properties. -/
+abbrev _root_.CoreLean.WilsonLoop.ZeroCouplingSetting.ChainRunProperty
+    (P : ZeroCouplingSetting G L) (Λ : ℝ) :=
+  ∀ (PC : ParameterConstants L) (eMc : ℕ) (O : OldTestsConstants)
+    (Hc : HistoryPlaquetteConstants) (Z : PC.ChainRunSetting G P eMc O Hc),
+    DressedRunConstants Λ PC.A₁ PC.p₀ → RGConstruction G L → ∀ q : ℕ,
+    Z.setting.K - q ≤ Z.setting.mT + Z.k →
+    Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G → ∀ n ≤ Z.k, Prop
+
+/-- **The ensembles have the property `Φ` at the stopping step** ([WL] `cor:dressed-every-step` at
+the step `K' = K - j_q`, for the property `Φ`), with the constants `c(c_𝒞)` of the class: at every
+level `q` with `m_T + q ≥ 1`, for every target `(K, ḡ)` with `K > j_q` and every ensemble `𝒞` of
+admissible loops on `𝕋_q` with `q ≥ q_♯(c_𝒞, ḡ)`. -/
+def HoldsAtStopping {Λ : ℝ} (Φ : P.ChainRunProperty Λ)
+    (c : ℝ → DressedRunConstants Λ w.PC.A₁ w.PC.p₀) : Prop :=
+  ∀ {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ w.rg.constants.γ₀)
+    {mT q K : ℕ} (hmq : 1 ≤ mT + q) (hK : w.rg.stoppingIndex gbar q < K)
+    (E : Ensemble ((w.stoppingTubeSetting hg hle mT q K hK.le).cubeSystem.cellNum (K - q)) G),
+    E.Admissible Λ → w.rg.constants.qsharp E.repConst gbar ≤ q →
+      Φ _ _ _ _ (w.stoppingChainRunSetting hg hle hK.le hmq) (c E.repConst) w.rg q
+        isLevel_levelChainRunSetting.le E (K - w.rg.stoppingIndex gbar q) le_rfl
 
 variable {w} in
 /-- **The loops of the terms of the stopping step are dressed loops** ([WL] `cor:dressed-every-step`

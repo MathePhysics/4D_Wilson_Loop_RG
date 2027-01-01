@@ -1,11 +1,13 @@
 module
 
 public import CoreLean.NC5a
+import CoreLean.SFGaugeTransfer
 public import CoreLean.WilsonLoop.Core.BlockBoxes
 public import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 public import CoreLean.WilsonLoop.Core.LevelAverageComposite
 public import CoreLean.WilsonLoop.Core.WeightedPairingStar
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Mean
+public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 public import CoreLean.WilsonLoop.Lattice.TraceRepresentative
 
@@ -26,7 +28,7 @@ the suprema over the bonds within the distance `2L` of `b`, in units of the latt
 
 * `CoreLean.MultiscaleAverages.HasChartOnReadingBoxes` records the chart bound on every
   box whose coarse average reads a given fine bond.
-* `stepTranspose` uses the ratio of target to source spacing in either direction.
+* `CoreLean.MultiscaleAverages.stepTranspose` uses the target to source spacing ratio.
 
 * `CoreLean.MultiscaleAverages.QstepT`: `Q(V)ᵀ`, with `⟨Q(V)ᵀZ, B⟩ = ⟨Z, Q(V)B⟩` for the pairings at
   every pair of spacings `a`, `La` (`pairForm1_QstepT`).
@@ -155,6 +157,56 @@ theorem ntr_mul_stepTranspose (Z : Form1 N n') (X : Mat) (μ : Fin 4) (s : Site 
   rw [e, pairForm1_apply', mul_sum]
   simp only [wpair_apply, mul_sum]
 
+/-- The transpose reads only rows nonzero on a one-bond test
+(Supplement, proof of `lem:average-square`). -/
+theorem stepTranspose_apply_congr_right {μ : Fin 4} {s : Site n} {Z Z' : Form1 N n'}
+    (he : ∀ κ y, (∃ X, T (single1 μ s X) κ y ≠ 0) → Z κ y = Z' κ y) :
+    stepTranspose r T Z μ s = stepTranspose r T Z' μ s := by
+  refine sub_eq_zero.1 (ntr_star_mul_self_eq_zero_iff.1 ?_)
+  rw [mul_sub, ntr_sub, sub_eq_zero, ntr_mul_stepTranspose, ntr_mul_stepTranspose]
+  apply congrArg (r ^ 4 * ·)
+  refine sum_congr rfl fun κ _ ↦ sum_congr rfl fun y _ ↦ ?_
+  by_cases h : ∃ X, T (single1 μ s X) κ y ≠ 0
+  · rw [he κ y h]
+  · push Not at h
+    rw [h, zero_mul, zero_mul]
+
+/-- Covariance on retained bonds passes to the transpose against restricted data
+(Supplement, `lem:average-square`, `prop:scalar-defect`). -/
+theorem stepTranspose_restrictOn_gauge (T' : Form1 N n →ₗ[ℂ] Form1 N n')
+    (u : Site n → GLN) (v : Site n' → GLN) (D : Site n' → Prop)
+    (hT : ∀ B κ y, (κ, y) ∈ Form1.bondsIn D →
+      T' (AdF1 u B) κ y = Ad (v y) (T B κ y))
+    {Z Z' : Form1 N n'}
+    (hZ : ∀ κ y, (κ, y) ∈ Form1.bondsIn D → Z' κ y = Ad (v y) (Z κ y)) :
+    stepTranspose r T' (Form1.restrictOn D Z') =
+      AdF1 u (stepTranspose r T (Form1.restrictOn D Z)) := by
+  refine sub_eq_zero.mp ((pairForm1_nondegenerate (N := N) (n := n) one_pos).1 _ ?_)
+  intro X
+  obtain ⟨B, rfl⟩ : ∃ B, AdF1 u B = X := by
+    refine ⟨AdF1 u⁻¹ X, funext fun μ ↦ funext fun z ↦ ?_⟩
+    simp only [AdF1, Pi.inv_apply, ← Ad_mul, mul_inv_cancel, Ad_one]
+  rw [map_sub, LinearMap.sub_apply, sub_eq_zero, SFBounds.pairForm1_AdF1,
+    pairForm1_stepTranspose, pairForm1_stepTranspose, pairForm1_apply', pairForm1_apply']
+  simp only [wpair_apply]
+  refine sum_congr rfl fun κ _ ↦ sum_congr rfl fun y _ ↦ ?_
+  by_cases hy : (κ, y) ∈ Form1.bondsIn D
+  · rw [Form1.restrictOn_apply_of_mem _ hy, Form1.restrictOn_apply_of_mem _ hy,
+      hT B κ y hy, hZ κ y hy, ntr_Ad_mul, Ad_inv_Ad]
+  · rw [Form1.restrictOn_apply_of_notMem _ hy, Form1.restrictOn_apply_of_notMem _ hy,
+      zero_mul, zero_mul]
+
+/-- Gauge covariance for the transpose at any spacing ratio (Supplement,
+`lem:average-square`). -/
+theorem stepTranspose_gauge (T' : Form1 N n →ₗ[ℂ] Form1 N n')
+    (u : Site n → GLN) (v : Site n' → GLN)
+    (hT : ∀ B, T' (AdF1 u B) = AdF1 v (T B)) (Z : Form1 N n') :
+    stepTranspose r T' (AdF1 v Z) = AdF1 u (stepTranspose r T Z) := by
+  simpa only [Form1.restrictOn_top, one_apply_eq_self] using
+    stepTranspose_restrictOn_gauge r T T' u v ⊤
+      (fun B κ y _ ↦ congrFun (congrFun (hT B) κ) y)
+      (Z := Z) (Z' := AdF1 v Z) (fun _ _ _ ↦ rfl)
+
 end
 
 /-- Sum a line kernel against a single-bond test. For each backward shift just one block
@@ -222,6 +274,14 @@ theorem Qstep_one_apply_sum (B : Form1 N (nn h m k j)) (μ : Fin 4)
   rw [Qstep_one_apply, WilsonLoop.blockLineAverage_apply, sum_product, ← Complex.coe_smul]
   push_cast
   rfl
+
+/-- **`Q(1)` preserves the forms with values in a complex subspace**, being a mean of values
+(`Qstep_one_apply_sum`); for instance in `𝔤^c` (`GaugeGroup.lieCSubmodule`). -/
+theorem Qstep_one_apply_mem {p : Submodule ℂ Mat} {B : Form1 N (nn h m k j)}
+    (hB : ∀ κ z, B κ z ∈ p) (μ : Fin 4) (y : Site (nn h m k (j + 1))) :
+    Qstep h m k j 1 B μ y ∈ p := by
+  rw [Qstep_one_apply_sum]
+  exact p.smul_mem _ (p.sum_mem fun _ _ ↦ hB μ _)
 
 /-- **`Q(1)ᵀ`**: `(Q(1)ᵀZ)_μ(s) = L⁻¹ Σ_{t < L} Z_μ(y_t)`, with `y_t` the block of `s - t e_μ`: a
 bond lies on the lines of `L` points, one for each `t` (Supplement, the proof of

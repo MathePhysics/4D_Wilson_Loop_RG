@@ -20,7 +20,9 @@ The componentwise additive monoid on `SecondEntryForms` lets us sum the descende
 
 * `TensorDivergence.exists_coverForms_of_tensorFrame` solves the equation in the frame of a cell.
 * `TensorDivergence.exists_cellForms_of_tensorFrame` descends to the torus in physical units.
-* `exists_forms_of_tensorDivergence` sums the triples, bounding the remainder at all first ends.
+* `TensorDivergence.exists_forms_of_tensorFrames` sums the triples of some of the cells.
+* `exists_forms_of_tensorDivergence` sums the triples of all cells, bounding the remainder
+  at all first ends.
 
 ## Implementation notes
 
@@ -241,6 +243,16 @@ theorem mem_tensorPatch_iff (hX : d.IsUnion X) {x : Site n} (hx : x ∈ X) :
   simp only [mem_singleton, exists_eq_left]
   rw [show Cubes.Near 1 q (d.cubeOf x) ↔ Cubes.Near 1 (d.cubeOf x) q from
     ⟨Cubes.Near.symm, Cubes.Near.symm⟩, near_cubeOf_iff_dinf_centre_le, cellDist]
+  omega
+
+/-- The sites next to the patch of a cell lie within seven quarters of the side of its centre
+(Supplement `lem:tensor-divergence`). -/
+theorem four_mul_dinf_centre_le_of_mem_siteNbhd_tensorPatch (hs : 2 ≤ d.side) {x : Site n}
+    (hx : x ∈ siteNbhd (d.tensorPatch univ q) 1) : 4 * dinf x (d.centre q) ≤ 7 * d.side := by
+  obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 hx
+  have hy' := (mem_tensorPatch_iff isUnion_univ (mem_univ y)).1 hy
+  have hd := dinf_triangle x y (d.centre q)
+  unfold cellDist at hy'
   omega
 
 /-- Pull the two domain cutoffs to the cover. The backward difference is read
@@ -625,8 +637,7 @@ theorem exists_cellForms_of_tensorFrame (G : GaugeGroup N) (E : Submodule ℝ Ma
     (hX : (C.cells j hj).IsUnion X) (hs : 6 ≤ (C.cells j hj).side)
     (V : Config N C.size) (g : Form1 N C.size)
     (hV : ∀ b ∈ bondsIn (siteNbhd X 1), V b.1 b.2 ∈ G.carrier)
-    (_hg : ∀ x ∈ X, ∀ μ, g μ x ∈ E) (hβ : 0 < β) (hβ' : β < 1)
-    (hα : 0 ≤ α) (hB : 0 ≤ B) (hη : 0 ≤ η)
+    (hβ : 0 < β) (hβ' : β < 1) (hα : 0 ≤ α) (hB : 0 ≤ B) (hη : 0 ≤ η)
     (q : (C.cells j hj).Idx) (hq : q ∈ (C.cells j hj).inner X)
     (hf : HasTensorFrame G E j V g ((C.cells j hj).tensorPatch X q) α B η) :
     ∃ F : SecondEntryForms N C.size,
@@ -657,6 +668,70 @@ theorem exists_cellForms_of_tensorFrame (G : GaugeGroup N) (E : Submodule ℝ Ma
     obtain ⟨hψ, hK⟩ := hz x hx h
     simp [AdF0, AdF2, hψ, hK, Ad]
 
+/-- Supplement `lem:tensor-divergence` (iii) for some of the cells of the domain: the sum of the
+triples of the cells in `I` has the divergence of `∑_{q ∈ I} χ_q g`.  The tensor form is asked in
+the patches of these cells only, and the forms vanish at the sites which are in none of these
+patches.  With `I` all cells of the domain this is `exists_forms_of_tensorDivergence`. -/
+theorem exists_forms_of_tensorFrames (G : GaugeGroup N) (E : Submodule ℝ Mat)
+    (hE : ∀ W ∈ G.carrier, ∀ Z ∈ E, Ad W Z ∈ E) (C : Scales)
+    (j : ℕ) (hj : j ≤ C.k) (X : Finset (Site C.size))
+    (hX : (C.cells j hj).IsUnion X) (hs : 6 ≤ (C.cells j hj).side)
+    (V : Config N C.size) (g : Form1 N C.size)
+    (hV : ∀ b ∈ bondsIn (siteNbhd X 1), V b.1 b.2 ∈ G.carrier) (hβ : 0 < β) (hβ' : β < 1)
+    (hα : 0 ≤ α) (hB : 0 ≤ B) (hη : 0 ≤ η)
+    (I : Finset (C.cells j hj).Idx) (hI : I ⊆ (C.cells j hj).inner X)
+    (hf : ∀ q ∈ I, HasTensorFrame G E j V g ((C.cells j hj).tensorPatch X q) α B η) :
+    ∃ F : SecondEntryForms N C.size,
+      F.IsFormFrom E (C.spacing 0) V X
+        (fun μ x ↦ (∑ q ∈ I, (C.cells j hj).tensorPartition X q x) • g μ x) ∧
+      F.IsOfSizeOn V X X j β (tensorDivergenceSize C j β α B η) ∧
+      (∀ x ∈ X, ∀ μ, C.spacing j ^ 3 * ‖F.p μ x‖ ≤ tensorDivergenceSize C j β α B η) ∧
+      ∀ x ∈ X, (∀ q ∈ I, (C.cells j hj).side < (C.cells j hj).cellDist q x) →
+        F.ψ x = 0 ∧ (∀ i μ, F.K i μ x = 0) ∧ ∀ μ, F.p μ x = 0 := by
+  classical
+  let d := C.cells j hj
+  let γ := tensorDivergenceSize C j β α B η
+  have hγ : 0 ≤ γ := by
+    have := C.spacing_pos 0
+    have := C.spacing_pos j
+    have := LocalLaplacian.CS_pos hβ hβ'
+    unfold γ tensorDivergenceSize
+    positivity
+  choose! F hF hsize hp hz using fun q hq ↦ exists_cellForms_of_tensorFrame G E hE
+    C j hj X hX hs V g hV hβ hβ' hα hB hη q (hI hq) (hf q hq)
+  have hD (q) (hq : q ∈ I) := six_mul_tensorDivConst_le hX hs (hI hq) hβ hβ' hα hB hη
+  have hzero (q) (hq : q ∈ I) (x) (hx : x ∈ X) :=
+    (hF q hq).eq_zero_of_notMem_enlarge (hz q hq) hx
+  -- The other cells of the domain contribute zero.
+  let F' (q : d.Idx) : SecondEntryForms N C.size := if q ∈ I then F q else 0
+  have hsum : ∑ q ∈ d.inner X, F' q = ∑ q ∈ I, F q := by
+    rw [sum_ite_mem, inter_eq_right.2 hI]
+  have hsizes := SecondEntryForms.IsOfSizeOn.sum_of_cell_support (d := d) (X := X) (F := F')
+    (V := V) (j := j) (β := β) hγ (fun q _ ↦ ?_) (fun q _ x hx μ ↦ ?_) (fun q _ x hx h ↦ ?_)
+  · rw [hsum] at hsizes
+    refine ⟨∑ q ∈ I, F q, ?_, hsizes.1, hsizes.2, fun x hx h ↦ ?_⟩
+    · have h := SecondEntryForms.IsFormFrom.sum hF
+      refine { h with eq := fun x hx μ ↦ ?_ }
+      rw [← h.eq x hx μ, Finset.sum_apply, Finset.sum_apply, sum_smul]
+    · have h₀ (q) (hq : q ∈ I) :=
+        hzero q hq x hx (mt cellDist_le_side_iff.2 (h q hq).not_ge)
+      simp only [SecondEntryForms.sum_ψ, SecondEntryForms.sum_K, SecondEntryForms.sum_p,
+        Finset.sum_apply]
+      exact ⟨sum_eq_zero fun q hq ↦ (h₀ q hq).1,
+        fun i μ ↦ sum_eq_zero fun q hq ↦ (h₀ q hq).2.1 i μ,
+        fun μ ↦ sum_eq_zero fun q hq ↦ (h₀ q hq).2.2 μ⟩
+  · by_cases hq : q ∈ I
+    · simpa only [F', ite_eq_left hq] using (hsize q hq).mono_const (hD q hq)
+    · simpa only [F', ite_eq_right hq] using
+        SecondEntryForms.IsOfSizeOn.zero V X X j β (by positivity)
+  · by_cases hq : q ∈ I
+    · simpa only [F', ite_eq_left hq] using (hp q hq x hx μ).trans (hD q hq)
+    · simp only [F', ite_eq_right hq, SecondEntryForms.zero_p, Pi.zero_apply, norm_zero, mul_zero]
+      positivity
+  · by_cases hq : q ∈ I
+    · simpa only [F', ite_eq_left hq] using hzero q hq x hx h
+    · simp [F', hq]
+
 end TensorDivergence
 
 open TensorDivergence
@@ -671,7 +746,7 @@ theorem exists_forms_of_tensorDivergence (G : GaugeGroup N) (hG : G.LieInput)
     (j : ℕ) (hj : j ≤ C.k) (hj₀ : 1 ≤ j) (X : Finset (Site C.size))
     (hX : (C.pi j hj).IsUnion X) (V : Config N C.size) (g : Form1 N C.size)
     (hV : ∀ b ∈ bondsIn (siteNbhd X 1), V b.1 b.2 ∈ G.carrier)
-    (hg : ∀ x ∈ X, ∀ μ, g μ x ∈ E) (hβ : 0 < β) (hβ' : β < 1)
+    (_hg : ∀ x ∈ X, ∀ μ, g μ x ∈ E) (hβ : 0 < β) (hβ' : β < 1)
     (hα : 0 ≤ α) (hB : 0 ≤ B) (hη : 0 ≤ η)
     (hf : ∀ q ∈ (C.cells j hj).inner X,
       HasTensorFrame G E j V g ((C.cells j hj).tensorPatch X q) α B η) :
@@ -681,33 +756,17 @@ theorem exists_forms_of_tensorDivergence (G : GaugeGroup N) (hG : G.LieInput)
   let d := C.cells j hj
   have hd : d.IsUnion X := hX.of_dvd (C.cells_side_dvd_pi hj)
   have hs : 6 ≤ d.side := (show 6 ≤ C.L by omega).trans (Nat.le_self_pow (by omega) _)
-  let γ := tensorDivergenceSize C.toScales j β α B η
-  have ha := C.spacing_pos j
-  have hγ : 0 ≤ γ := by
-    have := C.spacing_pos 0
-    have := LocalLaplacian.CS_pos hβ hβ'
-    unfold γ tensorDivergenceSize
-    positivity
   obtain ⟨S, rfl, hS⟩ : ∃ S : Submodule ℝ Mat, E = ↑S ∧
       ∀ W ∈ G.carrier, ∀ Z ∈ S, Ad W Z ∈ S := by
     rcases hE with e | e
     · exact ⟨G.lieSubmodule hG, e, fun _ hW _ ↦ GaugeGroup.Ad_mem_lie hW⟩
     · exact ⟨(G.lieCSubmodule hG).restrictScalars ℝ, e,
         fun _ hW _ ↦ GaugeGroup.Ad_mem_lieC_of_mem hW⟩
-  choose! F hF hsize hp hz using fun q hq ↦ exists_cellForms_of_tensorFrame G S hS
-    C.toScales j hj X hd hs V g hV hg hβ hβ' hα hB hη q hq (hf q hq)
-  have hD (q) (hq : q ∈ d.inner X) :=
-    six_mul_tensorDivConst_le hd hs hq hβ hβ' hα hB hη
-  have hzero (q) (hq : q ∈ d.inner X) (x) (hx : x ∈ X) :=
-    (hF q hq).eq_zero_of_notMem_enlarge (hz q hq) hx
-  refine ⟨∑ q ∈ d.inner X, F q, ?_, SecondEntryForms.IsOfSizeOn.sum_of_cell_support hγ
-    (fun q hq ↦ (hsize q hq).mono_const (hD q hq))
-    (fun q hq x hx μ ↦ (hp q hq x hx μ).trans (hD q hq)) hzero⟩
-  have h := SecondEntryForms.IsFormFrom.sum hF
-  refine { h with eq := fun x hx μ ↦ ?_ }
+  obtain ⟨F, h, hsize, hp, -⟩ := exists_forms_of_tensorFrames G S hS C.toScales j hj X hd hs V g
+    hV hβ hβ' hα hB hη (d.inner X) subset_rfl hf
+  refine ⟨F, { h with eq := fun x hx μ ↦ ?_ }, hsize, hp⟩
   have he := h.eq x hx μ
-  rw [Finset.sum_apply, Finset.sum_apply, ← sum_smul,
-    CubeGrid.sum_tensorPartition hd hs (subset_siteNbhd X 1 hx), one_smul] at he
+  rw [CubeGrid.sum_tensorPartition hd hs (subset_siteNbhd X 1 hx), one_smul] at he
   exact he
 
 end CoreLean.WilsonLoop

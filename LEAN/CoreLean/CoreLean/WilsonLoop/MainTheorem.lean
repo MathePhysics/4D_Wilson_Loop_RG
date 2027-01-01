@@ -19,13 +19,12 @@ depend neither on the torus nor on the loops.  `CoreLean.WilsonLoop.exists_bound
 the identities of the construction, and `CoreLean.WilsonLoop.existentialBoundAndLimit` derives
 from it the construction-free form `ExistentialBoundAndLimit`.
 
-The construction and its estimates remain to be formalised in the three statements from which
-`CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window` is proved
-(`CoreLean.WilsonLoop.exists_isWLConstruction_hasDensities_of_window`,
-`CoreLean.WilsonLoop.exists_eventually_hasStoppingTermEstimates_of_hasDensities`, which is proved
-from its three parts in `Proof/StoppingTermSteps.lean`,
-`CoreLean.WilsonLoop.exists_eventually_hasTwoRunTermBounds_of_hasDensities`, which is proved
-from the estimates at the stopping step and its two parts in `Proof/TwoRunTermSteps.lean`), and
+The construction and its estimates remain to be formalised in the two statements from which
+`CoreLean.WilsonLoop.exists_isWLConstruction_stoppingEstimates_of_window` is proved
+(`CoreLean.WilsonLoop.exists_isWLConstruction_hasDensities_of_window`, and
+`CoreLean.WilsonLoop.exists_eventually_hasStoppingEstimates_hasTwoRunTermBounds_of_hasDensities`,
+which is proved from its parts in `Proof/StoppingTermSteps.lean`, `Proof/SummedTermBounds.lean` and
+`Proof/TwoRunTermSteps.lean`), and
 the one-loop window of the coefficients at zero coupling,
 `CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le`, in the two estimates of symbols from
 which it is proved,

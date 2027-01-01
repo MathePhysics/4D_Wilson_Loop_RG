@@ -23,6 +23,8 @@ the objects.
 * `Real.tsum_finsetProd_le_exp_tsum`: `∑' s, ∏ i ∈ s, f i ≤ exp (∑' i, f i)`; and
   `Real.tsum_nonempty_finsetProd_le`: over the nonempty subsets the sum is at most
   `exp (∑' i, f i) - 1`.
+* `ENNReal.tsum_finsetProd_le_ofReal_exp_tsum`: the same bound of the sum over the finite subsets
+  for extended nonnegative weights of finite sum.
 * `norm_tsum_le_tprod_one_add_of_norm_le_prod`: `‖∑' s, g s‖ ≤ ∏' i, (1 + f i)` for a family `g`
   of vectors indexed by the finite subsets with `‖g s‖ ≤ ∏_{i ∈ s} f i`.
 * `norm_tsum_le_exp_tsum_of_norm_le_prod`, `norm_tsum_nonempty_le_of_norm_le_prod`: the bounds
@@ -122,6 +124,21 @@ theorem ENNReal.sum_nonempty_finsetProd_le_mul_exp [DecidableEq ι] (s : Finset 
     _ ≤ _ := by
       refine ENNReal.ofReal_le_ofReal ((Real.sum_nonempty_finsetProd_le s hw).trans ?_)
       exact (sub_le_sub_right (Real.exp_le_exp.2 hx) 1).trans (Real.exp_sub_one_le_mul_exp x)
+
+open scoped ENNReal in
+/-- **`∑_s ∏_{i ∈ s} w i ≤ exp (∑_i w i)`**, the sum over the finite subsets, for extended
+nonnegative weights of finite sum. -/
+theorem ENNReal.tsum_finsetProd_le_ofReal_exp_tsum (w : ι → ℝ≥0∞) (h : ∑' i, w i ≠ ∞) :
+    ∑' s : Finset ι, ∏ i ∈ s, w i ≤ ENNReal.ofReal (Real.exp (∑' i, w i).toReal) := by
+  have hw := ne_top_of_tsum_ne_top h
+  have hw₀ (i) := ENNReal.toReal_nonneg (a := w i)
+  have hs := ENNReal.summable_toReal h
+  have e (s : Finset ι) : ∏ i ∈ s, w i = ENNReal.ofReal (∏ i ∈ s, (w i).toReal) := by
+    rw [ENNReal.ofReal_prod_of_nonneg fun i _ ↦ hw₀ i]
+    exact prod_congr rfl fun i _ ↦ (ENNReal.ofReal_toReal (hw i)).symm
+  rw [tsum_congr e, ← ENNReal.ofReal_tsum_of_nonneg (fun s ↦ prod_nonneg fun i _ ↦ hw₀ i)
+    (summable_finsetProd_of_summable_nonneg hw₀ hs), ENNReal.tsum_toReal_eq hw]
+  exact ENNReal.ofReal_le_ofReal (Real.tsum_finsetProd_le_exp_tsum hw₀ hs)
 
 section Normed
 

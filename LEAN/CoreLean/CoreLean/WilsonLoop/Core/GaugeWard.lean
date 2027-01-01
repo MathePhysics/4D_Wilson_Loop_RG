@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.AdEquivariant
 public import CoreLean.WilsonLoop.Core.FieldAverageLinear
 public import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.SecondDerivComp
 public import CoreLean.WilsonLoop.Sanity.Gauge
 
 /-!
@@ -80,13 +81,9 @@ theorem polarisation_eq_zero_of_comp_eventuallyEq {f : V → W} {g : ℝ × ℝ 
     (hf : ContDiffAt ℝ 2 f 0) (hf0 : fderiv ℝ f 0 = 0) (hg : ContDiffAt ℝ 2 g 0) (hg0 : g 0 = 0)
     (hfg : f ∘ g =ᶠ[𝓝 0] fun p ↦ f (g (0, p.2))) :
     polarisation f (fderiv ℝ g 0 (1, 0)) (fderiv ℝ g 0 (0, 1)) = 0 := by
-  have hfg' : ContDiffAt ℝ 2 (f ∘ g) 0 := (hg0 ▸ hf).comp 0 hg
-  -- the second variable alone: `p ↦ (0, p.2)` is linear
-  set j : ℝ × ℝ →L[ℝ] ℝ × ℝ := (ContinuousLinearMap.inr ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ ℝ)
-  have hj : (fun p ↦ f (g (0, p.2))) = (f ∘ g) ∘ j := rfl
-  have hj0 : j (1, 0) = 0 := by simp [j]
-  rw [← polarisation_comp_of_fderiv_eq_zero hf hg hg0 hf0, polarisation_congr hfg, hj,
-    polarisation_comp_continuousLinearMap hfg' j, hj0, map_zero, zero_apply]
+  have h := iteratedFDeriv_two_apply_eq_zero_of_invariant (g := f) (𝒴 := g)
+    (by rwa [hg0]) hg (by rwa [hg0]) hfg
+  rwa [hg0, iteratedFDeriv_two_apply] at h
 
 end Calculus
 

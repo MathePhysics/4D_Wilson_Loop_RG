@@ -12,6 +12,9 @@ public import CoreLean.WilsonLoop.Proof.StepRemainder
 * `sizeBoundTotal` is the bracket in the ordinary size bound.
 * `productionConstant` is the constant of the production clause.
 * `eventually_sizeBoundTotal_le` leaves half of this constant for the operation.
+* `ClassParameterConstants.eventually_forall_rho_le`,
+  `eventually_forall_div_cutoffRadius_le`: `ρ(g)` and a power saving `C / r(ĝ)` are below any
+  `δ > 0` uniformly for all couplings below a small threshold.
 * `ClassParameterConstants.eventually_productionBound_le` applies it uniformly
   below a small coupling threshold.
 
@@ -116,6 +119,22 @@ theorem eventually_sizeBoundTotal_le {ν Cα Cβ CE K : ℝ} (β₀ : ℝ)
       exact mul_le_mul hδ.le hratio hρ (by positivity)
     _ = _ := by unfold productionConstant; ring
 
+/-- **`ρ(g)` is small uniformly below a threshold**: for every `δ > 0` and all small `γ > 0`,
+`ρ(g) ≤ δ` at every coupling `0 < g ≤ γ` ([WL] `eq:class-parameters`). -/
+theorem ClassParameterConstants.eventually_forall_rho_le {A₁ p₀ : ℝ}
+    (P : ClassParameterConstants A₁ p₀) {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ g, 0 < g → g ≤ γ → P.rho g ≤ δ :=
+  eventually_nhdsGT_forall_le.2 (P.tendsto_rho.eventually_le_const hδ)
+
+/-- **A power saving `C / r(ĝ)` is small uniformly below a threshold**: for every `δ > 0` and all
+small `γ > 0`, `C / (A₁ (log ĝ⁻²)^p) ≤ δ` at every coupling `0 < ĝ ≤ γ`, as `r(ĝ) → ∞`. This is the
+form of the bound of `ϖ_k` by a negative power of `log ĝ_k⁻²` ([WL] `eq:expansion-condition`). -/
+theorem eventually_forall_div_cutoffRadius_le {A₁ p : ℝ} (C : ℝ) (hA₁ : 0 < A₁) (hp : 0 < p)
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ g, 0 < g → g ≤ γ → C / cutoffRadius A₁ p g ≤ δ :=
+  eventually_nhdsGT_forall_le.2 <|
+    (tendsto_const_nhds.div_atTop (tendsto_cutoffRadius_atTop hA₁ hp)).eventually_le_const hδ
+
 /-- [WL] `cor:production-bound` uniformly for `g, ĝ ≤ γq`. The power saving for
 `ϖ` from `eq:expansion-condition` is written as a bound by `Cϖ / (log ĝ⁻²)^p`.
 The next amplitude `ρ'` enters only through `eq:rho-ratio`. -/
@@ -131,10 +150,8 @@ theorem ClassParameterConstants.eventually_productionBound_le {A₁ p₀ : ℝ}
       3 / 2 * productionConstant ν β₀ Cα * ρ' := by
   have hpos : ∀ᶠ δ in 𝓝[>] (0 : ℝ), 0 < δ := self_mem_nhdsWithin
   obtain ⟨δ, hδ, hsmall⟩ := (hpos.and (eventually_sizeBoundTotal_le β₀ hν hα hβ hCE hK)).exists
-  have hw : Tendsto (fun g ↦ Cϖ / cutoffRadius 1 p g) (𝓝[>] 0) (𝓝 0) :=
-    tendsto_const_nhds.div_atTop (tendsto_cutoffRadius_atTop one_pos hp)
-  filter_upwards [eventually_nhdsGT_forall_le.2 (P.tendsto_rho.eventually_le_const hδ),
-    eventually_nhdsGT_forall_le.2 (hw.eventually_le_const hδ)]
+  filter_upwards [P.eventually_forall_rho_le hδ,
+    eventually_forall_div_cutoffRadius_le Cϖ one_pos hp hδ]
     with γq hρ hw' g ĝ ρ' ϖ E hg hgq hĝ hĝq hϖ hϖ' hE hE' hratio
   exact hsmall _ _ _ _ (P.rho_nonneg _) (hρ g hg hgq) hϖ (hϖ'.trans (hw' ĝ hĝ hĝq))
     hE hE' hratio

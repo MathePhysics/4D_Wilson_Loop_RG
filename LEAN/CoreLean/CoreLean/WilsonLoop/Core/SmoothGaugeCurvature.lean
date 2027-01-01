@@ -9,6 +9,7 @@ public import CoreLean.WilsonLoop.Core.CurvatureAtPlaquette
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Commutator
 public import CoreLean.WilsonLoop.Lattice.ConfigHol
 public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
+import CoreLean.WilsonLoop.Core.CurvatureIncrementLocal
 
 /-!
 # The curvature of a field with a smooth gauge
@@ -167,29 +168,25 @@ theorem norm_curv_sub_le [NeZero N] (hG : G.LieInput) (hb : 0 < b) (hbs : b ≤ 
     s ^ 2 * ‖curv (b : ℂ) hG V μ ν x - D1 (b : ℂ) 1 A μ ν x -
       Complex.I • (A μ x * A ν x - A ν x * A μ x)‖ ≤ 51 * Real.sqrt N * t ^ 2 * (b / s) := by
   have ht₀ : 0 ≤ t := (mul_nonneg hs.le (norm_nonneg _)).trans (h.norm_le (μ, x) (hx μ).1)
-  obtain ⟨A', hA'C, hA'⟩ := h.exists_extension hG
-  have hA'x {μ x} (hc : (μ, x) ∈ bondsIn Λ) : A' μ x = A μ x := hA' _ hc
-  have hD (μ ν : Fin 4) : Dfw (b : ℂ) (1 : Config N n) μ (A' ν) x = Dfw (b : ℂ) 1 μ (A ν) x := by
-    simp only [Dfw, hA'x (hx ν).1, hA'x ((hx ν).2 μ)]
+  have hmem {μ z} (hc : (μ, z) ∈ bondsIn Λ) : A μ z ∈ G.lieC :=
+    G.lie_subset_lieC (h.form_mem _ hc)
   have hval {μ z} (hc : (μ, z) ∈ bondsIn Λ) : ‖A μ z‖ ≤ t / s :=
     (le_div_iff₀' hs).2 (h.norm_le (μ, z) hc)
-  have hts : 0 ≤ t / s := by positivity
-  have key := curvature_product (b : ℂ) hG (Complex.ofReal_ne_zero.2 hb.ne') 1
-    (fun _ _ ↦ one_mem _) A' hA'C μ ν x (m₀ := t / s) (m₁ := t / s ^ 2) (ω := 0)
-    (by rw [hA'x (hx μ).1]; exact hval (hx μ).1) (by rw [hA'x (hx ν).1]; exact hval (hx ν).1)
-    (by
-      rw [Pi.one_apply, Pi.one_apply, Ad_one, hA'x ((hx ν).2 μ)]
-      linarith [hval ((hx ν).2 μ)])
-    (by
-      rw [Pi.one_apply, Pi.one_apply, Ad_one, norm_neg, hA'x ((hx μ).2 ν)]
-      linarith [hval ((hx μ).2 ν)])
-    (by rw [hD]; exact h.norm_Dfw_le hs hx μ ν) (by rw [hD]; exact h.norm_Dfw_le hs hx ν μ)
-    (by simp [plaq_eq]) (by norm_num) (by
-      rw [Complex.norm_real, Real.norm_of_nonneg hb.le, ← mul_div_assoc, div_le_iff₀ hs]
-      nlinarith)
-  rw [h.curv_expMul_one_eq hG hA' hx, curv_one, Pi.zero_apply, Pi.zero_apply, Pi.zero_apply,
-    sub_zero, D1, hD, hD, ← D1, hA'x (hx μ).1, hA'x (hx ν).1, Complex.norm_real,
-    Real.norm_of_nonneg hb.le, mul_zero, mul_zero, add_zero] at key
+  have hts : t / s ≤ 2 * (t / s) := le_mul_of_one_le_left (by positivity) (by norm_num)
+  have key := norm_curvIncrement_sub_commutatorForm_le (a := (b : ℂ)) hG
+    (Complex.ofReal_ne_zero.2 hb.ne') (U := 1) (A := A) (μ := μ) (ν := ν) (x := x)
+    (one_mem _) (one_mem _) (one_mem _) (one_mem _)
+    (hmem (hx μ).1) (hmem ((hx ν).2 μ)) (hmem ((hx μ).2 ν)) (hmem (hx ν).1)
+    (m₀ := t / s) (m₁ := t / s ^ 2) (ω := 0) (hval (hx μ).1) (hval (hx ν).1)
+    (by simpa only [Pi.one_apply, Ad_one] using (hval ((hx ν).2 μ)).trans hts)
+    (by simpa only [Pi.one_apply, Ad_one, norm_neg] using (hval ((hx μ).2 ν)).trans hts)
+    (h.norm_Dfw_le hs hx μ ν) (h.norm_Dfw_le hs hx ν μ) (by simp) (by norm_num) (by
+      rw [Complex.norm_real, Real.norm_of_nonneg hb.le, ← mul_div_assoc, mul_div_right_comm]
+      exact (mul_le_of_le_one_left ht₀ ((div_le_one hs).2 hbs)).trans ht)
+  rw [curvIncrement_apply, commutatorForm_apply,
+    h.curv_expMul_one_eq hG (A' := A) (fun _ _ ↦ rfl) hx, curv_one] at key
+  simp only [Pi.zero_apply, sub_zero, Complex.norm_real, Real.norm_of_nonneg hb.le,
+    mul_zero, add_zero] at key
   exact (mul_le_mul_of_nonneg_left key (by positivity)).trans
     (sq_mul_curvature_remainder_le (Real.sqrt_nonneg _) hs hb hbs ht₀ (by linarith))
 
