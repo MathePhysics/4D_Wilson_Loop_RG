@@ -217,7 +217,7 @@ theorem exists_isBoundaryCutoff (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ e') (h
       omega
     have h₃ : 6 * S.L ^ e' * S.L ^ n = 4 * S.L ^ e' * S.L ^ n + 2 * S.L ^ e' * S.L ^ n := by
       ring
-    change _ ≤ 6 * S.L ^ e' * S.L ^ n
+    change _ ≤ 6 * S.L ^ e' * S.L ^ n - 1
     omega
   · have h₁ := hmono (dinf_add_unit b.2 b.1)
     have h₂ := hmono ((dinf_comm _ _).trans_le (dinf_add_unit b.2 b.1))

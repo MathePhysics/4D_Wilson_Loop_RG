@@ -101,9 +101,10 @@ theorem expU_move_of_mem_treatedBox (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
   have hsub₂ : ℓ.treatedBox P.toOperationParams X ⊆ (𝔖₂).X :=
     subset_inter (hsub.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)) fun _ hz ↦
       mem_union_right _ (mem_treatedRegion.2 ⟨X, hX, (h𝒳 X hX).treatedBox_subset_unionSites hz⟩)
-  have hχ₀ : χ b.2 = 0 := hχ.eq_zero _ (hsub₂ hbX)
+  have hχ₀ : χ b.2 = 0 := hχ.eq_zero _ (hsub₂ hbX) fun h ↦
     (h𝒳.notMem_siteNbhd_compl_of_dinf_le hL 𝔫.toBoundaryParams hY
       (mem_treatedBoxRegion.2 ⟨X, hX, hbX⟩) (hsub hbX) (z := b.2) (by simp))
+      (siteNbhd_mono subset_rfl (Nat.sub_le _ 1) h)
   have h₁ := hlink.expU_move b (bondsIn_mono hsub₂ hb)
   rw [hχ₀, Complex.ofReal_zero, zero_smul, smul_zero, expU_zero, one_mul, hJ] at h₁
   rw [h₁]

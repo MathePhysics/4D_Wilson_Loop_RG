@@ -55,8 +55,8 @@ need.  They are hypotheses of the propositions on the configurations of the chai
 * **The function `χ` of `lem:chain-link`.**  The Core asks that it is `1` on the sites of `Y°^∼`
   within `2a_n` of the boundary layer and `0` outside `S_∂ ⊆ Y°^+`.  These two exclude each other at
   the sites of `Y°^∼` at the distance `2a₀` from `Y°`.  Here it vanishes at the sites which are
-  farther than `6M_c a_n` from the complement of `Y°`; on `Y°^+` this is the condition of the Core
-  (`IsBoundaryCutoff`).
+  farther than `6M_c a_n - a₀` from the complement of `Y°` (`IsBoundaryCutoff`).  So `χ` vanishes at a
+  site of `Y'^+` outside `S_∂` and at its neighbours, also if these are not sites of `Y'^+`.
 * **Points of `𝐁'`.**  A function on `𝐁'` is a function on the sites read at the points
   `bc x`, the point of `𝐁'` in whose block `x` lies.  The first and the second end of a bond `b` of
   a layer are the centres of the cells `b.2` and `b.2 + e_μ`.
@@ -704,11 +704,11 @@ def boundaryBonds (i : ℕ) (hi : i ≤ S.k) : Finset (Fin 4 × Site (S.cellNum 
 
 /-- **The cut-off `χ` of `lem:chain-link`** (Core): it has its values in `[0, 1]`, equals one within
 the distance `2a_n` of the boundary layer `Y° ∖ Ω_n(Y°)`, vanishes at the sites farther than
-`6M_c a_n` from the complement of `Y°`, and `a_n‖∂χ‖_∞ ≤ 1`. -/
+`6M_c a_n - a₀` from the complement of `Y°`, and `a_n‖∂χ‖_∞ ≤ 1`. -/
 structure IsBoundaryCutoff (χ : Site S.size → ℝ) : Prop where
   mem_Icc : ∀ x ∈ 𝔖.X, χ x ∈ Set.Icc 0 1
   eq_one : ∀ x ∈ 𝔖.X, x ∈ siteNbhd (Y₀ \ minimalΩ S e' M₁ Y₀ n n) (2 * S.L ^ n) → χ x = 1
-  eq_zero : ∀ x ∈ 𝔖.X, x ∉ siteNbhd Y₀ᶜ (6 * S.L ^ e' * S.L ^ n) → χ x = 0
+  eq_zero : ∀ x ∈ 𝔖.X, x ∉ siteNbhd Y₀ᶜ (6 * S.L ^ e' * S.L ^ n - 1) → χ x = 0
   le_one : ∀ b ∈ bondsIn 𝔖.X, (S.L : ℝ) ^ n * |χ (b.2 + unit _ b.1) - χ b.2| ≤ 1
 
 /-- **The data `𝖥` of a link** (Core, `eq:link-data`): the averages of the gauged move `𝒢(𝐇; 𝐔)` of

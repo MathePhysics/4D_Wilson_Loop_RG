@@ -204,7 +204,7 @@ theorem HasProfile.unitNorm_add_unitHolder_le (hP : h𝒳.HasProfile hL 𝔫 ν.
           obtain ⟨z, hz, hpz⟩ := mem_siteNbhd.1 h
           refine mem_siteNbhd.2 ⟨z, hz, ?_⟩
           have h₁ := Blocks.dinf_triangle y p' z
-          have h₂ : Blocks.dinf p' z ≤ 6 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n) := by rw [← mul_assoc]; exact hpz
+          have h₂ : Blocks.dinf p' z ≤ 6 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n) := by rw [← mul_assoc]; exact hpz.trans (Nat.sub_le _ 1)
           omega
         change (0 : Matrix (Fin N) (Fin N) ℂ) = (χ₂ p' : ℂ) • J.outer κ p'
         rw [h₀, Complex.ofReal_zero, zero_smul]

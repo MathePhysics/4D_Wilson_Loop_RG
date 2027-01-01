@@ -2182,7 +2182,10 @@ public import CoreLean.WilsonLoop.Core.LinkAverages
 public import CoreLean.WilsonLoop.Core.LinkCharts
 public import CoreLean.WilsonLoop.Core.LinkDomains
 public import CoreLean.WilsonLoop.Core.LinkExtension
+public import CoreLean.WilsonLoop.Core.LinkFactor
 public import CoreLean.WilsonLoop.Core.LinkFamily
+public import CoreLean.WilsonLoop.Core.LinkGeometry
+public import CoreLean.WilsonLoop.Core.LinkMove
 public import CoreLean.WilsonLoop.Core.LinkProductBounds
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction

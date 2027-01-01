@@ -522,7 +522,7 @@ theorem IsFirstArgument.isFirstConfig (hY : Cubes.IsUnionOfComponents 𝒳 Y)
       exact mul_le_of_le_one_left (norm_nonneg _) h₁.2
     have h₃ : 0 ≤ C.spacing 0 := (C.spacing_pos 0).le
     gcongr
-  · rw [hχ.eq_zero b.2 (mem_bondsIn.1 hbX).1 hbn, Complex.ofReal_zero, zero_smul, norm_zero, zero_add]
+  · rw [hχ.eq_zero b.2 (mem_bondsIn.1 hbX).1 fun h ↦ hbn (siteNbhd_mono subset_rfl (Nat.sub_le _ 1) h), Complex.ofReal_zero, zero_smul, norm_zero, zero_add]
   · have h := hlink _ _ hF.eq_expMul
     simp only [inv_mul_cancel_right] at h
     rw [firstConfig, hsupp, DomainSeq.linkMinimiser_eq_minimiserAt]
