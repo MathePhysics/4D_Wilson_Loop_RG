@@ -3117,6 +3117,7 @@ public import CoreLean.WilsonLoop.Core.SecondFamilyTrivial
 public import CoreLean.WilsonLoop.Core.SecondFormBound
 public import CoreLean.WilsonLoop.Core.SecondFormSeen
 public import CoreLean.WilsonLoop.Core.SecondGaugeReal
+public import CoreLean.WilsonLoop.Core.SecondLinkBase
 public import CoreLean.WilsonLoop.Core.SecondLinkCharts
 public import CoreLean.WilsonLoop.Core.SecondLinkRadius
 public import CoreLean.WilsonLoop.Core.SecondLinkSource

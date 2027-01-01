@@ -66,9 +66,9 @@ theorem OperationSetting.pair_firstFrame (S : OperationSetting G K T f c ϖ a C 
     exact (PairData.toForm_onBonds S.Φ.D₀ p (innerBondsIn_mono hsub hb)).symm
 
 /-- **The first field over the pairs of an argument** (Core, `prop:membership-operation`, its first field; `prop:parameter-field`(iii), (vii)): for small couplings the field `𝐇₃` is defined in the frame of every pair of the family, for all parameters of the pieces, and its constraint field is
-small for the factors `16` and `1`. The families of the operators have the Hölder exponent `1/2`, so that the exponent `β_d` of the pairs is at least `1/2`. The numbers `A₀` are those of `lem:argument-admissible`(ii). -/
+small for the factors `16` and `1`. The families of the operators have the Hölder exponent `1/2`, so that the exponent `β_d` of the pairs is at least `1/2`. The numbers `A₀` are those of `lem:argument-admissible`(ii). The lower bound of `C_b` does not depend on `C₂₈`, `C₄₀`, and `C_ς`, which are chosen after `C_b`. -/
 theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : 1 / 2 ≤ B.βd) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) :
-    ∃ (w₀ m₀ : ℕ) (e₀ : OperationConstants G B → ℕ) (Cr : OperationConstants G B → ℝ), ∀ K : OperationConstants G B, K.AreWalkNumbers w₀ → m₀ ≤ K.eMc → e₀ K.sizeFree ≤ K.e → ∀ Cb : ℝ, Cr K ≤ Cb → ∃ f₀ c₀ : ℝ, 1 ≤ f₀ ∧ 0 < c₀ ∧
+    ∃ (w₀ m₀ : ℕ) (e₀ : OperationConstants G B → ℕ) (Cr : OperationConstants G B → ℝ), (∀ K : OperationConstants G B, Cr K.sourceFree = Cr K) ∧ ∀ K : OperationConstants G B, K.AreWalkNumbers w₀ → m₀ ≤ K.eMc → e₀ K.sizeFree ≤ K.e → ∀ Cb : ℝ, Cr K ≤ Cb → ∃ f₀ c₀ : ℝ, 1 ≤ f₀ ∧ 0 < c₀ ∧
       ∀ (T : ThresholdData) (f c ϖ : ℝ), f₀ ≤ f → 0 < c → c ≤ c₀ → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ →
         ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n) (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
           (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom), S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz →
@@ -82,17 +82,17 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
   have HS (K : OperationConstants G B) : ∃ c > (0 : ℝ), ∀ t α γ₀ : ℝ, t ≤ c → α ≤ c → γ₀ ≤ c → A₀.IsSmall B.L (200 * B.L) K.Wc.w (min K.Wc.cE (1 / 48)) K.γw t α γ₀ :=
     A₀.exists_isSmall hL₀ (200 * B.L) K.Wc.w (lt_min K.Wc.cE_pos (by norm_num)) K.hγw
   choose c₂ hc₂ H₂ using HS
-  refine ⟨A₀.m₁ + 4, 0, fun K ↦ ⌈16 / K.Wc.δ⌉₊, fun K ↦ max (2 * K.Cα) (2 * C₃ K), fun K hW _ he Cb hCb ↦ ⟨1, 1, le_rfl, one_pos, fun T f c ϖ hf _ _ hϖ h₁ h₂ h₃ ↦ ?_⟩⟩
+  refine ⟨A₀.m₁ + 4, 0, fun K ↦ ⌈16 / K.Wc.δ⌉₊, fun K ↦ max (2 * K.Cα) (2 * C₃ K.sourceFree), fun _ ↦ rfl, fun K hW _ he Cb hCb ↦ ⟨1, 1, le_rfl, one_pos, fun T f c ϖ hf _ _ hϖ h₁ h₂ h₃ ↦ ?_⟩⟩
   have hCbα : 2 * K.Cα ≤ Cb := (le_max_left _ _).trans hCb
-  have hCb₃ : 2 * C₃ K ≤ Cb := (le_max_right _ _).trans hCb
+  have hCb₃ : 2 * C₃ K.sourceFree ≤ Cb := (le_max_right _ _).trans hCb
   have hCb₀ : 0 < Cb := by linarith only [hCbα, K.hCα]
   have hf₀ : 0 < f := one_pos.trans_le hf
   -- the numbers
   obtain ⟨M, hM⟩ : ∃ M : ℝ, M = (B.L : ℝ) ^ K.e := ⟨_, rfl⟩
   have hM₀ : 0 < M := hM ▸ pow_pos (Nat.cast_pos.2 hL₀) _
-  obtain ⟨m, hm⟩ : ∃ m : ℝ, m = min (min (c₁ K) (c₂ K)) (min (1 / 2) (min K.Wc.c₁₂ (regAvgSmallConst G B.r B.L))) := ⟨_, rfl⟩
-  have hm₀ : 0 < m := hm ▸ lt_min (lt_min (hc₁ K) (hc₂ K)) (lt_min one_half_pos (lt_min K.Wc.c₁₂_pos (regAvgSmallConst_pos G B.hr.pos hL₀)))
-  have hm₁ : m ≤ c₁ K := hm ▸ (min_le_left _ _).trans (min_le_left _ _)
+  obtain ⟨m, hm⟩ : ∃ m : ℝ, m = min (min (c₁ K.sourceFree) (c₂ K)) (min (1 / 2) (min K.Wc.c₁₂ (regAvgSmallConst G B.r B.L))) := ⟨_, rfl⟩
+  have hm₀ : 0 < m := hm ▸ lt_min (lt_min (hc₁ K.sourceFree) (hc₂ K)) (lt_min one_half_pos (lt_min K.Wc.c₁₂_pos (regAvgSmallConst_pos G B.hr.pos hL₀)))
+  have hm₁ : m ≤ c₁ K.sourceFree := hm ▸ (min_le_left _ _).trans (min_le_left _ _)
   have hm₂ : m ≤ c₂ K := hm ▸ (min_le_left _ _).trans (min_le_right _ _)
   have hm₃ : 2 * m ≤ 1 := by
     have h : m ≤ 1 / 2 := hm ▸ (min_le_right _ _).trans (min_le_left _ _)
@@ -223,7 +223,7 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
     exact S.Φ.D₀.ef_cast_mem_toTorus_iff.2 (S.A.h𝒳.unionSites_subset_chainNewSeq_Ω S.A.hL hX hx)
   have hT := S.Φ.D₀.ef_preimage_toTorus T₀
   have hfn : S.Φ.ρ.factor .strict P.j n ≤ 1 := (hfac hPj.ge).2
-  have hbox : S.t.1.label.IsBoxArgument (S.op n) S.ξ.treated S.A.𝔫 S.A.R B.hr K.c₉ K.B₈ (B.Kd.trivialRadius B.Kₘ.a₁v) B.Kd.B₆ (C₃ K) ε D.Y U₀ (Form1.cast S.Φ.D₀.size_eq_N0.symm F.A) S.A.centre.box := by
+  have hbox : S.t.1.label.IsBoxArgument (S.op n) S.ξ.treated S.A.𝔫 S.A.R B.hr K.c₉ K.B₈ (B.Kd.trivialRadius B.Kₘ.a₁v) B.Kd.B₆ (C₃ K.sourceFree) ε D.Y U₀ (Form1.cast S.Φ.D₀.size_eq_N0.symm F.A) S.A.centre.box := by
     refine ⟨fun X hX hXY ↦ ?_, fun X hX hXY b hb ↦ ?_, fun X hX hXY ↦ by rw [hε, hU₀]; exact hA.box X hX hXY⟩
     · refine (Scales.plaqSmallOn_fieldAverage (S := C.toScales) B.hr hn (isUnion_cells_unionSites S.t.1.label X) (hv.ρ₀_nonneg n) ((hρ₀ n).trans (hQ₁.trans (S.hCL ▸ hm₅))) fun q hq ↦ ?_).mono ?_
       · obtain ⟨x, μ, ν⟩ := q
@@ -247,14 +247,14 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
         rw [Form1.cast_apply_eq]
         exact hp.trans (mul_le_of_le_one_left hρ₁n.le hfn)
       rw [hε]
-      exact (mul_le_mul_of_nonneg_left hp' (by linarith only [hC₃ K])).trans (mul_le_mul_of_nonneg_right hCb₃ hρ₁n.le)
+      exact (mul_le_mul_of_nonneg_left hp' (by linarith only [hC₃ K.sourceFree])).trans (mul_le_mul_of_nonneg_right hCb₃ hρ₁n.le)
   have huse : S.A.𝔫.UsesMinimiserConstants B.Kₘ B.hr B.hG K.eMc := by
     rw [S.h𝔫]
     exact S.hmin.usesMinimiserConstants B.hr B.hG
-  have h16 : (C.M : ℝ) ^ 16 * ε ≤ c₁ K := by
+  have h16 : (C.M : ℝ) ^ 16 * ε ≤ c₁ K.sourceFree := by
     rw [hCM, hε, ← mul_assoc]
     exact (hle (hρ₁ n) hq₂ (by linarith only [hQ, hq₁, hq₃, hΛ₀])).trans hm₁
-  have h5 : (C.M : ℝ) ^ 5 * C.R n * ε ≤ c₁ K := by
+  have h5 : (C.M : ℝ) ^ 5 * C.R n * ε ≤ c₁ K.sourceFree := by
     rw [hCM, hε, show M ^ 5 * (C.R n : ℝ) * (Cb * S.Φ.ρ.ρ₁ n) = M ^ 5 * Cb * ((C.R n : ℝ) * S.Φ.ρ.ρ₁ n) by ring]
     exact (hle hRρ hq₃ (by linarith only [hQ, hq₁, hq₂, hΛ₀])).trans hm₁
   have hb₁ : 1 ≤ b ∧ b ≤ 16 := by rcases hb with rfl | rfl <;> norm_num
@@ -291,8 +291,8 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
   have hVU : ∀ b' ∈ bondsIn ((C.pi n S.t.1.label.ord_le).unionSites D.Y), b' ∉ bondsIn T₀ → P.Ub.cast S.Φ.D₀.size_eq_N0.symm b'.1 b'.2 = U₀.toConfig b'.1 b'.2 := fun b' _ hb' ↦ by
     rw [Config.cast_apply_eq, hP, hU₀]
     exact hA.off (y * Complex.I) b' (hT₀ ▸ hb')
-  have hfin := H K huse S.heMc hu₃ hu hY₃ hadm hm₁ hm₀.le hm₃ hC₁₉ hθ hε₀ h16 h5 hn0 hsup.new_domain hroom hT₀ hrep (fun i hi ↦ (hform i hi).trans hQ₁) (fun i hi ↦ (hsize i hi).trans hQ₁) hregU hbox hb₁.1 hc₁₂ hpar (PairData.eqOnBondsIn_onBonds S.Φ.D₀ P T₀) hVU
-  rw [← S.hsize.2, hT₀] at hfin
+  have hfin := H K.sourceFree huse S.heMc hu₃ hu hY₃ hadm hm₁ hm₀.le hm₃ hC₁₉ hθ hε₀ h16 h5 hn0 hsup.new_domain hroom hT₀ hrep (fun i hi ↦ (hform i hi).trans hQ₁) (fun i hi ↦ (hsize i hi).trans hQ₁) hregU hbox hb₁.1 hc₁₂ hpar (PairData.eqOnBondsIn_onBonds S.Φ.D₀ P T₀) hVU
+  rw [show K.sourceFree.c₉ = K.c₉ from rfl, ← S.hsize.2, hT₀] at hfin
   exact hfin
 
 end CoreLean.WilsonLoop
