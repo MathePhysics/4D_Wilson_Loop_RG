@@ -272,6 +272,7 @@ public import CoreLean.WilsonLoop.Core.BlockClosedAverages
 public import CoreLean.WilsonLoop.Core.BlockDistances
 public import CoreLean.WilsonLoop.Core.BlockFieldLog
 public import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
+public import CoreLean.WilsonLoop.Core.BlockGaugePaths
 public import CoreLean.WilsonLoop.Core.BlockGradAtGaugeField
 public import CoreLean.WilsonLoop.Core.BlockInverseForm
 public import CoreLean.WilsonLoop.Core.BlockInverseKernelOne
@@ -953,6 +954,7 @@ public import CoreLean.WilsonLoop.Core.ConstraintFieldGauge
 public import CoreLean.WilsonLoop.Core.ConstraintFieldGaugedMove
 public import CoreLean.WilsonLoop.Core.ConstraintFieldNear
 public import CoreLean.WilsonLoop.Core.ConstraintFieldPair
+public import CoreLean.WilsonLoop.Core.ConstraintFieldReal
 public import CoreLean.WilsonLoop.Core.ConstraintFirstOrder
 public import CoreLean.WilsonLoop.Core.ConstraintJacobian
 public import CoreLean.WilsonLoop.Core.ConstraintLocality
@@ -1413,7 +1415,12 @@ public import CoreLean.WilsonLoop.Core.FlowBaseSegment
 public import CoreLean.WilsonLoop.Core.FlowCurrent
 public import CoreLean.WilsonLoop.Core.FlowDatum
 public import CoreLean.WilsonLoop.Core.FlowExcessFamily
+public import CoreLean.WilsonLoop.Core.FlowHolomorphic
+public import CoreLean.WilsonLoop.Core.FlowHolomorphicInputs
+public import CoreLean.WilsonLoop.Core.FlowHolomorphicStep
 public import CoreLean.WilsonLoop.Core.FlowNeighbours
+public import CoreLean.WilsonLoop.Core.FlowReal
+public import CoreLean.WilsonLoop.Core.FlowRealStep
 public import CoreLean.WilsonLoop.Core.FlowStateBase
 public import CoreLean.WilsonLoop.Core.FlowStateBounds
 public import CoreLean.WilsonLoop.Core.FlowStateForm
@@ -1423,6 +1430,7 @@ public import CoreLean.WilsonLoop.Core.FlowStep
 public import CoreLean.WilsonLoop.Core.FlowStepCurve
 public import CoreLean.WilsonLoop.Core.FlowStepData
 public import CoreLean.WilsonLoop.Core.FlowStepDatum
+public import CoreLean.WilsonLoop.Core.FlowStepDatumLift
 public import CoreLean.WilsonLoop.Core.FlowStepEquation
 public import CoreLean.WilsonLoop.Core.FlowStepForms
 public import CoreLean.WilsonLoop.Core.FlowStepLift
@@ -2907,6 +2915,7 @@ public import CoreLean.WilsonLoop.Core.ReblockedFamilies
 public import CoreLean.WilsonLoop.Core.ReducedRegions
 public import CoreLean.WilsonLoop.Core.ReferenceBondStencil
 public import CoreLean.WilsonLoop.Core.ReferenceCentreAverages
+public import CoreLean.WilsonLoop.Core.ReferenceCentreDefined
 public import CoreLean.WilsonLoop.Core.ReferenceCentreRegular
 public import CoreLean.WilsonLoop.Core.ReferenceField
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
