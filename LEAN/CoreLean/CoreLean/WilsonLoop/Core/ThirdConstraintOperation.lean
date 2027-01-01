@@ -31,6 +31,39 @@ open Finset Label Cubes Blocks Lattices SeqDom AverageHolo OperationFamily Seque
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
+/-- **The data of the label on `Y₂` are those of the component** (Core, `def:chain-pair`(i)), on the bonds of the layers of the label in `X^{∼-1}` for a component `X ⊆ Y₂`, at every member of the family. -/
+theorem OperationFamily.pairLabelData_eq_labelData {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} (S : OperationFamily G K T f c ϖ a C n) (z : ℂ) {X : Finset (C.pi S.n S.ℓ.ord_le).Idx} (hX : X ∈ S.ξ.treated) (hXY : (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.Y₂)
+    {j : ℕ} (hj : j ≤ C.k) {d : Fin 4 × Site (C.cellNum j)} (hd : d ∈ S.ℓ.toDomainSeq.layerBonds j hj ∩ C.bondsWithin j hj (S.ℓ.componentInterior X)) : S.centre.pairLabelData S.ops S.ξ.treated (S.args z) S.Y₂ j d.1 d.2 = (S.args z).labelData X j d.1 d.2 := by
+  have hXs' := S.A.h𝒳 X hX
+  have hold : (S.v z).f = (S.v Complex.I).f := (S.hv.fields z).1
+  have hF : ∀ j (hj : j ≤ C.k), j ≤ n → ∀ d ∈ C.bondsMeeting j hj (S.ℓ.oldNbhd X S.old 1), ((S.v z).f X).old j d.1 d.2 = S.centre.oldField j d.1 d.2 := fun j hj hjn d hd ↦ by
+    rw [hold]
+    exact (BodyCentre.chainOf_oldField S.A.h𝒳 hX hjn (hi := hj) (Scales.bondsMeeting_mono (hXs'.oldNbhd_subset_unionSites le_rfl hXs'.oldOrder_lt (by norm_num)) hd)).symm
+  have hlab : (S.args z).labelData X = hXs'.pairLabelData S.A.hL S.A.𝔫 (S.A.centre.label X) (hXs'.lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v z).F.pairConfig n) (S.ℓ.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.v z).F.pairConfig n)) ((S.v z).f X).box ((S.v z).f X).old.toComplex)
+      (((S.v z).f X).starForms S.ℓ X) 0 := dite_eq_left hX
+  obtain ⟨hdℓ, hdI⟩ := mem_inter.1 hd
+  obtain ⟨hJ₁, hJ₂⟩ := Scales.mem_bondsWithin.1 hdI
+  have hjn : j ≤ n := DomainSeq.le_of_mem_layerBonds (S.ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hdℓ
+  rw [ChainCentre.pairLabelData]
+  by_cases hW : d ∈ C.bondsMeeting j hj (S.ℓ.chainNbhd S.ops (S.ℓ.componentsIn S.ξ.treated S.Y₂) 1)
+  swap
+  · exact S.A.h𝒳.gluedLabelData_of_mem_componentInterior (mem_componentsIn.2 ⟨hX, hXY⟩) hW hdI
+  have hend {x : Site C.size} (hx : x ∈ S.ℓ.componentInterior X) (hxW : x ∈ S.ℓ.chainNbhd S.ops (S.ℓ.componentsIn S.ξ.treated S.Y₂) 1) : x ∈ S.ℓ.oldNbhd X S.old 1 := by
+    obtain ⟨X', hX', hxX⟩ := mem_chainNbhd.1 hxW
+    exact (S.A.h𝒳.mem_chainNbhd_iff_of_mem_unionSites hX (by norm_num) (componentInterior_subset X hx)).1 (mem_chainNbhd.2 ⟨X', (mem_componentsIn.1 hX').1, hxX⟩)
+  have hW' : d ∈ C.bondsMeeting j hj (S.ℓ.oldNbhd X S.old 1) := Scales.mem_bondsMeeting.2 ((Scales.mem_bondsMeeting.1 hW).imp (hend hJ₁) (hend hJ₂))
+  have hst : d ∈ (hXs'.stageLocalSeq S.A.hL S.A.𝔫 0).layerBonds j hj := by
+    obtain ⟨k₀, k₁, k₂⟩ := (DomainSeq.mem_layerBonds _).1 hdℓ
+    have hΩ (k : ℕ) (x : Site C.size) : x ∈ (hXs'.stageSeq S.A.hL 0).Ω k ↔ x ∈ S.ℓ.Ω k := by rw [IsSmallOld.stageSeq_Ω, stageΩ_zero]
+    have hloc {x : Site C.size} (hx : x ∈ S.ℓ.componentInterior X) (hxj : x ∈ S.ℓ.Ω j) : x ∈ (hXs'.stageLocalSeq S.A.hL S.A.𝔫 0).Ω j :=
+      mem_inter.2 ⟨(hΩ j x).2 hxj, (minimalΩ_of_le hjn).ge (componentInterior_subset_minimalDomain S.A.hL S.A.𝔫.M₁_le S.A.𝔫.eMc_add_two_le hjn hx)⟩
+    exact (DomainSeq.mem_layerBonds _).2 ⟨k₀.imp (hloc hJ₁) (hloc hJ₂), fun h ↦ k₁ ((hΩ (j + 1) _).1 (DomainSeq.localisedSeq_Ω_subset (j + 1) h)), fun h ↦ k₂ ((hΩ (j + 1) _).1 (DomainSeq.localisedSeq_Ω_subset (j + 1) h))⟩
+  obtain ⟨hstN, e⟩ := hXs'.pairLabelData_apply_of_mem_oldNbhd S.A.hL S.A.𝔫 (S.A.centre.label X) (hXs'.lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v z).F.pairConfig n) (S.ℓ.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.v z).F.pairConfig n)) ((S.v z).f X).box ((S.v z).f X).old.toComplex)
+    (((S.v z).f X).starForms S.ℓ X) (Nat.zero_le _) hj hst hW'
+  have hnB : d ∉ hXs'.boxBonds S.A.hL j hj := fun h ↦ ((hXs'.mem_boxBonds S.A.hL).1 h).2.2 hW'
+  rw [gluedLabelData_of_mem_chainNbhd hW, hlab, e, IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hj (mem_inter.2 ⟨hstN, Scales.bondsWithin_mono (componentInterior_subset X) hdI⟩), ComplexData.piecewise_apply_of_notMem hj hnB, ComplexData.piecewise_apply_of_mem hj hW']
+  exact (congrArg Subtype.val (hF j hj hjn d hW')).symm
+
 /-- **The data of the label and the averages of the glued configuration in the blocks of a bond** (Core, `eq:third-constraint`): for small couplings, in every component `X` in `Y₂` and in the blocks of every bond of a layer of the label in `X^{∼-1}`, the data of the label on `Y₂` and the averages of the glued configuration are moves by at most
 `c₀` of the real data of the centre, which are regular there with the constant `c₀`, and they are within `D(ε_n + ρ_{0,n})` of each other. -/
 theorem forSmall_isNearMoves [ConnectedSpace G.carrier] (B : OperationBase G) {c₀ : ℝ} (hc₀ : 0 < c₀) : ∃ D : OperationConstants G B → ℝ, (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ S.SecondLink → ∀ U₂ : Config N C.size, S.A.h𝒳.IsInnerConfig S.A.𝔫 S.A.hL S.centre.oldField U₂ →
@@ -71,32 +104,8 @@ theorem forSmall_isNearMoves [ConnectedSpace G.carrier] (B : OperationBase G) {c
   have hcI : C.bondCells hi b ⊆ S.ℓ.componentInterior X := C.bondCells_subset hi ((isUnion_cells_componentInterior X 1).of_dvd (Scales.cells_side_dvd_cells hi S.ℓ.ord_le hin)) hI₁ hI₂
   have hsub {j : ℕ} {hj : j ≤ C.k} {d : Fin 4 × Site (C.cellNum j)} (hd : d ∈ S.ℓ.toDomainSeq.layerBonds j hj ∩ C.bondsWithin j hj (C.bondCells hi b)) : d ∈ S.ℓ.toDomainSeq.layerBonds j hj ∩ C.bondsWithin j hj (S.ℓ.componentInterior X) :=
     mem_inter.2 ⟨(mem_inter.1 hd).1, Scales.bondsWithin_mono hcI (mem_inter.1 hd).2⟩
-  have hlab : (S.args z).labelData X = hXs'.pairLabelData S.A.hL S.A.𝔫 (S.A.centre.label X) (hXs'.lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v z).F.pairConfig n) (S.ℓ.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.v z).F.pairConfig n)) ((S.v z).f X).box ((S.v z).f X).old.toComplex)
-      (((S.v z).f X).starForms S.ℓ X) 0 := dite_eq_left hX
-  -- on `Y₂` the data of the label are those of the component
-  have hglue {j : ℕ} (hj : j ≤ C.k) {d : Fin 4 × Site (C.cellNum j)} (hd : d ∈ S.ℓ.toDomainSeq.layerBonds j hj ∩ C.bondsWithin j hj (S.ℓ.componentInterior X)) : S.centre.pairLabelData S.ops S.ξ.treated (S.args z) S.Y₂ j d.1 d.2 = (S.args z).labelData X j d.1 d.2 := by
-    obtain ⟨hdℓ, hdI⟩ := mem_inter.1 hd
-    obtain ⟨hJ₁, hJ₂⟩ := Scales.mem_bondsWithin.1 hdI
-    have hjn : j ≤ n := DomainSeq.le_of_mem_layerBonds (S.ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hdℓ
-    rw [ChainCentre.pairLabelData]
-    by_cases hW : d ∈ C.bondsMeeting j hj (S.ℓ.chainNbhd S.ops (S.ℓ.componentsIn S.ξ.treated S.Y₂) 1)
-    swap
-    · exact S.A.h𝒳.gluedLabelData_of_mem_componentInterior (mem_componentsIn.2 ⟨hX, hXY⟩) hW hdI
-    have hend {x : Site C.size} (hx : x ∈ S.ℓ.componentInterior X) (hxW : x ∈ S.ℓ.chainNbhd S.ops (S.ℓ.componentsIn S.ξ.treated S.Y₂) 1) : x ∈ S.ℓ.oldNbhd X S.old 1 := by
-      obtain ⟨X', hX', hxX⟩ := mem_chainNbhd.1 hxW
-      exact (S.A.h𝒳.mem_chainNbhd_iff_of_mem_unionSites hX (by norm_num) (componentInterior_subset X hx)).1 (mem_chainNbhd.2 ⟨X', (mem_componentsIn.1 hX').1, hxX⟩)
-    have hW' : d ∈ C.bondsMeeting j hj (S.ℓ.oldNbhd X S.old 1) := Scales.mem_bondsMeeting.2 ((Scales.mem_bondsMeeting.1 hW).imp (hend hJ₁) (hend hJ₂))
-    have hst : d ∈ (hXs'.stageLocalSeq S.A.hL S.A.𝔫 0).layerBonds j hj := by
-      obtain ⟨k₀, k₁, k₂⟩ := (DomainSeq.mem_layerBonds _).1 hdℓ
-      have hΩ (k : ℕ) (x : Site C.size) : x ∈ (hXs'.stageSeq S.A.hL 0).Ω k ↔ x ∈ S.ℓ.Ω k := by rw [IsSmallOld.stageSeq_Ω, stageΩ_zero]
-      have hloc {x : Site C.size} (hx : x ∈ S.ℓ.componentInterior X) (hxj : x ∈ S.ℓ.Ω j) : x ∈ (hXs'.stageLocalSeq S.A.hL S.A.𝔫 0).Ω j :=
-        mem_inter.2 ⟨(hΩ j x).2 hxj, (minimalΩ_of_le hjn).ge (componentInterior_subset_minimalDomain S.A.hL S.A.𝔫.M₁_le S.A.𝔫.eMc_add_two_le hjn hx)⟩
-      exact (DomainSeq.mem_layerBonds _).2 ⟨k₀.imp (hloc hJ₁) (hloc hJ₂), fun h ↦ k₁ ((hΩ (j + 1) _).1 (DomainSeq.localisedSeq_Ω_subset (j + 1) h)), fun h ↦ k₂ ((hΩ (j + 1) _).1 (DomainSeq.localisedSeq_Ω_subset (j + 1) h))⟩
-    obtain ⟨hstN, e⟩ := hXs'.pairLabelData_apply_of_mem_oldNbhd S.A.hL S.A.𝔫 (S.A.centre.label X) (hXs'.lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v z).F.pairConfig n) (S.ℓ.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.v z).F.pairConfig n)) ((S.v z).f X).box ((S.v z).f X).old.toComplex)
-      (((S.v z).f X).starForms S.ℓ X) (Nat.zero_le _) hj hst hW'
-    have hnB : d ∉ hXs'.boxBonds S.A.hL j hj := fun h ↦ ((hXs'.mem_boxBonds S.A.hL).1 h).2.2 hW'
-    rw [gluedLabelData_of_mem_chainNbhd hW, hlab, e, IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hj (mem_inter.2 ⟨hstN, Scales.bondsWithin_mono (componentInterior_subset X) hdI⟩), ComplexData.piecewise_apply_of_notMem hj hnB, ComplexData.piecewise_apply_of_mem hj hW']
-    exact (congrArg Subtype.val (hF j hj hjn d hW')).symm
+  have hglue {j : ℕ} (hj : j ≤ C.k) {d : Fin 4 × Site (C.cellNum j)} (hd : d ∈ S.ℓ.toDomainSeq.layerBonds j hj ∩ C.bondsWithin j hj (S.ℓ.componentInterior X)) : S.centre.pairLabelData S.ops S.ξ.treated (S.args z) S.Y₂ j d.1 d.2 = (S.args z).labelData X j d.1 d.2 :=
+    S.pairLabelData_eq_labelData z hX hXY hj hd
   have hregular : IsRegularData S.A.𝔫.cubeTest.hr (hXs'.stageLocalSeq S.A.hL S.A.𝔫 0) (S.ℓ.componentSupport X) (S.A.centre.chain.labelData X) (2 * (S.op n).aStar) := by
     rw [hcomp.labelData_eq]
     exact hcomp.regular 0 S.lt.le

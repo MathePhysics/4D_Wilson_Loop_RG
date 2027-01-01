@@ -138,8 +138,8 @@ theorem forSmall_widthDecay (B : OperationBase G) {δ : OperationConstants G B �
   rw [pow_two]
   exact mul_le_of_le_one_right hε.1.le hε.2
 
-/-- **The third field over the points of a family with the second link** (Core, `prop:membership-operation`, its third field; `lem:glued-admissible`, `lem:boundary-field-third`, `lem:cut-source-size`, `eq:third-constraint`): let the data `D_h` of the field of the chain be regular with the constant `a_⋆` in every treated component, let `v₀` and `A₀` be the gauges and the forms of the boxes, and let the pairs be those of an argument. For small couplings the glued pair of the second configuration and of the configuration `U₂` of the inner problem has a frame with the transformation `𝗄₂ = k₂ṽ⁻¹` and with values in `G^c`, which does not depend on the parameters of the field `𝐇₁`. In this frame the field is defined at all parameters of the pieces, and its constraint field and its source are small for the factors up to `16`. The field has its values in `𝔤^c`, in the units of the layers it is at most a multiple of `a_⋆ + ε_n + ρ₀(n)`, and near the boundary of `Y₁` it has the profile of the layers. -/
-theorem forSmall_thirdField [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) :
+/-- **The third field over the points of a family with the second link** (Core, `prop:membership-operation`, its third field; `lem:glued-admissible`, `lem:boundary-field-third`, `lem:cut-source-size`, `eq:third-constraint`): let the data `D_h` of the field of the chain be regular with the constant `a_⋆` in every treated component, let `v₀` and `A₀` be the gauges and the forms of the boxes, and let the pairs be those of an argument. For small couplings the glued pair of the second configuration and of the configuration `U₂` of the inner problem has a frame with the transformation `𝗄₂ = k₂ṽ⁻¹` and with values in `G^c`, which does not depend on the parameters of the field `𝐇₁`; it is bounded on `Y₂`, its transformation has `‖Ad_{𝗄₂}‖ ≤ 16` on the domain of the second link, and near the surface of `𝒲₂` its configuration is `e^{ia₀A}` with `a_h‖A‖ ≤ r_s` for a given `r_s > 0`. In this frame the field is defined at all parameters of the pieces, and its constraint field and its source are small for the factors up to `32`. The field has its values in `𝔤^c`, in the units of the layers it is at most a multiple of `a_⋆ + ε_n + ρ₀(n)`, and near the boundary of `Y₁` it has the profile of the layers. -/
+theorem forSmall_thirdField [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) {rs : ℝ} (hrs : 0 < rs) :
     ∃ (w₀ : ℕ) (e₀ : OperationConstants G B → ℕ) (D : OperationConstants G B → ℝ), (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ K.AreWalkNumbers w₀ → e₀ K.sizeFree ≤ K.e → S.A.E.label.ReadsCurrent → ∀ L : S.SecondLink,
       (∀ X ∈ S.ξ.treated, S.ℓ.IsBoxHalfRegular (S.op n) X S.A.𝔫 S.centre.oldField) →
       (∃ tΛ : ℝ, S.ℓ.IsSecondBoxes (S.op n) S.ξ.treated S.D.Y₂ ((1 + K.ν.βd) / 2) tΛ S.centre.base.toConfig L.h₀ L.v₀ L.A₀) →
@@ -150,9 +150,10 @@ theorem forSmall_thirdField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
       let H₁ : PairFrame N C.size → (Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) → Form1 N C.size := fun F s ↦ S.A.h𝒳.thirdField S.A.hL S.A.𝔫.toBoundaryParams S.D.Y₂ (pieceParameters S.D s).s₁ S.A.E.label V₀ F
       ∃ F : PairFrame N C.size, F.gauge = S.A.h𝒳.gluedGauge S.A.hL S.A.𝔫.toBoundaryParams S.D.Y₂ L.v₀ (L.k₂ ((y : ℂ) * Complex.I)) ∧ F.pairConfig = S.ℓ.cutPairConfig S.ops S.ξ.treated c₂ U₂ ∧
         (∀ μ x, F.pairEntry (C.spacing 0 : ℂ) μ x = S.ℓ.cutPairEntry S.ops S.ξ.treated S.A.𝔫.cubeTest.hG (S.ℓ.chainCutoff S.ops S.ξ.treated S.A.𝔫.cubeTest.eMc (11 / 2)) c₂ U₂ (current (C.spacing 0 : ℂ) S.A.𝔫.cubeTest.hG c₂) μ x) ∧
-        (∀ μ x, F.config μ x ∈ G.complexified) ∧ ∀ s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁),
-          (∀ b : ℝ, 1 ≤ b → b ≤ 16 →
-            (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (Cubes.shrink 1 S.D.Y₂) ∧
+        (∀ μ x, F.config μ x ∈ G.complexified) ∧ F.IsBoundedOn G ((C.pi n S.t.1.label.ord_le).unionSites S.D.Y₂) ∧ (∀ x ∈ S.setting₂.Y, ∀ X : Matrix (Fin N) (Fin N) ℂ, ‖Ad (F.gauge x) X‖ ≤ 16 * ‖X‖) ∧
+        (∃ A : Form1 N C.size, ∀ b ∈ bondsIn (S.ℓ.surfaceSites S.ops S.ξ.treated S.D.Y₂ S.A.𝔫.toBoundaryParams.eMc \ S.ℓ.chainNbhd S.ops S.ξ.treated 2), F.config b.1 b.2 = expMul (C.spacing 0 : ℂ) A 1 b.1 b.2 ∧ C.spacing ((S.op n).oldOrder n) * ‖A b.1 b.2‖ ≤ rs) ∧ ∀ s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁),
+          (∀ b : ℝ, 1 ≤ b → b ≤ 32 →
+            (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label.shrink (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (Cubes.shrink 1 S.D.Y₂) ∧
             (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsSmallCubeSource S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F b
               (S.A.h𝒳.smoothPairSource S.A.𝔫.toBoundaryParams S.A.hL F.pairConfig (F.pairEntry (C.spacing 0 : ℂ))) (S.ℓ.thirdFieldRows S.A.E.eW_le_eM S.ξ.treated V₀ F.pairConfig)) ∧
           (∀ μ x, H₁ F s μ x ∈ G.lieC) ∧
@@ -172,10 +173,11 @@ theorem forSmall_thirdField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
             (∀ μ x, F.config μ x ∈ G.complexified) ∧ F.IsBoundedOn G ((C.pi n S.t.1.label.ord_le).unionSites S.D.Y₂) ∧ (∀ x ∈ S.setting₂.Y, ∀ X : Matrix (Fin N) (Fin N) ℂ, ‖Ad (F.gauge x) X‖ ≤ 16 * ‖X‖) ∧
             (∃ A' : Form1 N C.size, ∀ x ∈ S.setting₂.Y, (∀ μ, x + unit C.size μ ∈ S.setting₂.Y) → (∀ X ∈ S.ξ.treated, x ∉ S.ℓ.treatedBox (S.op n).toOperationParams X ∧ ∀ μ, x + unit C.size μ ∉ S.ℓ.treatedBox (S.op n).toOperationParams X) →
               (∀ μ, F.config μ x = expMul (C.spacing 0 : ℂ) A' S.centre.base.toConfig μ x ∧ S.setting₂.D.spacingAt x * ‖A' μ x‖ ≤ 1) ∧ ∀ i, S.setting₂.D.spacingAt x ^ 2 * ‖gradU (C.spacing 0 : ℂ) S.centre.base.toConfig A' i x‖ ≤ 1) ∧
+            (∃ A : Form1 N C.size, ∀ b ∈ bondsIn (S.ℓ.surfaceSites S.ops S.ξ.treated S.D.Y₂ S.A.𝔫.toBoundaryParams.eMc \ S.ℓ.chainNbhd S.ops S.ξ.treated 2), F.config b.1 b.2 = expMul (C.spacing 0 : ℂ) A 1 b.1 b.2 ∧ C.spacing ((S.op n).oldOrder n) * ‖A b.1 b.2‖ ≤ rs) ∧
             ∀ s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁),
-              (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (Cubes.shrink 1 S.D.Y₂) ∧
+              (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label.shrink (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (Cubes.shrink 1 S.D.Y₂) ∧
               (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).DecaysFrom (S.ℓ.cutSourceNbhd S.ops S.ξ.treated) (F.config.cast (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).size_eq_N0) S.A.E.label.β (S.A.E.label.θ / 2) (D K * (S.aStar + a.ε n + S.Φ.ρ.ρ₀ n))
-                ((S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).cubeForce S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (S.A.h𝒳.smoothPairSource S.A.𝔫.toBoundaryParams S.A.hL F.pairConfig (F.pairEntry (C.spacing 0 : ℂ)))) := forSmall_gluedFrame B hβ hA₀
+                ((S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).cubeForce S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (S.A.h𝒳.smoothPairSource S.A.𝔫.toBoundaryParams S.A.hL F.pairConfig (F.pairEntry (C.spacing 0 : ℂ)))) := forSmall_gluedFrame B hβ hA₀ hrs
   obtain ⟨D₃, hD₃, Hc⟩ : ∃ D : OperationConstants G B → ℝ, (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ S.SecondLink → ∀ U₂ : Config N C.size, S.A.h𝒳.IsInnerConfig S.A.𝔫 S.A.hL S.centre.oldField U₂ →
         ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ (eW : ℕ) (hw : eW ≤ C.eM) (c : LBond (S.ℓ.toDomainSeq.reblock eW hw).toSeqDom), (C.cells c.scale c.2.1).centre ((S.ℓ.toDomainSeq.reblock eW hw).lbondSite c) ∈ S.Y₂ →
           S.ℓ.thirdFieldRows hw S.ξ.treated (S.centre.pairLabelData S.ops S.ξ.treated (S.args (y * Complex.I)) S.Y₂) (S.ℓ.cutPairConfig S.ops S.ξ.treated (S.config₂ (y * Complex.I)) U₂) c ∈ G.lieC ∧
@@ -191,8 +193,8 @@ theorem forSmall_thirdField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
   have hD₀ (K : OperationConstants G B) : 0 < D K := by
     have h₁ : 0 ≤ 16 * (K.Wc.C₁₉ * (8 * c₁ K * (E₀ K * (16 * D₃ K)) + E₀ K * D₂ K)) := mul_nonneg (by norm_num) (mul_nonneg K.Wc.C₁₉_nonneg (add_nonneg (mul_nonneg (mul_nonneg (by norm_num) (hc₁₀ K)) (mul_nonneg (hE₀₀ K).le (mul_nonneg (by norm_num) (hD₃ K).le))) (mul_nonneg (hE₀₀ K).le (hD₂ K).le)))
     linarith only [hD K, h₁]
-  have hE₁ (K : OperationConstants G B) : 0 < 16 * E₀ K * (16 * D₃ K + D₂ K) := mul_pos (mul_pos (by norm_num) (hE₀₀ K)) (add_pos (mul_pos (by norm_num) (hD₃ K)) (hD₂ K))
-  obtain ⟨τ₁, hτ₁⟩ : ∃ τ₁ : OperationConstants G B → ℝ, ∀ K, τ₁ K = min (K.Wc.c₁₂ / (16 * E₀ K * (16 * D₃ K + D₂ K))) 1 := ⟨_, fun _ ↦ rfl⟩
+  have hE₁ (K : OperationConstants G B) : 0 < 32 * E₀ K * (16 * D₃ K + D₂ K) := mul_pos (mul_pos (by norm_num) (hE₀₀ K)) (add_pos (mul_pos (by norm_num) (hD₃ K)) (hD₂ K))
+  obtain ⟨τ₁, hτ₁⟩ : ∃ τ₁ : OperationConstants G B → ℝ, ∀ K, τ₁ K = min (K.Wc.c₁₂ / (32 * E₀ K * (16 * D₃ K + D₂ K))) 1 := ⟨_, fun _ ↦ rfl⟩
   have hδ (K : OperationConstants G B) : 0 < τ₁ K / 3 := by rw [hτ₁]; exact div_pos (lt_min (div_pos K.Wc.c₁₂_pos (hE₁ K)) one_pos) (by norm_num)
   obtain ⟨Ξ, hΞ⟩ : ∃ Ξ : OperationConstants G B → ℝ, ∀ K, Ξ K = boundaryFieldConst B.L K.Wc.C₁₉ (K.Wc.δ / 4) * E₀ K * (D₃ K + D₂ K) := ⟨_, fun _ ↦ rfl⟩
   have hΞ₀ (K : OperationConstants G B) : 0 ≤ Ξ K := by rw [hΞ]; exact mul_nonneg (mul_nonneg (boundaryFieldConst_nonneg B.L K.Wc.C₁₉_nonneg (K.Wc.δ / 4)) (hE₀₀ K).le) (add_pos (hD₃ K) (hD₂ K)).le
@@ -228,38 +230,40 @@ theorem forSmall_thirdField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
   have hσq : σ = D₂ K * q := by rw [hσ, hq]
   have hσ₀ : 0 ≤ σ := by rw [hσq]; exact mul_nonneg (hD₂ K).le hq₀
   have hc₁₂ : S.A.E.label.c₁₂ = K.Wc.c₁₂ := hsup.label.c₁₂_eq
-  have hsmall (b : ℝ) (hb₀ : 0 ≤ b) (hb : b ≤ 16) : b * Real.exp (112 * S.A.κ) * (16 * r₀ + σ) ≤ S.A.E.label.c₁₂ := by
+  have hsmall (b : ℝ) (hb₀ : 0 ≤ b) (hb : b ≤ 32) : b * Real.exp (112 * S.A.κ) * (16 * r₀ + σ) ≤ S.A.E.label.c₁₂ := by
     have h₁ : 16 * r₀ + σ ≤ (16 * D₃ K + D₂ K) * q := by rw [hσq]; linarith only [hrq]
-    have h₂ : q ≤ K.Wc.c₁₂ / (16 * E₀ K * (16 * D₃ K + D₂ K)) := hqτ.trans (by rw [hτ₁]; exact min_le_left _ _)
-    have h₃ : 16 * E₀ K * (16 * D₃ K + D₂ K) * q ≤ K.Wc.c₁₂ := (le_div_iff₀' (hE₁ K)).1 h₂
-    have h₄ : b * E₀ K * (16 * r₀ + σ) ≤ 16 * E₀ K * ((16 * D₃ K + D₂ K) * q) := mul_le_mul (mul_le_mul_of_nonneg_right hb hE₀K.le) h₁ (add_nonneg (mul_nonneg (by norm_num) hr₀) hσ₀) (mul_nonneg (by norm_num) hE₀K.le)
+    have h₂ : q ≤ K.Wc.c₁₂ / (32 * E₀ K * (16 * D₃ K + D₂ K)) := hqτ.trans (by rw [hτ₁]; exact min_le_left _ _)
+    have h₃ : 32 * E₀ K * (16 * D₃ K + D₂ K) * q ≤ K.Wc.c₁₂ := (le_div_iff₀' (hE₁ K)).1 h₂
+    have h₄ : b * E₀ K * (16 * r₀ + σ) ≤ 32 * E₀ K * ((16 * D₃ K + D₂ K) * q) := mul_le_mul (mul_le_mul_of_nonneg_right hb hE₀K.le) h₁ (add_nonneg (mul_nonneg (by norm_num) hr₀) hσ₀) (mul_nonneg (by norm_num) hE₀K.le)
     rw [hκE, hc₁₂]
     linarith only [h₃, h₄]
   -- the frame
-  obtain ⟨F, hFg, hFc, hFe, hFm, hFB, hFA, ⟨A', hFO⟩, hFs⟩ : ∃ F : PairFrame N C.size, F.gauge = S.A.h𝒳.gluedGauge S.A.hL S.A.𝔫.toBoundaryParams S.D.Y₂ L.v₀ (L.k₂ ((y : ℂ) * Complex.I)) ∧ F.pairConfig = S.ℓ.cutPairConfig S.ops S.ξ.treated c₂ U₂ ∧
+  obtain ⟨F, hFg, hFc, hFe, hFm, hFB, hFA, ⟨A', hFO⟩, hFS, hFs⟩ : ∃ F : PairFrame N C.size, F.gauge = S.A.h𝒳.gluedGauge S.A.hL S.A.𝔫.toBoundaryParams S.D.Y₂ L.v₀ (L.k₂ ((y : ℂ) * Complex.I)) ∧ F.pairConfig = S.ℓ.cutPairConfig S.ops S.ξ.treated c₂ U₂ ∧
             (∀ μ x, F.pairEntry (C.spacing 0 : ℂ) μ x = S.ℓ.cutPairEntry S.ops S.ξ.treated S.A.𝔫.cubeTest.hG (S.ℓ.chainCutoff S.ops S.ξ.treated S.A.𝔫.cubeTest.eMc (11 / 2)) c₂ U₂ (current (C.spacing 0 : ℂ) S.A.𝔫.cubeTest.hG c₂) μ x) ∧
             (∀ μ x, F.config μ x ∈ G.complexified) ∧ F.IsBoundedOn G ((C.pi n S.t.1.label.ord_le).unionSites S.D.Y₂) ∧ (∀ x ∈ S.setting₂.Y, ∀ X : Matrix (Fin N) (Fin N) ℂ, ‖Ad (F.gauge x) X‖ ≤ 16 * ‖X‖) ∧
             (∃ A' : Form1 N C.size, ∀ x ∈ S.setting₂.Y, (∀ μ, x + unit C.size μ ∈ S.setting₂.Y) → (∀ X ∈ S.ξ.treated, x ∉ S.ℓ.treatedBox (S.op n).toOperationParams X ∧ ∀ μ, x + unit C.size μ ∉ S.ℓ.treatedBox (S.op n).toOperationParams X) →
               (∀ μ, F.config μ x = expMul (C.spacing 0 : ℂ) A' S.centre.base.toConfig μ x ∧ S.setting₂.D.spacingAt x * ‖A' μ x‖ ≤ 1) ∧ ∀ i, S.setting₂.D.spacingAt x ^ 2 * ‖gradU (C.spacing 0 : ℂ) S.centre.base.toConfig A' i x‖ ≤ 1) ∧
+            (∃ A : Form1 N C.size, ∀ b ∈ bondsIn (S.ℓ.surfaceSites S.ops S.ξ.treated S.D.Y₂ S.A.𝔫.toBoundaryParams.eMc \ S.ℓ.chainNbhd S.ops S.ξ.treated 2), F.config b.1 b.2 = expMul (C.spacing 0 : ℂ) A 1 b.1 b.2 ∧ C.spacing ((S.op n).oldOrder n) * ‖A b.1 b.2‖ ≤ rs) ∧
             ∀ s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁),
-              (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (Cubes.shrink 1 S.D.Y₂) ∧
+              (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label.shrink (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (Cubes.shrink 1 S.D.Y₂) ∧
               (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).DecaysFrom (S.ℓ.cutSourceNbhd S.ops S.ξ.treated) (F.config.cast (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).size_eq_N0) S.A.E.label.β (S.A.E.label.θ / 2) (D₂ K * (S.aStar + a.ε n + S.Φ.ρ.ρ₀ n))
                 ((S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).cubeForce S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (S.A.h𝒳.smoothPairSource S.A.𝔫.toBoundaryParams S.A.hL F.pairConfig (F.pairEntry (C.spacing 0 : ℂ)))) :=
     Hg hW hread L hreg hbox hA y hy
-  refine ⟨F, hFg, hFc, hFe, hFm, fun s hs ↦ ?_⟩
-  obtain ⟨hdef, h𝔧⟩ : (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (Cubes.shrink 1 S.D.Y₂) ∧
+  refine ⟨F, hFg, hFc, hFe, hFm, hFB, hFA, hFS, fun s hs ↦ ?_⟩
+  obtain ⟨hdef', h𝔧⟩ : (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label.shrink (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (Cubes.shrink 1 S.D.Y₂) ∧
       (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).DecaysFrom (S.ℓ.cutSourceNbhd S.ops S.ξ.treated) (F.config.cast (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).size_eq_N0) S.A.E.label.β (S.A.E.label.θ / 2) σ ((S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).cubeForce S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (S.A.h𝒳.smoothPairSource S.A.𝔫.toBoundaryParams S.A.hL F.pairConfig (F.pairEntry (C.spacing 0 : ℂ)))) := by
     rw [hσ]
     exact hFs s hs
+  have hdef : (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (Cubes.shrink 1 S.D.Y₂) := hdef'.of_shrink
   have hsub : ((C.pi n S.t.1.label.ord_le).unionSites (CubeSystem.fieldCubes (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁)) ⊆ S.Y₂ := CubeGrid.unionSites_mono (hdef.parameters.fieldCubes_subset.trans (union_subset inter_subset_left (Cubes.shrink_subset 1 S.D.Y₂)))
   have hFB' : F.IsBoundedOn G ((C.pi n S.t.1.label.ord_le).unionSites (CubeSystem.fieldCubes (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁)) := hFB.mono hsub
   have h𝔟 : ∀ b : LBond (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).toSeqDom, (C.cells b.scale b.2.1).centre ((S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).lbondSite b) ∈ ((C.pi n S.t.1.label.ord_le).unionSites (CubeSystem.fieldCubes (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁)) → (S.ℓ.thirdFieldRows S.A.E.eW_le_eM S.ξ.treated V₀ F.pairConfig) b ∈ G.lieC ∧ b.ac * ‖(S.ℓ.thirdFieldRows S.A.E.eW_le_eM S.ξ.treated V₀ F.pairConfig) b‖ ≤ r₀ := fun b hb ↦ by
     rw [hr, hFc]
     exact Hc L U₂ (Hi hreg).2 y hy S.A.E.eW S.A.E.eW_le_eM b (hsub hb)
-  have hdata (b : ℝ) (hb₀ : 0 ≤ b) (hb : b ≤ 16) : (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsSmallCubeSource S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F b (S.A.h𝒳.smoothPairSource S.A.𝔫.toBoundaryParams S.A.hL F.pairConfig (F.pairEntry (C.spacing 0 : ℂ))) (S.ℓ.thirdFieldRows S.A.E.eW_le_eM S.ξ.treated V₀ F.pairConfig) :=
+  have hdata (b : ℝ) (hb₀ : 0 ≤ b) (hb : b ≤ 32) : (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsSmallCubeSource S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F b (S.A.h𝒳.smoothPairSource S.A.𝔫.toBoundaryParams S.A.hL F.pairConfig (F.pairEntry (C.spacing 0 : ℂ))) (S.ℓ.thirdFieldRows S.A.E.eW_le_eM S.ξ.treated V₀ F.pairConfig) :=
     DomainSeq.IsSmallCubeSource.of_isBoundedOn hFB' h𝔟 h𝔧 hb₀ hr₀ (hsmall b hb₀ hb)
   have hH : H₁ F s = (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).paramCubeSourceField S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (S.A.h𝒳.smoothPairSource S.A.𝔫.toBoundaryParams S.A.hL F.pairConfig (F.pairEntry (C.spacing 0 : ℂ))) (S.ℓ.thirdFieldRows S.A.E.eW_le_eM S.ξ.treated V₀ F.pairConfig) := rfl
-  refine ⟨fun b hb hb' ↦ ⟨hdef, hdata b (zero_le_one.trans hb) hb'⟩, fun μ x ↦ ?_, fun b hb ↦ ?_, fun x hx hxY hxY' ↦ ?_⟩
+  refine ⟨fun b hb hb' ↦ ⟨hdef', hdata b (zero_le_one.trans hb) hb'⟩, fun μ x ↦ ?_, fun b hb ↦ ?_, fun x hx hxY hxY' ↦ ?_⟩
   · -- the values
     rw [hH]
     by_cases hx : x ∈ ((C.pi n S.t.1.label.ord_le).unionSites (CubeSystem.fieldCubes (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁))

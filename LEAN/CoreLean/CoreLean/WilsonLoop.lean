@@ -325,6 +325,7 @@ public import CoreLean.WilsonLoop.Core.BondDivergence
 public import CoreLean.WilsonLoop.Core.BondDivergenceBridge
 public import CoreLean.WilsonLoop.Core.BondLiftAdjoint
 public import CoreLean.WilsonLoop.Core.BondLiftCovariance
+public import CoreLean.WilsonLoop.Core.BondLiftHolomorphic
 public import CoreLean.WilsonLoop.Core.BondLiftLocality
 public import CoreLean.WilsonLoop.Core.BondLocalMap
 public import CoreLean.WilsonLoop.Core.BondLocalMapComp
@@ -1074,6 +1075,7 @@ public import CoreLean.WilsonLoop.Core.CubeProblem
 public import CoreLean.WilsonLoop.Core.CubeProblemSymm
 public import CoreLean.WilsonLoop.Core.CubeRadii
 public import CoreLean.WilsonLoop.Core.CubeSourceFieldOnSupport
+public import CoreLean.WilsonLoop.Core.CubeSourceHolomorphic
 public import CoreLean.WilsonLoop.Core.CubeStepTest
 public import CoreLean.WilsonLoop.Core.CubeSupportParent
 public import CoreLean.WilsonLoop.Core.CubeSystemMargins
@@ -1134,6 +1136,7 @@ public import CoreLean.WilsonLoop.Core.CutAffineField
 public import CoreLean.WilsonLoop.Core.CutSequence
 public import CoreLean.WilsonLoop.Core.CutSource
 public import CoreLean.WilsonLoop.Core.CutSourceForms
+public import CoreLean.WilsonLoop.Core.CutSourceHolomorphic
 public import CoreLean.WilsonLoop.Core.CutSourceLiftPart
 public import CoreLean.WilsonLoop.Core.CutSourceRegion
 public import CoreLean.WilsonLoop.Core.CutSourceSizes
@@ -2618,8 +2621,10 @@ public import CoreLean.WilsonLoop.Core.OperationArgumentLinks
 public import CoreLean.WilsonLoop.Core.OperationAverageFailure
 public import CoreLean.WilsonLoop.Core.OperationBareDensity
 public import CoreLean.WilsonLoop.Core.OperationBaseCurrent
+public import CoreLean.WilsonLoop.Core.OperationBoxPair
 public import CoreLean.WilsonLoop.Core.OperationBoxesDefined
 public import CoreLean.WilsonLoop.Core.OperationChain
+public import CoreLean.WilsonLoop.Core.OperationConstraintHolomorphic
 public import CoreLean.WilsonLoop.Core.OperationCouplings
 public import CoreLean.WilsonLoop.Core.OperationExpansion
 public import CoreLean.WilsonLoop.Core.OperationExponent
@@ -2777,6 +2782,8 @@ public import CoreLean.WilsonLoop.Core.PairRadiusSmallness
 public import CoreLean.WilsonLoop.Core.PairRealPointAverages
 public import CoreLean.WilsonLoop.Core.PairSecondMoment
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
+public import CoreLean.WilsonLoop.Core.PairSourceHolomorphic
+public import CoreLean.WilsonLoop.Core.PairSourceOnSupport
 public import CoreLean.WilsonLoop.Core.PairSpace
 public import CoreLean.WilsonLoop.Core.PairSpaceBridge
 public import CoreLean.WilsonLoop.Core.PairSpaceChart
@@ -2814,6 +2821,8 @@ public import CoreLean.WilsonLoop.Core.ParameterFieldOnCubes
 public import CoreLean.WilsonLoop.Core.ParameterFieldOnSupport
 public import CoreLean.WilsonLoop.Core.ParameterFieldReal
 public import CoreLean.WilsonLoop.Core.ParameterLocalisation
+public import CoreLean.WilsonLoop.Core.ParameterSourceHolomorphic
+public import CoreLean.WilsonLoop.Core.ParameterSourceUniform
 public import CoreLean.WilsonLoop.Core.ParentGrid
 public import CoreLean.WilsonLoop.Core.PartialCovariance
 public import CoreLean.WilsonLoop.Core.PartialPolarisation

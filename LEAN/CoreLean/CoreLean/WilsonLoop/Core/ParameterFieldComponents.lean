@@ -244,7 +244,7 @@ theorem force_restrict (h : E.IsDefinedAt ∅ σ s Φ) (hK : K ⊆ σ)
   have hadm := h.adm
   rw [← Quad.move_zero_eq Φ] at hadm
   have h' := (E.splitSrc ∅ σ h.cells Φ.U _ h.lie h.skew hadm K' (fun c ↦ s c)
-    (fun c ↦ h.norm_lt c c.prop) (fun _ _ ↦ Set.disjoint_empty _) hsplit 0 𝔧).1
+    (fun c ↦ h.norm_lt c c.prop) (region T m n ∅ (finT K')) (Or.inl ⟨rfl, fun _ _ ↦ Set.disjoint_empty _, hsplit⟩) 0 𝔧).1
   rw [Quad.move_zero_eq] at h'
   exact h'
 
@@ -274,7 +274,7 @@ theorem sourceSolution_restrict (h : E.IsDefinedAt ∅ σ s Φ) (hK : K ⊆ σ)
   have hadm := h.adm
   rw [← Quad.move_zero_eq Φ] at hadm
   have h' := (E.splitSrc ∅ σ h.cells Φ.U _ h.lie h.skew hadm K' (fun c ↦ s c)
-    (fun c ↦ h.norm_lt c c.prop) (fun _ _ ↦ Set.disjoint_empty _) hsplit 𝔟 𝔧).2
+    (fun c ↦ h.norm_lt c c.prop) (region T m n ∅ (finT K')) (Or.inl ⟨rfl, fun _ _ ↦ Set.disjoint_empty _, hsplit⟩) 𝔟 𝔧).2
   rw [Quad.move_zero_eq] at h'
   have hle := h𝔟.le
   rw [one_mul] at hle

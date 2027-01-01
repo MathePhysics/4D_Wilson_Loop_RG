@@ -100,10 +100,11 @@ theorem pf_small_le {Lr β κp k c₁₂ B' C₇ CTr BT cTr a₅ rJ x : ℝ} (hL
     (by rw [zero_mul]; exact hD0) le_rfl (by rw [zero_mul]; exact hD0) le_rfl (le_of_eq (mul_zero _).symm) le_rfl
     (by simp) hΓ hL0 hD0 g1 g1' g2 g3 g5 g6).2.2.2.2.2.2.1 x hx hxD
 
-/-- **The function with a source on a set of cubes which is separated from the others is that of these cubes**
-(`prop:parameter-field`(iv), (vii)).  Let `σ ⊆ σ₀`, let the cubes of `Y_c` and of `σ` split `Y(σ₀)`, and let `C` be
-their union.  The restrictions to `C` of the force `G̃(s)𝔧` and of the function formed with this force, for the
-parameters `q` on `σ₀`, are the force and the function which are formed with `σ` and with `q` on `σ`; for the
+/-- **The function with a source on a set of cubes which is separated from the others, or on the others of which the
+parameters vanish, is that of these cubes** (`prop:parameter-field`(iv), (vii)).  Let `σ ⊆ σ₀`.  Either the cubes of
+`Y_c` and of `σ` split `Y(σ₀)`, and `X` is their union, or the parameters vanish on the cubes of `σ₀` which are not in
+`σ`, and `X` is the torus.  The restrictions to `X` of the force `G̃(s)𝔧` and of the function formed with this force, for
+the parameters `q` on `σ₀`, are the force and the function which are formed with `σ` and with `q` on `σ`; for the
 functions the data and the two forces are to be small. -/
 def PFSplitSrc {G : GaugeGroup N} (hG : G.LieInput) (m n : ℕ) (Yc : Set Torus) (κp β ccube cE γ : ℝ)
     (RX : ℕ) {IH I0 IT : Type} (ωH : IH → RWalk hD RW) (KH : IH → Quad S N → (LBond S → Mat) →L[ℂ] F1)
@@ -114,22 +115,23 @@ def PFSplitSrc {G : GaugeGroup N} (hG : G.LieInput) (m n : ℕ) (Yc : Set Torus)
     Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) (YSigma (S := S) m n Yc σ₀)
       (Quad.move U v) →
   ∀ (σ : Finset σ₀) (q : σ₀ → ℂ), (∀ i, ‖q i‖ < Real.exp κp) →
-    (∀ c ∈ paramCubes (S := S) m n Yc, Disjoint (cell (piSide (S := S) m n) c) Yc) →
-    SplitBy (hD := hD) (RW := RW) (YSigma (S := S) m n Yc σ₀) (YSigma (S := S) m n Yc (finT σ)) →
+  ∀ X : Set Torus, (X = Yc ∪ ⋃ c ∈ (finT σ : Set Torus), cell (piSide (S := S) m n) c ∧
+      (∀ c ∈ paramCubes (S := S) m n Yc, Disjoint (cell (piSide (S := S) m n) c) Yc) ∧
+      SplitBy (hD := hD) (RW := RW) (YSigma (S := S) m n Yc σ₀) (YSigma (S := S) m n Yc (finT σ))) ∨
+      (X = Set.univ ∧ ∀ i ∉ σ, q i = 0) →
   ∀ (𝔟 : LBond S → Mat) (𝔧 : F1),
-    let C : Set Torus := Yc ∪ ⋃ c ∈ (finT σ : Set Torus), cell (piSide (S := S) m n) c
     let Φ := Quad.move U v
     let f := (paramTripleOps hG (ZSigma hD m n Yc σ₀) m n Yc ωH KH ω0 K0 ωT KT (extendParam σ₀ q) Φ).green
       (retainedTripleCompress hG _ 𝔧)
     let q' : finT σ → ℂ := fun c => q ⟨c.val, finT_sub σ c.prop⟩
     let f' := (paramTripleOps hG (ZSigma hD m n Yc (finT σ)) m n Yc ωH KH ω0 K0 ωT KT
       (extendParam (finT σ) q') Φ).green (retainedTripleCompress hG _ 𝔧)
-    formP C f.val = f'.val ∧
+    formP X f.val = f'.val ∧
     ((∀ c : LBond S, c.1.2.1 ∈ ZSigma hD m n Yc σ₀ → 𝔟 c ∈ G.lieC) →
     Real.exp (112 * κp) * (retainedTripleSetLayerNorm (ZSigma hD m n Yc σ₀) (fun _ => 1)
       (rowsOf (ZSigma hD m n Yc σ₀) 𝔟) + landauFieldNorm Φ.U (fun _ => 1) f.val) ≤ c₁₂ →
     Real.exp (112 * κp) * landauFieldNorm Φ.U (fun _ => 1) f'.val ≤ c₁₂ →
-    formP C (paramFieldSrc hG m n Yc σ₀ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ₀ q) Φ
+    formP X (paramFieldSrc hG m n Yc σ₀ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ₀ q) Φ
         (rowsOf (ZSigma hD m n Yc σ₀) 𝔟) f).val =
       (paramFieldSrc hG m n Yc (finT σ) ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam (finT σ) q') Φ
         (rowsOf (ZSigma hD m n Yc (finT σ)) 𝔟) f').val)
@@ -228,10 +230,46 @@ theorem pf_splitSrc (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 28 
       (retainedLinearisingRadius S.L c₄ κ κ' B') a₅) :
     PFSplitSrc hG m n Yc κp β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ (retainedLinearisingRadius S.L c₄ κ κ' B') a₅ := by
   classical
-  intro σ₀ hσ₀ U v hv hskew hadm σ q hq hYc hsplit 𝔟 𝔧 C Φ f q' f'
+  intro σ₀ hσ₀ U v hv hskew hadm σ q hq X hX 𝔟 𝔧 Φ f q' f'
   have hL0 : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
   have hγC := pf_gammaC (Lr := S.L) hL0 hγ0 hBT1 hBB hB'k hcTr ha5 hCTr hC7 hC71 hc₁₂
     g1 g1' g2 g3 g5 g6 hγE
+  rcases hX with ⟨hXC, hYc, hsplit⟩ | ⟨hXu, hzero⟩
+  swap
+  · -- the parameters vanish on the other cubes
+    have key : f.val = f'.val ∧
+        (landauFieldNorm Φ.U (fun _ => 1) ((paramTripleOps hG (ZSigma hD m n Yc σ₀) m n Yc ωH KH ω0 K0 ωT KT (extendParam σ₀ q) Φ).H₀
+            (rowsOf (ZSigma hD m n Yc σ₀) 𝔟)).val ≤ a₅ → landauFieldNorm Φ.U (fun _ => 1) f.val ≤ a₅ / 4 →
+        (paramFieldSrc hG m n Yc σ₀ ωH KH ω0 K0 ωT KT (retainedLinearisingRadius S.L c₄ κ κ' B') a₅ (extendParam σ₀ q) Φ
+            (rowsOf (ZSigma hD m n Yc σ₀) 𝔟) f).val =
+          (paramFieldSrc hG m n Yc (finT σ) ωH KH ω0 K0 ωT KT (retainedLinearisingRadius S.L c₄ κ κ' B') a₅
+            (extendParam (finT σ) q') Φ (rowsOf (ZSigma hD m n Yc (finT σ)) 𝔟) f').val) :=
+      paramFieldSrc_mono hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf hHL hHV
+        hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hHread h0read hwep h28 hloc hinst hBpos hBT P hGeo hPm hR' hc512
+        hc2 hcP1 hcP2 hcA1 hcA2 hc6 hγ0 hγC ha₅ h4 (finT_sub σ) hσ₀ hv hskew hadm hq
+        (fun c hc => hzero c (fun h => hc ((mem_finT σ c).2 h))) (rowsOf (ZSigma hD m n Yc σ₀) 𝔟) 𝔧
+    have hformX (A : F1) : formP X A = A := by
+      rw [hXu]
+      exact funext fun μ => funext fun x => ite_eq_left (Set.mem_univ _)
+    refine ⟨by rw [hformX, key.1], fun h𝔟 hE _ => ?_⟩
+    have hE0 : 0 ≤ Real.exp (112 * κp) := (Real.exp_pos (112 * κp)).le
+    have hnf : 0 ≤ landauFieldNorm Φ.U (fun _ => 1) f.val := landauFieldNorm_nonneg Φ.U (fun _ => 1) (fun _ => zero_le_one) f.val
+    have hx : 0 ≤ Real.exp (112 * κp) * retainedTripleSetLayerNorm (ZSigma hD m n Yc σ₀) (fun _ => 1) (rowsOf (ZSigma hD m n Yc σ₀) 𝔟) :=
+      mul_nonneg hE0 (layerNorm_nonneg' (ZSigma hD m n Yc σ₀) (rowsOf (ZSigma hD m n Yc σ₀) 𝔟))
+    have hy : 0 ≤ Real.exp (112 * κp) * landauFieldNorm Φ.U (fun _ => 1) f.val := mul_nonneg hE0 hnf
+    rw [mul_add] at hE
+    obtain ⟨-, -, -, -, -, -, -, -, -, hball, -⟩ := hPF σ₀ hσ₀ U q v hv hskew hadm hq
+    have hf : landauFieldNorm Φ.U (fun _ => 1) f.val ≤ a₅ / 64 :=
+      pf_small_le (Lr := S.L) hL0 hBT1 hBB hB'k hcTr ha5 hCTr hC7 hC71 hc₁₂ g1 g1' g2 g3 g5 g6 hnf
+        (by rw [mul_comm]; linarith only [hE, hx])
+    have hnb : Real.exp (112 * κp) * retainedTripleSetLayerNorm (ZSigma hD m n Yc σ₀) (fun _ => 1) (rowsOf (ZSigma hD m n Yc σ₀) 𝔟) ≤ c₁₂ := by
+      linarith only [hE, hy]
+    have hB : landauFieldNorm Φ.U (fun _ => 1) ((paramTripleOps hG (ZSigma hD m n Yc σ₀) m n Yc ωH KH ω0 K0 ωT KT (extendParam σ₀ q) Φ).H₀
+        (rowsOf (ZSigma hD m n Yc σ₀) 𝔟)).val ≤ a₅ :=
+      (hball (rowsOf (ZSigma hD m n Yc σ₀) 𝔟) (fun c => h𝔟 c.val c.prop) hnb).1
+    exact (hformX _).trans (key.2 hB (by linarith only [hf, ha₅]))
+  subst hXC
+  set C : Set Torus := Yc ∪ ⋃ c ∈ (finT σ : Set Torus), cell (piSide (S := S) m n) c
   -- the parameters `q₁` which are `q` on `σ` and zero on the other cubes
   set q₁ : σ₀ → ℂ := fun c => if c ∈ σ then q c else 0 with hq₁
   have hq₁n : ∀ c, ‖q₁ c‖ < Real.exp κp := fun c => by

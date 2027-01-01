@@ -135,8 +135,8 @@ theorem OperationFamily.SecondLink.exists_secondCurrentForms [ConnectedSpace G.c
   rw [← hW]
   exact current_congr_of_eqOnBondsIn (C.spacing 0 : ℂ) B.hG hWW (b := b.1) (innerBondsIn_mono ((secondSetting_Y_subset_firstSetting_Y hD₂₃).trans (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites S.D.Y₃)).Y_subset_X) hb)
 
-/-- **The frame of the glued pair of an operation, with the decay of its source** (Core, `lem:glued-admissible`, `lem:cut-source-size`): let the data `D_h` of the field of the chain be regular with the constant `a_⋆` in every treated component, let `v₀` and `A₀` be the gauges and the forms of the boxes, and let the pairs be those of an argument. For small couplings the glued pair has a frame with the transformation `k₂ṽ⁻¹` and with values in `G^c`, which is bounded on `Y₂`, and its configuration is off the boxes a small move `e^{ia₀A'}` of the base; the third field is defined in it for all parameters of the polydisc; and its source decays with the distance from the surface of `𝒲₂`, with a number of at most `D(a_⋆ + ε_n + ρ_{0,n})`. -/
-theorem forSmall_gluedFrame [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) :
+/-- **The frame of the glued pair of an operation, with the decay of its source** (Core, `lem:glued-admissible`, `lem:cut-source-size`): let the data `D_h` of the field of the chain be regular with the constant `a_⋆` in every treated component, let `v₀` and `A₀` be the gauges and the forms of the boxes, and let the pairs be those of an argument. For small couplings the glued pair has a frame with the transformation `k₂ṽ⁻¹` and with values in `G^c`, which is bounded on `Y₂`, and its configuration is off the boxes a small move `e^{ia₀A'}` of the base and near the surface of `𝒲₂` a move `e^{ia₀A}` of the trivial configuration, with `a_h‖A‖ ≤ r_s` for a given `r_s > 0`; the third field is defined in it for all parameters of the polydisc, also for the smaller local domains; and its source decays with the distance from the surface of `𝒲₂`, with a number of at most `D(a_⋆ + ε_n + ρ_{0,n})`. -/
+theorem forSmall_gluedFrame [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) {rs : ℝ} (hrs : 0 < rs) :
     ∃ (w₀ : ℕ) (D : OperationConstants G B → ℝ), (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ K.AreWalkNumbers w₀ → S.A.E.label.ReadsCurrent → ∀ L : S.SecondLink,
       (∀ X ∈ S.ξ.treated, S.ℓ.IsBoxHalfRegular (S.op n) X S.A.𝔫 S.centre.oldField) →
       (∃ tΛ : ℝ, S.ℓ.IsSecondBoxes (S.op n) S.ξ.treated S.D.Y₂ ((1 + K.ν.βd) / 2) tΛ S.centre.base.toConfig L.h₀ L.v₀ L.A₀) →
@@ -148,8 +148,9 @@ theorem forSmall_gluedFrame [ConnectedSpace G.carrier] (B : OperationBase G) (h�
         (∀ μ x, F.config μ x ∈ G.complexified) ∧ F.IsBoundedOn G ((C.pi n S.t.1.label.ord_le).unionSites S.D.Y₂) ∧ (∀ x ∈ S.setting₂.Y, ∀ X : Matrix (Fin N) (Fin N) ℂ, ‖Ad (F.gauge x) X‖ ≤ 16 * ‖X‖) ∧
         (∃ A' : Form1 N C.size, ∀ x ∈ S.setting₂.Y, (∀ μ, x + unit C.size μ ∈ S.setting₂.Y) → (∀ X ∈ S.ξ.treated, x ∉ S.ℓ.treatedBox (S.op n).toOperationParams X ∧ ∀ μ, x + unit C.size μ ∉ S.ℓ.treatedBox (S.op n).toOperationParams X) →
           (∀ μ, F.config μ x = expMul (C.spacing 0 : ℂ) A' S.centre.base.toConfig μ x ∧ S.setting₂.D.spacingAt x * ‖A' μ x‖ ≤ 1) ∧ ∀ i, S.setting₂.D.spacingAt x ^ 2 * ‖gradU (C.spacing 0 : ℂ) S.centre.base.toConfig A' i x‖ ≤ 1) ∧
+        (∃ A : Form1 N C.size, ∀ b ∈ bondsIn (S.ℓ.surfaceSites S.ops S.ξ.treated S.D.Y₂ S.A.𝔫.toBoundaryParams.eMc \ S.ℓ.chainNbhd S.ops S.ξ.treated 2), F.config b.1 b.2 = expMul (C.spacing 0 : ℂ) A 1 b.1 b.2 ∧ C.spacing ((S.op n).oldOrder n) * ‖A b.1 b.2‖ ≤ rs) ∧
         ∀ s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁),
-          (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (Cubes.shrink 1 S.D.Y₂) ∧
+          (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label.shrink (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (Cubes.shrink 1 S.D.Y₂) ∧
           (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).DecaysFrom (S.ℓ.cutSourceNbhd S.ops S.ξ.treated) (F.config.cast (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).size_eq_N0) S.A.E.label.β (S.A.E.label.θ / 2) (D K * (S.aStar + a.ε n + S.Φ.ρ.ρ₀ n))
             ((S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).cubeForce S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F (S.A.h𝒳.smoothPairSource S.A.𝔫.toBoundaryParams S.A.hL F.pairConfig (F.pairEntry (C.spacing 0 : ℂ)))) := by
   have hL₀ : 0 < B.L := (by norm_num : 0 < 28).trans_le B.hL
@@ -166,7 +167,7 @@ theorem forSmall_gluedFrame [ConnectedSpace G.carrier] (B : OperationBase G) (h�
       (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).DecaysFrom (ℓ.cutSourceNbhd P 𝒳) (F.config.cast (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).size_eq_N0) E.label.β (E.label.θ / 2) (E.label.sourceConst * Real.exp (16 * κ) * (9 * (C₃₉ * (α + r + γ))))
       ((ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).cubeForce E.label (ℓ.labelFieldCentre 𝒳 Y₂) s F (h𝒳.pairSource 𝔟 hL θ θ₁ F.pairConfig (F.pairEntry (C.spacing 0 : ℂ)))) :=
     exists_decaysFrom_pairSource G (L := B.L) ((by norm_num : 3 ≤ 28).trans B.hL)
-  have HS (K : OperationConstants G B) : ∃ c > (0 : ℝ), ∀ t α γ₀ : ℝ, t ≤ c → α ≤ c → γ₀ ≤ c → A₀.IsSmall B.L (200 * B.L) K.Wc.w (min K.Wc.cE (1 / 48)) K.γw t α γ₀ :=
+  have HS (K : OperationConstants G B) : ∃ c > (0 : ℝ), ∀ t α γ₀ : ℝ, t ≤ c → α ≤ c → γ₀ ≤ c → A₀.IsSmall B.L (200 * B.L) K.Wc.w (min K.Wc.cE (1 / 256)) K.γw t α γ₀ :=
     A₀.exists_isSmall hL₀ (200 * B.L) K.Wc.w (lt_min K.Wc.cE_pos (by norm_num)) K.hγw
   choose c₂ hc₂ H₂ using HS
   -- the factors of the numbers, for the sum `a_⋆ + ε_n + ρ_{0,n}`
@@ -198,10 +199,10 @@ theorem forSmall_gluedFrame [ConnectedSpace G.carrier] (B : OperationBase G) (h�
   have hΛ₀ (K : OperationConstants G B) : 0 < Λ K := by linarith only [hΛ K, hCu, h₂₀ K, h₃₀ K, h₄₀ K, h₆₀ K, h₇₀ K, h₈₀ K, h₉₀ K]
   obtain ⟨Q, hQ⟩ : ∃ Q : ℝ, Q = 512 * (B.L : ℝ) ^ 2 * √(N : ℝ) := ⟨_, rfl⟩
   have hQ₀ : 0 < Q := by rw [hQ]; positivity
-  obtain ⟨m, hm⟩ : ∃ m : OperationConstants G B → ℝ, ∀ K, m K = min (min (c₂ K) (1 / 16)) (min r₁ (min (1 / (48 * √(N : ℝ))) (1 / Q))) := ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨m, hm⟩ : ∃ m : OperationConstants G B → ℝ, ∀ K, m K = min (min (c₂ K) (1 / 16)) (min (min r₁ rs) (min (1 / (48 * √(N : ℝ))) (1 / Q))) := ⟨_, fun _ ↦ rfl⟩
   have hm₀ (K : OperationConstants G B) : 0 < m K := by
     rw [hm]
-    exact lt_min (lt_min (hc₂ K) (by norm_num)) (lt_min hr₁ (lt_min (by positivity) (one_div_pos.2 hQ₀)))
+    exact lt_min (lt_min (hc₂ K) (by norm_num)) (lt_min (lt_min hr₁ hrs) (lt_min (by positivity) (one_div_pos.2 hQ₀)))
   have hδ (K : OperationConstants G B) : 0 < m K / (3 * Λ K) := div_pos (hm₀ K) (mul_pos (by norm_num) (hΛ₀ K))
   -- the number of the decay
   obtain ⟨SC, hSC⟩ : ∃ SC : OperationConstants G B → ℝ, ∀ K, SC K = K.Wc.C₁₉ * ((5 + 2 * Real.exp (16 * (B.L : ℝ) ^ 2 * K.Wc.ccube)) * (B.L : ℝ) ^ 2 * (B.L : ℝ) ^ (1 / 2 : ℝ)) := ⟨_, fun _ ↦ rfl⟩
@@ -247,7 +248,8 @@ theorem forSmall_gluedFrame [ConnectedSpace G.carrier] (B : OperationBase G) (h�
   have hsm (e : ℝ) (he : e ≤ Λ K) : e * q ≤ m K := (mul_le_mul_of_nonneg_right he hq₀).trans hqΛ
   have hmc : m K ≤ c₂ K := by rw [hm]; exact (min_le_left _ _).trans (min_le_left _ _)
   have hm16 : m K ≤ 1 / 16 := by rw [hm]; exact (min_le_left _ _).trans (min_le_right _ _)
-  have hmr : m K ≤ r₁ := by rw [hm]; exact (min_le_right _ _).trans (min_le_left _ _)
+  have hmr : m K ≤ r₁ := by rw [hm]; exact (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hmrs : m K ≤ rs := by rw [hm]; exact (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
   have hmN : m K ≤ 1 / (48 * √(N : ℝ)) := by rw [hm]; exact (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
   have hmQ : m K ≤ 1 / Q := by rw [hm]; exact (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
   have hk : 0 ≤ K.m.C₄₀ := K.hC₄₀
@@ -419,8 +421,13 @@ theorem forSmall_gluedFrame [ConnectedSpace G.carrier] (B : OperationBase G) (h�
   have hsup : S.A.E.IsSupplied K.Wc K.γw := S.hE
   have hwb : K.Wc.walkBlock * B.L ≤ B.L ^ K.eMc := K.Wc.walkBlock_mul_le hW.blockSize
   have hcm : C.L ^ S.A.𝔫.toBoundaryParams.eMc ≤ C.L ^ C.eM := Nat.pow_le_pow_right C.L_pos S.A.𝔫.toBoundaryParams.eMc_le_eM
-  have hadm : A₀.AdmitsArguments (S.ℓ.toDomainSeq.reblock S.A.𝔫.toBoundaryParams.eMc S.A.𝔫.toBoundaryParams.eMc_le_eM) S.A.E.labelReblock K.ν.βd t' n' g := by
-    refine A₀.admitsArguments_of_isSupplied (W := K.Wc) (γ := K.γw) (hsup.label.cast _) (hsup.eW_eq ▸ A₀.isWalkFor K.Wc (eMc := 0) (κ := 1) hCL hW.cutoff (by rw [heMc]; exact hW.blockSize) hn (S.ℓ.Ω_of_lt (n + 1) n.lt_succ_self) ((Nat.mul_le_mul_left 10 hcm).trans_lt hA.torus)) K.hγw hβν.ge (by rw [hβν]; norm_num) (ht' ▸ add_nonneg hkt hα₀) hg₀ ?_
+  have hcast {T T' : SeqDom} (h : T = T') (E : ParameterFamilies T S.A.𝔫.toBoundaryParams.hG C.eM n S.A.κ) : (E.cast h).shrink = E.shrink.cast h := by
+    subst h
+    rfl
+  have hE'r : (⟨S.A.E.eW, S.A.E.eW_le, S.A.E.new, S.A.E.outer, S.A.E.label.shrink⟩ : ChainFamilies S.A.h𝒳 S.A.hL S.A.𝔫.toBoundaryParams S.A.κ).labelReblock = S.A.E.labelReblock.shrink :=
+    (hcast (S.ℓ.toDomainSeq.toSeqDom_reblock_reblock S.A.𝔫.toBoundaryParams.eMc_le_eM S.A.E.eW_le).symm S.A.E.label).symm
+  have hadm : A₀.AdmitsArguments (S.ℓ.toDomainSeq.reblock S.A.𝔫.toBoundaryParams.eMc S.A.𝔫.toBoundaryParams.eMc_le_eM) S.A.E.labelReblock.shrink K.ν.βd t' n' g := by
+    refine A₀.admitsArguments_shrink (W := K.Wc) (γ := K.γw) (hsup.label.cast _) (hsup.eW_eq ▸ A₀.isWalkFor K.Wc (eMc := 0) (κ := 1) hCL hW.cutoff (by rw [heMc]; exact hW.blockSize) hn (S.ℓ.Ω_of_lt (n + 1) n.lt_succ_self) ((Nat.mul_le_mul_left 10 hcm).trans_lt hA.torus)) K.hγw hβν.ge (by rw [hβν]; norm_num) (ht' ▸ add_nonneg hkt hα₀) hg₀ ?_
     rw [hsup.eW_eq, show C.toScales.L = B.L from hCL]
     exact H₂ K t' n' g ((htq.trans (hsm (e₃ K) (hsum _ (by simp)))).trans hmc) ((hnq.trans (hsm (e₄ K) (hsum _ (by simp)))).trans hmc) ((hgq.trans (hsm (e₆ K) (hsum _ (by simp)))).trans hmc)
   have hroom : (24 + 2 * S.A.E.label.RW) * C.L ^ S.A.E.eW * C.L ≤ C.L ^ S.A.𝔫.toBoundaryParams.eMc := by
@@ -461,7 +468,25 @@ theorem forSmall_gluedFrame [ConnectedSpace G.carrier] (B : OperationBase G) (h�
         rw [gradU, gradU, Dfw, Dfw, hU' i.1]
       rw [h₁]
       exact (sq_mul_norm_gradU_le_unitNorm hsp i).trans hN
-  refine ⟨F, hFg, hFc, hFe, hFm, hFB, hFA, hFO, fun σ hσ ↦ ?_⟩
+  -- near the surface the configuration is a small move of the trivial one
+  have hU₂ : ∀ b ∉ bondsIn (S.ℓ.chainNbhd S.ops S.ξ.treated 2), U₂ b.1 b.2 = 1 := fun b hb ↦ congrArg Subtype.val (S.A.h𝒳.chainInnerField_of_notMem S.A.hL (𝔟 := S.A.𝔫.toBoundaryParams) (F := S.centre.oldField) hb)
+  have hββ : S.A.E.label.β = K.ν.βd := hsup.label.β_eq.trans hβν.symm
+  have hcs : S.A.h𝒳.IsCutSourceData S.A.𝔫.toBoundaryParams S.A.hL S.D.Y₂ (S.ℓ.chainCutoff S.ops S.ξ.treated S.A.𝔫.toBoundaryParams.eMc (11 / 2)) (S.ℓ.chainCutoff S.ops S.ξ.treated S.A.𝔫.toBoundaryParams.eMc (15 / 2)) (S.ℓ.surfaceField (S.op n) S.ξ.treated S.D.Y₂ θ' L.v₀ L.A₀ S.centre.base.toConfig U₂) (S.ℓ.surfaceForm (S.op n) S.ξ.treated S.D.Y₂ θ' L.v₀ (L.y₂ ((y : ℂ) * Complex.I)) (L.Bf ((y : ℂ) * Complex.I)).form L.A₀) (AdF1 (S.ℓ.secondFrameGauge (S.op n) S.ξ.treated S.D.Y₂ L.v₀) (current (C.spacing 0 : ℂ) S.A.𝔫.cubeTest.hG (expMul (C.spacing 0 : ℂ) (L.y₂ ((y : ℂ) * Complex.I)) (L.Bf ((y : ℂ) * Complex.I)).config))) (S.ℓ.secondFrameEntry (S.op n) S.ξ.treated S.A.𝔫.cubeTest.hG (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.ℓ.ord_le).unionSites S.D.Y₂)).Y S.D.Y₂ θ' L.v₀ L.A₀ S.centre.base.toConfig (L.Bf ((y : ℂ) * Complex.I)).config (L.y₂ ((y : ℂ) * Complex.I)) F₀) S.A.E.label.β α r (K.m.C₄₀ * (γ₀ + s₂)) := by
+    rw [hββ, hr]
+    exact H.isCutSourceData ((by norm_num : 5 ≤ 10).trans hM₁) hY (isGField_surfaceField hbox (GField.isGField_toConfig _)) hU₂ hβ₀ (hw ▸ hr₀') hcutθ (hθI (11 / 2)) (hθI (15 / 2)) hθd (α := α) (fun j b hb hbW ↦ hinR.spacing_pow_mul_norm_current_le j b hb hbW) hF₀ hsz₀
+  have hFS : (∃ A : Form1 N C.size, ∀ b ∈ bondsIn (S.ℓ.surfaceSites S.ops S.ξ.treated S.D.Y₂ S.A.𝔫.toBoundaryParams.eMc \ S.ℓ.chainNbhd S.ops S.ξ.treated 2), F.config b.1 b.2 = expMul (C.spacing 0 : ℂ) A 1 b.1 b.2 ∧ C.spacing ((S.op n).oldOrder n) * ‖A b.1 b.2‖ ≤ rs) := by
+    refine ⟨S.ℓ.surfaceForm (S.op n) S.ξ.treated S.D.Y₂ θ' L.v₀ (L.y₂ ((y : ℂ) * Complex.I)) (L.Bf ((y : ℂ) * Complex.I)).form L.A₀, fun b hb ↦ ?_⟩
+    obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
+    have hsub : ∀ z ∈ S.ℓ.surfaceSites S.ops S.ξ.treated S.D.Y₂ S.A.𝔫.toBoundaryParams.eMc \ S.ℓ.chainNbhd S.ops S.ξ.treated 2, z ∈ (C.pi n S.ℓ.ord_le).unionSites S.D.Y₂ ∩ (S.ℓ.linkSupport ∪ S.ℓ.chainNbhd (S.op n).toOperationParams S.ξ.treated 2) := fun z hz ↦ by
+      obtain ⟨h₁, h₂⟩ := mem_sdiff.1 hz
+      exact mem_inter.2 ⟨(mem_inter.1 h₁).1, mem_union_left _ (S.A.h𝒳.mem_linkSupport_of_near_surfaceSites S.A.𝔫.toBoundaryParams S.A.hL (x := z) (z := z) h₁ (subset_siteNbhd _ _ (mem_singleton_self z)) h₂)⟩
+    have h₁ : F.config b.1 b.2 = expMul (C.spacing 0 : ℂ) (S.ℓ.surfaceForm (S.op n) S.ξ.treated S.D.Y₂ θ' L.v₀ (L.y₂ ((y : ℂ) * Complex.I)) (L.Bf ((y : ℂ) * Complex.I)).form L.A₀) (S.ℓ.surfaceField (S.op n) S.ξ.treated S.D.Y₂ θ' L.v₀ L.A₀ S.centre.base.toConfig U₂) b.1 b.2 :=
+      hFs b (mem_bondsIn.2 ⟨hsub _ hb₁, hsub _ hb₂⟩)
+    have h₂ : S.ℓ.surfaceField (S.op n) S.ξ.treated S.D.Y₂ θ' L.v₀ L.A₀ S.centre.base.toConfig U₂ b.1 b.2 = 1 := hcs.isSurfaceMove.eq_one b (fun h ↦ (mem_sdiff.1 hb₁).2 (mem_bondsIn.1 h).1) (mem_sdiff.1 hb₁).1
+    refine ⟨?_, (hcs.isSurfaceMove.mul_norm_le hr₀ (mem_sdiff.1 hb₁).1 b.1).trans ((hrq.trans (hsm (e₂ K) (hsum _ (by simp)))).trans hmrs)⟩
+    rw [h₁, expMul, expMul, h₂]
+    rfl
+  refine ⟨F, hFg, hFc, hFe, hFm, hFB, hFA, hFO, hFS, fun σ hσ ↦ ?_⟩
   have hpar : CubeSystem.IsCubeParameters S.A.κ (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (Cubes.shrink 1 S.D.Y₂) (pieceParameters S.D σ).s₁ := by
     refine ⟨fun i hi _ ↦ Finset.piecewise_eq_of_notMem _ _ _ hi, fun i _ ↦ ?_⟩
     rw [S.hκ]
@@ -470,15 +495,11 @@ theorem forSmall_gluedFrame [ConnectedSpace G.carrier] (B : OperationBase G) (h�
       exact ((norm_le_pi_norm (σ 0) i).trans (norm_le_pi_norm σ 0)).trans_lt (mem_ball_zero_iff.1 hσ)
     · rw [show (pieceParameters S.D σ).s₁ i = 0 from Finset.piecewise_eq_of_notMem _ _ _ hi, norm_zero]
       exact Real.exp_pos _
-  have hdefσ : (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D σ).s₁ F (Cubes.shrink 1 S.D.Y₂) :=
-    hdef (Kn := A₀) (by rw [S.hCL]; exact hA₀) (E := S.A.E) (hg ▸ hadm) hsup.label_domain hroom (pieceParameters S.D σ).s₁ hpar
-  refine ⟨hdefσ, ?_⟩
+  have hdef' : (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label.shrink (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D σ).s₁ F (Cubes.shrink 1 S.D.Y₂) :=
+    hdef (Kn := A₀) (by rw [S.hCL]; exact hA₀) (E := ⟨S.A.E.eW, S.A.E.eW_le, S.A.E.new, S.A.E.outer, S.A.E.label.shrink⟩) (by rw [hE'r]; exact hg ▸ hadm) hsup.label_domain hroom (pieceParameters S.D σ).s₁ hpar
+  have hdefσ : (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D σ).s₁ F (Cubes.shrink 1 S.D.Y₂) := hdef'.of_shrink
+  refine ⟨hdef', ?_⟩
   -- the decay of the source
-  have hU₂ : ∀ b ∉ bondsIn (S.ℓ.chainNbhd S.ops S.ξ.treated 2), U₂ b.1 b.2 = 1 := fun b hb ↦ congrArg Subtype.val (S.A.h𝒳.chainInnerField_of_notMem S.A.hL (𝔟 := S.A.𝔫.toBoundaryParams) (F := S.centre.oldField) hb)
-  have hββ : S.A.E.label.β = K.ν.βd := hsup.label.β_eq.trans hβν.symm
-  have hcs : S.A.h𝒳.IsCutSourceData S.A.𝔫.toBoundaryParams S.A.hL S.D.Y₂ (S.ℓ.chainCutoff S.ops S.ξ.treated S.A.𝔫.toBoundaryParams.eMc (11 / 2)) (S.ℓ.chainCutoff S.ops S.ξ.treated S.A.𝔫.toBoundaryParams.eMc (15 / 2)) (S.ℓ.surfaceField (S.op n) S.ξ.treated S.D.Y₂ θ' L.v₀ L.A₀ S.centre.base.toConfig U₂) (S.ℓ.surfaceForm (S.op n) S.ξ.treated S.D.Y₂ θ' L.v₀ (L.y₂ ((y : ℂ) * Complex.I)) (L.Bf ((y : ℂ) * Complex.I)).form L.A₀) (AdF1 (S.ℓ.secondFrameGauge (S.op n) S.ξ.treated S.D.Y₂ L.v₀) (current (C.spacing 0 : ℂ) S.A.𝔫.cubeTest.hG (expMul (C.spacing 0 : ℂ) (L.y₂ ((y : ℂ) * Complex.I)) (L.Bf ((y : ℂ) * Complex.I)).config))) (S.ℓ.secondFrameEntry (S.op n) S.ξ.treated S.A.𝔫.cubeTest.hG (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.ℓ.ord_le).unionSites S.D.Y₂)).Y S.D.Y₂ θ' L.v₀ L.A₀ S.centre.base.toConfig (L.Bf ((y : ℂ) * Complex.I)).config (L.y₂ ((y : ℂ) * Complex.I)) F₀) S.A.E.label.β α r (K.m.C₄₀ * (γ₀ + s₂)) := by
-    rw [hββ, hr]
-    exact H.isCutSourceData ((by norm_num : 5 ≤ 10).trans hM₁) hY (isGField_surfaceField hbox (GField.isGField_toConfig _)) hU₂ hβ₀ (hw ▸ hr₀') hcutθ (hθI (11 / 2)) (hθI (15 / 2)) hθd (α := α) (fun j b hb hbW ↦ hinR.spacing_pow_mul_norm_current_le j b hb hbW) hF₀ hsz₀
   have hRW : 1 ≤ S.A.E.label.RW := by rw [hsup.label.RW_eq]; omega
   have hβl : S.A.E.label.β ≤ 1 := by rw [hββ]; exact hβ₁
   have hsc : S.A.E.label.sourceConst = SC K := by

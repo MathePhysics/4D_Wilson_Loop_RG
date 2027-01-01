@@ -15,7 +15,7 @@ Core, `eq:third-constraint`, for small couplings: in a component in `Y₂` the d
 
 * `Label.AreSmallOld.IsInnerConfig`: the configuration of the inner problem.
 * `forSmall_labelMoves`: the data of the label in the components in `Y₂`.
-* `forSmall_secondAverages`: the averages of the second configuration.
+* `forSmall_eventually_secondAverages`, `forSmall_secondAverages`: the averages of the second configuration, near a point of the segment and at it.
 * `forSmall_gluedRows`: **the rows of the glued configuration**.
 
 ## References
@@ -25,7 +25,7 @@ Core, `eq:third-constraint`, for small couplings: in a component in `Y₂` the d
 
 @[expose] public section
 
-open scoped Matrix.Norms.L2Operator CoreLean.WilsonLoop.Label
+open scoped Matrix.Norms.L2Operator Topology CoreLean.WilsonLoop.Label
 
 noncomputable section
 
@@ -96,17 +96,16 @@ theorem forSmall_labelMoves (B : OperationBase G) {ϑ : OperationConstants G B �
   rw [hcomp.labelData_eq, hlab]
   exact h.mono subset_rfl (by linarith only [hd₃, hpow])
 
-/-- **The averages of the second configuration are the data of the second link** (Core, the proof of `prop:third-configuration`), on the bonds of its layers in `Y₂ ∖ 𝒲₂`, for small couplings. -/
-theorem forSmall_secondAverages (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C _} S ↦ S.SecondLink → ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), ∀ b ∈ (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi,
-    b ∈ C.bondsWithin i hi (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) → C.complexAverages (S.config₂ (y * Complex.I)) i b.1 b.2 = outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args (y * Complex.I)).cutReference (S.args (y * Complex.I)).config)
-      (S.args (y * Complex.I)).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args (y * Complex.I))) i b.1 b.2 := by
+/-- **The averages of the second configuration are the data of the second link** (Core, the proof of `prop:third-configuration`), on the bonds of its layers in `Y₂ ∖ 𝒲₂`, for small couplings, at the members of the family near a point of the segment. -/
+theorem forSmall_eventually_secondAverages (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C _} S ↦ S.SecondLink → ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ i (hi : i ≤ C.k), ∀ b ∈ (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi,
+    b ∈ C.bondsWithin i hi (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) → C.complexAverages (S.config₂ z) i b.1 b.2 = outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args z).cutReference (S.args z).config)
+      (S.args z).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args z)) i b.1 b.2 := by
   obtain ⟨c₅, hc₅, Hav⟩ := B.hKₘ.exists_averages_config_eq
   have hCd : 0 < B.Kd.Cd := zero_lt_one.trans_le B.Kd.one_le_Cd
   have hB₆ : 0 ≤ B.Kd.B₆ := B.Kd.B₆_nonneg
   obtain ⟨c₀, hc₀, hc₀₃, hc₀₄⟩ : ∃ c₀ : ℝ, 0 < c₀ ∧ c₀ ≤ c₅ / B.Kd.Cd ∧ c₀ ≤ c₅ / (B.Kd.B₆ * B.Kd.Cd + 1) := ⟨min (c₅ / B.Kd.Cd) (c₅ / (B.Kd.B₆ * B.Kd.Cd + 1)), by positivity, min_le_left _ _, min_le_right _ _⟩
   refine (forSmall_constants B 0 hc₀).mono ?_
   intro K T f c' ϖ' a C n S ⟨hMc, _, hεc₀⟩ L y hy
-  have O := L.output y hy
   have hS : S.A.𝔫.MinimiserSetting B.Kₘ B.hr B.hG K.eMc := S.minimiserSetting hMc
   have hg : S.A.IsPieceGeometry := S.hv.geometry
   have hpst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
@@ -127,11 +126,18 @@ theorem forSmall_secondAverages (B : OperationBase G) : ForSmallOperations B fun
     linarith only [h, hε₀]
   have hr₂ : S.centre.radius = B.Kd.Cd * K.nb.ε := hcen₂.radius_eq
   have hb₂ : S.centre.bound = B.Kd.B₆ := hcen₂.bound_eq
-  obtain ⟨e₂, -⟩ := Hav hMc S.A.hL hS (hS.a₀v_eq.trans_le B.ha₀') S.A.h𝒳 (Y₁ := S.D.Y₁) (Y₂ := S.Y₂) hY₁ (CubeGrid.isUnion_unionSites S.D.Y₂) (Y₃ := S.Y₃) (Z := S.centre) (hB₆.trans_eq hb₂.symm) (hr₂.trans_le hrad) (by rw [hb₂, hr₂]; exact hrad') (A := S.args (y * Complex.I))
-  refine e₂ ?_
   have ha₀ : K.ν.a₀v = S.A.𝔫.cubeTest.a₀v := K.hν.1.trans hS.a₀v_eq.symm
+  filter_upwards [L.near y hy] with z hz
+  obtain ⟨e₂, -⟩ := Hav hMc S.A.hL hS (hS.a₀v_eq.trans_le B.ha₀') S.A.h𝒳 (Y₁ := S.D.Y₁) (Y₂ := S.Y₂) hY₁ (CubeGrid.isUnion_unionSites S.D.Y₂) (Y₃ := S.Y₃) (Z := S.centre) (hB₆.trans_eq hb₂.symm) (hr₂.trans_le hrad) (by rw [hb₂, hr₂]; exact hrad') (A := S.args z)
+  refine e₂ ?_
   rw [← ha₀]
-  exact O.secondConfig.isDefined
+  exact hz.1.secondConfig.isDefined
+
+/-- **The averages of the second configuration are the data of the second link** (Core, the proof of `prop:third-configuration`), on the bonds of its layers in `Y₂ ∖ 𝒲₂`, for small couplings. -/
+theorem forSmall_secondAverages (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C _} S ↦ S.SecondLink → ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), ∀ b ∈ (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi,
+    b ∈ C.bondsWithin i hi (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) → C.complexAverages (S.config₂ (y * Complex.I)) i b.1 b.2 = outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args (y * Complex.I)).cutReference (S.args (y * Complex.I)).config)
+      (S.args (y * Complex.I)).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args (y * Complex.I))) i b.1 b.2 :=
+  (forSmall_eventually_secondAverages B).mono fun _ H L y hy ↦ (H L y hy).self_of_nhds
 
 /-- **The rows of the glued configuration** (Core, `eq:third-constraint`, "The quotients"): for small couplings, at every point of the segment and in every component in `Y₂` whose fields next to the old region are those of the inner problem, the datum of the label on a bond of its layers in `X^{∼-1}` is `e^{il}` times the average of the
 configuration which is `c₂` outside `𝒲₂` and the configuration of the inner problem in it, with `l` in `𝔤^c` and `‖l‖ ≤ D(ε_n + ρ_{0,n})`. -/
