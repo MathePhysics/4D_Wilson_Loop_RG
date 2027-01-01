@@ -3025,6 +3025,7 @@ public import CoreLean.WilsonLoop.Core.PlateauCutoff
 public import CoreLean.WilsonLoop.Core.PointCutoff
 public import CoreLean.WilsonLoop.Core.PointFamily
 public import CoreLean.WilsonLoop.Core.PointGauge
+public import CoreLean.WilsonLoop.Core.PointRealFields
 public import CoreLean.WilsonLoop.Core.PointTwist
 public import CoreLean.WilsonLoop.Core.PointwiseVertices
 public import CoreLean.WilsonLoop.Core.Polarisation
@@ -3509,6 +3510,7 @@ public import CoreLean.WilsonLoop.Core.StabilizerPotential
 public import CoreLean.WilsonLoop.Core.StageAction
 public import CoreLean.WilsonLoop.Core.StageActionSupport
 public import CoreLean.WilsonLoop.Core.StageAverageGauge
+public import CoreLean.WilsonLoop.Core.StageAverageLipschitz
 public import CoreLean.WilsonLoop.Core.StageBallAction
 public import CoreLean.WilsonLoop.Core.StageBondCells
 public import CoreLean.WilsonLoop.Core.StageBondRow

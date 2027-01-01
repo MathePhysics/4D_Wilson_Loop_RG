@@ -161,7 +161,7 @@ theorem forSmall_stageRows [ConnectedSpace G.carrier] (B : OperationBase G) {β 
   have hlast : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((hXs'.stageLocalSeq S.A.hL S.A.𝔫 S.ops.depth).layerBonds i hi) ((S.A.centre.label X).data.toComplex i) S.ς (Wd i) := fun i hi ↦ by
     rw [hWd]
     exact hcomp.last_move i hi
-  have hcoord : ∀ (m : ℕ) (hm : S.old + m < n), G.IsMoveOn ((hXs'.stageLocalSeq S.A.hL S.A.𝔫 m).layerBonds (S.old + m) (hm.trans_le S.ℓ.ord_le).le) (hXs'.pairLabelData S.A.hL S.A.𝔫 (S.A.centre.label X) Wd (fun _ _ ↦ 0) m (S.old + m)) (K.Cς * a.ε (S.old + m))
+  have hcoord : ∀ (m : ℕ) (hm : S.old + m < n), G.IsMoveOn ((hXs'.stageLocalSeq S.A.hL S.A.𝔫 m).layerBonds (S.old + m) (hm.trans_le S.ℓ.ord_le).le) (hXs'.pairLabelData S.A.hL S.A.𝔫 (S.A.centre.label X) Wd (fun _ _ ↦ 0) m (S.old + m)) (K.Cς * a.ε n)
       (hXs'.pairLabelData S.A.hL S.A.𝔫 (S.A.centre.label X) Wd Af m (S.old + m)) := fun m hm ↦ by
     rw [hWd, hAf]
     exact hcomp.coord_move m hm
@@ -489,7 +489,7 @@ theorem forSmall_stageRows [ConnectedSpace G.carrier] (B : OperationBase G) {β 
       exact (hcomp.coord_le m' hm').trans ((mul_le_mul_of_nonneg_left (hεm (S.old + m') n (Nat.le_of_lt hm') hnk) hCςK).trans hyε)
     obtain ⟨hwm, ϑ, hϑ₀, hϑ, hϑD, -⟩ := hprod _ hW₁.1 hW₁.2
     obtain ⟨Y₀, hY₀, hY₀n, hY₀e⟩ := Hrow hCL (X := X) (P := S.op n) hXs' S.A.hL S.A.𝔫 (S.A.centre.label X) (A := Af) (m := m) hm hb hbℓ hbi (δ := K.Cς * a.ε n) (t := t) hδ
-      ((hcoord m hm).mono subset_rfl (mul_le_mul_of_nonneg_left (hεm (S.old + m) n hjn.le hnk) hCςK)) hUN ht₀ htρ hKt hV hU hwm fun Y ↦ (norm_Ad_le_two_of_near (hϑ.trans (by linarith only [hϑD, hu₁])) Y).1
+      (hcoord m hm) hUN ht₀ htρ hKt hV hU hwm fun Y ↦ (norm_Ad_le_two_of_near (hϑ.trans (by linarith only [hϑD, hu₁])) Y).1
     refine ⟨Y₀, hY₀, hY₀n.trans ?_, ?_⟩
     · have h₁ : 2 * (Kr * t) ≤ β K * P (S.old + m) + 4 * (Kr + 1) * B.L * D₁ K * a.ε n := by
         have h₂ := mul_le_mul_of_nonneg_right (hβ'₁ K).le (hP₀ (S.old + m))

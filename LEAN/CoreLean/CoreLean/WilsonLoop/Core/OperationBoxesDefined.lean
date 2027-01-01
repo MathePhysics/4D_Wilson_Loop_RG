@@ -10,7 +10,7 @@ public import CoreLean.WilsonLoop.Core.OperationPairForms
 Core, `prop:first-configuration`, `def:box-pair`: the averages of a pair in the treated components of a domain, and the fields of the boxes at these averages, are defined. For the first configuration this is in the proof of `MinimiserConstants.IsFreeDataConstants.exists_isFirstOutput` on the domain `Y₃`; the holomorphy of the field `𝐇₃` needs it on the whole domain `Y` of the pair.
 
 * `MinimiserConstants.IsFreeDataConstants.exists_areBoxFieldsDefined`: for a pair which satisfies the hypotheses on the boxes.
-* `forSmall_boxAverages`: for the pairs of an argument, with the averages in the components as moves of those of the gauge field.
+* `forSmall_boxAverages_fieldAverage`, `forSmall_boxAverages`: for the pairs of an argument, with the averages in the components as moves of those of the gauge field of the chain.
 * `forSmall_areBoxFieldsDefined`: **for the pairs of an argument, at small couplings**.
 -/
 
@@ -54,15 +54,15 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_areBoxFieldsDefined {r : �
       rw [hEe, mul_inv_cancel_right]
       exact norm_exp_sub_one_lt_one (by rwa [norm_I_smul]) }, fun X hX hXY ↦ (H X hX hXY).1⟩
 
-/-- **The fields and the averages of the boxes at the pairs of an argument** (Core, `prop:first-configuration`, `def:box-pair`), on the whole domain of the pair, for small couplings: the fields of the boxes are defined, and in every treated component the averages of the pair are a move by at most `C_bρ_{1,n}` of a gauge field with plaquettes of at most `C_bρ_{1,n}`, at which the centre of the box is formed. -/
-theorem forSmall_boxAverages (B : OperationBase G) :
+/-- **The fields and the averages of the boxes at the pairs of an argument** (Core, `prop:first-configuration`, `def:box-pair`), on the whole domain of the pair, for small couplings: the fields of the boxes are defined, and in every treated component the averages of the pair are a move by at most `C_bρ_{1,n}` of the averages of the gauge field of the chain, whose plaquettes are at most `C_bρ_{1,n}` and at which the centre of the box is formed. -/
+theorem forSmall_boxAverages_fieldAverage (B : OperationBase G) :
     ∃ Cr : OperationConstants G B → ℝ, ∀ K : OperationConstants G B, ∀ Cb : ℝ, Cr K.sizeFree ≤ Cb → ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ →
       ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n) (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
         (q : PairSize) (p : PairData S.Φ.D₀.toSeqDom N) (Fp : BaseForms N S.Φ.D₀.toSeqDom), S.IsMember q Cb 𝒟 Yp fc p Fp →
         S.t.1.label.AreBoxFieldsDefined (S.op n) S.ξ.treated S.A.𝔫 S.A.R S.A.size Yp S.A.centre.box (p.Ub.cast S.Φ.D₀.size_eq_N0.symm) ∧
-          ∀ X ∈ S.ξ.treated, X ⊆ Yp → ∃ V : GField G (C.cellNum n), C.PlaqSmallOn n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X) (Cb * S.Φ.ρ.ρ₁ n) V ∧
-            S.A.centre.box X = S.t.1.label.boxPairCentreAt (S.op n) X S.A.𝔫 (S.A.R X) K.c₉ K.B₈ (B.Kd.trivialRadius B.Kₘ.a₁v) B.Kd.B₆ (Cb * S.Φ.ρ.ρ₁ n) V ∧
-            G.IsMoveOn (C.bondsWithin n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X)) V.toConfig (Cb * S.Φ.ρ.ρ₁ n) (C.complexAverages (p.Ub.cast S.Φ.D₀.size_eq_N0.symm) n) := by
+          ∀ X ∈ S.ξ.treated, X ⊆ Yp → C.PlaqSmallOn n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X) (Cb * S.Φ.ρ.ρ₁ n) (fieldAverage C.toScales B.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base) ∧
+            S.A.centre.box X = S.t.1.label.boxPairCentreAt (S.op n) X S.A.𝔫 (S.A.R X) K.c₉ K.B₈ (B.Kd.trivialRadius B.Kₘ.a₁v) B.Kd.B₆ (Cb * S.Φ.ρ.ρ₁ n) (fieldAverage C.toScales B.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base) ∧
+            G.IsMoveOn (C.bondsWithin n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X)) (fieldAverage C.toScales B.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base).toConfig (Cb * S.Φ.ρ.ρ₁ n) (C.complexAverages (p.Ub.cast S.Φ.D₀.size_eq_N0.symm) n) := by
   have hL₀ : 0 < B.L := (by norm_num : 0 < 28).trans_le B.hL
   have HK (K : OperationConstants G B) := K.hfree.exists_areBoxFieldsDefined
   choose c₁ hc₁ C₃ hC₃ H using HK
@@ -149,7 +149,22 @@ theorem forSmall_boxAverages (B : OperationBase G) :
     hW S.A.R (B.Kd.trivialRadius B.Kₘ.a₁v) B.Kd.B₆ S.A.centre.box hbox
   refine ⟨hdef, fun X hX hXY ↦ ?_⟩
   rw [← hε]
-  exact ⟨fieldAverage C.toScales B.hr n S.t.1.label.ord_le U₀, hbox.plaq X hX hXY, hbox.centre_eq X hX hXY, hmv X hX hXY⟩
+  rw [← hU₀]
+  exact ⟨hbox.plaq X hX hXY, hbox.centre_eq X hX hXY, hmv X hX hXY⟩
+
+/-- **The fields and the averages of the boxes at the pairs of an argument** (Core, `prop:first-configuration`, `def:box-pair`), on the whole domain of the pair, for small couplings: the fields of the boxes are defined, and in every treated component the averages of the pair are a move by at most `C_bρ_{1,n}` of a gauge field with plaquettes of at most `C_bρ_{1,n}`, at which the centre of the box is formed. -/
+theorem forSmall_boxAverages (B : OperationBase G) :
+    ∃ Cr : OperationConstants G B → ℝ, ∀ K : OperationConstants G B, ∀ Cb : ℝ, Cr K.sizeFree ≤ Cb → ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ →
+      ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n) (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
+        (q : PairSize) (p : PairData S.Φ.D₀.toSeqDom N) (Fp : BaseForms N S.Φ.D₀.toSeqDom), S.IsMember q Cb 𝒟 Yp fc p Fp →
+        S.t.1.label.AreBoxFieldsDefined (S.op n) S.ξ.treated S.A.𝔫 S.A.R S.A.size Yp S.A.centre.box (p.Ub.cast S.Φ.D₀.size_eq_N0.symm) ∧
+          ∀ X ∈ S.ξ.treated, X ⊆ Yp → ∃ V : GField G (C.cellNum n), C.PlaqSmallOn n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X) (Cb * S.Φ.ρ.ρ₁ n) V ∧
+            S.A.centre.box X = S.t.1.label.boxPairCentreAt (S.op n) X S.A.𝔫 (S.A.R X) K.c₉ K.B₈ (B.Kd.trivialRadius B.Kₘ.a₁v) B.Kd.B₆ (Cb * S.Φ.ρ.ρ₁ n) V ∧
+            G.IsMoveOn (C.bondsWithin n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X)) V.toConfig (Cb * S.Φ.ρ.ρ₁ n) (C.complexAverages (p.Ub.cast S.Φ.D₀.size_eq_N0.symm) n) := by
+  obtain ⟨Cr, H⟩ := forSmall_boxAverages_fieldAverage B
+  refine ⟨Cr, fun K Cb hCb T f c ϖ hf hϖ h₁ h₂ h₃ ↦ (H K Cb hCb T f c ϖ hf hϖ h₁ h₂ h₃).mono fun a C h n S 𝒟 Yp fc q p Fp hA ↦ ?_⟩
+  obtain ⟨hdef, hbox⟩ := h n S 𝒟 Yp fc q p Fp hA
+  exact ⟨hdef, fun X hX hXY ↦ ⟨fieldAverage C.toScales B.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base, hbox X hX hXY⟩⟩
 
 /-- **The fields of the boxes are defined at the pairs of an argument** (Core, `prop:first-configuration`), on the whole domain of the pair, for small couplings. -/
 theorem forSmall_areBoxFieldsDefined (B : OperationBase G) :

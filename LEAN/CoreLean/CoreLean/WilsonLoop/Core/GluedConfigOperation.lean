@@ -91,7 +91,7 @@ theorem forSmall_labelMoves (B : OperationBase G) {ϑ : OperationConstants G B �
       (((S.v z).f X).starForms S.ℓ X) 0 := dite_eq_left hX
   have h := (hc K).2 ⟨hMc, hεc⟩ (S.minimiserSetting hMc) (hX := hXs') (Z := S.A.centre.label X) (by rw [mul_div_cancel₀ _ (two_ne_zero' ℝ)]; exact hcomp.regularCentre) hs₀ hd₁
     (fun m hm ↦ (hcomp.coord_le m hm).trans ((mul_le_mul_of_nonneg_left (hεm (S.old + m) n hm.le hnk) hCςK).trans hsε)) (fun i hi ↦ (hcomp.last_move i hi).mono subset_rfl hςs) (A := ((S.v z).f X).starForms S.ℓ X) (δ := s) hs₀.le
-    (fun m hm ↦ (hcomp.coord_move m hm).mono subset_rfl ((mul_le_mul_of_nonneg_left (hεm (S.old + m) n hm.le hnk) hCςK).trans hsε)) (by linarith only [hd₂, hpow]) i hi
+    (fun m hm ↦ (hcomp.coord_move m hm).mono subset_rfl hsε) (by linarith only [hd₂, hpow]) i hi
   rw [hcomp.labelData_eq, hlab]
   exact h.mono subset_rfl (by linarith only [hd₃, hpow])
 

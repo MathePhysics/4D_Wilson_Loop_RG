@@ -103,7 +103,7 @@ structure Label.AreSmallOld.HasProfile (h𝒳 : ℓ.AreSmallOld P.toOperationPar
       (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).unitHolder βd ((SupportField.restrict (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).X Z.base).extend 1).toConfig J.outer x ≤ cb * h𝒳.layerProfile hL ρ₀ x
 
 /-- **The data of a component at a member of the family** (Core, `def:label-data`, `prop:box-pair`, `lem:label-data-real`, `lem:label-data-complex`): the centre is regular, with data which are regular with the constant `2a_⋆`, its data near the old region are the field of the label, which passes the test of the half box; the reference field
-`V₀[𝐔]` on `𝐁₀` is within `ς a_i/a_n` of `1` on the layers `i < n`; the field `B'` of the box is at most `δ'_n`; the coordinates of the stage of the layer `j` move the data by at most `δ'_j`; and the data of the last stage are within `t` of those of the centre. -/
+`V₀[𝐔]` on `𝐁₀` is within `ς a_i/a_n` of `1` on the layers `i < n`; the field `B'` of the box is at most `δ'_n`; the coordinates of the stages move the data by at most the bound `dc n` of the last one; and the data of the last stage are within `t` of those of the centre. -/
 structure Label.TermPieceChain.IsComponentBounded (A : TermPieceChain ℓ G P 𝒳) {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) (Kd : BackgroundFieldNumbers) (ε t ς : ℝ) (dc : ℕ → ℝ) (U : Config N C.size) (f : ComponentFields C n P.toOperationParams G) : Prop where
   regularCentre : (A.h𝒳 X hX).IsRegularCentre A.hL A.𝔫 Kd ε (A.centre.label X)
   /-- The data of the label at the centre of the chain are those of the stages at the centre of the component (Core, `def:chain-pair`(i), `def:label-data`). -/
@@ -123,8 +123,9 @@ structure Label.TermPieceChain.IsComponentBounded (A : TermPieceChain ℓ G P �
   box_le : ∀ i (hi : i ≤ C.k), ∀ b ∈ (A.h𝒳 X hX).boxBonds A.hL i hi, f.box i b ∈ G.lie ∧ ‖f.box i b‖ ≤ dc n
   /-- The coordinates of the centre, which are real fields within the bounds of the stages (Core, `lem:label-data-complex`). -/
   coord_le : ∀ (m : ℕ) (hm : P.oldOrder n + m < n), ‖(A.centre.label X).coord.toForms m hm‖ ≤ dc (P.oldOrder n + m)
+  /-- The coordinates of all later stages move the data of the layer `j`, by at most the bound of the last one (Core, `lem:label-data-complex`). -/
   coord_move : ∀ (m : ℕ) (hm : P.oldOrder n + m < n), G.IsMoveOn (((A.h𝒳 X hX).stageLocalSeq A.hL A.𝔫 m).layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le)
-    ((A.h𝒳 X hX).pairLabelData A.hL A.𝔫 (A.centre.label X) ((A.h𝒳 X hX).lastStageData A.hL A.𝔫 (C.complexAverages U n) (ℓ.boxPairReferenceAt P X A.𝔫 (A.R X) A.size (A.centre.box X) (C.complexAverages U n)) f.box f.old.toComplex) (fun _ _ ↦ 0) m (P.oldOrder n + m)) (dc (P.oldOrder n + m))
+    ((A.h𝒳 X hX).pairLabelData A.hL A.𝔫 (A.centre.label X) ((A.h𝒳 X hX).lastStageData A.hL A.𝔫 (C.complexAverages U n) (ℓ.boxPairReferenceAt P X A.𝔫 (A.R X) A.size (A.centre.box X) (C.complexAverages U n)) f.box f.old.toComplex) (fun _ _ ↦ 0) m (P.oldOrder n + m)) (dc n)
     ((A.h𝒳 X hX).pairLabelData A.hL A.𝔫 (A.centre.label X) ((A.h𝒳 X hX).lastStageData A.hL A.𝔫 (C.complexAverages U n) (ℓ.boxPairReferenceAt P X A.𝔫 (A.R X) A.size (A.centre.box X) (C.complexAverages U n)) f.box f.old.toComplex) (f.starForms ℓ X) m (P.oldOrder n + m))
 
 /-- **The points of a chain over a family of pairs, up to the second link** (Core, `prop:chain-membership`(iii)). The third field is formed with these, and has its clauses in `StepFrame.IsThirdFamily`. Here `Pz`, `Fz` join the pair `p` to real pairs within `𝔈_n(Y; θρ)`, and `v z` is the point of the chain whose pair is
