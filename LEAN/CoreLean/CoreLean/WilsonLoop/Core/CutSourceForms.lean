@@ -122,8 +122,8 @@ structure IsCutSourceData (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParam
   /-- `a_h‖∂θ‖_∞ ≤ 1`, along paths. -/
   abs_sub_le : ∀ x z, |θ x - θ z| ≤ (d1 x z : ℝ) / (C.L : ℝ) ^ P.oldOrder n
   /-- (a): the current of the configuration which equals `V` on the bonds of `𝒲₂` and `1` on the
-  other bonds is at most `αa_j⁻³` at the bonds of the domain `Ω_j` of the old sequence. -/
-  current_le : ∀ j, ∀ b ∈ bondsIn (ℓ.chainOldΩ P 𝒳 j), C.spacing j ^ 3 *
+  other bonds is at most `αa_j⁻³` at the bonds of the domain `Ω_j` of the old sequence which start in `W'`, whose plaquettes lie in `W⁺`. -/
+  current_le : ∀ j, ∀ b ∈ bondsIn (ℓ.chainOldΩ P 𝒳 j), b.2 ∈ ℓ.linkSupport → C.spacing j ^ 3 *
     ‖current (C.spacing 0 : ℂ) 𝔟.hG
       (fun μ x ↦ if (μ, x) ∈ bondsIn (ℓ.chainNbhd P 𝒳 2) then V μ x else 1) b.1 b.2‖ ≤ α
   /-- (b): the form `𝔞` near `𝒲₂`, off which `V = 1`. -/
@@ -205,7 +205,7 @@ theorem IsCutSourceData.isOfUnitSizeOn_withConfig (hGc : G.carrier ≤ G.complex
     (H : h𝒳.IsCutSourceData 𝔟 hL Y θ θ₁ V A J₂ F β α r γ) (he : 1 ≤ 𝔟.eMc)
     (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1) (hr : 0 ≤ r)
     (hr' : r ≤ 1 / (48 * √N)) (hα : 0 ≤ α) (hγ : 0 ≤ γ)
-    (hX : X ⊆ (C.pi n ℓ.ord_le).unionSites Y) :
+    (hX : X ⊆ (C.pi n ℓ.ord_le).unionSites Y) (hXW : X ⊆ ℓ.linkSupport) :
     ((SecondEntryForms.surfaceSource 𝔟.hG θ V A F).withConfig (C.spacing 0 : ℂ)
       (expMul (C.spacing 0 : ℂ) A V) X (fun b ↦ (θ b.1.2 : ℂ) ^ 2 •
           current (C.spacing 0 : ℂ) 𝔟.hG (expMul (C.spacing 0 : ℂ) A V) b.1.1 b.1.2 +
@@ -219,7 +219,7 @@ theorem IsCutSourceData.isOfUnitSizeOn_withConfig (hGc : G.carrier ≤ G.complex
   have hF := h𝒳.isFormOf_surfaceSource 𝔟 hL hGc he H.isChainCut hY H.isSurfaceMove H.isFormOf hX
   have hs := isOfUnitSizeOn_surfaceSource (h𝒳 := h𝒳) (hL := hL) hGc he H.isChainCut H.mem_Icc
     H.abs_sub_le hY hβ₀ hβ₁ hr hr' hα hγ H.isSurfaceMove (fun b hb ↦ (ite_eq_left hb).symm)
-    (fun b hb ↦ ite_eq_right hb) H.current_le H.isOfUnitSizeOn hX
+    (fun b hb ↦ ite_eq_right hb) (fun j b hb hbX ↦ H.current_le j b hb (hXW hbX)) H.isOfUnitSizeOn hX
   have hρ := twentyEight_mul_pow_le hL he (P.oldOrder n)
   have hL₁ : 1 ≤ C.L ^ P.oldOrder n := Nat.one_le_pow _ _ C.L_pos
   intro x hx
@@ -268,7 +268,7 @@ theorem exists_isOfUnitSizeOn_cutSourceForms [NeZero N] (G : GaugeGroup N) [Comp
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {Y : Finset (C.pi n ℓ.ord_le).Idx} (_ : C.L = L)
       {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L} (_ : 1 ≤ 𝔟.eMc)
       (_ : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {X : Finset (Site C.size)}
-      (_ : X ⊆ (C.pi n ℓ.ord_le).unionSites Y) {θ θ₁ : Site C.size → ℝ} {V : Config N C.size}
+      (_ : X ⊆ (C.pi n ℓ.ord_le).unionSites Y) (_ : X ⊆ ℓ.linkSupport) {θ θ₁ : Site C.size → ℝ} {V : Config N C.size}
       {A J₂ : Form1 N C.size} {F : SecondEntryForms N C.size} {β α r γ : ℝ} (_ : 0 ≤ β)
       (_ : β ≤ 1) (_ : 0 ≤ α) (_ : 0 ≤ r) (_ : 0 ≤ γ) (_ : r ≤ a) (_ : r ≤ r₀)
       (_ : h𝒳.IsCutSourceData 𝔟 hL Y θ θ₁ V A J₂ F β α r γ),
@@ -277,9 +277,9 @@ theorem exists_isOfUnitSizeOn_cutSourceForms [NeZero N] (G : GaugeGroup N) [Comp
   obtain ⟨a, ha, hQ⟩ := exists_isOfUnitSizeOn_pairSource_zero G hL₃
   have hN : (0 : ℝ) < √N := Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))
   refine ⟨min a (1 / (48 * √N)), by positivity, fun {Cμ r₀} hμ hCμ {C n ℓ P 𝒳 Y} hCL {h𝒳 𝔟 hL} he hY
-    {X} hX {θ θ₁ V A J₂ F β α r γ} hβ₀ hβ₁ hα hr hγ hra hr₀ H ↦ ?_⟩
+    {X} hX hXW {θ θ₁ V A J₂ F β α r γ} hβ₀ hβ₁ hα hr hγ hra hr₀ H ↦ ?_⟩
   have h₁ := H.isOfUnitSizeOn_withConfig G.carrier_le_complexified he hY hβ₀ hβ₁ hr
-    (hra.trans (min_le_right _ _)) hα hγ hX
+    (hra.trans (min_le_right _ _)) hα hγ hX hXW
   have h₂ := hQ hCL h𝒳 𝔟 hL he hY H.isChainCut H.mem_Icc H.mem_Icc' hr
     (hra.trans (min_le_left _ _)) (mul_nonneg hCμ hr) H.isSurfaceMove
     (hμ hCL h𝒳 𝔟 hL he hY hr hr₀ H.isSurfaceMove) (U := expMul (C.spacing 0 : ℂ) A V) hX

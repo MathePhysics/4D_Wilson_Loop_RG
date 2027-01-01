@@ -39,7 +39,7 @@ that the jump of the forms is of the size of the forms.
 * `Label.AreSmallOld.mem_cubeCore_of_mem_cutSourceNbhd`: the sites of `N_𝒲` in the Dirichlet domain
   lie in `Z(σ₁)`, on the cubes of the field.
 * `DomainSeq.decaysFrom_cubeForce_of_forall_mem`: the decay of the source term for forms which
-  vanish outside `𝒩₀` on the cubes of the field, `𝒩` containing the neighbours of `𝒩₀`.
+  vanish outside `𝒩₀` on a set which contains the cubes of the walks, `𝒩` containing the neighbours of `𝒩₀`.
 * `Label.AreSmallOld.decaysFrom_cubeForce_cutSourceNbhd`: the decay of the source term of the third
   field from `N_𝒲`, for a source with bounded forms which vanish beyond `11M_ca_h` from `𝒲₂`.
 
@@ -441,15 +441,15 @@ theorem ParameterFamilies.force_congr_source {hG : G.LieInput} {T : SeqDom} {m n
   · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, h μ x hx.1]
   · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx]
 
-/-- The neighbours of a site of `Z(σ)` lie in the cubes of the field. -/
+/-- The neighbours of a site of `Z(σ)` lie in every set which contains the walk cubes. -/
 theorem DomainSeq.siteNbhd_subset_of_mem_cubeCore {hG : G.LieInput} {C : CubeSystem} {e R n : ℕ}
     {he : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he R} {hn : n ≤ C.k} {κ : ℝ}
     {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {A₀ : Finset (C.pi n hn).Idx}
-    {s : (C.pi n hn).Idx → ℂ} {x : Site C.size} (hx : x ∈ cubeCore E A₀ s) :
-    siteNbhd {x} 1 ⊆ (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s) := fun z hz ↦ by
+    {s : (C.pi n hn).Idx → ℂ} {X : Finset (Site C.size)} (hX : ContainsWalkCubes E A₀ s X) {x : Site C.size} (hx : x ∈ cubeCore E A₀ s) :
+    siteNbhd {x} 1 ⊆ X := fun z hz ↦ by
   obtain ⟨y, hy, hzx⟩ := mem_siteNbhd.1 hz
   obtain rfl := mem_singleton.1 hy
-  obtain ⟨q, -, hY, x', hx', he'⟩ := mem_cubeCore.1 hx
+  obtain ⟨q, hq, hY, x', hx', he'⟩ := mem_cubeCore.1 hx
   have h₁ : dist (D.toSeqDom.ef x') (cubeC E.hM E.hR (q := q)) ≤
       ((4 : ℕ) + 1 : ℝ) * sM D.toSeqDom q.1 := hx'
   have h₂ : dist (D.toSeqDom.ef (z.cast D.size_eq_N0)) (D.toSeqDom.ef x') ≤
@@ -474,13 +474,11 @@ theorem DomainSeq.siteNbhd_subset_of_mem_cubeCore {hG : G.LieInput} {C : CubeSys
     push_cast at h₁ ⊢
     linarith only [dist_triangle (D.toSeqDom.ef (z.cast D.size_eq_N0)) (D.toSeqDom.ef x')
       (cubeC E.hM E.hR (q := q)), h₁, h₂, hs]
-  have h₆ := hY h₅
-  rw [ySigma_torusRegion (D := D) (A₀ := A₀) (s := s)] at h₆
-  simpa using h₆
+  simpa using hX q hq hY h₅
 
-/-- **The source term of a source with bounded forms, read on the cubes of the field** (Core
+/-- **The source term of a source with bounded forms, read on a set `X` which contains the walk cubes** (Core
 `lem:cut-source-size`, "The bound"): `DomainSeq.decaysFrom_cubeForce` for forms which vanish outside
-`𝒩₀` on the cubes of the field, `𝒩` containing the sites within `a₀` of `𝒩₀`.  The part of `𝒩₀`
+`𝒩₀` on `X`, `𝒩` containing the sites within `a₀` of `𝒩₀`.  The part of `𝒩₀`
 outside `Z(σ)` is allowed at a distance of more than the unit from the sites outside the layer `0`,
 as it occurs at the boundary of a Dirichlet domain: the field reads the source on `Z(σ)`, and the
 forms cut off there (`SecondEntryForms.cutTo`) are at most `9` times as large. -/
@@ -489,20 +487,17 @@ theorem DomainSeq.decaysFrom_cubeForce_of_forall_mem {hG : G.LieInput} {C : Cube
     {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {A₀ B : Finset (C.pi n hn).Idx}
     {s : (C.pi n hn).Idx → ℂ} {F : PairFrame N C.size} {𝔧 : Form1 N C.size} (hE : E.ReadsCurrent)
     (hL : 12 ≤ C.L) (h : D.IsCubeFieldDefined E A₀ s F B) {H : SecondEntryForms N C.size} {γ' : ℝ}
-    (hγ' : 0 ≤ γ') {𝒩₀ 𝒩 : Finset (Site C.size)} (h𝒩 : siteNbhd 𝒩₀ 1 ⊆ 𝒩)
-    (hZ : ∀ x ∈ (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s), D.toDomSeq.sc x ≠ 0 →
-      ∀ z ∈ (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s),
-        d1 x z ≤ C.L ^ D.toDomSeq.sc x → z ∈ 𝒩₀ → z ∈ cubeCore E A₀ s)
-    (hH : ∀ b ∈ innerBondsIn ((C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)),
+    (hγ' : 0 ≤ γ') {X : Finset (Site C.size)} (hX : ContainsWalkCubes E A₀ s X) {𝒩₀ 𝒩 : Finset (Site C.size)} (h𝒩 : siteNbhd 𝒩₀ 1 ⊆ 𝒩)
+    (hZ : ∀ x ∈ X, D.toDomSeq.sc x ≠ 0 →
+      ∀ z ∈ X, d1 x z ≤ C.L ^ D.toDomSeq.sc x → z ∈ 𝒩₀ → z ∈ cubeCore E A₀ s)
+    (hH : ∀ b ∈ innerBondsIn X,
       AdF1 F.gauge⁻¹ 𝔧 b.1 b.2 = H.secondEntry (C.spacing 0 : ℂ) F.config b.1 b.2)
-    (hs : H.IsOfUnitSizeOn D F.config ((C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)) E.β γ')
-    (h₀ : ∀ x ∈ (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s), x ∉ 𝒩₀ →
+    (hs : H.IsOfUnitSizeOn D F.config X E.β γ')
+    (h₀ : ∀ x ∈ X, x ∉ 𝒩₀ →
       (∀ μ ν, H.K μ ν x = 0) ∧ H.ψ x = 0 ∧ ∀ μ, H.p μ x = 0) :
     D.DecaysFrom 𝒩 (F.config.cast D.size_eq_N0) E.β (E.θ / 2)
       (E.sourceConst * Real.exp (16 * κ) * (9 * γ')) (D.cubeForce E A₀ s F 𝔧) := by
   classical
-  obtain ⟨X, hX⟩ : ∃ X, X = (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s) := ⟨_, rfl⟩
-  rw [← hX] at hZ hH hs h₀
   obtain ⟨Z, hZe⟩ : ∃ Z, Z = cubeCore E A₀ s := ⟨_, rfl⟩
   rw [← hZe] at hZ
   obtain ⟨H₁, hH₁⟩ : ∃ H₁, H₁ = H.restrictSites X := ⟨_, rfl⟩
@@ -522,10 +517,8 @@ theorem DomainSeq.decaysFrom_cubeForce_of_forall_mem {hG : G.LieInput} {C : Cube
             (AdF1 F.gauge (H₂.secondEntry (C.spacing 0 : ℂ) F.config))) μ x := fun μ x hx ↦ by
       obtain ⟨x, rfl⟩ := Site.cast_surjective D.size_eq_N0 x
       have hxZ : x ∈ cubeCore E A₀ s := mem_cubeCore.2 hx
-      have hb : (μ, x) ∈ innerBondsIn X := by
-        rw [hX]
-        exact innerBondsIn_mono (siteNbhd_subset_of_mem_cubeCore hxZ)
-          (mk_mem_innerBondsIn_siteNbhd (mem_singleton_self x) μ)
+      have hb : (μ, x) ∈ innerBondsIn X := innerBondsIn_mono (siteNbhd_subset_of_mem_cubeCore hX hxZ)
+        (mk_mem_innerBondsIn_siteNbhd (mem_singleton_self x) μ)
       rw [← hZe] at hxZ
       have e₁ : AdF1 F.gauge⁻¹ 𝔧 μ x = H.secondEntry (C.spacing 0 : ℂ) F.config μ x :=
         hH (μ, x) hb
@@ -540,12 +533,12 @@ theorem DomainSeq.decaysFrom_cubeForce_of_forall_mem {hG : G.LieInput} {C : Cube
     rw [E.force_congr_source hc]
   rw [hforce]
   refine (decaysFrom_cubeForce hE hL h (H := H₂) (mul_nonneg (by norm_num) hγ')
-    (𝒩 := 𝒩.filter (· ∈ Z)) (by rw [← hZe]; exact fun x hx ↦ (mem_filter.1 hx).2) (fun b _ ↦ hinv _ b.1 b.2) ?_
+    (𝒩 := 𝒩.filter (· ∈ Z)) (by rw [← hZe]; exact fun x hx ↦ (mem_filter.1 hx).2) (fun b _ ↦ hinv _ b.1 b.2) hX ?_
     fun x hx ↦ ?_).mono (filter_subset _ _)
   · have hs' : H₁.IsOfUnitSizeOn D F.config X E.β γ' := by
       rw [hH₁]
       exact hs.restrictSites
-    rw [hH₂, ← hX]
+    rw [hH₂]
     refine hs'.cutTo E.hβ hγ' fun x hx hx0 z hz hd hzZ ↦ ?_
     have := h₁ z fun hz' ↦ hzZ (hZ x hx hx0 z hz hd hz')
     exact ⟨this.1, this.2.1⟩
@@ -671,7 +664,7 @@ theorem mem_cubeCore_of_mem_cutSourceNbhd (h𝒳 : ℓ.AreSmallOld P 𝒳) {eW :
 variable {F : PairFrame N C.size} {B : Finset (C.pi n ℓ.ord_le).Idx} {𝔧 : Form1 N C.size}
 
 /-- **The bound of the source of the third field** (Core `lem:cut-source-size`, "The bound"): if the
-source `𝔧`, in the frame, has forms over the configuration of the frame on the cubes of the field,
+source `𝔧`, in the frame, has forms over the configuration of the frame on a set `X` of sites of the cubes of the field which contains the walk cubes,
 whose five numbers in the units of the sequence of the label are at most `γ'` and which vanish
 beyond the distance `11M_ca_h` from `𝒲₂` there, then `‖𝔣'‖_{y,β} ≤ Ce^{16κ₁}γ'e^{-δ₅d(y, N_𝒲)}`, the form of
 `eq:cut-source-supposition`.  The constant is `ParameterFamilies.sourceConst`. -/
@@ -681,12 +674,11 @@ theorem decaysFrom_cubeForce_cutSourceNbhd (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL 
     (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {s : (C.pi n ℓ.ord_le).Idx → ℂ} (hB : B ⊆ Y)
     (h : (ℓ.toDomainSeq.reblock eW hw).IsCubeFieldDefined (hn := ℓ.ord_le) E
       (ℓ.labelFieldCentre 𝒳 Y) s F B) {H : SecondEntryForms N C.size} {γ' : ℝ} (hγ' : 0 ≤ γ')
-    (hH : ∀ b ∈ innerBondsIn ((C.pi n ℓ.ord_le).unionSites
-        (CubeSystem.fieldCubes (ℓ.labelFieldCentre 𝒳 Y) s)),
+    {X : Finset (Site C.size)} (hX : (ℓ.toDomainSeq.reblock eW hw).ContainsWalkCubes (hn := ℓ.ord_le) E (ℓ.labelFieldCentre 𝒳 Y) s X) (hXY : X ⊆ (C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes (ℓ.labelFieldCentre 𝒳 Y) s))
+    (hH : ∀ b ∈ innerBondsIn X,
       AdF1 F.gauge⁻¹ 𝔧 b.1 b.2 = H.secondEntry (C.spacing 0 : ℂ) F.config b.1 b.2)
-    (hs : H.IsOfUnitSizeOn (ℓ.toDomainSeq.reblock eW hw) F.config
-      ((C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes (ℓ.labelFieldCentre 𝒳 Y) s)) E.β γ')
-    (h₀ : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes (ℓ.labelFieldCentre 𝒳 Y) s),
+    (hs : H.IsOfUnitSizeOn (ℓ.toDomainSeq.reblock eW hw) F.config X E.β γ')
+    (h₀ : ∀ x ∈ X,
       x ∉ siteNbhd (ℓ.chainNbhd P 𝒳 2) (11 * (C.L ^ eMc * C.L ^ P.oldOrder n)) → (∀ μ ν, H.K μ ν x = 0) ∧ H.ψ x = 0 ∧ ∀ μ, H.p μ x = 0) :
     (ℓ.toDomainSeq.reblock eW hw).DecaysFrom (ℓ.cutSourceNbhd P 𝒳)
       (F.config.cast (ℓ.toDomainSeq.reblock eW hw).size_eq_N0) E.β (E.θ / 2)
@@ -697,14 +689,14 @@ theorem decaysFrom_cubeForce_cutSourceNbhd (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL 
   have hsub {r : ℕ} (hr : r ≤ 12 * (C.L ^ eMc * C.L ^ P.oldOrder n)) :
       siteNbhd (ℓ.chainNbhd P 𝒳 2) r ⊆ ℓ.cutSourceNbhd P 𝒳 :=
     (siteNbhd_mono Subset.rfl hr).trans (siteNbhd_chainNbhd_two_subset_cutSourceNbhd hL hc)
-  refine DomainSeq.decaysFrom_cubeForce_of_forall_mem hE (by omega) h hγ' (fun x hx ↦ ?_)
+  refine DomainSeq.decaysFrom_cubeForce_of_forall_mem hE (by omega) h hγ' hX (fun x hx ↦ ?_)
     (fun x _ hx0 z hz hd hz' ↦ ?_) hH hs h₀
   · obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 hx
     obtain ⟨w, hw', hyw⟩ := mem_siteNbhd.1 hy
     exact hsub le_rfl (mem_siteNbhd.2 ⟨w, hw', (dinf_triangle x y w).trans (by omega)⟩)
   · exact h𝒳.mem_cubeCore_of_mem_cutSourceNbhd hw hwM E hY s
       (CubeGrid.unionSites_mono (h.parameters.fieldCubes_subset.trans
-        (union_subset inter_subset_left hB)) hz) (hsub (by omega) hz')
+        (union_subset inter_subset_left hB)) (hXY hz)) (hsub (by omega) hz')
       (DomainSeq.ef_mem_of_d1_le E.isWide (by have := L_le_RM E.hR; exact this) hx0 hd)
 
 end AreSmallOld

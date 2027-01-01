@@ -1622,6 +1622,8 @@ public import CoreLean.WilsonLoop.Core.GluedFieldRegular
 public import CoreLean.WilsonLoop.Core.GluedFieldStages
 public import CoreLean.WilsonLoop.Core.GluedNearAtPair
 public import CoreLean.WilsonLoop.Core.GluedPair
+public import CoreLean.WilsonLoop.Core.GluedPairArgument
+public import CoreLean.WilsonLoop.Core.GluedPairField
 public import CoreLean.WilsonLoop.Core.GluedSecondEntry
 public import CoreLean.WilsonLoop.Core.GluedSidesNear
 public import CoreLean.WilsonLoop.Core.Grid

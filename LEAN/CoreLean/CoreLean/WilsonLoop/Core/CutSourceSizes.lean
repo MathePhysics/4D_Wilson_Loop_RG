@@ -183,9 +183,9 @@ of `V₀` be at most `α a_j⁻³` at the bonds of the domains `Ω_j` of the old
 current of `V` at the bonds of `x` is at most `L³α a(x)⁻³`: the other end of such a bond may lie in
 the next finer layer. -/
 theorem pow_mul_norm_current_le {hG : G.LieInput} {V V₀ : Config N C.size} {α : ℝ} (hα : 0 ≤ α)
-    (hV₀ : ∀ j, ∀ b ∈ bondsIn (ℓ.chainOldΩ P 𝒳 j),
+    {x : Site C.size} (hV₀ : ∀ j, ∀ b ∈ bondsIn (ℓ.chainOldΩ P 𝒳 j), b.2 = x →
       C.spacing j ^ 3 * ‖current (C.spacing 0 : ℂ) hG V₀ b.1 b.2‖ ≤ α)
-    {x : Site C.size} (hV : EqOnBondsIn (siteNbhd {x} 1) V V₀) (μ : Fin 4) :
+    (hV : EqOnBondsIn (siteNbhd {x} 1) V V₀) (μ : Fin 4) :
     C.spacing ((h𝒳.chainOldSeq hL).toDomSeq.sc x) ^ 3 *
       ‖current (C.spacing 0 : ℂ) hG V μ x‖ ≤ (C.L : ℝ) ^ 3 * α := by
   set j := (h𝒳.chainOldSeq hL).toDomSeq.sc x
@@ -196,7 +196,7 @@ theorem pow_mul_norm_current_le {hG : G.LieInput} {V V₀ : Config N C.size} {α
   rcases Nat.eq_zero_or_pos j with hj | hj
   · refine le_trans ?_ (le_mul_of_one_le_left hα (one_le_pow₀ hL1))
     rw [hj]
-    exact hV₀ 0 (μ, x) (mem_bondsIn.2 (by simp [chainOldΩ_zero]))
+    exact hV₀ 0 (μ, x) (mem_bondsIn.2 (by simp [chainOldΩ_zero])) rfl
   obtain ⟨i, hi⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
   have hjk : j ≤ C.k := (h𝒳.chainOldSeq hL).toDomSeq.sc_le x
   have hb : (μ, x) ∈ bondsIn (ℓ.chainOldΩ P 𝒳 i) := by
@@ -216,7 +216,7 @@ theorem pow_mul_norm_current_le {hG : G.LieInput} {V V₀ : Config N C.size} {α
     rw [hi, C.spacing_eq_pow_mul, C.spacing_eq_pow_mul i]
     ring
   rw [hs, mul_pow, mul_assoc]
-  exact mul_le_mul_of_nonneg_left (hV₀ i _ hb) (by positivity)
+  exact mul_le_mul_of_nonneg_left (hV₀ i _ hb rfl) (by positivity)
 
 /-! ### The first two parts -/
 
@@ -296,7 +296,7 @@ theorem isFormOf_surfaceSource (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : Boundary
 three parts"), in the units of the old sequence: at most `17(1029Nr + L³α) + 9γ`, where
 
 * (a) the current of the configuration `V₀`, which is `V` on the bonds of `𝒲₂` and `1` on the
-  others, is at most `αa_j⁻³` at the bonds of the domain `Ω_j`;
+  others, is at most `αa_j⁻³` at the bonds of the domain `Ω_j` which start in `X`;
 * (b) `r` bounds the form `𝔞` near `𝒲₂` (`IsSurfaceMove`), and `r ≤ (48√N)⁻¹`;
 * (c) the five numbers of the forms of `𝕁'₂` next to `𝒲₂` and outside of it are at most `γ`;
 
@@ -309,7 +309,7 @@ theorem isOfUnitSizeOn_surfaceSource (hGc : G.carrier ≤ G.complexified) (he : 
     (H : IsSurfaceMove G (ℓ.chainNbhd P 𝒳 2) (ℓ.surfaceSites P 𝒳 Y 𝔟.eMc) (P.oldOrder n) β r V A)
     {V₀ : Config N C.size} (hV₀ : EqOnBondsIn (ℓ.chainNbhd P 𝒳 2) V V₀)
     (hV₀' : ∀ b ∉ bondsIn (ℓ.chainNbhd P 𝒳 2), V₀ b.1 b.2 = 1)
-    (hcur : ∀ j, ∀ b ∈ bondsIn (ℓ.chainOldΩ P 𝒳 j),
+    (hcur : ∀ j, ∀ b ∈ bondsIn (ℓ.chainOldΩ P 𝒳 j), b.2 ∈ X →
       C.spacing j ^ 3 * ‖current (C.spacing 0 : ℂ) 𝔟.hG V₀ b.1 b.2‖ ≤ α)
     (hF : F.IsOfUnitSizeOn (h𝒳.chainOldSeq hL) V
       (ℓ.surfaceSites P 𝒳 Y 𝔟.eMc ∩ ℓ.chainOuterRegion P 𝒳) β γ)
@@ -344,7 +344,7 @@ theorem isOfUnitSizeOn_surfaceSource (hGc : G.carrier ≤ G.complexified) (he : 
       have hz := hθ.mem_siteNbhd_of_sq_ne_zero hz
       refine H.isOfSizeOn hGc hβ₀ hr hr' (by positivity) (hsc hd hz)
         ((siteNbhd_mono subset_rfl (by omega)).trans (hnb hd hz)) fun _ μ ↦
-        pow_mul_norm_current_le hα hcur (fun b hb ↦ ?_) μ
+        pow_mul_norm_current_le hα (fun j b hb hbx ↦ hcur j b hb (hbx ▸ hx)) (fun b hb ↦ ?_) μ
       by_cases hbW : b ∈ bondsIn (ℓ.chainNbhd P 𝒳 2)
       · exact hV₀ b hbW
       · rw [hV₀' b hbW, H.eq_one b hbW (hnb hd hz (siteNbhd_mono subset_rfl (by omega)

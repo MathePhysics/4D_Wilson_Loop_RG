@@ -308,7 +308,7 @@ theorem isCutSourceData (H : h𝒳.IsSecondPairFrame hL 𝔫 Y₂ U v A θ' y B 
     (hθ : ℓ.IsChainCut P.toOperationParams 𝒳 𝔫.toBoundaryParams.eMc θ θ₁)
     (hθI : ∀ x, θ x ∈ Set.Icc 0 1) (hθI' : ∀ x, θ₁ x ∈ Set.Icc 0 1)
     (hθd : ∀ x z, |θ x - θ z| ≤ (d1 x z : ℝ) / (C.L : ℝ) ^ P.oldOrder n) {α : ℝ}
-    (hcur : ∀ j, ∀ b ∈ bondsIn (ℓ.chainOldΩ P.toOperationParams 𝒳 j), C.spacing j ^ 3 *
+    (hcur : ∀ j, ∀ b ∈ bondsIn (ℓ.chainOldΩ P.toOperationParams 𝒳 j), b.2 ∈ ℓ.linkSupport → C.spacing j ^ 3 *
       ‖current (C.spacing 0 : ℂ) 𝔫.cubeTest.hG U₂ b.1 b.2‖ ≤ α)
     {F₀ : SecondEntryForms N C.size} {γ₀ : ℝ}
     (hF₀ : F₀.IsFormOf G (C.spacing 0 : ℂ) U.toConfig

@@ -76,12 +76,13 @@ theorem sourceConst_nonneg : 0 ≤ E.sourceConst := by
 
 /-- **The enlarged blocks near `Z(σ)`** (Core, the proof of `prop:parameter-field`, "The triple",
 from upstream's `window_cube` and `window_transport2`): if `Δ̃(y)` meets `Z(σ)`, the sites within
-`3a_y` of `y` lie in `Y(σ)`, and the transports of the configuration of an admissible quadruple
+`3a_y` of `y` lie in the enlargement `□̃⁹ ⊆ Y(σ)` of a cube of the walks, and the transports of the configuration of an admissible quadruple
 between sites of `Δ̃(y)` are bounded by `e^{16L²c_□}`. -/
 theorem IsDefinedAt.window (h : E.IsDefinedAt Yc σ s Φ) (hL : 12 ≤ T.L) (hM : 3 ≤ T.mM) {y : Bp T}
     {z₀ : Site (SequenceAverages.N0 T)} (hz₀ : T.ef z₀ ∈ ZSigma E.hD m n Yc σ)
     (hy : z₀ ∈ blockTilde y) :
-    (∀ z, Blocks.dinf z y.1 < 3 * T.L ^ T.toDomSeq.sc y.1 → z ∈ YSigma (S := T) m n Yc σ) ∧
+    (∃ q : WalkFamilies.Cube T E.hM E.hR, (toDomainsDirichlet T E.hM E.hR E.hD).InD q ∧ enl q 9 ⊆ YSigma (S := T) m n Yc σ ∧
+      ∀ z, Blocks.dinf z y.1 < 3 * T.L ^ T.toDomSeq.sc y.1 → z ∈ enl q 9) ∧
       ∀ x ∈ blockTilde y, ∀ x' ∈ blockTilde y, ∀ q, IsShortest x x' q →
         ∀ Z : Matrix (Fin N) (Fin N) ℂ,
           ‖Ad (Φ.U.hol q) Z‖ ≤ Real.exp (16 * (T.L : ℝ) ^ 2 * E.ccube) * ‖Z‖ := by
@@ -111,7 +112,7 @@ theorem IsDefinedAt.window (h : E.IsDefinedAt Yc σ s Φ) (hL : 12 ≤ T.L) (hM 
     simp only [QvT, ite_true, Set.mem_ofPred_eq] at hv
     obtain ⟨⟨α, α₁, hα, hα₁, hlt, -⟩, -⟩ := hv
     linarith
-  refine ⟨fun z hzy ↦ hY ?_, fun x hx x' hx' p hp ↦ (window_transport2 E.hD h12 h10 hc₀ h.adm hq hY
+  refine ⟨⟨q, hq, hY, fun z hzy ↦ ?_⟩, fun x hx x' hx' p hp ↦ (window_transport2 E.hD h12 h10 hc₀ h.adm hq hY
     y hy₅ hsy x x' p (hcomm hx) (hcomm hx') hp).2⟩
   -- the sites within `3a_y` of `y` lie in the enlarged cube
   have hs₀ : 0 < sp T.L T.k q.1 := SeqDom.sp_pos (k := T.k) T.Lpos _
@@ -162,12 +163,24 @@ theorem mem_cubeCore {x : Site C.size} : x ∈ cubeCore E A₀ s ↔
       ZSigma E.hD C.eM n (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ s)) := by
   simp [cubeCore]
 
+variable (E A₀ s) in
+/-- **A set of sites contains the walk cubes which a field on the cubes reads** (Core, the convention after `def:chain-fields`: "all enlarged walk cubes with their incident plaquettes lie in `W`"): the enlargements `□̃⁹` in the cubes of the field, of the cubes `□` of the walks. -/
+def ContainsWalkCubes (X : Finset (Site C.size)) : Prop :=
+  ∀ q : WalkFamilies.Cube D.toSeqDom E.hM E.hR, (toDomainsDirichlet D.toSeqDom E.hM E.hR E.hD).InD q →
+    enl q 9 ⊆ YSigma (S := D.toSeqDom) C.eM n (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ s)) → enl q 9 ⊆ {x | x.cast D.size_eq_N0.symm ∈ X}
+
+/-- The cubes of the field contain the walk cubes. -/
+theorem containsWalkCubes_unionSites : ContainsWalkCubes E A₀ s ((C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)) := fun q _ hq x hx ↦ by
+  have h := hq hx
+  rw [ySigma_torusRegion (D := D) (A₀ := A₀) (s := s)] at h
+  simpa using h
+
 /-- **The source term of a source with bounded forms** (Core `lem:cut-source-size`, "The bound", by
 the first bound of `eq:parameter-source-operators`).  Let the source `Ad_g⁻¹𝔧` in the frame `F` with
 the gauge transformation `g` have forms `(K, ψ, p)` over the configuration of the frame at the
 interior bonds of the cubes of the field, which vanish outside a set `𝒩` of sites of `Z(σ)`, and
 whose five numbers `eq:local-divergence-size`, formed at each site with the unit of its layer, are
-at most `γ'`.  Then `‖G̃(s) Ad_g⁻¹𝔧‖_{y,β} ≤ C e^{16κ} γ' e^{-δ₅d(y, 𝒩)}`, with `δ₅ = θ/2` and the
+at most `γ'` on a set `X` which contains the walk cubes.  Then `‖G̃(s) Ad_g⁻¹𝔧‖_{y,β} ≤ C e^{16κ} γ' e^{-δ₅d(y, 𝒩)}`, with `δ₅ = θ/2` and the
 constant `C = ParameterFamilies.sourceConst`.  The values of the forms need not lie in `𝔤ᶜ`: only
 the equation of the second entry is used. -/
 theorem decaysFrom_cubeForce (hE : E.ReadsCurrent) (hL : 12 ≤ C.L)
@@ -175,7 +188,7 @@ theorem decaysFrom_cubeForce (hE : E.ReadsCurrent) (hL : 12 ≤ C.L)
     {𝒩 : Finset (Site C.size)} (h𝒩 : 𝒩 ⊆ cubeCore E A₀ s)
     (hH : ∀ b ∈ innerBondsIn ((C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)),
       AdF1 F.gauge⁻¹ 𝔧 b.1 b.2 = H.secondEntry (C.spacing 0 : ℂ) F.config b.1 b.2)
-    (hs : H.IsOfUnitSizeOn D F.config ((C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)) E.β γ')
+    {X : Finset (Site C.size)} (hX : ContainsWalkCubes E A₀ s X) (hs : H.IsOfUnitSizeOn D F.config X E.β γ')
     (h₀ : ∀ x ∉ 𝒩, (∀ μ ν, H.K μ ν x = 0) ∧ H.ψ x = 0 ∧ ∀ μ, H.p μ x = 0) :
     D.DecaysFrom 𝒩 (F.config.cast D.size_eq_N0) E.β (E.θ / 2)
       (E.sourceConst * Real.exp (16 * κ) * γ') (D.cubeForce E A₀ s F 𝔧) := by
@@ -215,12 +228,10 @@ theorem decaysFrom_cubeForce (hE : E.ReadsCurrent) (hL : 12 ≤ C.L)
       (divKind (N := N) (S := D.toSeqDom) E.β).blk (F.toQuad D).U 𝔰 y ≤ c * γ' := by
     by_cases hy : ∃ z₀ : Site C.size, z₀ ∈ 𝒩 ∧ z₀.cast hE₀ ∈ blockTilde y
     · obtain ⟨z₀, hz₀, hzy⟩ := hy
-      obtain ⟨h₁, h₂⟩ := hd.window hL hE.three_le (mem_cubeCore.1 (h𝒩 hz₀)) hzy
+      obtain ⟨⟨q, hq, hqY, h₁⟩, h₂⟩ := hd.window hL hE.three_le (mem_cubeCore.1 (h𝒩 hz₀)) hzy
       refine hs.pow_mul_divKind_blk_le ?_ E.hβ hγ' (Real.exp_pos _).le (fun z hz ↦ ?_) h₂
       · exact L_le_RM E.hR
-      · have := h₁ _ hz
-        rw [hY] at this
-        simpa using this
+      · simpa using hX q hq hqY (h₁ _ hz)
     · rw [divKind_blk_eq_zero E.β _ 𝔰 y fun x hx ↦ hoff x fun hx' ↦ hy ⟨x.cast hE₀.symm, hx', by
         rw [Site.cast_cast_symm]
         exact hx.elim id fun hx ↦ blockOf_sub_tilde y hx⟩, mul_zero]
