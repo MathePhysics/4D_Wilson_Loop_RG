@@ -34,7 +34,7 @@ namespace Label.AreSmallOld
 /-- **The source of the third field is holomorphic along a family of pairs** (Core, `eq:cut-source`, `prop:chain-membership`(iii)): for `L ≥ 3` and `K ≥ 1` there is `a > 0`, depending on `G`, `L`, and `K` only, with the following property. Let the pairs `(U z, J z)` be holomorphic at `z₀` where the source at the bond `(x, μ)` reads them. In and between the blocks of the contributing bonds `c` with `x` in their blocks let `U z₀` be the transform by `v` of `e^{ia₀A}` with `a_h‖A‖ ≤ a`, where `v` preserves `𝔤ᶜ` and `‖v‖‖v⁻¹‖ ≤ K`. Then the source at the bond is holomorphic at `z₀`. -/
 theorem exists_analyticAt_pairSource (G : GaugeGroup N) [CompactSpace G.carrier] {L : ℕ} (hL₃ : 3 ≤ L) {K : ℝ} (hK : 1 ≤ K) :
     ∃ a > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L}, 1 ≤ 𝔟.eMc →
-      ∀ {θ θ₁ : Site C.size → ℝ} {U : ℂ → Config N C.size} {J : ℂ → Form1 N C.size} {z₀ : ℂ} {v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {x : Site C.size} {μ : Fin 4},
+      ∀ {θ θ₁ : Site C.size → ℝ} {𝓔 : Type} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔] {U : 𝓔 → Config N C.size} {J : 𝓔 → Form1 N C.size} {z₀ : 𝓔} {v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {x : Site C.size} {μ : Fin 4},
       (∀ y ∈ siteNbhd {x} (C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n), v y ∈ G.lieCStabilizer ∧ ‖(v y : Matrix (Fin N) (Fin N) ℂ)‖ * ‖(((v y)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ)‖ ≤ K) →
       (∀ c ∈ ℓ.liftBonds P 𝒳 𝔟.eMc outerSeq[h𝒳, hL, 𝔟], x ∈ C.bondCells c.2.1 (c.1.2.2, DomainSeq.lbondSite _ c) → ∃ A : Form1 N C.size, ∀ b ∈ bondsIn (C.bondCells c.2.1 (c.1.2.2, DomainSeq.lbondSite _ c)),
         U z₀ b.1 b.2 = (expMul (C.spacing 0 : ℂ) A 1).gauge v b.1 b.2 ∧ C.spacing (P.oldOrder n) * ‖A b.1 b.2‖ ≤ a) →
@@ -48,7 +48,7 @@ theorem exists_analyticAt_pairSource (G : GaugeGroup N) [CompactSpace G.carrier]
   have haa₀ : a ≤ 1 / 8 := by rw [ha_def]; exact (min_le_left _ _).trans (min_le_left _ _)
   have haa₁ : a ≤ a₁ / 8 := by rw [ha_def]; exact (min_le_left _ _).trans (min_le_right _ _)
   have haa₂ : a ≤ a₂ := by rw [ha_def]; exact min_le_right _ _
-  refine ⟨a, ha, fun {C} hCL {n ℓ P 𝒳 h𝒳 𝔟 hL} he {θ θ₁ U J z₀ v x μ} hv hA hUa hJa ↦ ?_⟩
+  refine ⟨a, ha, fun {C} hCL {n ℓ P 𝒳 h𝒳 𝔟 hL} he {θ θ₁ 𝓔} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔] {U J z₀ v x μ} hv hA hUa hJa ↦ ?_⟩
   have hspos : 0 < C.spacing 0 := C.spacing_pos 0
   have hs₀ : (C.spacing 0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hspos.ne'
   have hpow : 1 ≤ (C.L : ℝ) ^ P.oldOrder n := one_le_pow₀ (by exact_mod_cast C.L_pos)
@@ -68,14 +68,14 @@ theorem exists_analyticAt_pairSource (G : GaugeGroup N) [CompactSpace G.carrier]
     exact mem_siteNbhd.2 ⟨x, mem_singleton_self x, by omega⟩
   have hself (y : Site C.size) : y ∈ siteNbhd {y} 1 := subset_siteNbhd _ _ (mem_singleton_self y)
   -- the pairs in the gauge in which the configuration is near the trivial one
-  obtain ⟨U', hU'⟩ : ∃ U' : ℂ → Config N C.size, ∀ z, U' z = (U z).gauge fun y ↦ (v y)⁻¹ := ⟨_, fun _ ↦ rfl⟩
-  obtain ⟨J', hJ'⟩ : ∃ J' : ℂ → Form1 N C.size, ∀ z, J' z = AdF1 (fun y ↦ (v y)⁻¹) (J z) := ⟨_, fun _ ↦ rfl⟩
-  have hUU' (z : ℂ) : (U' z).gauge v = U z := by
+  obtain ⟨U', hU'⟩ : ∃ U' : 𝓔 → Config N C.size, ∀ z, U' z = (U z).gauge fun y ↦ (v y)⁻¹ := ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨J', hJ'⟩ : ∃ J' : 𝓔 → Form1 N C.size, ∀ z, J' z = AdF1 (fun y ↦ (v y)⁻¹) (J z) := ⟨_, fun _ ↦ rfl⟩
+  have hUU' (z : 𝓔) : (U' z).gauge v = U z := by
     funext ν y
     rw [hU']
     change v y * ((v y)⁻¹ * U z ν y * ((v (y + unit _ ν))⁻¹)⁻¹) * (v (y + unit _ ν))⁻¹ = U z ν y
     rw [inv_inv, mul_assoc, mul_assoc, mul_inv_cancel, mul_one, mul_inv_cancel_left]
-  have hJJ' (z : ℂ) : AdF1 v (J' z) = J z := by
+  have hJJ' (z : 𝓔) : AdF1 v (J' z) = J z := by
     funext ν y
     rw [hJ']
     change Ad (v y) (Ad (v y)⁻¹ (J z ν y)) = J z ν y
@@ -141,10 +141,10 @@ theorem exists_analyticAt_pairSource (G : GaugeGroup N) [CompactSpace G.carrier]
     obtain ⟨x', hx'⟩ : ∃ x' : Site (SequenceAverages.N0 outerSeq[h𝒳, hL, 𝔟].toSeqDom), x' = x.cast outerSeq[h𝒳, hL, 𝔟].size_eq_N0 := ⟨_, rfl⟩
     have hxx' : x'.cast outerSeq[h𝒳, hL, 𝔟].size_eq_N0.symm = x := by rw [hx', Site.cast_cast, Site.cast_rfl]
     -- the map from the data at one bond
-    obtain ⟨T, hT⟩ : ∃ T : ℂ → LBond outerSeq[h𝒳, hL, 𝔟].toSeqDom → Mat →ₗ[ℂ] Mat, ∀ z c Z, T z c Z = QseqStar outerSeq[h𝒳, hL, 𝔟].toSeqDom (fun _ ↦ True) logM ((U' z).cast outerSeq[h𝒳, hL, 𝔟].size_eq_N0) (Pi.single c Z) μ x' :=
+    obtain ⟨T, hT⟩ : ∃ T : 𝓔 → LBond outerSeq[h𝒳, hL, 𝔟].toSeqDom → Mat →ₗ[ℂ] Mat, ∀ z c Z, T z c Z = QseqStar outerSeq[h𝒳, hL, 𝔟].toSeqDom (fun _ ↦ True) logM ((U' z).cast outerSeq[h𝒳, hL, 𝔟].size_eq_N0) (Pi.single c Z) μ x' :=
       ⟨fun z c ↦ LinearMap.proj x' ∘ₗ LinearMap.proj μ ∘ₗ QseqStar outerSeq[h𝒳, hL, 𝔟].toSeqDom (fun _ ↦ True) logM ((U' z).cast outerSeq[h𝒳, hL, 𝔟].size_eq_N0) ∘ₗ LinearMap.single ℂ (fun _ ↦ Mat) c, fun _ _ _ ↦ rfl⟩
-    obtain ⟨ν, hν⟩ : ∃ ν : ℂ → LBond outerSeq[h𝒳, hL, 𝔟].toSeqDom → Mat, ∀ z c, ν z c = (θ₁ (DomainSeq.lbondCentre _ c) : ℂ) • h𝒳.pairLiftData 𝔟 hL (U' z) c := ⟨_, fun _ _ ↦ rfl⟩
-    have hsum (z : ℂ) : QseqStar outerSeq[h𝒳, hL, 𝔟].toSeqDom (fun _ ↦ True) logM ((U' z).cast outerSeq[h𝒳, hL, 𝔟].size_eq_N0) (ν z) μ x' = ∑ c, T z c (ν z c) := by
+    obtain ⟨ν, hν⟩ : ∃ ν : 𝓔 → LBond outerSeq[h𝒳, hL, 𝔟].toSeqDom → Mat, ∀ z c, ν z c = (θ₁ (DomainSeq.lbondCentre _ c) : ℂ) • h𝒳.pairLiftData 𝔟 hL (U' z) c := ⟨_, fun _ _ ↦ rfl⟩
+    have hsum (z : 𝓔) : QseqStar outerSeq[h𝒳, hL, 𝔟].toSeqDom (fun _ ↦ True) logM ((U' z).cast outerSeq[h𝒳, hL, 𝔟].size_eq_N0) (ν z) μ x' = ∑ c, T z c (ν z c) := by
       conv_lhs => rw [← Finset.univ_sum_single (ν z)]
       rw [map_sum, Finset.sum_apply, Finset.sum_apply]
       exact Finset.sum_congr rfl fun c _ ↦ (hT z c (ν z c)).symm

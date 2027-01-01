@@ -99,7 +99,7 @@ theorem forSmall_thirdFrames [ConnectedSpace G.carrier] (B : OperationBase G) :
   obtain ⟨rs, hrs, Hsrc⟩ : ∃ a > (0 : ℝ), ∀ {C : CubeSystem}, C.L = B.L → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L}, 1 ≤ 𝔟.eMc →
       ∀ {Y₂ : Finset (C.pi n ℓ.ord_le).Idx}, (∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) → ∀ {F₀ : PairFrame N C.size}, F₀.IsBoundedOn G ((C.pi n ℓ.ord_le).unionSites Y₂) →
       (∃ A : Form1 N C.size, ∀ b ∈ bondsIn (ℓ.surfaceSites P 𝒳 Y₂ 𝔟.eMc \ ℓ.chainNbhd P 𝒳 2), F₀.config b.1 b.2 = expMul (C.spacing 0 : ℂ) A 1 b.1 b.2 ∧ C.spacing (P.oldOrder n) * ‖A b.1 b.2‖ ≤ a) →
-      ∀ {U : ℂ → Config N C.size} {J : ℂ → Form1 N C.size} {z₀ : ℂ}, U z₀ = F₀.pairConfig →
+      ∀ {𝓔 : Type} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔] {U : 𝓔 → Config N C.size} {J : 𝓔 → Form1 N C.size} {z₀ : 𝓔}, U z₀ = F₀.pairConfig →
       (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.chainNbhd P 𝒳 2)), AnalyticAt ℂ (fun z ↦ (U z b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) z₀) →
       ∀ {x : Site C.size} {μ : Fin 4}, x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ → AnalyticAt ℂ (fun z ↦ J z μ x) z₀ → AnalyticAt ℂ (fun z ↦ h𝒳.smoothPairSource 𝔟 hL (U z) (J z) μ x) z₀ :=
     Label.AreSmallOld.exists_analyticAt_smoothPairSource G (L := B.L) ((by norm_num : 3 ≤ 28).trans B.hL)

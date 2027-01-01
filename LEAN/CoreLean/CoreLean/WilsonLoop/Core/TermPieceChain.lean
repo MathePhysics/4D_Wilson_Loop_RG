@@ -188,30 +188,41 @@ def IsPieceStage (A : TermPieceChain ℓ G P 𝒳) (D : ℓ.ChainDomains) : Prop
 /-- All stages of the expansion. -/
 def pieceStageSet (A : TermPieceChain ℓ G P 𝒳) : Set ℓ.ChainDomains := {D | A.IsPieceStage D}
 
-/-- The hypotheses on the chain on the parameter discs (Core, `def:chain-fields`), for the stages in `𝒟`. The sum of the pieces at a real pair uses all stages, some of which have the domain `𝕋`. A piece uses
+/-- The hypotheses on the chain at the parameters in `𝒮` (Core, `def:chain-fields`), for the stages in `𝒟`. The sum of the pieces at a real pair uses all stages, some of which have the domain `𝕋`. A piece uses
 its last stage only, and a complex pair is given on the domain of this stage only. -/
-structure TermPiecePoint.IsPieceChain (𝒟 : Set ℓ.ChainDomains) (r : ℝ) : Prop where
+structure TermPiecePoint.IsPieceChain (𝒟 : Set ℓ.ChainDomains) (𝒮 : Set (Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ)) : Prop where
   geometry : A.IsPieceGeometry
   pos : 0 < A.κ
   pair : A.E.IsPairFunction
-  defined : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, u.IsPieceFrame D s
+  defined : ∀ D ∈ 𝒟, ∀ s ∈ 𝒮, u.IsPieceFrame D s
 
 /-- The hypotheses for fewer stages. -/
-theorem TermPiecePoint.IsPieceChain.mono {u : A.TermPiecePoint} {𝒟 𝒟' : Set ℓ.ChainDomains} {r : ℝ} (H : u.IsPieceChain 𝒟 r) (h : 𝒟' ⊆ 𝒟) : u.IsPieceChain 𝒟' r where
+theorem TermPiecePoint.IsPieceChain.mono {u : A.TermPiecePoint} {𝒟 𝒟' : Set ℓ.ChainDomains} {𝒮 : Set (Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ)} (H : u.IsPieceChain 𝒟 𝒮) (h : 𝒟' ⊆ 𝒟) : u.IsPieceChain 𝒟' 𝒮 where
   geometry := H.geometry
   pos := H.pos
   pair := H.pair
   defined D hD := H.defined D (h hD)
 
+/-- The hypotheses for the parameters of two sets. -/
+theorem TermPiecePoint.IsPieceChain.union {u : A.TermPiecePoint} {𝒟 : Set ℓ.ChainDomains} {𝒮 𝒮' : Set (Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ)} (H : u.IsPieceChain 𝒟 𝒮) (H' : u.IsPieceChain 𝒟 𝒮') : u.IsPieceChain 𝒟 (𝒮 ∪ 𝒮') where
+  geometry := H.geometry
+  pos := H.pos
+  pair := H.pair
+  defined D hD s hs := hs.elim (H.defined D hD s) (H'.defined D hD s)
+
 /-- **The transitions between the frames of one pair are real at the real parameters** (Core, `def:chain-entries`, `lem:second-entry`(i)), between two of the stages in `𝒟` and within one stage. This is a property of a real
 argument: there the transformations of the frames have values in `G` at the real parameters. At complex parameters they have not. -/
-def TermPiecePoint.PieceCompatible (u : A.TermPiecePoint) (𝒟 : Set ℓ.ChainDomains) (r : ℝ) : Prop :=
-  ∀ D ∈ 𝒟, ∀ D' ∈ 𝒟, D.Y₃ ⊆ D'.Y₃ → D.Y₂ ⊆ D'.Y₂ → ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∀ s' ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r,
+def TermPiecePoint.PieceCompatible (u : A.TermPiecePoint) (𝒟 : Set ℓ.ChainDomains) (𝒮 : Set (Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ)) : Prop :=
+  ∀ D ∈ 𝒟, ∀ D' ∈ 𝒟, D.Y₃ ⊆ D'.Y₃ → D.Y₂ ⊆ D'.Y₂ → ∀ s ∈ 𝒮, ∀ s' ∈ 𝒮,
     (∀ j i, (s j i).im = 0) → (∀ j i, (s' j i).im = 0) → u.PieceTransitions D s D' s'
 
 /-- The transitions for fewer stages. -/
-theorem TermPiecePoint.PieceCompatible.mono {u : A.TermPiecePoint} {𝒟 𝒟' : Set ℓ.ChainDomains} {r : ℝ} (H : u.PieceCompatible 𝒟 r) (h : 𝒟' ⊆ 𝒟) : u.PieceCompatible 𝒟' r :=
+theorem TermPiecePoint.PieceCompatible.mono {u : A.TermPiecePoint} {𝒟 𝒟' : Set ℓ.ChainDomains} {𝒮 : Set (Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ)} (H : u.PieceCompatible 𝒟 𝒮) (h : 𝒟' ⊆ 𝒟) : u.PieceCompatible 𝒟' 𝒮 :=
   fun D hD D' hD' ↦ H D (h hD) D' (h hD')
+
+/-- The transitions for fewer parameters. -/
+theorem TermPiecePoint.PieceCompatible.mono_params {u : A.TermPiecePoint} {𝒟 : Set ℓ.ChainDomains} {𝒮 𝒮' : Set (Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ)} (H : u.PieceCompatible 𝒟 𝒮) (h : 𝒮' ⊆ 𝒮) : u.PieceCompatible 𝒟 𝒮' :=
+  fun D hD D' hD' h₃ h₂ s hs s' hs' ↦ H D hD D' hD' h₃ h₂ s (h hs) s' (h hs')
 
 /-- The identities of `prop:chain-real` on the domains where a member is replaced.
 Off their supports the first two minimisers are continued by the same centre. -/
@@ -288,9 +299,9 @@ theorem pieceDomain_component_subset_indexDomain {X : Finset (C.pi n ℓ.ord_le)
     (D := A.D) (σ := σ) (r := 3) (k := ⟨X, hX⟩) h)
 
 
-variable [ConnectedSpace G.carrier] {r : ℝ} {D' : ℓ.ChainDomains}
-  {𝒟 : Set ℓ.ChainDomains} (H : u.IsPieceChain 𝒟 r) (hD : D ∈ 𝒟) (hD' : D' ∈ 𝒟)
-  (hs : s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r)
+variable [ConnectedSpace G.carrier] {𝒮 : Set (Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ)} {D' : ℓ.ChainDomains}
+  {𝒟 : Set ℓ.ChainDomains} (H : u.IsPieceChain 𝒟 𝒮) (hD : D ∈ 𝒟) (hD' : D' ∈ 𝒟)
+  (hs : s ∈ 𝒮)
 
 include H hD hD' hs
 
@@ -313,7 +324,7 @@ theorem TermPiecePoint.IsPieceChain.pieceFirst_eq (h₃ : D.Y₃ = D'.Y₃)
     (CubeGrid.unionSites_mono h₃Y (mem_bondsIn.1 hb).1) b.1
 
 /-- The second configuration when the domain of the first is restricted. -/
-theorem TermPiecePoint.IsPieceChain.pieceSecond_eq (Hc : u.PieceCompatible 𝒟 r) (hre : ∀ j i, (s j i).im = 0) (h₂ : D.Y₂ = D'.Y₂) (h₂₃ : D.Y₂ ⊆ D.Y₃)
+theorem TermPiecePoint.IsPieceChain.pieceSecond_eq (Hc : u.PieceCompatible 𝒟 𝒮) (hre : ∀ j i, (s j i).im = 0) (h₂ : D.Y₂ = D'.Y₂) (h₂₃ : D.Y₂ ⊆ D.Y₃)
     (h₃ : D.Y₃ ⊆ D'.Y₃) (hu : IsUnionOfComponents 𝒳 D.Y₃)
     (ht : ∀ i ∈ D.Y₃, (pieceParameters D s).s₂ i = (pieceParameters D' s).s₂ i)
     (hc : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites D.Y₃) (u.pieceFirst D s) (u.pieceFirst D' s)) :
@@ -326,7 +337,7 @@ theorem TermPiecePoint.IsPieceChain.pieceSecond_eq (Hc : u.PieceCompatible 𝒟 
       h'.first_mem b (bondsIn_mono (CubeGrid.unionSites_mono h₃) hb)) hc
 
 /-- The third configuration when the domain of the second is restricted. -/
-theorem TermPiecePoint.IsPieceChain.pieceThird_eq (Hc : u.PieceCompatible 𝒟 r) (hre : ∀ j i, (s j i).im = 0) (h₁ : D.Y₁ = A.Y₁) (h₁' : D'.Y₁ = A.Y₁)
+theorem TermPiecePoint.IsPieceChain.pieceThird_eq (Hc : u.PieceCompatible 𝒟 𝒮) (hre : ∀ j i, (s j i).im = 0) (h₁ : D.Y₁ = A.Y₁) (h₁' : D'.Y₁ = A.Y₁)
     (h₁₂ : D.Y₁ ⊆ (C.pi n ℓ.ord_le).unionSites D.Y₂)
     (h₂ : D.Y₂ ⊆ D'.Y₂) (h₃ : D.Y₃ ⊆ D'.Y₃) (hu : IsUnionOfComponents 𝒳 D.Y₂)
     (ht : ∀ i ∈ D.Y₂, (pieceParameters D s).s₁ i = (pieceParameters D' s).s₁ i)
@@ -351,7 +362,7 @@ theorem IsPieceGeometry.pieceStage_subset (h : A.IsPieceGeometry) :
 
 namespace TermPiecePoint.IsPieceChain
 
-variable (Ha : u.IsPieceChain A.pieceStageSet r) (Hc : u.PieceCompatible A.pieceStageSet r) {U₃ U₂ U₀ : GField G C.size} (hU : u.AtMembers U₃ U₂ U₀)
+variable (Ha : u.IsPieceChain A.pieceStageSet 𝒮) (Hc : u.PieceCompatible A.pieceStageSet 𝒮) {U₃ U₂ U₀ : GField G C.size} (hU : u.AtMembers U₃ U₂ U₀)
   (σ : ℕ → Finset (C.pi n ℓ.ord_le).Idx)
   {p q : (C.pi n ℓ.ord_le).Idx → ℂ}
   (hp : ∀ i ∉ σ 0 ∪ innerCubes (fun X : 𝒳 ↦ X.val), p i = 0)
@@ -359,7 +370,7 @@ variable (Ha : u.IsPieceChain A.pieceStageSet r) (Hc : u.PieceCompatible A.piece
 
 include Ha Hc hU hp in
 /-- **The second expansion at one** (Core, `lem:term-pieces`(i)). -/
-theorem pieceStage_one (ht : ![p, 1, 1] ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r) (hre : ∀ j i, ((![p, 1, 1] : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) j i).im = 0) :
+theorem pieceStage_one (ht : ![p, 1, 1] ∈ 𝒮) (hre : ∀ j i, ((![p, 1, 1] : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) j i).im = 0) :
     u.pieceThird (A.pieceStages σ 1) ![p, 1, 1] =
       u.pieceThird (A.pieceStages σ 0) ![p, 1, 1] := by
   have d : A.IsPieceStage (A.pieceStages σ 1) := ⟨_, _, rfl⟩
@@ -383,7 +394,7 @@ theorem pieceStage_one (ht : ![p, 1, 1] ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_
 
 include Ha Hc hU hq in
 /-- **The third expansion at one** (Core, `lem:term-pieces`(i)). -/
-theorem pieceStage_two (ht : ![p, q, 1] ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r) (hre : ∀ j i, ((![p, q, 1] : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) j i).im = 0) :
+theorem pieceStage_two (ht : ![p, q, 1] ∈ 𝒮) (hre : ∀ j i, ((![p, q, 1] : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) j i).im = 0) :
     u.pieceThird (A.pieceStages σ 2) ![p, q, 1] =
       u.pieceThird (A.pieceStages σ 1) ![p, q, 1] := by
   have d : A.IsPieceStage (A.pieceStages σ 2) := ⟨_, _, rfl⟩

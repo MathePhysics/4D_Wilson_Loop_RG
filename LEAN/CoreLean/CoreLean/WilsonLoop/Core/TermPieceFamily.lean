@@ -123,7 +123,7 @@ theorem analyticOnNhd_termPieceFunction_of_local (ht : t.IsDensityTerm Φ.c L Φ
 theorem readsTermPiece_of_localFamilies (ht : t.IsDensityTerm Φ.c L Φ.Sp)
     (hE : ∀ (j : ℕ) (hj : j ≤ C.k), 1 ≤ j → j ≤ n → (L.E j hj).IsRegular G (Φ.Sp.regularPairs Φ.c j hj) (E₀ j) κ)
     (hEc : ∀ (j : ℕ) (hj : j ≤ C.k), 1 ≤ j → j ≤ n → (L.Ec j hj).IsRegularAlong G (Φ.Sp.derivedOver j hj) (Ec₀ j) κc) (hFG : ∀ i μ x, F i μ x ∈ G.lie) {𝒟 : Set t.label.ChainDomains} {R : ℝ}
-    {hn : n ≤ Φ.D₀.toSeqDom.k} (hchain : ∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).IsPieceChain 𝒟 R) (hcomp : ∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).PieceCompatible 𝒟 R)
+    {hn : n ≤ Φ.D₀.toSeqDom.k} (hchain : ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, ∀ᶠ x : ℝ in 𝓝 0, (b.member x).IsPieceChain 𝒟 {pieceParameterLine s x}) (hcomp : ∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).PieceCompatible 𝒟 (ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R))
     (H : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, Φ.IsPieceFamily t u b F p A.readSites ρ₀ h₀ D s)
     (hread : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, Φ.ReadsOldTerms t hn A.readSites ((b.read D s).pieceRep (u.pieceThird D s)))
     (Hloc : ∀ D ∈ 𝒟, ∀ s₀ ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) R, ∃ b' : A.PieceReading, b'.member = b.member ∧ (∀ᶠ s in 𝓝 s₀, Φ.IsPieceFamily t u b' F p A.readSites ρ₀ h₀ D s) ∧

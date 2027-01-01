@@ -92,8 +92,8 @@ theorem pieceLabelData {B : Finset (Site C.size)}
     (h.fields X hX (pieceComponent (A := A) (σ := σ) hX
       (CubeGrid.unionSites_subset_unionSites.1 (hXY.trans hB))))
 
-variable [ConnectedSpace G.carrier] {r : ℝ} (H : u.IsPieceChain {A.pieceStages σ 3} r) (H' : v.IsPieceChain {A.pieceStages σ 3} r)
-  (hs : s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r)
+variable [ConnectedSpace G.carrier] {𝒮 : Set (Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ)} (H : u.IsPieceChain {A.pieceStages σ 3} 𝒮) (H' : v.IsPieceChain {A.pieceStages σ 3} 𝒮)
+  (hs : s ∈ 𝒮)
   (ht : u.PieceFrameChange v (A.pieceStages σ 3) s)
 
 include H H' hs

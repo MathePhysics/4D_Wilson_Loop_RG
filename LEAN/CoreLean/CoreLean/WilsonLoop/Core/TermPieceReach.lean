@@ -173,10 +173,10 @@ def pieceTarget (A : TermPieceChain ℓ G P 𝒳) (σ : ℕ → Finset (C.pi n �
 
 namespace TermPiecePoint.IsPieceChain
 
-variable [ConnectedSpace G.carrier] (H : u.IsPieceChain {A.pieceStages σ 3} r)
-  (hc : u.PieceCompatible {A.pieceStages σ 3} r)
-  (hs : s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r)
-  (ht : t ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r)
+variable [ConnectedSpace G.carrier] {𝒮 : Set (Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ)} (H : u.IsPieceChain {A.pieceStages σ 3} 𝒮)
+  (hc : u.PieceCompatible {A.pieceStages σ 3} 𝒮)
+  (hs : s ∈ 𝒮)
+  (ht : t ∈ 𝒮)
   (hsr : ∀ j i, (s j i).im = 0) (htr : ∀ j i, (t j i).im = 0)
 
 include H hc hs ht hsr htr
@@ -215,8 +215,8 @@ when the discarded components miss its sources or its reading domain. -/
 theorem pieceThird_update (j : Fin 3)
     (h : IsPieceMask S (univ.biUnion (ℓ.pieceSources 𝒳)) (A.pieceTarget σ j) Q)
     (hx : ∀ i ∉ S, x i = 0)
-    (h₁ : update s j x ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r)
-    (h₂ : update s j (Q.piecewise x 0) ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r)
+    (h₁ : update s j x ∈ 𝒮)
+    (h₂ : update s j (Q.piecewise x 0) ∈ 𝒮)
     (r₁ : ∀ l i, (update s j x l i).im = 0) (r₂ : ∀ l i, (update s j (Q.piecewise x 0) l i).im = 0) :
     u.pieceThird (A.pieceStages σ 3) (update s j x) =
       u.pieceThird (A.pieceStages σ 3) (update s j (Q.piecewise x 0)) := by
@@ -246,26 +246,12 @@ theorem pieceThird_update (j : Fin 3)
     exact H.pieceThird_of_second hc h₁ h₂ r₁ r₂ rfl (H.pieceSecond_of_first hc h₁ h₂ r₁ r₂ rfl
       (pieceFirst_mask H.pos h hx (a _ h₁) (a _ h₂)))
 
-include hs hsr in
+include hsr in
 /-- **Dependence on the active components** (Core, `lem:term-pieces`(ii), (iii)): at real parameters, the parameters of one expansion which vanish off `M` enter the third configuration on `ρ(M)` only. -/
 theorem pieceThird_reached (j : Fin 3) {ρ : Finset (C.pi n ℓ.ord_le).Idx → Finset (C.pi n ℓ.ord_le).Idx}
     (hρ : ∀ M, IsPieceMask M (univ.biUnion (ℓ.pieceSources 𝒳)) (A.pieceTarget σ j) (ρ M)) {M : Finset (C.pi n ℓ.ord_le).Idx} {p : (C.pi n ℓ.ord_le).Idx → ℂ}
-    (hp : ∀ i, ‖p i‖ < r) (hp₀ : ∀ i ∉ M, p i = 0) (hpr : ∀ i, (p i).im = 0) :
+    (h₁ : update s j p ∈ 𝒮) (h₂ : update s j ((ρ M).piecewise p 0) ∈ 𝒮) (hp₀ : ∀ i ∉ M, p i = 0) (hpr : ∀ i, (p i).im = 0) :
     u.pieceThird (A.pieceStages σ 3) (update s j p) = u.pieceThird (A.pieceStages σ 3) (update s j ((ρ M).piecewise p 0)) := by
-  have hr := (norm_nonneg _).trans_lt (mem_ball_zero_iff.1 hs)
-  have hball : p ∈ ball (0 : (C.pi n ℓ.ord_le).Idx → ℂ) r :=
-    mem_ball_zero_iff.2 ((pi_norm_lt_iff hr).2 hp)
-  have hupdate : ∀ v ∈ ball (0 : (C.pi n ℓ.ord_le).Idx → ℂ) r,
-      update s j v ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r := by
-    intro v hv
-    rw [mem_ball_zero_iff, pi_norm_lt_iff hr] at hs ⊢
-    intro i
-    by_cases hi : i = j
-    · subst i
-      rw [update_self]
-      exact mem_ball_zero_iff.1 hv
-    rw [update_of_ne hi]
-    exact hs i
   have hreal : ∀ v : (C.pi n ℓ.ord_le).Idx → ℂ, (∀ i, (v i).im = 0) → ∀ l i, (update s j v l i).im = 0 := by
     intro v hv l i
     by_cases hl : l = j
@@ -274,7 +260,7 @@ theorem pieceThird_reached (j : Fin 3) {ρ : Finset (C.pi n ℓ.ord_le).Idx → 
       exact hv i
     · rw [update_of_ne hl]
       exact hsr l i
-  refine H.pieceThird_update hc j (hρ M) hp₀ (hupdate _ hball) (hupdate _ (piecewise_mem_ball hball (mem_ball_self hr))) (hreal p hpr) (hreal _ fun i ↦ ?_)
+  refine H.pieceThird_update hc j (hρ M) hp₀ h₁ h₂ (hreal p hpr) (hreal _ fun i ↦ ?_)
   by_cases hi : i ∈ ρ M
   · rw [Finset.piecewise_eq_of_mem _ _ _ hi]
     exact hpr i

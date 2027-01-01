@@ -34,8 +34,8 @@ variable {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} 
   {ν : LinkNumbers (N := N)} {ε t tΛ τ₀ ς : ℝ} {m : S.LinkMaps}
 
 /-- **The second link is holomorphic in the data** (Core, `prop:second-configuration`, its last sentence, `lem:chain-link`, `lem:collar-flow`): along a family of arguments of both links with a holomorphic base, move, first configuration, and second field, the data of the flow of the second link, its field `𝔶₂`, and its transformation `k₂` are holomorphic. -/
-theorem OperationSetting.IsLinkMaps.analyticAt_second (hm : S.IsLinkMaps fc D ν ε t tΛ m) (hY : (C.pi n S.t.1.label.ord_le).enlargeSites 1 ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂) ⊆ (C.pi n S.t.1.label.ord_le).unionSites D.Y₃) (hτ₀ : τ₀ ≤ K.m.ϑ) (hς : C.M * ς ≤ ν.ϑ₄)
-    {z₀ : ℂ} {B₀ : ℂ → FlowBase N C.toScales} {g : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {𝔄 : ℂ → Form1 N C.size} {A : ℂ → S.t.1.label.ChainArguments N}
+theorem OperationSetting.IsLinkMaps.analyticAt_second {𝓔 : Type} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔] (hm : S.IsLinkMaps fc D ν ε t tΛ m) (hY : (C.pi n S.t.1.label.ord_le).enlargeSites 1 ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂) ⊆ (C.pi n S.t.1.label.ord_le).unionSites D.Y₃) (hτ₀ : τ₀ ≤ K.m.ϑ) (hς : C.M * ς ≤ ν.ϑ₄)
+    {z₀ : 𝓔} {B₀ : 𝓔 → FlowBase N C.toScales} {g : 𝓔 → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {𝔄 : 𝓔 → Form1 N C.size} {A : 𝓔 → S.t.1.label.ChainArguments N}
     (hA : ∀ᶠ z in 𝓝 z₀, (∃ A' : Form1 N C.size, S.A.h𝒳.IsFirstArgument S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₃ S.A.centre.box m.Zr (S.A.centre.chainOf S.ξ.treated fc) B.hr K.c₉ K.B₈ (B.Kd.trivialRadius B.Kₘ.a₁v) B.Kd.B₆ ν.C₃ t τ₀ ε ν.ϑ₁ (B₀ z) (𝔄 z) A' (A z)) ∧
       S.A.h𝒳.IsSecondArgument S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₃ D.Y₂ S.A.centre.box m.Zr₂ (S.A.centre.chainOf S.ξ.treated fc) t τ₀ tΛ (ν.C₂₄ * (C.M : ℝ) ^ 7 * ε) (32000 * K.B₈ * (C.M : ℝ) ^ 7 * ε) ς (B₀ z) (g z) (𝔄 z) (A z) (m.firstGauge D (B₀ z) (𝔄 z) (A z).form₃))
     (hW : ∀ μ x, AnalyticAt ℂ (fun z ↦ ((B₀ z).config μ x : Matrix (Fin N) (Fin N) ℂ)) z₀) (h𝔄 : ∀ μ x, AnalyticAt ℂ (fun z ↦ 𝔄 z μ x) z₀) (h₃ : ∀ μ x, AnalyticAt ℂ (fun z ↦ (A z).form₃ μ x) z₀) (h₂ : ∀ μ x, AnalyticAt ℂ (fun z ↦ (A z).form₂ μ x) z₀)
@@ -44,12 +44,12 @@ theorem OperationSetting.IsLinkMaps.analyticAt_second (hm : S.IsLinkMaps fc D ν
       (∀ b ∈ bondsIn (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X, AnalyticAt ℂ (fun z ↦ m.y₂ (m.secondFlow (m.secondData D (B₀ z) (g z) (𝔄 z) (A z))) b.1 b.2) z₀) ∧
       ∀ x ∈ (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).Y, AnalyticAt ℂ (fun z ↦ (S.A.h𝒳.secondGauge S.A.hL S.A.𝔫 D.Y₂ m.𝒜₂ m.E₂ m.υ₂ m.g₂ (m.secondData D (B₀ z) (g z) (𝔄 z) (A z)) (m.secondTransform D (B₀ z) (𝔄 z) (A z)) x : Matrix (Fin N) (Fin N) ℂ)) z₀ := by
   have hH : ∀ (μ : Fin 4) (x : Site C.size), AnalyticAt ℂ (fun z ↦ AdF1 (fun x ↦ (m.firstGauge D (B₀ z) (𝔄 z) (A z).form₃ x)⁻¹) (A z).form₂ μ x) z₀ := fun μ x ↦ analyticAt_Ad_inv (hk x) (h₂ μ x)
-  obtain ⟨h₁, h₂', -, -, h₅, h₆⟩ := hm.secondMap.holomorphic ℂ B₀ g 𝔄 A z₀ (hA.mono fun z hz ↦ by
+  obtain ⟨h₁, h₂', -, -, h₅, h₆⟩ := hm.secondMap.holomorphic 𝓔 B₀ g 𝔄 A z₀ (hA.mono fun z hz ↦ by
       obtain ⟨⟨A', hA₁⟩, hA₂⟩ := hz
       exact ⟨τ₀, ς, A', hA₁, hA₂, hς⟩)
     (fun b _ ↦ hW b.1 b.2) (fun b _ ↦ h𝔄 b.1 b.2) (fun b _ ↦ h₃ b.1 b.2) (fun b _ ↦ hH b.1 b.2)
     (fun z ↦ m.secondData D (B₀ z) (g z) (𝔄 z) (A z)) (fun z ↦ m.secondTransform D (B₀ z) (𝔄 z) (A z)) (fun _ ↦ rfl) (fun _ ↦ rfl)
-  obtain ⟨h₇, h₈, -⟩ := hm.linkMap.holomorphic ℂ (fun z ↦ m.secondData D (B₀ z) (g z) (𝔄 z) (A z)) z₀ (hA.mono fun z hz ↦ by
+  obtain ⟨h₇, h₈, -⟩ := hm.linkMap.holomorphic 𝓔 (fun z ↦ m.secondData D (B₀ z) (g z) (𝔄 z) (A z)) z₀ (hA.mono fun z hz ↦ by
       obtain ⟨⟨A', hA₁⟩, hA₂⟩ := hz
       exact ⟨τ₀, hτ₀, (hm.secondOutput τ₀ ς (B₀ z) (g z) (𝔄 z) A' (A z) hA₁ hA₂ hς).linkArgument⟩)
     { config := fun b _ ↦ hW b.1 b.2

@@ -77,7 +77,7 @@ theorem siteNbhd_subset_linkSupport_of_mem_enl (E : ChainFamilies h𝒳 hL 𝔟 
 
 omit [NeZero N] in
 /-- **The configuration of the pair is holomorphic** along a family of second configurations (Core, `def:chain-fields`), on the bonds of a set `X` of sites with both ends in `W' ∪ 𝒲₂`, if `c₂` is holomorphic on the bonds of `X ∩ 𝒴 ∩ W'`. -/
-theorem analyticAt_cutPairConfig {X : Finset (Site C.size)} {c₂ : ℂ → Config N C.size} {U₂ : Config N C.size} {z₀ : ℂ} (hc : ∀ b ∈ bondsIn (X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), AnalyticAt ℂ (fun z ↦ (c₂ z b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) z₀)
+theorem analyticAt_cutPairConfig {𝓔 : Type*} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔] {X : Finset (Site C.size)} {c₂ : 𝓔 → Config N C.size} {U₂ : Config N C.size} {z₀ : 𝓔} (hc : ∀ b ∈ bondsIn (X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), AnalyticAt ℂ (fun z ↦ (c₂ z b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) z₀)
     {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn (X ∩ (ℓ.linkSupport ∪ ℓ.chainNbhd P 𝒳 2))) : AnalyticAt ℂ (fun z ↦ (ℓ.cutPairConfig P 𝒳 (c₂ z) U₂ b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) z₀ := by
   obtain ⟨h₁, h₂⟩ : b.2 ∈ X ∩ (ℓ.linkSupport ∪ ℓ.chainNbhd P 𝒳 2) ∧ b.2 + unit _ b.1 ∈ X ∩ (ℓ.linkSupport ∪ ℓ.chainNbhd P 𝒳 2) := mem_bondsIn.1 hb
   by_cases hbY : (b.1, b.2) ∈ bondsIn (ℓ.chainOuterRegion P 𝒳)
@@ -92,7 +92,7 @@ theorem analyticAt_cutPairConfig {X : Finset (Site C.size)} {c₂ : ℂ → Conf
     exact analyticAt_const
 
 /-- **The second entry of the pair is holomorphic** along a family of second configurations (Core, `def:chain-fields`), at an inner bond of `X` whose neighbours lie in `W' ∪ 𝒲₂`: within `5M_c a_h` of `𝒲₂` the function `θ` is `1`, and beyond the current of `c₂` is read in `𝒴` only. -/
-theorem analyticAt_cutPairEntry {hG : G.LieInput} {eMc : ℕ} {X : Finset (Site C.size)} {c₂ : ℂ → Config N C.size} {U₂ : Config N C.size} {z₀ : ℂ} (hc : ∀ b ∈ bondsIn (X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), AnalyticAt ℂ (fun z ↦ (c₂ z b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) z₀)
+theorem analyticAt_cutPairEntry {𝓔 : Type*} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔] {hG : G.LieInput} {eMc : ℕ} {X : Finset (Site C.size)} {c₂ : 𝓔 → Config N C.size} {U₂ : Config N C.size} {z₀ : 𝓔} (hc : ∀ b ∈ bondsIn (X ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)), AnalyticAt ℂ (fun z ↦ (c₂ z b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) z₀)
     {b : Fin 4 × Site C.size} (hb : b ∈ innerBondsIn X) (hbT : siteNbhd {b.2} 1 ⊆ ℓ.linkSupport ∪ ℓ.chainNbhd P 𝒳 2) :
     AnalyticAt ℂ (fun z ↦ ℓ.cutPairEntry P 𝒳 hG (ℓ.chainCutoff P 𝒳 eMc (11 / 2)) (c₂ z) U₂ (current (C.spacing 0 : ℂ) hG (c₂ z)) b.1 b.2) z₀ := by
   have hinter {T : Finset (Site C.size)} (hT : siteNbhd {b.2} 1 ⊆ T) : b ∈ innerBondsIn (X ∩ T) := by
@@ -120,17 +120,17 @@ theorem exists_analyticAt_smoothPairSource (G : GaugeGroup N) [CompactSpace G.ca
     ∃ a > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L}, 1 ≤ 𝔟.eMc →
       ∀ {Y₂ : Finset (C.pi n ℓ.ord_le).Idx}, (∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) → ∀ {F₀ : PairFrame N C.size}, F₀.IsBoundedOn G ((C.pi n ℓ.ord_le).unionSites Y₂) →
       (∃ A : Form1 N C.size, ∀ b ∈ bondsIn (ℓ.surfaceSites P 𝒳 Y₂ 𝔟.eMc \ ℓ.chainNbhd P 𝒳 2), F₀.config b.1 b.2 = expMul (C.spacing 0 : ℂ) A 1 b.1 b.2 ∧ C.spacing (P.oldOrder n) * ‖A b.1 b.2‖ ≤ a) →
-      ∀ {U : ℂ → Config N C.size} {J : ℂ → Form1 N C.size} {z₀ : ℂ}, U z₀ = F₀.pairConfig →
+      ∀ {𝓔 : Type} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔] {U : 𝓔 → Config N C.size} {J : 𝓔 → Form1 N C.size} {z₀ : 𝓔}, U z₀ = F₀.pairConfig →
       (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.chainNbhd P 𝒳 2)), AnalyticAt ℂ (fun z ↦ (U z b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) z₀) →
       ∀ {x : Site C.size} {μ : Fin 4}, x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ → AnalyticAt ℂ (fun z ↦ J z μ x) z₀ → AnalyticAt ℂ (fun z ↦ h𝒳.smoothPairSource 𝔟 hL (U z) (J z) μ x) z₀ := by
   obtain ⟨a, ha, H⟩ : ∃ a > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L}, 1 ≤ 𝔟.eMc →
-      ∀ {θ θ₁ : Site C.size → ℝ} {U : ℂ → Config N C.size} {J : ℂ → Form1 N C.size} {z₀ : ℂ} {v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {x : Site C.size} {μ : Fin 4},
+      ∀ {θ θ₁ : Site C.size → ℝ} {𝓔 : Type} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔] {U : 𝓔 → Config N C.size} {J : 𝓔 → Form1 N C.size} {z₀ : 𝓔} {v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {x : Site C.size} {μ : Fin 4},
       (∀ y ∈ siteNbhd {x} (C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n), v y ∈ G.lieCStabilizer ∧ ‖(v y : Matrix (Fin N) (Fin N) ℂ)‖ * ‖(((v y)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ)‖ ≤ 16) →
       (∀ c ∈ ℓ.liftBonds P 𝒳 𝔟.eMc outerSeq[h𝒳, hL, 𝔟], x ∈ C.bondCells c.2.1 (c.1.2.2, DomainSeq.lbondSite _ c) → ∃ A : Form1 N C.size, ∀ b ∈ bondsIn (C.bondCells c.2.1 (c.1.2.2, DomainSeq.lbondSite _ c)),
         U z₀ b.1 b.2 = (expMul (C.spacing 0 : ℂ) A 1).gauge v b.1 b.2 ∧ C.spacing (P.oldOrder n) * ‖A b.1 b.2‖ ≤ a) →
       (∀ b ∈ bondsIn (siteNbhd {x} (C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n)), AnalyticAt ℂ (fun z ↦ (U z b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) z₀) → AnalyticAt ℂ (fun z ↦ J z μ x) z₀ →
       AnalyticAt ℂ (fun z ↦ h𝒳.pairSource 𝔟 hL θ θ₁ (U z) (J z) μ x) z₀ := exists_analyticAt_pairSource G hL₃ (K := 16) (by norm_num)
-  refine ⟨a, ha, fun {C} hCL {n ℓ P 𝒳 h𝒳 𝔟 hL} he {Y₂} hY {F₀} hF hS {U J z₀} hU₀ hUa {x μ} hx hJ ↦ ?_⟩
+  refine ⟨a, ha, fun {C} hCL {n ℓ P 𝒳 h𝒳 𝔟 hL} he {Y₂} hY {F₀} hF hS {𝓔} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔] {U J z₀} hU₀ hUa {x μ} hx hJ ↦ ?_⟩
   by_cases hxW : x ∈ siteNbhd (ℓ.chainNbhd P 𝒳 2) (9 * (C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n))
   swap
   · have e : (fun z ↦ h𝒳.smoothPairSource 𝔟 hL (U z) (J z) μ x) = fun _ ↦ 0 := funext fun z ↦ pairSource_apply_eq_zero (h𝒳 := h𝒳) (𝔟 := 𝔟) (hL := hL) (U := U z) (J := J z) isChainCut_chainCutoff he hxW μ

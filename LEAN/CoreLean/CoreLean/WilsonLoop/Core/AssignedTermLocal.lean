@@ -296,7 +296,7 @@ theorem assignedShare_termPiece_congr [ConnectedSpace G.carrier]
       ∀ s ∈ ParamExp.admissibleParams (innerCubes (fun X : ρ.treated ↦ X.val)) ![a, c, d] r, (∀ j i, (s j i).im = 0) → (b.member x).PieceFrameChange (b'.member x) (A.pieceStages (pieceTriple a c d) 3) s) :
     Φ.termPiece t.1 u b L F p τ a c d = Φ.termPiece t.1 v b' L F p τ a c d := by
   subst σ
-  refine termPiece_congr hr hT hT' hv ((hT.chain.and hm).mono fun x ⟨H, hpair, hf, hi, ht⟩ ↦ ⟨⟨hpair.mono ?_, ?_, ?_⟩, ht⟩)
+  refine termPiece_congr hr hT hT' hv (((hT.chain 0 (Metric.mem_ball_self (one_pos.trans hr))).and hm).mono fun x ⟨H, hpair, hf, hi, ht⟩ ↦ ⟨⟨hpair.mono ?_, ?_, ?_⟩, ht⟩)
   · refine (unionSites_mono (H.geometry.pieceDomains_subset _).2.2.2.2).trans ?_
     rw [hD]
     exact assignedShare_support hg hR hy k

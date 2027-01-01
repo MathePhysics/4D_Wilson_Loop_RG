@@ -50,7 +50,7 @@ private theorem eq_cutConfig (U : Config N n) : EqOnBondsIn X U (cutConfig X U) 
 /-! ### Holomorphy -/
 
 /-- The current at an inner bond of a set is holomorphic if the configuration is on the bonds of the set. -/
-theorem analyticAt_current_of_bondsIn (a : ℂ) (hG : G.LieInput) {W : ℂ → Config N n} {z : ℂ} (hW : ∀ b ∈ bondsIn X, AnalyticAt ℂ (fun z ↦ (W z b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) z) {b : Fin 4 × Site n} (hb : b ∈ innerBondsIn X) :
+theorem analyticAt_current_of_bondsIn {𝓔 : Type*} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔] (a : ℂ) (hG : G.LieInput) {W : 𝓔 → Config N n} {z : 𝓔} (hW : ∀ b ∈ bondsIn X, AnalyticAt ℂ (fun z ↦ (W z b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) z) {b : Fin 4 × Site n} (hb : b ∈ innerBondsIn X) :
     AnalyticAt ℂ (fun z ↦ current a hG (W z) b.1 b.2) z := by
   have h : (fun z ↦ current a hG (W z) b.1 b.2) = fun z ↦ current a hG (cutConfig X (W z)) b.1 b.2 := funext fun z ↦ current_congr_of_eqOnBondsIn a hG (eq_cutConfig (W z)) hb
   rw [h]

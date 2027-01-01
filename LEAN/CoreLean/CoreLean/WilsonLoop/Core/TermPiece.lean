@@ -209,8 +209,9 @@ def termPiece (σ₁ σ₂ σ₃ : Finset (C.pi n t.label.ord_le).Idx) : ℂ :=
 The terms are read on `D_*`, not on all of `Y₁`: the membership of the pair is known at a
 distance from the boundary of `Y₁` only (Core, `prop:membership-chain`). The analytic input is the holomorphy of the old term on these families. -/
 structure ReadsTermPiece (hn : n ≤ Φ.D₀.toSeqDom.k) (𝒟 : Set t.label.ChainDomains) (r : ℝ) : Prop where
-  chain : ∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).IsPieceChain 𝒟 r
-  compatible : ∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).PieceCompatible 𝒟 r
+  /-- At the parameters of the line through `s` the real members near zero have a chain. -/
+  chain : ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) r, ∀ᶠ x : ℝ in 𝓝 0, (b.member x).IsPieceChain 𝒟 {pieceParameterLine s x}
+  compatible : ∀ᶠ x in 𝓝 (0 : ℝ), (b.member x).PieceCompatible 𝒟 (ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) r)
   values : Φ.PieceValuesAgree t u b L F p τ u b 𝒟 r
   reads : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n t.label.ord_le).Idx → ℂ) r,
     Φ.ReadsOldTerms t hn A.readSites ((b.read D s).pieceRep (u.pieceThird D s))
@@ -235,7 +236,7 @@ private theorem pieceVec_eta {α : Type*} (s : Fin 3 → α) : ![s 0, s 1, s 2] 
 
 /-- The hypotheses for fewer stages. -/
 theorem ReadsTermPiece.mono {hn : n ≤ Φ.D₀.toSeqDom.k} {𝒟 𝒟' : Set t.label.ChainDomains} {r : ℝ} (H : Φ.ReadsTermPiece t u b L F p τ hn 𝒟 r) (h : 𝒟' ⊆ 𝒟) : Φ.ReadsTermPiece t u b L F p τ hn 𝒟' r where
-  chain := H.chain.mono fun _ hx ↦ hx.mono h
+  chain s hs := (H.chain s hs).mono fun _ hx ↦ hx.mono h
   compatible := H.compatible.mono fun _ hx ↦ hx.mono h
   values D hD D' hD' := H.values D (h hD) D' (h hD')
   reads D hD := H.reads D (h hD)
@@ -284,8 +285,8 @@ theorem sum_termPiece_at_rep {hn : n ≤ Φ.D₀.toSeqDom.k} {r : ℝ} (hr : 1 <
       change Φ.termPieceFunction t u b L F p τ (A.pieceStages (pieceTriple a c d) 3) s = Φ.termPieceFunction t u b L F p τ (A.pieceStages (pieceTriple a c ∅) 2) s
       rw [show A.pieceStages (pieceTriple a c ∅) 2 = A.pieceStages (pieceTriple a c d) 2 from e.symm]
       exact hT.values _ ⟨_, _, rfl⟩ _ ⟨_, _, rfl⟩ s hb s hb
-        (((hT.chain.and hT.compatible).and (eventually_pieceParameterLine_mem_ball hb)).mono fun x Hx ↦
-          Hx.1.1.pieceStage_three Hx.2 Hx.1.2 (pieceTriple a c d) (fun i hi ↦ pieceParameterLine_zero ((hs 2).2 i hi) _) (pieceParameterLine_im s x))
+        ((((hT.chain s hb).and hT.compatible).and (eventually_pieceParameterLine_mem_ball hb)).mono fun x Hx ↦
+          Hx.1.1.pieceStage_three (Set.mem_singleton _) (Hx.1.2.mono_params (Set.singleton_subset_iff.2 Hx.2)) (pieceTriple a c d) (fun i hi ↦ pieceParameterLine_zero ((hs 2).2 i hi) _) (pieceParameterLine_im s x))
     · have e : ![(1 : (C.pi n t.label.ord_le).Idx → ℂ), 1, 1] = 1 := pieceVec_eta 1
       rw [e]
       have e₀ : Y ∅ ∅ ∅ 0 = A.pieceStages (fun _ ↦ ∅) 0 := by simp [Y, pieceStages]
@@ -314,24 +315,24 @@ theorem sum_termPiece_at_rep {hn : n ≤ Φ.D₀.toSeqDom.k} {r : ℝ} (hr : 1 <
     have e : Y a ∅ ∅ 0 = Y ∅ ∅ ∅ 0 := by simp [Y, pieceStages]
     rw [← e]
     exact hT.values _ ⟨_, _, rfl⟩ _ ⟨_, _, rfl⟩ _ (pieceVec_mem_ball hx one one) _
-      (pieceVec_mem_ball hx one one) ((((hT.chain.and hT.compatible).and hm).and (eventually_pieceParameterLine_mem_ball (pieceVec_mem_ball hx one one))).mono fun z ⟨⟨⟨Hz, Hc⟩, _, _, _, hz⟩, hb⟩ ↦ by
+      (pieceVec_mem_ball hx one one) (((((hT.chain _ (pieceVec_mem_ball hx one one)).and hT.compatible).and hm).and (eventually_pieceParameterLine_mem_ball (pieceVec_mem_ball hx one one))).mono fun z ⟨⟨⟨Hz, Hc⟩, _, _, _, hz⟩, hb⟩ ↦ by
         have e₁ : pieceParameterLine ![x, 1, 1] z = ![pieceParameterLine ![x, 1, 1] z 0, 1, 1] := by
           rw [← pieceVec_eta (pieceParameterLine ![x, 1, 1] z), pieceParameterLine_one (s := ![x, 1, 1]) (j := 1) rfl, pieceParameterLine_one (s := ![x, 1, 1]) (j := 2) rfl]
           rfl
         have him := pieceParameterLine_im ![x, 1, 1] z
-        rw [e₁] at hb him ⊢
-        exact Hz.pieceStage_one Hc hz (pieceTriple a ∅ ∅) (fun i hi ↦ pieceParameterLine_zero (s := ![x, 1, 1]) (j := 0) (hx' i hi) _) hb him)
+        rw [e₁] at Hz hb him ⊢
+        exact Hz.pieceStage_one (Hc.mono_params (Set.singleton_subset_iff.2 hb)) hz (pieceTriple a ∅ ∅) (fun i hi ↦ pieceParameterLine_zero (s := ![x, 1, 1]) (j := 0) (hx' i hi) _) (Set.mem_singleton _) him)
   · intro a _ c _ x hx _ y hy hy'
     have e : Y a c ∅ 1 = Y a ∅ ∅ 1 := by simp [Y, pieceStages, pieceDomain_succ, pieceTriple]
     rw [← e]
     exact hT.values _ ⟨_, _, rfl⟩ _ ⟨_, _, rfl⟩ _ (pieceVec_mem_ball hx hy one) _
-      (pieceVec_mem_ball hx hy one) ((((hT.chain.and hT.compatible).and hm).and (eventually_pieceParameterLine_mem_ball (pieceVec_mem_ball hx hy one))).mono fun z ⟨⟨⟨Hz, Hc⟩, _, _, _, hz⟩, hb⟩ ↦ by
+      (pieceVec_mem_ball hx hy one) (((((hT.chain _ (pieceVec_mem_ball hx hy one)).and hT.compatible).and hm).and (eventually_pieceParameterLine_mem_ball (pieceVec_mem_ball hx hy one))).mono fun z ⟨⟨⟨Hz, Hc⟩, _, _, _, hz⟩, hb⟩ ↦ by
         have e₁ : pieceParameterLine ![x, y, 1] z = ![pieceParameterLine ![x, y, 1] z 0, pieceParameterLine ![x, y, 1] z 1, 1] := by
           rw [← pieceVec_eta (pieceParameterLine ![x, y, 1] z), pieceParameterLine_one (s := ![x, y, 1]) (j := 2) rfl]
           rfl
         have him := pieceParameterLine_im ![x, y, 1] z
-        rw [e₁] at hb him ⊢
-        exact Hz.pieceStage_two Hc hz (pieceTriple a c ∅) (fun i hi ↦ pieceParameterLine_zero (s := ![x, y, 1]) (j := 1) (hy' i hi) _) hb him)
+        rw [e₁] at Hz hb him ⊢
+        exact Hz.pieceStage_two (Hc.mono_params (Set.singleton_subset_iff.2 hb)) hz (pieceTriple a c ∅) (fun i hi ↦ pieceParameterLine_zero (s := ![x, y, 1]) (j := 1) (hy' i hi) _) (Set.mem_singleton _) him)
 
 /-- **The sum of the pieces at the new background** (Core, `lem:term-pieces`(i)), in the
 normalisation of `TermAction.outsideValue`. -/
@@ -389,8 +390,8 @@ theorem termPiece_congr {v : A.TermPiecePoint} {b' : A.PieceReading} (hr : 1 < r
     (hT'.analyticOnNhd_pieceStages (pieceTriple a c d) 3 (Set.mem_singleton _)) fun s hs ↦ ?_
   have hb := admissibleParams_subset_ball (one_pos.trans hr) hs
   exact hv _ (Set.mem_singleton _) _ (Set.mem_singleton _) s hb s hb
-    (((hm.and (hT.chain.and hT'.chain)).and (eventually_pieceParameterLine_mem (one_pos.trans hr) hs)).mono fun x hx ↦
-      hx.1.1.1.pieceThird_congr hx.1.2.1 hx.1.2.2 (admissibleParams_subset_ball (one_pos.trans hr) hx.2) (hx.1.1.2 _ hx.2 (pieceParameterLine_im s x)))
+    (((hm.and ((hT.chain s hb).and (hT'.chain s hb))).and (eventually_pieceParameterLine_mem (one_pos.trans hr) hs)).mono fun x hx ↦
+      hx.1.1.1.pieceThird_congr hx.1.2.1 hx.1.2.2 (Set.mem_singleton _) (hx.1.1.2 _ hx.2 (pieceParameterLine_im s x)))
 
 /-- The two ways to restrict the active parameters, before taking a coefficient. -/
 theorem dependsOnReached_termPieceFunction (hr : 0 < r) (hT : Φ.ReadsTermPiece t u b L F p τ hn {A.pieceStages (pieceTriple a c d) 3} r)
@@ -414,14 +415,14 @@ theorem dependsOnReached_termPieceFunction (hr : 0 < r) (hT : Φ.ReadsTermPiece 
         exact mem_ball_zero_iff.1 hw
       rw [update_of_ne hi]
       exact hb i
-    exact hT.values _ (Set.mem_singleton _) _ (Set.mem_singleton _) _ (hup _ hball) _ (hup _ (piecewise_mem_ball hball (mem_ball_self hr)))
-      (((hT.chain.and hT.compatible).and ((eventually_pieceParameterLine_mem_ball hb).and (eventually_pieceParameterLine_mem_ball (hup _ hball)))).mono fun x hx ↦ by
-        have hq' := mem_ball_zero_iff.1 hx.2.2
-        rw [pieceParameterLine_update, pi_norm_lt_iff hr] at hq'
-        have hj := hq' j
-        rw [update_self, pi_norm_lt_iff hr] at hj
-        rw [pieceParameterLine_update, pieceParameterLine_update, pieceParameterLine_piecewise]
-        exact hx.1.1.pieceThird_reached hx.1.2 hx.2.1 (pieceParameterLine_im s x) j hρ hj (fun i hi ↦ pieceParameterLine_zero (s := fun _ ↦ q) (hq₀ i hi) _) (pieceParameterLine_im (fun _ ↦ q) x j))
+    have hball' : (ρ M).piecewise q 0 ∈ ball (0 : (C.pi n t.label.ord_le).Idx → ℂ) r := piecewise_mem_ball hball (mem_ball_self hr)
+    exact hT.values _ (Set.mem_singleton _) _ (Set.mem_singleton _) _ (hup _ hball) _ (hup _ hball')
+      ((((hT.chain _ (hup _ hball)).and (hT.chain _ (hup _ hball'))).and (hT.compatible.and ((eventually_pieceParameterLine_mem_ball (hup _ hball)).and (eventually_pieceParameterLine_mem_ball (hup _ hball'))))).mono fun x hx ↦ by
+        obtain ⟨⟨h₁, h₂⟩, hc, h₃, h₄⟩ := hx
+        have hch := h₁.union h₂
+        have hcp := hc.mono_params (Set.union_subset (Set.singleton_subset_iff.2 h₃) (Set.singleton_subset_iff.2 h₄))
+        rw [pieceParameterLine_update, pieceParameterLine_update, pieceParameterLine_piecewise] at hch hcp ⊢
+        exact hch.pieceThird_reached hcp (pieceParameterLine_im s x) j hρ (Set.mem_union_left _ (Set.mem_singleton _)) (Set.mem_union_right _ (Set.mem_singleton _)) (fun i hi ↦ pieceParameterLine_zero (s := fun _ ↦ q) (hq₀ i hi) _) (pieceParameterLine_im (fun _ ↦ q) x 0))
 
 /-- **Vanishing of the disconnected pieces** (Core, `lem:term-pieces`(ii)). A nonzero
 coefficient requires, in each expansion, inner cubes joining every outer group to a source
@@ -455,7 +456,7 @@ theorem termPiece_eq_zero (hr : 1 < r) (hT : Φ.ReadsTermPiece t u b L F p τ hn
   obtain ⟨T, hT', hσ⟩ := termPiece_connections_of_ne_zero hr hT hne j
   have e : ![a, c, d] j = pieceTriple a c d j := by fin_cases j <;> rfl
   rw [e] at hσ
-  exact h T hT' (subset_inter ((hT.chain.self_of_nhds.geometry.subset_touchingPart_admitted _ _ hT').1
+  exact h T hT' (subset_inter (((hT.chain 0 (mem_ball_self (one_pos.trans hr))).self_of_nhds.geometry.subset_touchingPart_admitted _ _ hT').1
     (hσ.trans inter_subset_left)) (hσ.trans inter_subset_right))
 
 /-- Minimal inner sets for the linking construction of `lem:piece-domain`. -/

@@ -181,10 +181,11 @@ structure StepFrame.IsPointFamily (Φ : StepFrame C G) (A : TermPieceChain ℓ G
 
 /-- **The third field of the points of a chain over a family of pairs** (Core, `prop:chain-membership`(iii), `prop:boundary-fields`): with it the points are chains, at the parameters within `r`. The number `t` bounds the field in `Y₂ ∖ 𝒲₂`, and `cb` its profile near the boundary of `Y₁`. -/
 structure StepFrame.IsThirdFamily (Φ : StepFrame C G) (A : TermPieceChain ℓ G P 𝒳) (𝒟 : Set ℓ.ChainDomains) (r : ℝ) (ν : FlowNumbers) (cb t : ℝ) (v : ℂ → A.TermPiecePoint) : Prop where
-  chain : ∀ y ∈ Set.Icc (-1 : ℝ) 1, (v (y * Complex.I)).IsPieceChain 𝒟 r
-  chain_real : ∀ᶠ x : ℝ in 𝓝 0, (v x).IsPieceChain 𝒟 r
+  chain : ∀ y ∈ Set.Icc (-1 : ℝ) 1, (v (y * Complex.I)).IsPieceChain 𝒟 (ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r)
+  /-- At the real members the chain is read along the lines of the parameters only (Core, `lem:term-pieces`). -/
+  chain_real : ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∀ᶠ x : ℝ in 𝓝 0, (v x).IsPieceChain 𝒟 {pieceParameterLine s x}
   /-- At the real members and at real parameters the transformations of the frames have values in `G`, so the transitions between frames of one pair are real (Core, `def:chain-entries`). -/
-  compatible : ∀ᶠ x : ℝ in 𝓝 0, (v x).PieceCompatible 𝒟 r
+  compatible : ∀ᶠ x : ℝ in 𝓝 0, (v x).PieceCompatible 𝒟 (ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r)
   /-- The data of the third link are holomorphic in the parameters and along the family together. -/
   joint : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), ∀ b ∈ (ℓ.labelSeqOn A.𝔫.toBoundaryParams D.Y₁).layerBonds i hi ∩ C.bondsWithin i hi (D.Y₁ ∩ ℓ.linkSupport),
     let f := fun q : (Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) × ℂ ↦ (v q.2).thirdData (A.centre.chainOf 𝒳 (v Complex.I).f) D q.1 i b.1 b.2
