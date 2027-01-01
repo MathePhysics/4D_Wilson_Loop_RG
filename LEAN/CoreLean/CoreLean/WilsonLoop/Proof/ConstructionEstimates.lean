@@ -31,6 +31,12 @@ estimates combine by one lemma each.
   construction every choice of the constants with the stage 0 inequalities and the conditions of
   `app:conditions` beyond `Θ` has the property `R`.
 
+* `FixedNumbers`, `RunData.HasFixedNumbers`, `ZeroCouplingSetting.WLConstruction.HasFixedNumbers`:
+  the factor `K_m` of the second threshold and the constant `a_⋆` of the operations, and the run
+  data which have them.  An estimate whose constants may depend on them takes this as a premise.
+* `ForallFixedNumbersBeyond G L R`: for every large `K_m` there is a threshold such that every
+  choice of the constants beyond it has the property `R` at every pair `(K_m, a_⋆)` with this `K_m`.
+
 ## Main statements
 
 * `ZeroCouplingSetting.ForallWLConstructionsBelow.and`: two properties of every construction
@@ -40,6 +46,7 @@ estimates combine by one lemma each.
   small bound.
 * `ForallWLConstantsBeyond.and`: two properties of the constants beyond two thresholds hold
   together beyond their supremum (`WLThresholds.admits_sup`).
+* `ForallFixedNumbersBeyond.and`: the same for two properties at the numbers `(K_m, a_⋆)`.
 
 ## Implementation notes
 
@@ -60,7 +67,7 @@ estimates combine by one lemma each.
 
 open Filter
 
-open scoped Topology
+open scoped NNReal Topology
 
 namespace CoreLean
 
@@ -68,9 +75,43 @@ namespace WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ}
 
+/-! ### The numbers fixed before the coupling -/
+
+/-- **The factor `K_m` of the second threshold and the constant `a_⋆` of the operations** (Core
+`def:step-regions`(vi), `eq:a-star`), with the two requirements `K_m ≥ 1` and `a_⋆ > 0`.  The
+sources fix both before `γ` ([WL] `app:constants`; Core `sec:labels`). -/
+structure FixedNumbers where
+  /-- The factor `K_m` of the second threshold `ϑ_n / K_m`. -/
+  Km : ℝ≥0
+  one_le_Km : 1 ≤ Km
+  /-- The constant `a_⋆` of the operations. -/
+  aStar : ℝ
+  aStar_pos : 0 < aStar
+
+/-- **The run data have the numbers `K_m` and `a_⋆`, at every order** (Core `def:step-regions`(vi),
+`eq:a-star`).  The constants of the estimates may depend on them. -/
+structure RunData.HasFixedNumbers {C : CubeSystem} (𝔇 : RunData C G) (p : FixedNumbers) : Prop where
+  /-- The factor of the second threshold is `K_m`. -/
+  Km_eq : 𝔇.Km = p.Km
+  /-- The constant of the operation of every order is `a_⋆`. -/
+  aStar_eq : ∀ j, (𝔇.op j).aStar = p.aStar
+
+/-- Run data with prescribed numbers of the run and of the operations, as
+`PreCouplingConstants.eventually_exists_isWLRun` gives them, have the two fixed numbers. -/
+theorem RunData.HasRunNumbers.hasFixedNumbers {C : CubeSystem} {𝔇 : RunData C G} {R : RunNumbers}
+    {p : FixedNumbers} {M₀ : ℝ} (h : 𝔇.HasRunNumbers R) (hR : R.Km = p.Km)
+    (hop : 𝔇.c.HasOperationNumbers M₀ p.aStar) : 𝔇.HasFixedNumbers p :=
+  ⟨h.Km_eq.trans hR, fun j ↦ (hop j).2⟩
+
 namespace ZeroCouplingSetting
 
 variable [NeZero L]
+
+/-- The run data of the construction have the numbers `K_m` and `a_⋆` on every tube setting
+([WL] `app:constants`; Core `def:step-regions`(vi), `eq:a-star`). -/
+def WLConstruction.HasFixedNumbers {P : ZeroCouplingSetting G L} {T : TermConstants}
+    (w : P.WLConstruction T) (p : FixedNumbers) : Prop :=
+  ∀ S, (w.runFamily.runData S).HasFixedNumbers p
 
 /-- **Every construction of [WL] with given constants, a small bound `γ_♯` and the property `R`
 has the property `Q`** ([WL] `app:constants`, `sec:cauchy-proof`): there is a bound `γ_♯¹` on the
@@ -212,6 +253,58 @@ theorem and (h : ForallWLConstantsBeyond G L R) (h' : ForallWLConstantsBeyond G 
   exact ⟨h T C hC eMc O Hc K hc hadm.of_sup_left, h' T C hC eMc O Hc K hc hadm.of_sup_right⟩
 
 end ForallWLConstantsBeyond
+
+/-- **All constants beyond a threshold, and all numbers `(K_m, a_⋆)` with `K_m` large** ([WL]
+`app:constants`; Core `def:step-regions`(vi), `eq:a-star`): there is a bound `K₀` such that for
+every `K_m ≥ K₀` there is a threshold of the constants (`ForallWLConstantsBeyond`, which may depend
+on `K_m`) beyond which the property `R` holds at every `a_⋆ > 0`.
+
+The Core takes `K_m = max {1, 8 √N B₇² N_δ², 8 C_W}`, and its estimates use this lower bound
+(`lem:inner-mean`, `lem:mean-admissible`); its numbers depend on `L` and `G` only, and so may `K₀`.
+Here `a_⋆` comes after all the constants; the sources fix it before `κ₀`, `E₀`, `A₀`, `A₁`,
+`C^α_0`. -/
+def ForallFixedNumbersBeyond (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) [NeZero L]
+    (R : ZeroCouplingSetting G L → TermConstants → PreCouplingConstants L → ℕ →
+      OldTestsConstants → HistoryPlaquetteConstants → DensityConstructionConstants →
+      FixedNumbers → Prop) : Prop :=
+  ∃ K₀ : ℝ≥0, ∀ Km : ℝ≥0, K₀ ≤ Km → ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+    ∀ p : FixedNumbers, p.Km = Km → R P T C eMc O Hc K p
+
+/-- A property of the constants beyond a threshold holds at all numbers `(K_m, a_⋆)`. -/
+theorem ForallWLConstantsBeyond.forallFixedNumbersBeyond [NeZero L]
+    {R : ZeroCouplingSetting G L → TermConstants → PreCouplingConstants L → ℕ →
+      OldTestsConstants → HistoryPlaquetteConstants → DensityConstructionConstants → Prop}
+    (h : ForallWLConstantsBeyond G L R) :
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K _ ↦ R P T C eMc O Hc K :=
+  ⟨0, fun _ _ ↦ h.mono fun _ _ _ _ _ _ _ _ h _ _ ↦ h⟩
+
+namespace ForallFixedNumbersBeyond
+
+variable [NeZero L]
+  {R R' : ZeroCouplingSetting G L → TermConstants → PreCouplingConstants L → ℕ →
+    OldTestsConstants → HistoryPlaquetteConstants → DensityConstructionConstants →
+    FixedNumbers → Prop}
+
+/-- A property which follows from `R` for the constants with the conditions of [WL]. -/
+theorem mono (h : ForallFixedNumbersBeyond G L R)
+    (hR : ∀ P T C eMc O Hc K p, WLConstantConditions T C eMc O K →
+      R P T C eMc O Hc K p → R' P T C eMc O Hc K p) :
+    ForallFixedNumbersBeyond G L R' :=
+  let ⟨K₀, h⟩ := h
+  ⟨K₀, fun Km hKm ↦ (h Km hKm).mono fun P T C eMc O Hc K hc h p hp ↦
+    hR P T C eMc O Hc K p hc (h p hp)⟩
+
+/-- Two properties hold together for `K_m` beyond the larger of their bounds. -/
+theorem and (h : ForallFixedNumbersBeyond G L R) (h' : ForallFixedNumbersBeyond G L R') :
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
+      R P T C eMc O Hc K p ∧ R' P T C eMc O Hc K p := by
+  obtain ⟨K₀, h⟩ := h
+  obtain ⟨K₀', h'⟩ := h'
+  refine ⟨K₀ ⊔ K₀', fun Km hKm ↦
+    ((h Km (le_sup_left.trans hKm)).and (h' Km (le_sup_right.trans hKm))).mono ?_⟩
+  exact fun _ _ _ _ _ _ _ _ h p hp ↦ ⟨h.1 p hp, h.2 p hp⟩
+
+end ForallFixedNumbersBeyond
 
 end WilsonLoop
 

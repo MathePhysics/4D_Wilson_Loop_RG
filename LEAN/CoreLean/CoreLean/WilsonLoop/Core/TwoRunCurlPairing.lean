@@ -196,7 +196,7 @@ theorem a0_fine_div_spacing_rpow_le_ε :
     (a0 T.shift.fine / T.spacing) ^ ν.β₀ ≤ T.ε :=
   (Real.rpow_le_rpow (div_nonneg (a0_pos _).le T.spacing_pos.le)
     (div_le_div_of_nonneg_right T.shift.a0_fine_le_a0 T.spacing_pos.le)
-    (ν.β_pos.trans ν.β_lt_β₀).le).trans T.rpow_β₀_le_ε
+    ν.β₀_pos.le).trans T.rpow_β₀_le_ε
 
 /-- The run A curl in the indices of the first averaging step of run B
 (Supplement `lem:curl-average`). -/
@@ -284,10 +284,9 @@ private theorem exists_norm_curl_sub_transport :
   have ht := T.spacing_pos
   have hα := T.α_nonneg
   have hq := (div_le_one ht).2 T.a0_fine_le_spacing
-  have hβ : ν.β₀ ≤ 1 := by unfold TwoRunNumbers.β₀; linarith [ν.β_lt_one]
   have hε := T.a0_fine_div_spacing_rpow_le_ε
   have hqε : a0 T.shift.fine / T.spacing ≤ T.ε := by
-    have h := Real.rpow_le_rpow_of_exponent_ge (div_pos ha ht) hq hβ
+    have h := Real.rpow_le_rpow_of_exponent_ge (div_pos ha ht) hq ν.β₀_lt_one.le
     rw [Real.rpow_one] at h
     exact h.trans hε
   let P := E * T.weightedNormB y₀ w * T.decayB y₀ z

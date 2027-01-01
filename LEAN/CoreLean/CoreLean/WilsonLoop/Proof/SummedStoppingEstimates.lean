@@ -202,20 +202,24 @@ variable {N : ℕ}
 of the Core** ([WL] `lem:term-bound`, `eq:nonvanishing-quantities`, from `thm:inductive-step` and
 `cor:dressed-every-step` for the summed loops, `TubeSetting.exists_summedLoopFor`, whose proof is
 open): beyond a threshold of the constants there is `C_w ≥ 1`, chosen before `γ_♯` and `γ`, such
-that the constructions have `ZeroCouplingSetting.WLConstruction.HasSummedTermBounds` with `C_w`. -/
+that the constructions have `ZeroCouplingSetting.WLConstruction.HasSummedTermBounds` with `C_w`.
+
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
+the order of `ForallFixedNumbersBeyond`; `C_w` may depend on them. -/
 theorem exists_eventually_hasSummedTermBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∃ Cw : ℝ, 1 ≤ Cw ∧
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
-        (·.HasSummedTermBounds Λstar Cw) := by
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦ ∃ Cw : ℝ, 1 ≤ Cw ∧
+      P.ForallWLConstructionsBelow T C eMc O Hc
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p) (·.HasSummedTermBounds Λstar Cw) := by
   have := hsimple.neZero
   refine (ParameterConstants.TubeSetting.exists_summedLoopFor Λstar hΛ hL).mono ?_
-  rintro P T C eMc O Hc K _ ⟨hC, hs⟩
+  rintro P T C eMc O Hc K p _ ⟨hC, hs⟩
   obtain ⟨Cw, hCw, h⟩ := P.exists_forallWLConstructionsBelow_hasSummedTermBounds_of_step T C hC eMc
-    O Hc hΛ hL (· = K) hs
-  exact ⟨Cw, hCw, h.mono_left fun w hw K' e ↦ e ▸ hw⟩
+    O Hc hΛ hL (· = K) (· = p) hs
+  exact ⟨Cw, hCw, h.mono_left fun w hw ↦ ⟨fun _ e ↦ e ▸ hw.1, fun _ e ↦ e ▸ hw.2⟩⟩
 
 /-- **A construction of [WL] with the densities of the Core has the estimates at the stopping step
 and the bounds on two runs** ([WL] §5–§11), through the summed loops: beyond a threshold of the
@@ -223,6 +227,10 @@ constants there is a bound `γ_♯¹` such that for every small `γ > 0` every c
 `γ_♯ ≤ γ_♯¹` and the densities of the Core has `RGConstruction.HasStoppingEstimates` and
 `RGConstruction.HasTwoRunTermBounds`. The order of the constants is that of
 `exists_eventually_hasStoppingTermEstimates_of_hasDensities`.
+
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
+the order of `ForallFixedNumbersBeyond`.
 
 Proved from the value of the identity (`eq:two-integrals`), the bounds of the terms with a summed
 loop (`lem:term-bound`), the weight of the large-field terms (`prop:large-field-weight`) with the
@@ -233,18 +241,21 @@ theorem exists_eventually_hasStoppingEstimates_hasTwoRunTermBounds_of_hasDensiti
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) fun w ↦
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
+      P.ForallWLConstructionsBelow T C eMc O Hc
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p) fun w ↦
         w.rg.HasStoppingEstimates Λstar ∧ w.rg.HasTwoRunTermBounds Λstar := by
   have := hsimple.neZero
   have h := ((((exists_eventually_hasStoppingValue_of_hasDensities G hsimple L).and
+    (exists_eventually_hasMatchedTerms_of_hasDensities G hsimple Λstar L)
+    ).forallFixedNumbersBeyond.and
     (exists_eventually_hasSummedTermBounds_of_hasDensities G hsimple Λstar L hΛ hL)).and
     (exists_eventually_hasLargeFieldWeight_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).and
-    (exists_eventually_hasMatchedTerms_of_hasDensities G hsimple Λstar L)).and
     (exists_eventually_hasPairBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL)
-  exact h.mono fun P T C eMc O Hc K _ ⟨⟨⟨⟨hv, Cw, hCw, hB⟩, hC⟩, hM⟩, hP⟩ ↦
-    ((((hv.and hB).and (hC (2 * Cw + 4) (by linarith))).and hM).and hP).mono
-      fun _ _ ⟨⟨⟨⟨hv, hB⟩, hC⟩, hM⟩, hP⟩ ↦
+  exact h.mono fun P T C eMc O Hc K p _ ⟨⟨⟨⟨hv, hM⟩, Cw, hCw, hB⟩, hC⟩, hP⟩ ↦
+    ((((hv.and hM).mono_left fun _ ↦ And.left).and hB).and
+      (hC (2 * Cw + 4) (by linarith))).and hP |>.mono
+      fun _ _ ⟨⟨⟨⟨hv, hM⟩, hB⟩, hC⟩, hP⟩ ↦
         ⟨hv.hasStoppingEstimates_of_summed (.ofWeightConstant Cw hCw) hB hC,
           hv.hasTwoRunTermBounds_of_summed (.ofWeightConstant Cw hCw) hB hC hM hP⟩
 

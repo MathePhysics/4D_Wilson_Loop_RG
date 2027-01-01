@@ -281,21 +281,27 @@ Keep the closedness and connectedness arguments for callers using the earlier si
 
 /-- Supplement `eq:gradient-representation` in run B for closed connected groups,
 under the hypotheses of `isGradientSourceAt_runB_of_isLinearising`. -/
+@[deprecated IsParameter.isGradientSourceAt_runB_of_isLinearising +typeChanged
+    (since := "2027-01-01"),
+  deprecated_arg hGc _hGc (since := "2027-01-01"),
+  deprecated_arg hconn _hconn (since := "2027-01-01")]
 theorem IsParameter.isGradientSourceAt_runB (hs : T.IsParameter Yc σ s) (hν : ν.IsLinearising hG)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (_hGc : IsClosed G.mats) (_hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hA' : ∀ μ x, A' μ x ∈ G.lieC)
     (hle : landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' < ν.a₃) (μ : Fin 4)
     (x : Site (SequenceAverages.N0 T.shift.fine)) :
-    T.famB.IsGradientSourceAt Yc σ s T.quadB A' μ x := by
-  have _ := hGc
-  have _ := hconn
-  exact hs.isGradientSourceAt_runB_of_isLinearising hν hA' hle μ x
+    T.famB.IsGradientSourceAt Yc σ s T.quadB A' μ x :=
+  hs.isGradientSourceAt_runB_of_isLinearising hν hA' hle μ x
 
 /-- Supplement `eq:gradient-representation` for all run A extensions in closed connected groups,
 under the hypotheses of `isGradientSourceAt_runA_extend_of_isLinearising`. -/
+@[deprecated IsParameter.isGradientSourceAt_runA_extend_of_isLinearising +typeChanged
+    (since := "2027-01-01"),
+  deprecated_arg hGc _hGc (since := "2027-01-01"),
+  deprecated_arg hconn _hconn (since := "2027-01-01")]
 theorem IsParameter.isGradientSourceAt_runA_extend (hs : T.IsParameter Yc σ s)
-    (hν : ν.IsLinearising hG) (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hν : ν.IsLinearising hG) (_hGc : IsClosed G.mats)
+    (_hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     {r : ℝ} (hr₀ : 0 ≤ r) (hr : r < ν.a₃)
     (hleA : ∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ,
       T.spacing * ‖T.shiftedArgument Yc σ s A' μ x‖ ≤ r)
@@ -304,15 +310,17 @@ theorem IsParameter.isGradientSourceAt_runA_extend (hs : T.IsParameter Yc σ s)
     (hX : ∀ μ x, X μ x ∈ G.lieC)
     (hXA : ∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ, X μ x = T.shiftedArgument Yc σ s A' μ x)
     (μ : Fin 4) (x : Site (SequenceAverages.N0 T.A)) :
-    T.famA.IsGradientSourceAt Yc σ s Φ X μ x := by
-  have _ := hGc
-  have _ := hconn
-  exact hs.isGradientSourceAt_runA_extend_of_isLinearising hν hr₀ hr hleA hΦ hU hX hXA μ x
+    T.famA.IsGradientSourceAt Yc σ s Φ X μ x :=
+  hs.isGradientSourceAt_runA_extend_of_isLinearising hν hr₀ hr hleA hΦ hU hX hXA μ x
 
 /-- Supplement `eq:gradient-representation` at interior bonds in run A for closed connected groups,
 under the hypotheses of `isGradientSourceAt_runA_of_isLinearising`. -/
+@[deprecated IsParameter.isGradientSourceAt_runA_of_isLinearising +typeChanged
+    (since := "2027-01-01"),
+  deprecated_arg hGc _hGc (since := "2027-01-01"),
+  deprecated_arg hconn _hconn (since := "2027-01-01")]
 theorem IsParameter.isGradientSourceAt_runA (hs : T.IsParameter Yc σ s) (hν : ν.IsLinearising hG)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (_hGc : IsClosed G.mats) (_hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hU : ∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ, T.quadA.U μ x ∈ G.carrier)
     (hX : ∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ, T.shiftedArgument Yc σ s A' μ x ∈ G.lieC)
     {r : ℝ} (hr₀ : 0 ≤ r) (hr : r < ν.a₃)
@@ -320,15 +328,17 @@ theorem IsParameter.isGradientSourceAt_runA (hs : T.IsParameter Yc σ s) (hν : 
       T.spacing * ‖T.shiftedArgument Yc σ s A' μ x‖ ≤ r)
     {μ : Fin 4} {x : Site (SequenceAverages.N0 T.A)}
     (hI : RetainedSmallField.IsInteriorBond T.A (T.sitesA Yc σ) μ x) :
-    T.famA.IsGradientSourceAt Yc σ s T.quadA (T.shiftedArgument Yc σ s A') μ x := by
-  have _ := hGc
-  have _ := hconn
-  exact hs.isGradientSourceAt_runA_of_isLinearising hν hU hX hr₀ hr hleA hI
+    T.famA.IsGradientSourceAt Yc σ s T.quadA (T.shiftedArgument Yc σ s A') μ x :=
+  hs.isGradientSourceAt_runA_of_isLinearising hν hU hX hr₀ hr hleA hI
 
 /-- Supplement `eq:gradient-representation` in both runs for closed connected groups,
 under the hypotheses of `hasGradientSources_of_isLinearising`. -/
+@[deprecated IsParameter.hasGradientSources_of_isLinearising +typeChanged
+    (since := "2027-01-01"),
+  deprecated_arg hGc _hGc (since := "2027-01-01"),
+  deprecated_arg hconn _hconn (since := "2027-01-01")]
 theorem IsParameter.hasGradientSources (hs : T.IsParameter Yc σ s) (hν : ν.IsLinearising hG)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (_hGc : IsClosed G.mats) (_hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hA' : ∀ μ x, A' μ x ∈ G.lieC)
     (hleB : landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' < ν.a₃)
     (hU : ∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ, T.quadA.U μ x ∈ G.carrier)
@@ -336,10 +346,8 @@ theorem IsParameter.hasGradientSources (hs : T.IsParameter Yc σ s) (hν : ν.Is
     {r : ℝ} (hr₀ : 0 ≤ r) (hr : r < ν.a₃)
     (hleA : ∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ,
       T.spacing * ‖T.shiftedArgument Yc σ s A' μ x‖ ≤ r) :
-    T.HasGradientSources Yc σ s A' := by
-  have _ := hGc
-  have _ := hconn
-  exact hs.hasGradientSources_of_isLinearising hν hA' hleB hU hX hr₀ hr hleA
+    T.HasGradientSources Yc σ s A' :=
+  hs.hasGradientSources_of_isLinearising hν hA' hleB hU hX hr₀ hr hleA
 
 end Analytic
 

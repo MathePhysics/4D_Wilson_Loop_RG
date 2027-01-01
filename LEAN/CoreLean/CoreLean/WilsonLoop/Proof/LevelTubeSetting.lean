@@ -27,7 +27,8 @@ and the cube exponents grow by at most one per step ([WL] `lem:tube-cubes`(ii)).
 
 ## Main statements
 
-* `ParameterConstants.add_cubeExp_add_le`: `M R_i L³ L^q ≤ L^{K - i}` for `i ≤ K - j_q`.
+* `StoppingData.add_cubeExp_add_le` and `ParameterConstants.add_cubeExp_add_le`:
+  `M R_i L³ L^q ≤ L^{K - i}` for `i ≤ K - j_q`.
 * `ParameterConstants.cellNum_levelTubeSetting`: its lattice of the order `j ≤ k` has
   `L^{K - q - j} · 2 L^{m_T + q}` sites per side, those of the lattice `𝕋_q` refined `K - q - j`
   times; at `j = 0` this is the lattice of the expectation `𝔼_K` of `W_K(𝒞)`.
@@ -50,6 +51,22 @@ namespace CoreLean
 
 namespace WilsonLoop
 
+/-- In exponents, `L³ M R_i ≤ L^{K-i-q}` up to the stopping step. This strengthens the
+displayed `a_i ≥ L² M R_i` of [WL] `lem:stopping-index`, `eq:lengths-at-step` by a factor
+of `L`. Use `def:stopping-index` at `j_q` and `lem:tube-cubes`(ii) from there to `K - i`. -/
+theorem StoppingData.add_cubeExp_add_le {L : ℕ} (D : StoppingData L) {gbar : ℝ}
+    (hg : 0 < gbar) (hg₁ : gbar < 1)
+    (hstep : (1 + D.b' * gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ))) ^ D.r ≤ (L : ℝ))
+    {K q i : ℕ} (hi : i + D.stoppingIndex gbar q ≤ K) :
+    D.m + D.cubeExp gbar (K - i) + 3 + q ≤ K - i := by
+  have hb := D.add_qbar_stoppingIndex_le hg hg₁.le q
+  unfold qbar at hb
+  set b := D.stoppingIndex gbar q
+  have hmono := D.cubeExp_mono hg hg₁.le (Nat.le_add_right b 1)
+  have h := D.cubeExp_add_le hg hg₁ hstep b (K - i - b)
+  rw [Nat.add_sub_of_le (show b ≤ K - i by omega)] at h
+  omega
+
 namespace ParameterConstants
 
 open ConstructionConstants
@@ -57,21 +74,19 @@ open ConstructionConstants
 variable {L : ℕ} (PC : ParameterConstants L) {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ PC.γ₀)
 
 include hg hle in
-/-- **The cubes of the orders `i ≤ K - j_q` are small against the torus of the theorem**:
-`M R_i L³ L^q ≤ L^{K - i}`, in the exponents of `L`.  The cube exponent of the order `i` is at most
-that of `j_q + 1` plus the number of steps from `j_q + 1` to `K - i` ([WL] `lem:tube-cubes`(ii)),
-and `j_q ≥ q + 3 + m + log_L R^{[j_q+1]}` ([WL] `def:stopping-index`). -/
+/-- The stronger `L³ M R_i ≤ L^{K-i-q}` bound of `StoppingData.add_cubeExp_add_le` for the
+construction's tube ([WL] `lem:stopping-index`, `lem:tube-cubes`(ii)). -/
 theorem add_cubeExp_add_le {K q i : ℕ} (hi : i + PC.stoppingData.stoppingIndex gbar q ≤ K) :
-    PC.stoppingData.m + PC.stoppingData.cubeExp gbar (K - i) + 3 + q ≤ K - i := by
-  set jq := PC.stoppingData.stoppingIndex gbar q
-  have hjq : q + PC.stoppingData.qbar gbar jq ≤ jq :=
-    StoppingData.add_qbar_stoppingIndex_le hg (lt_one hle).le q
-  unfold StoppingData.qbar at hjq
-  have h := cubeExp_add_le (C := PC.toConstructionConstants) hg hle (jq + 1) (K - i - (jq + 1))
-  have h' : PC.stoppingData.cubeExp gbar (K - i) ≤
-      PC.stoppingData.cubeExp gbar (jq + 1 + (K - i - (jq + 1))) :=
-    StoppingData.cubeExp_mono hg (lt_one hle).le (by omega)
-  omega
+    PC.stoppingData.m + PC.stoppingData.cubeExp gbar (K - i) + 3 + q ≤ K - i :=
+  PC.stoppingData.add_cubeExp_add_le hg (lt_one hle) (step_le hg hle) hi
+
+/-- For any tube setting, `L³ M R_i ≤ L^{K-i-q}` through the stopping step. This gains a
+factor of `L` over the displayed bound of [WL] `lem:stopping-index`, `eq:lengths-at-step`,
+using `def:stopping-index` and `lem:tube-cubes`(ii). -/
+theorem TubeSetting.add_cubeExp_add_le {PC : ParameterConstants L} (S : PC.TubeSetting) {q i : ℕ}
+    (hi : i + (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q ≤ S.K) :
+    PC.m + (PC.stoppingDataOf S.tube).cubeExp S.tube.gbar (S.K - i) + 3 + q ≤ S.K - i :=
+  (PC.stoppingDataOf S.tube).add_cubeExp_add_le S.tube.gbar_pos S.gbar_lt_one S.step_le hi
 
 /-- **The tube setting of the order `k ≤ K - j_q` on the torus of the theorem** ([WL]
 `def:construction`: the densities are formed "on the torus `𝕋` of the theorem up to the stopping
@@ -133,21 +148,8 @@ is a level of the torus).  The proof is that of [WL] `lem:stopping-index`:
 ([WL] `lem:tube-cubes`(ii)). -/
 theorem TubeSetting.admits_of_add_stoppingIndex_le (S : PC.TubeSetting) {q : ℕ}
     (hk : S.k + (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q ≤ S.K)
-    (hq : S.IsLevel q) : S.Admits := by
-  rw [TubeSetting.isLevel_iff] at hq
-  have hg := S.tube.gbar_pos
-  have hg1 := S.gbar_lt_one
-  have hjq := StoppingData.add_qbar_stoppingIndex_le (D := PC.stoppingDataOf S.tube) hg hg1.le q
-  set jq := (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q
-  unfold StoppingData.qbar at hjq
-  have h := StoppingData.cubeExp_add_le (D := PC.stoppingDataOf S.tube) hg hg1 S.step_le (jq + 1)
-    (S.K - S.k - (jq + 1))
-  have h' : (PC.stoppingDataOf S.tube).cubeExp S.tube.gbar (S.K - S.k) ≤
-      (PC.stoppingDataOf S.tube).cubeExp S.tube.gbar (jq + 1 + (S.K - S.k - (jq + 1))) :=
-    StoppingData.cubeExp_mono hg hg1.le (by omega)
-  refine S.admits_iff.2 ?_
-  change q + (3 + PC.m + _) ≤ jq at hjq
-  omega
+    (hq : S.IsLevel q) : S.Admits :=
+  S.admits_iff.2 (by have := S.add_cubeExp_add_le hk; have := S.isLevel_iff.mp hq; omega)
 
 variable {PC hg hle}
 

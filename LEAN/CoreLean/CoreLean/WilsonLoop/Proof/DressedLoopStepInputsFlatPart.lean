@@ -25,10 +25,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_flat_part : True := by
   have _ := @DressedLoopForm.summable_norm_unsplitWord.{0}
   have _ := @DressedLoopForm.summable_unsplitWord.{0}
   -- [WL] `lem:root-bound`. The new step can use production before proving clause (i).
-  have _ := @DressedLoopForm.HasProductionBounds.kp_referenceGas.{0}
-  have _ := @DressedLoopForm.HasProductionBounds.summable_subtracted_mul_exp.{0}
-  have _ := @DressedLoopForm.HasProductionBounds.summable_norm_clusterNumber_of_noLargeFields.{0}
-  have _ := @DressedLoopForm.HasProductionBounds.tsum_unsplitWord_eq_of_subgas.{0}
+  have _ := @DressedLoopForm.HasRootBoundInputs.kp_referenceGas.{0}
+  have _ := @DressedLoopForm.HasRootBoundInputs.summable_subtracted_mul_exp.{0}
+  have _ := @DressedLoopForm.HasRootBoundInputs.summable_norm_clusterNumber_of_noLargeFields.{0}
+  have _ := @DressedLoopForm.HasRootBoundInputs.tsum_unsplitWord_eq_of_subgas.{0}
   have _ := @DressedLoopForm.HasProductionBounds.tsum_unsplitWord_eq_of_noLargeFields.{0}
   have _ := @DressedLoopForm.tsum_unsplitWord_eq_of_subgas.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_unsplitWord_eq_of_noLargeFields.{0}

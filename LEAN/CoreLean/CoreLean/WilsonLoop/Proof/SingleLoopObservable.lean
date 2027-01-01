@@ -22,7 +22,7 @@ and fine lattice sizes can be given independently, so that both readings use the
 ## References
 
 * [WL] `def:loop-ensemble`, `def:admissible`, `eq:representation-constant`,
-  `eq:ensemble-observable`, `eq:lengths-at-step` and the paragraph before `eq:recover-step`.
+  `eq:ensemble-observable`, `sec:loop-ensembles` and the paragraph before `eq:recover-step`.
 -/
 
 @[expose] public section
@@ -65,8 +65,8 @@ theorem observable_singleLoop (C : Loop n) (π : Irrep G) (r : ℕ) (V : GField 
 end Ensemble
 
 /-- Reading a loop first on a lattice `s` times finer and then on one `r` times finer gives
-the holonomy for the single refinement by `t = r * s` ([WL] `def:loop-ensemble`,
-`eq:lengths-at-step`). Both readings transport the same fine field along the size equalities. -/
+the holonomy for the single refinement by `t = r * s` ([WL] `sec:loop-ensembles`, the remark
+after `def:loop-ensemble`). Both readings transport the same field along the size equalities. -/
 theorem Loop.hol_cast_refine {N n n' m r s t : ℕ} {G : GaugeGroup N} [NeZero n] [NeZero m]
     (C : Loop n) (hs : 0 < s) (e : s * n = n') (hrt : r * s = t) (V : GField G m)
     (h : m = r * n') (h' : m = t * n) :
@@ -79,7 +79,9 @@ theorem Loop.hol_cast_refine {N n n' m r s t : ℕ} {G : GaugeGroup N} [NeZero n
 
 /-- For [WL] `eq:recover-step`, the single-loop observable read at order `j ≤ i` after
 refinement is the ensemble observable of [WL] `eq:ensemble-observable` at order `i`, as
-functions of the fine field. The size equality records the refinement in `eq:lengths-at-step`. -/
+functions of the fine field. The lattices are nested (`sec:loop-ensembles`, the remark after
+`def:loop-ensemble`). The size equality `e` follows from `S.cellNum_eq_cellNum_mul_pow hj hi`
+by symmetry and commutativity of multiplication. -/
 theorem ParameterConstants.TubeSetting.loopObservable_refine
     {N L : ℕ} [NeZero L] {G : GaugeGroup N} {PC : ParameterConstants L}
     (S : PC.TubeSetting) (π : Irrep G) {i j : ℕ} (hi : i ≤ S.mT + S.k)

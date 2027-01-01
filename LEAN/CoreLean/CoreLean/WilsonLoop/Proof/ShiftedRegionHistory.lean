@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Core.BlockPreimage
 public import CoreLean.WilsonLoop.Core.GridLift
 public import CoreLean.WilsonLoop.Proof.HistoryVolume
 
@@ -32,8 +33,6 @@ label while the descent history continues through the relic.
 -/
 
 @[expose] public section
-
-noncomputable section
 
 open Finset
 
@@ -74,8 +73,7 @@ theorem Z_succ_all (h : R.AgreeShifted R') (j : ℕ) :
   · rw [zero_add, h.Z_one, R.Z_zero, blockPreimage_empty]
   rcases le_or_gt j n with hjn | hjn
   · exact h.Z_succ j hj hjn
-  rw [R'.Z_of_lt _ (Nat.succ_lt_succ hjn), R.Z_of_lt _ hjn]
-  simpa using (blockPreimage_compl (n := C'.size) C.L (∅ : Finset (Site C.size))).symm
+  rw [R'.Z_of_lt _ (Nat.succ_lt_succ hjn), R.Z_of_lt _ hjn, blockPreimage_univ]
 
 /-- Birth of a nonempty set occurs at the same shared scale, numbered one higher in run B
 (Supplement `S-def:matched-terms`(iii), [WL] `eq:young-old`). -/

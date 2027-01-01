@@ -3,9 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ArtefactMinimiser
 public import CoreLean.WilsonLoop.Core.LocalisedArtefact
 public import CoreLean.WilsonLoop.Core.PlaquetteSites
-import CoreLean.SF5a
-import CoreLean.SS4b
-import CoreLean.SFGaugeTransfer
+import CoreLean.WilsonLoop.Core.IncrementFormTransport
 
 /-!
 # The blocking artefact of a plaquette
@@ -433,17 +431,8 @@ theorem exists_norm_localised_artefact_le (hr : G.IsLogRadius r) (hG : G.LieInpu
   intro z hz
   rw [Complex.ofReal_mul, Complex.ofReal_natCast,
     mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr hLpos.ne')]
-  set y₀ : Site (L * n) := scaleSite L y
-  obtain ⟨hlen, hsites⟩ := length_stair_rep_le hz
-  obtain ⟨hpath, hend⟩ := chain_endpt_stair y₀ (AxialReference.rep y₀ (L / 2) z) [0, 1, 2, 3] 0
-  rw [ofs_zero, zero_add, offs_perm _ (List.Perm.refl _), StraightExtension.ofs_rep,
-    SFBounds.endpt_eq_pend] at hend
-  rw [ofs_zero] at hpath
-  rw [Nat.two_mul_div_two_add_one_of_odd hL] at hlen
-  have h := path_cov_sum X.isGField_toConfig.gauge (curv b hG X.toConfig μ ν)
-    (X := {x | dinf x y₀ ≤ 3 * (L / 2) + 1}) (c := ρ * (L * b / s) ^ β / s ^ 2)
-    (by
-      intro κ x hx hx'
+  have h := norm_Ad_uG_sub_le X.isGField_toConfig.gauge (curv b hG X.toConfig μ ν)
+    (c := ρ * (L * b / s) ^ β / s ^ 2) hz fun κ x hx hx' ↦ by
       have hd : d1 x (x + unit _ κ) ≤ 1 := d1_plus (⟨x, κ, true⟩ : Bond (L * n))
       have hb' : b * d1 x (x + unit _ κ) ≤ L * b :=
         (mul_le_of_le_one_right hb.le (by exact_mod_cast hd)).trans hb₁
@@ -452,13 +441,12 @@ theorem exists_norm_localised_artefact_le (hr : G.IsLogRadius r) (hG : G.LieInpu
       rw [eq_singleton_of_isShortest_add_unit (by omega) hγ,
         show X.toConfig.hol [⟨x, κ, true⟩] = X.toConfig κ x from mul_one _] at h
       rw [le_div_iff₀' (by positivity)]
-      exact h.trans (by gcongr)) (RetainedSmallField.chain_isPath' hpath) hsites
-  rw [hend] at h
-  refine (mul_le_mul_of_nonneg_left h (sq_nonneg s)).trans ?_
-  have hlen' := (Nat.cast_le (α := ℝ)).mpr hlen
-  push_cast at hlen'
-  rw [mul_left_comm, mul_div_cancel₀ _ (by positivity), mul_assoc (6 * (L : ℝ))]
-  exact mul_le_mul_of_nonneg_right hlen' (by positivity)
+      exact h.trans (by gcongr)
+  have e : 2 * ((L / 2 : ℕ) : ℝ) + 1 = L := by
+    exact_mod_cast Nat.two_mul_div_two_add_one_of_odd hL
+  refine (mul_le_mul_of_nonneg_left h (sq_nonneg s)).trans_eq ?_
+  rw [e, mul_left_comm, mul_div_cancel₀ _ (by positivity), mul_assoc (6 * (L : ℝ))]
+  rfl
 
 /-! ### The layers of the minimiser -/
 

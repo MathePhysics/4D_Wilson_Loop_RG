@@ -35,27 +35,25 @@ bond and the scalar lift. The final pairing uses the fine volume sum of the deca
 open scoped Matrix.Norms.L2Operator
 noncomputable section
 
-namespace CoreLean.WilsonLoop.TwoRunNumbers
-
-/-- The Hölder exponent of run B in Supplement `def:two-run-families` is strictly below one. -/
-theorem β₀_lt_one (ν : TwoRunNumbers) : ν.β₀ < 1 := by
-  unfold β₀
-  linarith [ν.β_lt_one]
-
-end CoreLean.WilsonLoop.TwoRunNumbers
-
 namespace CoreLean.WilsonLoop.TwoRunStep
 
 open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages WalkLocal
   PairConcrete ConcretePairing LatticePaths BlockHolonomies RelativeAverage RegularAverages
   Blocks SmallFieldBlocks Transports BlockPaths SequenceOperators
 
+/-- The staircase bound of Supplement `lem:regular-averages` (ii) with increments controlled
+on all positive bonds based in the box. -/
+@[deprecated BlockHolonomies.norm_Ad_hol_stair_sub_le +typeChanged (since := "2027-01-01")]
+theorem norm_Ad_stair_sub {N n R : ℕ} [NeZero n] {U : Config N n} (hU : U.IsGaugeField)
+    (f : Form0 N n) {y : Site n} {v : Fin 4 → ℤ} (hv : AxialReference.InM R v)
+    {l : List (Fin 4)} (hl : l.Perm [0, 1, 2, 3]) {δ : ℝ} (hδ : 0 ≤ δ)
+    (hd : ∀ i z, dinf z y ≤ R → ‖Ad (U i z) (f (z + unit n i)) - f z‖ ≤ δ) :
+    ‖Ad (U.hol (stair y v l 0)) (f (ofs y v)) - f y‖ ≤ 4 * R * δ :=
+  norm_Ad_hol_stair_sub_le hU f hv hl hδ fun i z hz _ ↦ hd i z hz
+
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunNumbers}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-@[deprecated (since := "2027-01-01")]
-alias norm_Ad_stair_sub := BlockHolonomies.norm_Ad_hol_stair_sub_le
 
 /-- A bond read by an average one step from `y` in Supplement `prop:two-run-gradients`
 starts at most `5h + 2` fine steps from the centre of the block of `y`. -/
@@ -124,27 +122,11 @@ theorem exists_norm_Dfw_Qstep_sub_at_le (G : GaugeGroup N) (hGc : IsClosed G.mat
       _ ≤ _ := by gcongr
   unfold gradMean
   refine Finset.norm_inv_smul_sum_sub_le (by rw [card_gradSamples]; positivity) rfl fun s hs ↦ ?_
-  refine norm_Ad_hol_stair_sub_le hV.isGField.gauge _ ?_ (List.Perm.refl _) hδ hd
+  refine norm_Ad_hol_stair_sub_le hV.isGField.gauge _ ?_ (List.Perm.refl _) hδ
+    fun l z hz _ ↦ hd l z hz
   intro σ
   have := (gradOffset_bounds (ν := i) (κ := i) hs).2 σ
   omega
-
-omit [NeZero N] in
-/-- The fine segment traversing a coarse bond backwards in Supplement
-`prop:two-run-gradients`. -/
-private theorem norm_Ad_seg_sub {h m k j : ℕ} (hj : j < k) {U : Config N (nn h m k j)}
-    (hU : U.IsGaugeField) (f : Form0 N (nn h m k j)) (y : Site (nn h m k (j + 1))) (i : Fin 4)
-    {δ : ℝ} (hd : ∀ l z, dinf z (up h m k j y) ≤ 2 * h + 1 →
-      ‖Ad (U l z) (f (z + unit _ l)) - f z‖ ≤ δ) :
-    ‖Ad (U.hol (seg i false (up h m k j y) (2 * h + 1))) (f (up h m k j (y - unit _ i))) -
-      f (up h m k j y)‖ ≤ (2 * h + 1 : ℕ) * δ := by
-  have hγ := chain_seg i false (2 * h + 1) (up h m k j y)
-  have hp := path_cov_sum hU f (X := {z | dinf z (up h m k j y) ≤ 2 * h + 1})
-    (fun l z hz _ ↦ hd l z hz) (RetainedSmallField.chain_isPath' hγ) fun b hb ↦ by
-      have H := (IsRegularAverage.dinf_le_length_of_chain _ _ hγ).1 b hb
-      rwa [length_seg] at H
-  rw [← SFBounds.endpt_eq_pend, endpt_seg, length_seg, ← up_plus hj ⟨y, i, false⟩] at hp
-  exact hp
 
 omit [NeZero N] in
 /-- In Supplement `prop:two-run-gradients` the block transport and the coarse link
@@ -224,7 +206,7 @@ theorem exists_norm_Ds1_sub_blockLift_le (hGc : IsClosed G.mats) (h : ℕ) :
     norm_Ad_sub_of_path hU hu (by positivity : 0 ≤ K) he (hw i z
       (hz.trans (by omega))).2.1
       (norm_Ad_hol_stair_sub_le hU f (offP_inM h x) (ordG_perm h x (firstG h x)) hδ
-        fun l v hv ↦ (hw i v (by omega)).2.2 l)
+        fun l v hv _ ↦ (hw i v (by omega)).2.2 l)
   -- Compare the incoming coarse link with its straight fine segment.
   let p := y - unit _ i
   have hp : p ∈ siteBox y 1 := mem_siteBox.mpr ((dinf_comm _ _).trans_le (dinf_self_sub_unit y i))
@@ -232,9 +214,12 @@ theorem exists_norm_Ds1_sub_blockLift_le (hGc : IsClosed G.mats) (h : ℕ) :
     (dinf_up_le hj p y).trans ((Nat.mul_le_mul_left _ (mem_siteBox.mp hp)).trans_eq (mul_one _))
   obtain ⟨hv, he'⟩ := hV.norm_val_sub_hol_seg_le hj hLie hr (hωr.trans hr.meanRadiusOf_le)
     (b := ⟨y, i, false⟩) hy hp
-  have hs : ‖Ad (V i p)⁻¹ (f (up h m k j p)) - f o‖ ≤ (2 * J + L) * δ :=
-    norm_Ad_sub_of_path hU hv (by positivity : 0 ≤ J) he' (hw i _ (hp'.trans (by omega))).2.1
-      (norm_Ad_seg_sub hj hU f y i fun l v hv' ↦ (hw i v (by omega)).2.2 l)
+  have hs : ‖Ad (V i p)⁻¹ (f (up h m k j p)) - f o‖ ≤ (2 * J + L) * δ := by
+    refine norm_Ad_sub_of_path hU hv (by positivity : 0 ≤ J) he'
+      (hw i _ (hp'.trans (by omega))).2.1 ?_
+    rw [show up h m k j p = o + L • dvec i false from up_plus hj ⟨y, i, false⟩]
+    exact norm_Ad_hol_seg_sub_le hU f i false fun l v hv' _ ↦
+      (hw i v (hv'.trans (by omega))).2.2 l
   have near (v) (hv' : dinf v (up h m k j p) ≤ 5 * h + 2) :
       dinf v o ≤ 7 * h + 3 := (dinf_triangle _ (up h m k j p) _).trans (by omega)
   have hq := H hj hn hV hωc (i := i) hp (by simp [p]) ha w hM hδ hscale

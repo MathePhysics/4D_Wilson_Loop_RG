@@ -220,7 +220,6 @@ and `lem:artefact-increment`.
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_moved_remainder : True := by
-  have _ := @TwoRunStep.IsParameter.boxR_union_cPlus_subset_of_dist_zB
   have _ := @MultiscaleAverages.exists_norm_grad_firstRemainder_le
   have _ := @MultiscaleAverages.exists_holder1_firstRemainder_le
   -- Supplement `lem:two-lattice-current`, the proof of (iii), Step 3: the data of `𝐀` near a site
@@ -534,7 +533,7 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.IsParameter.analyticAt_lineariseB_of_landauFieldNorm_lt
   have _ := @TwoRunStep.IsParameter.analyticAt_lineariseA_of_landauFieldNorm_lt
   have _ := @TwoRunStep.IsParameter.analyticAt_lineariseA_of_bondsOf
-  have _ := @TwoRunStep.IsParameter.hasGradientSources
+  have _ := @TwoRunStep.IsParameter.hasGradientSources_of_isLinearising
   have _ := @twoRunInputs_gradient_defect
   have _ := @twoRunInputs_two_run_gradients
   -- The two gradient terms of `eq:parameter-residual`: the response of run A to the defect of the

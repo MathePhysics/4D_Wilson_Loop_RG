@@ -109,16 +109,15 @@ namespace DressedLoopForm
 variable {F : DressedLoopForm t γ (d := d)} {c : DressedLoopConstants Λ} {b : DressedLoopBounds}
   {a : ℂ} {hG : G.LieInput}
 
-namespace HasProductionBounds
-
 omit [Fintype κ] in
-/-- The groups of the cross species in [WL] `eq:cross-bound`, summed over their steps. If the
-sum of the weighted norms of the groups of the cross species made at the step `j` is at most
+/-- The groups of the cross species in [WL] `eq:cross-bound`, summed over their steps. Assume
+summability at the given field. If the sum of the weighted norms of the cross species made
+at step `j` is at most
 `B_j` for `1 ≤ j ≤ k`, then `Σ_W e^{θ(W)} ‖Y_W‖ ≤ Σ_{1 ≤ j ≤ k} B_j` over all the groups of the
 cross species, the sum converging: every group of the term was made at one of the steps
 `1, …, k`, and `e^{θ(W)} ‖Y_W‖ ≤ e^{θ(W) + (15/16) ν σ(W)} ‖Y_W‖`. -/
-theorem summable_and_tsum_cross_le_sum (h : F.HasProductionBounds c b a hG) {y : t.Field}
-    (hy : t.integrand y ≠ 0) {B : ℕ → ℝ}
+theorem SummableCrossWeight.summable_and_tsum_cross_le_sum {y : t.Field}
+    (h : F.SummableCrossWeight c a hG y) {B : ℕ → ℝ}
     (hB : ∀ j ∈ Icc 1 k,
       ∑' W, (F.crossGroups j).indicator (F.crossWeight c a hG y) W ≤ B j) :
     Summable ({W | F.IsCrossSpecies W}.indicator fun W ↦
@@ -139,8 +138,22 @@ theorem summable_and_tsum_cross_le_sum (h : F.HasProductionBounds c b a hG) {y :
     (fun _ _ ↦ mul_nonneg (Real.exp_pos _).le (norm_nonneg _))
     (fun _ _ _ _ ↦ mul_nonneg (Real.exp_pos _).le (norm_nonneg _))
     (fun W hW ↦ ⟨(W.1 : ℕ) + 1, mem_Icc.2 ⟨Nat.le_add_left _ _, W.1.2⟩, ⟨hW, rfl⟩, hfw W⟩)
-    fun j _ ↦ h.summable_crossWeight y hy j
+    fun j _ ↦ h j
   exact ⟨this.1, this.2.trans (sum_le_sum hB)⟩
+
+namespace HasProductionBounds
+
+omit [Fintype κ] in
+@[inherit_doc SummableCrossWeight.summable_and_tsum_cross_le_sum]
+theorem summable_and_tsum_cross_le_sum (h : F.HasProductionBounds c b a hG) {y : t.Field}
+    (hy : t.integrand y ≠ 0) {B : ℕ → ℝ}
+    (hB : ∀ j ∈ Icc 1 k,
+      ∑' W, (F.crossGroups j).indicator (F.crossWeight c a hG y) W ≤ B j) :
+    Summable ({W | F.IsCrossSpecies W}.indicator fun W ↦
+        Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) ∧
+      ∑' W, {W | F.IsCrossSpecies W}.indicator
+        (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W ≤ ∑ j ∈ Icc 1 k, B j :=
+  (h.summable_crossWeight y hy).summable_and_tsum_cross_le_sum hB
 
 end HasProductionBounds
 

@@ -1,6 +1,5 @@
 module
 
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Field.GeomSum
 public import CoreLean.WilsonLoop.Proof.ComparisonWeights
 import CoreLean.WilsonLoop.Proof.LoopRecursion
 
@@ -43,23 +42,9 @@ theorem sum_pow_lag_mul_le {n J : ℕ} {q r A B : ℝ} {f : ℕ → ℝ}
     (hf : ∀ j ≤ n, f j ≤ A + B * r ^ (j - J)) :
     ∑ j ∈ range (n + 1), q ^ (n - j) * f j ≤
       (1 - q / r)⁻¹ * (A + B * r ^ (n - J)) := by
-  have hr₀ : 0 < r := hq.trans_lt hqr
   have hs : ∀ j ∈ range (n + 1), j ≤ n := fun j hj ↦ Nat.lt_succ_iff.mp (mem_range.mp hj)
-  have hsum := sum_pow_sub_le_inv_one_sub hs (div_nonneg hq hr₀.le) ((div_lt_one hr₀).mpr hqr)
-  calc
-    _ ≤ ∑ j ∈ range (n + 1),
-          ((q / r) ^ (n - j) * A + q ^ (n - j) * (B * r ^ (j - J))) := by
-      refine sum_le_sum fun j hj ↦ ?_
-      refine (mul_le_mul_of_nonneg_left (hf j (hs j hj)) (pow_nonneg hq _)).trans ?_
-      rw [mul_add]
-      exact add_le_add (mul_le_mul_of_nonneg_right
-        (pow_le_pow_left₀ hq (le_div_self hq hr₀ hr) _) hA) le_rfl
-    _ ≤ _ := by
-      rw [sum_add_distrib, ← sum_mul, mul_add]
-      refine add_le_add (mul_le_mul_of_nonneg_right hsum hA) ?_
-      simpa only [zero_add, div_eq_inv_mul] using
-        sum_pow_sub_mul_le_of_le_add_pow (l := J) (x := fun j ↦ B * r ^ (j - J))
-          hs hB (le_refl 0) hq hqr hr (fun _ _ ↦ by rw [zero_add])
+  exact sum_pow_sub_mul_le_of_le_const_add_mul_pow hs hq hqr hr hA hB
+    fun j hj ↦ hf j (hs j hj)
 
 /-- Supplement `lem:young-constants`. Summing first over the order `j` and then over
 the largest layer `i` costs one geometric factor for each kernel. -/

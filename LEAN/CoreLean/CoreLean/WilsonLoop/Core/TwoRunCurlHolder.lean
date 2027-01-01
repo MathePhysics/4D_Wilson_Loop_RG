@@ -146,7 +146,7 @@ theorem holder_gradientSourceB_le_of_split {s : Tor (ellT T.A.L T.A.mT) → ℂ}
       T.spacing ^ 2 := by
     rw [T.a0_fine_mul_pow, neg_neg, Real.rpow_two]
   refine (retainedTripleSetHolder_le_of_split (R := fun _ ↦ R) (P := fun _ ↦ P)
-    T.isFullB.sc_eq T.gauge.gauge (ν.β_pos.trans ν.β_lt_β₀).le hM hH (by positivity)
+    T.isFullB.sc_eq T.gauge.gauge ν.β₀_pos.le hM hH (by positivity)
     (fun _ x hx ↦ hK x (T.ef_mem_plaquettesB.1 hx))
     (fun _ x hx ↦ hu ▸ hR x (T.ef_mem_plaquettesB.1 hx))
     (fun _ x hx ↦ hu ▸ hP x (T.ef_mem_plaquettesB.1 hx))

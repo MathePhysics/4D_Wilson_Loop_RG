@@ -77,7 +77,7 @@ which rest on statements not yet proved.
 
 @[expose] public section
 
-open scoped Topology
+open scoped NNReal Topology
 
 namespace CoreLean
 
@@ -131,13 +131,18 @@ diameter with `h_y(ḡ) P_q(Cᵢ)² ≤ m_G`, `|∏ᵢ f^{(i)} - 1| ≤ ∑ᵢ c
 `eq:nonvanishing-quantities`; the statement has both, with the quantities existential, as in
 `RGConstruction.StoppingQuantities`.  Its proof does not use that `L` is odd, which [WL] assumes
 throughout, and the statement is without it (it keeps the connectedness of `G`, which the
-inductive step uses). -/
+inductive step uses).
+
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
+the order of `ForallFixedNumbersBeyond`. -/
 theorem exists_eventually_hasStoppingTermBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ)
     [NeZero L] (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∃ Cw : ℝ, 1 ≤ Cw ∧
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
+      ∃ Cw : ℝ, 1 ≤ Cw ∧ P.ForallWLConstructionsBelow T C eMc O Hc
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
         (·.HasStoppingTermBounds Λstar Cw) := by
   -- [WL] proves `lem:term-bound` on `ℓ₀` and on the other terms separately; the constant `C_w` is
   -- that of the terms with large fields.
@@ -145,7 +150,7 @@ theorem exists_eventually_hasStoppingTermBounds_of_hasDensities (G : GaugeGroup 
   refine ((eventually_hasTrivialTermBounds_of_hasDensities G hsimple Λstar L hΛ hL).and
     (exists_eventually_hasLargeFieldTermBounds_of_hasDensities G hsimple Λstar L hΛ hL)).mono
       ?_
-  rintro P T C eMc O Hc K - ⟨h, Cw, hCw, hLF⟩
+  rintro P T C eMc O Hc K p - ⟨h, Cw, hCw, hLF⟩
   exact ⟨Cw, hCw, (h.and hLF).mono fun w _ hw ↦
     hw.1.hasStoppingTermBounds (zero_le_one.trans hCw) hw.2⟩
 
@@ -161,6 +166,10 @@ a level `q ≥ q_♯(c_𝒞, ḡ)` and every `K > j_q` the labelled terms of the
 `∑_{ℓ ≠ ℓ₀} Z_ℓ ∏_{X ∈ Z(ℓ)} ω(X) ≤ δ̄_LF(ḡ) Z_{ℓ₀}` for all numbers `1 ≤ ω(X) ≤ e^{B_h P(X)}`
 (`StoppingTerms.LargeFieldWeight`).
 
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
+the order of `ForallFixedNumbersBeyond`.
+
 It is proved from `exists_eventually_hasLargeFieldMassBound_of_hasDensities`, the bounds of the
 masses of the terms, which carries the debt: the values of the regular sums (`thm:densities`(iii),
 Core `eq:theorem-two`), which `HasDensities` does not state, and the factors of the components.
@@ -171,13 +180,15 @@ theorem exists_eventually_hasLargeFieldWeight_of_hasDensities (G : GaugeGroup N)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∀ Bh : ℝ, 2 ≤ Bh →
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
-        (·.HasLargeFieldWeight Bh) := by
-  obtain ⟨Θ, hΘ⟩ :=
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
+      ∀ Bh : ℝ, 2 ≤ Bh → P.ForallWLConstructionsBelow T C eMc O Hc
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p) (·.HasLargeFieldWeight Bh) := by
+  obtain ⟨K₀, h⟩ :=
     exists_eventually_hasLargeFieldMassBound_of_hasDensities G hsimple Λstar L hΛ hOdd hL
-  refine ⟨Θ, hΘ.mono fun P h T C hC eMc O Hc K hc hadm Bh hBh ↦ ?_⟩
-  obtain ⟨c, h⟩ := h T C hC eMc O Hc K hc hadm
+  refine ⟨K₀, fun Km hKm ↦ ?_⟩
+  obtain ⟨Θ, hΘ⟩ := h Km hKm
+  refine ⟨Θ, hΘ.mono fun P h T C hC eMc O Hc K hc hadm p hp Bh hBh ↦ ?_⟩
+  obtain ⟨c, h⟩ := h T C hC eMc O Hc K hc hadm p hp
   obtain ⟨γs, hγs⟩ := h Bh hBh
   refine ⟨γs, hγs.mono fun γ h w hw hγ hR ↦
     haveI := hsimple.neZero

@@ -84,14 +84,12 @@ theorem norm_sum_loop_density_sub_logStepFactor_le (C : Loop n) (α : ℕ → �
             (fun v ↦ (C.orients.count v : ℂ)) C.corners‖ ≤
       C.perimeter * δ +
         C.corners.length * (2 * B * y ^ ((C.shortestSegment + 1) / 2) / (1 - y)) := by
-  have hp₀ : S.period ≠ 0 := fun h ↦ C.shortestSegment_pos.ne'
-    (zero_dvd_iff.1 (h ▸ hdvd _ C.shortestSegment_mem))
   have hmem (i : ℕ) : C.orientAt i ∈ C.orients := by
     rw [← C.orientAt_mod_perimeter, C.orients_eq_map_range]
     exact List.mem_map_of_mem (List.mem_range.2 (Nat.mod_lt _ C.perimeter_pos))
   by_cases hc : C.corners = []
   · have hno := C.corners_eq_nil_iff.1 hc
-    have h := S.norm_sum_density_sub_line_le (C.orientAt 0) α hp₀
+    have h := S.norm_sum_density_sub_line_le (C.orientAt 0) α
       (hdvd _ (Or.inr ⟨hno, rfl⟩)) (hper _ (hmem 0)) (hline hno)
     simpa [StepCoefficients.logStepFactor_eq, StepCoefficients.stepMass_ofGases_none, hc,
       C.count_orients_of_corners_eq_nil hc, ← S.lineCoefficient_div_period, div_mul_eq_mul_div,
@@ -99,7 +97,7 @@ theorem norm_sum_loop_density_sub_logStepFactor_le (C : Loop n) (α : ℕ → �
   · have : NeZero C.corners.length := ⟨fun h ↦ hc (List.length_eq_zero_iff.1 h)⟩
     have hperm := C.corners_perm_segmentOrient
     have h := S.norm_sum_density_sub_logStepFactor_le C.segmentLength C.segmentOrient
-      (fun i b ↦ α ((C.segmentStart i + b) % C.perimeter)) hp₀
+      (fun i b ↦ α ((C.segmentStart i + b) % C.perimeter))
       (fun i ↦ hdvd _ (C.segmentLength_mem i)) (fun i ↦ hper _ (hmem _)) hy₀ hy
       (fun i ↦ hexc (_, _) (hperm.mem_iff.2
         (List.mem_map_of_mem (f := fun i ↦ (C.segmentOrient i, C.segmentOrient (i + 1)))

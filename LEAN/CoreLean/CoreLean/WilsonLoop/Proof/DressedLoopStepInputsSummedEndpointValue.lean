@@ -24,7 +24,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_endpoint_value : True :=
   have _ := @ChainRunSetting.exists_eventually_integrand_ne_zero_flatField
   have _ := @ChainRunSetting.continuous_value_leading_flatField_zero
   have _ := @ChainRunSetting.IsSummedEndpointFamily.conditionalWord_eq_value
-  -- The hypothesis on the numbers of the operation, for all small couplings.
+  -- Once the earlier constants and thresholds are chosen, the tests hold for small couplings.
+  -- On a run family `RunFamily.IsWLRun.isTestedOperationNumbers` supplies this hypothesis.
   have _ := @PreCouplingConstants.exists_eventually_isTestedOperationNumbers
   trivial
 

@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.StepBetaSetting
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.ConstantThresholds
+public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.CoreRun
 public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
@@ -74,6 +75,8 @@ such construction with constants beyond thresholds which they choose.
 
 @[expose] public section
 
+open scoped NNReal
+
 namespace CoreLean
 
 namespace WilsonLoop
@@ -82,24 +85,34 @@ variable {N : ℕ}
 
 /-- **The construction of [WL] exists, with the densities of the Core, for every small bound `γ_♯`**
 ([WL] `def:construction`, `thm:densities`, `prop:construction-admissible`, `lem:infinite-volume`,
-`prop:coefficients`, `eq:recover-step`; Core `thm:inductive`).  For a simple group, every `Λ_* ≥ 2`,
-every odd `L ≥ L₀(Λ_*)` and every threshold `Θ` on the constants (`WLThresholds`), a function of the
-log radius and the numbers of `thm:minimiser`, at the settings `P` of the construction
-(`ZeroCouplingSetting.wlRegime`) there are constants `T` of the terms (`TermConstants`, [WL]
-`app:constants`, stage 4) such that for every `C_W ≥ 0` of the one-loop window of the coefficients
-at zero coupling of `P` there are constants `K` of the construction (the rate `κ`, the number `b̄`,
-the number `C_* M⁶ C₉` of the coefficients with a reference length, the numbers of the collection)
-and one choice of `C` with this `C_W` and the stage 0 inequalities, of `M_c`, `O`, the numbers `Hc`
-of Core `prop:history-regular`(ii) and of a bound `γ_♯⁰`, which with `T` and `K` satisfy the
-conditions of [WL] `app:conditions` (`WLConstantConditions`) and are beyond the threshold of `P`
-(`WLThresholds.Admits`), and with which, for every bound `γ_♯ ≤ γ_♯⁰` and every small `γ > 0`, there
-is a construction of [WL] with these constants and the bound `γ_♯` (coefficients `β^c` of the second
-family, run data `𝔇` of the tubes and an RG construction of [WL] with these data,
+`prop:coefficients`, `eq:recover-step`; Core `thm:inductive`).  For a simple group, every `Λ_* ≥ 2`
+and every odd `L ≥ L₀(Λ_*)` there is beyond every bound `K₀` a factor `K_m ≥ 1` of the second
+threshold (Core `def:step-regions`(vi)) such that, for every threshold `Θ` on the constants
+(`WLThresholds`), a function of the log radius and the numbers of `thm:minimiser`, at the settings
+`P` of the construction (`ZeroCouplingSetting.wlRegime`) there are constants `T` of the terms
+(`TermConstants`, [WL] `app:constants`, stage 4) such that for every `C_W ≥ 0` of the one-loop
+window of the coefficients at zero coupling of `P` there are constants `K` of the construction (the
+rate `κ`, the number `b̄`, the number `C_* M⁶ C₉` of the coefficients with a reference length, the
+numbers of the collection), a constant `a_⋆ > 0` of the operations (Core `eq:a-star`) and one
+choice of `C` with this `C_W` and the stage 0 inequalities, of `M_c`, `O`, the numbers `Hc` of Core
+`prop:history-regular`(ii) and of a bound `γ_♯⁰`, which with `T` and `K` satisfy the conditions of
+[WL] `app:conditions` (`WLConstantConditions`) and are beyond the threshold of `P`
+(`WLThresholds.Admits`), and with which, for every bound `γ_♯ ≤ γ_♯⁰` and every small `γ > 0`,
+there is a construction of [WL] with these constants and the bound `γ_♯` (coefficients `β^c` of the
+second family, run data `𝔇` of the tubes and an RG construction of [WL] with these data,
 `RGConstruction.IsWLConstruction`, `ZeroCouplingSetting.ExistsWLConstructionBelow`) whose densities
 are those of the Core at `K` (`ZeroCouplingSetting.WLConstruction.HasDensities`): on every torus
-which admits the steps the densities of the histories of the tube of a target are densities, and the
-coefficients `β_{k+1}`, `β^c_{k+1}` of the construction are coefficients of their families with the
-reference length of half the side.
+which admits the steps the densities of the histories of the tube of a target are densities, and
+the coefficients `β_{k+1}`, `β^c_{k+1}` of the construction are coefficients of their families with
+the reference length of half the side.  The run data of these constructions have the numbers `K_m`
+and `a_⋆` (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`).
+
+The Core's `K_m` is the least number with the lower bounds of its estimates, and it depends on `L`
+and `G` only.  A larger one serves as well: it makes `c_f` (Core `eq:step-component-factor`) and `γ`
+smaller.  Here `K_m` comes before `Θ`, so that the threshold of an estimate may depend on it, and
+`K₀` is the bound of the estimates (`ForallFixedNumbersBeyond`).  The constant `a_⋆` is existential
+beside `K`, before the other constants and `γ`; the sources choose it after the block size (Core
+`sec:labels`).
 
 It is the first of the three statements of the RG induction (`Proof/RGInduction.lean`); the
 estimates of [WL] §5–§11 are the other two, for every construction with the densities of the Core.
@@ -168,16 +181,16 @@ carried loops of the step term as well
 theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L)
-    (Θ : haveI := hsimple.neZero; (Σ r, MinimiserConstants G r L) → WLThresholds) :
+    (hL : blockingThreshold Λstar ≤ L) (K₀ : ℝ≥0) :
     haveI := hsimple.neZero
-    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
-      (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
-        2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-      ∃ K : DensityConstructionConstants,
-        P.ExistsWLConstructionBelow T CW (fun C eMc O _ ↦
-            WLConstantConditions T C eMc O K ∧ (Θ ⟨P.r, P.K⟩).Admits C eMc O K)
-          fun w ↦ w.HasDensities K := by
+    ∃ Km : ℝ≥0, K₀ ≤ Km ∧ ∀ Θ : (Σ r, MinimiserConstants G r L) → WLThresholds,
+      ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
+        (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
+          2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
+        ∃ (K : DensityConstructionConstants) (p : FixedNumbers), p.Km = Km ∧
+          P.ExistsWLConstructionBelow T CW (fun C eMc O _ ↦
+              WLConstantConditions T C eMc O K ∧ (Θ ⟨P.r, P.K⟩).Admits C eMc O K)
+            fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p := by
   -- For the formulation on Core runs, use the frame numbers and the reference coefficients
   -- below. Replacing the concrete run in HasDensities still requires the construction on covers.
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isAdmissible
@@ -228,6 +241,9 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- size `M_c` of the first of these results is chosen beyond it.
   have _ := ZeroCouplingSetting.exists_eventually_runConstants G L
   have _ := @PreCouplingConstants.eventually_exists_isWLRun
+  -- Its run data have the numbers `K_m` and `a_⋆` fixed before `γ` (Core `def:step-regions`(vi),
+  -- `eq:a-star`), if the numbers of the runs are chosen with this `K_m`.
+  have _ := @RunData.HasRunNumbers.hasFixedNumbers
   -- The numbers `Hc` of `prop:history-regular`(ii) are chosen after `M_c` and `O`, before `γ`, for
   -- `P.K` in the orbit regime and `M_c` large, and the run data have the hypotheses of the part
   -- (ii) with them for small `γ` (`WLConstruction.hasPlaquetteHistories`), from the choice of `δ₂`.
@@ -282,10 +298,10 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.continuousOn_histories_of_norm_sub_le_refBound_cover
   -- The first summand of `FlowData.continuousOn_β` in [WL] `prop:coefficients`(ii) is defined
   -- by `eq:beta-definition`, with `eq:beta-split` as its decomposition. Stage 0 gives `1/2 < p₀`.
-  filter_upwards [(ZeroCouplingSetting.eventually_continuousOn_historyStepBeta hsimple).filter_mono
-    (ZeroCouplingSetting.wlRegime_le_regime G L)] with P hβ
-  have _ := fun (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero) ↦
-    hβ C (lt_trans (by norm_num : (1 : ℝ) / 2 < 37 / 2) hC.thirtySeven_div_two_lt_p₀)
+  have _ := ((ZeroCouplingSetting.eventually_continuousOn_historyStepBeta hsimple).filter_mono
+    (ZeroCouplingSetting.wlRegime_le_regime G L)).mono
+      fun _ hβ (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero) ↦
+        hβ C (lt_trans (by norm_num : (1 : ℝ) / 2 < 37 / 2) hC.thirtySeven_div_two_lt_p₀)
   -- The densities `ϱ^h_n` of the histories are densities (Core `thm:inductive`, [WL]
   -- `thm:densities`), from the step (`thm:step-density`) and the `𝐑`-operation
   -- (`thm:r-operation`), both propositions on the constants of the construction, still to be
@@ -468,10 +484,11 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
         2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
       P.ExistsWLConstruction T CW fun _ ↦ True := by
   have := hsimple.neZero
-  filter_upwards [exists_isWLConstruction_hasDensities_of_window G hsimple Λstar L hΛ hOdd hL
-    fun _ ↦ default] with P ⟨T, h⟩
+  obtain ⟨Km, -, hKm⟩ :=
+    exists_isWLConstruction_hasDensities_of_window G hsimple Λstar L hΛ hOdd hL 0
+  filter_upwards [hKm fun _ ↦ default] with P ⟨T, h⟩
   refine ⟨T, fun CW hCW hwin ↦ ?_⟩
-  obtain ⟨K, hK⟩ := h CW hCW hwin
+  obtain ⟨K, _, -, hK⟩ := h CW hCW hwin
   exact hK.existsWLConstruction.mono fun _ _ ↦ trivial
 
 /-- **The construction of [WL] exists** (`def:construction`): for a simple group, every

@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Proof.StepGroup
 
 ## Main definitions and statements
 
+* `StepGroup.IsSingleMember` means the group's only constituent is an old member.
 * `StepGroup.IsMadeAt` excludes the groups satisfying `StepGroup.IsSingleMember`.
 * `StepGroup.SizeBound` is the cube estimate of [WL] `thm:size-bound`.
 * `StepGroup.tsum_production_le` gives [WL] `eq:size-bound`, including the spare exponent.
@@ -80,7 +81,7 @@ def IsSingleMember (A : StepGroup hk F P) : Prop :=
   ∃ W, A.constituents = {.inl (.inl W)}
 
 /-- The single-member case of [WL] `def:groups-of-step` in terms of constituents. -/
-@[simp] theorem isSingleMember_iff (A : StepGroup hk F P) :
+theorem isSingleMember_iff (A : StepGroup hk F P) :
     A.IsSingleMember ↔ ∃ W, A.constituents = {.inl (.inl W)} :=
   Iff.rfl
 

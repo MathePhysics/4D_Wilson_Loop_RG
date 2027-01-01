@@ -37,7 +37,7 @@ regions but its regular part.
 
 @[expose] public section
 
-open scoped ENNReal
+open scoped ENNReal NNReal
 
 noncomputable section
 
@@ -119,26 +119,28 @@ variable {L : ℕ} [NeZero L] {Λ : ℝ}
 stopping bound and the same small `γ` ([WL] `app:constants`). -/
 theorem InductiveStepAt.mono {C : PreCouplingConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
     {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants}
-    {J : DensityConstructionConstants → Prop} {c : ℝ → DressedRunConstants Λ C.A₁ C.p₀}
-    {Φ Ψ : InductiveStepProperty C P eMc O Hc Λ} (hΦ : InductiveStepAt C P eMc O Hc Λ J c Φ)
+    {J : DensityConstructionConstants → Prop} {I : FixedNumbers → Prop}
+    {c : ℝ → DressedRunConstants Λ C.A₁ C.p₀}
+    {Φ Ψ : InductiveStepProperty C P eMc O Hc Λ} (hΦ : InductiveStepAt C P eMc O Hc Λ J I c Φ)
     (hΦΨ : ∀ {γ : ℝ} {hγ : C.IsSmallCoupling γ}
       {Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc} {q : ℕ}
       {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G} {n : ℕ} {h : n + 1 ≤ Z.k}
       {γs : StoppingCouplingBound} {c : DressedRunConstants Λ C.A₁ C.p₀}
       (D : Z.InductiveStepData Λ γs c q E n h), Φ D → Ψ D) :
-    InductiveStepAt C P eMc O Hc Λ J c Ψ :=
+    InductiveStepAt C P eMc O Hc Λ J I c Ψ :=
   let ⟨γs, hs⟩ := hΦ
-  ⟨γs, hs.mono fun _ hs hγ Z hZ q E n h D ↦ hΦΨ D (hs hγ Z hZ q E n h D)⟩
+  ⟨γs, hs.mono fun _ hs hγ Z hZ hI q E n h D ↦ hΦΨ D (hs hγ Z hZ hI q E n h D)⟩
 
 /-- **The two cases of [WL] `thm:inductive-step` with common constants**: one nondecreasing
 family `c`, and for it one stopping bound `γ_♯` and one range of small `γ`, serve the flat terms
 and the terms with large-field regions, as in `app:constants`. -/
 theorem newLoopFor_iff_flat_and_attached {C : PreCouplingConstants L}
     {P : ZeroCouplingSetting G L} {eMc : ℕ} {O : OldTestsConstants}
-    {Hc : HistoryPlaquetteConstants} {J : DensityConstructionConstants → Prop} :
-    NewLoopFor C P eMc O Hc Λ J ↔
+    {Hc : HistoryPlaquetteConstants} {J : DensityConstructionConstants → Prop}
+    {I : FixedNumbers → Prop} :
+    NewLoopFor C P eMc O Hc Λ J I ↔
       ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
-        InductiveStepAt C P eMc O Hc Λ J c fun D ↦
+        InductiveStepAt C P eMc O Hc Λ J I c fun D ↦
           (D.newTerm.label.NoLargeFields → ∃ F, D.IsNewForm F) ∧
           (¬D.newTerm.label.NoLargeFields →
             ∃ p, (D.withNewIndex p).newTerm.label.NoLargeFields ∧

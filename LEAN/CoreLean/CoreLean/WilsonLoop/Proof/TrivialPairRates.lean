@@ -3,7 +3,6 @@ module
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
 public import CoreLean.WilsonLoop.Proof.PairPresentation
 public import CoreLean.WilsonLoop.Proof.PhysicalQuotient
-public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
 
 /-!
 # The all-small-field pair at the Cauchy rate — [WL] `sec:cauchy-proof`
@@ -12,16 +11,16 @@ public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
 
 `StoppingTerms.trivialPairEstimate_of_rates` puts the density, word and stopping-shell
 estimates of the pair of trivial terms at the rate of [WL] `eq:cauchy-sequence`.
-The history volume is zero. The excess is charged to the masses of the two trivial terms,
-separately from the sum over the nontrivial young pairs.
+The history volume is zero. The integrated excess `σ` is charged to the sum of the total
+masses of the two runs, separately from the sum over the nontrivial young pairs.
 
 ## Implementation notes
 
 In [WL] the number `N` is `N_q⁴`, `lam` is the leading-word bound `λ_K` and `r` can be taken
 to be the stopping-shell rate. At `K' = K - j_q`,
 `Ensemble.leadingWordRate_add_stoppingShellRate_le` bounds their sum with ratio
-`ρ = L^{-min(κ, σ)}` for the two geometric exponents. One can enlarge `C` to cover this
-coefficient and the density and word bounds before choosing `K`.
+`ρ = L^{-min(κ, σ_f)}` for the exponents `κ` of `λ_K` and `σ_f` of `δ^f_{K'}`. One can
+enlarge `C` to cover this coefficient and the density and word bounds before choosing `K`.
 
 ## References
 
@@ -47,7 +46,9 @@ both runs (expected from Supplement `lem:matched-terms` and [WL] `sec:cauchy-pro
 At zero history volume we assume the density comparison of [WL] `thm:lf-comparison`
 (Supplement `prop:two-run-stopping`), the word bound of [WL] `lem:term-bound`, the word
 difference bound of Supplement `prop:dressed-loops-two-runs` and the integrated excess
-bound expected from [WL] `prop:stopping-shells`.
+bound expected from [WL] `prop:stopping-shells`. Its proof bounds each shell relative
+to the mass of its trivial term. By `mass_le_totalMass` this implies the hypothesis `hs`
+with the total masses.
 The hypothesis `hgeo` bounds the sum of the rates of `eq:leading-word-difference` and
 `eq:stopping-shells`. -/
 theorem trivialPairEstimate_of_rates (S : ComparisonScales) (K : ℕ)
@@ -58,7 +59,7 @@ theorem trivialPairEstimate_of_rates (S : ComparisonScales) (K : ℕ)
       (S.intervalLength K : ℝ) ^ (2 - S.aStar) +
       (1 + S.intervalLength K) * S.comparisonRate K))
     (hβ : β ≤ b) (hd : d ≤ C * (S.loopNumber K + lam))
-    (hs : σ ≤ r * (A.mass A.trivialTerm + B.mass B.trivialTerm)) :
+    (hs : σ ≤ r * (A.totalMass + B.totalMass)) :
     A.TrivialPairEstimate B ((1 + b) * C * (1 + N + C) * S.cauchyRate c ρ K) := by
   set a := S.cauchyRate c ρ K
   have ha : 0 ≤ a := S.cauchyRate_nonneg hρ K
@@ -98,9 +99,7 @@ theorem trivialPairEstimate_of_rates (S : ComparisonScales) (K : ℕ)
       have h₁ : (1 : ℝ) ≤ 1 + N + C :=
         (le_add_of_nonneg_right hN).trans (le_add_of_nonneg_right hC)
       exact mul_le_mul_of_nonneg_right (le_mul_of_one_le_right hC h₁) ha
-    have hm := add_le_add (A.mass_le_totalMass A.trivialTerm) (B.mass_le_totalMass B.trivialTerm)
-    have hσ := hs.trans (mul_le_mul_of_nonneg_left hm hr)
-    refine (mul_le_mul_of_nonneg_left hσ hβ₀).trans ?_
+    refine (mul_le_mul_of_nonneg_left hs hβ₀).trans ?_
     rw [← mul_assoc]
     exact mul_le_mul_of_nonneg_right (hfactor hr')
       (add_nonneg A.totalMass_nonneg B.totalMass_nonneg)

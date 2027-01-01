@@ -131,11 +131,10 @@ theorem exists_sourceNorm_sourceMap_le_of_α_le :
       T.shift.fine.ef z ∈ ParameterFamilies.region T.A T.m T.n Yc σ := by
     obtain ⟨_, ⟨x, hx, rfl⟩, h⟩ := hz
     exact hs.fine_mem_region_of_dist hx h
-  have hβ₀ : ν.β₀ ≤ 1 := by have := ν.β_lt_one; unfold TwoRunNumbers.β₀; linarith
   have key := H T.shift T.L_eq T.E_eq T.n T.n_le (T.Ω_eq _ le_rfl) T.Ω_succ_eq T.quadB.U
     T.gauge.gauge YA YB (fun x hx z hz ↦ ⟨x, hx, hz⟩) T.α T.α_nonneg
     hT (T.curvature.mono (fun z hz ↦ hs.region_subset (hB z hz)) le_rfl)
-    ν.β ν.β₀ ν.β_lt_β₀.le hβ₀ 𝔰
+    ν.β ν.β₀ ν.β_lt_β₀.le ν.β₀_lt_one.le 𝔰
   refine (retainedTripleSetSourceNorm_mono (S := T.A) (Y₂ := YA) (fun x hx ↦ ⟨x, hx, rfl⟩) _
     (fun _ ↦ zero_le_one) _ _).trans (key.trans (mul_le_mul_of_nonneg_left ?_ hC))
   exact retainedTripleSetSourceNorm_mono (S := T.shift.fine) hB _ (fun _ ↦ zero_le_one) _ _

@@ -98,11 +98,8 @@ theorem norm_transport_regularIncrement_sub_D1_le (hH : ∀ μ x, H μ x ∈ G.l
   have h₀ := T.normB_nonneg H
   have h₁ : T.normB H ≤ 6 * (ν.L : ℝ) ^ 2 * T.normB H :=
     le_mul_of_one_le_left h₀ T.one_le_six_mul_sq
-  have hβ : ν.β₀ ≤ 1 := by
-    unfold TwoRunNumbers.β₀
-    linarith only [ν.β_lt_one]
   refine (MovedCurvature.norm_transport_regularIncrement_sub_D1_le hG (a0_pos T.shift.fine)
-    T.a0_fine_le_spacing ⟨h₀.trans h₁, hle⟩ hβ T.gauge
+    T.a0_fine_le_spacing ⟨h₀.trans h₁, hle⟩ ν.β₀_lt_one.le T.gauge
     (fun i z ↦ ⟨hH i z, (T.spacing_mul_norm_le_normB H i z).trans h₁⟩)
     (fun i z ↦ (T.spacing_sq_mul_norm_gradU_le_normB H i z).trans h₁) hγ hd
     (fun i _ ↦ T.gradU_transport_le_normB H i x y γ hγ hd)
@@ -157,9 +154,8 @@ theorem holder_gradientSourceB_le_of_unshift (hs : T.IsParameter Yc σ s)
   · -- Both powers of `a_{-1}/a_n` are at most one, and `α ≤ 1`.
     have h₁ : B / (T.shift.fine.L : ℝ) ^ (T.n + 1) ≤ B := div_le_self hB hq
     have h₂ : 2 * B * ((T.shift.fine.L : ℝ) ^ (T.n + 1)) ^ (ν.β₀ - 1) ≤ 2 * B := by
-      refine mul_le_of_le_one_right (by positivity) (Real.rpow_le_one_of_one_le_of_nonpos hq ?_)
-      unfold TwoRunNumbers.β₀
-      linarith only [ν.β_lt_one]
+      exact mul_le_of_le_one_right (by positivity)
+        (Real.rpow_le_one_of_one_le_of_nonpos hq (sub_nonpos.mpr ν.β₀_lt_one.le))
     have h₃ : B ≤ incrementConstant N * T.normB H :=
       mul_le_mul_of_nonneg_right (mul_le_of_le_one_right hC T.α_le_one) hH₀
     have h₄ : M + 3 * B ≤ 6 * (ν.L : ℝ) ^ 2 * (M + 3 * B) :=

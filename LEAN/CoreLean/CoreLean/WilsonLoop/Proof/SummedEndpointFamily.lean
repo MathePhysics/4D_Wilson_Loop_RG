@@ -64,7 +64,7 @@ the dressed forms represent `W'`.
 
 open Filter
 
-open scoped Topology
+open scoped NNReal Topology
 
 noncomputable section
 
@@ -107,7 +107,7 @@ background and at the fields of the new term"). The pending variables are not am
 depends on the term. -/
 def blockBackground (i : (Z.density n hn).Index) (y : ((Z.density n hn).term i).Field) :
     GField G (Z.setting.cubeSystem.cellNum n) × GField G Z.setting.cubeSystem.size :=
-  (((Z.density n hn).term i).toBlock y, ((Z.density n hn).term i).backgroundField y)
+  ((Z.density n hn).term i).blockBackground y
 
 /-- The pair of a term of the run is that of the term itself (`CoreTerm.blockBackground`). -/
 theorem blockBackground_eq (i : (Z.density n hn).Index) :
@@ -234,7 +234,8 @@ variable [NeZero L]
 /-- **The summed loops are dressed at every step** ([WL] `thm:inductive-step`,
 `cor:dressed-every-step`, for the summed loops): there are constants of the class, nondecreasing in
 `c_𝒞`, and a bound on the coupling of the stopping scale, such that for all small `γ`, for every
-chain run whose densities have the constants `J`, every level, every ensemble and every RG
+chain run whose densities have the constants `J` and whose numbers `K_m`, `a_⋆` are those of `I`
+(`RunData.HasFixedNumbers`), every level, every ensemble and every RG
 construction in the setting of the inductive step with the step factors recovered from the run,
 there is at every step `n ≤ k` a summed family (`ChainRunSetting.IsSummedEndpointFamily`) with the
 normalisation of the construction. The constants and the bound are chosen before `γ`; the forms and
@@ -242,11 +243,12 @@ the loop `W'` depend on the run, the ensemble and the step. Compare `NewLoopFor`
 form of the carried loop of each single term. -/
 def SummedLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) : Prop :=
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
   ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
     ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
       (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc),
-      (∀ K, J K → Z.HasStepDensities K) → ∀ (q : ℕ)
+      (∀ K, J K → Z.HasStepDensities K) → (∀ p, I p → Z.runData.HasFixedNumbers p) →
+      ∀ (q : ℕ)
       (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (rg : RGConstruction G L)
       (hZ : Z.IsInductiveStepSetting Λ γs rg q E),
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
@@ -255,7 +257,10 @@ def SummedLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eM
 
 /-- **The summed loops of the construction are dressed at every step** ([WL] `thm:inductive-step`,
 `cor:dressed-every-step`, Supplement `S-prop:ensemble-operation`), for all constants of the
-construction beyond a threshold and the runs with its densities. At the step `0` it is
+construction beyond a threshold and the runs with its densities and with given numbers `K_m`, large,
+and `a_⋆ > 0` (Core `def:step-regions`(vi), `eq:a-star`). The threshold may depend on `K_m`, and the
+constants of the class on both (`ForallFixedNumbersBeyond`, which compares the order with that of
+the sources). At the step `0` it is
 `ChainRunSetting.isSummedEndpointFamily_zero`.
 
 The proof is open. It is the induction of [WL] `sec:assembly` for the loops `Ξ^𝒞 / Ξ`, and it needs
@@ -264,8 +269,8 @@ term of `ϱ^h_n` than its key, its block field and its background, so equal sums
 against these alone are not claimed to give equal sums at the step `n + 1`. -/
 theorem exists_summedLoopFor [ConnectedSpace G.carrier]
     (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
-    ForallWLConstantsBeyond G L fun P _ C e O H K ↦
-      C.toConstructionExponents.IsStageZero ∧ SummedLoopFor C P e O H Λ (· = K) := by
+    ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦
+      C.toConstructionExponents.IsStageZero ∧ SummedLoopFor C P e O H Λ (· = K) (· = p) := by
   sorry
 
 end TubeSetting

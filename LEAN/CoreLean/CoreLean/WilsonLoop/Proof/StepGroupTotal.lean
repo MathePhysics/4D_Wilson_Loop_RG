@@ -93,6 +93,15 @@ the groups excluded from `eq:size-bound-new`. -/
 def singles : Set (StepGroup hk F P) :=
   {A | A.IsSingleMember}
 
+/-- The groups excluded from [WL] `eq:size-bound-new` consist of a single old member. -/
+@[simp] theorem mem_singles
+    {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
+    {k N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k}
+    {d : κ → ℕ} {hk : k + 1 ≤ C.k} {F : DressedLoopForm t γ (d := d)}
+    {P : Finset (Finset (C.pi (k + 1) hk).Idx)} (A : StepGroup hk F P) :
+    A ∈ singles hk F P ↔ A.IsSingleMember :=
+  Iff.rfl
+
 /-- A sum over the groups with a single old member is at most the sum over the old groups
 ([WL] `thm:size-bound`, the convergence): the member determines the group. -/
 theorem tsum_singles_le_tsum_groups {p : StepGroup hk F P → ℝ≥0∞}

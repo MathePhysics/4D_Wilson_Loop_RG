@@ -61,19 +61,6 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-/-- Membership on the dependence set of a group made at step `n` ([WL] `eq:production-space`,
-`eq:space-of-step`), with the step radius at that order. -/
-theorem TermGroup.mem_productionNbhd_iff {N : ℕ} {G : GaugeGroup N} {C : CubeSystem}
-    {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)} {k n : ℕ} {hk : k ≤ C.k}
-    (W : TermGroup C γ hk) {Λ : ℝ} {b : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds}
-    {V : GField G C.size} {p : PairOn N (W.2.dependenceSet (8 * C.M))}
-    (hn : (W.1 : ℕ) + 1 = n) :
-    p ∈ W.productionNbhd b bs V ↔
-      p ∈ stepNbhd G C.toScales b.βd b.cF n (bs n).stepRadius V.toConfig
-        (W.2.dependenceSet (8 * C.M)) := by
-  subst n
-  rfl
-
 namespace ParameterConstants.ChainRunSetting.TermField
 
 variable {N L : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]

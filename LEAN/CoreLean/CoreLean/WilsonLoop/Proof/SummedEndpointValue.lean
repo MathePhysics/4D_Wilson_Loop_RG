@@ -83,9 +83,7 @@ theorem continuous_value_leading_flatField_zero (Z : PC.ChainRunSetting G P eMc 
         (fun j ↦ E.loops[j].2.toUnitaryRep) (Z.scales.spacing 0) hG κ₀
         ((Z.density 0 h).flatField h
           (Z.setting.historyForm Z.runData Z.run.β Z.run.x 0 h) i V) := by
-  have hc : Continuous (Z.setting.ensembleObservable hq E) :=
-    (E.continuous_observable _).comp (GField.continuous_cast _)
-  refine (hc.const_mul κ₀).congr fun V ↦ ?_
+  refine ((Z.setting.continuous_ensembleObservable hq E).const_mul κ₀).congr fun V ↦ ?_
   have hV := (Z.density 0 h).toBlock_flatField h
     (Z.setting.historyForm Z.runData Z.run.β Z.run.x 0 h) i V
   rw [FullDressedLoopForm.leading_toDressedLoopForm, DressedLoopForm.value_leading,
@@ -133,10 +131,18 @@ theorem ae_flatNumerator_eq
 integrand does not vanish near `V_n = 1`, the word is the value of the form `F i` at the field over
 `V_n = 1`. Such a term exists (`exists_eventually_integrand_ne_zero_flatField`).
 
-Assumed here: the summed family (expected from `prop:ensemble-operation`), the conditions on the
-numbers of the operation (`TubeSetting.IsTestedOperationNumbers`, which hold for all small
-couplings), and the continuity at `V_n = 1` of the value of `F i` (expected from
-`prop:flat-values`). The representative of the density, continuous at `V_n = 1`, is that of
+The summed family is assumed here (expected from Supplement `prop:ensemble-operation`). We also
+assume continuity of the value of `F i` at `V_n = 1`. At order zero
+`continuous_value_leading_flatField_zero` proves this for the leading form. At positive orders
+recovery still needs this continuity. Supplement `prop:flat-values` gives symmetries of the flat
+values.
+
+The condition `TubeSetting.IsTestedOperationNumbers` is an extra hypothesis on a
+`ChainRunSetting`. It holds for sufficiently small couplings once the earlier constants and
+thresholds are chosen (`PreCouplingConstants.exists_eventually_isTestedOperationNumbers`).
+On a run family `RunFamily.IsWLRun.isTestedOperationNumbers` supplies it.
+
+The representative of the density, continuous at `V_n = 1`, is that of
 `TubeSetting.exists_continuousAt_ae_eq_flatSum_historyDensity`, whose proof rests on the open
 `hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top`. -/
 theorem conditionalWord_eq_value

@@ -41,7 +41,7 @@ neighbouring bonds, in a gauge which is flat for both runs.
   `‖e_T(A') - r₁(T^B(A'))‖_{1,β} ≤ C ε_n (‖A'‖^B_{1,β₀})²`.
 * `WilsonLoop.TwoRunStep.exists_unshiftB_mem_lie`: `T^B(A')` has values in `𝔤` at every `A'` with
   values in `𝔤` and `‖A'‖^B_{∞,(-1)} < a₃`.
-* `WilsonLoop.TwoRunStep.exists_hasNearFields`: the pairs `(A^A, A^B)` and `(A'', A')` near `Z(σ)`.
+* `WilsonLoop.TwoRunStep.exists_hasNearFields`: `(A^A, A^B)` and `(A'', A')` near `Z^B(σ)`.
 
 ## Implementation notes
 
@@ -155,6 +155,19 @@ theorem thirteen_mul_a0_le_spacing : 13 * a0 T.A ≤ T.spacing := by
   have h₂ : sp T.A.L T.A.k 1 = T.A.L * a0 T.A := by rw [← T.A.sp_zero, sp, sp]; ring
   nlinarith [mul_le_mul_of_nonneg_right hL (a0_pos T.A).le]
 
+/-- **Locality for the lift and its transpose** (Supplement `lem:form-lift`(ii), (iv)).
+If a fine site within `9h + 3` steps of the coarse site `y` is within `2a_n` of `p`, then
+`y` is within `3a_n` of `p`. Here `L = 2h + 1`, so the first distance is at most `5a₀`. -/
+theorem dist_ef_le_of_dist_fine_ef_le
+    {y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)}
+    {z : Site (SequenceAverages.N0 T.shift.fine)} {p : Tor (ellT T.A.L T.A.mT)}
+    (hz : Blocks.dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) ≤ 9 * hS T.A + 3)
+    (hd : dist (T.shift.fine.ef z) p ≤ 2 * T.spacing) :
+    dist (T.A.ef (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) p ≤ 3 * T.spacing :=
+  (dist_triangle_left _ _ _).trans ((add_le_add
+    (T.shift.dist_fine_ef_le_of_dinf_up_le (j := 5) (hz.trans (by omega))) hd).trans
+      (by norm_num; linarith only [T.thirteen_mul_a0_le_spacing, a0_pos T.A]))
+
 end Scales
 
 section Parameter
@@ -217,8 +230,8 @@ theorem IsParameter.linearise_unshift_shiftedArgument (hs : T.IsParameter Yc σ 
       heq μ x hx]
   exact ⟨hlin, by rw [ParameterFamilies.unshift, hlin, shiftedArgument_sub_H_eq]⟩
 
-/-- **The box of a bond near `Z(σ)` lies in `Y`** (Supplement `def:two-run-step`): the two blocks of
-a bond of run A which begins within `4a_n` of `Z(σ)`. -/
+/-- **The box of a bond near `Z^B(σ)` lies in `Y`** (Supplement `def:two-run-step`): the two blocks
+of a bond of run A which begins within `4a_n` of `Z^B(σ)`. -/
 theorem IsParameter.boxR_subset_of_dist_zB (hs : T.IsParameter Yc σ s)
     {p : Tor (ellT T.A.L T.A.mT)} (hp : p ∈ T.zB Yc σ)
     {y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)}
@@ -367,10 +380,10 @@ theorem exists_normA_shiftError_sub_firstRemainder_le (hGc : IsClosed G.mats)
 /-! ### The values in `𝔤` -/
 
 variable (hG ν) in
-/-- **The moved field and its two parts near `Z(σ)`** (Supplement `lem:moved-average`,
+/-- **The moved field and its two parts near `Z^B(σ)`** (Supplement `lem:moved-average`,
 `eq:moved-average-field`): for `α ≤ c` and a form `X` of run B with `‖X‖_{∞,(-1)} ≤ c`, at the bonds
-of run A which begin within `4a_n` of `Z(σ)`, `a_n‖Y(X)‖ ≤ C ‖X‖_{∞,(-1)}`, and if `X` has values in
-`𝔤`, so have `Y(X)` and `r₁(X)`. -/
+of run A which begin within `4a_n` of `Z^B(σ)`, `a_n‖Y(X)‖ ≤ C ‖X‖_{∞,(-1)}`, and if `X` has values
+in `𝔤`, so have `Y(X)` and `r₁(X)`. -/
 theorem exists_firstMovedField_mem_lie_of_dist (hGc : IsClosed G.mats) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
@@ -585,16 +598,17 @@ theorem exists_norm_Dfw_fieldMap_add_le_of_isFlatGauge :
   exact add_le_add hQ hR
 
 variable (hG) in
-/-- **The fields of the two runs near `Z(σ)`** (Supplement `prop:two-run-gradients`, proof, the
+/-- **The fields of the two runs near `Z^B(σ)`** (Supplement `prop:two-run-gradients`, proof, the
 display after `eq:neighbouring-fields`): let the operators of the two runs be within `D ε_n`, let
 the parameters be real, and let `A'` have values in `𝔤` and `r = ‖A'‖^B_{1,β₀} ≤ c`.  In a flat
-gauge about a site within `a_n` of `Z(σ)`, at the sites of run A within `2a_n` of it, the fields
+gauge about a site within `a_n` of `Z^B(σ)`, at the sites of run A within `2a_n` of it, the fields
 `A^A = T^A(A'')` and `A^B = T^B(A')` are at most `C r/a_n` and within `C (r/a_n)(a₀/a_n)` of each
 other, and the arguments `A''` and `A'` are at most `C r/a_n` and within
 `C (r/a_n)(a₀/a_n + ε_n r)`.  The covariant differences of `A^A` and of `A''` there are at most
-`C r/a_n²`.  The source bounds `‖A^A‖_{∞,*} + ‖A''‖_{∞,*} ≤ C r` on `Y(σ)`.  Here the size bounds
-hold near `Z(σ)`.  Nothing is assumed on the support of `A'`.  The closeness of the
-operators is assumed here; `exists_hasCloseOperators` gives it. -/
+`C r/a_n²`. The source bounds `‖A^A‖_{∞,*} + ‖A''‖_{∞,*} ≤ C r` at the bonds `c` with
+`S_c ⊂ Y(σ)`, where `S_c` consists of the sites within `ℓ^∞`-distance `13a₀` of `c`. Here the size
+bounds hold near `Z^B(σ)`. Nothing is assumed on the support of `A'`. The theorem assumes
+`ν.IsLinearising hG` and the closeness of the operators (see `exists_hasCloseOperators`). -/
 theorem exists_hasNearFields (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) {D : ℝ}
     (hD : 0 ≤ D) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →

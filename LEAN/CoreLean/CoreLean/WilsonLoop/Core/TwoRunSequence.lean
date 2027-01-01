@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BlockPreimage
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.Core.Minimiser
@@ -115,12 +116,6 @@ theorem CubeGrid.IsLift.isUnion_blockPreimage [NeZero m] {g : CubeGrid m} {g' : 
     g'.IsUnion (WilsonLoop.blockPreimage s n X) := fun x hx y hy ↦ by
   rw [h.cubeOf, h.mem_sites_cubeEquiv] at hy
   exact mem_blockPreimage.2 (hX _ (mem_blockPreimage.1 hx) hy)
-
-/-- The preimage of the whole lattice is the whole lattice. -/
-@[simp]
-theorem blockPreimage_univ [NeZero m] : blockPreimage s n (univ : Finset (Site m)) = univ := by
-  ext x
-  simp
 
 end Blocking
 

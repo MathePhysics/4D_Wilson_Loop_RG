@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Data.List.CyclicTurns
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 public import CoreLean.WilsonLoop.Proof.RefineLift
+import CoreLean.WilsonLoop.Proof.LoopLiftComparison
 
 /-!
 # Elementary loops: squares and axis circuits — [WL] `eq:recover-step`
@@ -32,6 +33,7 @@ depends.
 * `CoreLean.WilsonLoop.Loop.orients_square`, `CoreLean.WilsonLoop.Loop.corners_square`: the
   square has `s` bonds of each of its four orientations and four corners which do not depend on
   `s`.
+* `Loop.perimeter_square`, `Loop.cornerIsolation_square` give `4s` and `s/2` on large covers.
 * `CoreLean.WilsonLoop.Loop.orients_axis`, `CoreLean.WilsonLoop.Loop.corners_axis`: the axis
   loop has `n` bonds of the orientation `+μ` and no corner.
 * `CoreLean.WilsonLoop.Loop.sum_map_orients_eq_sum_count`,
@@ -267,6 +269,46 @@ theorem corners_square (h : μ ≠ ν) {s : ℕ} (hs : 0 < s) (hsn : s < n) :
         ((ν, false), (μ, true))] := by
   rw [corners_eq_cyclicTurns, orients_square, List.cyclicTurns_flatMap_replicate hs]
   simp [List.cyclicTurns, h, h.symm]
+
+/-- The square of side `s` in the comparison before [WL] `eq:recover-step` has `4s` bonds. -/
+theorem perimeter_square (h : μ ≠ ν) {s : ℕ} (hs : 0 < s) (hsn : s < n) :
+    (square μ ν h s hs hsn).perimeter = 4 * s := by
+  simp [perimeter, square, squareBonds]
+  omega
+
+/-- The isolation of a square on a sufficiently large cover is half its side ([WL]
+`eq:corner-isolation`, `eq:torus-lengths`, before `eq:recover-step`). The sufficient condition
+`6s < n` gives small diameter by the half-perimeter bound. Compare the lift with that of
+a refined unit square, so the side need not divide the period. -/
+theorem cornerIsolation_square (h : μ ≠ ν) {s : ℕ} (hs : 0 < s) (hsn : s < n)
+    (hwide : 6 * s < n) :
+    (square μ ν h s hs hsn).cornerIsolation = (s : ℝ) / 2 := by
+  let C := square μ ν h s hs hsn
+  let U := square μ ν h 1 one_pos (show 1 < n by omega)
+  have : NeZero n := ⟨by omega⟩
+  have : NeZero s := ⟨hs.ne'⟩
+  have ho : C.orients = (U.refine s hs).orients := by
+    rw [orients_refine]
+    simp [C, U, orients_square]
+  have hc : C.liftSite C.perimeter = C.liftSite 0 := by
+    funext ρ
+    rw [← sub_eq_zero, C.liftSite_perimeter_sub, ← sum_orientVec_apply]
+    rw [sum_map_orients_square]
+    simp [orientVec, add_assoc]
+  have hC := C.smallDiameter_of_closed hc (by
+    rw [show C.perimeter = 4 * s from perimeter_square h hs hsn]
+    exact_mod_cast (show 3 * (4 * s) < 2 * n by omega))
+  have hD := smallDiameter_of_orients_eq ho hC
+    (hC.2.trans_le (by exact_mod_cast Nat.le_mul_of_pos_left n hs))
+  refine le_antisymm ?_ ?_
+  · unfold cornerIsolation
+    refine (min_le_of_right_le (min_le_right _ _)).trans_eq ?_
+    rw [perimeter_square, Nat.cast_mul, Nat.cast_ofNat]
+    ring
+  · rw [cornerIsolation_eq_of_orients_eq hC hD ho]
+    refine le_trans ?_ (U.min_le_cornerIsolation_refine s hs)
+    rw [show U.perimeter = 4 * 1 from perimeter_square h one_pos _, mul_one, Nat.cast_ofNat]
+    exact le_min le_rfl (by linarith)
 
 end Square
 
