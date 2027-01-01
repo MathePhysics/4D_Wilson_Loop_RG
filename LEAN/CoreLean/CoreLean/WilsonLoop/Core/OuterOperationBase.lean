@@ -45,7 +45,7 @@ theorem forSmall_outerArgument (B : OperationBase G) : ForSmallOperations B fun 
   have hN : 4 * S.Φ.D₀.toSeqDom.L ^ S.n < SequenceAverages.N0 S.Φ.D₀.toSeqDom := S.Φ.D₀.size_eq_N0 ▸ C.four_mul_pow_lt_size hnN
   have hβd : 0 ≤ K.ν.βd := (K.hν.2.2.2.2 ▸ B.hβd).1.le
   have hη : 0 < S.radii.loss S.n := hv.loss_pos hβ₀ S.n
-  have hg : S.A.IsPieceGeometry := (S.hv.chain 0 ⟨by norm_num, by norm_num⟩).geometry
+  have hg : S.A.IsPieceGeometry := S.hv.geometry
   -- the sets
   have hXp : C.toScales.toTorus S.pairSites₂ ⊆ S.p.X := S.toTorus_pairSites₂_subset hg
   have hX₂ : S.pairSites₂ ⊆ S.setting₂.X := Finset.inter_subset_left

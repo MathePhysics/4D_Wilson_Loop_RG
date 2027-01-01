@@ -34,7 +34,7 @@ theorem OperationFamily.bc_common_mem_region_iff (S : OperationFamily G K T f c 
 
 /-- **The comparison of the averages, the sources, and the allowances** (Core, `prop:second-configuration`, `prop:chain-excess`): the averages of the second and the third configuration differ by rows with decay, in a gauge which is close to
 `1` in the unit of the old region, and the excess is within the room of the radii. -/
-theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q : OuterConstants) {ϑ κg : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) (hκg : ∀ K, 0 < κg K) (hκgb : OperationConstants.IsBoundaryFree κg) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ L : S.SecondLink,
+theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q : OuterConstants) {ϑ κg : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) (hκg : ∀ K, 0 < κg K) (hκgb : OperationConstants.IsBoundaryFree κg) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ L : S.ThirdLink,
     ∃ (κ₀ : ∀ i, Fin 4 × Site (C.cellNum i) → ℝ) (κ σ ϱd s ηg : Site C.size → ℝ),
       (∀ x, 0 < ηg x ∧ ηg x ≤ min (ϑ K) (κg K)) ∧ (∀ x, ηg (SmallFieldBlocks.bc S.common.toDomSeq x) ≤ ηg x) ∧ (∀ x ∈ S.A.outerReadingSet, ηg x ≤ κg K * S.room x ∧ 2 * (Q.C₀ * κ x) ≤ κg K * S.room x) ∧
       (∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, κ₀ i b ≤ 1 / 2 ^ 30) ∧
@@ -146,7 +146,7 @@ theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q :
       (((forSmall_roomFactor B).and (forSmall_regionRoom B (τ := fun K ↦ κg K / (2 * D K)) fun K ↦ div_pos (hκg K) (mul_pos two_pos (hD K)))).and ((forSmall_sizes B hδs).and (forSmall_threshold_pos B))))).mono
     fun {K _ _ _ _ a C n} S ⟨⟨⟨hrow, hκ₀, hκ⟩, ⟨σ, hσ, hσs⟩, hcb, ht₀, hτ₀⟩, ⟨⟨hc₁, hc₂, hmono⟩, hdep⟩, ⟨hroom, hregr⟩, ⟨_, hεs, hsz⟩, hε₀⟩ L ↦ ?_
   have hst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
-  have hg : S.A.IsPieceGeometry := (S.hv.chain 0 ⟨by norm_num, by norm_num⟩).geometry
+  have hg : S.A.IsPieceGeometry := S.hv.geometry
   obtain ⟨hD₁, hD₁₂, -⟩ := hg.outerStageDomains (D := S.D) hst
   have hCL : (C.L : ℝ) = B.L := by rw [S.hCL]
   have hβd : K.ν.βd = B.βd := K.hν.2.2.2.2
@@ -341,7 +341,7 @@ theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q :
     exact (S.A.h𝒳.thirdSetting S.A.𝔫.toBoundaryParams S.A.hL S.D.Y₁).Ω_subset _ ((DomainSeq.mem_toDomSeq_Ω S.common).1 (S.common.toDomSeq.mem_sc x))
   refine ⟨fun i b ↦ if hi : i ≤ C.k then S.rowBound (β K) (D K) ((C.cells i hi).centre b.2) else 0, κ, σ, fun x ↦ θ K * S.siteRadius x, fun x ↦ Q.C₀ * Cn * κ x, fun x ↦ if x ∈ S.ξ.region then if S.common.toDomSeq.sc x = S.old then e₀ else e₁ else η₀, ?_⟩
   refine ⟨fun x ↦ ?_, fun x ↦ ?_, fun x hx ↦ ⟨?_, ?_⟩, fun i hi b _ ↦ ?_, fun y hy ↦ ?_, hκp, fun x _ i hi b _ ↦ ?_, fun x hx ↦ ?_, fun x _ ↦ (hflow₁ x).trans hu₁, fun x _ ↦ ?_, fun x _ ↦ ?_, fun x _ ↦ ?_, fun b _ μ _ ↦ ?_, fun v hv ↦ ?_,
-    fun v hv x _ x' _ hx' ↦ (hσs L x x' hx').1 v hv, fun x hx ↦ ?_, fun x hx i hi hil m hm ↦ ?_, fun y hy ↦ ?_, fun x _ ↦ ?_, fun x hx ↦ ⟨?_, fun hxn hsc ↦ ?_⟩⟩
+    fun v hv x _ x' _ hx' ↦ (hσs L.toSecondLink x x' hx').1 v hv, fun x hx ↦ ?_, fun x hx i hi hil m hm ↦ ?_, fun y hy ↦ ?_, fun x _ ↦ ?_, fun x hx ↦ ⟨?_, fun hxn hsc ↦ ?_⟩⟩
   · -- the gauge transformation against the unit of the old order
     dsimp only
     split_ifs with hxr hxo
@@ -420,7 +420,7 @@ theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q :
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left h hC₀
   · -- the form of the argument
-    obtain ⟨h₁, h₂⟩ := S.argumentForm L hv
+    obtain ⟨h₁, h₂⟩ := S.argumentForm L.toSecondLink hv
     exact ⟨h₁, fun x hx ↦ (h₂ x hx).trans (mul_le_mul_of_nonneg_right hcb (hR x).1)⟩
   · -- the excess
     refine (hexc x hx).trans ?_
@@ -486,7 +486,7 @@ theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q :
   · -- the source of the flow
     have h := (L.output y hy).chainLink.isFlowArgument.isFlowSource
     refine { h with norm_le := fun x _ ↦ ?_ }
-    refine (LocalisedSetting.weightedUnitNorm_add_dataNorm_le_linkSource (β := K.ν.βd) K.hν.2.2.1).trans (((hσs L x x ?_).1 y hy).trans ((hσ x).2.1.trans ((hτσ K).trans_le (min_le_left _ _))))
+    refine (LocalisedSetting.weightedUnitNorm_add_dataNorm_le_linkSource (β := K.ν.βd) K.hν.2.2.1).trans (((hσs L.toSecondLink x x ?_).1 y hy).trans ((hσ x).2.1.trans ((hτσ K).trans_le (min_le_left _ _))))
     rw [Transports.d1_self]
     exact Nat.zero_le _
   · have h₁ := (hC₀κ x).1.trans (div_le_div_of_nonneg_right (min_le_left _ _) (by norm_num))

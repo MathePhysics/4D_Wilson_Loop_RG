@@ -73,7 +73,7 @@ end OperationFamily
 open OperationFamily
 
 /-- **The third link of an operation** (Core, `def:chain-pair`(ii), `lem:third-exists`): its data are regular, its centre is the minimiser of the data, and the data of the family and of nearby parameters are moves of them. -/
-theorem forSmall_linkData (B : OperationBase G) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦
+theorem forSmall_linkData (B : OperationBase G) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ S.HasThirdField →
     let 𝔟 := S.A.𝔫.toBoundaryParams
     let K₀ := S.Φ.c.minimiser
     (∀ x, 0 < S.room x ∧ S.room x ≤ 1) ∧ S.A.readSites ⊆ S.D.Y₁ ∧ 4 * S.Φ.D₀.toSeqDom.L ^ S.n < SequenceAverages.N0 S.Φ.D₀.toSeqDom ∧
@@ -86,10 +86,10 @@ theorem forSmall_linkData (B : OperationBase G) : ForSmallOperations B fun {K _ 
   obtain ⟨Q⟩ : Nonempty OuterConstants := ⟨⟨1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, by simp⟩⟩
   have hϑ (K : OperationConstants G B) : 0 < min (K.nb.η / 2) (1 / 1024) := lt_min (half_pos K.hη) (by norm_num)
   refine (((forSmall_room B).and (forSmall_constants B 0 one_pos)).and (forSmall_outerCharts B Q hϑ)).mono ?_
-  intro K T f c ϖ a C n S ⟨⟨hroom, ⟨hM, _, _⟩⟩, hcha⟩
+  intro K T f c ϖ a C n S ⟨⟨hroom, ⟨hM, _, _⟩⟩, hcha⟩ hthird
   obtain ⟨h𝔫, hM₀⟩ := S.frameSetting hM
   have heMc : S.A.𝔫.toBoundaryParams.eMc = S.Φ.c.eMc := h𝔫.eMc_eq
-  have hg : S.A.IsPieceGeometry := (S.hv.chain 0 ⟨by norm_num, by norm_num⟩).geometry
+  have hg : S.A.IsPieceGeometry := S.hv.geometry
   have hpst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
   have hD₁ : S.D.Y₁ = S.A.Y₁ := (hg.outerStageDomains (D := S.D) hpst).1
   obtain ⟨-, he₁, hgr⟩ := hg.outerStageCollars S.hY₁ (D := S.D) hpst
@@ -136,7 +136,7 @@ theorem forSmall_linkData (B : OperationBase G) : ForSmallOperations B fun {K _ 
     exact hZ
   -- the data near the family
   intro y hy
-  obtain ⟨L⟩ := S.nonempty_secondLink
+  obtain ⟨L⟩ := hthird.nonempty_thirdLink
   obtain ⟨-, -, hmv, -⟩ := hcha L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.pairSites₂) rfl
   obtain ⟨l, hl⟩ : ∃ l : (Fin 3 → (C.pi S.n S.ℓ.ord_le).Idx → ℂ) × ℂ → (Fin 3 → (C.pi S.n S.ℓ.ord_le).Idx → ℂ) × ℂ, ∀ q, l q = (pieceParameterLine q.1 q.2, q.2) := ⟨_, fun _ ↦ rfl⟩
   have hlc : Continuous l := by
@@ -157,7 +157,7 @@ theorem forSmall_linkData (B : OperationBase G) : ForSmallOperations B fun {K _ 
     have hj : ∀ b ∈ S.seq.layerBonds i hi ∩ C.bondsWithin i hi S.sites, AnalyticAt ℂ (fun p ↦ (V p i b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (l (S.s, (y : ℂ) * Complex.I)) ∧ ∀ᶠ p in 𝓝 (l (S.s, (y : ℂ) * Complex.I)), V p i b.1 b.2 ∈ G.complexified := by
       intro b hb
       rw [hl₀, funext hV]
-      exact S.hv.joint S.D S.hD S.s S.hs_mem y hy i hi b hb
+      exact L.third.joint S.D S.hD S.s S.hs_mem y hy i hi b hb
     exact GaugeGroup.IsMoveOn.eventually (G := G) (T := S.seq.layerBonds i hi ∩ C.bondsWithin i hi S.sites) (V₀ := S.link.data.toComplex i) (V := fun p ↦ V p i) (η := min (K.nb.η / 2) (1 / 1024)) (η' := S.Φ.nb.η) hη (min_le_right _ _)
       (fun b _ ↦ (S.link.data i b.1 b.2).2) hm (fun b hb ↦ (hj b hb).1.continuousAt) fun b hb ↦ (hj b hb).2
   refine ((hlc.tendsto (S.s, (y : ℂ) * Complex.I)).eventually key).mono fun q hq i hi ↦ ?_

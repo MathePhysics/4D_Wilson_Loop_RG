@@ -92,7 +92,7 @@ theorem layerBonds_commonSeqOn_cases {Y₁ : Finset (Site C.size)} (hb : b ∈ (
       refine C.mem_minimalDomain_of_le_two_mul_dinf hL 𝔫.toBoundaryParams.M₁_le 𝔫.eMc_add_two_le ℓ.ord_le (fun y hy ↦ ?_) hin
       have hd := distGE_componentInterior X 1 z hz y hy
       omega
-    have hst (j) : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).Ω j ⊆ ((h𝒳 X hX).stageSeq hL P.depth).Ω j := fun z h ↦ DomainSeq.localisedSeq_Ω_subset j (h𝒳.outerSeqOn_Ω_subset_stageLocalSeq hX hL 𝔫 j h)
+    have hst (j) : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).Ω j ⊆ ((h𝒳 X hX).stageSeq hL P.depth).Ω j := fun z h ↦ DomainSeq.localisedSeq_Ω_subset j (h𝒳.outerSeqOn_Ω_subset_stageLocalSeq hX subset_rfl hL 𝔫 j h)
     exact (DomainSeq.mem_layerBonds _).2 ⟨h₀.imp (key hx₁) (key hx₂), fun h ↦ h₁ (hst _ h), fun h ↦ h₂ (hst _ h)⟩
   · rcases h𝒳.exists_end_or_mem_bondsWithin_commonSeqOn 𝔫.toBoundaryParams hL hb hbℓ with ⟨y, hy, hyY⟩ | ⟨hih, hbn⟩
     · refine .inr (.inr (.inr (mem_inter.2 ⟨mem_sdiff.2 ⟨hb, hbℓ⟩, ?_⟩)))

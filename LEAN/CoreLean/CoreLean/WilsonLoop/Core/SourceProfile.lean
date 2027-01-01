@@ -160,8 +160,9 @@ variable [NeZero N] [CompactSpace G.carrier] {h𝒳 : ℓ.AreSmallOld P.toOperat
   {ρ₀ : ℕ → ℝ} {cb : ℝ} {𝔄 : Form1 N C.size} {A : ℓ.ChainArguments N} {J : LinkArgument N C.toScales} {k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {χ₂ : Site C.size → ℝ} {𝒜 : Form1 N C.size}
 
 omit [CompactSpace G.carrier] in
+omit [NeZero N] in
 /-- **The sources of the first configuration are bounded by the profile** (Core, the proof of `prop:chain-excess`, the source `S₃`): at most `4((1 + C_l)c_b + C_ςe^{r/4}b(y))` times the profile of the layers, where `b` is the decay from the boxes. -/
-theorem HasProfile.firstSource_le (hP : h𝒳.HasProfile hL 𝔫 ν.βd Y Y₂ Y₁ Z ρ₀ cb 𝔄 A J k₂ χ₂ 𝒜) {Cl e₃ Cς : ℝ} (hCl : 0 ≤ Cl) (hcb : 0 ≤ cb) (he : 0 ≤ e₃) (heς : e₃ ≤ Cς * ρ₀ n) (hr : 0 < ν.rate) (hρ : ∀ i, 0 ≤ ρ₀ i)
+theorem HasProfile.firstSource_le (hP : h𝒳.HasProfile hL 𝔫 ν.βd Y Y₂ Z ρ₀ cb 𝔄 A J χ₂ 𝒜) {Cl e₃ Cς : ℝ} (hCl : 0 ≤ Cl) (hcb : 0 ≤ cb) (he : 0 ≤ e₃) (heς : e₃ ≤ Cς * ρ₀ n) (hr : 0 < ν.rate) (hρ : ∀ i, 0 ≤ ρ₀ i)
     (hprof : ∀ (x y : Site C.size) (d : ℝ), (h𝒳.chainNewSeq hL).siteDist x y ≤ d → Real.exp (-(ν.rate / 8) * d) * h𝒳.layerProfile hL ρ₀ y ≤ 4 * h𝒳.layerProfile hL ρ₀ x)
     (hCς : 0 ≤ Cς) (y : Site C.size) :
     let 𝔖 := h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)

@@ -86,7 +86,7 @@ theorem IsSecondSource.exponent_le_sourceProfile (hS : h𝒳.IsSecondSource hL �
 
 /-- **The source of the second link has the profile of the sources** (Core, the proof of `prop:chain-excess`, the source `S₂`; `eq:chain-sources`, `eq:link-bounds`). The number of the first part is a multiple of the constant `c_b` of the move and of
 the boundary fields, which depends on `L`, `C_fl`, and `C_l` only. The number of the part which decays with the distance from the boxes is a multiple of `C_ς`. -/
-theorem HasProfile.linkSource_le (hP : h𝒳.HasProfile hL 𝔫 ν.βd Y Y₂ Y₁ Z ρ₀ cb 𝔄 A J k₂ χ₂ 𝒜) (hJ : J.fluctuation = y₃) (hF : h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl e₃ B 𝔄 A y₃ k₃) (hS : h𝒳.IsSecondSource hL 𝔫 ν Y₂ Z K ς J h h₀)
+theorem HasProfile.linkSource_le (hP : h𝒳.HasProfile hL 𝔫 ν.βd Y Y₂ Z ρ₀ cb 𝔄 A J χ₂ 𝒜) (hJ : J.fluctuation = y₃) (hF : h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl e₃ B 𝔄 A y₃ k₃) (hS : h𝒳.IsSecondSource hL 𝔫 ν Y₂ Z K ς J h h₀)
     {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
     (hE : let 𝔖 := h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)
       let U := ((SupportField.restrict 𝔖.X Z.base).extend 1).toConfig

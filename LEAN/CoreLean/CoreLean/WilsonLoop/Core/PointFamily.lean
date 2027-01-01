@@ -82,10 +82,10 @@ abbrev Label.TermPieceChain.TermPiecePoint.thirdData {A : TermPieceChain ℓ G P
 def Label.AreSmallOld.layerProfile (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (ρ₀ : ℕ → ℝ) (x : Site C.size) : ℝ :=
   2⁻¹ ^ (n - (h𝒳.chainNewSeq hL).toDomSeq.sc x) * ρ₀ ((h𝒳.chainNewSeq hL).toDomSeq.sc x)
 
-/-- **The move of the argument and the boundary fields of the three links have the profile of the layers** (Core, `lem:factor-field`(ii) for the move, `eq:boundary-field-condition`, `prop:boundary-fields` for the three fields): the move with the constant `cb`, and the fields, with the
+/-- **The move of the argument and the boundary fields of the first two links have the profile of the layers** (Core, `lem:factor-field`(ii) for the move, `eq:boundary-field-condition`, `prop:boundary-fields` for the two fields; the third field is in `StepFrame.IsThirdFamily`): the move with the constant `cb`, and the fields, with the
 modulus of their first differences, with the same constant at the sites within the distance `7M_cL^n` of the complement of the domain of the link. The field `𝒜` of the second link is the logarithm of the product `e^{ia₀χ₂𝐇'₂}e^{ia₀𝒜°}e^{ia₀𝔶₃}` on every bond (Core, `lem:chain-link`). -/
-structure Label.AreSmallOld.HasProfile (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (βd : ℝ) (Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx) (Y₁ : Finset (Site C.size)) (Z : ℓ.ChainCentre G) (ρ₀ : ℕ → ℝ) (cb : ℝ) (𝔄 : Form1 N C.size)
-    (A : ℓ.ChainArguments N) (J : LinkArgument N C.toScales) (k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (χ₂ : Site C.size → ℝ) (𝒜 : Form1 N C.size) : Prop where
+structure Label.AreSmallOld.HasProfile (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (βd : ℝ) (Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx) (Z : ℓ.ChainCentre G) (ρ₀ : ℕ → ℝ) (cb : ℝ) (𝔄 : Form1 N C.size)
+    (A : ℓ.ChainArguments N) (J : LinkArgument N C.toScales) (χ₂ : Site C.size → ℝ) (𝒜 : Form1 N C.size) : Prop where
   /-- The cut-off of the second link has bounded second differences (Core, `def:chain-entries`). -/
   cutoff : IsUnitCutoff C.toScales n 1 χ₂
   boundary_cutoff : (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).IsBoundaryCutoff 𝔫.toBoundaryParams.M₁ n ((C.pi n ℓ.ord_le).unionSites Y₂) χ₂
@@ -100,9 +100,6 @@ structure Label.AreSmallOld.HasProfile (h𝒳 : ℓ.AreSmallOld P.toOperationPar
   second_le : ∀ x ∈ (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).plusSites, x ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ (7 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n)) →
     unitNorm ((SupportField.restrict (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).X Z.base).extend 1).toConfig J.outer ((h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).D.spacingAt x) x +
       (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).unitHolder βd ((SupportField.restrict (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).X Z.base).extend 1).toConfig J.outer x ≤ cb * h𝒳.layerProfile hL ρ₀ x
-  third_le : ∀ x ∈ (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).Y, x ∈ siteNbhd Y₁ 1 → x ∈ siteNbhd Y₁ᶜ (7 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n)) →
-    unitNorm ((SupportField.restrict (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).X Z.base).extend 1).toConfig (AdF1 (fun x ↦ (k₂ x)⁻¹) A.form₁) ((h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).D.spacingAt x) x +
-      (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).unitHolder βd ((SupportField.restrict (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).X Z.base).extend 1).toConfig (AdF1 (fun x ↦ (k₂ x)⁻¹) A.form₁) x ≤ cb * h𝒳.layerProfile hL ρ₀ x
 
 /-- **The data of a component at a member of the family** (Core, `def:label-data`, `prop:box-pair`, `lem:label-data-real`, `lem:label-data-complex`): the centre is regular, with data which are regular with the constant `2a_⋆`, its data near the old region are the field of the label, which passes the test of the half box; the reference field
 `V₀[𝐔]` on `𝐁₀` is within `ς a_i/a_n` of `1` on the layers `i < n`; the field `B'` of the box is at most `δ'_n`; the coordinates of the stage of the layer `j` move the data by at most `δ'_j`; and the data of the last stage are within `t` of those of the centre. -/
@@ -129,7 +126,7 @@ structure Label.TermPieceChain.IsComponentBounded (A : TermPieceChain ℓ G P �
     ((A.h𝒳 X hX).pairLabelData A.hL A.𝔫 (A.centre.label X) ((A.h𝒳 X hX).lastStageData A.hL A.𝔫 (C.complexAverages U n) (ℓ.boxPairReferenceAt P X A.𝔫 (A.R X) A.size (A.centre.box X) (C.complexAverages U n)) f.box f.old.toComplex) (fun _ _ ↦ 0) m (P.oldOrder n + m)) (dc (P.oldOrder n + m))
     ((A.h𝒳 X hX).pairLabelData A.hL A.𝔫 (A.centre.label X) ((A.h𝒳 X hX).lastStageData A.hL A.𝔫 (C.complexAverages U n) (ℓ.boxPairReferenceAt P X A.𝔫 (A.R X) A.size (A.centre.box X) (C.complexAverages U n)) f.box f.old.toComplex) (f.starForms ℓ X) m (P.oldOrder n + m))
 
-/-- **The points of a chain over a family of pairs** (Core, `prop:chain-membership`(iii)): `Pz`, `Fz` join the pair `p` to real pairs within `𝔈_n(Y; θρ)`, and `v z` is the point of the chain whose pair is
+/-- **The points of a chain over a family of pairs, up to the second link** (Core, `prop:chain-membership`(iii)). The third field is formed with these, and has its clauses in `StepFrame.IsThirdFamily`. Here `Pz`, `Fz` join the pair `p` to real pairs within `𝔈_n(Y; θρ)`, and `v z` is the point of the chain whose pair is
 `Pz z`, for the stages in `𝒟`. The number `cZ` bounds those of the reference centre, `cb` is the constant of the boundary fields, `dc` are the bounds of the fields of the components, and `t`, `τ₀`, `e₃`, `ς` bound the reference field, the base, the first link, and the sources of the second link. -/
 structure StepFrame.IsPointFamily (Φ : StepFrame C G) (A : TermPieceChain ℓ G P 𝒳) (𝒟 : Set ℓ.ChainDomains) (r : ℝ) (ν : FlowNumbers) (m : SecondLinkNumbers) (cZ cb : ℝ) (dc : ℕ → ℝ) (t τ₀ e₃ ς : ℝ)
     (p : PairData Φ.D₀.toSeqDom N) (Pz : ℂ → PairData Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N Φ.D₀.toSeqDom) (v : ℂ → A.TermPiecePoint) : Prop where
@@ -143,6 +140,46 @@ structure StepFrame.IsPointFamily (Φ : StepFrame C G) (A : TermPieceChain ℓ G
   /-- The points of the chain: their pairs, and the fields of the components, which do not depend on the member. The second entry is read only at the interior bonds of the cubes which touch no cube outside of the domain, within `W ∪ 𝒵` (Core, `def:label`). -/
   pair : ∀ z, (Pz z).Ub = (v z).F.pairConfig.cast Φ.D₀.size_eq_N0 ∧ ∀ D ∈ 𝒟, ∀ b ∈ innerBondsIn ((C.pi n ℓ.ord_le).unionSites (shrink 1 D.Y) ∩ (ℓ.support ∪ ℓ.treatedRegion 𝒳)), (Pz z).J b.1 (b.2.cast Φ.D₀.size_eq_N0) = (v z).F.pairEntry (C.spacing 0 : ℂ) b.1 b.2
   fields : ∀ z, (v z).f = (v Complex.I).f ∧ (v z).inner = (v Complex.I).inner
+  /-- The geometry of the pieces, and the families of the walks (Core, `def:chain-fields`). -/
+  geometry : A.IsPieceGeometry
+  pos : 0 < A.κ
+  families : A.E.IsPairFunction
+  /-- The data of the label in a component are close to those of the centre (Core, `lem:label-data-complex`). -/
+  label : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X ∈ ℓ.componentsIn 𝒳 D.Y₁, ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi ∩ C.bondsWithin i hi (ℓ.componentInterior X),
+    G.IsMoveOn {b} (((A.centre.chainOf 𝒳 (v Complex.I).f).labelData X).toComplex i) t (((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).labelData X i)
+  /-- The data of the last stage and the coordinates of the stages in a component in `Y₂`, where the third field reads them. -/
+  component : ∀ D ∈ 𝒟, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X ∈ ℓ.componentsIn 𝒳 ((C.pi n ℓ.ord_le).unionSites D.Y₂), ∀ hX : X ∈ 𝒳, A.IsComponentBounded hX Φ.nb.Kd Φ.nb.ε t ς dc (v (y * Complex.I)).F.pairConfig ((v (y * Complex.I)).f X)
+  /-- The field of the second link is small (Core, `prop:parameter-field`). -/
+  second_form : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites D.Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.linkSupport)),
+    ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₂ b.1 b.2 ∈ G.lieC ∧
+      outerSeq[A.h𝒳, A.hL, A.𝔫.toBoundaryParams].spacingAt b.2 * ‖((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₂ b.1 b.2‖ ≤ t
+  /-- The first and the second link at the parameters of the line through `s`, holomorphic along the family and real at the real members, and the second link at the real centre with the same reference transformations. The base of the links is the base of the root of the pair, with the form
+  which the pair carries on its domain and zero elsewhere, and the argument is the pair (Core, `def:chain-base`, `def:chain-entries`). Near the boundary of `Y₁`, which is far from the boxes, the transformation of the second frame is `k₂` (Core, `eq:second-pair-frame`). -/
+  second : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∃ (Zr : MinimiserCentre G C.toScales) (h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n))
+      (v₀ u₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A₀ : Form1 N C.size) (θ χ₂ : Site C.size → ℝ) (B : ℂ → FlowBase N C.toScales) (𝔄 y₃ 𝒜 y₂ : ℂ → Form1 N C.size) (J : ℂ → LinkArgument N C.toScales)
+      (E : ℂ → LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales) (k₃ h υ g₂ k₂ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
+    let 𝔖 := A.h𝒳.secondSetting A.𝔫.toBoundaryParams A.hL ((C.pi n ℓ.ord_le).unionSites D.Y₂)
+    let Q := fun z ↦ A.h𝒳.IsSecondOutput A.hL A.𝔫 ν D.Y₃ D.Y₂ Zr (A.centre.chainOf 𝒳 (v Complex.I).f) ℓ.linkSupport m.Cfl m.Cl e₃ m.C₂₈ m.ϑcol m.ϑf m.ϑ m.cg m.Cβ t τ₀ ς (B z) (𝔄 z)
+      ((v z).outerPieceArguments D (pieceParameterLine s z)) h₀ v₀ A₀ θ u₀ (y₃ z) (k₃ z) χ₂ (J z) (h z) (𝒜 z) (E z) (υ z) (y₂ z) (g₂ z) (k₂ z)
+    let I := fun z ↦ A.h𝒳.IsSecondInput A.hL A.𝔫 ν D.Y₃ D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f) t τ₀ ς (B z) (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z)) (y₃ z) (k₃ z) (J z)
+    (0 ≤ Zr.bound ∧ Zr.bound * Zr.radius ≤ cZ) ∧ (∀ z, k₂ z = fun x ↦ h z (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * υ z (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * (g₂ z x)⁻¹) ∧
+    (∀ y ∈ Set.Icc (-1 : ℝ) 1, (∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), Q z ∧ I z ∧ (v z).F.pairConfig = expMul (C.spacing 0 : ℂ) (𝔄 z) (J z).config ∧ (J z).form = Form1.cast Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ RetainedSmallField.fineSet Φ.D₀.toSeqDom p.X) (Fz z).base)) ∧ 𝔖.IsHolomorphicAt (fun z ↦ (⟨(J z).toFlowBase, 𝒜 z, E z⟩ : FlowArgument N C.toScales)) (y * Complex.I) ∧
+      (∀ b ∈ bondsIn 𝔖.X, AnalyticAt ℂ (fun z ↦ y₂ z b.1 b.2) (y * Complex.I) ∧ AnalyticAt ℂ (fun z ↦ 𝔄 z b.1 b.2) (y * Complex.I)) ∧ (∀ x ∈ 𝔖.Y, AnalyticAt ℂ (fun z ↦ (k₂ z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I))) ∧
+    (∀ y ∈ Set.Icc (-1 : ℝ) 1, A.h𝒳.HasProfile A.hL A.𝔫 ν.βd D.Y₃ D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f) Φ.ρ.ρ₀ cb (𝔄 (y * Complex.I)) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))) (J (y * Complex.I)) χ₂ (𝒜 (y * Complex.I)) ∧
+      A.h𝒳.HasSecondFrame A.hL A.𝔫 ν D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f).base m.C₄₀ t τ₀ ς v₀ A₀ (B (y * Complex.I)) (𝒜 (y * Complex.I)) (E (y * Complex.I)) (y₂ (y * Complex.I)) (h (y * Complex.I)) ∧
+      ∀ x ∈ siteNbhd D.Y₁ (9 * (C.L ^ A.𝔫.toBoundaryParams.eMc * C.L ^ n)), x ∈ siteNbhd D.Y₁ᶜ (9 * (C.L ^ A.𝔫.toBoundaryParams.eMc * C.L ^ n)) → k₂ (y * Complex.I) x = ((v (y * Complex.I)).pieceFrames D (pieceParameterLine s (y * Complex.I))).second.gauge x) ∧
+    (∀ᶠ x : ℝ in 𝓝 0, Q x ∧ (∀ b ∈ bondsIn 𝔖.X, (J x).config b.1 b.2 ∈ G.carrier ∧ y₂ x b.1 b.2 ∈ G.lie ∧ 𝔄 x b.1 b.2 ∈ G.lie) ∧ ∀ y ∈ 𝔖.Y, k₂ x y ∈ G.carrier) ∧
+    -- the same maps at the real centre: the pair of the gauge field with its own current, and vanishing forms (Core, `lem:third-exists`)
+    ∃ (Bc : FlowBase N C.toScales) (yc₃ 𝒜c yc₂ : Form1 N C.size) (Jc : LinkArgument N C.toScales) (Ec : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales) (kc₃ hc υc gc₂ kc₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
+      A.h𝒳.IsSecondOutput A.hL A.𝔫 ν D.Y₃ D.Y₂ Zr (A.centre.chainOf 𝒳 (v Complex.I).f) ℓ.linkSupport m.Cfl m.Cl e₃ m.C₂₈ m.ϑcol m.ϑf m.ϑ m.cg m.Cβ t τ₀ ς Bc 0
+        (A.centre.chainOf 𝒳 (v Complex.I).f).arguments h₀ v₀ A₀ θ u₀ yc₃ kc₃ χ₂ Jc hc 𝒜c Ec υc yc₂ gc₂ kc₂ ∧
+      A.h𝒳.IsSecondInput A.hL A.𝔫 ν D.Y₃ D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f) t τ₀ ς Bc 0 (A.centre.chainOf 𝒳 (v Complex.I).f).arguments yc₃ kc₃ Jc ∧
+      (kc₂ = fun x ↦ hc (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * υc (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * (gc₂ x)⁻¹) ∧ (∀ b ∈ bondsIn 𝔖.X, Jc.config b.1 b.2 ∈ G.carrier ∧ yc₂ b.1 b.2 ∈ G.lie) ∧ (∀ y ∈ 𝔖.Y, kc₂ y ∈ G.carrier) ∧
+      A.h𝒳.HasProfile A.hL A.𝔫 ν.βd D.Y₃ D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f) Φ.ρ.ρ₀ cb 0 (A.centre.chainOf 𝒳 (v Complex.I).f).arguments Jc χ₂ 𝒜c ∧
+      A.h𝒳.HasSecondFrame A.hL A.𝔫 ν D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f).base m.C₄₀ t τ₀ ς v₀ A₀ Bc 𝒜c Ec yc₂ hc
+
+/-- **The third field of the points of a chain over a family of pairs** (Core, `prop:chain-membership`(iii), `prop:boundary-fields`): with it the points are chains, at the parameters within `r`. The number `t` bounds the field in `Y₂ ∖ 𝒲₂`, and `cb` its profile near the boundary of `Y₁`. -/
+structure StepFrame.IsThirdFamily (Φ : StepFrame C G) (A : TermPieceChain ℓ G P 𝒳) (𝒟 : Set ℓ.ChainDomains) (r : ℝ) (ν : FlowNumbers) (cb t : ℝ) (v : ℂ → A.TermPiecePoint) : Prop where
   chain : ∀ y ∈ Set.Icc (-1 : ℝ) 1, (v (y * Complex.I)).IsPieceChain 𝒟 r
   chain_real : ∀ᶠ x : ℝ in 𝓝 0, (v x).IsPieceChain 𝒟 r
   /-- At the real members and at real parameters the transformations of the frames have values in `G`, so the transitions between frames of one pair are real (Core, `def:chain-entries`). -/
@@ -154,42 +191,16 @@ structure StepFrame.IsPointFamily (Φ : StepFrame C G) (A : TermPieceChain ℓ G
   /-- The data of the label are real at the real members. -/
   joint_real : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∀ᶠ x : ℝ in 𝓝 0, ∀ i (hi : i ≤ C.k), ∀ b ∈ (ℓ.labelSeqOn A.𝔫.toBoundaryParams D.Y₁).layerBonds i hi ∩ C.bondsWithin i hi (D.Y₁ ∩ ℓ.linkSupport), b ∈ ℓ.toDomainSeq.layerBonds i hi →
     (A.centre.chainOf 𝒳 (v Complex.I).f).pairLabelData P.toOperationParams 𝒳 ((v x).outerPieceArguments D (pieceParameterLine s x)) D.Y₁ i b.1 b.2 ∈ G.carrier
-  /-- The data of the label in a component are close to those of the centre (Core, `lem:label-data-complex`). -/
-  label : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X ∈ ℓ.componentsIn 𝒳 D.Y₁, ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi ∩ C.bondsWithin i hi (ℓ.componentInterior X),
-    G.IsMoveOn {b} (((A.centre.chainOf 𝒳 (v Complex.I).f).labelData X).toComplex i) t (((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).labelData X i)
-  /-- The data of the last stage and the coordinates of the stages in a component. -/
-  component : ∀ D ∈ 𝒟, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X ∈ ℓ.componentsIn 𝒳 D.Y₁, ∀ hX : X ∈ 𝒳, A.IsComponentBounded hX Φ.nb.Kd Φ.nb.ε t ς dc (v (y * Complex.I)).F.pairConfig ((v (y * Complex.I)).f X)
-  /-- The forms of the second and of the third link are small, and that of the third link is holomorphic along the family and real at the real members (Core, `prop:parameter-field`). -/
+  /-- The third field is small, holomorphic along the family, and real at the real members (Core, `prop:parameter-field`). -/
   form : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r,
     let T := bondsIn ((C.pi n ℓ.ord_le).unionSites D.Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.linkSupport))
     let H := fun z ↦ ((v z).outerPieceArguments D (pieceParameterLine s z)).form₁
     (∀ y ∈ Set.Icc (-1 : ℝ) 1, (∀ b ∈ T, AnalyticAt ℂ (fun z ↦ H z b.1 b.2) (y * Complex.I)) ∧ ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ b ∈ T, H z b.1 b.2 ∈ G.lieC ∧ ℓ.toDomainSeq.spacingAt b.2 * ‖H z b.1 b.2‖ ≤ t) ∧
-      (∀ᶠ x : ℝ in 𝓝 0, ∀ b ∈ T, H x b.1 b.2 ∈ G.lie) ∧
-      ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ b ∈ T, ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₂ b.1 b.2 ∈ G.lieC ∧
-        outerSeq[A.h𝒳, A.hL, A.𝔫.toBoundaryParams].spacingAt b.2 * ‖((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₂ b.1 b.2‖ ≤ t
-  /-- The first and the second link at the parameters of the line through `s`, holomorphic along the family and real at the real members, and the second link at the real centre with the same reference transformations. The base of the links is the base of the root of the pair, with the form
-  which the pair carries on its domain and zero elsewhere, and the argument is the pair (Core, `def:chain-base`, `def:chain-entries`). -/
-  second : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∃ (Zr : MinimiserCentre G C.toScales) (h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n))
-      (v₀ u₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A₀ : Form1 N C.size) (θ χ₂ : Site C.size → ℝ) (B : ℂ → FlowBase N C.toScales) (𝔄 y₃ 𝒜 y₂ : ℂ → Form1 N C.size) (J : ℂ → LinkArgument N C.toScales)
-      (E : ℂ → LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales) (k₃ h υ g₂ k₂ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
-    let 𝔖 := A.h𝒳.secondSetting A.𝔫.toBoundaryParams A.hL ((C.pi n ℓ.ord_le).unionSites D.Y₂)
-    let Q := fun z ↦ A.h𝒳.IsSecondOutput A.hL A.𝔫 ν D.Y₃ D.Y₂ Zr (A.centre.chainOf 𝒳 (v Complex.I).f) ℓ.linkSupport m.Cfl m.Cl e₃ m.C₂₈ m.ϑcol m.ϑf m.ϑ m.cg m.Cβ t τ₀ ς (B z) (𝔄 z)
-      ((v z).outerPieceArguments D (pieceParameterLine s z)) h₀ v₀ A₀ θ u₀ (y₃ z) (k₃ z) χ₂ (J z) (h z) (𝒜 z) (E z) (υ z) (y₂ z) (g₂ z) (k₂ z)
-    let I := fun z ↦ A.h𝒳.IsSecondInput A.hL A.𝔫 ν D.Y₃ D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f) t τ₀ ς (B z) (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z)) (y₃ z) (k₃ z) (J z)
-    (0 ≤ Zr.bound ∧ Zr.bound * Zr.radius ≤ cZ) ∧ (∀ z, k₂ z = fun x ↦ h z (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * υ z (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * (g₂ z x)⁻¹) ∧
-    (∀ y ∈ Set.Icc (-1 : ℝ) 1, (∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), Q z ∧ I z ∧ (v z).F.pairConfig = expMul (C.spacing 0 : ℂ) (𝔄 z) (J z).config ∧ (J z).form = Form1.cast Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ RetainedSmallField.fineSet Φ.D₀.toSeqDom p.X) (Fz z).base)) ∧ 𝔖.IsHolomorphicAt (fun z ↦ (⟨(J z).toFlowBase, 𝒜 z, E z⟩ : FlowArgument N C.toScales)) (y * Complex.I) ∧
-      (∀ b ∈ bondsIn 𝔖.X, AnalyticAt ℂ (fun z ↦ y₂ z b.1 b.2) (y * Complex.I) ∧ AnalyticAt ℂ (fun z ↦ 𝔄 z b.1 b.2) (y * Complex.I)) ∧ (∀ x ∈ 𝔖.Y, AnalyticAt ℂ (fun z ↦ (k₂ z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I))) ∧
-    (∀ y ∈ Set.Icc (-1 : ℝ) 1, A.h𝒳.HasProfile A.hL A.𝔫 ν.βd D.Y₃ D.Y₂ D.Y₁ (A.centre.chainOf 𝒳 (v Complex.I).f) Φ.ρ.ρ₀ cb (𝔄 (y * Complex.I)) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))) (J (y * Complex.I)) (k₂ (y * Complex.I)) χ₂ (𝒜 (y * Complex.I)) ∧
-      A.h𝒳.HasSecondFrame A.hL A.𝔫 ν D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f).base m.C₄₀ t τ₀ ς v₀ A₀ (B (y * Complex.I)) (𝒜 (y * Complex.I)) (E (y * Complex.I)) (y₂ (y * Complex.I)) (h (y * Complex.I))) ∧
-    (∀ᶠ x : ℝ in 𝓝 0, Q x ∧ (∀ b ∈ bondsIn 𝔖.X, (J x).config b.1 b.2 ∈ G.carrier ∧ y₂ x b.1 b.2 ∈ G.lie ∧ 𝔄 x b.1 b.2 ∈ G.lie) ∧ ∀ y ∈ 𝔖.Y, k₂ x y ∈ G.carrier) ∧
-    -- the same maps at the real centre: the pair of the gauge field with its own current, and vanishing forms (Core, `lem:third-exists`)
-    ∃ (Bc : FlowBase N C.toScales) (yc₃ 𝒜c yc₂ : Form1 N C.size) (Jc : LinkArgument N C.toScales) (Ec : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales) (kc₃ hc υc gc₂ kc₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
-      A.h𝒳.IsSecondOutput A.hL A.𝔫 ν D.Y₃ D.Y₂ Zr (A.centre.chainOf 𝒳 (v Complex.I).f) ℓ.linkSupport m.Cfl m.Cl e₃ m.C₂₈ m.ϑcol m.ϑf m.ϑ m.cg m.Cβ t τ₀ ς Bc 0
-        (A.centre.chainOf 𝒳 (v Complex.I).f).arguments h₀ v₀ A₀ θ u₀ yc₃ kc₃ χ₂ Jc hc 𝒜c Ec υc yc₂ gc₂ kc₂ ∧
-      A.h𝒳.IsSecondInput A.hL A.𝔫 ν D.Y₃ D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f) t τ₀ ς Bc 0 (A.centre.chainOf 𝒳 (v Complex.I).f).arguments yc₃ kc₃ Jc ∧
-      (kc₂ = fun x ↦ hc (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * υc (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * (gc₂ x)⁻¹) ∧ (∀ b ∈ bondsIn 𝔖.X, Jc.config b.1 b.2 ∈ G.carrier ∧ yc₂ b.1 b.2 ∈ G.lie) ∧ (∀ y ∈ 𝔖.Y, kc₂ y ∈ G.carrier) ∧
-      A.h𝒳.HasProfile A.hL A.𝔫 ν.βd D.Y₃ D.Y₂ D.Y₁ (A.centre.chainOf 𝒳 (v Complex.I).f) Φ.ρ.ρ₀ cb 0 (A.centre.chainOf 𝒳 (v Complex.I).f).arguments Jc kc₂ χ₂ 𝒜c ∧
-      A.h𝒳.HasSecondFrame A.hL A.𝔫 ν D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f).base m.C₄₀ t τ₀ ς v₀ A₀ Bc 𝒜c Ec yc₂ hc
+      ∀ᶠ x : ℝ in 𝓝 0, ∀ b ∈ T, H x b.1 b.2 ∈ G.lie
+  /-- The boundary field of the third link has the profile of the layers, in the frame of the second pair (Core, `eq:boundary-field-condition`, `lem:boundary-field-third`). -/
+  profile : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ (A.h𝒳.secondSetting A.𝔫.toBoundaryParams A.hL ((C.pi n ℓ.ord_le).unionSites D.Y₂)).Y, x ∈ siteNbhd D.Y₁ 1 → x ∈ siteNbhd D.Y₁ᶜ (7 * (C.L ^ A.𝔫.toBoundaryParams.eMc * C.L ^ n)) →
+    unitNorm ((SupportField.restrict (A.h𝒳.secondSetting A.𝔫.toBoundaryParams A.hL ((C.pi n ℓ.ord_le).unionSites D.Y₂)).X (A.centre.chainOf 𝒳 (v Complex.I).f).base).extend 1).toConfig (AdF1 (fun x ↦ (((v (y * Complex.I)).pieceFrames D (pieceParameterLine s (y * Complex.I))).second.gauge x)⁻¹) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₁) ((A.h𝒳.thirdSetting A.𝔫.toBoundaryParams A.hL D.Y₁).D.spacingAt x) x +
+      (A.h𝒳.thirdSetting A.𝔫.toBoundaryParams A.hL D.Y₁).unitHolder ν.βd ((SupportField.restrict (A.h𝒳.secondSetting A.𝔫.toBoundaryParams A.hL ((C.pi n ℓ.ord_le).unionSites D.Y₂)).X (A.centre.chainOf 𝒳 (v Complex.I).f).base).extend 1).toConfig (AdF1 (fun x ↦ (((v (y * Complex.I)).pieceFrames D (pieceParameterLine s (y * Complex.I))).second.gauge x)⁻¹) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₁) x ≤ cb * A.h𝒳.layerProfile A.hL Φ.ρ.ρ₀ x
 
 end CoreLean.WilsonLoop
 

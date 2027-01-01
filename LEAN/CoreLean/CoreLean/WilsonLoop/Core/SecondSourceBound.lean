@@ -83,7 +83,7 @@ variable [NeZero N] [CompactSpace G.carrier] {h𝒳 : ℓ.AreSmallOld P.toOperat
 
 /-- **The field `𝒜` of the second link at a site** (Core, the proof of `prop:chain-excess`: `S₂(x) ≤ C𝔑₂(x)`, with the sites of `prop:membership-moves`): the field and its first differences with their modulus are at most the profile of the
 sources with the numbers `2070(1 + F(1 + C_l))c_b` and `2070(C₂₈ + Fe^{r/4})C_ς`, `F` the number `FlowNumbers.nearFactor`. At a site which is not in the support of the first link the layer is `0`, and the field of the first link is bounded by its values. -/
-theorem HasProfile.unitNorm_add_unitHolder_le (hP : h𝒳.HasProfile hL 𝔫 ν.βd Y Y₂ Y₁ Z ρ₀ cb 𝔄 A J k₂ χ₂ 𝒜) (hJ : J.fluctuation = y₃) (hF : h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl e₃ B 𝔄 A y₃ k₃) (hS : h𝒳.IsSecondSource hL 𝔫 ν Y₂ Z K ς J h h₀)
+theorem HasProfile.unitNorm_add_unitHolder_le (hP : h𝒳.HasProfile hL 𝔫 ν.βd Y Y₂ Z ρ₀ cb 𝔄 A J χ₂ 𝒜) (hJ : J.fluctuation = y₃) (hF : h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl e₃ B 𝔄 A y₃ k₃) (hS : h𝒳.IsSecondSource hL 𝔫 ν Y₂ Z K ς J h h₀)
     (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆ (C.pi n ℓ.ord_le).unionSites Y) (hc : IsUnionOfComponents 𝒳 Y₂)
     (hCfl : 0 ≤ Cfl) (hCl : 0 ≤ Cl) (hcb : 0 ≤ cb) (hK : 0 ≤ K) (hCς : 0 ≤ Cς) (he : 0 ≤ e₃) (heς : e₃ ≤ Cς * ρ₀ n) (hς : ς ≤ Cς * ρ₀ n) (hr : 0 < ν.rate) (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1) (hρ : ∀ i, 0 ≤ ρ₀ i)
     (hprof : ∀ (x y : Site C.size) (d : ℝ), (h𝒳.chainNewSeq hL).siteDist x y ≤ d → Real.exp (-(ν.rate / 8) * d) * h𝒳.layerProfile hL ρ₀ y ≤ 4 * h𝒳.layerProfile hL ρ₀ x)

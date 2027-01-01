@@ -51,17 +51,17 @@ theorem Label.IsSmallOld.mem_boxBonds_of_centre_mem {N : ℕ} {G : GaugeGroup N}
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-- **The last stage of a component against the second configuration, for an operation** (Core, `prop:third-configuration`): for small couplings the configuration `c^{(N)}_X` is on `X ∩ W'` outside `𝒲₂` a smooth move of the second configuration in a gauge `g`, which is `1` beyond `5M_c a_h` of `𝒲₂` and of the size
-`D(ε_n + (a_h/a_n)ρ_{0,n})`. The size `κ` of the move is `D(ε_n + ρ_{0,n})` within the component, and in the unit of the label at most `β2^{-(n-i)}ρ_{0,i} + Dε_n`. -/
+/-- **The last stage of a component against the second configuration, for an operation** (Core, `prop:third-configuration`): for small couplings the configuration `c^{(N)}_X` is on `X₀ ∩ W'` outside `𝒲₂`, for a component `X` in `Y₂` and a part `X₀` of `X` as in `forSmall_stageAverages`, a smooth move of the second configuration in a gauge `g`, which is `1` beyond `5M_c a_h` of `𝒲₂` and of the size
+`D(ε_n + (a_h/a_n)ρ_{0,n})`. The size `κ` of the move is `D(ε_n + ρ_{0,n})` at the distance `MR_na_n` from the complement of `X₀`, and in the unit of the label at most `β2^{-(n-i)}ρ_{0,i} + Dε_n`. -/
 theorem forSmall_stageComparison [ConnectedSpace G.carrier] (B : OperationBase G) {β : OperationConstants G B → ℝ} (hβ : ∀ K, 0 < β K) : ∃ D : OperationConstants G B → ℝ, (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ S.SecondLink →
-    ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X (hX : X ∈ S.ξ.treated), (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.D.Y₁ → ∃ (g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (κ : Site C.size → ℝ) (𝔡 : Form1 N C.size) (k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
+    ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X (hX : X ∈ S.ξ.treated), (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.Y₂ → ∀ X₀ ⊆ X, (∀ z ∈ S.ℓ.treatedBox S.ops X, ∀ w ∉ (C.pi S.n S.ℓ.ord_le).unionSites X₀, 3 * (C.M * C.R S.n * C.L ^ S.n) ≤ dinf z w) → (∀ x ∈ (C.pi S.n S.ℓ.ord_le).unionSites X₀, ∀ w ∉ (C.pi S.n S.ℓ.ord_le).unionSites X, (4 * C.L ^ S.A.𝔫.toBoundaryParams.eMc + 2) * C.L ^ S.n < dinf w x) → ∃ (g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (κ : Site C.size → ℝ) (𝔡 : Form1 N C.size) (k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
       (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ D K * (a.ε n + C.spacing S.old / C.spacing n * S.Φ.ρ.ρ₀ n) ∧ g x = expU (Complex.I • l)) ∧ (∀ x ∉ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (5 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old)), g x = 1) ∧
-      (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).IsSmoothLayerMove G ((C.pi S.n S.ℓ.ord_le).unionSites X ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport))
-        ((S.config₂ (y * Complex.I)).gauge ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).cellGauge g)) κ 𝔡 k
+      (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X₀)).IsSmoothLayerMove G ((C.pi S.n S.ℓ.ord_le).unionSites X₀ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport))
+        ((S.config₂ (y * Complex.I)).gauge ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X₀)).cellGauge g)) κ 𝔡 k
         ((S.A.h𝒳 X hX).pairLabelConfig S.A.hL S.A.𝔫 (S.A.centre.label X) ((S.A.h𝒳 X hX).lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v (y * Complex.I)).F.pairConfig n)
           (S.ℓ.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.v (y * Complex.I)).F.pairConfig n)) ((S.v (y * Complex.I)).f X).box ((S.v (y * Complex.I)).f X).old.toComplex) (((S.v (y * Complex.I)).f X).starForms S.ℓ X) S.ops.depth) ∧
-      ∀ x ∈ S.ℓ.componentInterior X, 0 ≤ κ x ∧ κ x ≤ D K * (a.ε n + S.Φ.ρ.ρ₀ n) ∧
-        (x ∉ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (4 * C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old) → (S.A.h𝒳.chainOldSeq S.A.hL).spacingAt x = (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).spacingAt x) ∧
+      ∀ x, (∀ w ∉ (C.pi S.n S.ℓ.ord_le).unionSites X₀, C.M * C.R n * C.L ^ n < dinf x w) → 0 ≤ κ x ∧ κ x ≤ D K * (a.ε n + S.Φ.ρ.ρ₀ n) ∧
+        (x ∉ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (4 * C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old) → (S.A.h𝒳.chainOldSeq S.A.hL).spacingAt x = (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X₀)).spacingAt x) ∧
         S.ℓ.toDomainSeq.spacingAt x ≤ (S.A.h𝒳.chainOldSeq S.A.hL).spacingAt x ∧
           S.ℓ.toDomainSeq.spacingAt x / (S.A.h𝒳.chainOldSeq S.A.hL).spacingAt x * κ x ≤
             β K * (2⁻¹ ^ (n - S.ℓ.toDomainSeq.toDomSeq.sc x) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x)) + D K * a.ε n := by
@@ -159,8 +159,8 @@ theorem forSmall_stageComparison [ConnectedSpace G.carrier] (B : OperationBase G
     exact mul_le_of_le_one_right hε.1.le hε.2
   refine ⟨fun K ↦ Cg K + (C₀ + 1) * E K, fun K ↦ add_pos_of_nonneg_of_pos (hCg₀ K) (mul_pos hC₁ (hE K)), ?_⟩
   refine ((((forSmall_constants B ϱ hc₀).and (forSmall_sizes B (δ := fun K ↦ μ K / (2 * P K)) fun K ↦ div_pos (hμ₀ K) (mul_pos two_pos (hP₀ K)))).and ((forSmall_threshold_pos B).and hbase)).and (((hnear.and hweight).and hdecay).and
-    ((forSmall_stageAverages B hη₀).and (forSmall_outerCharts B ⟨1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, by norm_num⟩ hη₀)))).mono ?_
-  intro K T f c' ϖ' a C n S ⟨⟨⟨⟨hMc, hϱ, hεc₀⟩, _, hεn, hρn⟩, hε₀, ⟨htη, htu⟩, hτu, haS⟩, ⟨⟨hsrc, hwgt⟩, hexp⟩, Hav, Hch⟩ L y hy X hX hXY
+    ((forSmall_stageAverages B hη₀).and (forSmall_secondCharts B hη₀)))).mono ?_
+  intro K T f c' ϖ' a C n S ⟨⟨⟨⟨hMc, hϱ, hεc₀⟩, _, hεn, hρn⟩, hε₀, ⟨htη, htu⟩, hτu, haS⟩, ⟨⟨hsrc, hwgt⟩, hexp⟩, Hav, Hch⟩ L y hy X hX hXY X₀ hX₀ hΛ hdeep
   have hρ₀ : ∀ i, 0 ≤ S.Φ.ρ.ρ₀ i := S.hΦ.valid.ρ₀_nonneg
   have hltn : S.old < n := S.lt
   have hnk : n ≤ C.k := S.ℓ.ord_le
@@ -220,11 +220,10 @@ theorem forSmall_stageComparison [ConnectedSpace G.carrier] (B : OperationBase G
     rw [S.h𝔫]
     exact S.hmean
   have he : 1 ≤ S.A.𝔫.toBoundaryParams.eMc := S.A.𝔫.one_le_eMc
-  have hg : S.A.IsPieceGeometry := (S.hv.chain 0 ⟨by norm_num, by norm_num⟩).geometry
+  have hg : S.A.IsPieceGeometry := S.hv.geometry
   have hpst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
-  obtain ⟨hD₁, hD₁₂, -, -, hD₂c, -, -⟩ := hg.outerStageDomains (D := S.D) hpst
-  have hXs : (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.Y₂ := hXY.trans (hD₁.le.trans hD₁₂)
-  have hXY₂ : X ⊆ S.D.Y₂ := (C.pi S.n S.ℓ.ord_le).unionSites_subset_unionSites.1 hXs
+  obtain ⟨-, -, -, -, hD₂c, -, -⟩ := hg.outerStageDomains (D := S.D) hpst
+  have hXY₂ : X ⊆ S.D.Y₂ := (C.pi S.n S.ℓ.ord_le).unionSites_subset_unionSites.1 hXY
   obtain ⟨-, -, -, hreg₂, hcen₂, -, -⟩ := (S.hcentre S.D S.hD).1
   have hcomp := S.hv.component S.D S.hD y hy X (mem_componentsIn.2 ⟨hX, hXY⟩) hX
   rw [S.hnb] at hcomp
@@ -314,12 +313,11 @@ theorem forSmall_stageComparison [ConnectedSpace G.carrier] (B : OperationBase G
         exact ((hrefm i hi hin b hB).trans B.hG h₄ (by linarith only [hx, hμs])).mono subset_rfl (by linarith only [hx₀])
       exact (h₃.of_common B.hG h₁ (by linarith only [hx, hμs])).mono subset_rfl (by linarith only [hnearb i hih hh₁])
   -- the averages of the last stage and of the second link
-  obtain ⟨V', hV', hV'₁, hV'₂⟩ := Hav L X hX hXY
-  obtain ⟨U₀, Bf, -, hch, -⟩ := Hch L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.pairSites₂) rfl
+  obtain ⟨V', hV', hV'₁, hV'₂⟩ := Hav L X hX hXY X₀ hX₀ hΛ hdeep
   have hchart : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi ∩ C.bondsWithin i hi (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport))) ((S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre).data.toComplex i) (η K)
       (outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args z).cutReference (S.v z).F.pairConfig) (S.args z).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args z)) i) := by
     rw [hz]
-    exact hch y hy
+    exact (Hch L).1 y hy
   have hlast : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((hXs'.stageLocalSeq S.A.hL S.A.𝔫 S.ops.depth).layerBonds i hi) ((S.A.centre.label X).data.toComplex i) (η K) (hXs'.lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v z).F.pairConfig n) V₀ ((S.v z).f X).box ((S.v z).f X).old.toComplex i) := fun i hi ↦ by
     rw [hV₀]
     exact (hcomp.last_move i hi).mono subset_rfl htη
@@ -406,15 +404,15 @@ theorem forSmall_stageComparison [ConnectedSpace G.carrier] (B : OperationBase G
   have hmc : Cm K * r₀ ≤ c K := (hsmall₀ k₃ (by linarith only [hP₂, k₁, k₂, k₄, k₅, hCςK])).trans hμc
   have hKη : K₀ K * (s + q) ≤ η K := hKsq.trans ((hsmall₀ k₅ (by linarith only [hP₂, k₁, k₂, k₃, k₄, hCςK])).trans hμη)
   have hgeq : ∀ x, L.k₂ z x = L.h z (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * L.υ z (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * (L.g₂ z x)⁻¹ := fun x ↦ congrFun (L.gauge_eq z) x
-  obtain ⟨g, hgl, hg₁, hcmp⟩ := Hcmp K hMc hϱ S.A.hL hS h𝔱 (hS.a₀v_eq.trans_le B.ha₀') S.A.h𝒳 (X := X) (Y := S.D.Y₃) (Y₂ := S.D.Y₂) hX hXY₂ hD₂c (Z := S.centre) (Zc := S.A.centre.label X) (ε := K.nb.ε) K.hε.1.le hεc₀ hcomp.regularCentre hreg₂ hcen₂
+  obtain ⟨g, hgl, hg₁, hcmp⟩ := Hcmp K hMc hϱ S.A.hL hS h𝔱 (hS.a₀v_eq.trans_le B.ha₀') S.A.h𝒳 (X := X) (X₀ := X₀) (Y := S.D.Y₃) (Y₂ := S.D.Y₂) hX hX₀ hΛ hXY₂ hD₂c (Z := S.centre) (Zc := S.A.centre.label X) (ε := K.nb.ε) K.hε.1.le hεc₀ hcomp.regularCentre hreg₂ hcen₂
     (V' := V') (hV'.mono hηε) (η := η K) (η' := η K) (hη₀ K).le hηc (hη₀ K).le ((hAη K).trans_le (min_le_right _ _)) ((hAη K).trans_le (min_le_left _ _)) hV'₁ hV'₂ (F := ((S.v z).f X).old) hcomp.centre_eq haSc hcomp.halfRegular (ϖ := b₀) hb₀₀ (hb₀μ.trans hμc) hϖb
     (A' := S.args z) (V₀ := V₀) (F' := ((S.v z).f X).old.toComplex) (B' := ((S.v z).f X).box) (Bc := ((S.v z).f X).starForms S.ℓ X) hdef hlast (b₀ := b₀) hb₀₀ (hb₀μ.trans hμc) hdatb hlasteq (ϑ := fun i _ ↦ S.ς * (C.spacing i / C.spacing n)) (δb := fun _ _ ↦ K.Cς * a.ε n) hboxb hchart
     (ν := K.ν) (K.hν.1.trans hS.a₀v_eq.symm) O.secondConfig I.config_eq hfr O.chainLink O.collarFlow hfrm.gauge_mem hfrm.gauge_eq hgeq (m := Cm K * r₀) (q := q) (by rw [← hs]; exact hsm) hfm hmc hq₀ (by rw [← hs]; exact hsC'.2.trans hμc) (by rw [← hs]; exact hKη) hsrcq
   rw [← hs] at hgl hcmp
-  obtain ⟨κ, hκ, hκbox, hκrim, hκint⟩ := hwgt X hX
-  obtain ⟨D', hD'⟩ : ∃ D', D' = S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X) := ⟨_, rfl⟩
+  obtain ⟨κ, hκ, hκbox, hκrim, hκint⟩ := hwgt X hX X₀ hX₀
+  obtain ⟨D', hD'⟩ : ∃ D', D' = S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X₀) := ⟨_, rfl⟩
   rw [← hD'] at hcmp hκbox hκrim hκint ⊢
-  obtain ⟨𝔡, k, hmove⟩ : ∃ (𝔡 : Form1 N C.size) (k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ), D'.IsSmoothLayerMove G ((C.pi S.n S.ℓ.ord_le).unionSites X ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) ((S.config₂ z).gauge (D'.cellGauge g)) (fun x ↦ C₀ * κ x) 𝔡 k
+  obtain ⟨𝔡, k, hmove⟩ : ∃ (𝔡 : Form1 N C.size) (k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ), D'.IsSmoothLayerMove G ((C.pi S.n S.ℓ.ord_le).unionSites X₀ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) ((S.config₂ z).gauge (D'.cellGauge g)) (fun x ↦ C₀ * κ x) 𝔡 k
       (hXs'.pairLabelConfig S.A.hL S.A.𝔫 (S.A.centre.label X) (hXs'.lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v z).F.pairConfig n) V₀ ((S.v z).f X).box ((S.v z).f X).old.toComplex) (((S.v z).f X).starForms S.ℓ X) S.ops.depth) := by
     refine hcmp (κ := κ) (fun x _ ↦ hκ x) fun x hx i hi b hb ↦ ?_
     obtain ⟨hbl, hbW⟩ := mem_inter.1 hb
@@ -478,7 +476,7 @@ theorem forSmall_stageComparison [ConnectedSpace G.carrier] (B : OperationBase G
       linarith only [h₁, q₁, q₂, q₃, hdn]
     · -- next to `𝒲₂` the bonds lie in the box
       have h₁ := (Scales.mem_bondsWithin.1 hbn).1
-      have h₂ : (C.cells i hi).centre b.2 ∈ S.ℓ.oldNbhd X S.old 3 := (S.A.h𝒳.mem_chainNbhd_iff_of_mem_unionSites hX (by norm_num) hζX).1
+      have h₂ : (C.cells i hi).centre b.2 ∈ S.ℓ.oldNbhd X S.old 3 := (S.A.h𝒳.mem_chainNbhd_iff_of_mem_unionSites hX (by norm_num) (CubeGrid.unionSites_mono hX₀ hζX)).1
         (S.A.h𝒳.siteNbhd_chainNbhd_subset_chainNbhd S.A.hL S.A.𝔫.eMc_add_two_le (siteNbhd_mono subset_rfl (Nat.mul_le_mul_right _ (by norm_num)) h₁))
       exact ⟨_, hXs'.oldNbhd_oldOrder_three_subset_treatedBox h₂, by rw [dinf_self]; exact Nat.zero_le _⟩
     · have hr : C.spacing i / C.spacing ((S.op n).oldOrder n) * (Cm K * r₀) ≤ Cm K * (a.ε n + C.spacing i / C.spacing n * S.Φ.ρ.ρ₀ n) := by

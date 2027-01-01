@@ -281,7 +281,7 @@ theorem exists_rows_thirdConfig (hG : G.LieInput) (hYX : ∀ X ∈ 𝒳, ((C.pi 
       obtain ⟨hx₁, hx₂⟩ := Scales.mem_bondsWithin.1 hbX
       have hbXs : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) := Scales.bondsWithin_mono (componentInterior_subset X) hbX
       have hbXO : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ ℓ.chainOuterRegion P 𝒳) := Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨componentInterior_subset X hx₁, hWO hw₁⟩, mem_inter.2 ⟨componentInterior_subset X hx₂, hWO hw₂⟩⟩
-      obtain ⟨hout, hob₂, -⟩ := mem_layerBonds_outerSeq_of_stageSeq hX hbX' hbN hbXs
+      obtain ⟨hout, hob₂, -⟩ := mem_layerBonds_outerSeq_of_stageSeq hX subset_rfl hbX' hbN hbXs
       obtain ⟨-, k₁, k₂⟩ := (DomainSeq.mem_layerBonds _).1 hout
       obtain ⟨ZX, V₀, F, B', B, hA, hbox⟩ := hlab X hX hXY
       -- the datum of the label is that of the last stage
@@ -303,7 +303,7 @@ theorem exists_rows_thirdConfig (hG : G.LieInput) (hYX : ∀ X ∈ 𝒳, ((C.pi 
       have hfar (hih : P.oldOrder n < i) : (C.cells i hi).centre b.2 ∉ near ∧ (C.cells i hi).centre (b.2 + unit _ b.1) ∉ near := by
         have h {x} (hx : x ∈ C.bondCells hi b) : x ∉ near := fun h' ↦ h𝒳.notMem_siteNbhd_of_mem_bondCells_of_oldOrder_lt hL _ _ hout hih hx (siteNbhd_mono subset_rfl (Nat.mul_le_mul_right _ (by norm_num : 5 ≤ 9)) (hnear ▸ h'))
         exact ⟨h (C.centre_mem_bondCells_left hi b), h (C.centre_mem_bondCells_right hi b)⟩
-      rcases lastStageData_of_mem_layerBonds (W₀ := A.cutReference) (V₀ := V₀) (F := F) (U := A.config) (U₂ := U₂) (H₂ := H₂) (B' := B') hX hbX' hbN hbXO with ⟨hB, d₁, ⟨hin, d₂⟩ | ⟨hin, d₂⟩⟩ | ⟨hin, -, d₁, d₂⟩
+      rcases lastStageData_of_mem_layerBonds (W₀ := A.cutReference) (V₀ := V₀) (F := F) (U := A.config) (U₂ := U₂) (H₂ := H₂) (B' := B') hX subset_rfl hbX' hbN hbXO with ⟨hB, d₁, ⟨hin, d₂⟩ | ⟨hin, d₂⟩⟩ | ⟨hin, -, d₁, d₂⟩
       · -- `𝐁₀` below the layer `n`
         obtain ⟨hV₀, -, hϑ, hBl, hBn, hsm⟩ := hbox i hi b hB
         have hδ := (norm_nonneg _).trans hBn

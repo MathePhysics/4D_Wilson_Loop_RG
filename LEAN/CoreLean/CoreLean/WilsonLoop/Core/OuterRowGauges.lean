@@ -46,6 +46,9 @@ theorem forSmall_stageGauge [ConnectedSpace G.carrier] (B : OperationBase G) {β
   have hBL : (0 : ℝ) < B.L := by
     rw [← hCL]
     exact_mod_cast C.L_pos
+  have hY₁₂ : S.D.Y₁ ⊆ S.Y₂ := by
+    obtain ⟨hD₁, hD₁₂, -⟩ := (S.hv.geometry).outerStageDomains (D := S.D) (S.h𝒟 S.D S.hD).1
+    exact hD₁.le.trans hD₁₂
   choose! g hg hrow using Hs L y hy
   -- the component of a site is unique
   obtain ⟨gC, hgC⟩ : ∃ gC : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, gC = fun z ↦ if h : ∃ X, X ∈ S.ξ.treated ∧ (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.D.Y₁ ∧ z ∈ S.ℓ.componentInterior X then g h.choose z else 1 := ⟨_, rfl⟩
@@ -59,14 +62,14 @@ theorem forSmall_stageGauge [ConnectedSpace G.carrier] (B : OperationBase G) {β
   refine ⟨gC, fun z ↦ ?_, fun X hX hXY z hz hsc ↦ ?_, fun X hX hXY m hm b hbf hbℓ hbX hbW ↦ ?_⟩
   · by_cases h : ∃ X, X ∈ S.ξ.treated ∧ (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.D.Y₁ ∧ z ∈ S.ℓ.componentInterior X
     · obtain ⟨X, hX, hXY, hz⟩ := h
-      obtain ⟨l, hl, hln, e, -⟩ := hg X hX hXY z
+      obtain ⟨l, hl, hln, e, -⟩ := hg X hX (hXY.trans hY₁₂) z
       exact ⟨l, hl, hln, (hin hX hXY hz).trans e⟩
     · refine ⟨0, (G.lieCSubmodule B.hG).zero_mem, ?_, ?_⟩
       · rw [norm_zero]
         exact mul_nonneg (hD K).le (add_nonneg hε₀.le (hρ₀ n))
       · rw [hgC, smul_zero, expU_zero]
         exact dite_eq_right h
-  · obtain ⟨l, hl, -, e, hlz⟩ := hg X hX hXY z
+  · obtain ⟨l, hl, -, e, hlz⟩ := hg X hX (hXY.trans hY₁₂) z
     refine ⟨l, hl, ?_, (hin hX hXY hz).trans e⟩
     have h := hlz hz
     have hpos : 0 < (S.A.h𝒳.chainOldSeq S.A.hL).spacingAt z := C.spacing_pos _
@@ -81,7 +84,7 @@ theorem forSmall_stageGauge [ConnectedSpace G.carrier] (B : OperationBase G) {β
     calc ‖l‖ ≤ B.L * (S.ℓ.toDomainSeq.spacingAt z / (S.A.h𝒳.chainOldSeq S.A.hL).spacingAt z) * ‖l‖ := le_mul_of_one_le_left (norm_nonneg _) hr
       _ = B.L * (S.ℓ.toDomainSeq.spacingAt z / (S.A.h𝒳.chainOldSeq S.A.hL).spacingAt z * ‖l‖) := mul_assoc _ _ _
       _ ≤ B.L * (β K * S.labelProfile z + D K * a.ε n) := mul_le_mul_of_nonneg_left h hBL.le
-  · obtain ⟨Y₀, hY₀, hY₀n, e⟩ := hrow X hX hXY m hm b hbf hbℓ hbX hbW
+  · obtain ⟨Y₀, hY₀, hY₀n, e⟩ := hrow X hX (hXY.trans hY₁₂) m hm b hbf hbℓ hbX (Scales.bondsWithin_mono (Finset.inter_subset_inter_right hY₁₂) hbW)
     refine ⟨Y₀, hY₀, hY₀n, ?_⟩
     obtain ⟨hx₁, hx₂⟩ := Scales.mem_bondsWithin.1 hbX
     obtain ⟨hw₁, hw₂⟩ := Scales.mem_bondsWithin.1 hbW
@@ -94,7 +97,7 @@ theorem forSmall_stageGauge [ConnectedSpace G.carrier] (B : OperationBase G) {β
 
 /-- **One transformation next to the old region** (Core, the proof of `prop:third-configuration`, "Next to `𝒲₂`"): at the sites which are their own block centres it differs from `1` by at most `β2^{-(n-h)}ρ_{0,h} + Dε_n`, and it carries the averages of the second configuration on the bonds of the layers `i < h` into those of the third one, up to rows
 of the size `β2^{-(n-i)}ρ_{0,i} + Dε_n`. -/
-theorem forSmall_surfaceGauge [ConnectedSpace G.carrier] (B : OperationBase G) {β : OperationConstants G B → ℝ} (hβ : ∀ K, 0 < β K) : ∃ D : OperationConstants G B → ℝ, (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ S.SecondLink →
+theorem forSmall_surfaceGauge [ConnectedSpace G.carrier] (B : OperationBase G) {β : OperationConstants G B → ℝ} (hβ : ∀ K, 0 < β K) : ∃ D : OperationConstants G B → ℝ, (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ S.ThirdLink →
     ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ gs : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
       (∀ z ∈ S.outerSites, z ∈ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (5 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old)) → SmallFieldBlocks.bc (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).toDomSeq z = z →
         ∃ l ∈ G.lieC, ‖l‖ ≤ β K * (2⁻¹ ^ (n - S.old) * S.Φ.ρ.ρ₀ S.old) + D K * a.ε n ∧ gs z = expU (Complex.I • l)) ∧
@@ -106,7 +109,7 @@ theorem forSmall_surfaceGauge [ConnectedSpace G.carrier] (B : OperationBase G) {
   refine ⟨D, hD, H.mono ?_⟩
   intro K T f c' ϖ' a C n S Hs L y hy
   have hltn : S.old < S.n := S.lt
-  have hg : S.A.IsPieceGeometry := (S.hv.chain 0 ⟨by norm_num, by norm_num⟩).geometry
+  have hg : S.A.IsPieceGeometry := S.hv.geometry
   have hpst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
   obtain ⟨hD₁, -⟩ := hg.outerStageDomains (D := S.D) hpst
   have hYX : ∀ X ∈ S.ξ.treated, ((C.pi S.n S.ℓ.ord_le).unionSites X ∩ S.D.Y₁).Nonempty → (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.D.Y₁ := by rw [hD₁]; exact hg.outerPieceSaturated

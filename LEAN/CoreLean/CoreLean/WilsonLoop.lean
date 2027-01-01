@@ -1624,6 +1624,7 @@ public import CoreLean.WilsonLoop.Core.GluedNearAtPair
 public import CoreLean.WilsonLoop.Core.GluedPair
 public import CoreLean.WilsonLoop.Core.GluedPairArgument
 public import CoreLean.WilsonLoop.Core.GluedPairField
+public import CoreLean.WilsonLoop.Core.GluedPairSource
 public import CoreLean.WilsonLoop.Core.GluedSecondEntry
 public import CoreLean.WilsonLoop.Core.GluedSidesNear
 public import CoreLean.WilsonLoop.Core.Grid
@@ -2646,6 +2647,7 @@ public import CoreLean.WilsonLoop.Core.OperationPieceGeometry
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
 public import CoreLean.WilsonLoop.Core.OperationRelicSupport
 public import CoreLean.WilsonLoop.Core.OperationSecondArgument
+public import CoreLean.WilsonLoop.Core.OperationSecondCharts
 public import CoreLean.WilsonLoop.Core.OperationSecondField
 public import CoreLean.WilsonLoop.Core.OperationSecondLink
 public import CoreLean.WilsonLoop.Core.OperationSeedConditions

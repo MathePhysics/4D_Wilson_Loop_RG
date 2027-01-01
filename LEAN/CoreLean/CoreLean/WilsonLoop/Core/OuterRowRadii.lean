@@ -113,7 +113,7 @@ theorem siteRadius_mem (x : Site C.size) : 2⁻¹ ^ (S.n - S.ℓ.toDomainSeq.toD
 theorem outerLayers {x : Site C.size} (hx : x ∈ S.A.outerReadingSet) {i m : ℕ} (hi : i ≤ S.n) (hil : x ∈ layerOf S.ℓ.Ω S.n S.A.outerReadingSet i) (hm : InLayer S.Φ.D₀.toSeqDom S.p.Ω S.n m (x.cast S.Φ.D₀.size_eq_N0)) :
     i = S.ℓ.toDomainSeq.toDomSeq.sc x ∧ i = S.common.toDomSeq.sc x ∧ i ≤ m ∧ (i = m → S.siteRadius x = 2⁻¹ ^ (S.n - m) * S.Φ.ρ.ρ₀ m) ∧ (i < m → S.siteRadius x = S.Φ.ρ.ρ₀ i) := by
   have hst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
-  have hg : S.A.IsPieceGeometry := (S.hv.chain 0 ⟨by norm_num, by norm_num⟩).geometry
+  have hg : S.A.IsPieceGeometry := S.hv.geometry
   obtain ⟨hD₁, hD₁₂, -⟩ := hg.outerStageDomains (D := S.D) hst
   have h₁ : i = S.common.toDomSeq.sc x ∧ i ≤ m := by
     have h := hg.outerPieceScales S.Φ.D₀ (Ω := S.p.Ω) S.hpΩ hx hi hil hm
@@ -149,7 +149,7 @@ theorem outerLayers {x : Site C.size} (hx : x ∈ S.A.outerReadingSet) {i m : �
 theorem argumentForm (L : S.SecondLink) {v : ℝ} (hv : v ∈ Set.Icc (-1 : ℝ) 1) :
     (∀ b ∈ bondsIn S.A.outerReadingSet, L.𝔄 (v * Complex.I) b.1 b.2 ∈ G.lieC) ∧ ∀ x ∈ S.A.outerReadingSet, unitNorm S.realField (L.𝔄 (v * Complex.I)) (S.common.spacingAt x) x ≤ K.cb * S.siteRadius x := by
   have hst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
-  have hg : S.A.IsPieceGeometry := (S.hv.chain 0 ⟨by norm_num, by norm_num⟩).geometry
+  have hg : S.A.IsPieceGeometry := S.hv.geometry
   obtain ⟨hD₁, hD₁₂, hD₂₃, hD₃, -, -, -⟩ := hg.outerStageDomains (D := S.D) hst
   have hmar := hg.outerStageMargins (D := S.D) hst
   obtain ⟨𝔖, h𝔖⟩ : ∃ 𝔖, 𝔖 = S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃ := ⟨_, rfl⟩

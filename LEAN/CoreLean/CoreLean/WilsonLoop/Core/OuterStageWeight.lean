@@ -9,7 +9,7 @@ public import CoreLean.WilsonLoop.Core.StepFailedNumbers
 
 Core, the proof of `prop:third-configuration`: in a component `X` the configuration of the last stage is compared with the second configuration on the sequence of the second link localised to `X`. The averages differ at the bonds of the box, next to `𝒲₂`, and next to `∂X`. The fields decay with the distance from these bonds. This file has the size at a site.
 
-* `Label.AreSmallOld.mem_outerSeqOn_of_mem_chainOldΩ`: away from `∂X` and from `𝒲₂` the localised sequence has the domains of the old sequence.
+* `Label.AreSmallOld.mem_outerSeqOn_of_mem_chainOldΩ`: away from the complement of its domain and from `𝒲₂` the localised sequence has the domains of the old sequence.
 * `forSmall_stageWeight`: **the size**: it dominates the differences of the averages with the decay of the fields, and in the interior of `X` it is small in the unit of the layer of the label.
 -/
 
@@ -26,10 +26,11 @@ open Label Cubes Blocks LatticePaths
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-- **Away from `∂X` and from `𝒲₂` the sequence of the second link localised to a component has the domains of the old sequence** (Core, `def:chain-sequences`(iii)). -/
-theorem Label.AreSmallOld.mem_outerSeqOn_of_mem_chainOldΩ {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G) {X : Finset (C.pi n ℓ.ord_le).Idx}
-    {x : Site C.size} (hx : x ∈ ℓ.componentInterior X) (hfar : x ∉ siteNbhd (ℓ.chainNbhd P 𝒳 2) (4 * C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n)) {i : ℕ} (hi : i ≤ n) (hxi : x ∈ ℓ.chainOldΩ P 𝒳 i) :
-    x ∈ (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites X)).Ω i := by
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **Away from the complement of `Y` and from `𝒲₂` the sequence of the second link localised to `Y` has the domains of the old sequence** (Core, `def:chain-sequences`(iii)). -/
+theorem Label.AreSmallOld.mem_outerSeqOn_of_mem_chainOldΩ {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G) {Y : Finset (Site C.size)}
+    {x : Site C.size} (hx : ∀ z ∉ Y, C.M * C.R n * C.L ^ n < dinf x z) (hfar : x ∉ siteNbhd (ℓ.chainNbhd P 𝒳 2) (4 * C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n)) {i : ℕ} (hi : i ≤ n) (hxi : x ∈ ℓ.chainOldΩ P 𝒳 i) :
+    x ∈ (h𝒳.outerSeqOn 𝔟 hL Y).Ω i := by
   have hL₁ : 11 ≤ C.L := le_trans (by decide : 11 ≤ 28) hL
   have hp : 1 ≤ C.L ^ n := Nat.one_le_pow _ _ C.L_pos
   have hR : 1 ≤ C.R n := Nat.one_le_pow _ _ C.L_pos
@@ -39,19 +40,17 @@ theorem Label.AreSmallOld.mem_outerSeqOn_of_mem_chainOldΩ {C : CubeSystem} {n :
       rw [pow_add, mul_comm]
       exact Nat.mul_le_mul_left _ (le_trans (by decide : 6 ≤ 28 ^ 2) (Nat.pow_le_pow_left hL 2))
     exact h₂.trans h₁
-  have hY : x ∈ minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ ((C.pi n ℓ.ord_le).unionSites X) i := by
-    refine CubeSystem.mem_minimalDomain_of_le_dinf (C := C) (n := n) (eMc := 𝔟.eMc) (M₁ := 𝔟.M₁) (Y' := (C.pi n ℓ.ord_le).unionSites X) (x := x) (y := x) (m := i) hL₁ 𝔟.M₁_le 𝔟.eMc_add_two_le ℓ.ord_le (fun z hz ↦ ?_) (by rw [dinf_self]; omega) hi
-    have h := distGE_componentInterior (ℓ := ℓ) X 1 x hx z (mem_compl.2 hz)
+  have hY : x ∈ minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ Y i := by
+    refine CubeSystem.mem_minimalDomain_of_le_dinf (C := C) (n := n) (eMc := 𝔟.eMc) (M₁ := 𝔟.M₁) (Y' := Y) (x := x) (y := x) (m := i) hL₁ 𝔟.M₁_le 𝔟.eMc_add_two_le ℓ.ord_le (fun z hz ↦ ?_) (by rw [dinf_self]; omega) hi
+    have h := hx z hz
     rw [dinf_comm]
-    have h₁ : (4 * C.L ^ 𝔟.eMc + 2) * C.L ^ n ≤ 1 * (C.M * C.R n * C.L ^ n) := by
-      rw [one_mul]
+    have h₁ : (4 * C.L ^ 𝔟.eMc + 2) * C.L ^ n ≤ C.M * C.R n * C.L ^ n := by
       refine Nat.mul_le_mul_right _ (le_trans ?_ (Nat.le_mul_of_pos_right _ hR))
       have : 1 ≤ C.L ^ 𝔟.eMc := Nat.one_le_pow _ _ C.L_pos
       omega
-    have h₂ : 1 ≤ (4 * C.L ^ 𝔟.eMc + 2) * C.L ^ n := Nat.mul_pos (by omega) hp
     omega
-  change x ∈ cutΩ C.toScales 𝔟.eMc 𝔟.M₁ (ℓ.chainOldΩ P 𝒳) (ℓ.chainOuterRegion P 𝒳) ∅ (P.oldOrder n) i ∩ minimalΩ C.toScales 𝔟.eMc 𝔟.M₁ ((C.pi n ℓ.ord_le).unionSites X) n i
-  rw [minimalΩ_of_le (S := C.toScales) (eMc := 𝔟.eMc) (M₁ := 𝔟.M₁) (X := (C.pi n ℓ.ord_le).unionSites X) hi]
+  change x ∈ cutΩ C.toScales 𝔟.eMc 𝔟.M₁ (ℓ.chainOldΩ P 𝒳) (ℓ.chainOuterRegion P 𝒳) ∅ (P.oldOrder n) i ∩ minimalΩ C.toScales 𝔟.eMc 𝔟.M₁ Y n i
+  rw [minimalΩ_of_le (S := C.toScales) (eMc := 𝔟.eMc) (M₁ := 𝔟.M₁) (X := Y) hi]
   refine mem_inter.2 ⟨?_, hY⟩
   unfold cutΩ
   split_ifs with hih
@@ -66,17 +65,17 @@ theorem Label.AreSmallOld.mem_outerSeqOn_of_mem_chainOldΩ {C : CubeSystem} {n :
 
 open OperationFamily
 
-/-- **The size of the comparison of the stages in a component** (Core, the proof of `prop:third-configuration`), for small couplings. The size dominates the numbers `D(ε_n + (a(z)/a_n)ρ_{0,n})` at the sites `z` within `L^n` of the box and the number `D` at the sites next to `∂X`, with the decay of the fields. In the interior of `X`, away from `𝒲₂`, it is in the
+/-- **The size of the comparison of the stages in a component** (Core, the proof of `prop:third-configuration`), for small couplings. The size dominates the numbers `D(ε_n + (a(z)/a_n)ρ_{0,n})` at the sites `z` within `L^n` of the box and the number `D` at the sites next to the complement of a part `X₀` of `X`, with the decay of the fields. At the distance `MR_na_n` from this complement, away from `𝒲₂`, it is in the
 unit of the layer `l` of the label at most `β2^{-(n-l)}ρ_{0,l} + Eε_n`. -/
 theorem forSmall_stageWeight (B : OperationBase G) {δ : ℝ} (hδ : 0 < δ) {β D : OperationConstants G B → ℝ} (hβ : ∀ K, 0 < β K) (hD : ∀ K, 0 < D K) : ∃ E : OperationConstants G B → ℝ, (∀ K, 0 < E K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦
-    ∀ X ∈ S.ξ.treated, ∃ κ : Site C.size → ℝ, (∀ x, 0 ≤ κ x) ∧
-      (∀ x ∈ (C.pi S.n S.ℓ.ord_le).unionSites X, ∀ z ∈ (C.pi S.n S.ℓ.ord_le).unionSites X, (∃ w ∈ S.ℓ.treatedBox S.ops X, dinf w z ≤ C.L ^ S.n) →
-        D K * (a.ε n + (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).spacingAt z / C.spacing n * S.Φ.ρ.ρ₀ n) ≤
-          κ x * Real.exp (δ * (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).siteDist (SmallFieldBlocks.bc (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).toDomSeq x) z)) ∧
-      (∀ x ∈ (C.pi S.n S.ℓ.ord_le).unionSites X, ∀ z, (∃ y ∉ (C.pi S.n S.ℓ.ord_le).unionSites X, 2 * dinf z y < C.M * C.R n * C.L ^ n + 2 * C.L ^ n) →
-        D K ≤ κ x * Real.exp (δ * (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).siteDist (SmallFieldBlocks.bc (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).toDomSeq x) z)) ∧
-      ∀ x ∈ S.ℓ.componentInterior X, κ x ≤ E K * (a.ε n + S.Φ.ρ.ρ₀ n) ∧
-        (x ∉ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (4 * C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old) → (S.A.h𝒳.chainOldSeq S.A.hL).spacingAt x = (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).spacingAt x) ∧
+    ∀ X ∈ S.ξ.treated, ∀ X₀ ⊆ X, ∃ κ : Site C.size → ℝ, (∀ x, 0 ≤ κ x) ∧
+      (∀ x ∈ (C.pi S.n S.ℓ.ord_le).unionSites X₀, ∀ z ∈ (C.pi S.n S.ℓ.ord_le).unionSites X₀, (∃ w ∈ S.ℓ.treatedBox S.ops X, dinf w z ≤ C.L ^ S.n) →
+        D K * (a.ε n + (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X₀)).spacingAt z / C.spacing n * S.Φ.ρ.ρ₀ n) ≤
+          κ x * Real.exp (δ * (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X₀)).siteDist (SmallFieldBlocks.bc (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X₀)).toDomSeq x) z)) ∧
+      (∀ x ∈ (C.pi S.n S.ℓ.ord_le).unionSites X₀, ∀ z, (∃ y ∉ (C.pi S.n S.ℓ.ord_le).unionSites X₀, 2 * dinf z y < C.M * C.R n * C.L ^ n + 2 * C.L ^ n) →
+        D K ≤ κ x * Real.exp (δ * (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X₀)).siteDist (SmallFieldBlocks.bc (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X₀)).toDomSeq x) z)) ∧
+      ∀ x, (∀ y ∉ (C.pi S.n S.ℓ.ord_le).unionSites X₀, C.M * C.R n * C.L ^ n < dinf x y) → κ x ≤ E K * (a.ε n + S.Φ.ρ.ρ₀ n) ∧
+        (x ∉ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (4 * C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old) → (S.A.h𝒳.chainOldSeq S.A.hL).spacingAt x = (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X₀)).spacingAt x) ∧
         S.ℓ.toDomainSeq.spacingAt x ≤ (S.A.h𝒳.chainOldSeq S.A.hL).spacingAt x ∧
           S.ℓ.toDomainSeq.spacingAt x / (S.A.h𝒳.chainOldSeq S.A.hL).spacingAt x * κ x ≤
             β K * (2⁻¹ ^ (n - S.ℓ.toDomainSeq.toDomSeq.sc x) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x)) + E K * a.ε n := by
@@ -118,7 +117,7 @@ theorem forSmall_stageWeight (B : OperationBase G) {δ : ℝ} (hδ : 0 < δ) {β
     exact mul_le_of_le_one_right hε.1.le hε.2
   refine ⟨fun K ↦ D K * Real.exp (4 * δ) + A₂ K, fun K ↦ add_pos (mul_pos (hD K) (Real.exp_pos _)) (hA₂₀ K), ?_⟩
   refine ((((forSmall_radiusKernel B).and (forSmall_threshold_pos B)).and (forSmall_constants B (16 * Real.log B.L / δ) one_pos)).and (((forSmall_sizes B (δ := fun _ ↦ 1) fun _ ↦ one_pos).and hbd).and
-    (forSmall_boxes B fun K ↦ (1 + 1 / (δ / 8)) * (A₂ K / β K + 1) ^ 2))).mono fun {K _ _ _ _ a C n} S ⟨⟨⟨hker, hε₀⟩, _, hϱ, _⟩, ⟨⟨_, _, hsz⟩, hbd⟩, hR⟩ X hX ↦ ?_
+    (forSmall_boxes B fun K ↦ (1 + 1 / (δ / 8)) * (A₂ K / β K + 1) ^ 2))).mono fun {K _ _ _ _ a C n} S ⟨⟨⟨hker, hε₀⟩, _, hϱ, _⟩, ⟨⟨_, _, hsz⟩, hbd⟩, hR⟩ X hX X₀ hX₀ ↦ ?_
   have hD₀ := hD K
   have hA₀ := hA₂₀ K
   have hL₁ : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
@@ -126,11 +125,11 @@ theorem forSmall_stageWeight (B : OperationBase G) {δ : ℝ} (hδ : 0 < δ) {β
   have hρ₀ (i : ℕ) : 0 ≤ S.Φ.ρ.ρ₀ i := S.hΦ.valid.ρ₀_nonneg i
   have hE₄ : 1 ≤ Real.exp (4 * δ) := Real.one_le_exp (by linarith only [hδ])
   -- the sequences
-  obtain ⟨W, hW⟩ : ∃ W, W = S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X) := ⟨_, rfl⟩
+  obtain ⟨W, hW⟩ : ∃ W, W = S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X₀) := ⟨_, rfl⟩
   obtain ⟨O, hO⟩ : ∃ O, O = S.A.h𝒳.chainOldSeq S.A.hL := ⟨_, rfl⟩
   have hWO (i : ℕ) : W.Ω i ⊆ O.Ω i := by
     rw [hW, hO]
-    exact (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).Ω_subset i
+    exact (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X₀)).Ω_subset i
   have hWn : W.Ω (n + 1) = ∅ := by
     rw [hW]
     exact DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self
@@ -158,9 +157,9 @@ theorem forSmall_stageWeight (B : OperationBase G) {δ : ℝ} (hδ : 0 < δ) {β
   obtain ⟨p, hp'⟩ : ∃ p : Site C.size → ℝ, p = S.A.h𝒳.sourceProfile S.A.hL S.Φ.ρ.ρ₀ (δ / 8) 0 (A₂ K) := ⟨_, rfl⟩
   have hp₀ (x : Site C.size) : 0 ≤ p x := hp' ▸ S.A.h𝒳.sourceProfile_nonneg S.A.hL hρ₀ le_rfl hA₀.le x
   classical
-  obtain ⟨κ, hκ⟩ : ∃ κ : Site C.size → ℝ, ∀ x, κ x = D K * Real.exp (4 * δ) * a.ε n + p x + if ∃ y ∉ (C.pi S.n S.ℓ.ord_le).unionSites X, dinf x y < C.M * C.R n * C.L ^ n then D K else 0 := ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨κ, hκ⟩ : ∃ κ : Site C.size → ℝ, ∀ x, κ x = D K * Real.exp (4 * δ) * a.ε n + p x + if ∃ y ∉ (C.pi S.n S.ℓ.ord_le).unionSites X₀, dinf x y < C.M * C.R n * C.L ^ n then D K else 0 := ⟨_, fun _ ↦ rfl⟩
   have hε₁ : 0 < D K * Real.exp (4 * δ) * a.ε n := mul_pos (mul_pos hD₀ (Real.exp_pos _)) hε₀
-  have hif (x : Site C.size) : 0 ≤ if ∃ y ∉ (C.pi S.n S.ℓ.ord_le).unionSites X, dinf x y < C.M * C.R n * C.L ^ n then D K else 0 := by
+  have hif (x : Site C.size) : 0 ≤ if ∃ y ∉ (C.pi S.n S.ℓ.ord_le).unionSites X₀, dinf x y < C.M * C.R n * C.L ^ n then D K else 0 := by
     split_ifs
     exacts [hD₀.le, le_rfl]
   have hκ₀ (x : Site C.size) : 0 ≤ κ x := by
@@ -175,7 +174,7 @@ theorem forSmall_stageWeight (B : OperationBase G) {δ : ℝ} (hδ : 0 < δ) {β
     rw [← hd]
     have hd₀ : 0 ≤ d := hd ▸ W.siteDist_nonneg _ _
     have he : 1 ≤ Real.exp (δ * d) := Real.one_le_exp (mul_nonneg hδ.le hd₀)
-    have hzr : z ∈ S.ℓ.treatedRegion S.ξ.treated := mem_treatedRegion.2 ⟨X, hX, hz⟩
+    have hzr : z ∈ S.ℓ.treatedRegion S.ξ.treated := mem_treatedRegion.2 ⟨X, hX, CubeGrid.unionSites_mono hX₀ hz⟩
     have hWz : W.spacingAt z ≤ O.spacingAt z := DomainSeq.spacingAt_le_of_Ω_subset (D := O) (D' := W) hWO z
     have hs₀ : 0 < C.spacing n := C.spacing_pos n
     -- the profile at `z`
@@ -211,7 +210,7 @@ theorem forSmall_stageWeight (B : OperationBase G) {δ : ℝ} (hδ : 0 < δ) {β
       exact le_of_mul_le_mul_right h hF₀
     have h₂ : D K * a.ε n ≤ D K * Real.exp (4 * δ) * a.ε n * Real.exp (δ * d) :=
       (mul_le_mul_of_nonneg_right (le_mul_of_one_le_right hD₀.le hE₄) hε₀.le).trans (le_mul_of_one_le_right hε₁.le he)
-    have h₃ : 0 ≤ (if ∃ y ∉ (C.pi S.n S.ℓ.ord_le).unionSites X, dinf x y < C.M * C.R n * C.L ^ n then D K else 0) * Real.exp (δ * d) := mul_nonneg (hif x) (Real.exp_pos _).le
+    have h₃ : 0 ≤ (if ∃ y ∉ (C.pi S.n S.ℓ.ord_le).unionSites X₀, dinf x y < C.M * C.R n * C.L ^ n then D K else 0) * Real.exp (δ * d) := mul_nonneg (hif x) (Real.exp_pos _).le
     rw [hκ, add_mul, add_mul, mul_add]
     linarith only [h₁, h₂, h₃]
   · -- the boundary of `X`
@@ -220,7 +219,7 @@ theorem forSmall_stageWeight (B : OperationBase G) {δ : ℝ} (hδ : 0 < δ) {β
     rw [← hd]
     have hd₀ : 0 ≤ d := hd ▸ W.siteDist_nonneg _ _
     have he : 1 ≤ Real.exp (δ * d) := Real.one_le_exp (mul_nonneg hδ.le hd₀)
-    by_cases hP : ∃ y ∉ (C.pi S.n S.ℓ.ord_le).unionSites X, dinf x y < C.M * C.R n * C.L ^ n
+    by_cases hP : ∃ y ∉ (C.pi S.n S.ℓ.ord_le).unionSites X₀, dinf x y < C.M * C.R n * C.L ^ n
     · have h₁ : D K ≤ κ x := by
         rw [hκ, ite_eq_left hP]
         have h₂ := hp₀ x
@@ -258,12 +257,8 @@ theorem forSmall_stageWeight (B : OperationBase G) {δ : ℝ} (hδ : 0 < δ) {β
     linarith only [h₅, h₆]
   · -- the interior of `X`
     rw [← hW]
-    have hP : ¬ ∃ y ∉ (C.pi S.n S.ℓ.ord_le).unionSites X, dinf x y < C.M * C.R n * C.L ^ n := fun ⟨y, hy, h⟩ ↦ by
-      have h' := distGE_componentInterior (ℓ := S.ℓ) X 1 x hx y (mem_compl.2 hy)
-      rw [one_mul] at h'
-      change C.M * C.R n * C.L ^ n ≤ dinf x y - 1 at h'
-      have hpos : 0 < C.M * C.R n * C.L ^ n := Nat.mul_pos (Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)) (pow_pos C.L_pos _)
-      omega
+    have hP : ¬ ∃ y ∉ (C.pi S.n S.ℓ.ord_le).unionSites X₀, dinf x y < C.M * C.R n * C.L ^ n := fun ⟨y, hy, h⟩ ↦ by
+      exact (hx y hy).not_gt h
     have hOx (hfar : x ∉ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (4 * C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old)) : O.spacingAt x = W.spacingAt x := by
       refine le_antisymm (C.toScales.spacing_monotone ?_) (DomainSeq.spacingAt_le_of_Ω_subset (D := O) (D' := W) hWO x)
       have h : x ∈ S.ℓ.chainOldΩ S.ops S.ξ.treated (O.toDomSeq.sc x) := by
@@ -279,7 +274,12 @@ theorem forSmall_stageWeight (B : OperationBase G) {δ : ℝ} (hδ : 0 < δ) {β
       rw [hO]
       exact DomainSeq.spacingAt_le_of_Ω_subset (D := S.A.h𝒳.chainOldSeq S.A.hL) (D' := S.ℓ.toDomainSeq) (fun i ↦ S.A.h𝒳.Ω_subset_chainOldΩ i) x
     have hκx : κ x = D K * Real.exp (4 * δ) * a.ε n + p x := by rw [hκ, ite_eq_right hP, add_zero]
-    have hxr : x ∈ S.ℓ.treatedRegion S.ξ.treated := mem_treatedRegion.2 ⟨X, hX, componentInterior_subset X hx⟩
+    have hxX₀ : x ∈ (C.pi S.n S.ℓ.ord_le).unionSites X₀ := by
+      by_contra h
+      have h₁ := hx x h
+      rw [dinf_self] at h₁
+      exact Nat.not_lt_zero _ h₁
+    have hxr : x ∈ S.ℓ.treatedRegion S.ξ.treated := mem_treatedRegion.2 ⟨X, hX, CubeGrid.unionSites_mono hX₀ hxX₀⟩
     have hnew : (S.A.h𝒳.chainNewSeq S.A.hL).spacingAt x = C.spacing n := congrArg C.spacing (S.A.h𝒳.sc_chainNewSeq_of_mem S.A.hL hxr)
     have hpx : p x ≤ A₂ K * S.Φ.ρ.ρ₀ n := by
       rw [hp', Label.AreSmallOld.sourceProfile, S.A.h𝒳.layerProfile_of_mem S.A.hL hxr, zero_add, hnew, ← hO]

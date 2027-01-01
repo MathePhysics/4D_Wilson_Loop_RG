@@ -25,7 +25,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-- **The averages of the second and the third configuration** (Core, the proof of `prop:third-configuration`): for every number `β` which is chosen before `c_b` there is a constant `D`, such that for small couplings the averages on the bonds of the common sequence differ by at most `β2^{-(n-m)}ρ_{0,m}` with the layer `m` of the label at the bond, with a further
 `Dε_n` in the components, in one gauge, which is `1` outside the components, differs from `1` by at most `D(ε_n + ρ_{0,n})` in them, and by at most `βρ_{0,h} + Dε_n` at their sites of the layer `h`. -/
-theorem forSmall_rowBounds [ConnectedSpace G.carrier] (B : OperationBase G) {β : OperationConstants G B → ℝ} (hβ : ∀ K, 0 < β K) (hβb : OperationConstants.IsBoundaryFree β) : ∃ D : OperationConstants G B → ℝ, (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ S.SecondLink →
+theorem forSmall_rowBounds [ConnectedSpace G.carrier] (B : OperationBase G) {β : OperationConstants G B → ℝ} (hβ : ∀ K, 0 < β K) (hβb : OperationConstants.IsBoundaryFree β) : ∃ D : OperationConstants G B → ℝ, (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ S.ThirdLink →
     ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ (open scoped Classical in if x ∈ S.ξ.region then if S.common.toDomSeq.sc x = S.old then β K * S.Φ.ρ.ρ₀ S.old + D K * a.ε n else D K * (a.ε n + S.Φ.ρ.ρ₀ n) else 0) ∧ g x = expU (Complex.I • l)) ∧
       ∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, ∃ Y ∈ G.lieC, ‖Y‖ ≤ S.rowBound (β K) (D K) ((C.cells i hi).centre b.2) ∧
         C.complexAverages (S.config₁ (y * Complex.I)) i b.1 b.2 = expU (Complex.I • Y) * (C.complexAverages (S.config₂ (y * Complex.I))).gauge (S.common.cellGauge g) i b.1 b.2 := by
@@ -56,7 +56,7 @@ theorem forSmall_rowBounds [ConnectedSpace G.carrier] (B : OperationBase G) {β 
   refine ⟨D, hD₀, (((Ht.and Hu).and ((forSmall_boundaryRows B hβ hβb).and (forSmall_averages_eq B))).and (((forSmall_labelProfile_le B).and (forSmall_threshold_pos B)).and ((forSmall_sizes B (δ := fun K ↦ 1 / (1000000 * D K)) fun K ↦ div_pos one_pos (mul_pos (by norm_num) (hD₀ K))).and
     ((forSmall_layerRatio B (τ := fun K ↦ βs K / (K.Cς + 1)) fun K ↦ div_pos (hβs₀ K) (hC₁ K)).and (forSmall_radiusMono B))))).mono ?_⟩
   intro K T f c' ϖ' a C n S ⟨⟨⟨Ht, Hu⟩, Hb, Hav⟩, ⟨hpr, hε₀⟩, ⟨_, hεδ, hρδ⟩, Hlay, hmono⟩ L y hy
-  obtain ⟨gC, hgC, hgC', hrowC⟩ := Ht L y hy
+  obtain ⟨gC, hgC, hgC', hrowC⟩ := Ht L.toSecondLink y hy
   obtain ⟨gs, hgs, hrows⟩ := Hu L y hy
   have hbdr := Hb L y hy
   obtain ⟨hav₁, hav₂⟩ := Hav L y hy
@@ -137,7 +137,7 @@ theorem forSmall_rowBounds [ConnectedSpace G.carrier] (B : OperationBase G) {β 
   have hl₁s : l₁ ≤ 1 / 500000 := hl₁D.trans hsum
   -- the geometry of the operation
   have he : 1 ≤ S.A.𝔫.toBoundaryParams.eMc := S.A.𝔫.one_le_eMc
-  have hg : S.A.IsPieceGeometry := (S.hv.chain 0 ⟨by norm_num, by norm_num⟩).geometry
+  have hg : S.A.IsPieceGeometry := S.hv.geometry
   have hpst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
   obtain ⟨hD₁, hD₁₂, -⟩ := hg.outerStageDomains (D := S.D) hpst
   have hYX : ∀ X ∈ S.ξ.treated, ((C.pi S.n S.ℓ.ord_le).unionSites X ∩ S.D.Y₁).Nonempty → (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.D.Y₁ := by rw [hD₁]; exact hg.outerPieceSaturated
@@ -199,7 +199,7 @@ theorem forSmall_rowBounds [ConnectedSpace G.carrier] (B : OperationBase G) {β 
       (S.args z).labelData X = (S.A.h𝒳 X hX).pairLabelData S.A.hL S.A.𝔫 ZX ((S.A.h𝒳 X hX).lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.args z).config n) V₀ B' F) Af 0 ∧ ∀ i (hi : i ≤ C.k), ∀ b ∈ (S.A.h𝒳 X hX).boxBonds S.A.hL i hi,
         (i < n → G.IsMoveOn {b} 1 (S.ς * (C.spacing i / C.spacing n)) (V₀ i)) ∧ (i = n → (S.args z).cutReference i b.1 b.2 = V₀ i b.1 b.2) ∧ 0 ≤ S.ς * (C.spacing i / C.spacing n) ∧ B' i b ∈ G.lieC ∧ ‖B' i b‖ ≤ K.Cς * ε ∧ S.ς * (C.spacing i / C.spacing n) + K.Cς * ε ≤ 1 / 768 := by
     intro X hX hXc
-    have hcomp := hcompX X hXc hX
+    have hcomp := hcompX X (mem_componentsIn.2 ⟨hX, (mem_componentsIn.1 hXc).2.trans hY₁₂⟩) hX
     have hXs' := S.A.h𝒳 X hX
     refine ⟨S.A.centre.label X, S.ℓ.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.v z).F.pairConfig n), ((S.v z).f X).old.toComplex, ((S.v z).f X).box, ((S.v z).f X).starForms S.ℓ X, dite_eq_left hX, fun i hi b hb ↦ ?_⟩
     have hin : i ≤ n := (hXs'.mem_boxBonds_cases S.A.hL hb).2.1
@@ -294,7 +294,12 @@ theorem forSmall_rowBounds [ConnectedSpace G.carrier] (B : OperationBase G) {β 
       rcases Nat.lt_or_ge n (i + 1) with hni | hni
       · rw [chainOldΩ_of_gt hni] at h'
         exact notMem_empty _ h'
-      · refine h₂ (DomainSeq.localisedSeq_Ω_subset _ (S.A.h𝒳.mem_outerSeqOn_of_mem_chainOldΩ S.A.hL S.A.𝔫.toBoundaryParams hvX (fun h ↦ hvn (siteNbhd_mono subset_rfl ?_ h)) hni h'))
+      · have hdX : ∀ w ∉ (C.pi S.n S.ℓ.ord_le).unionSites X, C.M * C.R S.n * C.L ^ S.n < dinf x w := fun w hw ↦ by
+          have h := distGE_componentInterior (ℓ := S.ℓ) X 1 x hvX w (mem_compl.2 hw)
+          have hpos : 0 < C.M * C.R S.n * C.L ^ S.n := Nat.mul_pos (Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)) (pow_pos C.L_pos _)
+          change 1 * (C.M * C.R S.n * C.L ^ S.n) ≤ dinf x w - 1 at h
+          omega
+        refine h₂ (DomainSeq.localisedSeq_Ω_subset _ (S.A.h𝒳.mem_outerSeqOn_of_mem_chainOldΩ S.A.hL S.A.𝔫.toBoundaryParams (Y := (C.pi S.n S.ℓ.ord_le).unionSites X) hdX (fun h ↦ hvn (siteNbhd_mono subset_rfl ?_ h)) hni h'))
         rw [mul_assoc]
         exact Nat.mul_le_mul_right _ (by norm_num)
     obtain ⟨l, hl, hln, e⟩ := hgC' X hX hXY' x hvX (h₃.trans h₁)
@@ -320,7 +325,7 @@ theorem forSmall_rowBounds [ConnectedSpace G.carrier] (B : OperationBase G) {β 
     rcases S.A.h𝒳.layerBonds_commonSeqOn_cases (𝔫 := S.A.𝔫) (hL := S.A.hL) (Y₁ := S.D.Y₁) hbS hbW' with ⟨hbℓ, hbX⟩ | ⟨X, hX, hXc, hbX, hbℓ, ⟨hbN, hbo⟩ | ⟨m, hm, e, hbf⟩⟩ | ⟨hih, hbn⟩ | hbb
     · exact (hav₂ i hi b (S.A.h𝒳.mem_layerBonds_of_mem_commonSeqOn (𝔟 := S.A.𝔫.toBoundaryParams) (hL := S.A.hL) hY₁₂ hYX hbS hbℓ hbW hbX).2.2.1 hbW).2
     · obtain ⟨-, hXY'⟩ := mem_componentsIn.1 hXc
-      exact (hav₂ i hi b ((S.A.h𝒳.mem_layerBonds_outerSeq_of_stageSeq (𝔫 := S.A.𝔫) (hL := S.A.hL) hX hbo hbN (Scales.bondsWithin_mono (componentInterior_subset X) hbX)).2.1 S.Y₂ (hXY'.trans hY₁₂)) hbW).2
+      exact (hav₂ i hi b ((S.A.h𝒳.mem_layerBonds_outerSeq_of_stageSeq (𝔫 := S.A.𝔫) (hL := S.A.hL) hX subset_rfl hbo hbN (Scales.bondsWithin_mono (componentInterior_subset X) hbX)).2.1 S.Y₂ (hXY'.trans hY₁₂)) hbW).2
     · subst e
       obtain ⟨hs, Y₀, hY₀, hY₀n, e⟩ := hstage X hXc m hm b hb hbℓ hbX hbf
       obtain ⟨hw₁, hw₂⟩ := Scales.mem_bondsWithin.1 hbW

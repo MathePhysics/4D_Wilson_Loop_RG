@@ -25,28 +25,29 @@ open Blocks
 
 variable {N : ℕ} {G : GaugeGroup N}
 
-/-- **The three kinds of bonds** (Core, the proof of `prop:third-configuration`): a bond in `X ∖ 𝒲₂` of the layer `i` of the outer part of the cut sequence localised to `X` is a bond of the layer `i` of the last stage; or `i < h` and it has an end within `4M_c a_h` of `𝒲₂`; or it has an end within half a cube
-of `π_n` of the complement of `X`. -/
-theorem Label.AreSmallOld.layerBonds_outerSeqOn_cases [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔫 : StageNumbers C G} {hL : 28 ≤ C.L} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳)
-    {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi) (hbW : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ ℓ.chainOuterRegion P 𝒳)) :
+/-- **The three kinds of bonds** (Core, the proof of `prop:third-configuration`): for a part `X₀` of the component `X`, a bond in `X₀ ∖ 𝒲₂` of the layer `i` of the outer part of the cut sequence localised to `X₀` is a bond of the layer `i` of the last stage; or `i < h` and it has an end within `4M_c a_h` of `𝒲₂`; or it has an end within half a cube
+of `π_n` of the complement of `X₀`. -/
+theorem Label.AreSmallOld.layerBonds_outerSeqOn_cases [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔫 : StageNumbers C G} {hL : 28 ≤ C.L} {X X₀ : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) (hX₀ : X₀ ⊆ X)
+    {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X₀)).layerBonds i hi) (hbW : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X₀ ∩ ℓ.chainOuterRegion P 𝒳)) :
     b ∈ ((h𝒳 X hX).stageSeq hL P.depth).layerBonds i hi ∨
       (i < P.oldOrder n ∧ b ∈ C.bondsMeeting i hi (siteNbhd (ℓ.chainNbhd P 𝒳 2) (4 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n)))) ∨
-      ∃ y ∉ (C.pi n ℓ.ord_le).unionSites X, 2 * dinf ((C.cells i hi).centre b.2) y < C.M * C.R n * C.L ^ n ∨ 2 * dinf ((C.cells i hi).centre (b.2 + unit _ b.1)) y < C.M * C.R n * C.L ^ n := by
+      ∃ y ∉ (C.pi n ℓ.ord_le).unionSites X₀, 2 * dinf ((C.cells i hi).centre b.2) y < C.M * C.R n * C.L ^ n ∨ 2 * dinf ((C.cells i hi).centre (b.2 + unit _ b.1)) y < C.M * C.R n * C.L ^ n := by
   obtain ⟨h₀, h₁, h₂⟩ := (DomainSeq.mem_layerBonds _).1 hb
   obtain ⟨hw₁, hw₂⟩ := Scales.mem_bondsWithin.1 hbW
   -- an end in the next domain of the last stage
-  have key {z : Site C.size} (hz : z ∈ (C.pi n ℓ.ord_le).unionSites X ∩ ℓ.chainOuterRegion P 𝒳) (hz' : z ∉ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).Ω (i + 1)) (hzN : z ∈ ((h𝒳 X hX).stageSeq hL P.depth).Ω (i + 1)) :
-      (i < P.oldOrder n ∧ z ∈ siteNbhd (ℓ.chainNbhd P 𝒳 2) (4 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) ∨ ∃ y ∉ (C.pi n ℓ.ord_le).unionSites X, 2 * dinf z y < C.M * C.R n * C.L ^ n := by
+  have key {z : Site C.size} (hz : z ∈ (C.pi n ℓ.ord_le).unionSites X₀ ∩ ℓ.chainOuterRegion P 𝒳) (hz' : z ∉ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X₀)).Ω (i + 1)) (hzN : z ∈ ((h𝒳 X hX).stageSeq hL P.depth).Ω (i + 1)) :
+      (i < P.oldOrder n ∧ z ∈ siteNbhd (ℓ.chainNbhd P 𝒳 2) (4 * (C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n))) ∨ ∃ y ∉ (C.pi n ℓ.ord_le).unionSites X₀, 2 * dinf z y < C.M * C.R n * C.L ^ n := by
     obtain ⟨hzX, hzO⟩ := mem_inter.1 hz
-    have hold : z ∈ ℓ.chainOldΩ P 𝒳 (i + 1) := (h𝒳.mem_stageSeq_Ω_iff hX hL hzX).1 hzN
+    have hzX' : z ∈ (C.pi n ℓ.ord_le).unionSites X := CubeGrid.unionSites_mono hX₀ hzX
+    have hold : z ∈ ℓ.chainOldΩ P 𝒳 (i + 1) := (h𝒳.mem_stageSeq_Ω_iff hX hL hzX').1 hzN
     have hin : i + 1 ≤ n := by
       by_contra h
-      have h' := (h𝒳.mem_chainOldΩ_iff hX hzX).1 hold
+      have h' := (h𝒳.mem_chainOldΩ_iff hX hzX').1 hold
       rw [reducedΩ_of_gt (not_le.1 h)] at h'
       exact notMem_empty z h'
-    by_cases hd : ∀ y ∈ ((C.pi n ℓ.ord_le).unionSites X)ᶜ, C.M * C.R n * C.L ^ n ≤ 2 * dinf z y
+    by_cases hd : ∀ y ∈ ((C.pi n ℓ.ord_le).unionSites X₀)ᶜ, C.M * C.R n * C.L ^ n ≤ 2 * dinf z y
     · refine .inl ?_
-      have hm : z ∈ minimalΩ C.toScales 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ ((C.pi n ℓ.ord_le).unionSites X) n (i + 1) := by
+      have hm : z ∈ minimalΩ C.toScales 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ ((C.pi n ℓ.ord_le).unionSites X₀) n (i + 1) := by
         rw [minimalΩ_of_le hin]
         exact C.mem_minimalDomain_of_le_two_mul_dinf hL 𝔫.M₁_le 𝔫.eMc_add_two_le ℓ.ord_le hd hin
       have hcut : z ∉ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].Ω (i + 1) := fun h ↦ hz' (mem_inter.2 ⟨h, hm⟩)
@@ -60,7 +61,7 @@ theorem Label.AreSmallOld.layerBonds_outerSeqOn_cases [CompactSpace G.carrier] {
     · push Not at hd
       obtain ⟨y, hy, hd⟩ := hd
       exact .inr ⟨y, mem_compl.1 hy, hd⟩
-  have hst {z : Site C.size} (h : z ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X)).Ω i) : z ∈ ((h𝒳 X hX).stageSeq hL P.depth).Ω i := DomainSeq.localisedSeq_Ω_subset i (h𝒳.outerSeqOn_Ω_subset_stageLocalSeq hX hL 𝔫 i h)
+  have hst {z : Site C.size} (h : z ∈ (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites X₀)).Ω i) : z ∈ ((h𝒳 X hX).stageSeq hL P.depth).Ω i := DomainSeq.localisedSeq_Ω_subset i (h𝒳.outerSeqOn_Ω_subset_stageLocalSeq hX hX₀ hL 𝔫 i h)
   by_cases hz₁ : (C.cells i hi).centre b.2 ∈ ((h𝒳 X hX).stageSeq hL P.depth).Ω (i + 1)
   · rcases key hw₁ h₁ hz₁ with ⟨h, h'⟩ | ⟨y, hy, h⟩
     exacts [.inr (.inl ⟨h, Scales.mem_bondsMeeting.2 (.inl h')⟩), .inr (.inr ⟨y, hy, .inl h⟩)]

@@ -130,13 +130,13 @@ theorem forSmall_secondSource (B : OperationBase G) : ForSmallOperations B fun {
     calc W K * S.A.h𝒳.layerProfile S.A.hL S.Φ.ρ.ρ₀ z ≤ (W K + 1) * (1 / (5120 * (W K + 1))) := mul_le_mul (by linarith only) k₁ (S.A.h𝒳.layerProfile_nonneg S.A.hL hρ z) hW₁.le
       _ = 1 / 5120 := by field_simp
   have hst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
-  have hg : S.A.IsPieceGeometry := (S.hv.chain 0 ⟨by norm_num, by norm_num⟩).geometry
+  have hg : S.A.IsPieceGeometry := S.hv.geometry
   obtain ⟨-, -, hD₂₃, -, hc₂, -, -⟩ := hg.outerStageDomains (D := S.D) hst
   -- the bound at one member, or at the centre
   have key {𝔄 y₃ 𝒜 y₂ : Form1 N C.size} {A : S.ℓ.ChainArguments N} {Bf : FlowBase N C.toScales} {k₃ h υ g₂ k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {J : LinkArgument N C.toScales} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
       (hO : S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ L.Zr S.centre S.ℓ.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς Bf 𝔄 A L.h₀ L.v₀ L.A₀ L.θ L.u₀ y₃ k₃ L.χ₂ J h 𝒜 E υ y₂ g₂ k₂)
       (hI : S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre S.t₀ S.τ₀ S.ς Bf 𝔄 A y₃ k₃ J)
-      (hP : S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd S.D.Y₃ S.D.Y₂ S.D.Y₁ S.centre S.Φ.ρ.ρ₀ K.cb 𝔄 A J k₂ L.χ₂ 𝒜) :
+      (hP : S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd S.D.Y₃ S.D.Y₂ S.centre S.Φ.ρ.ρ₀ K.cb 𝔄 A J L.χ₂ 𝒜) :
       S.setting₂.linkSource K.ν.rate K.ν.βd S.realField 𝒜 E x ≤ S.secondProfile x := by
     have hς₀ : 0 ≤ S.ς := by
       obtain ⟨m₃, m₂, -, k₁, k₂, -, k₃⟩ := hI.exists_le

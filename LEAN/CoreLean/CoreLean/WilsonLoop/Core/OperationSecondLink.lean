@@ -9,11 +9,13 @@ Core, `prop:second-configuration`, `lem:third-exists`: the maps and the values o
 
 * `OperationFamily.SecondLink`: these data. The reference transformations and the cut-offs are common to all members and to the centre.
 * `OperationFamily.nonempty_secondLink`: they exist (`StepFrame.IsPointFamily`).
+* `OperationFamily.HasThirdField`: the third field at the points of the family (`StepFrame.IsThirdFamily`), which is formed with the second link.
+* `OperationFamily.ThirdLink`, `OperationFamily.HasThirdField.nonempty_thirdLink`: the second link with the third field.
 -/
 
 @[expose] public section
 
-open Filter Topology Metric
+open Filter Topology Metric Finset
 open scoped Matrix.Norms.L2Operator
 
 noncomputable section
@@ -67,9 +69,11 @@ structure SecondLink (S : OperationFamily G K T f c ϖ a C n) where
     (∀ b ∈ bondsIn S.setting₂.X, AnalyticAt ℂ (fun z ↦ y₂ z b.1 b.2) (y * Complex.I) ∧ AnalyticAt ℂ (fun z ↦ 𝔄 z b.1 b.2) (y * Complex.I)) ∧ ∀ x ∈ S.setting₂.Y, AnalyticAt ℂ (fun z ↦ (k₂ z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)
   real : ∀ᶠ x : ℝ in 𝓝 0, (∀ b ∈ bondsIn S.setting₂.X, (J x).config b.1 b.2 ∈ G.carrier ∧ y₂ x b.1 b.2 ∈ G.lie ∧ 𝔄 x b.1 b.2 ∈ G.lie) ∧ ∀ y ∈ S.setting₂.Y, k₂ x y ∈ G.carrier
   /-- The move of the argument and the boundary fields have the profile of the layers. -/
-  profile : ∀ y ∈ Set.Icc (-1 : ℝ) 1, S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd S.D.Y₃ S.D.Y₂ S.D.Y₁ S.centre S.Φ.ρ.ρ₀ K.cb (𝔄 (y * Complex.I)) (S.args (y * Complex.I)) (J (y * Complex.I)) (k₂ (y * Complex.I)) χ₂ (𝒜 (y * Complex.I))
+  profile : ∀ y ∈ Set.Icc (-1 : ℝ) 1, S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd S.D.Y₃ S.D.Y₂ S.centre S.Φ.ρ.ρ₀ K.cb (𝔄 (y * Complex.I)) (S.args (y * Complex.I)) (J (y * Complex.I)) χ₂ (𝒜 (y * Complex.I))
   /-- The second configuration near the old region. -/
   frame : ∀ y ∈ Set.Icc (-1 : ℝ) 1, S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν S.D.Y₂ S.centre.base K.m.C₄₀ S.t₀ S.τ₀ S.ς v₀ A₀ (Bf (y * Complex.I)) (𝒜 (y * Complex.I)) (E (y * Complex.I)) (y₂ (y * Complex.I)) (h (y * Complex.I))
+  /-- Near the boundary of `Y₁` the transformation of the second frame is `k₂`. -/
+  frame_gauge : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ siteNbhd S.D.Y₁ (9 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)), x ∈ siteNbhd S.D.Y₁ᶜ (9 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)) → k₂ (y * Complex.I) x = ((S.v (y * Complex.I)).pieceFrames S.D (pieceParameterLine S.s (y * Complex.I))).second.gauge x
   /-- The values at the real centre. -/
   Bc : FlowBase N C.toScales
   yc₃ : Form1 N C.size
@@ -87,7 +91,7 @@ structure SecondLink (S : OperationFamily G K T f c ϖ a C n) where
   input_centre : S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre S.t₀ S.τ₀ S.ς Bc 0 S.centre.arguments yc₃ kc₃ Jc
   gauge_centre : kc₂ = fun x ↦ hc (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * υc (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * (gc₂ x)⁻¹
   real_centre : (∀ b ∈ bondsIn S.setting₂.X, Jc.config b.1 b.2 ∈ G.carrier ∧ yc₂ b.1 b.2 ∈ G.lie) ∧ ∀ y ∈ S.setting₂.Y, kc₂ y ∈ G.carrier
-  profile_centre : S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd S.D.Y₃ S.D.Y₂ S.D.Y₁ S.centre S.Φ.ρ.ρ₀ K.cb 0 S.centre.arguments Jc kc₂ χ₂ 𝒜c
+  profile_centre : S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd S.D.Y₃ S.D.Y₂ S.centre S.Φ.ρ.ρ₀ K.cb 0 S.centre.arguments Jc χ₂ 𝒜c
   frame_centre : S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν S.D.Y₂ S.centre.base K.m.C₄₀ S.t₀ S.τ₀ S.ς v₀ A₀ Bc 𝒜c Ec yc₂ hc
 
 /-- The second link at the members of the family. -/
@@ -105,9 +109,39 @@ theorem SecondLink.form_eq {S : OperationFamily G K T f c ϖ a C n} (L : S.Secon
 /-- The second link of an operation exists. -/
 theorem nonempty_secondLink (S : OperationFamily G K T f c ϖ a C n) : Nonempty S.SecondLink := by
   obtain ⟨Zr, h₀, v₀, u₀, A₀, θ, χ₂, Bf, 𝔄, y₃, 𝒜, y₂, J, E, k₃, h, υ, g₂, k₂, HZ, Hk, H, Hp, Hr, Bc, yc₃, 𝒜c, yc₂, Jc, Ec, kc₃, hc, υc, gc₂, kc₂, Hc, Hi, Hk', Hc₁, Hc₂, Hpc, Hfc⟩ := S.hv.second S.D S.hD S.s S.hs_mem
-  exact ⟨{ Zr := Zr, h₀ := h₀, v₀ := v₀, u₀ := u₀, A₀ := A₀, θ := θ, χ₂ := χ₂, Bf := Bf, 𝔄 := 𝔄, y₃ := y₃, 𝒜 := 𝒜, y₂ := y₂, J := J, E := E, k₃ := k₃, h := h, υ := υ, g₂ := g₂, k₂ := k₂, centre_le := HZ, profile := fun y hy ↦ (Hp y hy).1, frame := fun y hy ↦ (Hp y hy).2, gauge_eq := Hk, gauge_centre := Hk',
+  exact ⟨{ Zr := Zr, h₀ := h₀, v₀ := v₀, u₀ := u₀, A₀ := A₀, θ := θ, χ₂ := χ₂, Bf := Bf, 𝔄 := 𝔄, y₃ := y₃, 𝒜 := 𝒜, y₂ := y₂, J := J, E := E, k₃ := k₃, h := h, υ := υ, g₂ := g₂, k₂ := k₂, centre_le := HZ, profile := fun y hy ↦ (Hp y hy).1, frame := fun y hy ↦ (Hp y hy).2.1, frame_gauge := fun y hy ↦ (Hp y hy).2.2, gauge_eq := Hk, gauge_centre := Hk',
            near := fun y hy ↦ (H y hy).1, input_centre := Hi, analytic := fun y hy ↦ ⟨(H y hy).2.1, (H y hy).2.2.1, (H y hy).2.2.2⟩, real := Hr.mono fun _ hx ↦ hx.2, Bc := Bc, yc₃ := yc₃, 𝒜c := 𝒜c, yc₂ := yc₂, Jc := Jc, Ec := Ec, kc₃ := kc₃, hc := hc, υc := υc, gc₂ := gc₂, kc₂ := kc₂,
            output_centre := Hc, real_centre := ⟨Hc₁, Hc₂⟩, profile_centre := Hpc, frame_centre := Hfc }⟩
+
+/-- The points of the family have the third field (Core, `prop:chain-membership`(iii)). -/
+abbrev HasThirdField (S : OperationFamily G K T f c ϖ a C n) : Prop :=
+  S.Φ.IsThirdFamily S.A S.𝒟 (Real.exp K.κ₁) K.ν K.cb S.t₀ S.v
+
+/-- **The second link with the third field**, whose boundary field has the profile of the layers in the gauge `k₂` (Core, `eq:boundary-field-condition`). -/
+structure ThirdLink (S : OperationFamily G K T f c ϖ a C n) extends S.SecondLink where
+  third : S.HasThirdField
+  third_le : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.ℓ.ord_le).unionSites S.D.Y₂)).Y, x ∈ siteNbhd S.D.Y₁ 1 → x ∈ siteNbhd S.D.Y₁ᶜ (7 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)) →
+    unitNorm ((SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.ℓ.ord_le).unionSites S.D.Y₂)).X S.centre.base).extend 1).toConfig (AdF1 (fun x ↦ (k₂ (y * Complex.I) x)⁻¹) (S.args (y * Complex.I)).form₁) ((S.A.h𝒳.thirdSetting S.A.𝔫.toBoundaryParams S.A.hL S.D.Y₁).D.spacingAt x) x +
+      (S.A.h𝒳.thirdSetting S.A.𝔫.toBoundaryParams S.A.hL S.D.Y₁).unitHolder K.ν.βd ((SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.ℓ.ord_le).unionSites S.D.Y₂)).X S.centre.base).extend 1).toConfig (AdF1 (fun x ↦ (k₂ (y * Complex.I) x)⁻¹) (S.args (y * Complex.I)).form₁) x ≤ K.cb * S.A.h𝒳.layerProfile S.A.hL S.Φ.ρ.ρ₀ x
+
+/-- The second link and the third field give the third link: near the boundary of `Y₁` the transformation of the second frame is `k₂`. -/
+theorem HasThirdField.nonempty_thirdLink {S : OperationFamily G K T f c ϖ a C n} (h : S.HasThirdField) : Nonempty S.ThirdLink := by
+  obtain ⟨L⟩ := S.nonempty_secondLink
+  refine ⟨{ toSecondLink := L, third := h, third_le := fun y hy x hx hx₁ hx₂ ↦ ?_ }⟩
+  have hsc : S.ℓ.toDomainSeq.toDomSeq.sc x ≤ n := S.ℓ.sc_le x
+  have hM : C.L ^ n ≤ C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n := Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _)
+  have hn₀ : 0 < C.L ^ n := pow_pos C.L_pos _
+  have hk (μ : Fin 4) (w : Site C.size) (hw : dinf x w ≤ C.L ^ S.ℓ.toDomainSeq.toDomSeq.sc x + 1) :
+      AdF1 (fun x ↦ (L.k₂ (y * Complex.I) x)⁻¹) (S.args (y * Complex.I)).form₁ μ w = AdF1 (fun x ↦ (((S.v (y * Complex.I)).pieceFrames S.D (pieceParameterLine S.s (y * Complex.I))).second.gauge x)⁻¹) (S.args (y * Complex.I)).form₁ μ w := by
+    have hpow : C.L ^ S.ℓ.toDomainSeq.toDomSeq.sc x ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos hsc
+    rw [dinf_comm] at hw
+    obtain ⟨u, hu, hxu⟩ := mem_siteNbhd.1 hx₁
+    obtain ⟨u', hu', hxu'⟩ := mem_siteNbhd.1 hx₂
+    have h₁ := dinf_triangle w x u
+    have h₂ := dinf_triangle w x u'
+    exact congrArg (fun g : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ Ad g⁻¹ ((S.args (y * Complex.I)).form₁ μ w)) (L.frame_gauge y hy w (mem_siteNbhd.2 ⟨u, hu, by omega⟩) (mem_siteNbhd.2 ⟨u', hu', by omega⟩))
+  rw [unitNorm_congr_form fun μ w hw ↦ hk μ w (hw.trans (Nat.le_add_left _ _)), LocalisedSetting.unitHolder_congr_form (𝔖 := (S.A.h𝒳.thirdSetting S.A.𝔫.toBoundaryParams S.A.hL S.D.Y₁)) hk]
+  exact h.profile S.D S.hD S.s S.hs_mem y hy x hx hx₁ hx₂
 
 end OperationFamily
 

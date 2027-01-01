@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.OperationLayerRatio
+public import CoreLean.WilsonLoop.Core.OuterOperationCharts
 public import CoreLean.WilsonLoop.Core.OuterRowSizes
 public import CoreLean.WilsonLoop.Core.OuterStageComparison
 public import CoreLean.WilsonLoop.Core.OuterSurfaceData
@@ -29,7 +30,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-- **The rows next to the old region** (Core, `prop:third-configuration`, "The other bonds"): in a component `X` of an operation there is a transformation `g_s`, which is within `β2^{-(n-h)}ρ_{0,h} + Dε_n` of `1` at the points of the determining set of the second link outside `𝒲₂` within `5M_ca_h` of it, such that on the bonds
 of the layers `i < h` there the averages of the third configuration are those of the second one in the gauge `g_s`, up to rows of the size `β2^{-(n-i)}ρ_{0,i} + Dε_n`. -/
-theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {β : OperationConstants G B → ℝ} (hβ : ∀ K, 0 < β K) : ∃ D : OperationConstants G B → ℝ, (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ S.SecondLink →
+theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {β : OperationConstants G B → ℝ} (hβ : ∀ K, 0 < β K) : ∃ D : OperationConstants G B → ℝ, (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ S.ThirdLink →
     ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X ∈ S.ξ.treated, (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.D.Y₁ → ∃ gs : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
       (∀ z ∈ (C.pi S.n S.ℓ.ord_le).unionSites X \ S.ℓ.chainNbhd S.ops S.ξ.treated 2, z ∈ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (5 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old)) →
         SmallFieldBlocks.bc (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).toDomSeq z = z → ∃ l ∈ G.lieC, ‖l‖ ≤ β K * (2⁻¹ ^ (n - S.old) * S.Φ.ρ.ρ₀ S.old) + D K * a.ε n ∧ gs z = expU (Complex.I • l)) ∧
@@ -169,7 +170,7 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
     rw [S.h𝔫]
     exact S.hmean
   have he : 1 ≤ S.A.𝔫.toBoundaryParams.eMc := S.A.𝔫.one_le_eMc
-  have hg : S.A.IsPieceGeometry := (S.hv.chain 0 ⟨by norm_num, by norm_num⟩).geometry
+  have hg : S.A.IsPieceGeometry := S.hv.geometry
   have hpst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
   obtain ⟨hD₁, hD₁₂, -, -, hD₂c, -, -⟩ := hg.outerStageDomains (D := S.D) hpst
   obtain ⟨-, he₁, hgr⟩ := hg.outerStageCollars S.hY₁ (D := S.D) hpst
@@ -179,7 +180,7 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
   have hXs : (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.Y₂ := hXY.trans (hD₁.le.trans hD₁₂)
   have hXY₂ : X ⊆ S.D.Y₂ := (C.pi S.n S.ℓ.ord_le).unionSites_subset_unionSites.1 hXs
   obtain ⟨-, -, -, -, -, hreg₁, hcen₁⟩ := (S.hcentre S.D S.hD).1
-  have hcomp := S.hv.component S.D S.hD y hy X (mem_componentsIn.2 ⟨hX, hXY⟩) hX
+  have hcomp := S.hv.component S.D S.hD y hy X (mem_componentsIn.2 ⟨hX, hXY.trans (hD₁.le.trans hD₁₂)⟩) hX
   rw [S.hnb] at hcomp
   rw [K.hKd] at hcomp hcen₁
   rw [← hz] at hcomp O I hfrm ⊢
@@ -259,7 +260,7 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
     exact mul_le_mul_of_nonneg_left (by linarith only [hε₀]) k₄
   have hnearq (x : Site C.size) (hx : x ∈ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (10 * C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old)) : S.setting₂.linkSource K.ν.rate K.ν.βd S.realField (L.flow z).move (L.flow z).exponent x ≤ q := by
     rw [hz]
-    exact (((hsrc L x).2 hx).1 y hy).trans (hw₀ ▸ hw₀q)
+    exact (((hsrc L.toSecondLink x).2 hx).1 y hy).trans (hw₀ ▸ hw₀q)
   have hfr := hfrm.frame θ' hθ' (u / (K.m.C₄₀ + 1)) q (by
     have h₁ : K.m.C₄₀ * (u / (K.m.C₄₀ + 1)) ≤ u := by
       rw [← mul_div_assoc, div_le_iff₀ (hC₄₀ K)]
@@ -273,7 +274,7 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
       field_simp
       norm_num
     rw [h₃]
-    norm_num) (fun x _ ↦ by rw [hz]; exact (hsrc L x).1.1 y hy) (fun x _ hx ↦ hnearq x hx)
+    norm_num) (fun x _ ↦ by rw [hz]; exact (hsrc L.toSecondLink x).1.1 y hy) (fun x _ hx ↦ hnearq x hx)
   -- the sizes next to `𝒲₂`
   have haSc : (S.op n).aStar ≤ c₁ := (S.hop.aStar_eq n).trans_le (haS.trans (min_le_left _ _))
   have haS₁ : (S.op n).aStar ≤ 1 := (S.hop.aStar_eq n).trans_le (haS.trans (min_le_right _ _))

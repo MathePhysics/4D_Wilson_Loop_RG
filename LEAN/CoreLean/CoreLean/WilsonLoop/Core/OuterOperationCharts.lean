@@ -34,7 +34,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {B : O
 open OperationFamily
 
 /-- **The charts of the family** (Core, `def:chain-pair`, `lem:third-exists`): the data of the second and the third link are moves of those of the centres, and the second configuration has charts over the gauge field of the centre. -/
-theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ L : S.SecondLink,
+theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ L : S.ThirdLink,
     ∀ Ω : ℕ → Set (Tor (ellT S.Φ.D₀.toSeqDom.L S.Φ.D₀.toSeqDom.mT)), (∀ i, Ω i = C.toScales.toTorus (S.ℓ.Ω i)) → ∀ TX : Set (Tor (ellT S.Φ.D₀.toSeqDom.L S.Φ.D₀.toSeqDom.mT)), TX = C.toScales.toTorus S.pairSites₂ → ∃ (U₀ : GField G C.size) (Bf : ℂ → Form1 N C.size),
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), G.IsMoveOn (S.seq.layerBonds i hi ∩ C.bondsWithin i hi S.sites) (S.link.data.toComplex i) (ϑ K) (S.ℓ.toDomainSeq.linkData (S.centre.pairLabelData S.ops S.ξ.treated (S.args (y * Complex.I)) S.D.Y₁) (S.args (y * Complex.I)).form₁ (S.config₂ (y * Complex.I)) i)) ∧
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), G.IsMoveOn ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi ∩ C.bondsWithin i hi (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport))) ((S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre).data.toComplex i) (ϑ K) (outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args (y * Complex.I)).cutReference (S.args (y * Complex.I)).config) (S.args (y * Complex.I)).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args (y * Complex.I))) i)) ∧
@@ -130,7 +130,7 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
   have hn : n ≤ C.k := S.ℓ.ord_le
   have hL : 28 ≤ C.L := S.A.hL
   have h𝔫 := S.minimiserSetting hM
-  have hg : S.A.IsPieceGeometry := (S.hv.chain 0 ⟨by norm_num, by norm_num⟩).geometry
+  have hg : S.A.IsPieceGeometry := S.hv.geometry
   have hpst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
   obtain ⟨hD₁, hD₁₂, hD₂₃, hD₃, hYu₂, -, -⟩ := hg.outerStageDomains (D := S.D) hpst
   obtain ⟨-, he₁, hgr⟩ := hg.outerStageCollars S.hY₁ (D := S.D) hpst
@@ -202,7 +202,8 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
     exact Complex.continuous_ofReal.tendsto' (0 : ℝ) (0 : ℂ) Complex.ofReal_zero
   -- the forms of the links
   have hTB : bondsIn S.outerSites ⊆ bondsIn (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) := bondsIn_mono (Finset.inter_subset_inter_right hY₁₂)
-  obtain ⟨hform, hformr, hform₂⟩ := S.hv.form S.D S.hD S.s S.hs_mem
+  obtain ⟨hform, hformr⟩ := L.third.form S.D S.hD S.s S.hs_mem
+  have hform₂ := S.hv.second_form S.D S.hD S.s S.hs_mem
   -- the transformations and the moves along the family
   have hnear (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) := (L.near y hy).self_of_nhds
   have hF₁ (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : ∀ b ∈ bondsIn S.outerSites, (S.args (y * Complex.I)).form₁ b.1 b.2 ∈ G.lieC ∧ S.ℓ.toDomainSeq.spacingAt b.2 * ‖(S.args (y * Complex.I)).form₁ b.1 b.2‖ ≤ s :=
@@ -293,7 +294,7 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
   -- the cells of a bond of the third link
   have hcells (i : ℕ) (hi : i ≤ C.k) (b : Fin 4 × Site (C.cellNum i)) (hb : b ∈ S.seq.layerBonds i hi ∩ C.bondsWithin i hi S.sites) : C.bondCells hi b ⊆ S.setting₂.X :=
     (G₁ i hi b (Finset.mem_inter.1 hb).1 (Scales.mem_bondsWithin.1 (Finset.mem_inter.1 hb).2).1 (Scales.mem_bondsWithin.1 (Finset.mem_inter.1 hb).2).2).trans hSX
-  refine ⟨S.base₂.extend 1, Bf, fun y hy i hi ↦ (hthird y hy i hi).2.mono subset_rfl hsϑ₂, fun y hy i hi ↦ ?_, fun y hy i hi b hb hbℓ ↦ ?_, S.hv.joint_real S.D S.hD S.s S.hs_mem, hBf.mono hsF, fun y hy i hi b hb ↦ ⟨?_, fun hbℓ ↦ ⟨q, ?_, ?_⟩, fun hbℓ _ ↦ ⟨fun X hX hbX ↦ ?_, fun _ ↦ ⟨?_, ?_, ?_⟩⟩⟩⟩
+  refine ⟨S.base₂.extend 1, Bf, fun y hy i hi ↦ (hthird y hy i hi).2.mono subset_rfl hsϑ₂, fun y hy i hi ↦ ?_, fun y hy i hi b hb hbℓ ↦ ?_, L.third.joint_real S.D S.hD S.s S.hs_mem, hBf.mono hsF, fun y hy i hi b hb ↦ ⟨?_, fun hbℓ ↦ ⟨q, ?_, ?_⟩, fun hbℓ _ ↦ ⟨fun X hX hbX ↦ ?_, fun _ ↦ ⟨?_, ?_, ?_⟩⟩⟩⟩
   · -- the second link
     obtain ⟨O, I, -, -⟩ := hnear y hy
     have hT₂ : S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) ⊆ S.setting₂.X := fun _ hx ↦ hY₂X (Finset.mem_inter.1 hx).1 (Finset.mem_inter.1 (Finset.mem_inter.1 hx).2).2
@@ -313,7 +314,7 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
       (s := s) O.firstFrame O.frame (fun x hx ↦ I.norm_gauge_le x (Finset.mem_inter.1 hx).1) (fun b hb ↦ (hform₂ y hy b hb).imp_right fun h ↦ h.trans hts) L.output_centre.firstFrame hfc (fun x hx ↦ L.input_centre.norm_gauge_le x (Finset.mem_inter.1 hx).1) hC₂₈ hς₀ (mul_nonneg hC₂₈ (mul_nonneg (Nat.cast_nonneg _) hς₀)) (hLt.trans hsc₁) hts
       (by linarith only [q₃, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]) (by linarith only [q₁, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅, show K.m.C₂₈ * (S.ς + S.ς) = 2 * (K.m.C₂₈ * S.ς) by ring]) (by linarith only [q₄, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]) hsc₁ i hi).mono subset_rfl hsϑ₁
   · -- the data of the label are holomorphic
-    have h₁ := (S.hv.joint S.D S.hD S.s S.hs_mem y hy i hi b hb).1
+    have h₁ := (L.third.joint S.D S.hD S.s S.hs_mem y hy i hi b hb).1
     have h₂ : AnalyticAt ℂ (fun z : ℂ ↦ (pieceParameterLine S.s z, z)) ((y : ℂ) * Complex.I) := (AnalyticAt.pi fun j ↦ AnalyticAt.pi fun a ↦ analyticAt_pieceParameterLine S.s _ j a).prod analyticAt_id
     refine (AnalyticAt.comp_of_eq (f := fun z : ℂ ↦ (pieceParameterLine S.s z, z)) (x := (y : ℂ) * Complex.I) h₁ h₂ rfl).congr (.of_forall fun z ↦ ?_)
     exact congrArg Units.val (DomainSeq.linkData_of_mem hi hbℓ)
@@ -328,7 +329,7 @@ theorem forSmall_outerCharts (B : OperationBase G) (Q : OuterConstants) {ϑ : Op
     have hdX : d ∈ bondsIn S.setting₂.X := bondsIn_mono (hcells i hi b hb) hd
     by_cases hdp : d ∈ bondsIn S.pairSites₂
     swap
-    · exact Or.inr (SecondLink.argument_eq_realField S L hy hdX hdp)
+    · exact Or.inr (SecondLink.argument_eq_realField S L.toSecondLink hy hdX hdp)
     refine Or.inl ⟨(cast_mem_bondsOf_fineSet_iff (hTX ▸ S.Φ.D₀.ef_preimage_toTorus S.pairSites₂)).2 hdp, ?_⟩
     have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds (S.ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hbℓ
     have hp₀ : S.p.Ω 0 = Set.univ := by
