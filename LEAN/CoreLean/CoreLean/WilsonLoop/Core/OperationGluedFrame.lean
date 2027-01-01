@@ -34,7 +34,7 @@ Core, `lem:glued-admissible`, `lem:cut-source-size`: for small couplings the pai
 
 open Finset Metric
 
-open scoped Matrix.Norms.L2Operator CoreLean.WilsonLoop.Label
+open scoped Matrix.Norms.L2Operator Topology CoreLean.WilsonLoop.Label
 
 noncomputable section
 
@@ -44,9 +44,9 @@ open Cubes Label Label.TermPieceChain Label.AreSmallOld Lattices SeqDom PairConc
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-- **The second configuration of an operation has its values in `G^c`** (Core, `prop:second-configuration`, `lem:minimiser-function`), for a small number `ε` of the bases and a large block size `M_c`. -/
-theorem OperationFamily.SecondLink.config₂_mem_complexified [ConnectedSpace G.carrier] {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} {S : OperationFamily G K T f c ϖ a C n} (L : S.SecondLink) (hMc : B.Kₘ.R₂ * B.Kₘ.M₁ ≤ B.L ^ K.eMc)
-    (hε : (|B.Kd.B₆| + 1) * (|B.Kd.Cd| + 1) * K.nb.ε ≤ secondLinkRadius B.hr B.hG B.L) (hne : S.A.D.Nonempty) {y : ℝ} (hy : y ∈ Set.Icc (-1 : ℝ) 1) (μ : Fin 4) (x : Site C.size) : S.config₂ ((y : ℂ) * Complex.I) μ x ∈ G.complexified := by
+/-- **The second configuration of an operation has its values in `G^c`** (Core, `prop:second-configuration`, `lem:minimiser-function`), at the members of the family near a point of the segment, for a small number `ε` of the bases and a large block size `M_c`. -/
+theorem OperationFamily.SecondLink.eventually_config₂_mem_complexified [ConnectedSpace G.carrier] {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} {S : OperationFamily G K T f c ϖ a C n} (L : S.SecondLink) (hMc : B.Kₘ.R₂ * B.Kₘ.M₁ ≤ B.L ^ K.eMc)
+    (hε : (|B.Kd.B₆| + 1) * (|B.Kd.Cd| + 1) * K.nb.ε ≤ secondLinkRadius B.hr B.hG B.L) (hne : S.A.D.Nonempty) {y : ℝ} (hy : y ∈ Set.Icc (-1 : ℝ) 1) : ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ (μ : Fin 4) (x : Site C.size), S.config₂ z μ x ∈ G.complexified := by
   obtain ⟨r₀, hr₀⟩ : ∃ r₀ : ℝ, r₀ = secondLinkRadius B.hr B.hG B.L := ⟨_, rfl⟩
   rw [← hr₀] at hε
   have hcx : (G.carrier ≤ G.complexified → ∀ {S : Scales}, S.L = B.L → 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e → ∀ (W : Finset (Site S.size)), D.HasCollar W → ∀ (a₀v : ℝ) (Z : MinimiserCentre G S), 0 ≤ a₀v → a₀v ≤ (DomainSeq.exists_minimiserAt_mem_complexified (G := G) B.hr B.hG B.L).choose → 0 ≤ Z.bound → Z.bound * Z.radius ≤ (DomainSeq.exists_minimiserAt_mem_complexified (G := G) B.hr B.hG B.L).choose → ∀ V : ComplexData N S, D.IsMinimiserAtDefined B.hG W a₀v Z V → ∀ (μ : Fin 4) (x : Site S.size), D.minimiserAt B.hG W Z V μ x ∈ G.complexified) :=
@@ -88,8 +88,13 @@ theorem OperationFamily.SecondLink.config₂_mem_complexified [ConnectedSpace G.
     change _ = (S.Y₂ \ S.ℓ.chainNbhd S.ops S.ξ.treated 2) ∩ S.ℓ.linkSupport
     ext z
     simp only [Label.chainOuterRegion, mem_inter, mem_sdiff, mem_compl, and_assoc]
-  exact hcx G.carrier_le_complexified (S := C.toScales) S.hCL hmT S.setting₂.D' hmin.toMinimiserUniquenessHyp.two_mul_L_le (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) (hWY.symm ▸ hmin.hasCollar) K.ν.a₀v (S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre) hν₀ (ha₀v.trans hr₂) hZb₀ (hprod.trans hr₂) _
-    (L.output y hy).secondConfig.isDefined μ x
+  refine (L.near y hy).mono fun z hz μ x ↦ hcx G.carrier_le_complexified (S := C.toScales) S.hCL hmT S.setting₂.D' hmin.toMinimiserUniquenessHyp.two_mul_L_le (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) (hWY.symm ▸ hmin.hasCollar) K.ν.a₀v (S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre) hν₀ (ha₀v.trans hr₂) hZb₀ (hprod.trans hr₂) _
+    hz.1.secondConfig.isDefined μ x
+
+/-- **The second configuration of an operation has its values in `G^c`** (Core, `prop:second-configuration`, `lem:minimiser-function`), for a small number `ε` of the bases and a large block size `M_c`. -/
+theorem OperationFamily.SecondLink.config₂_mem_complexified [ConnectedSpace G.carrier] {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} {S : OperationFamily G K T f c ϖ a C n} (L : S.SecondLink) (hMc : B.Kₘ.R₂ * B.Kₘ.M₁ ≤ B.L ^ K.eMc)
+    (hε : (|B.Kd.B₆| + 1) * (|B.Kd.Cd| + 1) * K.nb.ε ≤ secondLinkRadius B.hr B.hG B.L) (hne : S.A.D.Nonempty) {y : ℝ} (hy : y ∈ Set.Icc (-1 : ℝ) 1) (μ : Fin 4) (x : Site C.size) : S.config₂ ((y : ℂ) * Complex.I) μ x ∈ G.complexified :=
+  (L.eventually_config₂_mem_complexified hMc hε hne hy).self_of_nhds μ x
 
 /-- **The forms of the current of the base on the domain of the second link** (Core, `lem:first-frame-admissible`(i), `lem:second-pair-frame`(iii)), with numbers of at most `10ρ_{0,n} + τ₀` in the units of the new sequence. The base is given on the bonds of the first link only, and the current is read there. -/
 theorem OperationFamily.SecondLink.exists_secondCurrentForms [ConnectedSpace G.carrier] {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} {S : OperationFamily G K T f c ϖ a C n} (L : S.SecondLink) {Cb : ℝ}
