@@ -157,6 +157,8 @@ structure OperationSetting (G : GaugeGroup N) [CompactSpace G.carrier] {B : Oper
   /-- The radii of the rotations, of the boundary fields, and of the anchors (`StepFrame.IsFor`). -/
   hturn : ∀ i, Φ.c.rotationRadius i = a.turnRadius C.k K.cθ i ∧ Φ.c.boundaryFieldRadius i = a.bdFieldRadius C.k K.ch i
   hanchor : ∀ i ≤ C.k, Φ.c.collection.ρ₂ i = K.cρ * (a.α₀ i / f)
+  /-- The plaquettes of the critical gauge fields among the roots are at most the numbers of the regularity (Core, `def:evaluation-pairs`(i), `lem:regular-membership`). -/
+  hαr : ∀ l ≤ C.k, Φ.αr l ≤ Φ.ρ.reg l
   op : ℕ → ROperationParams
   β : ℝ
   M₀ : ℝ
