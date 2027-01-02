@@ -512,6 +512,7 @@ public import CoreLean.WilsonLoop.Core.BoxPair
 public import CoreLean.WilsonLoop.Core.BoxPairBackgroundNear
 public import CoreLean.WilsonLoop.Core.BoxPairBase
 public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
+public import CoreLean.WilsonLoop.Core.BoxPairCentres
 public import CoreLean.WilsonLoop.Core.BoxPairConfigNear
 public import CoreLean.WilsonLoop.Core.BoxPairFormNear
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
@@ -651,6 +652,7 @@ public import CoreLean.WilsonLoop.Core.CentreOuterCover
 public import CoreLean.WilsonLoop.Core.CentreOuterFamily
 public import CoreLean.WilsonLoop.Core.CentreOuterHolder
 public import CoreLean.WilsonLoop.Core.CentreOuterRadii
+public import CoreLean.WilsonLoop.Core.CentredMinimiserCentres
 public import CoreLean.WilsonLoop.Core.CentredMinimiserCommon
 public import CoreLean.WilsonLoop.Core.CentredMinimiserComparison
 public import CoreLean.WilsonLoop.Core.CentredMinimiserFamily
@@ -2854,6 +2856,7 @@ public import CoreLean.WilsonLoop.Core.OperationSeedMeasurable
 public import CoreLean.WilsonLoop.Core.OperationSeedRates
 public import CoreLean.WilsonLoop.Core.OperationSeedRegions
 public import CoreLean.WilsonLoop.Core.OperationSeedTerms
+public import CoreLean.WilsonLoop.Core.OperationSettingOf
 public import CoreLean.WilsonLoop.Core.OperationSizes
 public import CoreLean.WilsonLoop.Core.OperationSources
 public import CoreLean.WilsonLoop.Core.OperationStagePoints
