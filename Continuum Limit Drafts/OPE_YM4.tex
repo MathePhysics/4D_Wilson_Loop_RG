@@ -59,7 +59,7 @@
 \maketitle
 
 \begin{abstract}
-We obtain an asymptotic expansion to arbitrary order for products of renormalised gauge-invariant polynomials in the curvature and its covariant derivatives, allowing Wilson loop insertions on shrinking coordinate polygons. Reflected measurements on one torus determine the coefficients. We estimate the remainder at variable distances in finite volume and in the common periodic limits, and give applications to factorisation, connected functions, and one Dyson--Schwinger insertion. At an isolated intersection we renormalise the space of colour contractions. Conversely, we recover local fields from self-intersecting Wilson loops by shrinking a second lobe. We compute the leading change of normalisation at corners and intersections and the full mixing matrix of the quadratic curvature fields modulo constants. In particular we find nonzero off-diagonal entries both for the two contractions at a crossing and for the electric and magnetic energy densities.
+We obtain an asymptotic expansion to arbitrary order for products of renormalised gauge-invariant polynomials in the curvature and its covariant derivatives, allowing Wilson loop insertions on shrinking coordinate polygons. Reflected measurements on one torus determine the coefficients. We estimate the remainder at variable distances in finite volume and in the common periodic limits, and prove asymptotic associativity on finite trees of separated scales. We give applications to connected functions and a Dyson--Schwinger insertion. At an isolated intersection we renormalise the space of colour contractions. Conversely, we recover local fields from self-intersecting Wilson loops by shrinking a second lobe. We compute the leading change of normalisation at corners and intersections and the full mixing matrix of the quadratic curvature fields modulo constants. The resulting evolution gives the logarithmic factors in the weight-four coefficients of shrinking loops and in the identity coefficient for products of quadratic fields.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -91,7 +91,7 @@ To see where the estimate comes from, let us follow the two squares as the latti
 
 Towards this end we use the construction of the Wilson loop functions in the Core~\cite{C}, the Supplement~\cite{S}, and the finite- and infinite-volume papers~\cite{W,I}, together with the construction of the polynomial fields~\cite{P}. We refer to these papers as C, S, W, I, and P, respectively. The estimate for one shrinking contour in \cite[Sections~24.3 and 24.4]{P} already exhibits the decay of the error after matching finitely many polynomial fields. For a product we have to compare the entire joint insertion on different periods before we can make this match.
 
-An intersection raises an additional question. The same four strands can form two loops with a common point or a single loop passing twice through that point. To expand either observable we keep the colour indices open at the intersection and determine a matrix acting on the possible contractions. Conversely, by allowing a second lobe to shrink more rapidly than the first, we can use self-intersecting loops to represent the fields on the right of \eref{eq:formal}. These are the two uses of a crossing in Theorems~\ref{thm:crossing} and~\ref{thm:graphoutput}. Whether a crossing actually mixes the two contractions is a further question. We compute the first change on moving the subtraction scale in Theorem~\ref{thm:vertexgamma}. For the local fields the analogous calculation, Theorem~\ref{thm:quadraticmix}, requires comparing a single insertion with a sum over the sites of a block.
+An intersection raises an additional question. The same four strands can form two loops with a common point or a single loop passing twice through that point. To expand either observable we keep the colour indices open at the intersection and determine a matrix acting on the possible contractions. Conversely, by allowing a second lobe to shrink more rapidly than the first, we can use self-intersecting loops to represent the fields on the right of \eref{eq:formal}. These are the two uses of a crossing in Theorems~\ref{thm:crossing} and~\ref{thm:graphoutput}. Whether a crossing actually mixes the two contractions is a further question. We compute the first change on moving the subtraction scale in Theorem~\ref{thm:vertexgamma}. For the local fields the analogous calculation, Theorem~\ref{thm:quadraticmix}, requires comparing a single insertion with a sum over the sites of a block. We use the two calculations together in Section~\ref{sec:changeope}. When the geometry itself shrinks, the leading coefficients also depend on the area tensor of the contour, as we show in Theorem~\ref{thm:arealog}. Theorem~\ref{thm:quadraticidentity} gives the corresponding short-distance limit for products of quadratic fields. For instance the reflected two-point functions of the energy sum and difference have respective leading orders $t^{-8}(\log(1/t))^{-2}$ and $t^{-8}$ at separation $t$.
 
 Fr\"ob and Holland~\cite{FH} obtained the short-distance expansion for gauge-invariant composite fields in Euclidean Yang--Mills theory to arbitrary order in perturbation theory. For small Wilson loops, Berenstein, Corrado, Fischler, and Maldacena~\cite{BCFM} studied the expansion in the large-$N$, large 't~Hooft coupling limit of the supersymmetric theory. The average plaquette in pure $SU(3)$ theory is the subject of \cite{BBP}. Here we keep the renormalised coupling fixed and expand the continuum correlations of the Wilson measure in the separation. In particular, we retain the full scale dependence of the coefficient of the identity.
 
@@ -594,7 +594,7 @@ The fixed witness matrix gives the same bound with the measured coefficients. Th
 
 \section{Factorisation, Cumulants, and the Dyson--Schwinger Equation}\label{sec:applications}
 
-The bound in a variable cell allows us to expand part of a product while the other insertions are themselves approaching the centre. We first compare the resulting coefficients with a direct measurement of the whole product. For a connected correlation we shall have to count the weights of several outputs together. An analogous question arises for an equation insertion, where derivatives of the test function carry part of the weight.
+The bound in a variable cell allows us to expand part of a product while other insertions are themselves approaching the centre. We shall retain the weight of the final field when we compare successive expansions, first for two scales and then for a finite tree of clusters. For a connected correlation we have to count the weights of several outputs together. An analogous question arises for an equation insertion, where derivatives of the test function carry part of the weight.
 
 \subsection{Successive Expansions at Two Scales}\label{sec:factor}
 
@@ -640,6 +640,87 @@ for the measurement of the first matched difference times $Z_R$.
 
 Finally \eref{eq:calibration} changes the first coefficients by at most $C_\eta\rho^{D+1-\sigma_X-\eta}$ in upper limit. By \eref{eq:ope} the corresponding measurements of $\Phi_i(0)Z_R$ cost at most $C_\eta R^{a-d_i-\sigma_Z-\eta}$. Since $d_i\leq D$ and $R\leq 1$, their products satisfy the required bound. Taking $2\eta<\epsilon$ proves \eref{eq:factor}.
 \end{proof}
+
+\subsection{Associativity on a Finite Tree}\label{sec:trees}
+
+Consider two pairs of points. If the distances within the pairs are $r$ and $s$ and the two pairs are a distance $R$ apart, we would like to expand both pairs before treating the product at scale $R$. We should not have to decide which of $r$ and $s$ is smaller. There is a further difficulty with iterating Theorem~\ref{thm:factor}. At the scale of one pair the other need not satisfy any fixed lower bound on its internal separation in units of $R$.
+
+Use a finite rooted tree with root $o$. Each internal vertex $v$ has a centre $x_v$ and a radius $r_v$, with $r_o$ small. A leaf is an original point or an admissible Wilson loop insertion as in Theorem~\ref{thm:ope}. The children of $v$ are represented by the positions of its point leaves, the curves of its contour leaves, and the centres of its internal children. These representatives lie within $A r_v$ of $x_v$ and are at mutual distances at least $c r_v$. A contour leaf has the form $x_v+r_v C$ of Section~\ref{sec:intro}. For each nonroot internal vertex put
+\begin{equ}
+    \lambda_v=\frac{r_v}{r_{p(v)}}\leq \lambda_*<1\;,
+\end{equ}
+where $p(v)$ is the parent. For each fixed tree, output, choice of orders and loss $\epsilon$, take $\lambda_*$ sufficiently small in terms of the geometry and the grid choices in the proof. In particular the whole lists belonging to distinct children are separated by at least $c r_v/2$. For contours use the native scales and a common grid origin. Require the centre of each subtree containing contours to be a site of its joining grid. For points alone the centres and radii can vary continuously. Each internal vertex has at least two children, except that a single contour may itself be expanded at a vertex. No ordering between different branches is assumed.
+
+Let $V$ consist of the internal vertices and let $\sigma_v$ be the weight sum of the point leaves attached \emph{directly} to $v$. Thus each input weight occurs once. Give each $v\ne o$ in $V$ a truncation $D_v$. For a choice of indices $a_v$ with $d_{a_v}\leq D_v$ and $a_o=b$, let $Y_v$ consist of the direct leaves at $v$ and the fields $\Phi_{a_w}(x_w)$ at the internal children $w$ of $v$. Define
+\begin{equ}[eq:treesum]
+    C_{\mathcal T}^b=
+      \sum_{(a_v)_{v\ne o}}\prod_{v\in V} C^{a_v}_{Y_v;x_v}\;,\qquad
+    W_\epsilon=\prod_{v\in V} r_v^{-\sigma_v-\epsilon}\;.
+\end{equ}
+Every factor in \eref{eq:treesum} is a one-scale measurement. Write $X$ for the product of the original leaves.
+
+\begin{theorem}\label{thm:trees}
+For every fixed tree, output $b$, set of truncations, and $\epsilon>0$,
+\begin{equ}[eq:treeremainder]
+    \left|C^b_{X;x_o}-C^b_{\mathcal T}\right|
+       \leq C_\epsilon r_o^{d_b} W_\epsilon
+                       \sum_{v\in V\setminus\{o\}}\lambda_v^{D_v+1}\;.
+\end{equ}
+If also the root is expanded through $D_o$, then for fixed separated point spectators $Y$ outside the cluster,
+\begin{equ}[eq:treemoment]
+    \left|S(XY)-\sum_{d_b\leq D_o}C^b_{\mathcal T}S(\Phi_b(x_o)Y)\right|
+       \leq C_{\epsilon,Y} W_\epsilon
+        \left(r_o^{D_o+1}+\sum_{v\in V\setminus\{o\}}\lambda_v^{D_v+1}\right)\;.
+\end{equ}
+The constants are uniform under the stated bounds. We fix the tree and hence the number of changes of the marked lists before choosing the common block. For two trees we make the finite choices for both at once.
+\end{theorem}
+
+We first give two details about intermediate marks. The first concerns the cost of carrying an unexpanded branch. The second concerns a subtraction about a centre which need not be retained on the grid of its parent.
+
+\begin{proof}
+We take $x_o$ as origin, translating by its rounded microscopic position in the case of points alone. If there are contours, a translation by $x_o$ preserves all grids at least as fine as the root join. Choose a common word length $k_0$ in the moving-root estimates of Lemma~\ref{lem:incoming} for the finitely many weights used below, and put $H=M^{k_0}$. Take the joining indices $q_v$ on this subprogression with $B\leq r_v/h_{q_v}\leq H B$. We may make the successive joining grids on any branch distinct by reducing $\lambda_*$. Round the roots as in \cite[Section~18]{P}. At a join we connect the current roots to the new root by paths of bounded length in that grid. This bound may depend on $H,B,A$. If there are several joins on a grid, the selections use disjoint groups of labels and commute on the exponential. Contours remain open until their own join.
+
+\emph{Unexpanded branches.} For a single mark which has already been formed, use the moving calculation of \cite[ll.~2484--2512]{P} with weight bound three. Its only reading is the constant. One may take the section to be the constant itself, since a constant factors out of the integration and the controls vanish on it. For $F=c_0 1+e$ with zero reading on $e$, the word estimate gives
+\begin{equ}
+    \|e'\|\leq a\|e\|\;,\qquad |c'_0-c_0|\leq C\|e\|\;,\qquad a<1\;.
+\end{equ}
+The total cost up to the next join is therefore bounded by $C'(|c_0|+\|e\|)$ independently of the number of words. At the first join use Lemma~\ref{lem:incoming} on the points and the bounded contour units of \eref{eq:unit}. At every subsequent join apply \eref{eq:groupnorm} and the preceding bound. Thus a subtree has unit at most the product of $r_u^{-\sigma_u-\eta}$ over its internal vertices, up to a fixed factor, for any $\eta>0$. We denote this unit by $U_v$.
+
+We spell out the period estimate for this induction. Divide each mixed entry by the units of the current labels which it contains. Between changes the ratio of consecutive units per label is bounded. The separation needed for \eref{eq:cross} is that of the current representatives. On every interval of grids it is bounded below, up to rounding, by the minimum separation at its next join in units of the current mesh. Thus the exponential is gained anew on each output. For a remote copy use the separation of the whole configuration instead. At a selection the bound for a difference of lists is obtained from \eref{eq:groupnorm} by distinguishing one factor. Unselected intervals, including those of a larger contour, are summed by incidence at that factor. Over $l$ ordinary steps to the next change, with period $N$ in units of the last grid, an incoming discrepancy $E$ consequently costs at most
+\begin{equ}
+    C_0^l E+C_1\sum_{i=0}^{l-1} C_0^i e^{-c_1 M^i N}\;.
+\end{equ}
+At the start of this interval $E\leq C e^{-c M^l N}$ by the preceding comparisons. Hence the last bound is $C'e^{-c'N}$, as in \eref{eq:imagesum}. The finite changes of rates are chosen as in \eref{eq:slack}, reserving one further lower pair of rates each time a path is closed. These estimates justify the induction also on a reflected array. In particular, matching at the root through $d_b-1$ for $d_b>0$, or using the raw estimate for $d_b=0$, bounds its measurement by $C_\eta U_o r_o^{d_b-\eta}$, by the argument after \eref{eq:secondunit}. This use of the root estimate applies to signed lists as well, provided their isolated unit and earlier geometric allowances have been established.
+
+\emph{Moving a measured remainder.} Let $V_0$ be the one-scale list at a vertex $v$ when its children have already been replaced. Its point weight sum is $m$, including the chosen child labels. Write $r=r_v$, $R=r_{p(v)}$, $D=D_v$, and $U=C_\eta r^{-m-\eta}$, increasing the loss by a fixed multiple of $\eta$ when multiplying finitely many bounds. We claim that the difference $R_D(V_0)$ can be used at the parent with unit at most
+\begin{equ}[eq:treeunit]
+    C_\eta U R^{-\eta}(r/R)^{D+1}\;.
+\end{equ}
+For this purpose put $s=D+1$. First subtract through $s$. On the joining grid the signed insertion has unit $U$. Indeed the coefficient of a field of weight $d\leq s$ costs $C_\eta r^{d-m-\eta/2}$ by \eref{eq:ope}, and the field there costs $C_\eta r^{-d-\eta/2}$ by Lemma~\ref{lem:incoming}. Use \eref{eq:joined} on the original product. Use one variable for the alternatives, with the actual measured coefficients. Follow this isolated mark towards a fixed sufficiently fine end $f$ by the moving words for $s$. Write $k=(q_v-f)/(nk_0)$, taking $f$ on the same progression. The inverse and complementary factors can be taken to be
+\begin{equ}
+    b=H^{s+1/6}\;,\qquad a=H^{-s-1/3}\;,\qquad ab<1\;,
+\end{equ}
+by \cite[ll.~2493--2512]{P}. Thus the complementary error at the end costs $C U a^k$.
+
+For the physical reading at the end we use the exterior tests of \cite[ll.~1173--1191, 1283--1288]{P}. Write $T_*=N_f h_f$ for their auxiliary period, with $N_f\asymp (\log f)^8$ as in \cite[l.~1175]{P}. We give the argument since the centres of different branches need not have the same rounding history. Centre the exterior slab on the last rounded site. The displacement is $O(h_f)$, inside its fixed margin. The tests have bounded representatives on the original lattice supported outside the slab. By Corollary~\ref{cor:measured} at order $s$ their values on the difference are $O_f(U r^{s+1})$ in cutoff upper limit. Indeed one encloses the list in a smaller fixed cell and uses the time buffers of \cite[ll.~1431--1442]{P}. On the fixed auxiliary period of the exterior test, even when smaller than $T_0$, shortening to this cell has bounded pressure cost by the same fixed-period comparison. The matched vector in Proposition~\ref{prop:local} is computed on the cover and the calibration change \eref{eq:calibration} is numerical. Thus this use of the cell estimate does not require choosing new coefficients on the auxiliary period.
+
+For the application of the exterior estimate let $p_k$ denote the unknown last reading. Solving backwards as in \eref{eq:backward} bounds the history $d$ words earlier by $C R_0^d(|p_k|+U a^k)$ with $R_0>\max(b,a^{-1})$. At the joining grid this allowance dominates $U$, and it extends to the earlier separate histories by increasing $R_0$. To see the period estimate in these units, put $W=|p_k|+Ua^k$. At the join $R_0^k W\geq U$. Hence the discrepancy divided by $R_0^k W$ is at most $C\exp(-cH^kN_f)$, with no estimate needed if $U=0$. In units $R_0^d W$ each word costs a bounded factor, and the sum of the new errors at the end is bounded by $C\sum_{d\geq 0}C_0^d\exp(-c H^d N_f)$. This is $O(\exp(-c'N_f))$ as $f$ increases, as required in \cite[(8.4)]{P}. At the end the finite derivative tests on the moving section have bounded inverse by \cite[ll.~2504--2512]{P}. It follows that
+\begin{equ}
+    \limsup_K |p_k|\leq C_f U(r^{s+1}+a^k)\leq C'_f U a^k\;.
+\end{equ}
+Returning to the $i$th word from the join now costs at most $C_f U a^i$, since $b^{k-i}a^k\leq a^i$ and the forced sum has ratio $ab$. Restoring the fields of exact weight $s$ costs at most $C_\eta U R^{-\eta}(r/R)^s$ at the parent by \eref{eq:ope} and Lemma~\ref{lem:incoming}. This proves \eref{eq:treeunit}, with geometric allowances on the preceding grids. The use of the extra grade avoids a loss of a fixed fraction of a power on each branch.
+
+\emph{Summation over the tree.} Replace internal vertices other than the root in any order in which children precede their parent. A difference between two consecutive products contains one measured remainder as in \eref{eq:treeunit}. Up to the parent use that bound, summing the connections to other groups as in \eref{eq:cross}. Above the parent use the estimate for an unexpanded branch. In the earlier factors of the telescope a chosen child label $a_w$ brings $r_w^{d_{a_w}}$ in its coefficient and costs $r_{p(w)}^{-d_{a_w}}$ at its next use. Their product is $\lambda_w^{d_{a_w}}\leq 1$. Every original point costs its weight at just its first join. There are finitely many labels and losses. Taking $\eta$ sufficiently small in terms of the tree and $\epsilon$, the root measurement of this difference is bounded by $C_\epsilon r_o^{d_b}W_\epsilon\lambda_v^{D_v+1}$. Summing proves \eref{eq:treeremainder}. For a moment use the same telescope against the exterior list and then the single-scale remainder at the root. This gives \eref{eq:treemoment}.
+\end{proof}
+
+In particular two admissible expansions of the same configuration about the same final centre differ by at most the sum of their two bounds in \eref{eq:treeremainder}. If $r_v=t^{\alpha_v}$ with $\alpha_v>\alpha_{p(v)}>0$, we can make the error $o(t^N)$ for any prescribed $N$ by choosing the finite truncations first. For \eref{eq:treemoment} it suffices that each $(\alpha_v-\alpha_{p(v)})(D_v+1)$ and $\alpha_o(D_o+1)$ exceed $N+\sum_v\alpha_v\sigma_v$, and then to take $\epsilon$ small. This is the asymptotic sense of associativity used here. An edge between comparable radii gives no such gain.
+
+\paragraph{Omitting intermediate expansions.}
+One may also choose any subset $F$ of the nonroot internal vertices at which to insert a sum over fields. At each $v\in F\cup\{o\}$ measure the product with just its nearest descendants in $F$ replaced by their output fields. All remaining leaves below $v$ outside those descendants occur in this measurement at their original positions. Then \eref{eq:treeremainder} and \eref{eq:treemoment} hold with the sum of errors restricted to $v\in F$. The ratios in the errors still refer to the immediate parents in the original tree.
+
+Indeed, before measuring such a product at $v$, join the unexpanded branches as in the proof. Charge each point field, including any already selected output, its weight at the radius of its first join. Call the resulting product of units $U$, allowing a loss $r_u^{-\eta}$ at each join. For an output of weight $d$ the measurement costs $C_\eta U r_v^{d-\eta}$. For a subtraction through $s$ the cost at fixed margin is $C_\eta U r_v^{s+1-\eta}$. To verify both statements take the centre of $v$ as origin for this calculation. For points one translates by the rounded microscopic centre, and in the presence of a contour the centre is retained at the join. The incoming mark has norm at most $C U$, with the period and earlier history bounds proved above. From that grid onwards the proof of Proposition~\ref{prop:local} uses just these bounds. Apply it through $d-1$ for the first assertion when $d>0$, or use the unexpanded bound for $d=0$, and through $s$ for the second. The finite Gram comparison of Corollary~\ref{cor:measured} applies since all positions are fixed when taking the cutoff limit. The fixed margin estimate also holds on the auxiliary period as in the proof of \eref{eq:treeunit}.
+
+Thus the measured subtraction through $s$ has unit $C_\eta U r_v^{-2\eta}$ at the join, by the coefficient bound and Lemma~\ref{lem:incoming}. The proof of \eref{eq:treeunit} applies with this new unit. In particular, even if the immediate parent is omitted, the extra power is gained up to that parent. Beyond it use the bound for unexpanded branches. Telescoping only at the vertices of $F$ now gives the two assertions after decreasing $\eta$. This allows, for instance, the direct measurement at one pair to be kept when testing the expansion of the other.
 
 \subsection{Changing the Centre and Differentiating the Fields}
 
@@ -1022,6 +1103,8 @@ At the join take the whole graph or none of it and apply the vertex contractions
 \end{proof}
 
 The theorem concerns one renormalised graph insertion at a time. In a connected correlation with other separated insertions one may use it in a single slot. Applying Proposition~\ref{prop:connected} to the two touching bare traces as if they were separate ordinary slots would require a prescription for their product. The choice of the vertex tensor in \eref{eq:graphobservable} is precisely part of that prescription.
+
+In Theorem~\ref{thm:trees} one may take one of the contour leaves to be a graph of Theorem~\ref{thm:crossing}, with all its contractions carried together. Use the separation of its whole support from the other children at its parent. Up to the join leave its indices open and use Proposition~\ref{prop:stariteration}. A term reaching another group has the same spare exponential as in \eref{eq:cross}, since all new incidences at a vertex are on that graph. At a join of other children no graph index is selected. At its own join the bounded conversion and contraction just proved give the same unit as for an ordinary contour. The rest of the calculation, including an omitted expansion, uses only the scalar mark. This argument does not separate the incident paths at a crossing into independent leaves.
 
 \section{Reconstruction by Self-Intersecting Wilson Loops}\label{sec:output}
 
@@ -1753,10 +1836,10 @@ On bounded slopes the limiting map has norm at most $M^{-d}M^{d-1}=M^{-1}$. Iter
 
 Formula \eref{eq:generalweight} specifies the matrix at each fixed weight in the stated prescription. The evaluation of the contractions in \eref{eq:quadraticmix} used the direct quadratic rule of P, with no higher-degree feedback. We do not give a diagonalisation of \eref{eq:generalweight} at general weight.
 
-\subsection{Change of the OPE Coefficients}\label{sec:changeope}
+\subsection{Renormalisation Group Improvement of the Coefficients}\label{sec:changeope}
 
-Finally let $\Phi$ be the column through a fixed weight, including the constant, and let $C$ be the matrix of measurements for a column of input patterns. Suppose we change the input column by $Z_X$ and the output basis by an invertible matrix $Z_\Phi$ on this filtration. With dual tests transported inversely, the new matrix is
-\begin{equ}
+We now apply the two mixing calculations to the same coefficient. First keep the geometry fixed and change the subtraction scale. Write $\Phi$ for the column through a fixed weight, including the constant, and $C$ for the matrix of measurements on a column of input patterns. Suppose we replace the input column by $Z_X$ times that column and the output column by $Z_\Phi\Phi$, with $Z_\Phi$ invertible and preserving the filtration. With dual tests transported inversely, the new matrix is
+\begin{equ}[eq:changebasis]
     C'=Z_X C Z_\Phi^{-1}\;.
 \end{equ}
 Indeed if $L_a(\Phi_b)=\delta_{ab}$, the new functionals are $\sum_c(Z_\Phi^{-1})_{ca}L_c$. This gives the identity by applying the functionals to the new inputs. The remainder column is multiplied by $Z_X$.
@@ -1765,7 +1848,209 @@ After extracting the canonical and line factors, whenever both matrices have the
 \begin{equ}
     C'-C=\frac{\log M}{X}(\Gamma_X C-C\Gamma_\Phi)+o(X^{-1})\|C\|\;.
 \end{equ}
-For separate inputs the first matrix is the sum of the actions on their respective places, whereas the two touching words in \eref{eq:routings} carry a joint action. On a whole filtration one must retain the lower subtractions in both matrices. A diagonal weight block alone gives the corresponding quotient statement. The reference measurements of \eref{eq:measurement} keep one prescription fixed. The formula describes changing that prescription at the same geometry.
+For separate inputs $\Gamma_X$ is the sum of the actions on their respective places, whereas the two touching words in \eref{eq:routings} carry a joint action. On a whole filtration one must retain the lower subtractions in both matrices. A diagonal weight block alone gives the corresponding quotient statement. The reference measurements of \eref{eq:measurement} keep one prescription fixed. The formula describes changing that prescription at the same geometry.
+
+Take two common fine grids $j<J$ with $J/j\to t>1$. On the same finite spaces as above write $C_J,C_j$ for the matrices in the two prescriptions. Applying \eref{eq:mixproduct} on the two sides of \eref{eq:changebasis} gives
+\begin{equ}[eq:coefficienttransport]
+    C_j=t^{\Gamma_X/(2c)} C_J t^{-\Gamma_\Phi/(2c)}+o(1)\|C_J\|\;.
+\end{equ}
+Here $t^A=\exp(A\log t)$. The inverse on the right is bounded in this range by the same product estimate applied backwards. We take the coefficient matrix with the engineering powers and the specified line factors removed throughout. For a grade we take the projection in the quotient with the identifications at the two ends transported as above.
+
+Consider the crossing of \eref{eq:crossgamma}. Remove also the common scalar factors from ordinary corners away from the crossing. Take the input rows and the two output fields in the order
+\begin{equ}
+    W_{\rm join}\;,\quad W_{\rm sep}-N^{-2}W_{\rm join}\;,\qquad
+    X(E_{\rm el}+E_{\rm mag})\;,\quad X(E_{\rm el}-E_{\rm mag})\;.
+\end{equ}
+Use the kinetic convention in the weight-four quotient, completing these two output fields by a basis of the remaining eigenspaces and a complement in the trace-free metric space. In these coordinates the leading term in \eref{eq:coefficienttransport} multiplies the indicated entries of $C_J$ by the corresponding entries of
+\begin{equ}[eq:crosspowers]
+    \begin{pmatrix}t&1\\ t^{5/11}&t^{-6/11}\end{pmatrix}\;.
+\end{equ}
+Indeed the two input exponents are $0$ and $-N^2/(4\pi^2 c)=-6/11$, while the output exponents before inversion are $-1$ and $0$ by \eref{eq:kinetic}. The error is measured against the norm of the full matrix of the quotient. In particular \eref{eq:crosspowers} does not assert a ratio limit for an entry with zero leading coefficient.
+
+\paragraph{Dependence on the prescription.}
+Suppose two prescriptions for the same finite operator space have change of coordinates $U_i$ on the common grids. The exact product between the two grids in the new prescription is $U_j Z_{j\leftarrow J}U_J^{-1}$. If $U_i\to U$ with $U$ invertible, taking the limit shows that the exponents in \eref{eq:mixproduct} are unchanged. If both prescriptions admit constant leading matrices in \eref{eq:mixconvention}, these matrices are conjugate by $U$, by differentiating the two limiting exponentials in $\log t$ at zero. This comparison also works for different block lengths on the common progression. It needs no rate on $U_i-U$.
+
+There is a direct independence of the block in the two explicit calculations. In \eref{eq:vertexgamma} the dependence on the individual endpoint covariance cancels in the half-straight division. In \eref{eq:traceshell} the only remaining dependence on $M$ is the length $\log M$ of the shell. Thus for every admissible choice of the straight block in these arguments the matrices per unit logarithmic length are the same in the indicated colour and curvature coordinates. A fixed recalibration of the fields acts by the change of basis above. A scale-dependent power of the coupling need not have an invertible limit, as illustrated by \eref{eq:kinetic}. At higher weights the comparison by $U_i$ requires the stated hypothesis on the identification of the two prescriptions.
+
+\subsection{The Leading Weight-Four Coefficients at Fixed Reference}\label{sec:arealog}
+
+We return to the measurement on $T_0$ of Section~\ref{sec:cal} and now let the physical size of the contour tend to zero. This is a different limit from \eref{eq:coefficienttransport}. We have to propagate a reading from the scale of the contour to a \emph{fixed} end. For this purpose we first strengthen the error estimate in \eref{eq:quadraticmix}.
+
+Put $\mathcal D_4=3\mathcal B/11$ on the space $\mathcal V$ of symmetric plane forms. We use the signed-permutation-equivariant physical column $F(Q_A)$ of P modulo constants, before orthogonalisation. A fixed change to the tensor convention or to the basis of \eref{eq:measurement} can be made at the end. Write $B_{j,K}A$ for the quadratic reading on grid $j$ of the physical lattice column with label $Q_A$, propagated by the point rule. Put $D_{j,K}=h_j^4 B_{j,K}$. The physical column is kept fixed as $j$ varies.
+
+\begin{lemma}\label{lem:scaledreading}
+Along a common subsequence in $K$ one can take limits $D_j$ at every sufficiently fine fixed $j$ on the straight progression. These matrices are invertible. There is an invertible map $\mathcal A$ commuting with $\mathcal D_4$ such that
+\begin{equ}[eq:amplitudemap]
+    \lim_{j\to\infty} j^{\mathcal D_4}D_j^{-1}=\mathcal A\;.
+\end{equ}
+The limit on the left is in operator norm. The choice of subsequence here concerns auxiliary readings only.
+\end{lemma}
+
+\begin{proof}
+We first retain a power in the errors of the quadratic step. By the determinant calculation in Section~\ref{sec:strengthmix} the error in the constant increment is $O_M(X^{-1/8})$. Using first the lower bound of \cite[Lemma~4.1]{P}, then summing from a fixed fine end, gives for some $\delta>0$
+\begin{equ}
+    X_{K,j}=\nu j+O_M(j^{1-\delta})\;.
+\end{equ}
+Indeed the sum of $i^{-1/8}(\log(2+i))^C$ to $j$ is $O(j^{1-\delta})$ for any $\delta<1/8$. We consider only the common part with sufficiently late cutoff at each fixed grid.
+
+On the aligned unit section the error in the regular germ in \eref{eq:detsection} is also $O_M(j^{-\delta})$ after a possible decrease of $\delta$. To see this compare over the last $r$ steps with the deterministic evolution started on the same section. The error in a single normalised update costs $C_M X^{-1/8}$, by the bound after \eref{eq:detsection} and the bounded inverse on the slope ball. Propagating each such change through the remaining deterministic steps costs a geometric factor. The total error in the regular germ is thus bounded by
+\begin{equ}
+    C_M\theta^r+C_M\sum_{i=0}^{r-1}\theta^i X_{K,j+(i+1)n}^{-1/8}\;.
+\end{equ}
+The first term includes the change of initial section. One can take $r$ a sufficiently large multiple of $\log j$ on the common part. The estimate holds also for the fixed derivatives entering \eref{eq:localgenerator} by restriction to a smaller chart. The lower scalar gradient vanishes on the commuting test, and the remaining unmodified regular kernels are the common ones. The two errors of the finite-difference calculation for \eref{eq:pointfirst} are $O(g^{5/2}(\log j)^C)$ and $O(g^{11/4}(\log j)^C)$. We obtain from \eref{eq:quadraticmix} and $\nu=2c\log L$, decreasing $\delta$ once more,
+\begin{equ}[eq:summablestep]
+    P_{j,K}=1-\frac{n}{j}\mathcal D_4+O_M(j^{-1-\delta})\;.
+\end{equ}
+The denominator $j+n$ at the input can be replaced by $j$ at cost $O_M(j^{-2})$. All these bounds can be read in cutoff upper limit at each $j$ with constants independent of $j$.
+
+In using \eref{eq:summablestep} we cannot in general conjugate a summable error by the growing and decreasing powers of a matrix. Here the finite lattice symmetries suffice. In the point rule the cover readings commute with the signed permutations by \cite[l.~847]{P}. We use the exact transformation of the microscopic labels of \cite[ll.~2064, 2187]{P} and the point rule without the higher-weight adjustments. Thus $B_{j,K}$ and the induced $P_{j,K}$ commute with this action. We check that its commutant on $\mathcal V$ preserves the eigenspaces of $\mathcal D_4$.
+
+The individual axis flips first separate the six diagonal entries, the three entries on complementary pairs, and the six two-dimensional spaces on pairs with a common index. On the diagonal space an equivariant matrix has entries depending only on the number of common indices of the two planes. These matrices commute with one another, since they are spanned by the identity, complementation, and the all-ones matrix. On the complementary pairs, absorbing the orientation sign in the basis gives the permutation action on the three partitions into pairs times the determinant character. Its commutant is spanned by the identity and the all-ones matrix. Finally, for a fixed sign character on two axes $a,c$ the two coordinates $A_{ab,cb}$ are exchanged by interchanging the two possible remaining axes $b$. Their commutant is spanned by the identity and the exchange. Since \eref{eq:planeoperator} is equivariant, this proves commutation with $\mathcal D_4$ on every part.
+
+At a fixed sufficiently fine end $f$ the two norms of $D_{f,K}$ and its inverse are bounded as in the proof of Lemma~\ref{lem:pointaverage}. On each finite interval we have exactly
+\begin{equ}
+    D_{j,K}=P_{j,K}D_{j+n,K}\;.
+\end{equ}
+The canonical factor is cancelled by $h_{j+n}^4/h_j^4=M^{-4}$. By the bounded step inverses we may extract simultaneous limits for the matrices and their inverses at each fixed grid. For these limits, denoting the corresponding limit of the step by $P_j$, we have
+\begin{equ}
+    (j+n)^{\mathcal D_4}D_{j+n}^{-1}
+       =j^{\mathcal D_4}D_j^{-1}
+         \left(1+\frac{n}{j}\right)^{\mathcal D_4}P_j\;.
+\end{equ}
+The last two factors together differ from the identity by $O(j^{-1-\delta})$, as does their inverse. Convergence of the two ordered products proves \eref{eq:amplitudemap}.
+\end{proof}
+
+For a fixed labelled graph in template units let $A_{\Gamma,\ell}$ be its classical quadratic form. More precisely, take transports of the affine potential of Section~\ref{sec:localcorrection} on the template, with curvature $tF$ in one colour direction. Contract the ends by the prescribed tensors before applying any numerical divisions. The coefficient of $t^2$ is $Q_{A_{\Gamma,\ell}}(F)$. Use the same definition for a simple character with the normalised trace. For a simple contour $C$ write
+\begin{equ}
+    s_{\mu\nu}(C)=\oint_C x_\mu\,\dd x_\nu\;,\qquad
+    A_C=-\frac{C_2(\pi)}{\dim G}\,s(C)s(C)^t\;.
+\end{equ}
+Indeed the holonomy is the exponential of the flux in this field and its quadratic trace has the factor $-1/2$ already included in \eref{eq:quadraticlabel}.
+
+Let $A_X(Q)$ be the label of the weight-four part of the \emph{measured} expansion of a shrinking insertion $X$, in the coordinates just used for $B_{j,K}$. In other words, modulo the constant field,
+\begin{equ}[eq:weightfourprojection]
+    F(Q_{A_X(Q)})=\sum_{d_a=4} C_X^a(\rho)\Phi_a\;,\qquad \rho=L^{-Q}\;.
+\end{equ}
+Lemma~\ref{lem:rank} gives a unique label in \eref{eq:weightfourprojection}. We denote the classical form by $A_X^{\rm cl}$.
+
+\begin{theorem}\label{thm:arealog}
+For the mean-divided character of a fixed admissible simple template or a fixed graph with the vertex prescription \eref{eq:graphobservable} and stop \eref{eq:vertexstop}, we have
+\begin{equ}[eq:arealog]
+    \lim_{Q\to\infty}\rho^{-4} Q^{\mathcal D_4} A_X(Q)=\mathcal A A_X^{\rm cl}\;.
+\end{equ}
+The same map works for any fixed finite collection on the common straight history. In particular, for the spectral projection $E_\lambda$ of $\mathcal D_4$ with $\lambda=0,1,18/11$,
+\begin{equ}[eq:logsector]
+    E_\lambda A_X(Q)=\rho^4 Q^{-\lambda}
+             \left(\mathcal A E_\lambda A_X^{\rm cl}+o(1)\right)\;.
+\end{equ}
+The amplitude is nonzero whenever the corresponding classical projection is nonzero.
+\end{theorem}
+
+\begin{proof}
+Use a joining grid $q$ with $q-Q$ bounded as in \eref{eq:join}. The mark $H_X$ there is bounded independently of $Q$ for late cutoffs at each fixed $Q$, since there are no point slots. For a simple contour use \cite[ll.~835--847]{P}. The coefficient matrix there is defined by $\sum_{I,J}A_{IJ}F_I\cdot F_J$ without the factor $1/2$ in \eref{eq:quadraticlabel}. Doubling that matrix to give our reading yields
+\begin{equ}[eq:affinejoin]
+    \mathcal R_4 H_X=L^{4(q-Q)} A_X^{\rm cl}+o(1)\;.
+\end{equ}
+The division in this assertion can be changed to \eref{eq:loop} by \cite[ll.~3207--3216]{P}. We verify the assertion for a graph as well. At a bounded terminal count the second derivative of the contracted selection on a smaller identity chart is a bounded operation on the open lists. Indeed the partition sum is finite and the derivatives in the affine direction cost only polynomial support moments. By \eref{eq:stardistance} one may restart $r$ ordinary steps earlier at cost $C\theta^r$ for these derivatives. At fixed $r$ the regular limit is the deterministic filling on the successive stationary inputs. To see this, perform the fixed-depth comparison of Section~\ref{sec:fixeddepth} on real outputs in an identity neighbourhood. At each of the finitely many steps the ordinary deterministic reading remains after removal of the vanishing raw errors. The returned changes have zero total on passing fields. Convergence of the derivatives follows from the uniform higher derivative bounds on a smaller chart, for instance by taking fixed finite differences first. The deterministic singleton fillings have identity value one there at the trivial field, with every numerical star matrix equal to the identity. On the affine test the stationary lift preserves the sampled flux up to internal gauges, which cancel in the contraction. This gives exactly the classical term of \eref{eq:affinejoin} for every $r$. Let $r$ increase after the ultraviolet limit. Moving the working grid a bounded number of steps from \eref{eq:vertexstop} changes only boundedly many factors tending to the identity. This proves \eref{eq:affinejoin} in the stated scheme.
+
+We must compare this reading at the join with the one selected by the distant witnesses. Use the fixed end $f$ of Lemma~\ref{lem:scaledreading} and match the constant and quadratic readings there on the point section. Write $v_K$ for the resulting weight-four coordinates and $k=(q-f)/n$. In the nonconstant quotient the complementary error after $i$ steps costs $C M^{-4i}\theta^i$ with $a_0\theta<1$, by \cite[ll.~716--724, 762--774]{P}. Indeed for slope $Z'$ at the next step the scaled complementary block is the lower diagonal block minus $Z'$ times the upper off-diagonal block. The latter can be made arbitrarily small. Each inverse step on the section costs at most $M^4 a_0$. Consequently in \eref{eq:backward} the $i$th contribution to the difference of the readings at the join costs at most $C(a_0\theta)^i$. For each fixed $i$ it tends to zero since the upper off-diagonal block tends to zero by \cite[ll.~753--755]{P}. Hence
+\begin{equ}
+    B_{q,K}v_K=\mathcal R_4 H_X+o(1)\;.
+\end{equ}
+At a fixed margin the matched difference costs $C M^{-4k}\theta^k$. To obtain this bound use the same backward sum at each intermediate grid and sum the bounded constant row backwards from zero. The earlier polynomial history has the bound at $q$ by subtraction and the geometric allowance above it. The signed array argument of Section~\ref{sec:test} then gives the asserted fixed-margin cost, also for a graph by Proposition~\ref{prop:stariteration}.
+
+Testing as in \eref{eq:calibration} replaces $v_K$ by $A_X(Q)$ at cost at most $C M^{-4k}\theta^k$ in cutoff upper limit. After applying $B_{q,K}$ the cost still tends to zero, since $\|B_{q,K}\|\leq C_f M^{4k} a_0^k$. Take the simultaneous cutoff subsequence of Lemma~\ref{lem:scaledreading}. As $h_q^4 L^{4(q-Q)}=\rho^4$ we obtain
+\begin{equ}
+    \rho^{-4}D_q A_X(Q)=A_X^{\rm cl}+o(1)\;.
+\end{equ}
+Now apply \eref{eq:amplitudemap} and use $q/Q\to1$. The coefficient on the left of \eref{eq:arealog} has already been measured in the full cutoff limit for every $Q$. The auxiliary subsequence places no restriction on the sequence of $Q$'s. Commutation and invertibility give \eref{eq:logsector}.
+\end{proof}
+
+For example, a square in the $01$-plane has $s s^t$ equal to the coordinate projection onto that plane. Its scalar projection is $1_6/6$, its trace-free metric projection has diagonal entries $1/2$ and $-1/2$ on $01$ and $23$ and zero elsewhere, and the remainder is nonzero. Thus all three powers in \eref{eq:logsector} occur for a nontrivial character. For the two lobes of \eref{eq:routings} the classical tensors, apart from $-C_2(\pi)/\dim G$, are $s_A s_A^t+s_B s_B^t$ and $(s_A+s_B)(s_A+s_B)^t$, respectively. With the orientations of Section~\ref{sec:intersections}, $s_B=-s_A$. The displayed leading terms cancel for the joined word, even though its two lobes have nonzero areas. This gives a little-oh in each sector, without an extra power of the diameter.
+
+When the twenty-one templates of \cite[ll.~3500--3518]{P} are admitted, their area tensors span $\mathcal V$. Equation \eref{eq:arealog} then determines $\mathcal A$ entirely by continuum measurements. In particular all the auxiliary subsequences give the same answer. With fixed physical fields and the same simple-loop divisions this also removes the choice of the auxiliary block from that amplitude. The amplitudes themselves depend on the finite normalisation of the fields. Inserting only the leading terms of \eref{eq:logsector} in place of the measured coefficients need not preserve the power remainder of Theorem~\ref{thm:ope}.
+
+\subsection{The Identity Coefficient for Quadratic Fields}\label{sec:quadraticidentity}
+
+The inverse of the amplitude of a shrinking contour occurs when we put the quadratic fields themselves on the left of the expansion. Write $G_0((A_i,y_i)_{i=1}^m)$ for the free moment of the normal products of $Q_{A_i}$ at distinct points $y_i$ in $\R^4$. Thus one takes the curls at both ends of the covariance $\delta_{\mu\nu}/(4\pi^2|x-y|^2)$ in each colour, sums over pairings between different sites and uses the factor $1/2$ of \eref{eq:quadraticlabel} at each site. For $0<t<1$ put $P=\log_L(1/t)$.
+
+\begin{theorem}\label{thm:quadraticidentity}
+For every finite list of quadratic labels with $m\geq 1$ define
+\begin{equ}
+    X_t=\prod_{i=1}^m F\big(Q_{P^{-\mathcal D_4}A_i}\big)(t y_i)\;.
+\end{equ}
+Uniformly on compact sets of distinct points,
+\begin{equ}[eq:quadraticidentity]
+    \lim_{t\downarrow0}(\nu P t^4)^m C^0_{X_t;0}
+       =G_0\big((\mathcal A^{-1}A_i,y_i)_{i=1}^m\big)\;.
+\end{equ}
+The same limit holds with $S(X_t)$ in place of the measurement, uniformly in the observation period. For a nonzero real $A$ in the $\lambda$-eigenspace of $\mathcal D_4$ there is a $c_A>0$ such that
+\begin{equ}[eq:reflectedlog]
+    S\big((\Theta F(Q_A))(te) F(Q_A)(0)\big)
+       =(c_A+o(1))t^{-8} P^{2\lambda-2}\;.
+\end{equ}
+In particular the logarithmic power is $-2$ on the scalar and the alternating form, zero on the trace-free metric fields and $14/11$ on the ten-dimensional complement in Section~\ref{sec:kinetic}.
+\end{theorem}
+
+\begin{proof}
+It is enough by multilinearity to take real labels. We first put the observations on a common retained grid. Choose $p$ on the straight progression such that
+\begin{equ}
+    h=\log p\;,\qquad r=t/h_p\asymp h^4\;.
+\end{equ}
+Taking the first $p$ with $t/h_p\geq (\log p)^4$ suffices, and $p/P\to1$. Suppose first that $r y_i$ have integral coordinates. We give the details of the change from the pair estimate of \cite[Section~13.4]{P}, since the polynomial columns here have a fixed physical normalisation.
+
+\emph{The calculation on the grid.} At cutoff $K$ let $H_{p,K}(A)$ be the microscopic field $F_K(Q_{B_{p,K}^{-1}A})$ with the following constant subtracted. Take the identity value of its propagated mark at $p$ and add the contraction of its quadratic Taylor term with $g^2\Sigma_\infty$ in the tree coordinates of \cite[l.~1895]{P}, where $g=X_{K,p}^{-1/2}$. Use the ordinary point evolution of Section~\ref{sec:localcorrection}. Modulo its identity value the mark has bounded level norm for bounded $A$ by \cite[ll.~762--774]{P}. Its linear term is zero by colour invariance. Its quadratic term, evaluated on the sampled affine potentials, is exactly $Q_A$. Thus for $r^4 g^{-2}H_{p,K}(A)$ the degree-two approximation in fluctuation coordinates is $r^4$ times a normal product. Higher Taylor degrees in this calculation can be included in the remainder.
+
+For fixed $m$ we claim
+\begin{equ}[eq:retainedwick]
+    \E_{K,T}\prod_{i=1}^m r^4 g^{-2} H_{p,K}(A_i,t y_i)
+       =G_0\big((A_i,y_i)_{i=1}^m\big)+o(1)
+\end{equ}
+as $p$ tends to infinity in cutoff upper limit, uniformly over the periods. To check this use the average of translates of the whole product less the indicated free moment, as in \cite[ll.~1936--1944]{P}. In a cell of side $B\asymp h^b$ in grid units use $J\asymp (B/r)^4$ translates with pitch a sufficiently large fixed multiple of $r$, rounded upwards, and margins of the same order. All the $mJ$ patches are separated by at least $c r$. Shorten the reflected array to $l\asymp h$ cells with $l=(2L^k)^4$. We take $b$ sufficiently large depending on $m$. The pressure factor stays bounded.
+
+In each monomial there are at most $ml$ centres. The unit of one mark is $C r^4 g^{-2}$ and the earlier units increase by at most a fixed geometric factor by the inverse bound in \cite[ll.~776--786]{P}. The period and mixed estimates on this array cost $e^{-c r}$ in these units. The partitions cost $\exp(O_m(l\log(2+l)))$ and restoring all the units costs $\exp(O_m(h^2))$. This leaves an exponentially small error in $h^4$. Terminal failures cost at most
+\begin{equ}
+    \exp\big(C_m N^4(1+h)+O_m(h^2)-c X_{K,p}\big)\;,\qquad N=l^{1/4}B\;,
+\end{equ}
+by the same argument. These estimates apply to the actual microscopic column with its constant subtraction.
+
+The conditioning on the four returns in \cite[ll.~1946--1968]{P} concerns the scalar law and is unchanged. On the retained set of that calculation the error of the Taylor approximation through degree two per slot is at most $C g^{\alpha} h^{C_b}$ for some $\alpha>0$. Indeed the tree logs are bounded by $g h^{C_b}$, so after the factor $g^{-2}$ the third order remainder still has a power of $g$. The linearisation of the tree logs about a flat frame has the error of \cite[ll.~1962--1966]{P}. The tails beyond $h^2$ cost $C g^{-2} r^4 e^{-c h^2}$. The other approximated factors in the same translate cost only powers of $h$ there.
+
+For clarity, the cell polynomial in the conditional Gaussian now has degree at most $2m$. In the full centred flat Gaussian replace the covariances within each translate by their infinite-grid values, at cost $C_m h^{C_m}N^{-4}$ by \cite[ll.~1905--1909]{P}. With the infinite-grid covariance the subtraction cancels the internal pairing at each site. Restricting the subtracted contraction to the same patches changes it by $O(r^4 e^{-c h^2})$ by the exponential tail with the polynomial leg factors absorbed. Each remaining edge has leading term $r^{-4}$ times the continuum curvature pairing at $y_i-y_j$ applied to the two affine directions. This follows by the filling expansion of \cite[ll.~1911--1917]{P}, with error $O(r^{-5})$ after summing the polynomial length factors. All legs of a translate can be put in a common flat frame, since its diameter is $O(r)$ and $r/N\to0$. There are $m$ edges in each pairing, so the result after multiplication by $r^{4m}$ is the asserted free moment up to $o(1)$.
+
+By \cite[ll.~1970--1988]{P} fixing the returns and adding the means costs at most $C_m h^{C_m}/\sqrt J$ in the average. Indeed the trace loss of the covariance and the squared norm of the means over the disjoint patches are bounded by $C_m h^{20}$. A changed covariance is bounded by the geometric mean of the two diagonal losses, and one unpaired mean is summed by Cauchy--Schwarz. The squared gradient of the average has expectation at most $C_m h^{C_m}/J$ since the patch variables of different translates are disjoint. The Gaussian Poincar\'e inequality and the even moment bound for degree $2m$ therefore give a centred $L^l$ bound $C_m l^m h^{C_m}/\sqrt J$. These powers are independent of $b$. Choosing $b$ large, the $L^l$ norm after subtraction tends to zero. H\"older over the $l$ cells absorbs the return loss $\exp(C_b h)$ after taking the $l$th root. This proves \eref{eq:retainedwick}, including its singleton case.
+
+We can therefore centre each factor by its actual expectation instead, by expanding the product and applying the result to every sublist. Pass to a further diagonal subsequence in Lemma~\ref{lem:scaledreading} so that also $X_{K,p}\to X_p$ for every fixed $p$, using the fixed-grid upper bound of \cite[Lemma~4.1]{P}. On this subsequence the centred fields in \eref{eq:retainedwick} have, apart from centring, the physical labels $t^4 X_p D_p^{-1}A_i$, with $X_p$ the subsequential strength at $p$. Here we used $r^4 h_p^4=t^4$. To obtain the labels on the left of \eref{eq:quadraticidentity} take in \eref{eq:retainedwick}
+\begin{equ}
+    \frac{\nu P}{X_p} D_p P^{-\mathcal D_4} A_i
+           \longrightarrow \mathcal A^{-1} A_i
+\end{equ}
+by \eref{eq:amplitudemap}. The arguments on the left stay bounded. At fixed $p$ the cutoff limits are taken in a finite physical basis. Its one-point functions are bounded independently of the period, so restoring the means in the physical normalisation costs $o(1)$ by the sublist bounds. This proves the assertion on the grid.
+
+\emph{Between grid points.} We need some care with continuity, since a loss $t^{-\epsilon}$ would be too large for interpolation on this grid. Work first in one common volume limit. On a compact set of separated configurations write $f_t$ for the moment multiplied by $(\nu P t^4)^m$. We prove a bound
+\begin{equ}[eq:scaledderiv]
+    |\partial_{y_i^\mu}^k f_t|\leq C p^C C_1^k k!
+\end{equ}
+with an exponent of $p$ independent of $k$.
+
+For this purpose a physical field through weight four with bounded label has cell bound $C t^{-4}p^C$ at widths comparable to $t$. Indeed in the midpoint placement of \cite[ll.~2163--2167]{P} take the terminal grid $j$ with $t/h_j$ between sufficiently large fixed bounds. In the cutoff subsequence used above the quadratic reading is bounded by $C h_j^{-4}j^{18/11}$ by \eref{eq:amplitudemap}. The slope bound gives the same estimate modulo constants. Sum the bounded constant row backwards from the fixed end to obtain this bound also on the constant, using the geometric increase of $h_i^{-4}$ towards $j$. Earlier histories admit \cite[(5.4)]{P} with a fixed geometric factor per step. Thus the sixteen-copy estimate at bounded terminal counts costs only a further power of $j$ by the proof of \eref{eq:array}. The independent subcell bound of \cite[l.~2179]{P} allows any position with the stated margin. A cutoff subsequence suffices for this estimate since the physical moments already have limits.
+
+At each configuration in a slightly larger compact set there is an open cap of normals for which all projected separations exceed $c t$ in physical units. Indeed only finitely many great spheres are excluded, and one may use a finite cover of configurations. Rotate such a normal to a coordinate axis by \cite[Section~17]{P}. The changes of labels are bounded on the filtration through four. At these rotated positions use disjoint time slabs of common width comparable to $t$, with buffers of width at least $c't$. The normalised Schatten factor for each occupied slab is bounded by its cell bound by \cite[ll.~3421, 3775]{P}. Vary the two empty buffers on either side of one insertion by opposite complex displacements as in \cite[ll.~1438--1442]{P}. Trace H\"older gives the same product bound for real parts smaller than half the margins. This applies first on a torus with the rotated labels and positions. Bounded holomorphic functions on the resulting disc converge on smaller discs in the successive limits by the real separated limits, using lattice displacements tending to the prescribed real ones as in \cite[Section~14.2]{P}. Covariance in the common limit now gives the directional derivative bound by Cauchy's formula in units of $t$.
+
+For a unit vector $v$ inside the cap and a coordinate vector $e_\mu$, the order-$k$ derivative along $v+s e_\mu$ is a polynomial in $s$ of degree at most $k$ with the desired coordinate derivative as leading coefficient. On a fixed small interval its bound differs from that on the cap by at most a factor $C_2^k$. Taking the $k$th difference at $k+1$ equally spaced points of this interval and dividing by $k!$ times the mesh to the power $k$ costs at most a further $C_3^k$. This proves \eref{eq:scaledderiv}.
+
+Cover the configurations by small closed coordinate boxes with a margin of separation. On each box approximate $f_t$ in each variable by a polynomial of degree $d=\lceil C_4\log p\rceil$. In one variable Taylor's formula on a sufficiently short interval gives error $C p^C 2^{-d}$. To make the approximation simultaneous, in each variable project onto the first $d+1$ Chebyshev polynomials by the cosine integrals after rescaling to $[-1,1]$. The projection has supremum norm at most $2(d+1)$ and fixes the Taylor polynomial. Telescoping the projections thus gives uniform error $o(1)$ for $C_4$ sufficiently large.
+
+The resulting polynomial $q$ satisfies $\|\partial_i q\|_\infty\leq C d^3\|q\|_\infty$ in each variable on the box. Indeed the cosine coefficients cost at most twice the supremum and the derivative of the $k$th Chebyshev polynomial costs at most $k^2$ on $[-1,1]$. Every point of the box is within $C/r$ of a grid point of the same box. As $d^3/r\to0$, the supremum of $q$ is at most twice its grid supremum, which is bounded by the calculation on the grid. The difference between $q$ and its value at a nearest such point is then $o(1)$. Continuity of $G_0$ off the diagonals proves the limit throughout the box.
+
+Finally apply \eref{eq:ope} through weight three to $X_t$. Only the identity occurs and the normalised error is $O_\epsilon(P^m t^{4-\epsilon})$ by multilinearity. This proves \eref{eq:quadraticidentity} for the reference measurement and for all the stated moments. For \eref{eq:reflectedlog} use the same real label twice, reflecting one copy. The map $\mathcal A$ commutes with the coordinate reflection by its construction. Put $B=\mathcal A^{-1}A$. At separation $e$ the curvature kernel is $\pi^{-2}\Lambda^2(1-2ee^t)$ by \cite[ll.~1679--1684]{P}. Reflection of the first field cancels the orthogonal factor on each of its legs. The two pairings contribute equally, each has one colour sum, and \eref{eq:quadraticlabel} supplies a factor $1/4$ for the pair of fields. Hence
+\begin{equ}
+    c_A=\frac{\dim G}{2\pi^4\nu^2}\Tr(B^2)>0\;.
+\end{equ}
+Here $B$ is real symmetric and nonzero by Lemma~\ref{lem:scaledreading}.
+\end{proof}
+
+The coefficient in \eref{eq:quadraticidentity} can vanish by the choice of labels. Even for the pair \eref{eq:reflectedlog} the amplitude depends on the calibration. The power for the energy sum differs from that for the energy difference despite equality of their engineering weights.
 
 \clearpage
 \markboth{References}{References}
