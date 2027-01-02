@@ -65,6 +65,62 @@ theorem mixedAverages_of_real [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRa
       Scales.complexStraightData_of_le _ hj', (fieldAverage_straightExt S hr hj' _ V).1]
     exact congrFun₂ (Config.toConfig_gridExt (S.cellsOn hj' (Nat.le_of_succ_le hn)) V).symm d.1 d.2
 
+/-- The bond of `T^{(n)}` which the straight data read at a bond meets a union of cells of
+`T^{(n)}` which the bond meets. -/
+theorem mem_bondsMeeting_of_cubeOf_ne {n : ℕ} {hn : n ≤ S.k} {Ω : Finset (Site S.size)}
+    (hΩ : (S.cells n hn).IsUnion Ω) {j : ℕ} (hj : j ≤ n) {b : Fin 4 × Site (S.cellNum j)}
+    (hb : b ∈ S.bondsMeeting j (hj.trans hn) Ω)
+    (h : (S.cells n hn).cubeOf ((S.cells j (hj.trans hn)).centre b.2) ≠
+      (S.cells n hn).cubeOf ((S.cells j (hj.trans hn)).centre (b.2 + unit _ b.1))) :
+    (b.1, (S.cells n hn).cubeOf ((S.cells j (hj.trans hn)).centre b.2)) ∈
+      S.bondsMeeting n hn Ω := by
+  have e := ((S.cellsOn hj hn).cubeOf_add_unit b.2 b.1).resolve_left fun h' ↦ h <| by
+    exact ((Scales.cubeOf_cellsOn_eq_cubeOf_centre hj hn _).symm.trans h'.symm).trans
+      (Scales.cubeOf_cellsOn_eq_cubeOf_centre hj hn _)
+  rw [Scales.cubeOf_cellsOn_eq_cubeOf_centre hj hn,
+      Scales.cubeOf_cellsOn_eq_cubeOf_centre hj hn] at e
+  refine Scales.mem_bondsMeeting.2 ((Scales.mem_bondsMeeting.1 hb).imp
+    (fun h₁ ↦ (hΩ.mem_iff_centre _).1 h₁) fun h₂ ↦ ?_)
+  exact (congrArg (fun z ↦ (S.cells n hn).centre z ∈ Ω) e).mp ((hΩ.mem_iff_centre _).1 h₂)
+
+/-- The mixed data on the layer bonds in a union of cells `W`, where the two averages are real on
+the bonds of `W` which the data read (`mixedAverages_of_real` on a support). -/
+theorem mixedAverages_of_real_on [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
+    (htop : D.Ω (n + 1 + 1) = ∅) (hsub : D.Ω (n + 1) ⊆ Ω)
+    (h₀ : (S.cells n (Nat.le_of_succ_le hn)).IsUnion W) (h₁ : (S.cells (n + 1) hn).IsUnion W)
+    (hΩ : (S.cells (n + 1) hn).IsUnion Ω)
+    {Q : Config N S.size} {V : GField G (S.cellNum n)} {V' : GField G (S.cellNum (n + 1))}
+    (hV : ∀ d ∈ S.bondsWithin n (Nat.le_of_succ_le hn) W,
+      S.complexAverage n (Nat.le_of_succ_le hn) Q d.1 d.2 = V.toConfig d.1 d.2)
+    (hV' : ∀ d ∈ S.bondsWithin (n + 1) hn W, d ∈ S.bondsMeeting (n + 1) hn Ω →
+      S.complexAverage (n + 1) hn Q d.1 d.2 = V'.toConfig d.1 d.2)
+    {j : ℕ} {hj : j ≤ S.k} {d : Fin 4 × Site (S.cellNum j)} (hd : d ∈ D.layerBonds j hj)
+    (hdW : d ∈ S.bondsWithin j hj W) :
+    mixedAverages Ω hn Q j d.1 d.2 =
+      (mixedData S hr Ω n hn V' V).toComplex j d.1 d.2 := by
+  rw [mixedAverages, Data.toComplex_apply]
+  by_cases ho : d ∈ S.bondsMeeting j hj Ω
+  · have hj' : j ≤ n + 1 := DomainSeq.le_of_mem_layerBonds htop hd
+    rw [ComplexData.piecewise_apply_of_mem hj ho, mixedData_of_mem hj ho,
+      (fieldAverage_straightExt S hr hj' hn V').1]
+    refine Eq.trans ?_ ((congrFun₂ (Scales.complexStraightData_of_le hn hj' V'.toConfig)
+      d.1 d.2).trans (congrFun₂ (Config.toConfig_gridExt (S.cellsOn hj' hn) V').symm d.1 d.2))
+    rw [Scales.complexStraightData_apply hn hj', Scales.complexStraightData_apply hn hj']
+    split_ifs with hc
+    · rfl
+    · exact hV' (d.1, _) (Scales.mem_bondsWithin_of_cubeOf_ne hn h₁ hj' hdW hc)
+        (mem_bondsMeeting_of_cubeOf_ne hΩ hj' ho hc)
+  · have hj' : j ≤ n := le_of_layer_notMem htop hsub hd ho
+    have hi : n ≤ S.k := Nat.le_of_succ_le hn
+    rw [ComplexData.piecewise_apply_of_notMem hj ho, mixedData_of_notMem hj ho,
+      (fieldAverage_straightExt S hr hj' hi V).1]
+    refine Eq.trans ?_ ((congrFun₂ (Scales.complexStraightData_of_le hi hj' V.toConfig)
+      d.1 d.2).trans (congrFun₂ (Config.toConfig_gridExt (S.cellsOn hj' hi) V).symm d.1 d.2))
+    rw [Scales.complexStraightData_apply hi hj', Scales.complexStraightData_apply hi hj']
+    split_ifs with hc
+    · rfl
+    · exact hV (d.1, _) (Scales.mem_bondsWithin_of_cubeOf_ne hi h₀ hj' hdW hc)
+
 /-- Away from the collar the layer is unchanged. The two cases are
 the layers of orders `n+1` and `n` of the original sequence. -/
 theorem mixedAverages_off_collar {Q : Config N S.size} {i : ℕ} {hi : i ≤ S.k}
@@ -130,16 +186,20 @@ def localBoundary (D : DomainSeq S e he R) (hG : G.LieInput) (W : Finset (Site S
     (S.complexAverage n hi (D.centredMinimiser hG W Z V) b.1 b.2)
 
 /-- Holomorphy of the boundary field in the configuration, including the
-dependence of the smaller minimiser on both sets of averages. -/
+dependence of the smaller minimiser on both sets of averages. The averages of order `n + 1` are
+needed on the bonds which meet `Ω` only. -/
 theorem analyticAt_localBoundary {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {Q : E → Config N S.size} {x : E} {a : ℝ} {b : Fin 4 × Site (S.cellNum n)}
     (htop : D.Ω (n + 1 + 1) = ∅) (hsub : D.Ω (n + 1) ⊆ Ω) (hW : D.Ω 1 ⊆ W)
     (h₀ : (S.cells n (Nat.le_of_succ_le hn)).IsUnion W)
-    (h₁ : (S.cells (n + 1) hn).IsUnion W)
+    (h₁ : (S.cells (n + 1) hn).IsUnion W) (hΩ : (S.cells (n + 1) hn).IsUnion Ω)
     (hb : S.bondCells (Nat.le_of_succ_le hn) b ⊆ W)
     (hQ : ∀ d ∈ bondsIn W, AnalyticAt ℂ (fun z ↦ (Q z d.1 d.2 : Matrix (Fin N) (Fin N) ℂ)) x)
-    (hA : ∀ i (hi : i ≤ S.k), (i = n ∨ i = n + 1) → ∀ d ∈ S.bondsWithin i hi W,
-      S.bondCells hi d ⊆ W ∧ S.IsAverageDefined i hi (Q x) d)
+    (hA₀ : ∀ d ∈ S.bondsWithin n (Nat.le_of_succ_le hn) W,
+      S.bondCells (Nat.le_of_succ_le hn) d ⊆ W ∧
+        S.IsAverageDefined n (Nat.le_of_succ_le hn) (Q x) d)
+    (hA₁ : ∀ d ∈ S.bondsWithin (n + 1) hn W, d ∈ S.bondsMeeting (n + 1) hn Ω →
+      S.bondCells hn d ⊆ W ∧ S.IsAverageDefined (n + 1) hn (Q x) d)
     (hd : D.IsCentredMinimiserDefined hG W a Z (mixedAverages Ω hn (Q x)))
     (hP : S.IsAverageDefined n (Nat.le_of_succ_le hn)
       (D.centredMinimiser hG W Z (mixedAverages Ω hn (Q x))) b)
@@ -152,25 +212,32 @@ theorem analyticAt_localBoundary {E : Type*} [NormedAddCommGroup E] [NormedSpace
   let hi := Nat.le_of_succ_le hn
   let V := fun z ↦ mixedAverages Ω hn (Q z)
   let P := fun z ↦ D.centredMinimiser hG W Z (V z)
-  have hq (i : ℕ) (hi : i ≤ S.k) (h : i = n ∨ i = n + 1) (d)
-      (hd : d ∈ S.bondsWithin i hi W) :
-      AnalyticAt ℂ (fun z ↦ (S.complexAverage i hi (Q z) d.1 d.2 : Mat)) x :=
-    Scales.IsAverageDefined.analyticAt (U := Q) (hA i hi h d hd).2 fun f hf ↦
-      hQ f (bondsIn_mono (hA i hi h d hd).1 hf)
+  have hq₀ (d : Fin 4 × Site (S.cellNum n)) (hd : d ∈ S.bondsWithin n hi W) :
+      AnalyticAt ℂ (fun z ↦ (S.complexAverage n hi (Q z) d.1 d.2 : Mat)) x :=
+    Scales.IsAverageDefined.analyticAt (U := Q) (hA₀ d hd).2 fun f hf ↦
+      hQ f (bondsIn_mono (hA₀ d hd).1 hf)
+  have hq₁ (d : Fin 4 × Site (S.cellNum (n + 1))) (hd : d ∈ S.bondsWithin (n + 1) hn W)
+      (ho : d ∈ S.bondsMeeting (n + 1) hn Ω) :
+      AnalyticAt ℂ (fun z ↦ (S.complexAverage (n + 1) hn (Q z) d.1 d.2 : Mat)) x :=
+    Scales.IsAverageDefined.analyticAt (U := Q) (hA₁ d hd ho).2 fun f hf ↦
+      hQ f (bondsIn_mono (hA₁ d hd ho).1 hf)
   have hv (j) (hj : j ≤ S.k) (d) (hd : d ∈ D.layerBonds j hj)
       (hdW : d ∈ S.bondsWithin j hj W) :
       AnalyticAt ℂ (fun z ↦ (V z j d.1 d.2 : Mat)) x := by
     by_cases ho : d ∈ S.bondsMeeting j hj Ω
-    · simp only [V,mixedAverages,ComplexData.piecewise_apply_of_mem
-        (B := fun i hi ↦ S.bondsMeeting i hi Ω) (b := d) hj ho]
-      exact Scales.analyticAt_complexStraightData_of_mem_bondsWithin hn h₁
-        (V := fun z ↦ S.complexAverage (n + 1) hn (Q z))
-        (hq _ hn (.inr rfl)) (DomainSeq.le_of_mem_layerBonds htop hd) hdW
+    · have hj' : j ≤ n + 1 := DomainSeq.le_of_mem_layerBonds htop hd
+      simp only [V,mixedAverages,ComplexData.piecewise_apply_of_mem
+        (B := fun i hi ↦ S.bondsMeeting i hi Ω) (b := d) hj ho,
+        Scales.complexStraightData_apply hn hj']
+      split_ifs with hc
+      · exact analyticAt_const
+      · exact hq₁ (d.1, _) (Scales.mem_bondsWithin_of_cubeOf_ne hn h₁ hj' hdW hc)
+          (mem_bondsMeeting_of_cubeOf_ne hΩ hj' ho hc)
     · simp only [V,mixedAverages,ComplexData.piecewise_apply_of_notMem
         (B := fun i hi ↦ S.bondsMeeting i hi Ω) (b := d) hj ho]
       exact Scales.analyticAt_complexStraightData_of_mem_bondsWithin hi h₀
         (V := fun z ↦ S.complexAverage n hi (Q z))
-        (hq _ hi (.inl rfl)) (le_of_layer_notMem htop hsub hd ho) hdW
+        hq₀ (le_of_layer_notMem htop hsub hd ho) hdW
   have hp : AnalyticAt ℂ (fun z ↦ (S.complexAverage n hi (P z) b.1 b.2 : Mat)) x := by
     refine Scales.IsAverageDefined.analyticAt (U := P) hP fun d hd' ↦ ?_
     exact DomainSeq.IsComplexAxialMinimiserDefined.analyticAt
@@ -179,7 +246,7 @@ theorem analyticAt_localBoundary {E : Type*} [NormedAddCommGroup E] [NormedSpace
       hd hW (DomainSeq.analyticAt_toLayer_piecewise hv) (bondsIn_mono hb hd')
   have hb' : b ∈ S.bondsWithin n hi W := Scales.mem_bondsWithin.2
     ⟨hb (S.centre_mem_bondCells_left hi b), hb (S.centre_mem_bondCells_right hi b)⟩
-  have hprod := (hq n hi (.inl rfl) b hb').fun_mul hp.val_units_inv
+  have hprod := (hq₀ b hb').fun_mul hp.val_units_inv
   simp only [localBoundary,boundaryValue_one_one,Average.logU,Units.val_mul]
   exact ((analyticOnNhd_LogM _ hnear).comp_of_eq hprod rfl).const_smul (c := -Complex.I)
 

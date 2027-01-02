@@ -2324,6 +2324,7 @@ public import CoreLean.WilsonLoop.Core.LinkedClasses
 public import CoreLean.WilsonLoop.Core.LocDomainGrid
 public import CoreLean.WilsonLoop.Core.LocalAverages
 public import CoreLean.WilsonLoop.Core.LocalBlockMap
+public import CoreLean.WilsonLoop.Core.LocalBoundaryField
 public import CoreLean.WilsonLoop.Core.LocalBoxGauge
 public import CoreLean.WilsonLoop.Core.LocalCubeMargin
 public import CoreLean.WilsonLoop.Core.LocalCubeScalar

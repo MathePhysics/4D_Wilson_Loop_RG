@@ -66,12 +66,14 @@ theorem exists_mixedAverages_move [CompactSpace G.carrier] {r : ℝ} (hr : G.IsL
       {n : ℕ} (hn : n + 1 ≤ S.k) {Ω W : Finset (Site S.size)},
       D.Ω (n + 1 + 1) = ∅ → D.Ω (n + 1) ⊆ Ω →
       (S.cells n (Nat.le_of_succ_le hn)).IsUnion W → (S.cells (n + 1) hn).IsUnion W →
+      (S.cells (n + 1) hn).IsUnion Ω →
       ∀ {V : GField G (S.cellNum n)} {V' : GField G (S.cellNum (n + 1))}
         {Q : Config N S.size} {Z : Data G S} {p η : ℝ},
       0 ≤ p → 0 ≤ η → 2 * p + η ≤ c →
       G.IsMoveOn (S.bondsWithin n (Nat.le_of_succ_le hn) W) V.toConfig η
         (S.complexAverage n (Nat.le_of_succ_le hn) Q) →
-      G.IsMoveOn (S.bondsWithin (n + 1) hn W) V'.toConfig η (S.complexAverage (n + 1) hn Q) →
+      G.IsMoveOn (S.bondsWithin (n + 1) hn W ∩ S.bondsMeeting (n + 1) hn Ω) V'.toConfig η
+        (S.complexAverage (n + 1) hn Q) →
       (∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj ∩ S.bondsWithin j hj W,
         ‖(Z.toComplex j b.1 b.2 : Matrix (Fin N) (Fin N) ℂ) -
           ((mixedData S hr Ω n hn V' V).toComplex j b.1 b.2 :
@@ -80,7 +82,7 @@ theorem exists_mixedAverages_move [CompactSpace G.carrier] {r : ℝ} (hr : G.IsL
         (Z.toComplex j) (2 * η + 4 * p) (mixedAverages Ω hn Q j) := by
   obtain ⟨r₀,h₀,_,hmove⟩ := G.exists_isMoveOn_of_mem_sup
   refine ⟨min r₀ (1 / 16), by positivity, ?_⟩
-  intro S e R he D n hn Ω W htop hsub hW hW' V V' Q Z p η hp hη hc hV hV' hdev j hj
+  intro S e R he D n hn Ω W htop hsub hW hW' hΩ V V' Q Z p η hp hη hc hV hV' hdev j hj
   obtain ⟨hc₁,hc₂⟩ := le_min_iff.1 hc
   let T := D.layerBonds j hj ∩ S.bondsWithin j hj W
   let F := mixedData S hr Ω n hn V' V
@@ -96,7 +98,26 @@ theorem exists_mixedAverages_move [CompactSpace G.carrier] {r : ℝ} (hr : G.IsL
     obtain ⟨hd,hw⟩ := mem_inter.1 hb
     have hj' := DomainSeq.le_of_mem_layerBonds htop hd
     by_cases ho : b ∈ S.bondsMeeting j hj Ω
-    · have h := hV'.complexStraightData hG hη hW' hj' b hw
+    · classical
+      -- off the bonds which meet `Ω` the average is replaced by the base
+      obtain ⟨U,hU⟩ : ∃ U : Config N (S.cellNum (n + 1)), ∀ μ y, U μ y =
+          if (μ, y) ∈ S.bondsMeeting (n + 1) hn Ω then S.complexAverage (n + 1) hn Q μ y
+          else V'.toConfig μ y := ⟨_,fun _ _ ↦ rfl⟩
+      have hUm : G.IsMoveOn (S.bondsWithin (n + 1) hn W) V'.toConfig η U := by
+        intro c hc
+        by_cases ho' : c ∈ S.bondsMeeting (n + 1) hn Ω
+        · rw [hU,ite_eq_left ho']
+          exact hV' c (mem_inter.2 ⟨hc,ho'⟩)
+        · rw [hU,ite_eq_right ho']
+          exact ⟨0,(G.lieCSubmodule hG).zero_mem,norm_zero.trans_le hη,by simp⟩
+      have hUb : S.complexStraightData (n + 1) hn U j b.1 b.2 =
+          S.complexStraightData (n + 1) hn (S.complexAverage (n + 1) hn Q) j b.1 b.2 := by
+        rw [Scales.complexStraightData_apply hn hj',Scales.complexStraightData_apply hn hj']
+        split_ifs with hc
+        · rfl
+        · exact (hU _ _).trans (ite_eq_left (mem_bondsMeeting_of_cubeOf_ne hΩ hj' ho hc))
+      have h := hUm.complexStraightData hG hη hW' hj' b hw
+      rw [hUb] at h
       rw [Scales.complexStraightData_of_le hn hj' V'.toConfig] at h
       rw [mixedAverages,ComplexData.piecewise_apply_of_mem hj ho,Data.toComplex_apply,
         mixedData_of_mem hj ho,(fieldAverage_straightExt S hr hj' hn V').1]
@@ -130,10 +151,10 @@ def HasLayerComparison (G : GaugeGroup N) (D : DomainSeq S e he R)
     ∃ H w, D.IsLayerMove G W P (fun x ↦ C * κ x) H w Q
 
 omit [NeZero N] in
-/-- A change of data supported in the collar. The comparison weight is
+/-- A change of data on the bonds of the sets `Sb`. The comparison weight is
 chosen after the two blocks `T` have been fixed. -/
 theorem HasLayerComparison.move_of_collar {P Q : Config N S.size} {V₀ V₁ V₂ : ComplexData N S}
-    {δ C η₁ η₂ d : ℝ} {m : ℕ} {T : Finset (Site S.size)}
+    {δ C η₁ η₂ d : ℝ} {Sb : ∀ j, j ≤ S.k → Finset (Fin 4 × Site (S.cellNum j))} {T : Finset (Site S.size)}
     (hc : HasLayerComparison G D W δ C V₁ V₂ P Q)
     (hδ : 0 ≤ δ) (ha : 0 ≤ η₁) (hb : 0 ≤ η₂) (hs : η₁ + η₂ ≤ 1 / 256)
     (h₁ : ∀ j (hj : j ≤ S.k), G.IsMoveOn (D.layerBonds j hj ∩ S.bondsWithin j hj W)
@@ -141,8 +162,9 @@ theorem HasLayerComparison.move_of_collar {P Q : Config N S.size} {V₀ V₁ V�
     (h₂ : ∀ j (hj : j ≤ S.k), G.IsMoveOn (D.layerBonds j hj ∩ S.bondsWithin j hj W)
         (V₀ j) η₂ (V₂ j))
     (heq : ∀ j (hj : j ≤ S.k), ∀ a ∈ D.layerBonds j hj ∩ S.bondsWithin j hj W,
-      a ∉ D.collarBonds W m j hj → V₁ j a.1 a.2 = V₂ j a.1 a.2)
-    (hT : T ⊆ W) (hd : ∀ x ∈ T, D.CollarDistGE W m d (bc D.toDomSeq x)) :
+      a ∉ Sb j hj → V₁ j a.1 a.2 = V₂ j a.1 a.2)
+    (hT : T ⊆ W) (hd : ∀ x ∈ T, ∀ j (hj : j ≤ S.k), ∀ a ∈ Sb j hj,
+      d ≤ D.siteDist (bc D.toDomSeq x) ((S.cells j hj).centre a.2)) :
     ∃ H w, D.IsLayerMove G T P
       (fun _ ↦ C * (5 / 4 * (η₁ + η₂) * Real.exp (-(δ / 2 * d)))) H w Q := by
   classical
@@ -151,7 +173,7 @@ theorem HasLayerComparison.move_of_collar {P Q : Config N S.size} {V₀ V₁ V�
   have hex : ∀ j (b : Fin 4 × Site (S.cellNum j)), ∃ y : Mat, ∀ hj : j ≤ S.k,
       b ∈ D.layerBonds j hj ∩ S.bondsWithin j hj W →
         ‖y‖ ≤ a ∧ V₂ j b.1 b.2 = expU (Complex.I • y) * V₁ j b.1 b.2 ∧
-        (b ∉ D.collarBonds W m j hj → y = 0) := by
+        (b ∉ Sb j hj → y = 0) := by
     intro j b
     by_cases hj : j ≤ S.k
     swap
@@ -159,7 +181,7 @@ theorem HasLayerComparison.move_of_collar {P Q : Config N S.size} {V₀ V₁ V�
     by_cases ht : b ∈ D.layerBonds j hj ∩ S.bondsWithin j hj W
     swap
     · exact ⟨0,fun _ h ↦ (ht h).elim⟩
-    by_cases hm : b ∈ D.collarBonds W m j hj
+    by_cases hm : b ∈ Sb j hj
     · obtain ⟨y,hy,hy'⟩ := (h₁ j hj).exists_move_between (h₂ j hj) hs ht
       exact ⟨y,fun _ _ ↦ ⟨hy,hy',fun h ↦ (h hm).elim⟩⟩
     · exact ⟨0,fun _ _ ↦ ⟨by simpa using ha₀, by simp [heq j hj b ht hm],fun _ ↦ rfl⟩⟩
@@ -170,14 +192,14 @@ theorem HasLayerComparison.move_of_collar {P Q : Config N S.size} {V₀ V₁ V�
   obtain ⟨H,w,hw⟩ := hc Y (fun j hj b h ↦ ⟨(hY j b hj h).1.trans
     (by unfold a; linarith only [hs]), (hY j b hj h).2.1⟩) κ (fun x _ ↦ hκ x) (by
       intro x _ j hj b h
-      by_cases hm : b ∈ D.collarBonds W m j hj
+      by_cases hm : b ∈ Sb j hj
       swap
       · rw [(hY j b hj h).2.2 hm,norm_zero]
         exact mul_nonneg (hκ x) (Real.exp_pos _).le
       have hl : l x ≤ D.siteDist (bc D.toDomSeq x) ((S.cells j hj).centre b.2) := by
         unfold l
         split
-        · exact hd x ‹x ∈ T› j hj b hm b.2 (Sym2.mem_mk_left _ _)
+        · exact hd x ‹x ∈ T› j hj b hm
         · exact D.siteDist_nonneg _ _
       unfold κ
       rw [mul_assoc, ← Real.exp_add]
@@ -190,20 +212,21 @@ theorem HasLayerComparison.move_of_collar {P Q : Config N S.size} {V₀ V₁ V�
 Here `Q` is the configuration on the large support, `Q'` its restriction
 from `HasSupportMovedMinimiser.exists_centredMinimiser_restrict_eq`, and
 `P` the smaller minimiser with the mixed data. One may take
-`B = 3 K_h + 4 C_s` in the comparison of the data. -/
+`B = 3 K_h + 4 C_s` in the comparison of the data. The sets `Sb` contain the
+bonds on which the mixed data can differ from the averages. -/
 theorem exists_chain_boundary_field [CompactSpace G.carrier] (hG : G.LieInput)
     {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) {C B : ℝ} (hC : 0 ≤ C) (hB : 0 ≤ B) :
     ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT →
       ∀ {e R : ℕ} {he : e ≤ S.mT} [NeZero R] (D : DomainSeq S e he R),
       2 * S.L ≤ R * S.L ^ e →
       ∀ {W Ω : Finset (Site S.size)} {n : ℕ} (hn : n + 1 ≤ S.k)
-      {Q : Config N S.size} {Z : MinimiserCentre G S} {d δ p η α t s η₁ η₂ : ℝ},
+      {Q : Config N S.size} {Z : MinimiserCentre G S} {d δ p η α t s η₁ η₂ : ℝ}
+      {Sb : ∀ j, j ≤ S.k → Finset (Fin 4 × Site (S.cellNum j))},
       let hi := Nat.le_of_succ_le hn
       let V₁ := mixedAverages Ω hn Q
       let V₂ := S.complexAverages Q
       let P := D.centredMinimiser hG W Z V₁
       let Q' := D.centredMinimiser hG W Z V₂
-      let m := 20 * S.L ^ e * S.L ^ (n + 1)
       0 ≤ α → α ≤ c → 0 ≤ t → 0 ≤ s → t + s ≤ c →
       SupportField.restrict W Z.field ∈ regularFields D W hG α →
       D.IsMovedConfig Z.field t s P → D.IsMovedConfig Z.field t s Q' →
@@ -214,11 +237,12 @@ theorem exists_chain_boundary_field [CompactSpace G.carrier] (hG : G.LieInput)
       (∀ j (hj : j ≤ S.k), G.IsMoveOn (D.layerBonds j hj ∩ S.bondsWithin j hj W)
         (Z.data.toComplex j) η₂ (V₂ j)) →
       (∀ j (hj : j ≤ S.k), ∀ a ∈ D.layerBonds j hj ∩ S.bondsWithin j hj W,
-        a ∉ D.collarBonds W m j hj →
+        a ∉ Sb j hj →
         (j = n + 1 ∧ a ∈ S.bondsMeeting j hj Ω) ∨ (j = n ∧ a ∉ S.bondsMeeting j hj Ω)) →
       0 ≤ δ → HasLayerComparison G D W δ C V₁ V₂ P Q' →
       ∀ {b : Fin 4 × Site (S.cellNum n)}, b ∈ S.bondsMeeting n hi (D.Ω n) →
-      S.bondCells hi b ⊆ W → (∀ x ∈ S.bondCells hi b, D.CollarDistGE W m d (bc D.toDomSeq x)) →
+      S.bondCells hi b ⊆ W → (∀ x ∈ S.bondCells hi b, ∀ j (hj : j ≤ S.k), ∀ a ∈ Sb j hj,
+        d ≤ D.siteDist (bc D.toDomSeq x) ((S.cells j hj).centre a.2)) →
       ‖(↑(S.complexAverage n hi Q b.1 b.2 * (S.complexAverage n hi P b.1 b.2)⁻¹) :
         Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ r ∧
       ‖localBoundary D hG W Z V₁ Q hi b‖ ≤ K * (p + η) * Real.exp (-(δ / 2 * d)) := by
@@ -229,7 +253,7 @@ theorem exists_chain_boundary_field [CompactSpace G.carrier] (hG : G.LieInput)
   let u := min (1 / 512) (min r (1 / 2) / 5)
   have hu : 0 < u := by unfold u; positivity
   refine ⟨min c₁ (min c₀ (u / K₀)), 2 * K₁ * C * (5 / 4 * B), by positivity, by positivity, ?_⟩
-  intro S hS hmT e R he _ D hRM W Ω n hn Q Z d δ p η α t s η₁ η₂ hi V₁ V₂ P Q' m
+  intro S hS hmT e R he _ D hRM W Ω n hn Q Z d δ p η α t s η₁ η₂ Sb hi V₁ V₂ P Q'
     hα ha ht hs hts hZ hP hQ heq hη₁ hη₂ hηs hsize h₁ h₂ hoff hδ hcmp b hb hbW hd
   simp only [le_min_iff] at ha hts
   have he' : S.complexAverage n hi Q b.1 b.2 = S.complexAverage n hi Q' b.1 b.2 :=
