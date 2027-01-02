@@ -28,12 +28,11 @@ namespace OperationSetting
 variable (S : OperationSetting G K T f c ϖ a C n)
 
 /-- **The chain of an argument of an operation** (Core, `prop:membership-operation`): the stages of the chain on the domain `Y` of the pair, the centres of the boxes, and the gauge field at which the chain is centred, with its regularity, without the pair itself. The fields `fc`
-of the treated components are those of a point of the operation. -/
+of the treated components are real and small over this gauge field. -/
 structure IsArgumentChain (Cb : ℝ) (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G) : Prop where
   stage : ∀ D ∈ 𝒟, S.A.IsPieceStage D ∧ D.Y = Yp
-  /-- The fields of a component in the domain of the second link are those of a point of the operation, and the gauge field at which the chain is centred is the new background of this point on the bonds of the component (Core, `lem:label-data-background`, `prop:chain-real`). -/
-  component : ∀ D ∈ 𝒟, ∀ X (hX : X ∈ S.ξ.treated), X ⊆ D.Y₂ → ∃ x V w, S.IsComponentPoint hX x V w (fc X) ∧
-    EqOnBondsIn ((C.pi n S.t.1.label.ord_le).unionSites X) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig (S.Φ.operationBackground S.A.hL S.t S.ξ x V).toConfig
+  /-- The fields of a component in the domain of the second link are real and small over the gauge field at which the chain is centred, with the radius `C_b ρ_{1,n}`, and the centre of the component is formed with them (Core, `prop:membership-operation`, `lem:component-hypotheses`(i)). -/
+  component : ∀ D ∈ 𝒟, ∀ X (hX : X ∈ S.ξ.treated), X ⊆ D.Y₂ → S.IsComponentField hX (fc X) (Cb * S.Φ.ρ.ρ₁ n) (fieldAverage C.toScales B.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base)
   /-- The terms of the operators of the parameter fields read the second entry of a pair only, and the torus is large (Core, `prop:parameter-field`, `thm:r-operation`). -/
   pairFunction : S.A.E.IsPairFunction
   /-- The walks of the third field read the current at their last cube (Core, `prop:parameter-field`(i)). -/
@@ -62,7 +61,7 @@ structure IsArgumentChain (Cb : ℝ) (𝒟 : Set S.t.1.label.ChainDomains) (Yp :
   nonempty : S.A.D.Nonempty
 
 /-- **A family of pairs from the real pairs to an argument of an operation** (Core, `prop:membership-operation`): the pairs lie in `𝔈_n(Y; θρ)` for the new sequence, over the gauge field at which the chain is centred, and the fields `fc`
-of the treated components are those of a point of the operation. -/
+of the treated components are real and small over this gauge field. -/
 structure IsArgumentFamily (Cb : ℝ) (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
     (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom) : Prop extends S.IsArgumentChain Cb 𝒟 Yp fc where
   order : p.j = n

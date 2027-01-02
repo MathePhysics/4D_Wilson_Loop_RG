@@ -146,8 +146,8 @@ theorem forSmall_eventually_pairLabelData_mem_carrier (B : OperationBase G) : Fo
   have hs₁ : s ≤ 1 / 32 := (le_mul_of_one_le_left hs₀.le (one_le_pow₀ hKc)).trans (hdep.trans (min_le_right _ _))
   -- the coordinates are those of the centre
   have hcoord : ((S.v Complex.I).f X).starForms S.ℓ X = (S.A.centre.label X).coord.toForms := by
-    obtain ⟨x, V, w, hpt⟩ : ∃ x V w, S.toOperationSetting.IsComponentPoint hX x V w ((S.v Complex.I).f X) := (S.hcentre S.D S.hD).2 X hX (CubeGrid.unionSites_subset_unionSites.1 hXY)
-    rw [hpt.fields_eq, IsSmallOld.starForms_newBackgroundFields, hpt.label.coord_eq]
+    obtain ⟨ε, V₁, hpt⟩ : ∃ (ε : ℝ) (V₁ : GField G (C.cellNum S.n)), S.toOperationSetting.IsComponentField hX ((S.v Complex.I).f X) ε V₁ := (S.hcentre S.D S.hD).2 X hX (CubeGrid.unionSites_subset_unionSites.1 hXY)
+    exact hpt.starForms_eq
   -- the data of the last stage along the family
   obtain ⟨Wz, hWz⟩ : ∃ Wz : ℂ → ComplexData N C.toScales, ∀ z, Wz z = hXs.lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v z).F.pairConfig n) (S.ℓ.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.v z).F.pairConfig n)) ((S.v Complex.I).f X).box ((S.v Complex.I).f X).old.toComplex := ⟨_, fun _ ↦ rfl⟩
   have hreal' : ∀ᶠ x : ℝ in 𝓝 0, ∃ W : Data G C.toScales, W.toComplex = Wz x := by

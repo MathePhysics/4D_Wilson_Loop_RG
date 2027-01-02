@@ -192,29 +192,25 @@ theorem forSmall_plaqNearOld [ConnectedSpace G.carrier] (B : OperationBase G) : 
   have hlabc : S.centre.labelData X = (S.A.h𝒳 X hX).realLabelData S.A.hL S.A.𝔫 (S.A.centre.label X).data (S.A.centre.label X).coord 0 := hcomp.labelData_eq
   have hhalf : S.ℓ.IsBoxHalfRegular (S.op n) X S.A.𝔫 S.centre.oldField := S.A.h𝒳.isBoxHalfRegular_chainOf (𝒵 := S.A.centre) hX (f := (S.v Complex.I).f) hcomp.halfRegular
   -- the bound of the data between the two neighbourhoods
-  obtain ⟨w, hw⟩ : ∃ w : ℝ, w = 2 * (S.ς * (C.spacing ((S.op n).oldOrder n) / C.spacing n) + K.Cς * a.ε n) := ⟨_, rfl⟩
+  obtain ⟨w, hw⟩ : ∃ w : ℝ, w = 2 * (K.Cς * S.Φ.ρ.ρ₀ n * (C.spacing ((S.op n).oldOrder n) / C.spacing n) + K.Cς * a.ε n) := ⟨_, rfl⟩
   obtain ⟨r, hr⟩ : ∃ r : ℝ, r = S.Φ.ρ.ρ₀ S.old := ⟨_, rfl⟩
   have hr₀ : 0 ≤ r := hr ▸ hρ₀ _
   have hrδ : r ≤ δ K := hr ▸ (hsz S.old S.lt.le).1.2
   have hpw : (2⁻¹ : ℝ) ^ (n - S.old) * S.Φ.ρ.ρ₀ S.old ≤ r := by
     rw [hr]
     exact mul_le_of_le_one_left (hρ₀ S.old) (pow_le_one₀ (by norm_num) (by norm_num))
-  have hς₀ : 0 ≤ S.ς * (C.spacing ((S.op n).oldOrder n) / C.spacing n) + K.Cς * a.ε n := by
-    obtain ⟨L⟩ := hthird.nonempty_thirdLink
-    have I := (L.toSecondLink.isPoint_member (y := 0) ⟨by norm_num, by norm_num⟩).input
-    obtain ⟨m₃, m₂, h₃, h₃₀, h₂₀, h₂, hle⟩ := I.exists_le
-    have hς : 0 ≤ S.ς := by linarith only [h₃₀, h₂₀, hle, S.ht₀, I.base_nonneg]
-    exact add_nonneg (mul_nonneg hς (div_nonneg (C.spacing_pos _).le (C.spacing_pos _).le)) (mul_nonneg hCςK hεn.le)
+  have hsp : 0 ≤ C.spacing ((S.op n).oldOrder n) / C.spacing n := div_nonneg (C.spacing_pos _).le (C.spacing_pos _).le
+  have hς₀ : 0 ≤ K.Cς * S.Φ.ρ.ρ₀ n * (C.spacing ((S.op n).oldOrder n) / C.spacing n) + K.Cς * a.ε n :=
+    add_nonneg (mul_nonneg (mul_nonneg hCςK (hρ₀ n)) hsp) (mul_nonneg hCςK hεn.le)
   have hw₀ : 0 ≤ w := by rw [hw]; linarith only [hς₀]
   have hwr : w ≤ 4 * K.Cς * (e K * r) := by
     have hob : S.old ≤ (S.op n).toOperationParams.baseOrder C n := (S.A.h𝒳 X hX).isActive.oldOrder_lt_baseOrder.le
     have h₁ : C.spacing S.old / C.spacing n * S.Φ.ρ.ρ₀ n ≤ e K * r := (Hlay hne S.old hob).trans (mul_le_mul_of_nonneg_left hpw heK.le)
     have h₂ : a.ε n ≤ e K * r := hr ▸ (hcpl hne S.old le_rfl S.lt.le).1
-    have h₃ : S.ς * (C.spacing S.old / C.spacing n) ≤ K.Cς * S.Φ.ρ.ρ₀ n * (C.spacing S.old / C.spacing n) := mul_le_mul_of_nonneg_right S.hς (div_nonneg (C.spacing_pos _).le (C.spacing_pos _).le)
     have h₄ : K.Cς * (C.spacing S.old / C.spacing n * S.Φ.ρ.ρ₀ n) ≤ K.Cς * (e K * r) := mul_le_mul_of_nonneg_left h₁ hCςK
     have h₅ : K.Cς * a.ε n ≤ K.Cς * (e K * r) := mul_le_mul_of_nonneg_left h₂ hCςK
     rw [hw]
-    linarith only [h₃, h₄, h₅]
+    linarith only [h₄, h₅]
   have her₀ : 0 ≤ e K * r := mul_nonneg heK.le hr₀
   -- the numbers
   have hmD : m K = (A + 1) * q K * D := by rw [hm, hD]; ring
@@ -292,12 +288,12 @@ theorem forSmall_plaqNearOld [ConnectedSpace G.carrier] (B : OperationBase G) : 
   -- the comparison with the background of the term
   have hεa : K.nb.ε ≤ B.Kₘ.a₁v := hεc.trans ((min_le_left _ _).trans (min_le_right _ _))
   have hεc₀ : K.nb.ε ≤ c₀ := hεc.trans ((min_le_left _ _).trans (min_le_left _ _))
-  obtain ⟨V₂, hV₂r, hV₂o, hV₂a, hV₂p⟩ := S.exists_termData hMc (ε := K.nb.ε) hεa hδd hcc hX hXs
+  obtain ⟨V₂, hV₂r, hV₂o, hV₂a, hV₂p⟩ := S.exists_termData hMc (ε := K.nb.ε) hεa hδd hX hXs
   have hdat : ∀ (hh : (S.op n).oldOrder n ≤ C.k) (b : Fin 4 × Site (C.cellNum ((S.op n).oldOrder n))), C.bondCells hh b ⊆ S.ℓ.oldNbhd X ((S.op n).oldOrder n) 3 \ S.ℓ.oldNbhd X ((S.op n).oldOrder n) 1 →
       ‖(((S.ℓ.thirdLink S.ops S.ξ.treated S.A.𝔫.toBoundaryParams S.D.Y₁ S.centre).data ((S.op n).oldOrder n) b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ w := fun hh b hb ↦ by
     obtain ⟨hbℓ, hb₃, hb₁⟩ := (S.A.h𝒳 X hX).mem_layerBonds_inside S.A.hL S.A.𝔫 hb
     rw [S.A.h𝒳.thirdLink_data_inside S.A.hL S.A.𝔫 hX hXY hlabc hbℓ hb₃ hb₁, hw]
-    exact hcomp.centre_le _ hh S.lt b ((S.A.h𝒳 X hX).inside_cases S.A.hL S.A.𝔫 hbℓ hb₃ hb₁).2.2.1
+    exact (hcomp.centre_le _ hh S.lt b ((S.A.h𝒳 X hX).inside_cases S.A.hL S.A.𝔫 hbℓ hb₃ hb₁).2.2.1).trans (mul_le_mul_of_nonneg_left (add_le_add_left (mul_le_mul_of_nonneg_right S.hς hsp) _) zero_le_two)
   have haS' : (S.op n).aStar ≤ c₀ := (S.hop.aStar_eq n).trans_le haS
   have hmain : (plaqDev S.centre.field₁ (x, μ, ν) : ℝ) ≤ (plaqDev (S.ℓ.backgroundField S.A.𝔫.cubeTest S.A.𝔫.𝔱 V₂) (x, μ, ν) : ℝ) + 20 * ρ * (C.spacing 0 / C.spacing l) ^ 2 :=
     H (eMc := K.eMc) hMc hϱ (C := C) S.A.hL (𝔫 := S.A.𝔫) hS h𝔱 (n := n) (ℓ := S.ℓ) (P := S.op n) (𝒳 := S.ξ.treated) S.A.h𝒳 (Y₁ := S.D.Y₁) hY₁ (X := X) hX hXY (Z := S.centre) (ε := K.nb.ε) hε₀.le hεc₀ hreg₁ hcen₁ haS' hhalf

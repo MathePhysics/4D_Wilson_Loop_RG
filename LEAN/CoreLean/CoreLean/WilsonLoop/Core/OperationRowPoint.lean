@@ -189,12 +189,11 @@ theorem forSmall_isPoint_centre (B : OperationBase G) : ForSmallOperations B fun
     cutReference := hS.cutReference
     labelData := fun X hX hXY ↦ by
       have hcomp : S.A.IsComponentBounded hX K.nb.Kd K.nb.ε S.ς S.ς (fun j ↦ K.Cς * a.ε j) S.centre.base.toConfig ((S.v Complex.I).f X) := hS.component X hX hXY
-      obtain ⟨x, V, w, hpt⟩ : ∃ x V w, S.toOperationSetting.IsComponentPoint hX x V w ((S.v Complex.I).f X) := (S.hcentre S.D S.hD).2 X hX (CubeGrid.unionSites_subset_unionSites.1 hXY)
-      have hcoord : ((S.v Complex.I).f X).starForms S.ℓ X = (S.A.centre.label X).coord.toForms := by
-        rw [hpt.fields_eq, Label.IsSmallOld.starForms_newBackgroundFields, hpt.label.coord_eq]
+      obtain ⟨ε, V₁, hpt⟩ : ∃ (ε : ℝ) (V₁ : GField G (C.cellNum S.n)), S.toOperationSetting.IsComponentField hX ((S.v Complex.I).f X) ε V₁ := (S.hcentre S.D S.hD).2 X hX (CubeGrid.unionSites_subset_unionSites.1 hXY)
+      have hcoord : ((S.v Complex.I).f X).starForms S.ℓ X = (S.A.centre.label X).coord.toForms := hpt.starForms_eq
       have hstage : (S.A.h𝒳 X hX).pairLabelData (P := S.ops) S.A.hL S.A.𝔫 (S.A.centre.label X) (S.A.centre.label X).data.toComplex (S.A.centre.label X).coord.toForms 0 =
           ((S.A.h𝒳 X hX).realLabelData (P := S.ops) S.A.hL S.A.𝔫 (S.A.centre.label X).data (S.A.centre.label X).coord 0).toComplex :=
-        (H S.A.𝔫 hset (S.A.h𝒳 X hX) S.A.hL hpt.label.isBackgroundCentre
+        (H S.A.𝔫 hset (S.A.h𝒳 X hX) S.A.hL hpt.isBackgroundCentre
           (fun m hm ↦ (hcomp.regular (m + 1) hm).mono ((congrArg (fun t : ℝ ↦ 2 * t) (S.hop.aStar_eq n)).trans_le haS))
           (fun m hm ↦ (hcomp.coord_le m hm).trans (hεS (S.old + m) hm.le)) 0).1
       have hlab : S.centre.labelData X = (S.A.h𝒳 X hX).realLabelData (P := S.ops) S.A.hL S.A.𝔫 (S.A.centre.label X).data (S.A.centre.label X).coord 0 := hcomp.labelData_eq

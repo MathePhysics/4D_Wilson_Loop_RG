@@ -60,7 +60,7 @@ def OperationFamily.oldConfig (S : OperationFamily G K T f c ϖ a C n) : Config 
 theorem forSmall_oldPlaquettes (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C _} S ↦ S.HasCentreComponents → ∀ X ∈ S.ℓ.componentsIn S.ξ.treated S.D.Y₁, ∀ (μ ν : Fin 4) (x : Site C.size), plaqCorners x μ ν ⊆ S.ℓ.supportPlus →
     (∀ z ∈ plaqCorners x μ ν, z ∉ S.ℓ.Ω 1 ∧ z ∈ S.ℓ.oldNbhd X S.old 0) → hs ((plaq S.oldConfig μ ν x : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ S.Φ.ρ.reg 0 / 64 := by
   refine ((forSmall_constants B 0 (c₀ := B.Kₘ.a₁v) B.Kₘ.a₁v_pos).and (forSmall_dataBound B (δ := fun K ↦ K.nb.ε) fun K ↦ K.hε.1)).mono ?_
-  intro K T f c ϖ a C n S ⟨⟨hMc, _, hεa⟩, hδd⟩ hcc X hX μ ν x hc hz
+  intro K T f c ϖ a C n S ⟨⟨hMc, _, hεa⟩, hδd⟩ _ X hX μ ν x hc hz
   obtain ⟨hX₁, hXY⟩ := Label.mem_componentsIn.1 hX
   have hg : S.A.IsPieceGeometry := S.hv.geometry
   have hst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
@@ -72,7 +72,7 @@ theorem forSmall_oldPlaquettes (B : OperationBase G) : ForSmallOperations B fun 
     have h₁ := S.one_le
     have h₂ := S.lt
     omega
-  obtain ⟨V₂, hV₂r, hV₂o, -, hV₂p⟩ := S.exists_termData hMc (ε := K.nb.ε) hεa hδd hcc hX₁ hXs
+  obtain ⟨V₂, hV₂r, hV₂o, -, hV₂p⟩ := S.exists_termData hMc (ε := K.nb.ε) hεa hδd hX₁ hXs
   have hx : x ∈ plaqCorners x μ ν := by simp [plaqCorners]
   have hbond : EqOnBondsIn (plaqCorners x μ ν) S.oldConfig (S.ℓ.backgroundField S.A.𝔫.cubeTest S.A.𝔫.𝔱 V₂).toConfig := fun b hb ↦ by
     obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb

@@ -173,8 +173,7 @@ abbrev OperationSetting.IsArgumentFamily.family {B : OperationBase G} {K : Opera
     (by
       rw [hvf]
       refine fun D hD ↦ ⟨hP.centre D hD, fun X hX hXY ↦ ?_⟩
-      obtain ⟨x, V, w, h, -⟩ : ∃ x V w, S.IsComponentPoint hX x V w (fc X) ∧ EqOnBondsIn ((C.pi n S.t.1.label.ord_le).unionSites X) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig (S.Φ.operationBackground S.A.hL S.t S.ξ x V).toConfig := hP.component D hD X hX hXY
-      exact ⟨x, V, w, h⟩)
+      exact ⟨Cb * S.Φ.ρ.ρ₁ n, fieldAverage C.toScales B.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base, hP.component D hD X hX hXY⟩)
     D hD σ hσ
 
 /-- **The points over the family of an argument with the links of each stage** (Core, `prop:membership-operation`, `def:chain-base`, `def:chain-entries`): the family of the argument, valid links `Λ` at every stage in `𝒟`, the points `v` with these links and with good second frames wherever there are any, and the clauses of a family of points up to the second link. The number `t₁` bounds the data of the label and the field of the second link. -/

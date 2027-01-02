@@ -341,11 +341,10 @@ theorem forSmall_operation_reads [ConnectedSpace G.carrier] (B : OperationBase G
     rw [(hv.pair z).1, Config.cast_apply_cast] at h
     rw [h, hvf]
   have hcentre : ∀ D ∈ 𝒟, S.A.IsRealCentre K.nb.Kd K.nb.ε D (S.A.centre.chainOf S.ξ.treated (v Complex.I).f) ∧
-      ∀ X (hX : X ∈ S.ξ.treated), X ⊆ D.Y₂ → ∃ x V w, S.IsComponentPoint hX x V w ((v Complex.I).f X) := by
+      ∀ X (hX : X ∈ S.ξ.treated), X ⊆ D.Y₂ → ∃ (ε : ℝ) (V₁ : GField G (C.cellNum n)), S.IsComponentField hX ((v Complex.I).f X) ε V₁ := by
     rw [hvf]
     refine fun D hD ↦ ⟨hP.centre D hD, fun X hX hXY ↦ ?_⟩
-    obtain ⟨x, V, w, h, -⟩ : ∃ x V w, S.IsComponentPoint hX x V w (fc X) ∧ EqOnBondsIn ((C.pi n S.t.1.label.ord_le).unionSites X) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig (S.Φ.operationBackground S.A.hL S.t S.ξ x V).toConfig := hP.component D hD X hX hXY
-    exact ⟨x, V, w, h⟩
+    exact ⟨Cb * S.Φ.ρ.ρ₁ n, fieldAverage C.toScales B.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base, hP.component D hD X hX hXY⟩
   obtain ⟨R, hR⟩ : ∃ R : OperationFamily G K T f c ϖ a C n, R = OperationFamily.mk (toOperationSetting := S) 𝒟 Yp hP.stage p Pz Fz v t₀ t₁ τ₀ e₃ ς ht ht₁ he₃ hς hv hP.order hP.domains hP.set hpoff hpU hcentre D hD 0 (mem_ball_self (Real.exp_pos _)) := ⟨_, rfl⟩
   have hread := I₁ n R (by rw [hR]; exact ht₀) (by rw [hR]; exact hτ₀) (by rw [hR]; exact haS.trans_le (haϑ.trans (min_le_left _ _)))
   subst hR

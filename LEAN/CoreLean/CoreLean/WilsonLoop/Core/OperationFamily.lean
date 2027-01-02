@@ -230,6 +230,23 @@ structure OperationSetting.IsComponentPoint {G : GaugeGroup N} [CompactSpace G.c
   labelRadius : (S.A.centre.label X).radius = K.nb.Kd.Cd * K.nb.ε ∧ (S.A.centre.label X).bound = K.nb.Kd.B₆
   labelData_eq : S.A.centre.chain.labelData X = (S.A.h𝒳 X hX).realLabelData S.A.hL S.A.𝔫 (S.A.centre.label X).data (S.A.centre.label X).coord 0
 
+/-- **The fields of a treated component over a gauge field** (Core, `prop:membership-operation`, `def:chain-pair`(i), `def:label-data`): the fields `φ` of the component are real and small, with the averages `V₁` of the gauge field on the layer `n`, and the centre of the stages of the component is formed with them at `V₁`; the old fields are those of a field of the term.
+The gauge field need not be the background of a point of the operation: the fields of the component are independent variables. -/
+structure OperationSetting.IsComponentField {G : GaugeGroup N} [CompactSpace G.carrier] {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} (S : OperationSetting G K T f c ϖ a C n)
+    {X : Finset (C.pi n S.t.1.label.ord_le).Idx} (hX : X ∈ S.ξ.treated) (φ : ComponentFields C n (S.op n).toOperationParams G) (ε : ℝ) (V₁ : GField G (C.cellNum n)) : Prop where
+  isRealFields : (S.A.h𝒳 X hX).IsRealFields S.A.hL S.A.𝔫 ε V₁ φ.old φ.box (S.A.centre.label X).coord
+  /-- The coordinates of the centre are those of the fields. -/
+  starForms_eq : φ.starForms S.t.1.label X = (S.A.centre.label X).coord.toForms
+  /-- The data of the centre are those of the last stage at the averages. -/
+  data_eq : (S.A.centre.label X).data.toComplex = (S.A.h𝒳 X hX).lastStageDataAt (P := S.op n) S.A.hL S.A.𝔫 B.Kₘ B.Kd K.c₉ K.B₈ ε (S.A.R X) V₁ V₁.toConfig φ.box φ.old.toComplex
+  isBackgroundCentre : (S.A.h𝒳 X hX).IsBackgroundCentre (P := (S.op n).toOperationParams) S.A.hL S.A.𝔫 (S.A.centre.label X)
+  labelRadius : (S.A.centre.label X).radius = K.nb.Kd.Cd * K.nb.ε ∧ (S.A.centre.label X).bound = K.nb.Kd.B₆
+  labelData_eq : S.A.centre.chain.labelData X = (S.A.h𝒳 X hX).realLabelData S.A.hL S.A.𝔫 (S.A.centre.label X).data (S.A.centre.label X).coord 0
+  /-- The old fields are the data of a field of the term at which its test function does not vanish, in a gauge (Core, `lem:last-test-background`). -/
+  old_eq : ∃ (x : S.t.1.Field) (w : Site C.size → G.carrier), x ∈ S.t.1.history ∧ S.t.1.testFunction S.Φ.c x ≠ 0 ∧ φ.old = (S.t.1.data x).gauge w
+  /-- The old field of the layer `h` of the old region is close to `1` on the bonds of the box (Core, `def:box-fluctuation`, `lem:label-data-real`). -/
+  old_le : ∀ (hh : (S.op n).oldOrder n ≤ C.k), ∀ b ∈ (S.A.h𝒳 X hX).boxBonds S.A.hL ((S.op n).oldOrder n) hh, ‖((φ.old ((S.op n).oldOrder n) b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 2 * (K.Cς * S.Φ.ρ.ρ₀ n * (C.spacing ((S.op n).oldOrder n) / C.spacing n) + K.Cς * a.ε n)
+
 /-- **The points of the chain of an operation of the order `n` over a family of pairs** (Core, `prop:chain-membership`(iii)), with a stage `D` and parameters `s` in the polydisc. -/
 structure OperationFamily (G : GaugeGroup N) [CompactSpace G.carrier] {B : OperationBase G} (K : OperationConstants G B) (T : ThresholdData) (f c ϖ : ℝ) (a : StepNumbers) (C : CubeSystem) (n : ℕ) extends OperationSetting G K T f c ϖ a C n where
   /-- The points over the family of the argument, for the stages with the domain of the pair. -/
@@ -259,7 +276,7 @@ structure OperationFamily (G : GaugeGroup N) [CompactSpace G.carrier] {B : Opera
   hpU : p.U = (A.centre.chainOf ξ.treated (v Complex.I).f).base.toConfig.cast Φ.D₀.size_eq_N0
   /-- The real centre is the chain of an operation. -/
   hcentre : ∀ D ∈ 𝒟, A.IsRealCentre K.nb.Kd K.nb.ε D (A.centre.chainOf ξ.treated (v Complex.I).f) ∧
-    ∀ X (hX : X ∈ ξ.treated), X ⊆ D.Y₂ → ∃ x V w, toOperationSetting.IsComponentPoint hX x V w ((v Complex.I).f X)
+    ∀ X (hX : X ∈ ξ.treated), X ⊆ D.Y₂ → ∃ (ε : ℝ) (V₁ : GField G (C.cellNum n)), toOperationSetting.IsComponentField hX ((v Complex.I).f X) ε V₁
   /-- The stage and the parameters. -/
   D : t.1.label.ChainDomains
   hD : D ∈ 𝒟

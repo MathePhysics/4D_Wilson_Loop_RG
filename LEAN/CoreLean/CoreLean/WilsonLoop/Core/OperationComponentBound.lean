@@ -159,6 +159,42 @@ theorem OperationSetting.isRealFields_of_isComponentPoint {B : OperationBase G} 
   refine ⟨hreal, Label.IsSmallOld.starForms_newBackgroundFields (P := S.op n) (S.A.h𝒳 X hX) S.A.hL, h.label.data_eq.trans ?_⟩
   exact (S.A.h𝒳 X hX).lastStageData_congr S.A.hL S.A.𝔫 (fun b hb ↦ (hV₁ b hb).symm) (fun i hi b hb ↦ Label.IsSmallOld.boxPairReferenceAt_apply_congr (P := S.op n) (S.A.h𝒳 X hX) S.A.hL (fun b hb ↦ (hV₁ b hb).symm) (hi := hi) (.inr hb)) (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ _ ↦ rfl)
 
+/-- **The fields of a component at a point of an operation are fields over every gauge field with the averages of the new background** (Core, `lem:label-data-background`, `prop:chain-real`), in the sense of `OperationSetting.IsComponentField`; the bound of the data of the centre on the bonds of the box is that of `Label.TermPieceChain.IsComponentBounded`. -/
+theorem OperationSetting.isComponentField_of_isComponentPoint {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} (S : OperationSetting G K T f c ϖ a C n) (hMc : B.L * B.Kₘ.R₂ * B.Kₘ.M₁ ≤ B.L ^ K.eMc) (hg : ∀ j ≤ n, 0 < a.g j)
+    (hδr : ∀ j ≤ n, (S.op n).δ' j ≤ B.r) (hδf : ∀ j ≤ n, (S.op n).δ' j ≤ fluctCoordRadius B.r B.L / (5 * Real.pi)) {X : Finset (C.pi n S.t.1.label.ord_le).Idx} {hX : X ∈ S.ξ.treated} {x : S.t.1.Field} {V : GField G (C.cellNum n)} {w : Site C.size → G.carrier}
+    {φ : ComponentFields C n (S.op n).toOperationParams G} (h : S.IsComponentPoint hX x V w φ) {ε B₃ : ℝ} {V₁ : GField G (C.cellNum n)}
+    (hbox : S.A.centre.box X = S.t.1.label.boxPairCentreAt (S.op n) X S.A.𝔫 (S.A.R X) K.c₉ K.B₈ (B.Kd.trivialRadius B.Kₘ.a₁v) B.Kd.B₆ ε V₁)
+    (HB : S.t.1.label.IsBoxPairCentreAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) B₃) (Hu : S.t.1.label.IsBoxGaugeAt (S.op n) X S.A.𝔫 (S.A.centre.box X)) (hplaq : C.PlaqSmallOn n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X) ε V₁)
+    (hav : ∀ b ∈ C.outerBonds n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X) (S.t.1.label.treatedBox (S.op n).toOperationParams X),
+      C.complexAverages (S.Φ.operationBackground S.A.hL S.t S.ξ x V).toConfig n b.1 b.2 = (S.t.1.label.stageData (S.op n).toOperationParams X S.A.𝔫.cubeTest.hr (S.t.1.data x) (S.op n).depth n b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hV₁ : ∀ b ∈ C.outerBonds n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X) (S.t.1.label.treatedBox (S.op n).toOperationParams X),
+      V₁.toConfig b.1 b.2 = C.complexAverages (S.Φ.operationBackground S.A.hL S.t S.ξ x V).toConfig n b.1 b.2)
+    (hle : ∀ (hh : (S.op n).oldOrder n ≤ C.k), ∀ b ∈ (S.A.h𝒳 X hX).boxBonds S.A.hL ((S.op n).oldOrder n) hh, ‖(((S.A.centre.label X).data ((S.op n).oldOrder n) b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 2 * (K.Cς * S.Φ.ρ.ρ₀ n * (C.spacing ((S.op n).oldOrder n) / C.spacing n) + K.Cς * a.ε n)) :
+    S.IsComponentField hX φ ε V₁ := by
+  obtain ⟨h₁, h₂, h₃⟩ := S.isRealFields_of_isComponentPoint hMc hg hδr hδf h hbox HB Hu hplaq hav hV₁
+  have hXs : S.t.1.label.IsSmallOld (S.op n).toOperationParams X := S.A.h𝒳 X hX
+  have hold : φ.old = (S.t.1.data x).gauge w := by
+    rw [h.fields_eq]
+    rfl
+  have hyp := h.gauge.labelDataHyp X hX (C.complexAverages (S.Φ.operationBackground S.A.hL S.t S.ξ x V).toConfig n) hav (S.t.1.data x) fun _ _ _ _ _ ↦ rfl
+  refine ⟨h₁, h₂, h₃, h.label.isBackgroundCentre, h.labelRadius, h.labelData_eq, ⟨x, w, h.point.mem_history, h.point.testFunction_ne_zero, hold⟩, fun hh b hb ↦ ?_⟩
+  obtain ⟨V₀, hV₀⟩ : ∃ V₀ : ComplexData N C.toScales, V₀ = S.t.1.label.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.Φ.operationBackground S.A.hL S.t S.ξ x V).toConfig n) := ⟨_, rfl⟩
+  have hdat : (S.A.centre.label X).data.toComplex = hXs.lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.Φ.operationBackground S.A.hL S.t S.ξ x V).toConfig n) V₀
+      ((S.t.1.label.stageData (S.op n).toOperationParams X S.A.𝔫.cubeTest.hr ((S.t.1.data x).gauge w) (S.op n).depth).toComplex.bondRows V₀) ((S.t.1.data x).gauge w).toComplex := by
+    rw [hV₀]
+    exact h.label.data_eq
+  have hlt : ‖((((S.t.1.label.stageData (S.op n).toOperationParams X S.A.𝔫.cubeTest.hr ((S.t.1.data x).gauge w) (S.op n).depth).toComplex ((S.op n).oldOrder n) b.1 b.2 * (V₀ ((S.op n).oldOrder n) b.1 b.2)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ)) : Matrix (Fin N) (Fin N) ℂ) - 1‖ < 1 := by
+    rw [hV₀]
+    exact hyp.norm_sub_one_lt _ hh b hb
+  have e₁ : (S.A.centre.label X).data.toComplex ((S.op n).oldOrder n) b.1 b.2 = (S.t.1.label.stageData (S.op n).toOperationParams X S.A.𝔫.cubeTest.hr ((S.t.1.data x).gauge w) (S.op n).depth).toComplex ((S.op n).oldOrder n) b.1 b.2 := by
+    rw [hdat, Label.IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hh (hXs.boxBonds_subset_stageDataBonds S.A.hL S.A.𝔫 _ hh hb), ComplexData.piecewise_apply_of_mem hh hb]
+    exact expU_I_smul_bondRows_mul hlt
+  have e₂ : S.t.1.label.stageData (S.op n).toOperationParams X S.A.𝔫.cubeTest.hr ((S.t.1.data x).gauge w) (S.op n).depth ((S.op n).oldOrder n) = (S.t.1.data x).gauge w ((S.op n).oldOrder n) := Label.stageData_apply_of_le_oldOrder _ _ le_rfl
+  have h₄ := hle hh b hb
+  rw [Data.toComplex_apply, Data.toComplex_apply, e₂] at e₁
+  rw [hold]
+  rwa [e₁] at h₄
+
 /-- **The data of a component at the pairs of an argument** (Core, `lem:label-data-real`(i), `lem:label-data-complex`): for small couplings the data of the stages are regular at the centre with the constant `2a_⋆`, they are defined at every pair of the family, and the data of the last stage are within `ς` of those of the centre, for every `ς` which is at least a multiple of `ρ_{0,n}`. The same holds at the gauge field of the centre, where the data of the last stage are those of the centre (Core, `lem:label-data-background`). The thresholds of the couplings are chosen after `a_⋆`. -/
 theorem forSmall_componentBounded [ConnectedSpace G.carrier] (B : OperationBase G) :
     ∃ (m₀ : ℕ) (ε₀ : ℝ) (Cr : OperationConstants G B → ℝ) (Cs : OperationConstants G B → ℝ → ℝ), 0 < ε₀ ∧ ∀ K : OperationConstants G B, m₀ ≤ K.eMc → K.nb.ε ≤ ε₀ → ∀ Cb : ℝ, 0 < Cb → Cr K.sizeFree ≤ Cb → Cs K.sourceFree Cb ≤ K.Cς →
@@ -173,16 +209,14 @@ theorem forSmall_componentBounded [ConnectedSpace G.carrier] (B : OperationBase 
   have hL : 28 ≤ B.L := B.hL
   have hL₀ : 0 < B.L := (by norm_num : 0 < 28).trans_le hL
   have hL₁ : 1 < B.L := (by norm_num : 1 < 28).trans_le hL
-  obtain ⟨m₁, Hav⟩ := forSmall_averages_operationBackground (G := G) B
   obtain ⟨Kc, ε₀, hKc, hε₀, HD⟩ := B.moved.exists_componentDataBounds B.hKₘ
   obtain ⟨Q₀, -, HQ⟩ := B.hKₘ.exists_twoMinimisersComparison
   obtain ⟨m₂, hm₂⟩ := Filter.eventually_atTop.1 (HQ B.Kd)
   obtain ⟨Cr, Hbox⟩ := forSmall_boxAverages_fieldAverage (G := G) B
   obtain ⟨cv, hcv, Hcv⟩ := Label.AreSmallOld.exists_fieldAverage_eq_complexAverages (G := G) B.hr B.L
-  obtain ⟨m₀, hm₀⟩ : ∃ m₀ : ℕ, m₀ = max m₁ (max m₂ (B.Kₘ.eM₁ + B.Kₘ.R₂ + 1)) := ⟨_, rfl⟩
-  have hm₀₁ : m₁ ≤ m₀ := hm₀ ▸ le_max_left _ _
-  have hm₀₂ : m₂ ≤ m₀ := hm₀ ▸ (le_max_left _ _).trans (le_max_right _ _)
-  have hm₀₃ : B.Kₘ.eM₁ + B.Kₘ.R₂ + 1 ≤ m₀ := hm₀ ▸ (le_max_right _ _).trans (le_max_right _ _)
+  obtain ⟨m₀, hm₀⟩ : ∃ m₀ : ℕ, m₀ = max m₂ (B.Kₘ.eM₁ + B.Kₘ.R₂ + 1) := ⟨_, rfl⟩
+  have hm₀₂ : m₂ ≤ m₀ := hm₀ ▸ le_max_left _ _
+  have hm₀₃ : B.Kₘ.eM₁ + B.Kₘ.R₂ + 1 ≤ m₀ := hm₀ ▸ le_max_right _ _
   have HMc : ∀ K : OperationConstants G B, m₀ ≤ K.eMc → B.L * B.Kₘ.R₂ * B.Kₘ.M₁ ≤ B.L ^ K.eMc := fun K hm ↦ by
     have e₁ : B.Kₘ.R₂ ≤ B.L ^ B.Kₘ.R₂ := (Nat.lt_pow_self hL₁).le
     calc B.L * B.Kₘ.R₂ * B.Kₘ.M₁ ≤ B.L * B.L ^ B.Kₘ.R₂ * B.L ^ B.Kₘ.eM₁ := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ e₁)
@@ -205,12 +239,9 @@ theorem forSmall_componentBounded [ConnectedSpace G.carrier] (B : OperationBase 
   rw [← hC₂] at hC₂₄ hboxc
   have hC₂₀ : 0 < C₂ := one_pos.trans_le hC₂₄
   obtain ⟨cd, K₁, hcd, hK₁, HD⟩ := HD (eMc := K.eMc) (Kd' := B.Kd) (Q := Q₀) hMc K.hfree hgen (hm₂ K.eMc (hm₀₂.trans hm)).2 hc₁₀ hc₁₄ hC₂₄ hboxc K.nb.ε K.hε.1 hKε
-  obtain ⟨d, hd, -, HG⟩ := B.moved.exists_isBoxPairCentreAt_isBoxGaugeAt hL B.hKₘ hMc K.hfree hgen
-  obtain ⟨a₁, ha₁, Hav⟩ := Hav K (hm₀₁.trans hm)
-  refine ⟨min cd (min a₁ B.Kₘ.a₁v), lt_min hcd (lt_min ha₁ B.Kₘ.a₁v_pos), fun aₛ haₛ haₛ' T f c ϖ hf hc hcb hϖ h₁ h₂ h₃ hCα ↦ ?_⟩
+  refine ⟨min cd B.Kₘ.a₁v, lt_min hcd B.Kₘ.a₁v_pos, fun aₛ haₛ haₛ' T f c ϖ hf hc hcb hϖ h₁ h₂ h₃ hCα ↦ ?_⟩
   have haₛ₁ : aₛ ≤ cd := haₛ'.trans (min_le_left _ _)
-  have haₛ₂ : aₛ ≤ a₁ := haₛ'.trans ((min_le_right _ _).trans (min_le_left _ _))
-  have haₛ₃ : aₛ ≤ B.Kₘ.a₁v := haₛ'.trans ((min_le_right _ _).trans (min_le_right _ _))
+  have haₛ₃ : aₛ ≤ B.Kₘ.a₁v := haₛ'.trans (min_le_right _ _)
   obtain ⟨δ, cX, hδ, hcX, HD⟩ := HD aₛ haₛ haₛ₁
   have hf₀ : 0 < f := one_pos.trans_le hf
   have hKc₀ : 0 < Kc := one_pos.trans_le hKc
@@ -220,15 +251,11 @@ theorem forSmall_componentBounded [ConnectedSpace G.carrier] (B : OperationBase 
   obtain ⟨s₀, hs₀⟩ : ∃ s₀ : ℝ, s₀ = (1 + C₂ * M ^ 7) * Cb := ⟨_, rfl⟩
   have hs₀₀ : 0 < s₀ := by rw [hs₀]; positivity
   have hCs' : max 1 (Kc * s₀ * K.Cρ) ≤ K.Cς := by rw [hs₀, hC₂, hM]; exact hCs
-  have hfl : 0 < fluctCoordRadius B.r B.L / (5 * Real.pi) := div_pos (fluctCoordRadius_pos B.hr.pos hL₀) (by positivity)
-  obtain ⟨m, hm'⟩ : ∃ m : ℝ, m = min (min (cX / 2) (5 * d)) (min (min (1 / 8) cv) (min B.r (fluctCoordRadius B.r B.L / (5 * Real.pi)))) := ⟨_, rfl⟩
-  have hmp : 0 < m := hm' ▸ lt_min (lt_min (half_pos hcX) (by positivity)) (lt_min (lt_min (by norm_num) hcv) (lt_min B.hr.pos hfl))
-  have hm₁' : m ≤ cX / 2 := hm' ▸ (min_le_left _ _).trans (min_le_left _ _)
-  have hm₂' : m ≤ 5 * d := hm' ▸ (min_le_left _ _).trans (min_le_right _ _)
-  have hm₃' : m ≤ 1 / 8 := hm' ▸ (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
-  have hm₄' : m ≤ cv := hm' ▸ (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
-  have hm₅' : m ≤ B.r := hm' ▸ (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
-  have hm₆' : m ≤ fluctCoordRadius B.r B.L / (5 * Real.pi) := hm' ▸ (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  obtain ⟨m, hm'⟩ : ∃ m : ℝ, m = min (cX / 2) (min (1 / 8) cv) := ⟨_, rfl⟩
+  have hmp : 0 < m := hm' ▸ lt_min (half_pos hcX) (lt_min (by norm_num) hcv)
+  have hm₁' : m ≤ cX / 2 := hm' ▸ min_le_left _ _
+  have hm₃' : m ≤ 1 / 8 := hm' ▸ (min_le_right _ _).trans (min_le_left _ _)
+  have hm₄' : m ≤ cv := hm' ▸ (min_le_right _ _).trans (min_le_right _ _)
   obtain ⟨Q, hQ⟩ : ∃ Q : ℝ, Q = 1 + 16 * c + M ^ 16 * Cb + M ^ 5 * Cb + C₂ * M ^ 7 * Cb + M ^ 7 * Cb + Kc * s₀ + Cb := ⟨_, rfl⟩
   have q₁ : 0 < 16 * c := by positivity
   have q₂ : 0 < M ^ 16 * Cb := by positivity
@@ -247,8 +274,8 @@ theorem forSmall_componentBounded [ConnectedSpace G.carrier] (B : OperationBase 
     hbasic.imp fun γ₀ ⟨g₁, g₂, _⟩ ↦ ⟨g₁, g₂, fun γ hγ hγ' {a C} h₀ j hj ↦ ⟨h₀.ε_eq j hj, h₀.α₀_eq j hj, h₀.α₁_eq j hj⟩⟩
   refine ((((hbasic.and (forSmall_width_mul_radius T hL₀ hτ)).and ((forSmall_labelDataSize T (L := B.L) hL₁ (B.L ^ K.e) hδ (half_pos hcX) aₛ).and (forSmall_depth_mul_threshold T (L := B.L) hL₁ (A := K₁ + 1) (τ := 1) (by linarith only [hK₁]) one_pos))).and
     ((forSmall_pow_depth_mul_le T (L := B.L) hL₁ hKc T.p₀ (A := T.A₀) (τ := cd / 2) T.A₀_pos (half_pos hcd)).and (forSmall_pow_depth_mul_le T (L := B.L) hL₁ hKc T.q₁ (A := Kc * s₀ * T.Cα₁) (τ := cd / 2) (mul_pos q₆ T.Cα₁_pos) (half_pos hcd)))).and
-    (hnumbers.and ((Hav aₛ haₛ haₛ₂ T f c ϖ hf hc hϖ h₁ h₂ h₃).and (Hbox K Cb hCr T f c ϖ hf hϖ h₁ h₂ h₃)))).mono fun a C hnum n S hSa 𝒟 Yp fc p Pz Fz hArg ς hς D hD y hy X hX hXD ↦ ?_
-  obtain ⟨⟨⟨⟨⟨hpos, hsm, hmono, -, hR⟩, hwid⟩, hsizes, hthr⟩, hpow₁, hpow₂⟩, heqs, hav, hboxes⟩ := hnum
+    (hnumbers.and (Hbox K Cb hCr T f c ϖ hf hϖ h₁ h₂ h₃))).mono fun a C hnum n S hSa 𝒟 Yp fc p Pz Fz hArg ς hς D hD y hy X hX hXD ↦ ?_
+  obtain ⟨⟨⟨⟨⟨hpos, hsm, hmono, -, hR⟩, hwid⟩, hsizes, hthr⟩, hpow₁, hpow₂⟩, heqs, hboxes⟩ := hnum
   have hn : n ≤ C.k := S.t.1.label.ord_le
   have hCM : (C.M : ℝ) = M := by rw [hM, CubeSystem.M, S.hCL, S.hCe]; push_cast; rfl
   have hCM' : C.M = B.L ^ K.e := by rw [CubeSystem.M, S.hCL, S.hCe]
@@ -364,39 +391,27 @@ theorem forSmall_componentBounded [ConnectedSpace G.carrier] (B : OperationBase 
     linarith only [t₁, hm₃']
   have hmem : S.IsMember .strict Cb 𝒟 Yp fc (Pz (y * Complex.I)) (Fz (y * Complex.I)) := hArg.isMember hc.le hsm4 hy
   obtain ⟨V₁, hV₁e⟩ : ∃ V₁ : GField G (C.cellNum n), V₁ = fieldAverage C.toScales B.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base := ⟨_, rfl⟩
-  obtain ⟨hplaq, hcen, hmove⟩ := (hboxes n S 𝒟 Yp fc .strict (Pz (y * Complex.I)) (Fz (y * Complex.I)) hmem).2 X hX hXY
-  rw [← hρ₁, ← hε₁, ← hV₁e] at hplaq hcen hmove
-  obtain ⟨x, V, w, hP, hbase⟩ := hArg.component D hD X hX hXD
+  obtain ⟨-, hcen, hmove⟩ := (hboxes n S 𝒟 Yp fc .strict (Pz (y * Complex.I)) (Fz (y * Complex.I)) hmem).2 X hX hXY
+  rw [← hρ₁, ← hε₁, ← hV₁e] at hcen hmove
+  have hP : S.IsComponentField hX (fc X) (Cb * S.Φ.ρ.ρ₁ n) (fieldAverage C.toScales B.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base) := hArg.component D hD X hX hXD
+  rw [← hρ₁, ← hε₁, ← hV₁e] at hP
   have huse : S.A.𝔫.UsesMinimiserConstants B.Kₘ B.hr B.hG K.eMc := by
     rw [S.h𝔫]
     exact S.hmin.usesMinimiserConstants B.hr B.hG
   have h𝔱 : S.A.𝔫.UsesMeanTransports := by
     rw [S.h𝔫]
     exact S.hmean
-  have h𝔱' : S.A.𝔫.𝔱 = TransportRule.ofRetained C.toScales B.hr B.hG .mean := by
-    rw [TransportRule.ofRetained_mean, ← huse.mean_eq]
-    exact h𝔱
   have hset : S.A.𝔫.MinimiserSetting B.Kₘ B.hr B.hG K.eMc := { huse with
     isMinimalOrbit := B.hKₘ
     R₂_mul_M₁_le := by rw [S.hCL]; exact (Nat.le_mul_of_pos_left _ hL₀).trans (by rw [← mul_assoc]; exact hMc)
     eMc_le_eM₂ := S.heMc }
-  -- the averages of the base are those of the new background
-  have hV₁ : ∀ b ∈ C.outerBonds n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X) (S.t.1.label.treatedBox (S.op n).toOperationParams X),
-      V₁.toConfig b.1 b.2 = C.complexAverages (S.Φ.operationBackground S.A.hL S.t S.ξ x V).toConfig n b.1 b.2 := fun b hb ↦ by
-    have hbX : b ∈ C.bondsWithin n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X) := (Finset.mem_sdiff.1 hb).1
-    have hreg := restrict_mem_regularFields_of_subset (Finset.inter_subset_inter_left (s := (C.pi n S.t.1.label.ord_le).unionSites Yp) (Finset.union_subset_union_left S.t.1.label.linkSupport_subset_supportPlus)) hArg.regular
-    rw [← hρ₁, ← hε₁] at hreg
-    rw [hV₁e]
-    exact (Hcv S.hCL S.A.h𝒳 S.A.hL (Y := Yp) (hG := B.hG) (t := ε₁) (U := (S.A.centre.chainOf S.ξ.treated fc).base) hε₁p.le (b₀.trans hm₄') hreg X hX hXY b hbX).trans
-      (Scales.complexAverages_congr (S.t.1.label.isUnion_cells_unionSites X) hbase le_rfl (hi := hn) hbX)
-  obtain ⟨HB, Hu⟩ := HG C S.A.𝔫 huse S.heMc .mean h𝔱' n S.t.1.label (S.op n) X hX' ε₁ hε₁p (b₁₆.trans hm₂') (b₅.trans hm₂') V₁ hplaq (S.A.R X)
-  rw [← hcen, ← S.hsize.2] at HB
-  rw [← hcen] at Hu
-  obtain ⟨hF, hstar, hdata⟩ := S.isRealFields_of_isComponentPoint hMc (fun j hj ↦ (hpos j (hj.trans hn)).2.1) (fun j hj ↦ ((hthr' j hj).1.trans hδ₁ε).trans (hεnm.trans hm₅')) (fun j hj ↦ ((hthr' j hj).1.trans hδ₁ε).trans (hεnm.trans hm₆')) hP hcen HB Hu hplaq (hav n S hSa x V hP.point X hX) hV₁
+  have hF : (S.A.h𝒳 X hX).IsRealFields S.A.hL S.A.𝔫 ε₁ V₁ (fc X).old (fc X).box (S.A.centre.label X).coord := hP.isRealFields
+  have hstar : (fc X).starForms S.t.1.label X = (S.A.centre.label X).coord.toForms := hP.starForms_eq
+  have hdata : (S.A.centre.label X).data.toComplex = (S.A.h𝒳 X hX).lastStageDataAt (P := S.op n) S.A.hL S.A.𝔫 B.Kₘ B.Kd K.c₉ K.B₈ ε₁ (S.A.R X) V₁ V₁.toConfig (fc X).box (fc X).old.toComplex := hP.data_eq
   -- the bounds at the averages of the pair and of the base
   have hbounds {Vn : Config N (C.cellNum n)} (hVn : G.IsMoveOn (C.outerBonds n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X) (S.t.1.label.treatedBox (S.op n).toOperationParams X)) V₁.toConfig ε₁ Vn) :
       (S.A.h𝒳 X hX).ComponentDataBounds (P := S.op n) S.A.hL S.A.𝔫 B.Kₘ B.Kd K.c₉ K.B₈ ε₁ K.nb.ε (Kc * (s₀ * ρ₁)) K₁ (S.A.R X) V₁ (fc X).old.toComplex (fc X).box (S.A.centre.label X) Vn := by
-    have H := HD S.A.hL hset h𝔱 (P := S.op n) (S.A.h𝒳 X hX) hPa (ε := ε₁) hε₁p (b₁₆.trans hmX) (b₅.trans hmX) (b₇.trans hmX) bs (R := S.A.R X) (V := V₁) (F := (fc X).old) (B' := (fc X).box) (Z := S.A.centre.label X) hF hdata hP.label.isBackgroundCentre.field_eq
+    have H := HD S.A.hL hset h𝔱 (P := S.op n) (S.A.h𝒳 X hX) hPa (ε := ε₁) hε₁p (b₁₆.trans hmX) (b₅.trans hmX) (b₇.trans hmX) bs (R := S.A.R X) (V := V₁) (F := (fc X).old) (B' := (fc X).box) (Z := S.A.centre.label X) hF hdata hP.isBackgroundCentre.field_eq
       (by rw [← K.hKd]; exact hP.labelRadius.1) (by rw [← K.hKd]; exact hP.labelRadius.2) (y := a.ε n + Kc * (s₀ * ρ₁)) (fun k hk ↦ ((hthr' _ hk.le).1.trans hδ₁ε).trans (le_add_of_nonneg_right ht₀)) (by rw [hst]; exact le_add_of_nonneg_left hεn.le) hpowy (Vn := Vn) hVn
     rwa [hst] at H
   have ha₁v : (S.op n).aStar ≤ S.A.𝔫.cubeTest.a₁v := by

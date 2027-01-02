@@ -4204,6 +4204,7 @@ public import CoreLean.WilsonLoop.Core.TermStepIdentity
 public import CoreLean.WilsonLoop.Core.TermValueAnalytic
 public import CoreLean.WilsonLoop.Core.TermValueComplexGauge
 public import CoreLean.WilsonLoop.Core.TermValueGauge
+public import CoreLean.WilsonLoop.Core.TermValueSmallGauge
 public import CoreLean.WilsonLoop.Core.TermsInSet
 public import CoreLean.WilsonLoop.Core.TermsOnLink
 public import CoreLean.WilsonLoop.Core.TestFactorisation
@@ -4225,6 +4226,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConstraintMoves
 public import CoreLean.WilsonLoop.Core.ThirdConstraintOperation
 public import CoreLean.WilsonLoop.Core.ThirdConstraintReal
 public import CoreLean.WilsonLoop.Core.ThirdDataReal
+public import CoreLean.WilsonLoop.Core.ThirdDataRegular
 public import CoreLean.WilsonLoop.Core.ThirdExcessFamily
 public import CoreLean.WilsonLoop.Core.ThirdGluedGauge
 public import CoreLean.WilsonLoop.Core.ThirdGluedOuter
