@@ -59,10 +59,11 @@
 \maketitle
 
 \begin{abstract}
-We study the short-distance expansion of a product of renormalised gauge-invariant polynomials in the curvature and its covariant derivatives. The product may also contain Wilson loop insertions on disjoint coordinate polygons shrinking with the configuration. We determine the coefficients by pairing the product with single reflected fields on one fixed torus. Using the marked renormalisation group estimates for the polynomial fields, we obtain an expansion to arbitrary order in separated Euclidean correlations, both at finite volume and in the common periodic limits. The proof gives an estimate on the remainder in a cell whose size may tend to zero. We use it to compare successive expansions at two different scales. We also give the expansion for connected functions and for one smeared Dyson--Schwinger equation.
+We study products of renormalised gauge-invariant polynomials in the curvature and its covariant derivatives as the insertion points approach one another. The products may also contain Wilson loop insertions on coordinate polygons shrinking with the configuration. Reflected measurements on a single torus determine the coefficients of the asymptotic expansion at every order. We estimate the remainder in a cell whose size may tend to zero with the separation, both at finite volume and in the common periodic limits. This gives a factorisation estimate for successive expansions at two scales. We also treat connected functions and one smeared Dyson--Schwinger equation. At an isolated intersection we renormalise the space of colour contractions at the vertex. By attaching a small second lobe to a contour we obtain an expansion in renormalised self-intersecting Wilson loop insertions.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
+\hypersetup{bookmarksdepth=2}
 \makeatletter
 \begingroup
     \setlength{\parskip}{0pt}
@@ -76,7 +77,7 @@ We study the short-distance expansion of a product of renormalised gauge-invaria
 
 \section{Introduction}\label{sec:intro}
 
-Consider two disjoint squares of side $\rho$ at distance $\rho$ from one another. We divide each Wilson loop insertion by its expectation on a fixed torus. If we replace the first insertion by its mean, the error in a correlation with a field a fixed distance away is of order $\rho^{4-\epsilon}$. Can we do this for both insertions in their product? On the reference torus the error in the expectation of the product would then be their covariance. The second square is now as close to the first as its own side length. In Section~\ref{sec:squares} we shall see that this covariance can decay only as the inverse square of a logarithm.
+Consider two parallel squares of side $\rho$ at distance $\rho$ from one another. We divide each Wilson loop insertion by its expectation on a fixed torus. Replacing one of these insertions by its mean in a correlation with a field a fixed distance away gives an error of order $\rho^{4-\epsilon}$. What happens if we make the same replacement for both insertions in their product? On the reference torus the error is then their covariance. For the squares in Section~\ref{sec:squares} it decays only as the inverse square of a logarithm.
 
 We shall expand the product about a single point. In the normalisation we use, the coefficient of the identity for the two squares is precisely one plus this covariance. More generally, for a product $X_\rho$ of fields and Wilson loop insertions within distance $O(\rho)$ of $x$, we seek an expansion
 \begin{equ}[eq:formal]
@@ -89,6 +90,8 @@ There is a simple way of avoiding this difficulty. We put the product near the o
 To see where the estimate comes from, let us follow the two squares as the lattice spacing increases. At the first grid at which their sides consist of a bounded number of bonds we can regard both of them as a single insertion. Its expression involves all the terms connecting the squares in the preceding integrations. The terms connecting either square to a distant copy of the pair, on the other hand, must be small. We use this distinction twice, first to replace the product by a polynomial and then to estimate the difference by reflection. In the second step it matters that we can make the same replacement on all the tori obtained by reflecting a cell.
 
 Towards this end we use the construction of the Wilson loop functions in the Core~\cite{C}, the Supplement~\cite{S}, and the finite- and infinite-volume papers~\cite{W,I}, together with the construction of the polynomial fields~\cite{P}. We refer to these papers as C, S, W, I, and P, respectively. The estimate for one shrinking contour in \cite[Sections~24.3 and 24.4]{P} already exhibits the decay of the error after matching finitely many polynomial fields. For a product we have to compare the entire joint insertion on different periods before we can make this match.
+
+An intersection raises an additional question. The same four strands can form two loops with a common point or a single loop passing twice through that point. To expand either observable we keep the colour indices open at the intersection and determine a matrix acting on the possible contractions. Conversely, by allowing a second lobe to shrink more rapidly than the first, we can use self-intersecting loops to represent the fields on the right of \eref{eq:formal}. These are the two uses of a crossing in Theorems~\ref{thm:crossing} and~\ref{thm:graphoutput}.
 
 Fr\"ob and Holland~\cite{FH} obtained the short-distance expansion for gauge-invariant composite fields in Euclidean Yang--Mills theory to arbitrary order in perturbation theory. For small Wilson loops, Berenstein, Corrado, Fischler, and Maldacena~\cite{BCFM} studied the expansion in the large-$N$, large 't~Hooft coupling limit of the supersymmetric theory. The average plaquette in pure $SU(3)$ theory is the subject of \cite{BBP}. Here we keep the renormalised coupling fixed and expand the continuum correlations of the Wilson measure in the separation. In particular, we retain the full scale dependence of the coefficient of the identity.
 
@@ -137,13 +140,13 @@ The fields on the right are the same for the two types of input. For instance, f
 \begin{equ}
     S(\cL_C(x)Y)=S(Y)+\sum_{d_a=4}S_*\big((\Theta\Phi_a)(e)\cL_C(0)\big)S(\Phi_a(x)Y)+O_\epsilon(\rho^{5-\epsilon})\;.
 \end{equ}
-Here we used $S_*(\cL_C(0))=1$. For two shrinking loops even the first term involves a joint measurement, as we shall see in Section~\ref{sec:squares}.
+Here we used $S_*(\cL_C(0))=1$. For two shrinking loops the coefficient of the identity already involves a joint measurement.
 
 For any integer $n\geq 0$ we obtain an error $o(\rho^n)$ by taking $D=\sigma+n$ and $0<\epsilon<1$. More precisely we may replace $D+1$ in \eref{eq:ope} by the first weight occupied above $D$, since we may increase $D$ through any intervening empty weights without changing the sum. Thus for a pattern of loops alone the identity gives error $O(\rho^{4-\epsilon})$. For two fields of weight four the terms through weight eight give error $O(\rho^{1-\epsilon})$, even in the presence of shrinking contours.
 
 In each case we take the continuum limit at distinct physical positions, then the periodic limit if required, and finally let $\rho$ tend to zero. There is no bound here on the constants as $D$ increases. All statements concern the asymptotic expansion at short distances.
 
-\section{The Reference Measurements}\label{sec:cal}
+\subsection{A Common System of Coefficients}\label{sec:cal}
 
 For two real labels we put
 \begin{equ}[eq:pairing]
@@ -169,7 +172,25 @@ We choose an ordered real basis adapted to the spaces $\pol_D$, beginning with $
 \end{equ}
 Since a field of higher weight can have components of lower weight, it is the coefficients in the orthonormal basis which are independent of the truncation.
 
-\subsection{The Estimate in a Cell}
+\subsection{The Coefficient of the Identity for Two Squares}\label{sec:squares}
+
+As a first application of Theorem~\ref{thm:ope}, take the two squares of the introduction. In units of their side length they are parallel unit squares in the $(1,2)$-plane separated normally by one unit. Put $\rho=L^{-Q}$. For the same nontrivial irreducible representation $\pi$ on both, let $w_i$ be the real part of the divided insertion of W, with real part understood as the half sum with its conjugate. Put $m_i=S_*(w_i)$. These numbers tend to one, so we may use the two real insertions $w_i/m_i$. Let $d_G=\dim G$, $\kappa_\pi=C_2(\pi)/d_G$, and $\nu=2c\log L$ in the conventions of \cite[l.~159]{P}. For $P=[0,1]^2$ write $\widehat{\Id_P}(\xi)=\int_P e^{-i\xi\cdot y}\,\dd^2y$ and $p_\parallel=(p_1,p_2)$. The number
+\begin{equ}
+    k(1)=\int_{\R^3}|\widehat{\Id_P}(p_\parallel)|^2\,\frac{|p_\parallel|^2}{2|p|}e^{-|p|}\,\frac{\dd^3p}{(2\pi)^3}
+\end{equ}
+of \cite[ll.~911--915]{I} is strictly positive since the Fourier transform is continuous and equal to one at the origin. For the joint product we have
+\begin{equ}[eq:twosquares]
+    C^0_{(w_1/m_1)(w_2/m_2)}
+    =1+\frac{d_G\kappa_\pi^2 k(1)^2}{2(\nu Q)^2}+o(Q^{-2})\;.
+\end{equ}
+
+Indeed, in a common periodic limit, \cite[Proposition~11.1 and l.~1628]{P} gives $2d_G k(1)^2$ for the limiting covariance after multiplying each $w_i$ by $-2\nu Q/\kappa_\pi$. We need the covariance on the reference torus. Applying \eref{eq:ope} through weight three to the two squares together and to each separately shows that the three moments change by at most $C_\epsilon\rho^{4-\epsilon}$ on replacing the periodic limit by $S_*$. Here we have restored the bounded factors of W. The means are bounded, so the same is true of the covariance. This error is $o(Q^{-2})$. Dividing by $m_1m_2$ gives \eref{eq:twosquares}. Thus the first correction to the product of the separate means is already present in the coefficient of weight zero.
+
+\section{The Renormalisation Group for a Shrinking Product}\label{sec:join}
+
+The measurements in Section~\ref{sec:cal} use a fixed separation. To justify the expansion we have to control its error when the nearest other field is much closer. We enclose the shrinking product in a cell of width $b$ and estimate it against reflected copies of itself. The estimate will depend on the ratio $\rho/b$. The polynomial we subtract must be the same for every admissible $b$.
+
+\subsection{The Cell Estimate and the Stopping Grids}\label{sec:cell}
 
 For a cube of side $b=L^{-l}$ in the torus, let $\vartheta_c$ denote the successive reflections taking it to a cell $c$ of the tiling, using complex conjugation at each reflection. For a lattice function $B$ supported in the interior of the original cell put
 \begin{equ}[eq:cell]
@@ -188,35 +209,9 @@ For each pattern, fixed $D$, and $\epsilon>0$, there are vectors $v_{D,K}$ indep
 For $b\asymp B_*\rho$ the same bound without the factor $(\rho/b)^{D+1}$ holds for $X_{\rho,K}$ alone. The constants are uniform in $T=T_s$, $s\geq 0$, and the cutoff upper limit is taken at fixed geometry.
 \end{proposition}
 
-We give the proof in Sections~\ref{sec:join}--\ref{sec:test}. First we explain why a match of this kind suffices even if the vectors $v_{D,K}$ have no limit.
-
-\begin{corollary}\label{cor:measured}
-The bound \eref{eq:local} holds for the lattice representative $R_{D,K}(X)$ with the numerical continuum coefficients of \eref{eq:measurement}. It implies Theorem~\ref{thm:ope} for ordinary point spectators.
-\end{corollary}
-
-\begin{proof}
-On $T_0$ take the centre to be zero. Test the difference in \eref{eq:local} against each $(\Theta\Phi_{a,K})(e)$ through weight $D$, using two separate cells of fixed width. The tests have bounded cell quantities by \cite[l.~2163]{P}. If $G_K$ is their matrix on the column $\Phi_K$ and $v_K^X$ their column of values on $X_{\rho,K}$, the mixed inequality gives
-\begin{equ}
-    \limsup_{K\to\infty}|G_Kv_{D,K}-v_K^X|\leq C_\epsilon\rho^{D+1-\sigma-\epsilon}\;.
-\end{equ}
-At fixed $\rho$ we have $G_K\to 1$ and $v_K^X\to C_X^{\leq D}$ by P. Inverting $G_K$ at late cutoffs gives
-\begin{equ}[eq:calibration]
-    \limsup_{K\to\infty}|v_{D,K}-C_X^{\leq D}|\leq C_\epsilon\rho^{D+1-\sigma-\epsilon}\;.
-\end{equ}
-In particular the coordinates are bounded at each fixed geometry. The cost of a unit vector of the column at width $b$ is at most $C_\eta b^{-D-\eta}$ in cutoff upper limit, again by \cite[l.~2163]{P}. Taking $0<\eta<1$ we can therefore restore the measured coefficients in \eref{eq:local}, since $b^{1-\eta}$ is bounded.
-
-For distinct point spectators we choose a fixed fine tiling on which they and the centre are in separate cells. A common translation puts all of them in the interior, since each point excludes an arbitrarily small fraction of the shifts if the required relative margin is small enough. We can now pass to the limit in the mixed inequality. As the constants are independent of the period we can also pass along the given periodic subsequence.
-
-For $d_a>0$ the reflected field at $e$ annihilates every term of the expansion through $d_a-1$. The bound on the remainder at this order gives the first inequality of \eref{eq:ope}. For the constant we apply the last assertion of Proposition~\ref{prop:local} with all other cells empty.
-\end{proof}
-
-This also gives a uniqueness statement. Suppose $\widetilde C_X^a$ in the same basis are independent of $D$ and give the second estimate of \eref{eq:ope} at every order. For $D\geq d_a$ the reading of the corresponding remainder against $(\Theta\Phi_a)(e)$ is exactly $C_X^a-\widetilde C_X^a$. By increasing $D$ we see that this difference is $o(\rho^n)$ for every fixed $n$. Conversely, changes of this order at each label preserve all the finite expansions. The measurement \eref{eq:measurement} selects one representative of each such asymptotic class.
-
-\section{The Product at the Scale of Its Diameter}\label{sec:join}
+We first follow the product to a grid on which its diameter is bounded in lattice units. On this grid we shall obtain a single insertion, together with estimates for its dependence on the period and its connections to other cells. In Section~\ref{sec:match} we use these bounds to construct $v_{D,K}$ and prove Proposition~\ref{prop:local}.
 
 We use the straight transformation of I with the scalar history of \cite[Section~4]{P}. The change from the transformation of W concerns the variables of integration. The pressure comparison in P allows us to use this history with the original choice of $g_0$ in \eref{eq:law}. We never change the law when introducing an insertion. In particular all the normalisations at intermediate steps described below concern the numerator.
-
-\subsection{The Two Stopping Grids}
 
 Write $M=L^n$ for the straight block. An ordinary integration goes from index $j+n$ to index $j$. We use the initial combined block of \cite[ll.~334--343]{P}, so that the subsequent indices are divisible by $n$ for every cutoff residue. Choose a fixed sufficiently fine end $f$ for the comparison with the fields through $D$. For the product we choose an index $q$ on this progression with
 \begin{equ}[eq:join]
@@ -232,7 +227,7 @@ The isolated calculation on the infinite lattice, which we call the cover, alway
 
 We may translate the centre to a retained vertex. In an arbitrary cell we use \cite[ll.~1354--1365]{P} to put the centre of the pattern in a smaller cell of comparable width. Its faces can be chosen on grid $j$ by moving them by at most $O(h_j)$, since $b/h_j$ is large and the width is a power of $L$. The reflected centres are then retained vertices as well. At the cutoff these are integer translations and reflections of the original lattice expressions.
 
-\subsection{Marked Coefficients}
+\subsection{Marked Coefficients and Incoming Fields}\label{sec:marks}
 
 We recall the parts of the integration estimates that we use. At one step a record specifies a local function, the real decisions determining its chart, and a connected support containing all sites needed to make these decisions. The scalar logarithm is expanded with square-zero variables $u_p$ for failed plaquette tests. On a field with actual failure set $F$ one takes the coefficient of $u_F=\prod_{p\in F}u_p$ in the exponential. We adjoin commuting square-zero parameters $\omega_i$ for the point insertions and interval slots $\xi_e$ for the open Wilson paths of \cite[Part~U]{I}. Repetition of a label in any of these three sets gives zero. For components of a selection of successive intervals we multiply the matrices in path order, taking the normalised trace when the cycle is completed. With this convention the product on labelled coefficients is commutative. The order within a run is fixed by its positions on the path.
 
@@ -249,8 +244,6 @@ There is a freedom in the evolution of an isolated mark which will enter the pro
     \mathcal N_v(W,V)=-\frac{1}{X k_X(W,V)}\operatorname{div}_V\big(k_X(W,V)v(V)\big)
 \end{equ}
 of \cite[ll.~988--1002]{P} for a finitely supported covariant polynomial vector $v$. Its integral against the chord density vanishes by Haar integration. Its coefficients are computed in the isolated calculation on the cover. For simultaneous marks the differentiated bonds of each such term miss the output variables of every other such term at this step, by our choice of the separation in \eref{eq:join}. The microscopic observables depend only on earlier variables. To remove all these additions from an integral we integrate a latest one first, keeping the earlier fields and seeds fixed, and repeat. We shall use this argument also after introducing a new scalar variable for a whole product.
-
-\subsection{The Size of an Incoming Field}
 
 For a point of weight $d$ the bound $C h_q^{-d-1/6}$ follows from \cite[ll.~2493--2512]{P}. If we use this bound separately for many fields, the loss in the power of $\rho$ grows with their number. We record how to make it arbitrarily small at each fixed field.
 
@@ -279,7 +272,7 @@ By taking the losses in Lemma~\ref{lem:incoming} small enough, we can thus use a
 \end{equ}
 For the contours we use the numerical divisions of the open calculation on the cover. The ratio of the resulting divisor to the reference mean in \eref{eq:loop} is bounded by \cite[ll.~825--833, 3207--3216]{P}. We explain below how these same numbers can be used on a shorter period.
 
-\subsection{Selecting a Product}
+\subsection{Joining the Insertions}\label{sec:selection}
 
 For two points the logarithm in their parameters has the form $A+\omega_1H_1+\omega_2H_2+\omega_1\omega_2H_{12}$. If we want to use their product as a single insertion, the new coefficient is $H_{12}+H_1H_2$. This identity holds with all the failure variables still present. Taking the coefficient of the actual failure set separately in each factor would give a different expression.
 
@@ -312,8 +305,6 @@ There is an extra factor in the open norm of \cite[ll.~3240--3253]{I}. Two singl
 
 For example, with groups $\{1,2\}$ and $\{3\}$ the new mixed coefficient is $H_{123}+H_{13}H_2+H_{23}H_1$. The term $H_{12}H_3$ disappears from the logarithm. In particular an estimate on a connection to label $3$ survives the change, however large the connection between $1$ and $2$ is in comparison.
 
-\subsection{Norms after the Selection}
-
 Before the selection we use the pure point and open bounds of \cite[Sections~5.4 and 19.2]{P} and the weaker rate there for terms bearing both kinds of labels. In the units of Lemma~\ref{lem:incoming} the hypotheses used in these bounds are a fixed factor in a change of units per step, bounded multiplicity of owners, and separation at least $cBM^i$ at step $i$ above $q$. More explicitly a connected entry spanning distinct constituents gains $e^{-c'BM^i}$ from the spare support exponent. The change of units costs at most $R_0^m$ for $m$ points. The gain is obtained anew on each output, since even an old mixed record retains both projected owners. Increasing $B$ puts these entries inside the mixed ball. The pure open bounds use the smallness in the insertion norm of I, independently of the length of an open path. We have thus bounded all the $B_J$ of Lemma~\ref{lem:group} on the cover.
 
 A mixed term can become an isolated scalar after we close the cycles. We therefore choose the lowest scalar rate after this operation below the preceding mixed rate, with a further weaker rate for connections to other cells or exterior paths. These are finitely many fixed ratios. To check that they are available, let $\kappa$ be the weakest input exponent, $\kappa_+$ any required fixed multiple, and $r$ the lowest chart radius. In the notation of \cite[ll.~3104--3114]{I}, with $d=\lceil C(1+\log M)^2\rceil$ and $\Delta=CM^a e^{-cd}$, the extra logarithmic cost per old support site is bounded by
@@ -326,9 +317,9 @@ By \eref{eq:groupnorm} the resulting single coefficient $H_X$ on the cover satis
 \begin{equ}[eq:joined]
     \|H_X\|_{\lev}\leq C U\;.
 \end{equ}
-To use the isolated evolution we must also verify the identity on passing configurations in \cite[l.~1020]{P}. With all other markers suppressed and the failure set empty, the coefficient of the new variable is the selected adjusted density divided by the positive unmarked density. At finite period the numerator is a gauge-invariant integral, independent of the auxiliary chart choices. This follows by covariance of the conditional kernels, the completed contractions, and \eref{eq:null}. The period comparison in the next section carries this identity to the cover at any fixed finite depth. That comparison up to and including the selection uses only the old levels. Thus we can place the whole ordinary coefficient on the lowest level, with zero on the other levels, and retain the terms with failures at their stored price. No vanishing of a Taylor coefficient of $H_X$ is required.
+To use the isolated evolution we must also verify the identity on passing configurations in \cite[l.~1020]{P}. With all other markers suppressed and the failure set empty, the coefficient of the new variable is the selected adjusted density divided by the positive unmarked density. At finite period the numerator is a gauge-invariant integral, independent of the auxiliary chart choices. This follows by covariance of the conditional kernels, the completed contractions, and \eref{eq:null}. The comparison in Lemma~\ref{lem:period} carries this identity to the cover at any fixed finite depth. That comparison up to and including the selection uses only the old levels. Thus we can place the whole ordinary coefficient on the lowest level, with zero on the other levels, and retain the terms with failures at their stored price. No vanishing of a Taylor coefficient of $H_X$ is required.
 
-\section{Comparison of Periods}\label{sec:period}
+\subsection{Comparison of Periods}\label{sec:period}
 
 Take first one pattern on a torus. At grid $q$ its diameter is at most $A$ cells. Let the shortest period there be $N$ cells, where $N\geq C(A+1)$. At $i$ earlier steps the period is comparable to $M^i N$ and a single lift of the pattern fits in a box of diameter $CM^i(A+1)$. We keep this lift, including the choices of the interval labels, throughout. A comparison of the individual marks on the two lattices would leave out $H_{12}$ in the example preceding Lemma~\ref{lem:group}. We therefore compare their joint logarithms.
 
@@ -352,7 +343,7 @@ where the last norm is taken without division by the unit $U$.
 
 The changes preceding and following the selection of the new intervals use identities for the sum of a whole family of records. A small additional list need not satisfy any one of these identities. We shall keep the changes fixed and estimate how the additional list enters the integration and the selection.
 
-\subsection{Changes on Failed Plaquettes}
+\paragraph{Changes on Failed Plaquettes.}
 
 At fixed real output data with failure set $F_*$ write the positive logarithm of the density as $L_\varnothing+\sum_{F\ne\varnothing}u_F L_F$, allowing point and path variables in the coefficients. Suppose the change $D$ in the ordinary part is assigned to the failed sites, so that $D=\sum_{p\in F_*}G_p$. Then we may replace the logarithm by
 \begin{equ}[eq:repair]
@@ -371,7 +362,7 @@ A root in the original term costs at most $e^{U_1|F|}$. If the root is in an att
 
 Projection commutes with the ordinary addition in \eref{eq:repair}. In the attached terms we start at a marked owner, which may itself be on an attachment to an unmarked parent. We can then lift across the common failed plaquette. If the total determining size is below $c_0\ell$ for a sufficiently small $c_0$, this determines every lift uniquely. A second inconsistent lift would reach a different translate of a prescribed owner or go round a period. The remaining terms cost $C e^{-c\ell}$ by \eref{eq:attach} with a spare support exponent. This proves the comparison for each change. In applying it we include the unmarked discrepancy on nonempty failure sets, since an attachment may give it a mark.
 
-\subsection{Integration before Selecting the Bins}
+\paragraph{Integration before Selection.}
 
 Write $\mathcal R$ for the integrated logarithm before either change, and $P_+$ for restriction to terms with at least one insertion. If $A$ denotes the unmarked cover data, we claim
 \begin{equ}[eq:raw]
@@ -393,7 +384,7 @@ Consequently on the segment from zero to $v_\Lambda$ we can vary in the directio
 
 With $v_\Lambda=0$ we use the local comparison of \cite[ll.~3059--3065]{I}. The scalar finite correction costs $Ce^{-c\ell}$ by the unmarked estimate there and the scalar variation in \cite[ll.~635--640]{P}. In the remaining records we retain the sizes before projection, the determining neighbourhoods of the power kernels, and the decision collars. Starting at a marked owner, the terms of total size below $c_0\ell$ agree on the lift. The spare exponential on the sum of the sizes pays for the others. For the finite-range modification of the chord in \cite[ll.~348--364]{P}, the original path is retained along with its folded image. When that range reaches a fixed fraction of the period, the modified terms already have a tail at the range, with a spare exponent after the factor $X$ in the exponent of the density. This proves \eref{eq:raw}. After the first change \eref{eq:repair}, the error in the norm for selecting bins is at most $E_1=C(E+e^{-c\ell})$ by \eref{eq:attach}.
 
-\subsection{The Selection of Whole Bins}
+\subsection{Selecting Whole Bins}\label{sec:bins}
 
 For each new interval $b$ let $D_b$ be its set of old intervals, called a bin. We factor out the exponential of all terms without intervals, including the pure point terms. For a set $Y$ of bins let $d_Y$ be the product of the singleton factors $\alpha_b$ for $b\in Y$ and of the factors $\beta_{bc}$ for adjacent pairs in $Y$, counted once. We use the numbers of \cite[l.~3327]{I} computed on the pure path history on the cover. On the remaining logarithm $L$ the operation is
 \begin{equ}[eq:bin]
@@ -452,7 +443,7 @@ On a complete cycle each application of \eref{eq:bin} has multiplied the selecte
 It is common to all periods and bounded by the comparison following \eref{eq:unit}. This proves the assertion with the normalisation \eref{eq:loop}.
 \end{proof}
 
-\subsection{Several Copies and Exterior Paths}
+\paragraph{Several Copies and Exterior Paths.}
 
 On the reflected array there are several copies of the diagram. An exterior path can even wind round the torus, in which case a lift of the whole configuration to a small box is impossible. We use Lemma~\ref{lem:period} separately on the restriction to each local pattern, setting all other variables equal to zero. On the restriction to the exterior contours we use the original quotient calculation of P and I. These restrictions are consistent. Deletion commutes with taking the logarithm and, for a cycle, deletes whole bins together with their preimages. Each adjacency belongs to just one cycle. The changes \eref{eq:repair} act on the entire exponential, with the unmarked change made once.
 
@@ -462,11 +453,11 @@ Suppose that the distance between the owners of distinct families is at least $H
 \end{equ}
 To verify this by induction, keep the mixed input in a small weak ball. In the raw logarithm a new mixed contribution is connected by \cite[ll.~3048--3059]{I}, while an old one retains its projected owners. Each assignment in \eref{eq:repair} meets its parent at a failure. For \eref{eq:bin} the pure fillings can be chosen separately on the different cycles, since a bin has only one family. Apply the two tree sums just proved with the mixed entries as additional perturbations. All paths through a common bin or a selected adjacency have been paid for in those sums. The output bound before using separation is fixed in the enlarged norm. The spare exponential on its connected support gives \eref{eq:cross} after rescaling the point units. Taking the minimum $H$ large makes this an admissible input to the next step. At a selection, every surviving mixed summand of \eref{eq:group} has an old factor reaching another group. We use \eref{eq:cross} on this factor and \eref{eq:groupnorm} on the others. In particular the sum at the root already includes the choice of which interval of an exterior path was reached.
 
-\section{Matching the Polynomial Fields}\label{sec:match}
+\section{Proof of the Asymptotic Expansion}\label{sec:match}
 
-At the joining grid we have a single mark of size $O(U)$, where $U$ is given by \eref{eq:unit}. We want to subtract a polynomial through weight $D$ leaving an error which decreases by nearly $M^{-D-1}$ per step. If we use the contraction at weight $D$ with the rates of \cite[l.~2014]{P}, we obtain $M^{-D-1/4}$. To obtain the exponent in \eref{eq:ope} we keep the first omitted weight in the physical calculation and include its reading in the error.
+We can now regard the product as a single mark $H_X$ on the cover. By \eref{eq:joined} it has size $O(U)$, while \eref{eq:period} and \eref{eq:cross} control the additional terms in the reflected array. The problem is to subtract a polynomial through weight $D$ so that the remaining mark decreases by nearly $M^{-D-1}$ per step. With the rates of \cite[l.~2014]{P} at weight $D$ we would obtain $M^{-D-1/4}$. To obtain the exponent in \eref{eq:ope} we keep the first omitted weight in the physical calculation and include its reading in the error.
 
-\subsection{The Restricted Polynomial Column}
+\subsection{The Polynomial Subspace}\label{sec:subspace}
 
 Put $\Delta=D+1$. We recall how the physical coordinates in \cite[Sections~6 and 7]{P} are used. In each ordinary Taylor degree $r$ one evaluates the tensor at the trivial field on sampled polynomial solutions of the linear Maxwell equation, keeping the weights through $\Delta$. These readings are denoted by $\pi_r$ in P. A finite right inverse splits off the kernel. The adjustments \eref{eq:null} of \cite[Proposition~6.2]{P} contract the part of the kernel which is visible at the chosen rate. In the remaining degrees we use \cite[Lemma~7.1]{P}, which bounds the new level norm by an arbitrarily small multiple of the old one plus a constant times the norm of finitely many jets. The number of Taylor degrees used in this estimate can be much larger than $\Delta$.
 
@@ -506,7 +497,7 @@ This is possible by \eref{eq:rates}. The Neumann series gives the inverse bound 
 This proves the induction.
 \end{proof}
 
-\subsection{Matching at the Fixed End}
+\subsection{Matching at a Fixed Grid}\label{sec:fixedgrid}
 
 With $k$ and $l$ as in \eref{eq:stops} we now count steps from $q$ towards $f$ and use the section of Lemma~\ref{lem:graph} obtained by propagating the bare span up to $q$. For the evolution $F_i$ starting at $F_0=H_X$ decompose $F_i=S_i p_i+e_i$ with $p_i=\pi F_i$. Then
 \begin{equ}[eq:forward]
@@ -520,7 +511,9 @@ Subtracting this element leaves $e_i$ unchanged. Its effect on the first equatio
 \end{equ}
 Since $a_1b_1<1$, its norm is bounded by $C U b_1 a_1^i/(1-a_1b_1)$. Together with \eref{eq:forward} this bounds the whole difference by $C U a_1^i$. At $i=0$ we obtain by subtraction a bound $C U$ for the matched polynomial itself at $q$. Its history $d$ steps above $q$ thus costs at most $C U b_1^d$, including the fixed initial transient by the bounded initial inverse. This last estimate on the polynomial before the join is needed when it occurs in a different cell from a copy of $X_{\rho,K}$. We have not used any estimate on its bare coordinates separately.
 
-\section{The Reflected Integral}\label{sec:test}
+\subsection{The Reflected Integral}\label{sec:test}
+
+The mark has been matched at $f$ on the cover. In the actual integral we stop at $j$, which can be much finer. Since \eref{eq:backward} bounds the difference already at $j$, we gain the factor $(\rho/b)^{D+1}$ in Proposition~\ref{prop:local}.
 
 \begin{proof}[Proof of Proposition~\ref{prop:local}]
 We shorten the array \eref{eq:cell} to period $2b$. By \cite[ll.~1298--1319]{P} this costs at most
@@ -551,7 +544,29 @@ At the stop the side $2b/h_j$ is bounded. After cancelling the extensive scalar 
 Since $j\leq q$, $b\leq 1$, and $h_q\asymp\rho$, we may take $\xi+\zeta<\epsilon$ and absorb the power of $2+j$ in the remaining loss. The same argument at a stop within boundedly many steps of the join, using \eref{eq:joined} for the original product, gives the last assertion of the proposition.
 \end{proof}
 
-\subsection{Fixed Wilson Loop Insertions}
+\subsection{Passage to the Measured Coefficients}\label{sec:measured}
+
+The vector $v_{D,K}$ was determined by the evolution on the cover, whereas $C_X^a$ is measured on $T_0$. We compare them by applying the estimate just proved at one fixed width. This avoids having to prove convergence of the matching vectors themselves.
+
+\begin{corollary}\label{cor:measured}
+The bound \eref{eq:local} holds for the lattice representative $R_{D,K}(X)$ with the numerical continuum coefficients of \eref{eq:measurement}. It implies Theorem~\ref{thm:ope} for ordinary point spectators.
+\end{corollary}
+
+\begin{proof}
+On $T_0$ take the centre to be zero. Test the difference in \eref{eq:local} against each $(\Theta\Phi_{a,K})(e)$ through weight $D$, using two separate cells of fixed width. The tests have bounded cell quantities by \cite[l.~2163]{P}. If $G_K$ is their matrix on the column $\Phi_K$ and $v_K^X$ their column of values on $X_{\rho,K}$, the mixed inequality gives
+\begin{equ}
+    \limsup_{K\to\infty}|G_Kv_{D,K}-v_K^X|\leq C_\epsilon\rho^{D+1-\sigma-\epsilon}\;.
+\end{equ}
+At fixed $\rho$ we have $G_K\to 1$ and $v_K^X\to C_X^{\leq D}$ by P. Inverting $G_K$ at late cutoffs gives
+\begin{equ}[eq:calibration]
+    \limsup_{K\to\infty}|v_{D,K}-C_X^{\leq D}|\leq C_\epsilon\rho^{D+1-\sigma-\epsilon}\;.
+\end{equ}
+In particular the coordinates are bounded at each fixed geometry. The cost of a unit vector of the column at width $b$ is at most $C_\eta b^{-D-\eta}$ in cutoff upper limit, again by \cite[l.~2163]{P}. Taking $0<\eta<1$ we can therefore restore the measured coefficients in \eref{eq:local}, since $b^{1-\eta}$ is bounded.
+
+For distinct point spectators we choose a fixed fine tiling on which they and the centre are in separate cells. A common translation puts all of them in the interior, since each point excludes an arbitrarily small fraction of the shifts if the required relative margin is small enough. We can now pass to the limit in the mixed inequality. As the constants are independent of the period we can also pass along the given periodic subsequence.
+
+For $d_a>0$ the reflected field at $e$ annihilates every term of the expansion through $d_a-1$. The bound on the remainder at this order gives the first inequality of \eref{eq:ope}. For the constant we apply the last assertion of Proposition~\ref{prop:local} with all other cells empty.
+\end{proof}
 
 \begin{proof}[Conclusion of the Proof of Theorem~\ref{thm:ope}]
 It remains by Corollary~\ref{cor:measured} to allow Wilson loop insertions among the spectators. A fixed contour can surround the centre. We cannot in general enclose it in a cube disjoint from the cell of the product.
@@ -563,33 +578,25 @@ We continue to $j$ with one signed point variable, using the mixed estimate of \
 For fixed compact configurations in the periodic limit we put the entire list in one larger cell of fixed width with positive margins. We shorten its reflected array to twice that width and repeat the fixed-period argument on the sixteen reflected lists, keeping one signed variable in each cell. Their distances from other cells are bounded below. The estimate before taking the root is therefore $C(U a_1^l)^{16}$. The pressure cost is bounded at this fixed width and the change of the exterior divisors is bounded by the period comparison of \cite[Section~19.1 and l.~3415]{P}. Taking the root gives the same power on all sufficiently large periods. The mixed limits are taken on a common subsequence as in \cite[l.~2541]{P}. This proves \eref{eq:ope}.
 \end{proof}
 
+In the basis of Section~\ref{sec:cal}, the expansion determines each coefficient up to terms smaller than every power. Suppose $\widetilde C_X^a$ in the same basis are independent of $D$ and give the second estimate of \eref{eq:ope} at every order. For $D\geq d_a$ the reading of the corresponding remainder against $(\Theta\Phi_a)(e)$ is exactly $C_X^a-\widetilde C_X^a$. By increasing $D$ we see that this difference is $o(\rho^n)$ for every fixed $n$. Conversely, changes of this order at each label preserve all the finite expansions. The measurement \eref{eq:measurement} selects one representative of each such asymptotic class.
+
 \begin{remark}\label{rem:original}
 If we ask only for an error $o(\rho^n)$ for a given nonnegative integer $n$ at fixed exterior distances, we can use the rates in P directly. For $m$ points take
 \begin{equ}
     U_0=C\rho^{-\sigma-m/6}\;,\qquad D_0=\sigma+n+\lceil m/6\rceil\;.
 \end{equ}
-The first bound follows from \cite[ll.~2500--2512]{P}. The comparisons of Sections~\ref{sec:join} and~\ref{sec:period} require only a bounded ratio of the units per step. We now match all physical readings at $D_0$ using $a_1=M^{-D_0-1/4}$ and $b_1=M^{D_0+1/8}$ of \cite[l.~2014]{P}. The backward sum \eref{eq:backward} has ratio $M^{-1/8}$. At a fixed stop $M^{-l}\asymp\rho$, whence
+The first bound follows from \cite[ll.~2500--2512]{P}. The comparisons in Section~\ref{sec:join} require only a bounded ratio of the units per step. We now match all physical readings at $D_0$ using $a_1=M^{-D_0-1/4}$ and $b_1=M^{D_0+1/8}$ of \cite[l.~2014]{P}. The backward sum \eref{eq:backward} has ratio $M^{-1/8}$. At a fixed stop $M^{-l}\asymp\rho$, whence
 \begin{equ}
     U_0 a_1^l\leq C\rho^{n+1/4+\lceil m/6\rceil-m/6}\leq C\rho^{n+1/4}\;.
 \end{equ}
 The fixed witness matrix gives the same bound with the measured coefficients. Thus the refinements of Lemmata~\ref{lem:incoming} and~\ref{lem:graph} are needed for the power at a specified weight in \eref{eq:ope}, whereas arbitrary accuracy already follows with the original rates.
 \end{remark}
 
-\subsection{The Coefficient of the Identity for Two Squares}\label{sec:squares}
+\section{Factorisation, Cumulants, and the Dyson--Schwinger Equation}\label{sec:applications}
 
-We return to the two squares of the introduction. Take parallel unit squares in the $(1,2)$-plane separated normally by one unit, then rescale by $\rho=L^{-Q}$. For the same nontrivial irreducible representation $\pi$ on both, let $w_i$ be the real part of the divided insertion of W, with real part understood as the half sum with its conjugate. Put $m_i=S_*(w_i)$. These numbers tend to one, so we may use the two real insertions $w_i/m_i$. Let $d_G=\dim G$, $\kappa_\pi=C_2(\pi)/d_G$, and $\nu=2c\log L$ in the conventions of \cite[l.~159]{P}. For $P=[0,1]^2$ write $\widehat{\Id_P}(\xi)=\int_P e^{-i\xi\cdot y}\,\dd^2y$ and $p_\parallel=(p_1,p_2)$. The number
-\begin{equ}
-    k(1)=\int_{\R^3}|\widehat{\Id_P}(p_\parallel)|^2\,\frac{|p_\parallel|^2}{2|p|}e^{-|p|}\,\frac{\dd^3p}{(2\pi)^3}
-\end{equ}
-of \cite[ll.~911--915]{I} is strictly positive since the Fourier transform is continuous and equal to one at the origin. For the joint product we have
-\begin{equ}[eq:twosquares]
-    C^0_{(w_1/m_1)(w_2/m_2)}
-    =1+\frac{d_G\kappa_\pi^2 k(1)^2}{2(\nu Q)^2}+o(Q^{-2})\;.
-\end{equ}
+The bound in a variable cell allows us to expand part of a product while the other insertions are themselves approaching the centre. We first compare the resulting coefficients with a direct measurement of the whole product. For a connected correlation we shall have to count the weights of several outputs together. An analogous question arises for an equation insertion, where derivatives of the test function carry part of the weight.
 
-Indeed, in a common periodic limit, \cite[Proposition~11.1 and l.~1628]{P} gives $2d_G k(1)^2$ for the limiting covariance after multiplying each $w_i$ by $-2\nu Q/\kappa_\pi$. We need the covariance on the reference torus. Applying \eref{eq:ope} through weight three to the two squares together and to each separately shows that the three moments change by at most $C_\epsilon\rho^{4-\epsilon}$ on replacing the periodic limit by $S_*$. Here we have restored the bounded factors of W. The means are bounded, so the same is true of the covariance. This error is $o(Q^{-2})$. Dividing by $m_1m_2$ gives \eref{eq:twosquares}. Thus the first correction to the product of the separate means is already present in the coefficient of weight zero.
-
-\section{Successive Expansions}\label{sec:factor}
+\subsection{Successive Expansions at Two Scales}\label{sec:factor}
 
 Let a second group $Z_R$ of weight sum $\sigma_Z$ approach the same centre on a scale $R$ much larger than $\rho$. We can measure the coefficient of the combined list directly, or first replace $X_\rho$ by its expansion. In comparing these two measurements we would like to retain the power of $R$ belonging to the final field. Applying the cell estimate to the first remainder with the final test a fixed distance away loses this information.
 
@@ -615,7 +622,7 @@ At $q$ a term linking the two groups costs $C e^{-cR/h_q}$ in the incoming units
 \begin{equ}[eq:secondunit]
     V=C T_X U_Z\;.
 \end{equ}
-When both groups contain contours, we reserve two successive decreases of the rates as in Section~\ref{sec:join}. The first selection leaves the second set of intervals open.
+When both groups contain contours, we reserve two successive decreases of the rates as in Section~\ref{sec:selection}. The first selection leaves the second set of intervals open.
 
 For the comparison of periods put $H=b_0/h_p$, where $b_0$ is a fixed cell width. At $q$ the distance to another copy of the entire configuration is at least $c H M^l$ in grid units. We lift the two groups together in a box of diameter $O(R)$, a small fraction of the period. The number of outer intervals at $q$ can grow with $l$. The bound \eref{eq:periodstep} uses only local multiplicity and the incidence sums at a specified owner, so it still applies up to $q$. In Lemma~\ref{lem:group} we select only the bounded inner list there. In particular an error bearing an inner label and any set of outer slots is summed at the inner label before changing units by $U_X/s_X(l)\leq 1$. Terms bearing only outer labels are unchanged.
 
@@ -634,7 +641,7 @@ for the measurement of the first matched difference times $Z_R$.
 Finally \eref{eq:calibration} changes the first coefficients by at most $C_\eta\rho^{D+1-\sigma_X-\eta}$ in upper limit. By \eref{eq:ope} the corresponding measurements of $\Phi_i(0)Z_R$ cost at most $C_\eta R^{a-d_i-\sigma_Z-\eta}$. Since $d_i\leq D$ and $R\leq 1$, their products satisfy the required bound. Taking $2\eta<\epsilon$ proves \eref{eq:factor}.
 \end{proof}
 
-\subsection{Changing the Centre}
+\subsection{Changing the Centre and Differentiating the Fields}
 
 A displacement of the centre can be made in the final test while leaving all the input contours in place. Write $\partial^{\rm phys}_\mu$ for the differentiation matrix of \cite[Section~14.3]{P}. It takes fields through $d$ to fields through $d+1$. It acts on the whole renormalised field, including the lower-weight terms. For an input $X_\rho$ at $x$ and $|y-x|\leq C\rho$, we have, for $D\geq d_b$,
 \begin{equ}[eq:translate]
@@ -650,7 +657,7 @@ Indeed we test the expansion at $x$ against the field at $y+e$. The remainder es
 
 For a pure point pattern we can also differentiate the individual inputs at fixed centre. Differentiating the measurement at $y_i=x+\rho z_i$ gives the coefficient of the list with the $i$th field replaced by $\partial^{\rm phys}_\mu F(P_i)$. The same replacement in the finite expression for the remainder, followed by \eref{eq:ope}, gives for any fixed $k$ position derivatives and separated point spectators the bound $C\rho^{D+1-\sigma-k-\epsilon}$. Each differentiation in a rescaled coordinate $z_i$ restores one power of $\rho$. This uses the differentiation identity of P off the diagonals and requires no differentiation of lattice rounding or of a shape of contour.
 
-\section{Connected Correlation Functions}\label{sec:connected}
+\subsection{Connected Correlation Functions}\label{sec:connected}
 
 Let $I$ label the individual variables of $X_\rho$ and let $J$ label the exterior variables. A cumulant with $X_\rho$ in one slot is linear in that slot, so its expansion follows from the moment expansion by using the latter in the one block containing $X_\rho$. This does not give the joint cumulant of the individual variables. Even for two small squares and one exterior field we have to subtract the two contributions in which only one square is paired with the exterior field.
 
@@ -697,7 +704,7 @@ If $J\ne\varnothing$ and $4\leq D<8$, exactly one block of a surviving term has 
 \end{equ}
 Indeed expansion of the reciprocal orders the remaining blocks. For two individually divided Wilson loop insertions this gives $C_{\{1,2\}}^a-C_{\{1\}}^a-C_{\{2\}}^a$. At total weight eight there can be two weight-four outputs in \eref{eq:connected}. They occur in separate numerical cumulants, so the formula requires no product of two fields at $x$.
 
-\subsection{Several Separated Centres}
+\paragraph{Several Separated Centres.}
 
 Suppose that $m$ patterns with scales $\rho_i$, weight sums $\sigma_i$, and centres $x_i$ lie in disjoint cells of fixed positive widths with interior margins, and that the fixed spectators occupy other such cells. The scales can tend to zero independently. Replacing each pattern in a moment by its own expansion through $D_i$ gives error at most
 \begin{equ}[eq:several]
@@ -708,9 +715,9 @@ For the proof expand each factor at the cutoff into the finite sum and its remai
 
 For the joint cumulant apply this moment calculation in every block of the partition of all the individual slots. Within a block replace the sublist at each occupied centre by its expansion, leaving the spectator slots unchanged. Across all the blocks keep terms for which the sum of the output weights at each $x_i$ is at most $D_i$. A violation of this bound supplies at least the factor $\rho_i^{D_i+1}$ by \eref{eq:ope}. Dividing the loss among the finitely many slots gives \eref{eq:several} again. For instance if $\rho_i\asymp t^{\alpha_i}$ with $\alpha_i>0$, an absolute error $o(t^n)$ follows by choosing $\min_i\alpha_i(D_i+1)>n+\sum_i\alpha_i\sigma_i$ and then taking $\epsilon$ sufficiently small.
 
-\section{One Dyson--Schwinger Insertion}\label{sec:ds}
+\subsection{A Dyson--Schwinger Insertion}\label{sec:ds}
 
-The measurements \eref{eq:measurement} cannot determine a term supported on a diagonal. There is, however, a case in which the normalisation of such a term is known and we can ask for its short-distance expansion. Let the pattern and the spectators consist of ordinary fields. We insert one equation density with the product normalisation of \cite[ll.~232--238, 369--377]{DS}, allowing its argument to meet any of the points of the pattern.
+The measurements \eref{eq:measurement} cannot determine a term supported on a diagonal. When the normalisation of such a term is known we can still ask for its short-distance expansion. Let the pattern and the spectators consist of ordinary fields. We insert one equation density with the product normalisation of \cite[ll.~232--238, 369--377]{DS}, allowing its argument to meet any of the points of the pattern.
 
 Take an adjoint-covariant polynomial vector $V$ of weight $w$ in the curvature and its covariant derivatives, and a smooth scalar test $h$ supported in a neighbourhood of $x$ disjoint from the spectators. In the notation of \cite[ll.~160--165]{DS}, for $a=h_K$ the lattice variation in the left Haar derivatives $L_{(y,\nu),b}$ and its equation insertion are
 \begin{equ}[eq:variation]
@@ -764,6 +771,420 @@ There is a different natural choice of test if we wish to distinguish contacts a
 \end{equ}
 The power lost by differentiating the test is exactly the decrease in the weight of the varied label. This explains why a test on the scale of the separation gives the same remainder power without a Taylor expansion of the test.
 
+\section{Wilson Loops with Intersections}\label{sec:intersections}
+
+Suppose that two polygons meet at just one vertex $v$. Cut both of them there and denote the two holonomies, based at $v$, by $A$ and $B$. In the defining representation of $SU(N)$ we have two natural observables,
+\begin{equ}[eq:routings]
+    W_{\rm sep}=\tr(A)\tr(B)\;,\qquad W_{\rm join}=\tr(BA)\;.
+\end{equ}
+For example take the boundaries of the two squares $[0,1]^2$ and $[-1,0]^2$ in a coordinate plane. Orient the first to leave along $e_1$ and return along $-e_2$, and the second to leave along $-e_2$ and return along $e_1$. In the second contraction in \eref{eq:routings} the resulting single contour goes straight through the origin on both visits. In the first contraction each square turns there.
+
+At the trivial field both expressions equal one. Nevertheless they are linearly independent, since for $B=A^{-1}$ and $\tr A=0$ only the second is nonzero. In fact they span the possible invariant contractions of the four ends. Upon identifying incoming indices with duals, this is the assertion that the commutant of the action on $(\mathbb C^N)^{\otimes 2}$ is spanned by the identity and the exchange. It follows from the decomposition into the symmetric and alternating squares, which are inequivalent irreducibles also for $N=2$.
+
+To see how the two expressions can enter the same calculation, take the traceless Hermitian generators $T^a$ with $\tr(T^aT^b)=\delta_{ab}$. Completeness after adjoining the identity gives $\sum_a T^a_{ij}T^a_{kl}=N\delta_{il}\delta_{jk}-\delta_{ij}\delta_{kl}$. Consequently
+\begin{equ}
+    \begin{aligned}
+        \sum_a\tr(AT^a)\tr(BT^a)&=W_{\rm join}-W_{\rm sep}\;,\\
+        \sum_a\tr(AT^aBT^a)&=N^2W_{\rm sep}-W_{\rm join}\;.
+    \end{aligned}
+\end{equ}
+These are colour identities. The coefficient of such an exchange also depends on the geometry of the strands. The simultaneous renormalisation of different contractions at an intersection was studied in perturbation theory by Brandt, Neri, and Sato~\cite{BNS}. A related example in which a cyclic Wilson loop mixes with a pair of Polyakov lines is treated in \cite{BBGV}.
+
+\paragraph{Repeated Traversals.}
+
+There is a simple case in which we can do the entire calculation with Theorem~\ref{thm:ope}. Let $U$ be the holonomy of one simple admissible contour in $SU(N)$, and let $\chi_+$ and $\chi_-$ denote the normalised characters on the symmetric and alternating squares. By taking the trace of $U\otimes U$ with and without the exchange we obtain
+\begin{equ}[eq:twowords]
+    \begin{aligned}
+        (\tr U)^2&=\frac{N+1}{2N}\chi_+(U)+\frac{N-1}{2N}\chi_-(U)\;,\\
+        \tr(U^2)&=\frac{N+1}{2}\chi_+(U)-\frac{N-1}{2}\chi_-(U)\;.
+    \end{aligned}
+\end{equ}
+For $N=2$ the last expression is $\frac{3}{2}\chi_{\rm adj}(U)-\frac{1}{2}$. We define the renormalised repeated traversals in this prescription by replacing each character on the right of \eref{eq:twowords} by its own insertion \eref{eq:loop}. A trivial component remains one. All the coefficients in the expansion are then the same linear combinations of the corresponding single-loop coefficients.
+
+More generally the permutation of tensor factors specifying a finite collection of traversals of one contour commutes with the tensor power of the representation. In each isotypic component it acts only on the multiplicity space. Taking the trace there and the character on the representation space gives the finite character sum, with the dimensions restoring the normalised trace factors. For reversed traversals one uses the dual representation. This gives an expansion in the prescription just described, for every fixed set of resulting representations. It makes no identification of a renormalised square with the product of two separately divided coincident traces.
+
+\subsection{Colour Contractions at a Vertex}\label{sec:vertex}
+
+For an intersection such as \eref{eq:routings} we must keep track of several different transports. Let $\Gamma$ be a finite coordinate graph on the unit grid in a bounded box in $\R^4$. Subdivide at all intersections and changes of direction. The resulting segments have disjoint interiors, with distinct outward rays at each vertex. We consider closed words on this graph. At an ordinary two-valent site we continue the same representation along the word. At a vertex of higher valence, which we shall call a branch, we leave all ends open. There are at most eight ends at a branch. The example \eref{eq:routings} has just one branch and two paths from it back to itself. A component without branches is treated as a cycle.
+
+Orient the paths between branches and give them irreducible unitary representations. We write transports in the convention $U_{xy}\mapsto g_x U_{xy}g_y^{-1}$. At $v$ use the space $V_h$ of the representation for an outgoing end $h$ and its dual for an incoming end. Write $H_v$ for the set of ends there. For $S\subseteq H_v$ put
+\begin{equ}
+    E_{v,S}=\bigotimes_{h\in S}V_h\;,\qquad
+    \mathcal I_v=\operatorname{Hom}_G(E_{v,H_v},\mathbb C)\;.
+\end{equ}
+Fix an ordering of the ends. On an incoming matrix the change of index to the dual is a transpose. In particular the operation on the varying matrices is complex linear. The bare graph is the tensor of the path transports contracted with a specified $\ell_v\in\mathcal I_v$ at each branch, and with the normalised traces on the simple components. Denote this function by $W_\Gamma(\ell)$, with $\ell=(\ell_v)_v$. We include the normalisations of the traces in the $\ell_v$, for instance the different powers of $N$ in \eref{eq:routings}. The construction extends by linearity to sums of tensors.
+
+If several words traverse a common segment, one can first take the tensor product of their representations there, including duals, decompose it into irreducibles, and insert the corresponding projections and inclusions at the ends. This is an exact identity for the bare graph. Using the construction below separately on the resulting summands specifies a scheme for that graph. We do not apply the separation estimates to two different copies of the same edge.
+
+We work on the native grids of Section~\ref{sec:cell}, with all the vertices retained. Fix the representation list with its duals before choosing the common straight block large enough for the estimates below. At a working grid of index $f$ subdivide each coordinate segment into single bonds, called intervals. Use at least five intervals on every path between branches, also for a return to the same branch, and on every simple component. This can always be arranged by increasing $f$. For a shrinking graph $x+\rho\Gamma$, $\rho=L^{-Q}$, fix an integer $c_*$ large enough for this subdivision and use the stop
+\begin{equ}[eq:vertexstop]
+    f_*(Q)=n\left\lceil\frac{Q+c_*}{n}\right\rceil\;.
+\end{equ}
+Here $M=L^n$ as in Section~\ref{sec:cell}. We take $Q$ large enough for the required strength at this stop. We use the same $c_*$ at all orders of the expansion. At finer grids use the successive subdivisions. The number of terminal intervals is bounded independently of $Q$.
+
+\subsection{The Vertex Normalisation}\label{sec:star}
+
+In the open calculation of I we join runs only along a path. A whole path returning to $v$ still has two free indices at $v$. At each step make the ordinary one-bin divisions of \eref{eq:bin} and the scalar adjacent-pair divisions at ordinary sites. There is no prescribed adjacency through a branch. For $h\in H_v$ let $b_h$ be the first new interval on the corresponding ray from $v$. We call the family of these intervals the star of $v$.
+
+With the point sources set to zero, take the moment on just the bins $b_h$, $h\in S$, at output field one with no failures. By a moment we mean the coefficient of this selection in the exponential of the open logarithm after the indicated scalar divisions and with the unmarked body divided out. Each chosen bin requires all its children. Identify the frames of the outer ends at the trivial field, writing an incoming interval as a transport in the dual representation in the outward direction. We obtain
+\begin{equ}[eq:starinverse]
+    F_{v,S}\in\operatorname{End}_G(E_{v,S})\;,\qquad R_{v,S}=F_{v,S}^{-1}\;.
+\end{equ}
+The assertion about the commutant follows by making the same constant gauge change at every site. The empty and singleton matrices are the identity. Existence of the inverses, with uniform bounds for each step, follows from Proposition~\ref{prop:stariteration}.
+
+For an arbitrary selection $Y$ of new bins put $S_v(Y)=\{h\in H_v\, | \, b_h\in Y\}$. Act on its indices at $v$ by $R_{v,S_v(Y)}$ on the left. This commutes with joining at the outer ends and with a gauge change at $v$. At the trivial field the resulting moment on each subset of the star is the identity tensor. Thus each logarithmic coefficient supported on two or more intervals of that star vanishes there. We need this identity on proper subsets even if the observable ultimately selects the whole graph.
+
+For example, in \eref{eq:routings} write $\ell_1,\ell_2$ for the two covectors including their trace normalisations. On the full star write $\ell_i R_{v,H_v}=\sum_{j=1}^2 r_{ij}\ell_j$. At this step the column of the two full contractions is multiplied by $(r_{ij})$ in addition to the scalar factors. The matrix in \eref{eq:starinverse} itself acts on the tensor product of the four legs. In particular we did not try to invert the two scalar values of \eref{eq:routings} on the trivial field.
+
+Let $d_{K,f}$ be the product of the one-bin and ordinary adjacent-pair multipliers on the full selection through $f$, and let $P_{v,K,f}$ be the product of $R_{v,H_v}$ over the steps, with the coarsest factor on the left. We use the numbers of the isolated graph on the cover and define
+\begin{equ}[eq:graphobservable]
+    \mathcal W_{\Gamma,K}^{f}(\ell)
+       =d_{K,f}\,W_\Gamma\big((\ell_v P_{v,K,f})_v\big)\;.
+\end{equ}
+The graph in this formula is at its physical position and scale. The order follows by leaving the indices at $v$ uncontracted at every step. Each new matrix acts to the left of the preceding ones. Actions at different vertices are on different indices, including for two ends of the same path. Thus \eref{eq:graphobservable} is an insertion on the original microscopic bonds.
+
+\begin{theorem}\label{thm:crossing}
+Fix the native graphs, the representations, and the vertex tensors above. At a fixed sufficiently fine stop the insertions \eref{eq:graphobservable} have continuum moments on $T_s$ with separated ordinary fields and disjoint admissible native Wilson loop insertions. For graphs in bounded lifted boxes one can take common periodic limits after a subsequence. For a shrinking graph use \eref{eq:vertexstop} and denote the continuum insertion by $\mathcal W_\Gamma(\ell;\rho,x)$. Put
+\begin{equ}
+    X_\rho(x)=\mathcal W_\Gamma(\ell;\rho,x)\prod_{i=1}^m F(P_i)(x+\rho z_i)\;.
+\end{equ}
+Assume the rescaled points stay in a bounded set at positive mutual distances and a positive distance from the graph, with fixed lower bounds on these distances. For the fields and witnesses of Theorem~\ref{thm:ope} the estimates \eref{eq:ope} hold with $\sigma=\sum_i d_i$ and the same formula \eref{eq:measurement} for every coefficient. The constants may depend on the fixed labelled graph. The conclusion holds in the common periodic limits just described.
+\end{theorem}
+
+In particular \eref{eq:routings} gives two expansions with the same output fields. Their coefficients depend linearly on the chosen contraction. In general even the coefficient of the identity need not be one. The construction involves no division by the expectation of the full graph. It specifies a product at the intersection and makes no assertion of continuity as two disjoint contours approach one another.
+
+\subsection{The Open Iteration on a Graph}\label{sec:openstar}
+
+There are two places where the proof of the open estimates in \cite[Section~U.6]{I} uses the simplicity of the contour. Two intervals at a distance of a few old bonds from one another have to belong to a short set of new bins. At an intersection their positions in the word can be arbitrarily far apart. Also, the value of a short run at the trivial field was a scalar by irreducibility. The joint value on several rays belongs to the commutant in \eref{eq:starinverse}, which need not consist of scalars. We give the changes in the estimates for both of these steps.
+
+We call a nonempty set of intervals short if its members have a common endpoint, including the case of a singleton. Let $h(D)$ be zero for short sets and one otherwise. As in Section~\ref{sec:bins} let $\pi D$ be the new bins meeting the old slots $D$. For an old record with connected support of size $l$ we have on an ordinary step
+\begin{equ}[eq:stargeometry]
+    |D|\leq C l\;,\qquad |\pi D|\leq C(1+l/M)\;,\qquad h(\pi D)=1\ \Longrightarrow\ l\geq cM\;.
+\end{equ}
+Indeed the number of incident intervals at a site is bounded. Traversing a spanning tree of the support twice and dividing the walk into pieces of length at most $M$ gives the second estimate, since each piece meets only a bounded number of coarse unit cubes. For the last estimate note that pairwise incident distinct edges of a cubical lattice have a common vertex. Otherwise three of them form a triangle, which is impossible also on our periods of more than four bonds. Two nonincident closed coarse edges have distance at least one in the maximum norm. Thus the determining support must join sets at distance at least $M-O(1)$ in old units.
+
+Keep the norm of \cite[ll.~3249--3255]{I} with this $h$. In particular the ordinary sum at level $i$ is
+\begin{equ}
+    N_i(H)=\sup_e\sum_{p\,:\, e\in D_p} M^{2h(D_p)} e^{k_i|A_p|} b_p\;.
+\end{equ}
+Here $p$ denotes a record, $e$ an interval, and we use the notation of \eref{eq:weight} with the radii and exponents of the successive levels. At the top we include the first derivative and quadratic remainder bounds at identity in $b_p$. At level zero we include also the incidence sum for the terms with failures. The projective norm on different runs still makes the product a contraction. This follows first on elementary tensors by multiplication along each path and the trace bound on a completed simple component, then by taking the infimum over decompositions. When two ends at the same vertex are left open, they carry the same site gauge.
+
+We shall use the following form of the iteration estimate. Write $s$ for the top corrections to the bare singletons and $w_i$ for the remaining levels, including the terms with failures at level zero. As in I, the bare interval is kept separate.
+
+\begin{proposition}\label{prop:stariteration}
+For the graph geometry of Section~\ref{sec:vertex}, take $M$ sufficiently large and then the minimum strength sufficiently large. The iteration with \eref{eq:starinverse} has bounded scalar and matrix factors and bounded inverses at each step. There is a ball with bounded top singleton norm and arbitrarily small remaining weighted norm, invariant from the bare input. On the same scalar history two lists in this ball with the same bare intervals contract on ordinary steps in the distance
+\begin{equ}[eq:stardistance]
+    d=N_{\rm top}(\Delta s)+\sum_i\gamma_i N_i(\Delta w_i)\;,\qquad d'\leq\theta d\;,\qquad \theta<1\;.
+\end{equ}
+Here the $\gamma_i$ are fixed positive numbers. The constants are independent of the number of intervals, the period, and the number of previous integrations. The weak comparison \eref{eq:periodstep} holds with common cover factors. For a factor $R$ in one step, computed separately on the cover and on a quotient of output period $\ell$ in grid units, we have
+\begin{equ}[eq:starperiod]
+    \|R^\infty-R^\Lambda\|\leq C e^{-c\ell}\;.
+\end{equ}
+The corresponding assertion holds for each scalar multiplier. The comparison is for the corresponding lifted preimages of the bins in the measurement.
+\end{proposition}
+
+To prove the proposition we first prepare the short terms and then estimate the inverse and its variation at a vertex. We need these bounds as sums of individual suprema, since the support of each contribution still enters the comparison of periods.
+
+\paragraph{Preparation and Substitution.}
+
+We use the scalar estimates of Section~\ref{sec:period} with the chart margins of \eref{eq:slack}. In the raw integration of \cite[ll.~2998--3004]{I} Cauchy's estimate acts on the projective norm. The endpoint factors are real unitaries at real data and the bound for their complex variations is exponential in the number of old intervals. The first inequality of \eref{eq:stargeometry} therefore gives the same cost per support site. For the Gaussian displacement estimate choose one distinguished slot per marked occurrence. The slots are distinct in a nonzero product. With $a(e)$ the owner of $e$ and any fixed $\delta>0$, the sum $\sup_y\sum_e\exp(-2\delta\,\dist(a(e),y))$ is bounded by a constant times the lattice row sum even at a branch. This proves the bound required in \cite[ll.~3013--3017]{I}. The same multiplicity suffices in the count at a declaration in \cite[ll.~3040--3046]{I}. These are the uses of the placement of the old slots in (A2). The argument includes terms touching several rays of one star. It counts one occurrence with its full determining set. For the initial combined block the input consists of bare words on retained axes, with the finite ratio change of \cite[ll.~2547--2551]{P}.
+
+For preparation on the regular part average each term with the inverse endpoint actions as in \cite[ll.~3257--3266]{I}. At a shared site use one Haar variable for all ends. The projection has norm at most one, since each factor of a simple tensor undergoes unitary changes at its ends. We convolve each distinct auxiliary link once and add the linear correction in the displacement of that link as in I. The total is unchanged on passing data by covariance and independence of the anchors. This gives zero auxiliary derivative at identity on each prepared term. The derivative bounds through order three cost at most $C_*(1+l)^3$ on the smaller chart, since we choose among $O(l)$ distinct arguments.
+
+On a short set of two or more rays at $v$ let $C_p$ be the value of the resulting tensor at identity. From the term subtract $C_p U_S^{\rm bare}$, where $U_S^{\rm bare}$ is the tensor of the bare outward transports. The sum of the $C_p$ is zero by \eref{eq:starinverse} and the logarithm of the divided moments on the star. This applies separately to differences of the deterministic outputs in the level decomposition below. On singletons subtract the bare transport first, and on ordinary pairs use the scalar subtraction of I. The additional support consists of at most eight intervals. The projective norm on $\bigotimes_{h\in S}\operatorname{End}(V_h)$ is submultiplicative. More generally the norm of the action on a collection of open runs is bounded by this same norm of the acting tensor, even if two of its factors act on opposite ends of one matrix. For an elementary tensor this is the bound on $A H B$ by the three operator norms. We then sum and take the infimum.
+
+The new subtraction is covariant since $C_p$ commutes with the diagonal action at $v$. Differentiating along site gauges of the identity now gives, for each prepared short correction $H$ with physical argument $V$ and auxiliary argument $\xi$,
+\begin{equ}[eq:starjets]
+    H(1,1)=0\;,\qquad D_\xi H(1,1)=0\;,\qquad D_V H(1,1)[d\phi]=0\;.
+\end{equ}
+In the last identity $\phi$ is a site potential with one value at each vertex. The endpoint actions in the derivative multiply the zero value of $H$. This is why we subtracted the whole matrix in the commutant.
+
+For $l\leq c_1M$ use the common smooth frame of \cite[ll.~3292--3301]{I} on the lifted connected support. At output radius $t_j$ in the notation of that calculation, the old physical and auxiliary logs have size at most $Ct_j/M$, and the physical logs differ from directional constants by at most $C(1+l)t_j/M^2$. The constants are the differential of a single affine potential on the patch, including all its rays. By \eref{eq:starjets} the cost of a short term is thus at most $Cb_p((1+l)t_j+t_j^2)/M^2$ before restoring endpoint actions. For $l>c_1M$ a fraction of the top exponent pays $M^2/t_j$. Including the endpoint bound $\exp(Ct_j|D_p|)$, polarisation on the free blocks, and the leading neighbourhood as in I gives the bound
+\begin{equ}[eq:starstrong]
+    C_* b_p e^{3k_*l/4}
+    \begin{cases}
+        t_j M^{-2} & h(D_p)=0\;,\\
+        1 & h(D_p)=1\;.
+    \end{cases}
+\end{equ}
+The constant is independent of large $M$. The weaker levels use the substitution of \cite[ll.~3283--3290]{I}, with \eref{eq:slack} and the first two inequalities of \eref{eq:stargeometry}. No small derivative of a term with failures is needed.
+
+\subsection{The Inverse at a Vertex and Its Variation}\label{sec:inverse}
+
+We first fill unused positions of an occupied bin. Its children lie on one coordinate edge, so omitting $a$ positions leaves at most $1+a$ runs. The estimate for filling the bin in \cite[ll.~3305--3314]{I} is unchanged. The bound for a perturbing entry on $D$ therefore includes $\exp(Ck_j|\pi D|+Ct_j|D|)$. We use \eref{eq:stargeometry} and the upper support reserve for the first cost, and either the old exponent or the raw slot reserve for the second. Join perturbations sharing a bin and fill the gaps in each component. By the first tree sum in the proof of Lemma~\ref{lem:bin}, if the charged incidence with the additional factor $e^{a_0|G|}$ on the determining set $G$ is at most $\eta$, the resulting components have incident sum at most $2\eta$ for $2C_b\eta<a_0$. Here again $C_b$ bounds the number of touched bins per site of $G$.
+
+At a star, each $F_{v,S}-1$ requires at least one such perturbation or one correction to a singleton multiplier. There are at most eight bins, and the complete reference fillings have value one at identity. Hence the absolute record sum for $F_{v,S}-1$ in the projective norm is at most $C_M\eta$. We retain the supports also in a numerical coefficient. Attach the star to every nonconstant factor, which changes $C_M$ by a fixed multiplier. These supports meet at $v$, so for $C_M\eta<1/2$ we obtain the bound $2C_M\eta$ for $R_{v,S}-1$ by the Neumann series. On the larger coefficient balls used for differentiation we first project the numerical value onto the commutant by averaging over the diagonal group. This is a fixed linear contraction and agrees with the numerical operation on the covariant subspace.
+
+It remains to distribute the resulting matrices among connected components. The difficulty already occurs for four rays. Two pair corrections on disjoint pairs can both be present, whereas two pairs sharing an interval cannot be used independently. For nonempty $S$ define
+\begin{equ}[eq:vertexpartition]
+    \begin{aligned}
+        B_{v,S}&=\sum_{\pi\in\partn(S)}(-1)^{|\pi|-1}(|\pi|-1)!
+                    \bigotimes_{J\in\pi}R_{v,J}\;,\\
+        R_{v,S}&=\sum_{\pi\in\partn(S)}\bigotimes_{J\in\pi}B_{v,J}\;.
+    \end{aligned}
+\end{equ}
+For the second equality expand the product of the first formula over a partition. A fixed partition into $a$ final factors acquires the sum of the signs of all permutations on $a$ objects, since $(j-1)!$ counts the cyclic orders of a block of size $j$. Only $a=1$ survives. All factors in a summand act on disjoint legs, in their original labelled positions. In particular the formula does not commute matrices on a common leg. The singleton $B$ is the identity. For $|S|\geq 2$ the constant contributions to $B_{v,S}$ cancel, so its absolute sum is $O_M(\eta)$ with the same support convention.
+
+In the second tree sum of Lemma~\ref{lem:bin} insert the ordinary scalar adjacency corrections and also a connection on the bins of each chosen $B_{v,J}$ of size at least two. At one vertex sum over disjoint choices of the $J$ and use the identity on the remaining legs. By \eref{eq:vertexpartition} this is exactly the required action on a selection. The support of a connection is joined at the common site. An otherwise unfilled bin receives its reference singleton once, even when it also meets an ordinary adjacency at its other end. There are at most eight such backgrounds per connection and at most a fixed number of subsets through one bin. Consequently the incident sum of the additional connections costs $C_M\eta$. The singleton multipliers on an occupied component cost at most $\exp(C_M\eta |G|)$, which the spare exponent pays for. Components on disjoint bin sets multiply, including the two disjoint pairs at the same vertex. We can thus repeat the tree estimate with a smaller margin by decreasing $\eta$ at fixed $M$.
+
+These estimates on a larger ball give bounds on first and second derivatives by Cauchy's formula. When we keep the matrices and scalar factors fixed, the same two sums prove \eref{eq:binbound} for a weak additional list. The auxiliary weight $\tau$ for each point and the cost $\tau^{-m}$ of extracting their coefficients are unchanged. This proves the required bound also with both point and graph labels.
+
+\paragraph{The Linear Variation.}
+
+A uniform bound on the inverse is insufficient for the top contraction. A variation on a single short set must not produce a variation on a much larger set of slots. At the deterministic singleton reference write $U_b$ for a complete filling, so $U_b(1)=1$. Vary one old record on $D$, put $Y=\pi D$, and let $V_Y$ denote the varied record with the gaps of its occupied bins filled. If $Y$ consists of at least two rays on a star, identify these bins with their ends. At identity the variation of the moment on $S$ is zero unless $Y\subseteq S$, and in that case equals
+\begin{equ}
+    V_Y(1)\otimes 1_{S\setminus Y}\;.
+\end{equ}
+For a singleton the scalar division already cancels its value. On the ambient ball one projects the displayed value onto the commutant. Projection commutes with tensoring by the identity on the extra legs.
+
+At the reference the variation of $R_{v,S}$ is the negative of the variation of $F_{v,S}$. Differentiating the second equation of \eref{eq:vertexpartition} gives $-V_Y(1)$ for the variation of $B_{v,Y}$. For a strict superset $S$ the term with this one block and all other legs singletons already accounts for the whole derivative. Induction on $|S|$ therefore gives zero for the derivative of $B_{v,S}$ on every such superset. Any unused complete fillings in the remaining selection cancel when we take the logarithm. Thus the linear contribution on covariant directions has just the bin set $Y$ and is
+\begin{equ}[eq:starvariation]
+    \begin{cases}
+        V_Y-V_Y(1) U_Y & \text{on two or more rays of one star}\;,\\
+        V_Y-\tau_Y(V_Y(1)) U_Y & \text{on a singleton or ordinary adjacent pair}\;,\\
+        V_Y & \text{otherwise}\;.
+    \end{cases}
+\end{equ}
+In the first line $U_Y$ is the tensor of the fillings and the matrix acts at their vertex ends. In the second line $U_Y$ is the run and $\tau_Y$ is the normalised trace of \cite[ll.~3329--3333]{I}. In particular a set reaching a branch and the next ordinary join is covered by the last line unless it is itself short. A numerical operation on a proper subset of that set cannot see the varying record.
+
+On a short output the subtraction in \eref{eq:starvariation} costs at most a fixed factor by identity evaluation and the bounded number of fillings. Using \eref{eq:starstrong} and summing from a specified new bin over its $M$ old slots, the ratio to the incoming top weight is at most
+\begin{equ}[eq:starfactor]
+    C_* M\,M^{2h(Y)-2h(D)-2(1-h(D))}e^{-c l}\;.
+\end{equ}
+For $h(Y)=0$ this is at most $C_*/M$. Otherwise $l\geq c'M$ by \eref{eq:stargeometry} and the factor $M$ is absorbed by half the exponential. The remaining exponential pays for output preparation. This proves the strict top derivative bound throughout the prepared singleton reference ball for large $M$. We have used the top truncation range, which is independent of large $M$, as in \cite[ll.~3275--3281, 3298]{I}.
+
+\subsection{Contraction and Comparison of Periods}\label{sec:contraction}
+
+\begin{proof}[Proof of Proposition~\ref{prop:stariteration}]
+At an input consisting of the bare intervals and top singleton corrections only, the deterministic reference maps to such an input again. A complete bin uses a single edge, so the bound on the new singleton correction is still $C_2+C_3 B_s/M$ for incoming bound $B_s$ as in \cite[l.~3314]{I}. We choose $B_s>2C_2$, then $M$ large enough for that inequality and \eref{eq:starfactor}. The second derivative bound at this fixed $M$ gives a top derivative at most $q_0<1$ on a small neighbourhood. On lower levels the derivative bounds are finite at this $M$.
+
+For the two changes of representatives in \cite[ll.~3341--3369]{I}, the first compares the central and desired deterministic readings on passing fields. The change of frames cancels at internal ends and acts by the specified endpoint action on each remaining index. The second change prepares each deterministic increment. Its total on passing data is unchanged for each fixed slot set by \eref{eq:starinverse} and the preparation giving \eref{eq:starjets}. In both cases fold at a marked root with a fixed radius $R$, returning the differences reaching the boundary at cost $C_M e^{-c_M R}$. The remaining change vanishes on a passing box and is assigned to the failed tests there. We use \eref{eq:repair} on the full failure polynomial. Its product is the commutative product on disjoint slots. The intervening matrix division is linear on each selected moment and commutes with extraction of the actual failure set. Thus \eref{eq:attach} applies at both changes without any assumption that two successive vertex matrices commute. The chart on a repeated physical link uses the union of the masks, also for ends belonging to different runs.
+
+Consequently the ordinary errors and terms with failures enter at level zero with size and Lipschitz bound
+\begin{equ}
+    \epsilon_0=C_M(X^{-\alpha}+e^{-c_M R})+C_{M,R}e^{-c_M X}\;.
+\end{equ}
+Here $X$ is the minimum strength and $\alpha>0$ is the power in \cite[ll.~3362--3367]{I} with the chord modification of \cite[l.~2547]{P}. The first constants are independent of $R$. Indeed the raw positive degrees have the factor of (A2), the deterministic tails leave the folding box, and the two assignment costs on failures fit the positive reserve as in \eref{eq:attach}. The numerical inverse has a bounded derivative on the enlarged ball. On passing data, taking the logarithm recovers the covariant ordinary sums from the open moment polynomial divided by the positive scalar body. The residual has the same property by subtraction of the deterministic levels. At other data the identity is needed only on the extracted polynomial.
+
+For clarity let $m_*$ be the top level and let $C_i$ bound the derivative of the shift from level $i$ to $\min(i+1,m_*)$, with $C_{m_*}=q_0$. For $q_0<q_1<1$ set $\gamma_0=1$ and $\gamma_{i+1}=\gamma_i\min(1,q_1/(1+C_i))$ for $i<m_*$. Telescope the deterministic map on $s+\sum_{a\geq i}w_a$, using the identical expansion on the shared entries of successive sums, as in \cite[ll.~3371--3388]{I}. Delete all terms without the specified increment before preparation. With $W=\sum_i\gamma_i N_i(w_i)$ we obtain
+\begin{equ}
+    W'\leq q_1 W+\epsilon_0\;,\qquad d'\leq (q_1+C_M\epsilon_0)d
+\end{equ}
+on $W\leq\epsilon_0/(1-q_1)$. For the second bound, varying the increment costs $C_i N_i(\Delta w_i)$ before the output weight. Varying the arguments held fixed in this increment costs the second derivative times $N_i(w_i)$ times the sum of the variations of $s$ and the higher levels. Now use $\sum_i N_i(w_i)\leq W/\min_i\gamma_i$ and the fixed number of levels. Increasing $R$ and then $X$ puts this ball inside the neighbourhood above and proves \eref{eq:stardistance}.
+
+Finally, to compare one factor at a vertex, restrict to the preimages of just the indicated bins. At each earlier star one uses the matrix \emph{computed for that subset}. In general this inverse cannot be recovered as a submatrix of the full inverse. The coefficient of a selection uses only its sub-selections, so deletion of all other bins gives exactly the restricted calculation. The diameter of the required preimage is at most a constant times the scale ratio, independently of the remaining graph.
+
+Use the reduced exponents of \cite[ll.~3397--3405]{I} on these preimages. Every short determining set lifts from its specified owner, and the tails pay the spare exponential on the original sizes. For the inverse series the factors meet at one star, so an inconsistent lift still requires a long total support. For its variation use $F^{-1}-\widetilde F^{-1}=F^{-1}(\widetilde F-F)\widetilde F^{-1}$. Thus the reduced difference and the difference of the outgoing factor together are bounded by $C_M$ times the preceding difference plus $C_M e^{-c_M\ell}$ at a step with period $\ell$. Summing as in \eref{eq:imagesum} proves \eref{eq:starperiod}. For the weak comparison with fixed cover numbers the matrix actions commute with projection in \eref{eq:binprojection}. The weak bound proved after \eref{eq:vertexpartition}, together with \eref{eq:raw} and \eref{eq:attach}, gives \eref{eq:periodstep}.
+\end{proof}
+
+\subsection{The Continuum Limit and the Expansion}\label{sec:ordered}
+
+In the comparison of scalar divisors in I we can take the product of their ratios in any order. At a vertex there is no corresponding simplification. In fact even a uniform bound for the norm and inverse norm of the matrix at each step gives an exponential bound in the number of steps. In estimating the change at one step, we shall pay only for the steps between it and the fixed stop.
+
+Fix the terminal index $f$. Count the factors from the coarsest one, starting at zero. For a branch suppress $v$ and write $N_i$ for the period in the output units of step $i$. Thus $N_i=M^i N_0$ for successive ordinary grids. Write
+\begin{equ}
+    P_i=R_0^\infty\cdots R_{i-1}^\infty\;,\qquad
+    Q_i=R_0^\Lambda\cdots R_{i-1}^\Lambda\;,\qquad P_0=Q_0=1\;.
+\end{equ}
+The row acting on the quotient-normalised tensor to give the cover prescription is $\ell_v P_k Q_k^{-1}$ after $k$ factors. The exact comparison is
+\begin{equ}[eq:ordered]
+    P_{i+1}Q_{i+1}^{-1}-P_iQ_i^{-1}
+    =P_i(R_i^\infty-R_i^\Lambda)(R_i^\Lambda)^{-1}Q_i^{-1}\;.
+\end{equ}
+By Proposition~\ref{prop:stariteration}, with $C_0$ bounding each factor and inverse, we obtain
+\begin{equ}[eq:matrixperiod]
+    \|P_k Q_k^{-1}-1\|\leq C\sum_{i=0}^{k-1}C_0^{2i+1}e^{-cM^iN_0}
+       \leq C'e^{-c'N_0}\;.
+\end{equ}
+The same estimate holds for the inverse by interchanging the histories. For each term the two products in \eref{eq:ordered} run only from the fixed stop to the step being compared. The estimate would fail if we bounded each of them by $C_0^k$. For the scalar factors there are at most $C L_f M^i$ choices at step $i$ with $L_f$ the terminal interval count. Taking logarithms of the individual ratios near one gives
+\begin{equ}[eq:scalarperiod]
+    \left|\log\left(d^\infty_{K,f}/d^\Lambda_{K,f}\right)\right|
+       \leq C L_f e^{-c'N_0}\;,
+\end{equ}
+where the logarithm denotes the sum of these branches. The exceptional initial step changes only the constants.
+
+\begin{proof}[Proof of Theorem~\ref{thm:crossing}]
+First use the numbers computed on the quotient itself. At fixed $f$ on a fixed quotient the last selection is a polynomial of bounded degree in the retained records. All tensor contractions are bounded and the final unmarked mass has a positive lower bound. Restart the open calculation with bare words $r$ ordinary steps above the stop, keeping the entire scalar history. By \eref{eq:stardistance} this changes the normalised expectation by at most $C_{f,\Lambda}\theta^r$. The last $b$ steps of individual factors change by at most $C_{f,\Lambda,b}\theta^{r-b}$ when $r>b$, by the bounded derivatives of the numerical operations.
+
+At fixed $r$ these restarted quantities have limits as $K\to\infty$. To see this for \eref{eq:starinverse}, an identity measurement of an open moment is a conditional integral with the retained field fixed at one. The scalar denominator is strictly positive there by the last chord density. The changes of representatives preserve the selected moment there, since all tests pass. We may thus use the fixed-grid convergence of \cite[Section~4.7 and ll.~2551--2555]{P} on each matrix entry, inducting over the finite inversions. We need no convergence of the particular decomposition into records. Sending $r$ to infinity proves convergence of the quotient-normalised moments and of any fixed final group of factors.
+
+For the corresponding factors on the cover, first compare with arbitrarily large repeated periods by \eref{eq:starperiod}. The error tends to zero uniformly in the earlier depth. Thus each fixed final group of cover factors has a limit as well. The summable tails in \eref{eq:matrixperiod} and \eref{eq:scalarperiod} give convergence of the ordered and scalar ratios with invertible limits. On inserting these ratios in the finite-dimensional space of contractions we get the continuum limit with the common prescription \eref{eq:graphobservable}.
+
+For observations on a finer fixed grid we can stop on that grid instead. The conversion uses just the omitted final scalar factors and vertex matrices, multiplied on the left in the latter case. For mixed observations keep the point parameters open. The pure graph calculation is the restriction with all point parameters zero. The sums following \eref{eq:vertexpartition} with point weights and the estimate \eref{eq:cross} give the mixed bound of \cite[ll.~2585--2603]{P}, since each mixed entry still joins the indicated owners. In particular the gain at distance $D'$ in output cells is $e^{-cD'}$ before changing the point units by a fixed factor per point. For a fixed separated geometry choose the stop fine enough for this estimate. The retained polynomial replacement of \cite[ll.~2605--2609]{P} has the same geometric error, since its earlier changes \eref{eq:null} differentiate output noise independent of the microscopic graph. Once we have replaced the fields on a fixed grid, the restart argument just given applies with the bounded exterior observation on that grid. The moving estimate of P then removes the rounding of the points. For disjoint ordinary contours we keep their own numerical divisions, using \cite[Section~19.1]{P} for the conversion to W.
+
+For reflection in a grid plane take the reflected subdivision and transport the ordering of the half-edges. The straight history has the signed permutation symmetry of \cite[l.~341]{P}. At the trivial output the conditional integrals for the reflected conjugate paths are therefore the conjugates of the original integrals in the transported indices. Inversion and multiplication in the same scale order preserve this relation. Induction over the steps, followed by the cover limit, gives precisely the reflection of \eref{eq:graphobservable}.
+
+For large periods enclose a fixed list in a cell with positive margins. Shorten the reflected array to twice its width and use the preceding fixed-period bound for the reflected conjugate tensors. The conversions \eref{eq:matrixperiod} and \eref{eq:scalarperiod} are bounded at this fixed terminal count. As in \cite[ll.~2611--2613]{P} this gives uniform bounds and the point modulus. A diagonal extraction over the native graphs, a basis at each vertex, and dense point positions gives the asserted simultaneous periodic limits, possibly after refining the original subsequence.
+
+It remains to let the graph shrink. For the given order take a joining grid as in \eref{eq:join}, increasing $B$ so that this grid is at least as fine as \eref{eq:vertexstop}. The difference of the two indices is bounded independently of $Q$. The change to this joining grid costs a bounded factor in every contraction, since there are only boundedly many intervals at these intervening steps. Hence the stop in the observable remains independent of the order.
+
+At the join take the whole graph or none of it and apply the vertex contractions. In \eref{eq:group} every index needed by any one tensor belongs to the same selected group. The projective norm of each term bounds the contraction up to a constant for the fixed graph. Joining the terminal paths to the centre as in \eref{eq:groupnorm} gives \eref{eq:joined} with the point weight sum $\sigma$. The ordinary total on passing data is invariant by complete contraction, while the changes on failed data preserved the physical selection. The weak comparison of Proposition~\ref{prop:stariteration} gives \eref{eq:period} and the argument of \eref{eq:cross} applies on a reflected array. At this point we have a scalar mark with exactly the bounds used in Section~\ref{sec:match}. The matching and reflection argument there gives \eref{eq:local}. Corollary~\ref{cor:measured} and the argument for fixed spectator paths in Section~\ref{sec:measured} give both bounds in \eref{eq:ope}.
+\end{proof}
+
+The theorem concerns one renormalised graph insertion at a time. In a connected correlation with other separated insertions one may use it in a single slot. Applying Proposition~\ref{prop:connected} to the two touching bare traces as if they were separate ordinary slots would require a prescription for their product. The choice of the vertex tensor in \eref{eq:graphobservable} is precisely part of that prescription.
+
+\section{Reconstruction by Self-Intersecting Wilson Loops}\label{sec:output}
+
+We now use the crossing on the right of the expansion. By \cite[Theorem~20.1]{P} we can represent a field by shrinking simple contours. It would therefore suffice to approximate each of these contours by a word with a crossing. To do this we attach a small square at a corner. Even an arbitrarily small square has infinitely many bonds in the continuum limit, so we must first renormalise the square and the original contour together.
+
+Let $A$ be a fixed simple native coordinate polygon with a specified corner $v$ and irreducible representation $\pi$. At $v$ attach a square $B_p$ of side $2h_p$ on the two rays opposite to the incident rays of $A$. Take $p$ on the common progression and sufficiently large that $B_p$ meets $A$ just at $v$. Orient the square so that the word $B_p A$ passes straight through $v$ on both visits, as in Section~\ref{sec:intersections}. The second lobe consists of eight intervals at stop $p$. The first lobe may have arbitrarily many. In this section we use $A$ and $B_p$ also for their transports in $\pi$ and $\operatorname{tr}_\pi$ for normalised trace.
+
+Write $\Gamma_p$ for the graph of the two lobes, with just the one branch. Use either of the labels
+\begin{equ}[eq:lobechoices]
+    \ell_{\rm join}(A,B)=\operatorname{tr}_\pi(BA)\;,\qquad \ell_{\rm sep}(A,B)=\operatorname{tr}_\pi(B)\operatorname{tr}_\pi(A)\;.
+\end{equ}
+Both take value one at $(1,1)$. For general $\pi$ the vertex counterterms may involve the entire invariant space, even when the chosen label is one of these two traces. Use \eref{eq:graphobservable} through $p$ and write $G_{p,K}^{\ell}=\mathcal W_{\Gamma_p,K}^p(\ell)$. We shall use the mean division
+\begin{equ}[eq:lobemean]
+    \widehat G_{p,K}^{\ell}=\frac{G_{p,K}^\ell}{\E_{K,T_0}G_{p,K}^\ell}\;,\qquad
+    \widehat L_{A,K}=\frac{\operatorname{tr}_\pi(A)}{\E_{K,T_0}\operatorname{tr}_\pi(A)}\;.
+\end{equ}
+The first division in \eref{eq:lobemean} takes place after applying the vertex matrices. Proposition~\ref{prop:lobe} gives a nonzero limiting denominator for sufficiently large $p$. We can use either contraction in \eref{eq:lobechoices} throughout the reconstruction. With $\ell_{\rm join}$ each summand has one self-intersecting word as its label, with the counterterms of \eref{eq:graphobservable}.
+
+\begin{theorem}\label{thm:graphoutput}
+Use the detecting representation, its conjugate, and the choice of native primary contours of \cite[Theorem~20.1]{P}, with the common block of Proposition~\ref{prop:lobe}. Fix either label in \eref{eq:lobechoices}. Every polynomial field is a limit in separated correlations of finite linear combinations of the identity and the corresponding insertions \eref{eq:lobemean}. The number of terms can be bounded in terms of the weight.
+
+For $X_\rho$ as in Theorem~\ref{thm:ope} or Theorem~\ref{thm:crossing} and any fixed $D$, there are combinations
+\begin{equ}[eq:loopoutput]
+    \mathcal J^\ell_{D,\rho}(x)=c_0(\rho)1+\sum_{\alpha=1}^{m_D}c_\alpha(\rho)
+               \widehat G_{p(\rho)}^\ell(A_{\alpha,\rho})
+\end{equ}
+supported within distance $O(\rho)$ of $x$, such that for every $\epsilon>0$ and any fixed list $Y$ of separated ordinary point spectators away from $x$,
+\begin{equ}[eq:loopoutputerror]
+    \left|S\big((X_\rho-\mathcal J^\ell_{D,\rho}(x))Y\big)\right|
+       \leq C_{D,Y,\epsilon}\rho^{D+1-\sigma-\epsilon}\;.
+\end{equ}
+The choices in \eref{eq:loopoutput} are independent of $Y$ and the observation volume. The bound holds also with fixed Wilson loop insertions in separate cells with positive margins and in the common periodic limits of Theorem~\ref{thm:crossing}.
+\end{theorem}
+
+\subsection{Approximation by a Second Lobe}\label{sec:secondlobe}
+
+We first keep the primary contour $A$ fixed and shrink only the square $B_p$. We need the approximation in a cell, since in the proof of Theorem~\ref{thm:graphoutput} several such contours will occur with possibly large coefficients.
+
+\begin{proposition}\label{prop:lobe}
+Take $A$ in a cell of fixed width $b$ with a fixed interior margin and $\diam(A)/b$ sufficiently small. Suppose the simple insertion divided by the cover factors through a sufficiently fine fixed stop $f$ has nonzero limiting mean on $T_0$. Choose the common block for the two singleton bounds in the proof below. For either label in \eref{eq:lobechoices}, the first denominator in \eref{eq:lobemean} has a nonzero cutoff limit at every sufficiently large fixed $p$. Uniformly in the observation periods $T=T_s$, $s\geq 0$, we have
+\begin{equ}[eq:lobeapprox]
+    \lim_{p\to\infty}\limsup_{K\to\infty}
+        \cn_{K,T,b}(\widehat G_{p,K}^{\ell}-\widehat L_{A,K})=0\;.
+\end{equ}
+\end{proposition}
+
+If we were to select the whole square at $p$ and then continue with the intervals of $A$, the term containing no interval of $A$ would already contain the square. Dividing by this term to take a logarithm would require control of a reciprocal on failed fields. Instead we include the first interval $i$ of $A$ leaving $v$ in the selection. Denote the set of the eight intervals of $B_p$ by $D(B_p)$ and take as one group
+\begin{equ}
+    G_i=\{i\}\cup D(B_p)\;.
+\end{equ}
+Every other interval of $A$ remains a singleton. A selection missing $i$ now requires no interval of $B_p$. The empty selection is exactly the original unmarked one.
+
+We give the rule with a little freedom in the contraction, which we need for period comparison. For an invariant covector $\eta$ on the two lobes with $\eta(1,1)=1$, define the linear map $Z_\eta$ by
+\begin{equ}[eq:partialtrace]
+    \operatorname{tr}_\pi(Z_\eta(B)A)=\eta(A,B)\;,\qquad A,B\in\operatorname{End}(V_\pi)\;.
+\end{equ}
+The trace pairing is nondegenerate. Since $Z_\eta$ intertwines conjugation, Schur's lemma gives $Z_\eta(1)=1$. For the two choices in \eref{eq:lobechoices} this map is $B\mapsto B$ and $B\mapsto\operatorname{tr}_\pi(B)1$, respectively. Its norm is bounded uniformly for $\eta$ in fixed bounded neighbourhoods of these two covectors.
+
+In a selection containing $i$, contract the square to its ordered transport $H_B$ and replace the matrix $H_i$ on the first primary interval by
+\begin{equ}[eq:modifiedslot]
+    Z_\eta(H_B) H_i\;.
+\end{equ}
+Extend this operation from elementary tensors and perform the remaining joins on $A$, including the join at $v$ when the incoming interval is present. In particular we use \eref{eq:modifiedslot} on the tensor of open records to which the vertex matrices of the preceding steps have already been applied. On the full selection this gives exactly the specified contraction by \eref{eq:partialtrace}. The transformation law of \eref{eq:modifiedslot} is that of the original primary interval. Expanding on elementary tensors also shows that the coefficient in the new logarithm is given by \eref{eq:group}. All the indices required in \eref{eq:modifiedslot} are in the component containing $G_i$, and the other joins are the ordinary ones on the primary word. This identity holds before taking any failure coefficient.
+
+\begin{lemma}\label{lem:oneinterval}
+At $p$ the resulting list belongs to the ball of the ordinary open iteration on $A$, with a possibly larger bound for the top singleton corrections. The choices are uniform in $p$ and the earlier depth. The restriction omitting $i$ is the restriction of the ordinary history for $A$.
+\end{lemma}
+
+\begin{proof}
+First use only the bare singletons and their top corrections $s$. The exponential is then the product of the singleton fillings. Only the singleton at $i$ changes under the selection. Subtract its bare primary transport and expand. The difference between the bare detour and the bare primary word vanishes at identity by $Z_\eta(1)=1$. Every other term contains a top correction vanishing there. Each has zero auxiliary derivative there, and its derivative along a gradient is zero by covariance and the zero value. The three conditions \eref{eq:starjets} hold term by term. Including the linear and quadratic product bounds on the identity chart and joining the supports at the nine fixed intervals, the new top singleton correction has norm at most
+\begin{equ}[eq:newball]
+    C_*(1+B_s)^9\;.
+\end{equ}
+Here $B_s$ is the original singleton bound. The constant is independent of $M$ since the highest radius and exponent are fixed, the detour has eight unit intervals, and the contraction has bounded norm.
+
+Consider next all changed terms with at least one occurrence of a remaining level $w_j$. A block of a partition contributing to \eref{eq:group} that did not meet $G_i$ would be a separate component, since all groups except $G_i$ are singletons. Every block thus meets one of nine specified labels. There are at most nine blocks, but we also have to sum over the other selected intervals, whose number is unbounded. To do this, first partition $G_i$ and sum at the indicated old roots over all the additional intervals carried by each block. Dropping the disjointness restrictions only increases the majorant. This gives a finite sum of products of at most nine rooted bounds. Taking incidence at another interval costs no more than the total of that sum. On a nonzero term failure prices multiply and the new slot weight costs at most $M^2$ once. Thus the changed small terms may be placed at level zero with cost $C_M W$. On passing fields their total is covariant and independent of the auxiliary choices by subtraction of the singleton part. On failed data the exact selection was made on the exponential.
+
+For a selection missing $i$ neither the square nor its outgoing primary interval occurs at any earlier step. In particular at $v$ the only possible old star selection consists of the incoming primary interval alone. Its matrix is one. On the ordinary primary path the adjacency through $v$ is absent in precisely this restriction. All tests of shorter selections and their preimages agree. We may therefore keep the same representatives for these terms by restriction to the shared inputs.
+
+Choose a second singleton bound $B'_s$ greater than \eref{eq:newball} and $2C_2$ in the estimate of \cite[l.~3314]{I}. Take $M$ large enough for $C_2+C_3 B'_s/M<B'_s$ and the strict derivative bounds on both balls. The substitution of the distinguished correction uses its whole connected support and \eref{eq:starjets}, so \eref{eq:starstrong} applies to it even though it leaves the primary edge. In filling a bin it occupies one position. Finally take the folding radius and minimum strength so that $C_M W$ fits in the ordinary perturbation ball. The order of these choices matters since the change in the singleton itself need not be small.
+\end{proof}
+
+\subsection{The Change of the Scalar Factors}\label{sec:loberatios}
+
+We compare the modified and ordinary primary calculations down to $f$. Both use the bare intervals of $A$ after $p$. Set $k=(p-f)/n$. In the modified calculation recompute the ordinary scalar divisions from its own list at each of these $k$ steps. Use $a_X^\omega$ for the product of these multipliers, with $X=J$ for the modified path and $X=L$ for the ordinary one. The superscript $\omega$ is $\infty$ for the cover and $\Lambda$ for the quotient. These factors concern only the steps \emph{after} $p$.
+
+On the cover take $\eta=\ell$ in \eref{eq:modifiedslot}. On a fixed quotient let $P,Q$ denote the ordered vertex products through $p$ on the cover and the quotient, respectively. With $N_p$ the period in grid $p$ units put
+\begin{equ}[eq:etachange]
+    \lambda_p=(\ell P Q^{-1})(1,1)\;,\qquad \eta^\Lambda=\lambda_p^{-1}\ell P Q^{-1}\;.
+\end{equ}
+By \eref{eq:matrixperiod}, $|\lambda_p-1|+\|\eta^\Lambda-\ell\|\leq C e^{-cN_p}$. In particular for large $p$ we can use Lemma~\ref{lem:oneinterval} uniformly with $\eta^\Lambda$. On full selection this change of covector, together with $\lambda_p$, restores the prescribed vertex factors.
+
+\begin{lemma}\label{lem:post}
+For a fixed sufficiently fine $f$ and fixed quotient as above we have, uniformly in the earlier depth,
+\begin{equ}[eq:ratioafter]
+    \lim_{p\to\infty}\frac{a_J^\infty/a_L^\infty}{a_J^\Lambda/a_L^\Lambda}=1\;.
+\end{equ}
+\end{lemma}
+
+\begin{proof}
+On either lattice the distance of the two lists at $p$ is bounded by Lemma~\ref{lem:oneinterval}. The ordinary contraction therefore bounds their distance after $t$ further steps by $C\theta^t$. This by itself would be too weak for the product of the numerical factors, since there are of order $M^{k-t}$ intervals at this stage.
+
+At the first step, however, every selection omitting the bin containing $i$ has the same value in the two calculations by Lemma~\ref{lem:oneinterval}. At the next step the same holds with this bin in place of $i$, since deletion of a bin deletes its entire preimage. Induction shows that the only scalar multipliers which can differ at each step are that of the bin containing the distinguished interval and those of its two adjacent pairs. Write $r_t^\omega$ for the ratio of the modified to the ordinary product at the step from $t$ to $t+1$ after $p$. The derivative and inverse bounds at these three factors give
+\begin{equ}[eq:threefactors]
+    |r_t^\omega-1|\leq C_M\theta^t\;.
+\end{equ}
+All these ratios and their inverses are bounded, also for the first few steps.
+
+For fixed $t$ we next show that $r_t^\infty-r_t^\Lambda$ tends to zero. Restrict each affected selection to its preimage at $p$. This involves at most $2M^{t+1}$ primary intervals and the eight intervals of the square. The reduced comparison in the proof of \eref{eq:starperiod} applies up to $p$ with this fixed set of intervals. More explicitly, its diameter in $p$ units is bounded in terms of $t$ and $M$. At $j$ steps above $p$ the determining sets which do not lift have total size at least $cM^j N_p$ for all sufficiently large $p$. Summing as in \eref{eq:imagesum} gives a bound $C_t e^{-c_t N_p}$ on the reduced list difference. The selection at $p$ is a bounded polynomial on the restricted list, with an additional error of that order from \eref{eq:etachange}. Each of the next $t+1$ steps has bounded derivative in the reduced norm and a new period error of order at most $C_t e^{-c_t N_p/M^{t+1}}$. The same argument applies to the ordinary primary list. This proves the assertion at fixed $t$.
+
+We can now take the product. For fixed $r$ the product of $r_t^\infty/r_t^\Lambda$ over $t<r$ tends to one as $p$ tends to infinity. For $r$ large the absolute sum of the logarithms on the remaining steps is bounded by $C_M\sum_{t\geq r}\theta^t$ by \eref{eq:threefactors}. This proves \eref{eq:ratioafter} without a sum over all intervals of the primary contour.
+\end{proof}
+
+\subsection{The Limit in a Cell}\label{sec:lobelimit}
+
+\begin{proof}[Proof of Proposition~\ref{prop:lobe}]
+Use first the two functions
+\begin{equ}
+    J_{p,K}=a_J^\infty G_{p,K}^{\ell}\;,\qquad
+    L_K^f=d_{K,f}^\infty(A)\operatorname{tr}_\pi(A)=a_L^\infty d_{K,p}^\infty(A)\operatorname{tr}_\pi(A)\;.
+\end{equ}
+We claim that
+\begin{equ}[eq:unscaledlobe]
+    \lim_{p\to\infty}\limsup_{K\to\infty}\cn_{K,T,b}(J_{p,K}-L_K^f)=0\;.
+\end{equ}
+Shorten the array to side $2b$. We take $f$ sufficiently fine also for these margins, using a comparable interior subcell with faces on grid $f$ as in Section~\ref{sec:cell}. We may increase the working stop of the simple contour by a fixed number of steps, since the omitted scalar factors have nonzero limits. Consider any choice of the two alternatives on the sixteen cells and run the quotient calculation with its own factors. At the modified cells use $\eta^\Lambda$ of \eref{eq:etachange}, with the reflected conjugate choice at reflected cells. The terminal lists on the quotient for this array and for the array of simple contours differ by at most $C\theta^k$ by Lemma~\ref{lem:oneinterval} and \eref{eq:stardistance}. For several cells the selection bound is applied with one group per changed cell. The part with just reference singletons changes only at the specified intervals. In a connected term involving small levels there are at most sixteen groups of nine slots at which to take the sums. The extra cost is fixed before decreasing the small bound $W$. The last integral has fixed counts and positive scalar mass, so the two quotient-normalised expectations differ by at most $C_{b,f}\theta^k$.
+
+We compare the conversion factors of these two arrays. Numerical divisions for one cell use only that cell's selections, by restriction. In a changed cell the quotient-to-cover multiplier divided by the corresponding one for the simple contour is
+\begin{equ}[eq:arrayratio]
+    \lambda_p\,
+    \frac{d^\infty_{K,p}(\Gamma_p)/d^\Lambda_{K,p}(\Gamma_p)}
+         {d^\infty_{K,p}(A)/d^\Lambda_{K,p}(A)}
+    \frac{a_J^\infty/a_L^\infty}{a_J^\Lambda/a_L^\Lambda}\;.
+\end{equ}
+For the middle factor in \eref{eq:arrayratio} the terminal interval count at $p$ grows as $O_{A,f}(M^k)$ but $N_p=M^k N_f$. Thus \eref{eq:scalarperiod} gives an error tending to zero. The two other factors tend to one by \eref{eq:etachange} and Lemma~\ref{lem:post}. The conversion for the all-simple list is bounded by \eref{eq:scalarperiod} at the fixed $f$. We conclude that all the cover-normalised array expectations differ from the same all-simple expectation by a quantity tending to zero in the indicated order. In the signed sum this common term cancels. We take the sixteenth root and use \eref{eq:pressure} at fixed $b$, proving \eref{eq:unscaledlobe} uniformly for the original periods.
+
+We explain why this argument permits the mean division in \eref{eq:lobemean}. On $T_0$ put the remaining cells empty. By \eref{eq:unscaledlobe} the mean of $J_{p,K}$ stays bounded away from zero for large $p$ and then large $K$, since the limiting mean of $L_K^f$ is nonzero. For each fixed $p$ the product $a_J^\infty$ involves only finitely many factors with uniform upper bounds at late cutoffs. Hence the limiting mean of $G_{p,K}^{\ell}$, which exists by Theorem~\ref{thm:crossing}, is nonzero. This lower bound may depend on $p$.
+
+At each cutoff we can now divide $J_{p,K}$ and $L_K^f$ by their respective reference means. All scalar multipliers cancel, while the matrices at the vertex remain. The difference of the means is bounded by the cell quantity of the difference on $T_0$. The cell quantity of $L_K^f$ is bounded by the same fixed-array argument. The triangle inequality gives \eref{eq:lobeapprox}. In particular this passage needs no limit for a product of a growing number of scalar multipliers after the selection.
+\end{proof}
+
+\subsection{Recovery of the Polynomial Fields}\label{sec:recovergraph}
+
+To prescribe the accuracy of the primary contours we need the coefficients of the polynomial expansion. Once the primary contours have been chosen, the size of their coefficients determines how small we must take the second lobes.
+
+\begin{proof}[Proof of Theorem~\ref{thm:graphoutput}]
+For an integer $N>D+1$ choose a compatible cell of width $b(\rho)\asymp\rho^{1/2}$ with $x$ well inside it. At each fixed $\rho$ this is a cell of positive width. For each $a$ with $d_a\leq D$ use the finite simple-loop approximation of \cite[ll.~3388--3397]{P}. The estimate there is on the cell quantity of the difference in cutoff upper limit, uniformly on the larger periods. For large primary index $q$ it costs $C_{b,D}q^{C_D}M^{-k/8}$ with $k$ the number of ordinary steps from the primary comparison grid to its fixed end. Thus we can choose the primary resolution so that all diameters are at most $\rho$ and each field error is below
+\begin{equ}
+    \frac{\rho^N}{2(1+\sum_{d_a\leq D}|C_X^a(\rho)|)}\;.
+\end{equ}
+For a nonnative centre take native approximations as in P. The change of the field position tends to zero in this fixed cell by shortening the reflected array and using continuity at the separated reflected positions. The terms of an alternating sum with a common divisor in P can be expressed at fixed $q$ in the individual mean divisions by absorbing the finite ratios in the coefficients.
+
+The primary approximants are sufficiently small for the nonvanishing assertion of \cite[ll.~3207--3216]{P}. A further fixed refinement of their working stop changes a scalar by a finite product with nonzero limit. Thus the hypothesis on the mean in Proposition~\ref{prop:lobe} holds. After combining the primary approximations with the coefficients $C_X^a$ we have a finite sum $c_0 1+\sum_\alpha c_\alpha\widehat L_{A_{\alpha,\rho}}$. Only now do we choose $p(\rho)$, common to these finitely many alternatives. By \eref{eq:lobeapprox} we can make the cell error on each primary contour smaller than
+\begin{equ}
+    \frac{\rho^N}{2(1+\sum_\alpha |c_\alpha|)}\;.
+\end{equ}
+We also take the second lobes of diameter at most $\rho$. The triangle inequality bounds the cost of both replacements by $\rho^N$ in the cell. This choice allows the primary coefficients to be arbitrarily large.
+
+Use the subcell inequality of \cite[ll.~1354--1365]{P} to put this last error in a cell of fixed positive width. We estimate the original polynomial remainder directly at that fixed width by Corollary~\ref{cor:measured} or Theorem~\ref{thm:crossing} and its proof. Thus no power of $b(\rho)^{-1}$ enters \eref{eq:loopoutputerror}. The mixed chessboard inequality and the limit at fixed geometry prove the assertion. For a single field use the same two choices with just that label and coefficient one. For several distinct fields telescope in separate fixed cells, bounding each already replaced combination by its field and its own cell error. This proves simultaneous recovery.
+\end{proof}
+
+The two lengths in a summand of \eref{eq:loopoutput} serve different purposes. The primary polygon is chosen to measure the required field components, whereas the size of its second lobe is chosen after the numerical cost of this measurement is known. The argument gives no fixed ratio of the two lengths. It also requires the primary contours of P, for which one can take any chord--arc allowance strictly greater than two, as explained in \cite[l.~2651]{P}. No recovery from a single shape is asserted.
+
 \clearpage
 \markboth{References}{References}
 \begin{thebibliography}{BCFM}
@@ -796,6 +1217,16 @@ G.~S. Bali, C.~Bauer, and A.~Pineda.
 D.~Berenstein, R.~Corrado, W.~Fischler, and J.~Maldacena.
 \emph{The Operator Product Expansion for Wilson Loops and Surfaces in the Large $N$ Limit}.
 \href{https://arxiv.org/abs/hep-th/9809188}{arXiv:hep-th/9809188}.
+
+\bibitem[BBGV]{BBGV}
+M.~Berwein, N.~Brambilla, J.~Ghiglieri, and A.~Vairo.
+\emph{Renormalization of the cyclic Wilson loop}.
+\href{https://arxiv.org/abs/1212.4413}{arXiv:1212.4413}.
+
+\bibitem[BNS]{BNS}
+R.~A. Brandt, F.~Neri, and M.~Sato.
+\emph{Renormalization of loop functions for all loops}.
+\href{https://doi.org/10.1103/PhysRevD.24.879}{Phys. Rev. D \textbf{24} (1981), 879}.
 
 \bibitem[FH]{FH}
 M.~B. Fr\"ob and J.~Holland.
