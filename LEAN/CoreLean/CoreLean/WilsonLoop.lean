@@ -2756,6 +2756,7 @@ public import CoreLean.WilsonLoop.Core.OperationFailures
 public import CoreLean.WilsonLoop.Core.OperationFamily
 public import CoreLean.WilsonLoop.Core.OperationFieldAtTerm
 public import CoreLean.WilsonLoop.Core.OperationFieldDecay
+public import CoreLean.WilsonLoop.Core.OperationFieldRoom
 public import CoreLean.WilsonLoop.Core.OperationFields
 public import CoreLean.WilsonLoop.Core.OperationFirstArgument
 public import CoreLean.WilsonLoop.Core.OperationFirstField
@@ -2863,6 +2864,7 @@ public import CoreLean.WilsonLoop.Core.OuterOperationThresholds
 public import CoreLean.WilsonLoop.Core.OuterPotentials
 public import CoreLean.WilsonLoop.Core.OuterRadii
 public import CoreLean.WilsonLoop.Core.OuterReality
+public import CoreLean.WilsonLoop.Core.OuterRegionBonds
 public import CoreLean.WilsonLoop.Core.OuterRowAverages
 public import CoreLean.WilsonLoop.Core.OuterRowBounds
 public import CoreLean.WilsonLoop.Core.OuterRowGauges
@@ -3099,6 +3101,7 @@ public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
 public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
 public import CoreLean.WilsonLoop.Core.QuadraticTransposeBound
 public import CoreLean.WilsonLoop.Core.QuietComponents
+public import CoreLean.WilsonLoop.Core.QuotientLog
 public import CoreLean.WilsonLoop.Core.RComponent
 public import CoreLean.WilsonLoop.Core.RComponentComm
 public import CoreLean.WilsonLoop.Core.RDecomposition
