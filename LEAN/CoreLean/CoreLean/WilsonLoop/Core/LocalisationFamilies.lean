@@ -335,18 +335,22 @@ theorem exists_localisationWalkConstants_suppliesFamiliesWith_readsCurrent
       exact Nat.mul_le_mul_left _ (by omega)
     exact_mod_cast h₄.trans h₃
   have h10T : 10 < T.L ^ T.mT := lt_of_le_of_lt (Nat.le_mul_of_pos_right _ (pow_pos T.Lpos _)) h10
-  have hY := fun Yc ↦ hU T hD hTL hM3 (by rwa [hTL]) hRM4 h12L h10T (nn_ge_of T T.three_le_L hmT) Q hgeo hQ
-    (min cc cs) (min cE (min cc cs)) (50 * R₀.L) γ (lt_min hcc hcs).le ((min_le_right _ _).trans hcs₁) (min_le_right _ _) hγ.le
-    hF.famH hF.lieH hF.firstH hF.radiusH hF.fam0 hF.lie0 hF.first0 hF.radius0 hF.famT hF.lieT hF.firstT hF.radiusT
-    hF.lastT hF.factor hF.readH hF.read0 m n Yc κ hest.walkBlock hΩ hmn hκ hest.large hest.log hest.summable hsmall
+  have hFγ {γ' : ℝ} (h : γ' ≤ γ) := hF.mono (le_refl (min cc cs)) (le_refl (min cE (min cc cs))) h
+  have hY := fun (γ' : ℝ) (h₀ : 0 ≤ γ') (h : γ' ≤ γ) Yc ↦ hU T hD hTL hM3 (by rwa [hTL]) hRM4 h12L h10T (nn_ge_of T T.three_le_L hmT) Q hgeo hQ
+    (min cc cs) (min cE (min cc cs)) (50 * R₀.L) γ' (lt_min hcc hcs).le ((min_le_right _ _).trans hcs₁) (min_le_right _ _) h₀
+    (hFγ h).famH hF.lieH hF.firstH hF.radiusH (hFγ h).fam0 hF.lie0 hF.first0 hF.radius0 (hFγ h).famT hF.lieT hF.firstT hF.radiusT
+    hF.lastT hF.factor hF.readH hF.read0 m n Yc κ hest.walkBlock hΩ hmn hκ hest.large hest.log hest.summable
+    ((mul_le_mul_of_nonneg_right h (Real.exp_pos (112 * κ)).le).trans hsmall)
   let E : ParameterFamilies T hG m n κ := {
     hM, hR, ΩD, hD, isWide := hWD, RW := 200 * R₀.L, RX := 50 * R₀.L, β := 1/2, B, δ, θ := δ/4
     ccube := min cc cs, cE := min cE (min cc cs), γ, a₃ := a₃ κ, a₅ := a₅ κ, c₁₂ := c, C₁₉ := C
     IH := _, I₀ := _, IT := _, ωH := _, KH := _, ω₀ := _, K₀ := _, ωT := _, KT := _
-    pf := fun Yc ↦ (hY Yc).1, mono := fun Yc ↦ (hY Yc).2.2.1, splitSrc := fun Yc ↦ (hY Yc).2.2.2, bT
+    pfAt := fun γ' h₀ h Yc ↦ (hY γ' h₀ h Yc).1, mono := fun Yc ↦ (hY γ hγ.le le_rfl Yc).2.2.1
+    splitSrc := fun Yc ↦ (hY γ hγ.le le_rfl Yc).2.2.2, bT
     famT := hF.famT, le_top := hmn
     hL := by omega
     hβ := by norm_num
+    hγ := hγ.le
     hθ := by positivity
     hC, hr := hest.field }
   have h𝔔 := QXT_conj (S := T) (hM := hM) (hR := hR) G (ccube := min cc cs) (cE := min cE (min cc cs)) (RX := 50 * R₀.L) (γ := γ) (β := 1 / 2)

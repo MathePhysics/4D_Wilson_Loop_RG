@@ -180,8 +180,8 @@ theorem forSmall_gluedFrame [ConnectedSpace G.carrier] (B : OperationBase G) (h�
       (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).DecaysFrom (ℓ.cutSourceNbhd P 𝒳) (F.config.cast (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).size_eq_N0) E.label.β (E.label.θ / 2) (E.label.sourceConst * Real.exp (16 * κ) * (9 * (C₃₉ * (α + r + γ))))
       ((ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).cubeForce E.label (ℓ.labelFieldCentre 𝒳 Y₂) s F (h𝒳.pairSource 𝔟 hL θ θ₁ F.pairConfig (F.pairEntry (C.spacing 0 : ℂ)))) :=
     exists_decaysFrom_pairSource G (L := B.L) ((by norm_num : 3 ≤ 28).trans B.hL)
-  have HS (K : OperationConstants G B) : ∃ c > (0 : ℝ), ∀ t α γ₀ : ℝ, t ≤ c → α ≤ c → γ₀ ≤ c → A₀.IsSmall B.L (200 * B.L) K.Wc.w (min K.Wc.cE (1 / 256)) K.γw t α γ₀ :=
-    A₀.exists_isSmall hL₀ (200 * B.L) K.Wc.w (lt_min K.Wc.cE_pos (by norm_num)) K.hγw
+  have HS (K : OperationConstants G B) : ∃ c > (0 : ℝ), ∀ t α γ₀ : ℝ, t ≤ c → α ≤ c → γ₀ ≤ c → A₀.IsSmall B.L (200 * B.L) K.Wc.w (min K.Wc.cE (1 / 256)) (K.γw / 16) t α γ₀ :=
+    A₀.exists_isSmall hL₀ (200 * B.L) K.Wc.w (lt_min K.Wc.cE_pos (by norm_num)) (div_pos K.hγw (by norm_num : (0 : ℝ) < 16))
   choose c₂ hc₂ H₂ using HS
   -- the factors of the numbers, for the sum `a_⋆ + ε_n + ρ_{0,n}`
   obtain ⟨s, hs⟩ : ∃ s : OperationConstants G B → ℝ, ∀ K, s K = K.sourceFactor * K.cb + K.boxFactor := ⟨_, fun _ ↦ rfl⟩

@@ -164,7 +164,7 @@ theorem IsFreeField.isDeepPair_trivialRoot (hρ : (ρ.const r₀ r₁ c).IsValid
     (hK : DivergenceFormsOn S hG Q.βd X 1 j (r₀ / ρ.CJ / 2) J K ψ p) :
     IsDeepPair Q ρ r₀ r₁ c 𝓡 𝓡₀ j X
       (⟨j, fun _ ↦ univ, X, expMul (aC S) A 1, J, 1⟩, ⟨A, K, ψ, p, 0⟩) := by
-  have hr : ρ.IsFreeFieldRadii r₀ r₁ := StepRadii.IsValid.isFreeFieldRadii (Cα := 1) hρ
+  have hr : ρ.IsFreeFieldRadii r₀ r₁ := StepRadii.IsValid.isFreeFieldRadii (Cα := max 1 (r₀ / r₁)) hρ
   have hq := h.explicit_trivial hρ
     (div_nonneg (div_nonneg hr.r₀_nonneg (zero_le_one.trans hr.one_le_CJ)) zero_le_two) hK
   rw [← DirectAction.move_eq_expMul] at hq ⊢
@@ -214,7 +214,7 @@ theorem IsFreeField.joinedToReal_trivialRoot (hρ : (ρ.const r₀ r₁ c).IsVal
 `𝔓_j(X)` in the reading `derivedOver`, if the trivial pair is a root.
 
 Assumed of the numbers: `α₀ ≤ r̄₀/(2C_J)` (Core `eq:pairs-machinery`), and that the radii
-`ρ.const r₀ r₁ c` are valid (`StepRadii.IsValid`), which for constant radii includes `r̄₀ ≤ r̄₁`.
+`ρ.const r₀ r₁ c` are valid (`StepRadii.IsValid`), with the constant `C_α = max(1, r̄₀/r̄₁)`.
 `IsFreeField.explicit_trivial` needs the latter; of the radii `freeField_mem_deepRepOver`, in the
 larger class, assumes `StepRadii.IsFreeFieldRadii` only. -/
 theorem freeField_mem_derivedOver_trivialRoot (hρ : (ρ.const r₀ r₁ c).IsValid N S.L)

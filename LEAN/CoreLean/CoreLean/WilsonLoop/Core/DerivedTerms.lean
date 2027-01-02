@@ -182,7 +182,10 @@ end TermsOn
 /-- **The set `𝔓_m(X̂)`** of `def:derived-terms`: the pairs on `X̂` which are joined to real pairs within the sets `𝔈°_m(X̂; ρ̄)`, `X̂` interior for the label, and
 which with their gauge field as the real part are representatives of `𝔘^c_m(X̂; α₀, α₁)`. A term depends on the second entry at the interior bonds only
 (`def:derived-terms`(i)), so that the second entry of the pair is asked to be that of the construction there. The pairs are given with their gauge
-fields. -/
+fields.
+
+The join is part of the formation: a pair of the constructions belongs to a holomorphic family with its real point (`lem:real-point`), which is reached by
+scaling the data of a minimiser, the field of a move, or the parameters of a chain. -/
 def derivedOver (Q : PairSetting hG S) (ρ : StepRadii) (r₀ r₁ c : ℝ) (𝓡 𝓡₀ : Set (Root S N)) (m : ℕ) (α₀ α₁ : ℝ) (X : Set Torus) :
     Set (RetainedSmallField.PairOn (N := N) S X × SupportedConfig S (fineSet S X) N) :=
   {p | ∃ P F, JoinedToReal G {p | IsDeepPair Q ρ r₀ r₁ c 𝓡 𝓡₀ m X p} (P, F) ∧ p.1.1 = restrictSupport S (fineSet S X) P.Ub ∧

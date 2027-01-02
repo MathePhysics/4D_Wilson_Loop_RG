@@ -99,9 +99,9 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
   have HK (K : OperationConstants G B) := K.hfree.exists_domainFirstField (hr := B.hr) (hG := B.hG) hA₀
   choose c₁ hc₁ C₃ hC₃ C₃₆ hC₃₆ H using HK
   have HS (K : OperationConstants G B) : ∃ c > (0 : ℝ), ∀ t α γ₀ : ℝ, t ≤ c → α ≤ c → γ₀ ≤ c →
-      A₀.IsSmall B.L (200 * B.L) K.Wc.w (min K.Wc.cE (1 / 48)) K.γw t α γ₀ ∧ A₀.IsSmall B.L (200 * B.L) K.Wc.w (min K.Wc.cE (1 / 256)) K.γw t α γ₀ := by
+      A₀.IsSmall B.L (200 * B.L) K.Wc.w (min K.Wc.cE (1 / 48)) K.γw t α γ₀ ∧ A₀.IsSmall B.L (200 * B.L) K.Wc.w (min K.Wc.cE (1 / 256)) (K.γw / 16) t α γ₀ := by
     obtain ⟨d₁, hd₁, h₁⟩ := A₀.exists_isSmall hL₀ (200 * B.L) K.Wc.w (lt_min K.Wc.cE_pos (by norm_num : (0 : ℝ) < 1 / 48)) K.hγw
-    obtain ⟨d₂, hd₂, h₂⟩ := A₀.exists_isSmall hL₀ (200 * B.L) K.Wc.w (lt_min K.Wc.cE_pos (by norm_num : (0 : ℝ) < 1 / 256)) K.hγw
+    obtain ⟨d₂, hd₂, h₂⟩ := A₀.exists_isSmall hL₀ (200 * B.L) K.Wc.w (lt_min K.Wc.cE_pos (by norm_num : (0 : ℝ) < 1 / 256)) (div_pos K.hγw (by norm_num : (0 : ℝ) < 16))
     exact ⟨min d₁ d₂, lt_min hd₁ hd₂, fun t α γ₀ ht hα hγ ↦ ⟨h₁ t α γ₀ (ht.trans (min_le_left _ _)) (hα.trans (min_le_left _ _)) (hγ.trans (min_le_left _ _)),
       h₂ t α γ₀ (ht.trans (min_le_right _ _)) (hα.trans (min_le_right _ _)) (hγ.trans (min_le_right _ _))⟩⟩
   choose c₂ hc₂ H₂ using HS

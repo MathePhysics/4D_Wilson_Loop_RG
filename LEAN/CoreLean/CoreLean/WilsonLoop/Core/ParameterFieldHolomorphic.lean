@@ -336,12 +336,12 @@ theorem eventually_isDefinedAt [CompactSpace G.carrier]
     ∀ᶠ e in 𝓝 e₀, E.IsDefinedAt Yc σ (s e) (Φ e) := by
   obtain ⟨v, hva, hv₀, hv⟩ := exists_analyticAt_move (G := G) (Φ := Φ) (e₀ := e₀)
     (Y := YSigma (S := T) m n Yc σ) hlie hskew hU hUa hKa hψa hpa
-  have hloc : IsLocalDomains G (QXT (hM := E.hM) (hR := E.hR) (N := N) G E.shrink.ccube E.shrink.cE E.RX E.γ E.β) :=
-    qXT_localDomains hG ((min_le_right _ _).trans (min_le_right _ _)) (min_le_right _ _) (min_le_right _ _) E.RX E.γ E.β
+  have hloc : IsLocalDomains G (QXT (hM := E.hM) (hR := E.hR) (N := N) G E.shrink.ccube E.shrink.cE E.RX E.shrink.γ E.β) :=
+    qXT_localDomains hG ((min_le_right _ _).trans (min_le_right _ _)) (min_le_right _ _) (min_le_right _ _) E.RX E.shrink.γ E.β
   have h₁ : ∀ᶠ e in 𝓝 e₀, ∀ q : WalkFamilies.Cube T E.hM E.hR, ∀ r ∈ Finset.range (E.RW + 1),
       (toDomainsDirichlet T E.hM E.hR E.hD).InD q → enl q (r + 9) ⊆ YSigma (S := T) m n Yc σ →
       LieCQuad (S := T) G (v e) → Quad.move (S := T) (Φ e₀).U (v e) ∈
-        QXT (hM := E.hM) (hR := E.hR) (N := N) G E.shrink.ccube E.shrink.cE E.RX E.γ E.β q r := by
+        QXT (hM := E.hM) (hR := E.hR) (N := N) G E.shrink.ccube E.shrink.cE E.RX E.shrink.γ E.β q r := by
     refine eventually_all.2 fun q ↦ (eventually_all_finset _).2 fun r hr ↦ ?_
     by_cases hq : (toDomainsDirichlet T E.hM E.hR E.hD).InD q ∧ enl q (r + 9) ⊆ YSigma (S := T) m n Yc σ
     swap
@@ -354,7 +354,7 @@ theorem eventually_isDefinedAt [CompactSpace G.carrier]
     (hs c hc).continuousAt.norm.eventually_lt_const (h₀.norm_lt c hc)
   filter_upwards [hlie, hskew, hv, h₁, h₂] with e hl hk he h₁ h₂
   have hadm : WalkFamilies.Admissible E.hD E.RW
-      (QXT (hM := E.hM) (hR := E.hR) (N := N) G E.shrink.ccube E.shrink.cE E.RX E.γ E.β)
+      (QXT (hM := E.hM) (hR := E.hR) (N := N) G E.shrink.ccube E.shrink.cE E.RX E.shrink.γ E.β)
       (YSigma (S := T) m n Yc σ) (Quad.move (S := T) (Φ e₀).U (v e)) :=
     fun q r hq hr hY ↦ h₁ q r (Finset.mem_range.2 (Nat.lt_succ_of_le hr)) hq hY he.1
   exact {
@@ -363,7 +363,7 @@ theorem eventually_isDefinedAt [CompactSpace G.carrier]
     lie := hl
     skew := hk
     adm := admissible_QXT_eqOn G E.ccube E.cE E.RX E.γ E.β
-      (admissible_mono_dom (min_le_left _ _) (min_le_left _ _) hadm) he.2.2 }
+      (E.admissible_of_shrink hadm) he.2.2 }
 
 /-- **Data of half the allowed size stay small near a point.** -/
 theorem eventually_isSmallData (hc : 0 < E.c₁₂) (h₀ : E.IsSmallData Yc σ 2 (𝔟 e₀))

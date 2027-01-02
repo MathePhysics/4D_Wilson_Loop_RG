@@ -42,8 +42,14 @@ local notation "Torus" => Tor (ellT S.L S.mT)
 local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 
-/-- The radii which are fixed numbers, `r̄₀`, `r̄₁`, and `r̄₂ = c̄r̄₀`, with the other numbers of `ρ`. -/
-def StepRadii.const (ρ : StepRadii) (r₀ r₁ c : ℝ) : StepRadii := { ρ with Cα := 1, c := c, ρ₀ := fun _ => r₀, ρ₁ := fun _ => r₁ }
+/-- The radii which are fixed numbers, `r̄₀`, `r̄₁`, and `r̄₂ = c̄r̄₀`, with the other numbers of `ρ`. The constant `C_α` of `eq:step-condition` is the least
+one which the Core admits for these radii, `max(1, r̄₀/r̄₁)`, so that the validity of the fixed radii does not ask for `r̄₀ ≤ r̄₁`. -/
+def StepRadii.const (ρ : StepRadii) (r₀ r₁ c : ℝ) : StepRadii :=
+  { ρ with Cα := max 1 (r₀ / r₁), c := c, ρ₀ := fun _ => r₀, ρ₁ := fun _ => r₁ }
+
+/-- For `r̄₀ ≤ r̄₁` the constant `C_α` of the fixed radii is one. -/
+theorem StepRadii.const_Cα_of_le (ρ : StepRadii) {r₀ r₁ : ℝ} (c : ℝ) (h₁ : 0 ≤ r₁) (h : r₀ ≤ r₁) : (ρ.const r₀ r₁ c).Cα = 1 :=
+  max_eq_left (div_le_one_of_le₀ h h₁)
 
 omit [NeZero N] in
 /-- **An interior domain**: every point within the distance `20Ma_m` of it lies in the domain `Ω_m` of the label. -/

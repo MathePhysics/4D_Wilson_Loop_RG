@@ -92,8 +92,8 @@ theorem forSmall_secondField [ConnectedSpace G.carrier] (B : OperationBase G) (h
   have HK (K : OperationConstants G B) := hbd (K₁ := K₁ K) (hK₁ K)
   choose c₀ hc₀ K𝔟 hK𝔟 HC using HK
   choose C₃₇ hC₃₇ H using HC
-  have HS (K : OperationConstants G B) : ∃ c > (0 : ℝ), ∀ t α γ₀ : ℝ, t ≤ c → α ≤ c → γ₀ ≤ c → A₀.IsSmall B.L (200 * B.L) K.Wc.w (min K.Wc.cE (1 / 256)) K.γw t α γ₀ :=
-    A₀.exists_isSmall hL₀ (200 * B.L) K.Wc.w (lt_min K.Wc.cE_pos (by norm_num)) K.hγw
+  have HS (K : OperationConstants G B) : ∃ c > (0 : ℝ), ∀ t α γ₀ : ℝ, t ≤ c → α ≤ c → γ₀ ≤ c → A₀.IsSmall B.L (200 * B.L) K.Wc.w (min K.Wc.cE (1 / 256)) (K.γw / 16) t α γ₀ :=
+    A₀.exists_isSmall hL₀ (200 * B.L) K.Wc.w (lt_min K.Wc.cE_pos (by norm_num)) (div_pos K.hγw (by norm_num : (0 : ℝ) < 16))
   choose c₂ hc₂ H₂ using HS
   -- the block size against the boundary field
   have HM (K : OperationConstants G B) (Cb : ℝ) := exists_forall_mul_exp_mul_pow_le 8 (C₃₇ K K.Wc.C₁₉ (K.Wc.δ / 4) K.Wc.C₁₉_nonneg * Real.exp (112 * K.κ₁) * |Cm K Cb|) (δ := K.Wc.δ / 4 / 2) (b := K.cb) (by linarith only [K.Wc.δ_pos]) K.hcb

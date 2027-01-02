@@ -110,8 +110,11 @@ structure ParameterFamilies (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : ℝ
   KT : IT → Quad T N → (Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) ×
     Fine T) →L[ℂ] Fine T
   /-- The conclusions (ii)–(ix) of Core `prop:parameter-field` for these families, for every
-  centre `Y_c`. -/
-  pf : ∀ Yc, PFConclusions hG m n Yc κ β B δ θ ccube cE γ RX ωH KH ω₀ K₀ ωT KT c₁₂ C₁₉ a₃ a₅
+  centre `Y_c`, on the local domains with any bound `γ' ≤ γ` of the second entry.  The walks, the
+  operators, and the other numbers do not depend on `γ'`, and the field at the data zero is bounded by
+  a multiple of `γ'`. -/
+  pfAt : ∀ γ', 0 ≤ γ' → γ' ≤ γ → ∀ Yc,
+    PFConclusions hG m n Yc κ β B δ θ ccube cE γ' RX ωH KH ω₀ K₀ ωT KT c₁₂ C₁₉ a₃ a₅
   /-- Restriction of the parameter field when the omitted parameters vanish. -/
   mono : ∀ Yc, PFMono hG m n Yc κ β ccube cE γ RX ωH KH ω₀ K₀ ωT KT c₁₂ a₃ a₅
   /-- The function with a source on a set of cubes which is separated from the others. -/
@@ -128,6 +131,8 @@ structure ParameterFamilies (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : ℝ
   hL : 9 ≤ T.L
   /-- The exponent `β` is nonnegative. -/
   hβ : 0 ≤ β
+  /-- The size `γ` of the second entry is nonnegative. -/
+  hγ : 0 ≤ γ
   /-- The rate `θ` is positive. -/
   hθ : 0 < θ
   /-- The bound `C₁₉` is nonnegative. -/
@@ -138,5 +143,13 @@ structure ParameterFamilies (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : ℝ
 /-- The Dirichlet domain of the families is wide, as an instance for the operators formed on it. -/
 instance {T : SeqDom} {hG : G.LieInput} {m n : ℕ} {κ : ℝ} (E : ParameterFamilies T hG m n κ) :
     Fact (T.IsWide E.ΩD) := ⟨E.isWide⟩
+
+/-- **The conclusions (ii)–(ix) of `prop:parameter-field`** for the families, for every centre `Y_c`,
+on the local domains of the families. -/
+theorem ParameterFamilies.pf {T : SeqDom} {hG : G.LieInput} {m n : ℕ} {κ : ℝ}
+    (E : ParameterFamilies T hG m n κ) (Yc : Set (Tor (ellT T.L T.mT))) :
+    PFConclusions hG m n Yc κ E.β E.B E.δ E.θ E.ccube E.cE E.γ E.RX E.ωH E.KH E.ω₀ E.K₀ E.ωT E.KT
+      E.c₁₂ E.C₁₉ E.a₃ E.a₅ :=
+  E.pfAt E.γ E.hγ le_rfl Yc
 
 end CoreLean.WilsonLoop

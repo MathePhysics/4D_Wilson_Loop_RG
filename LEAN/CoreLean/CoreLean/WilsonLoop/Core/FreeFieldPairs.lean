@@ -56,9 +56,9 @@ formation).
   the radii which `IsFreeFieldRadii` does not contain.
 * The numbers: the Supplement takes `ρ̄`, `α₀`, `α₁` with the hypotheses of Core
   `prop:pairs-machinery`, whose `prop:far-terms-pairs` allows a constant `Cα ≥ r₀/r₁` in
-  `eq:step-condition`. The validity of `ρ.const r₀ r₁ c` (which sets `Cα = 1`) would lose the radii
-  with `r₀ > r₁`; the statements take the conditions `StepRadii.IsFreeFieldRadii` which the proof
-  uses, implied by the validity with every `Cα` (`StepRadii.IsValid.isFreeFieldRadii`).
+  `eq:step-condition`. The statements take the conditions `StepRadii.IsFreeFieldRadii` which the
+  proof uses, implied by the validity with every `Cα` (`StepRadii.IsValid.isFreeFieldRadii`), and so
+  by that of `ρ.const r₀ r₁ c`, whose constant is `max 1 (r₀ / r₁)`.
 * The scale `j` is at most the depth `S.k` of the sequence, as in the Supplement (`j ≤ n + 1`).
 * The two Lean readings of `𝔓_m(X̂)`. The pairs of `𝔈°` of the Core come with their formation:
   a holomorphic family on a connected open set meeting the real points, with the real gauge field
@@ -112,8 +112,8 @@ structure StepRadii.IsFreeFieldRadii (ρ : StepRadii) (r₀ r₁ : ℝ) : Prop w
 
 omit [NeZero N] in
 /-- **The hypotheses of Core `prop:far-terms-pairs` give the conditions**: the validity of the
-constant radii with any constant `Cα` of `eq:step-condition` (for `Cα = 1` this is the validity of
-`ρ.const r₀ r₁ c`). -/
+constant radii with any constant `Cα` of `eq:step-condition` (for `Cα = max 1 (r₀ / r₁)` this is the
+validity of `ρ.const r₀ r₁ c`). -/
 theorem StepRadii.IsValid.isFreeFieldRadii {ρ : StepRadii} {r₀ r₁ c Cα : ℝ} {L : ℕ}
     (h : ({ ρ.const r₀ r₁ c with Cα := Cα } : StepRadii).IsValid N L) :
     ρ.IsFreeFieldRadii r₀ r₁ :=

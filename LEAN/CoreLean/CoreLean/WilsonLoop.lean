@@ -699,6 +699,7 @@ public import CoreLean.WilsonLoop.Core.ChainCentreReference
 public import CoreLean.WilsonLoop.Core.ChainCentreRegular
 public import CoreLean.WilsonLoop.Core.ChainCentres
 public import CoreLean.WilsonLoop.Core.ChainCollars
+public import CoreLean.WilsonLoop.Core.ChainComplexEntry
 public import CoreLean.WilsonLoop.Core.ChainComponentIntegral
 public import CoreLean.WilsonLoop.Core.ChainCutRegular
 public import CoreLean.WilsonLoop.Core.ChainCutRegularData
@@ -922,6 +923,7 @@ public import CoreLean.WilsonLoop.Core.ComplexDerivQuadratic
 public import CoreLean.WilsonLoop.Core.ComplexDerivSandwich
 public import CoreLean.WilsonLoop.Core.ComplexExponentIntegral
 public import CoreLean.WilsonLoop.Core.ComplexFDerivApply
+public import CoreLean.WilsonLoop.Core.ComplexFrameTransition
 public import CoreLean.WilsonLoop.Core.ComplexGaugeTerm
 public import CoreLean.WilsonLoop.Core.ComplexGaugeTransformField
 public import CoreLean.WilsonLoop.Core.ComplexGaussian

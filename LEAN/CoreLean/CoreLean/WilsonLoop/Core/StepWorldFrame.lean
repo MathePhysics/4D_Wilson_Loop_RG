@@ -454,7 +454,16 @@ theorem classNums (hsize : 20 * C.M * C.L ^ C.k < C.size) : ClassNums
   one_le_eM := by have := S.eMc_le; omega
   size := hsize
   valid := hF.valid
-  valid_const := { T.valid_const with reg_nonneg := fun l => (T.reg_pos hF l).le, one_le_Kreg := T.one_le_Kreg }
+  valid_const := by
+    have hr₁ : 0 ≤ T.r₁ := T.r₁_pos.le
+    have hr : T.r₀ ≤ T.r₁ := (T.valid_const.ρ₀_le 0).trans_eq (one_mul T.r₁)
+    have hC : max 1 (T.r₀ / T.r₁) = 1 := max_eq_left (div_le_one_of_le₀ hr hr₁)
+    exact { T.valid_const with
+      reg_nonneg := fun l => (T.reg_pos hF l).le
+      one_le_Kreg := T.one_le_Kreg
+      one_le_Cα := le_max_left 1 (T.r₀ / T.r₁)
+      ρ₀_le := fun _ => hr.trans_eq ((congrArg (· * T.r₁) hC).trans (one_mul T.r₁)).symm
+      step := (congrArg (fun t : ℝ => (13 + 3 * (1024 * (N : ℝ))) * T.CJ * t * T.cD) hC).trans_le T.valid_const.step }
   ᾱ₀_pos := S.ᾱ₀_pos
   ᾱ₁_pos := S.ᾱ₁_pos
   ᾱ₀_le := T.ᾱ₀_le
