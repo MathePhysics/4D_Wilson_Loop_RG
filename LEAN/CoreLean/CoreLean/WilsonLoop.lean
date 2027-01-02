@@ -707,6 +707,7 @@ public import CoreLean.WilsonLoop.Core.ChainFirstFieldAtBackground
 public import CoreLean.WilsonLoop.Core.ChainFirstFields
 public import CoreLean.WilsonLoop.Core.ChainFirstFrame
 public import CoreLean.WilsonLoop.Core.ChainFirstHolomorphic
+public import CoreLean.WilsonLoop.Core.ChainFirstInput
 public import CoreLean.WilsonLoop.Core.ChainFirstLink
 public import CoreLean.WilsonLoop.Core.ChainFirstNearBoxes
 public import CoreLean.WilsonLoop.Core.ChainFirstOutput
@@ -746,6 +747,7 @@ public import CoreLean.WilsonLoop.Core.ChainOperationField
 public import CoreLean.WilsonLoop.Core.ChainOuterBase
 public import CoreLean.WilsonLoop.Core.ChainOuterBound
 public import CoreLean.WilsonLoop.Core.ChainOuterDomain
+public import CoreLean.WilsonLoop.Core.ChainOuterInputs
 public import CoreLean.WilsonLoop.Core.ChainOuterWeight
 public import CoreLean.WilsonLoop.Core.ChainPairDomains
 public import CoreLean.WilsonLoop.Core.ChainPairGeometry
@@ -796,6 +798,7 @@ public import CoreLean.WilsonLoop.Core.ChainSupports
 public import CoreLean.WilsonLoop.Core.ChainThirdCentre
 public import CoreLean.WilsonLoop.Core.ChainThirdField
 public import CoreLean.WilsonLoop.Core.ChainThirdFieldAtBackground
+public import CoreLean.WilsonLoop.Core.ChainThirdInput
 public import CoreLean.WilsonLoop.Core.ChainTorusSides
 public import CoreLean.WilsonLoop.Core.ChainWeight
 public import CoreLean.WilsonLoop.Core.ChainWeightSum
@@ -2800,6 +2803,8 @@ public import CoreLean.WilsonLoop.Core.OperationPairForms
 public import CoreLean.WilsonLoop.Core.OperationPairMove
 public import CoreLean.WilsonLoop.Core.OperationPieceGeometry
 public import CoreLean.WilsonLoop.Core.OperationPlainChain
+public import CoreLean.WilsonLoop.Core.OperationPlainComparison
+public import CoreLean.WilsonLoop.Core.OperationPlainInputs
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
 public import CoreLean.WilsonLoop.Core.OperationPointData
 public import CoreLean.WilsonLoop.Core.OperationPointFamily
@@ -3017,6 +3022,7 @@ public import CoreLean.WilsonLoop.Core.PlainAssemblyGauge
 public import CoreLean.WilsonLoop.Core.PlainChainAtCentre
 public import CoreLean.WilsonLoop.Core.PlainChainCentre
 public import CoreLean.WilsonLoop.Core.PlainChainComparison
+public import CoreLean.WilsonLoop.Core.PlainChainComparisonInputs
 public import CoreLean.WilsonLoop.Core.PlainChainFar
 public import CoreLean.WilsonLoop.Core.PlainChainKept
 public import CoreLean.WilsonLoop.Core.PlainChainMembers

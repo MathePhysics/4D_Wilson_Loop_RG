@@ -103,7 +103,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_plainOperationCharts [Connected
     let D₂ := h𝒳.secondSetting 𝔟 hL Y₂
     IsReferenceField D₃ 𝔟.hG t (SupportField.restrict D₃.X U) →
     IsReferenceField D₂ 𝔟.hG t (SupportField.restrict D₂.X U) →
-    ∀ {X₁ : Finset (Site C.size)}, Y₁ ⊆ X₁ →
+    ∀ {X₁ : Finset (Site C.size)}, Y₁ ∩ ℓ.linkSupport ⊆ X₁ →
     SupportField.restrict X₁ U ∈ regularFields ℓ.toDomainSeq X₁ 𝔟.hG t →
     (h𝒳.newSeqOn 𝔟 hL Y₃).HasPlainChart 𝔟.hr 𝔟.hG (Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))
       U K.a₀v K.a₁v a (Kd.Cd * a) Kd.B₆ δ M M' s ∧
@@ -155,7 +155,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_plainOperationCharts [Connected
     obtain ⟨hxY, hx'⟩ := mem_inter.1 hx
     exact mem_inter.2 ⟨mem_sdiff.2 ⟨hxY, mem_compl.1 (mem_inter.1 hx').1⟩, (mem_inter.1 hx').2⟩
   · rw [hw₁]
-    exact inter_subset_left.trans hx₁
+    exact hx₁
 
 end CoreLean.WilsonLoop
 
