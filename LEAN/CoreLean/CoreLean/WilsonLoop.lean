@@ -2326,6 +2326,7 @@ public import CoreLean.WilsonLoop.Core.LinkRealValues
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LinkSource
 public import CoreLean.WilsonLoop.Core.LinkStepAverages
+public import CoreLean.WilsonLoop.Core.LinkStepFamily
 public import CoreLean.WilsonLoop.Core.LinkedClasses
 public import CoreLean.WilsonLoop.Core.LocDomainGrid
 public import CoreLean.WilsonLoop.Core.LocalAverages
@@ -2761,6 +2762,7 @@ public import CoreLean.WilsonLoop.Core.OperationFieldDecay
 public import CoreLean.WilsonLoop.Core.OperationFieldRoom
 public import CoreLean.WilsonLoop.Core.OperationFields
 public import CoreLean.WilsonLoop.Core.OperationFirstArgument
+public import CoreLean.WilsonLoop.Core.OperationFirstFamily
 public import CoreLean.WilsonLoop.Core.OperationFirstField
 public import CoreLean.WilsonLoop.Core.OperationFirstFieldHolomorphic
 public import CoreLean.WilsonLoop.Core.OperationFirstFieldReal
@@ -3002,9 +3004,11 @@ public import CoreLean.WilsonLoop.Core.PlainAssemblyAnchor
 public import CoreLean.WilsonLoop.Core.PlainAssemblyBoundary
 public import CoreLean.WilsonLoop.Core.PlainAssemblyDisc
 public import CoreLean.WilsonLoop.Core.PlainAssemblyGauge
+public import CoreLean.WilsonLoop.Core.PlainChainAtCentre
 public import CoreLean.WilsonLoop.Core.PlainChainCentre
 public import CoreLean.WilsonLoop.Core.PlainChainFar
 public import CoreLean.WilsonLoop.Core.PlainChainKept
+public import CoreLean.WilsonLoop.Core.PlainChainMembers
 public import CoreLean.WilsonLoop.Core.PlainChainPiece
 public import CoreLean.WilsonLoop.Core.PlainChainReading
 public import CoreLean.WilsonLoop.Core.PlainChainRecursion
