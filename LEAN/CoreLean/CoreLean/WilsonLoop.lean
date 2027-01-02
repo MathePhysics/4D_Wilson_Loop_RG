@@ -910,6 +910,7 @@ public import CoreLean.WilsonLoop.Core.ComplexMinimiserMove
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserNear
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserOffSupport
 public import CoreLean.WilsonLoop.Core.ComplexMove
+public import CoreLean.WilsonLoop.Core.ComplexMoveNear
 public import CoreLean.WilsonLoop.Core.ComplexSecondOrderForm
 public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.ComplexStepTransport
@@ -2782,6 +2783,8 @@ public import CoreLean.WilsonLoop.Core.OperationPieceGeometry
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
 public import CoreLean.WilsonLoop.Core.OperationPointData
 public import CoreLean.WilsonLoop.Core.OperationPointFamily
+public import CoreLean.WilsonLoop.Core.OperationRealFrames
+public import CoreLean.WilsonLoop.Core.OperationRealThirdForm
 public import CoreLean.WilsonLoop.Core.OperationRelicSupport
 public import CoreLean.WilsonLoop.Core.OperationSecondArgument
 public import CoreLean.WilsonLoop.Core.OperationSecondCentre
@@ -2807,8 +2810,11 @@ public import CoreLean.WilsonLoop.Core.OperationTestsBox
 public import CoreLean.WilsonLoop.Core.OperationTestsConstants
 public import CoreLean.WilsonLoop.Core.OperationTestsOfFactor
 public import CoreLean.WilsonLoop.Core.OperationTestsSmall
+public import CoreLean.WilsonLoop.Core.OperationThirdClauses
+public import CoreLean.WilsonLoop.Core.OperationThirdData
 public import CoreLean.WilsonLoop.Core.OperationThirdFamily
 public import CoreLean.WilsonLoop.Core.OperationThirdField
+public import CoreLean.WilsonLoop.Core.OperationThirdPoint
 public import CoreLean.WilsonLoop.Core.OperationThirdReal
 public import CoreLean.WilsonLoop.Core.OperationTreatedCosts
 public import CoreLean.WilsonLoop.Core.OperationUntreatedCosts
