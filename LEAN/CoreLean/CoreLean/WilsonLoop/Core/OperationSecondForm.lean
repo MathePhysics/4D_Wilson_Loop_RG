@@ -1,16 +1,18 @@
 module
 
+public import CoreLean.WilsonLoop.Core.DecayingForm
+public import CoreLean.WilsonLoop.Core.FieldDecayAtSites
 public import CoreLean.WilsonLoop.Core.OperationSecondPoint
 public import CoreLean.WilsonLoop.Core.FramedSourceFieldBounds
 public import CoreLean.WilsonLoop.Core.SmallSystems
 
 /-!
-# The field of the second link on every bond
+# The fields of the first two links on every bond
 
-Core, `prop:parameter-field`(iii), `prop:boundary-fields`, `prop:membership-operation`: the constraint field of the second field is small with a factor which is chosen before the thresholds, and so the field itself is small in the unit of each site, on all of `Y₂` and not only near its boundary.
+Core, `prop:parameter-field`(iii), `prop:boundary-fields`, `prop:membership-operation`: the constraint fields of the first two fields are small with a factor which is chosen before the thresholds, and so the fields themselves are small, and decay from the treated components, in the unit of each site, on all of `Y₂` and not only near its boundary.
 
 * `DomainSeq.spacingAt_mul_norm_AdF1_paramCubeField_le`: the bound of a field with parameters on every bond, in the gauge of its frame.
-* `forSmall_secondForm`: **the clause `second_form` of a family of points** at an argument of the first two links.
+* `forSmall_formDecay`: **the clause `form_decay` of a family of points** at an argument of the first two links.
 -/
 
 @[expose] public section
@@ -47,15 +49,18 @@ theorem DomainSeq.spacingAt_mul_norm_AdF1_paramCubeField_le {hG : G.LieInput} {C
 
 variable [CompactSpace G.carrier]
 
-/-- **The field of the second link is small in `Y₂`** (Core, `prop:parameter-field`(iii), `prop:membership-operation`): for every bound `ϑ` there is a factor `b₀`, which depends on `ϑ` and the numbers of the walks, such that for small couplings at every argument of the first two links whose constraint fields are small with the factor `b₀`, the field of the second link has its values in `𝔤^c` and is at most `ϑ` in the unit of the site, on the bonds of `Y₂` in the region of the link. The transformation of the first frame is at most `2` in the adjoint representation there. -/
-theorem forSmall_secondForm (B : OperationBase G) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) :
+/-- **The fields of the first two links are small and decay from the treated components** (Core, `prop:parameter-field`(iii), `lem:kept-anchors`(i), `prop:membership-operation`): for every bound `ϑ` there is a factor `b₀`, which depends on `ϑ` and the numbers of the walks, such that for small couplings at every argument of the first two links whose constraint fields are small with the factor `b₀`, the two fields have their values in `𝔤^c` and are at most `ϑ e^{-½δ₅d}` in the unit of the site, for the weighted distance `d` of the new sequence from the treated components. The transformation of the first frame is `1`, and that of the second frame is close to a real one on `Y₂`. -/
+theorem forSmall_formDecay (B : OperationBase G) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) :
     ∃ b₀ : OperationConstants G B → ℝ, (∀ K, 16 ≤ b₀ K) ∧ ∀ (ν : OperationConstants G B → LinkNumbers (N := N)) (Cs : OperationConstants G B → ℝ → ℝ) (K : OperationConstants G B) (Cb : ℝ) (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ →
       ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G) (D : S.t.1.label.ChainDomains) (m : S.LinkMaps) (ε t tΛ τ₀ : ℝ)
         (B₀ : FlowBase N C.toScales) (g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (𝔄 : Form1 N C.size) (u : S.A.TermPiecePoint) (s : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ), S.A.IsPieceStage D → 0 ≤ ε → 0 ≤ t → 0 ≤ tΛ →
-        S.IsLinkMaps fc D (ν K.sizeFree) ε t tΛ m → S.IsLinkPoint fc D (ν K.sizeFree) m (b₀ K) ε t tΛ τ₀ (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) B₀ g 𝔄 u s →
-        ∀ b ∈ bondsIn ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂ ∩ (S.t.1.label.chainOuterRegion (S.op n).toOperationParams S.ξ.treated ∩ S.t.1.label.linkSupport)),
-          (u.outerPieceArguments D s).form₂ b.1 b.2 ∈ G.lieC ∧ outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].spacingAt b.2 * ‖(u.outerPieceArguments D s).form₂ b.1 b.2‖ ≤ ϑ K := by
-  obtain ⟨X₀, hX₀⟩ : ∃ X₀ : OperationConstants G B → ℝ, X₀ = fun K ↦ 2 * (K.Wc.C₁₉ * (8 * summationC1 B.L (1 / 2) (K.Wc.δ / 4 / 2) * K.Wc.c₁₂)) := ⟨_, rfl⟩
+        S.IsLinkMaps fc D (ν K.sizeFree) ε t tΛ m → S.IsLinkPoint fc D (ν K.sizeFree) m (b₀ K) ε t tΛ τ₀ (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) B₀ g 𝔄 u s → u.F.gauge = 1 →
+        (S.A.h𝒳.chainNewSeq S.A.hL).IsDecayingForm G (S.A.h𝒳.chainNewSeq S.A.hL) ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃ ∩ (S.t.1.label.linkSupport ∪ S.t.1.label.treatedRegion S.ξ.treated)) (S.t.1.label.treatedRegion S.ξ.treated) (ϑ K) (S.A.E.label.θ / 4) (u.outerPieceArguments D s).form₃ ∧
+          outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].IsDecayingForm G (S.A.h𝒳.chainNewSeq S.A.hL) ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂ ∩ (S.t.1.label.linkSupport ∪ S.t.1.label.treatedRegion S.ξ.treated)) (S.t.1.label.treatedRegion S.ξ.treated) (ϑ K) (S.A.E.label.θ / 4) (u.outerPieceArguments D s).form₂ := by
+  obtain ⟨X₀, hX₀⟩ : ∃ X₀ : OperationConstants G B → ℝ, X₀ = fun K ↦ 2 * (siteDecayConst B.L K.Wc.C₁₉ (K.Wc.δ / 4) * K.Wc.c₁₂) := ⟨_, rfl⟩
+  have hX₀₀ (K : OperationConstants G B) : 0 ≤ X₀ K := by
+    rw [hX₀]
+    exact mul_nonneg (by norm_num) (mul_nonneg (siteDecayConst_nonneg B.L K.Wc.C₁₉_nonneg (K.Wc.δ / 4)) K.Wc.c₁₂_pos.le)
   refine ⟨fun K ↦ max 16 (X₀ K / ϑ K), fun K ↦ le_max_left _ _, fun ν Cs K Cb T f c ϖ hf h₁ h₂ h₃ ↦ ?_⟩
   obtain ⟨b₀, hb₀⟩ : ∃ b₀ : ℝ, b₀ = max 16 (X₀ K / ϑ K) := ⟨_, rfl⟩
   have hb₁ : 1 ≤ b₀ := hb₀ ▸ (by norm_num : (1 : ℝ) ≤ 16).trans (le_max_left _ _)
@@ -76,7 +81,7 @@ theorem forSmall_secondForm (B : OperationBase G) {ϑ : OperationConstants G B �
     linarith only [r₂]
   have hCs : 0 < |Cs K.sourceFree Cb| + 1 := by positivity
   have hf₀ : 0 < f := one_pos.trans_le hf
-  refine (forSmall_basic T (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ (div_pos hq₀ hCs) 8).mono fun a C hnum n S fc D m ε t tΛ τ₀ B₀ g 𝔄 u s hst hε ht htΛ hm L b hb ↦ ?_
+  refine (forSmall_basic T (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ (div_pos hq₀ hCs) 8).mono fun a C hnum n S fc D m ε t tΛ τ₀ B₀ g 𝔄 u s hst hε ht htΛ hm L hgF ↦ ?_
   obtain ⟨hpos, hsm, -, -, hR⟩ := hnum
   have hn : n ≤ C.k := S.t.1.label.ord_le
   obtain ⟨ς, hς⟩ : ∃ ς : ℝ, ς = Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n := ⟨_, rfl⟩
@@ -100,40 +105,50 @@ theorem forSmall_secondForm (B : OperationBase G) {ϑ : OperationConstants G B �
   obtain ⟨m₃, m₂, hsrc, hm₃, hm₂, -, hle⟩ := L.secondArgument.exists_le
   have hC₂₄ : 0 ≤ (ν K.sizeFree).C₂₄ * (C.M : ℝ) ^ 7 * ε := mul_nonneg (mul_nonneg (zero_le_one.trans (ν K.sizeFree).one_le.2.1) (by positivity)) hε
   have hout := hm.firstOutput τ₀ ς B₀ 𝔄 A' (u.outerPieceArguments D s) hA' (fun X hX hXY b' hb' ↦ L.secondArgument.cutReference_eq X hX hXY b' hb') m₃ hm₃ hsrc (by linarith only [hle, hm₂, ht, htΛ, hC₂₄]) (hςq.trans hq₁)
-  -- the site
-  obtain ⟨-, -, hY₃, -, -, -, -⟩ := (S.isPieceGeometry (hR n hn)).outerStageDomains (D := D) hst
-  obtain ⟨hx₂, hx₁⟩ : b.2 ∈ (C.pi n S.t.1.label.ord_le).unionSites D.Y₂ ∧ b.2 ∈ S.t.1.label.chainOuterRegion (S.op n).toOperationParams S.ξ.treated ∩ S.t.1.label.linkSupport := mem_inter.1 (mem_bondsIn.1 hb).1
-  have hxW : b.2 ∈ S.t.1.label.linkSupport ∪ S.t.1.label.treatedRegion S.ξ.treated := mem_union_left _ (mem_inter.1 hx₁).2
-  have hxs : b.2 ∈ (C.pi n S.t.1.label.ord_le).unionSites (Cubes.shrink 1 D.Y₃) ∩ (S.t.1.label.linkSupport ∪ S.t.1.label.treatedRegion S.ξ.treated) := mem_inter.2 ⟨CubeGrid.unionSites_mono (CubeGrid.enlargeSites_unionSites_subset_iff.1 hY₃) hx₂, hxW⟩
-  have hxY : b.2 ∈ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).Y := mem_inter.2 ⟨hY₃ (CubeGrid.subset_enlargeSites _ 1 _ hx₂), hxW⟩
   have hsK : K₁ * (ς + K₁ * ς) ≤ 1 / 4 := by
     have r₁ : K₁ * (1 + K₁) * ς ≤ K₁ * (1 + K₁) * q := mul_le_mul_of_nonneg_left hςq (by positivity)
     linarith only [r₁, hq₂, show K₁ * (ς + K₁ * ς) = K₁ * (1 + K₁) * ς by ring]
   rw [hK₁] at hsK
-  -- the field
-  obtain ⟨F, hF⟩ : ∃ F : PairFrame N C.size, F = (u.pieceFrames D s).first := ⟨_, rfl⟩
-  obtain ⟨H, hH⟩ : ∃ H : Form1 N C.size, H = (u.outerPieceArguments D s).form₂ := ⟨_, rfl⟩
   have hsup : S.A.E.IsSupplied K.Wc K.γw := S.hE
-  have hAd : ‖H b.1 b.2‖ ≤ 2 * ‖AdF1 F.gauge⁻¹ H b.1 b.2‖ := by
-    have r₁ : H b.1 b.2 = Ad (F.gauge b.2) (AdF1 F.gauge⁻¹ H b.1 b.2) := by rw [AdF1, Pi.inv_apply, ← Ad_mul, mul_inv_cancel, Ad_one]
-    have r₂ : F.gauge = m.firstGauge D B₀ 𝔄 (u.outerPieceArguments D s).form₃ := hF ▸ L.frame_gauge
-    have r₃ : ‖Ad (F.gauge b.2) (AdF1 F.gauge⁻¹ H b.1 b.2)‖ ≤ 2 * ‖AdF1 F.gauge⁻¹ H b.1 b.2‖ := by
-      rw [r₂]
-      exact (hout.isFirstFrame.norm_Ad_le hxs (hout.norm_gauge_sub_one_le b.2 hxY) hsK _).1
-    exact (congrArg norm r₁).trans_le r₃
-  obtain ⟨hdef, hdata⟩ := L.second b₀ hb₁ le_rfl
-  have hfield : outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].spacingAt b.2 * ‖AdF1 F.gauge⁻¹ H b.1 b.2‖ ≤ S.A.E.outer.C₁₉ * (8 * summationC1 C.L (1 / 2) (S.A.E.outer.θ / 2) * (S.A.E.outer.c₁₂ / b₀)) := by
-    rw [hH, hF]
-    exact DomainSeq.spacingAt_mul_norm_AdF1_paramCubeField_le (E := S.A.E.outer) hdef.of_shrink hb₁ hdata b.1 b.2
-  rw [hsup.outer.C₁₉_eq, hsup.outer.θ_eq, hsup.outer.c₁₂_eq, S.hCL] at hfield
-  refine ⟨L.second_mem b.1 b.2, ?_⟩
-  rw [← hH]
-  have hX : 2 * (K.Wc.C₁₉ * (8 * summationC1 B.L (1 / 2) (K.Wc.δ / 4 / 2) * (K.Wc.c₁₂ / b₀))) = X₀ K / b₀ := by
+  have hX : 2 * (siteDecayConst B.L K.Wc.C₁₉ (K.Wc.δ / 4) * (K.Wc.c₁₂ / b₀)) = X₀ K / b₀ := by
     rw [hX₀]
     ring
-  have hsp : 0 ≤ outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].spacingAt b.2 := (C.toScales.spacing_pos _).le
-  have r₄ : outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].spacingAt b.2 * ‖H b.1 b.2‖ ≤ outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].spacingAt b.2 * (2 * ‖AdF1 F.gauge⁻¹ H b.1 b.2‖) := mul_le_mul_of_nonneg_left hAd hsp
-  linarith only [r₄, hfield, hX, hb₂]
+  have hY₀ : 0 ≤ siteDecayConst B.L K.Wc.C₁₉ (K.Wc.δ / 4) * (K.Wc.c₁₂ / b₀) := mul_nonneg (siteDecayConst_nonneg B.L K.Wc.C₁₉_nonneg (K.Wc.δ / 4)) (div_nonneg K.Wc.c₁₂_pos.le (zero_le_one.trans hb₁))
+  refine ⟨fun b hb ↦ ⟨L.first_mem b.1 b.2, fun r hr ↦ ?_⟩, fun b hb ↦ ⟨L.second_mem b.1 b.2, fun r hr ↦ ?_⟩⟩
+  · -- the first field, whose frame has the transformation `1`
+    obtain ⟨hdef, hdata⟩ := L.first b₀ hb₁ le_rfl
+    have hfield : (S.A.h𝒳.chainNewSeq S.A.hL).spacingAt b.2 * ‖AdF1 u.F.gauge⁻¹ (u.outerPieceArguments D s).form₃ b.1 b.2‖ ≤ siteDecayConst C.L S.A.E.new.C₁₉ S.A.E.new.θ * (S.A.E.new.c₁₂ / b₀) * Real.exp (-(S.A.E.new.θ / 4 * r)) :=
+      AreSmallOld.spacingAt_mul_norm_firstField_le (h𝒳 := S.A.h𝒳) (hL := S.A.hL) hdef.of_shrink hb₁ hdata b.1 b.2 hr
+    have hAd : AdF1 u.F.gauge⁻¹ (u.outerPieceArguments D s).form₃ b.1 b.2 = (u.outerPieceArguments D s).form₃ b.1 b.2 := by
+      rw [hgF, inv_one, AdF1, Pi.one_apply, Ad_one]
+    rw [hAd, hsup.new.C₁₉_eq, hsup.new.θ_eq, hsup.new.c₁₂_eq, S.hCL] at hfield
+    rw [hsup.label.θ_eq]
+    exact hfield.trans (mul_le_mul_of_nonneg_right (by linarith only [hX, hb₂, hY₀]) (Real.exp_nonneg _))
+  · -- the second field
+    obtain ⟨-, -, hY₃, -, -, -, -⟩ := (S.isPieceGeometry (hR n hn)).outerStageDomains (D := D) hst
+    obtain ⟨hx₂, hxW⟩ : b.2 ∈ (C.pi n S.t.1.label.ord_le).unionSites D.Y₂ ∧ b.2 ∈ S.t.1.label.linkSupport ∪ S.t.1.label.treatedRegion S.ξ.treated := mem_inter.1 (mem_bondsIn.1 hb).1
+    have hxs : b.2 ∈ (C.pi n S.t.1.label.ord_le).unionSites (Cubes.shrink 1 D.Y₃) ∩ (S.t.1.label.linkSupport ∪ S.t.1.label.treatedRegion S.ξ.treated) := mem_inter.2 ⟨CubeGrid.unionSites_mono (CubeGrid.enlargeSites_unionSites_subset_iff.1 hY₃) hx₂, hxW⟩
+    have hxY : b.2 ∈ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).Y := mem_inter.2 ⟨hY₃ (CubeGrid.subset_enlargeSites _ 1 _ hx₂), hxW⟩
+    obtain ⟨F, hF⟩ : ∃ F : PairFrame N C.size, F = (u.pieceFrames D s).first := ⟨_, rfl⟩
+    obtain ⟨H, hH⟩ : ∃ H : Form1 N C.size, H = (u.outerPieceArguments D s).form₂ := ⟨_, rfl⟩
+    have hAd : ‖H b.1 b.2‖ ≤ 2 * ‖AdF1 F.gauge⁻¹ H b.1 b.2‖ := by
+      have r₁ : H b.1 b.2 = Ad (F.gauge b.2) (AdF1 F.gauge⁻¹ H b.1 b.2) := by rw [AdF1, Pi.inv_apply, ← Ad_mul, mul_inv_cancel, Ad_one]
+      have r₂ : F.gauge = m.firstGauge D B₀ 𝔄 (u.outerPieceArguments D s).form₃ := hF ▸ L.frame_gauge
+      have r₃ : ‖Ad (F.gauge b.2) (AdF1 F.gauge⁻¹ H b.1 b.2)‖ ≤ 2 * ‖AdF1 F.gauge⁻¹ H b.1 b.2‖ := by
+        rw [r₂]
+        exact (hout.isFirstFrame.norm_Ad_le hxs (hout.norm_gauge_sub_one_le b.2 hxY) hsK _).1
+      exact (congrArg norm r₁).trans_le r₃
+    obtain ⟨hdef, hdata⟩ := L.second b₀ hb₁ le_rfl
+    have hfield : outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].spacingAt b.2 * ‖AdF1 F.gauge⁻¹ H b.1 b.2‖ ≤ siteDecayConst C.L S.A.E.outer.C₁₉ S.A.E.outer.θ * (S.A.E.outer.c₁₂ / b₀) * Real.exp (-(S.A.E.outer.θ / 4 * r)) := by
+      rw [hH, hF]
+      exact AreSmallOld.spacingAt_mul_norm_secondField_le (h𝒳 := S.A.h𝒳) (hL := S.A.hL) hdef.of_shrink hb₁ hdata b.1 b.2 hr
+    rw [hsup.outer.C₁₉_eq, hsup.outer.θ_eq, hsup.outer.c₁₂_eq, S.hCL] at hfield
+    rw [hsup.label.θ_eq, ← hH]
+    have hsp : 0 ≤ outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].spacingAt b.2 := (C.toScales.spacing_pos _).le
+    have r₄ : outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].spacingAt b.2 * ‖H b.1 b.2‖ ≤ outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].spacingAt b.2 * (2 * ‖AdF1 F.gauge⁻¹ H b.1 b.2‖) := mul_le_mul_of_nonneg_left hAd hsp
+    have r₅ : X₀ K / b₀ * Real.exp (-(K.Wc.δ / 4 / 4 * r)) ≤ ϑ K * Real.exp (-(K.Wc.δ / 4 / 4 * r)) := mul_le_mul_of_nonneg_right hb₂ (Real.exp_nonneg _)
+    rw [← hX] at r₅
+    linarith only [r₄, hfield, r₅]
 
 end CoreLean.WilsonLoop
 

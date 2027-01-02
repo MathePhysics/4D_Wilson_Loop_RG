@@ -142,7 +142,7 @@ theorem forSmall_isThirdFamily [ConnectedSpace G.carrier] (B : OperationBase G) 
   have hϑ₂ : ϑ K / 2 < ϑ K := half_lt_self (hϑ K).1
   have hreal := gc n S (haS.trans_le hac') 𝒟 Yp fc p Pz Fz Λ v t tΛ τ₀ hP fun D hD σ₀ hσ₀ ↦ (hJ D hD σ₀ hσ₀ 0 hI₀).1.mono fun q hq ↦ hq.1
   obtain ⟨hdata, hdataR⟩ := gd n S (haS.trans_le had') 𝒟 Yp fc p Pz Fz Λ v t tΛ τ₀ hP fun D hD σ hσ y hy ↦
-    ⟨(hC D hD σ hσ y hy).2.1, fun b hb ↦ ((hC D hD σ hσ y hy).2.2.1 b hb).trans hϑ₂.le, (hJ D hD σ hσ y hy).1.mono fun q hq ↦ hq.2, (hJ D hD σ hσ y hy).2⟩
+    ⟨(hC D hD σ hσ y hy).2.1, fun b hb ↦ ((hC D hD σ hσ y hy).2.2.1.le hb).trans hϑ₂.le, (hJ D hD σ hσ y hy).1.mono fun q hq ↦ hq.2, (hJ D hD σ hσ y hy).2⟩
   exact
     { chain := fun y hy ↦ ⟨hgeo, hκ, hArg.pairFunction, fun D hD s hs ↦ (hframe D hD y hy).self_of_nhds s hs (hC D hD s hs y hy).1⟩
       chain_real := fun s hs ↦ by
@@ -169,10 +169,16 @@ theorem forSmall_isThirdFamily [ConnectedSpace G.carrier] (B : OperationBase G) 
           AnalyticAt.comp_of_eq (g := fun q : (Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) × ℂ ↦ ((v q.2).outerPieceArguments D q.1).form₁ μ x) (f := fun z : ℂ ↦ (pieceParameterLine s z, z)) (x := (y : ℂ) * Complex.I) ((hJ D hD _ hσ y hy).2 μ x) (hlineA s _) rfl
         have hle : ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ b ∈ bondsIn ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂ ∩ (S.t.1.label.chainOuterRegion (S.op n).toOperationParams S.ξ.treated ∩ S.t.1.label.linkSupport)), S.t.1.label.toDomainSeq.spacingAt b.2 * ‖((v z).outerPieceArguments D (pieceParameterLine s z)).form₁ b.1 b.2‖ ≤ ϑ K := (eventually_all_finset _).2 fun b hb ↦ by
           have hcont : ContinuousAt (fun z : ℂ ↦ S.t.1.label.toDomainSeq.spacingAt b.2 * ‖((v z).outerPieceArguments D (pieceParameterLine s z)).form₁ b.1 b.2‖) ((y : ℂ) * Complex.I) := continuousAt_const.mul (hana b.1 b.2).continuousAt.norm
-          exact (hcont.eventually_lt continuousAt_const (((hC D hD _ hσ y hy).2.2.1 b hb).trans_lt hϑ₂)).mono fun z hz ↦ hz.le
+          exact (hcont.eventually_lt continuousAt_const (((hC D hD _ hσ y hy).2.2.1.le hb).trans_lt hϑ₂)).mono fun z hz ↦ hz.le
         refine ⟨fun b _ ↦ hana b.1 b.2, ?_⟩
         filter_upwards [(hlineT s _).eventually (hJ D hD _ hσ y hy).1, hle] with z hz₁ hz₂ b hb
         exact ⟨hz₁.2 b.1 b.2, hz₂ b hb⟩
+      form_decay := fun D hD s hs y hy ↦ by
+        have hsup : S.A.E.IsSupplied K.Wc K.γw := S.hE
+        have hθ₀ : 0 ≤ S.A.E.label.θ / 4 := by
+          rw [hsup.label.θ_eq]
+          exact div_nonneg (div_nonneg K.Wc.δ_pos.le (by norm_num)) (by norm_num)
+        exact (hC D hD _ (pieceParameterLine_mem_ball hs hy) y hy).2.2.1.mono Subset.rfl (half_pos (hϑ K).1).le hϑ₂.le hθ₀ le_rfl
       profile := fun D hD s hs y hy x hx hx₁ hx₂ ↦ by
         have h := (hC D hD _ (pieceParameterLine_mem_ball hs hy) y hy).2.2.2 x hx hx₁ hx₂
         rw [← hvf Complex.I] at h

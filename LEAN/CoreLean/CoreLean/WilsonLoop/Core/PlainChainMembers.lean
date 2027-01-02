@@ -72,13 +72,14 @@ theorem DomainSeq.exists_isAverageFamily_of_isFamilyMoveOn [NeZero N] (hr : G.Is
 
 variable [NeZero N] [ConnectedSpace G.carrier] {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {Kd : BackgroundFieldNumbers}
 
-/-- **One link without chain field for a family** (Core, `def:plain-chain`, `prop:chain-membership`(iii)): there are `c > 0`, `ϱ`, and `A ≥ 1`, depending on the numbers of the minimisers only, with the following property. Let `Z` be the centre at the data which are the averages of `E` on the inner bonds and those of `F` on the outer ones, regular with the constant `0 < ε ≤ c`. Let the averages of `U(z)` be near those of `E` at the inner bonds and those of `X(z)` near those of `F` at the outer ones, both with the bound `η ≤ ε/18`. Then the configurations of the link are moved configurations of the field of `Z` with the bounds `Aη`, and their averages are near those of this field with the bound `Aη`. -/
+/-- **One link without chain field for a family** (Core, `def:plain-chain`, `prop:chain-membership`(iii)): there are `c > 0`, `ϱ`, and `A ≥ 1`, depending on the numbers of the minimisers only, with the following property. Let `Z` be the centre at the data which are the averages of `E` on the inner bonds and those of `F` on the outer ones, regular with the constant `0 < ε ≤ c`. Let the averages of `U(z)` be near those of `E` at the inner bonds and those of `X(z)` near those of `F` at the outer ones, both with the bound `η ≤ ε/18`. Then the data of the link are moves of those of `Z` by at most `η`, its configurations are moved configurations of the field of `Z` with the bounds `Aη`, and their averages are near those of this field with the bound `Aη`. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_averageFamily_link (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
     ∃ c ϱ A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {S : Scales}, 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}, K.Fits D → ϱ ≤ ((R * S.L ^ e : ℕ) : ℝ) → L * K.R₂ * K.M₁ ≤ S.L ^ e → 27 ≤ R → ∀ {heM₁ : K.eM₁ ≤ S.mT + S.k} (W : D.Support K.eM₁ heM₁ K.R₂) {ε : ℝ}, 0 < ε → ε ≤ c →
       ∀ {e₀ R₀ : ℕ} {he₀ : e₀ ≤ S.mT} [NeZero R₀] {D₀ : DomainSeq S e₀ he₀ R₀} {E F : GField G S.size} {Z : MinimiserCentre G S}, IsRegularData hr D W.sites Z.data ε → D.IsCentreAt hr hG W.sites K.a₀v K.a₁v Kd ε Z.data Z → Z.data = D₀.realLinkData hr (Data.averages hr E) F →
       ∀ {e₁ R₁ e₂ R₂ : ℕ} {he₁ : e₁ ≤ S.mT} {he₂ : e₂ ≤ S.mT} {D₁ : DomainSeq S e₁ he₁ R₁} {D₂ : DomainSeq S e₂ he₂ R₂} {T₁ T₂ : Finset (Site S.size)} {U X : ℂ → Config N S.size} {η : ℝ}, 0 ≤ η → 18 * η ≤ ε → D₁.IsAverageFamily hr E U η T₁ → D₂.IsAverageFamily hr F X η T₂ →
       (∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ S.bondsWithin i hi W.sites → b ∈ D₀.layerBonds i hi → b ∈ S.bondsMeeting i hi (D₁.Ω i) ∧ S.bondCells hi b ⊆ T₁) →
       (∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ S.bondsWithin i hi W.sites → b ∉ D₀.layerBonds i hi → b ∈ S.bondsMeeting i hi (D₂.Ω i) ∧ S.bondCells hi b ⊆ T₂) →
+      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ S.k), G.IsMoveOn (D.layerBonds i hi ∩ S.bondsWithin i hi W.sites) (Z.data.toComplex i) η (D₀.linkData (S.complexAverages (U (y * Complex.I))) 0 (X (y * Complex.I)) i)) ∧
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, D.IsMovedConfig Z.field (A * η) (A * η) (D₀.linkMinimiser D hG W.sites Z (S.complexAverages (U (y * Complex.I))) 0 (X (y * Complex.I)))) ∧
       D.IsAverageFamily hr Z.field (fun z ↦ D₀.linkMinimiser D hG W.sites Z (S.complexAverages (U z)) 0 (X z)) (A * η) W.sites := by
   obtain ⟨c, ϱ, A, hc, hA, H⟩ := hK.exists_linkStep_family hS
@@ -118,9 +119,9 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_averageFamily_link (hK : K.IsMi
       rw [(ho₀ i hi b hb₀).2]
       exact h₂ i hi b g₁ g₂
   obtain ⟨h₁, h₂, h₃⟩ := H hmT hD hϱ hMe hR W hε hεc hreg hZ hη hηε (V := fun z ↦ D₀.linkData (S.complexAverages (U z)) 0 (X z)) k₁ k₂ k₃
-  exact ⟨h₁, fun y hy i hi b hb hbW ↦ (h₂ y hy i hi b hb hbW).1, fun y hy i hi b hb hbW ↦ (h₂ y hy i hi b hb hbW).2, h₃⟩
+  exact ⟨k₁, h₁, fun y hy i hi b hb hbW ↦ (h₂ y hy i hi b hb hbW).1, fun y hy i hi b hb hbW ↦ (h₂ y hy i hi b hb hbW).2, h₃⟩
 
-/-- **The plain chain over a family** (Core, `def:plain-chain`, `prop:chain-membership`(iii)): there are `c > 0`, `ϱ`, and `A ≥ 1`, depending on the numbers of the minimisers only, with the following property. Let the data of the three links of the plain chain over the base of `Z` be regular with the constant `0 < ε ≤ c`, and let the configurations `U(z)` be a family of moves of the base on the support of the first link with a constant `ρ`, `Aρ ≤ ε`. Then the third configuration of the plain chain at the centre is regular with the constant `Aε`, those at `U(z)` are moved configurations of it with the bounds `Aρ`, and their averages are near its averages with the bound `Aρ`. -/
+/-- **The plain chain over a family** (Core, `def:plain-chain`, `prop:chain-membership`(iii)): there are `c > 0`, `ϱ`, and `A ≥ 1`, depending on the numbers of the minimisers only, with the following property. Let the data of the three links of the plain chain over the base of `Z` be regular with the constant `0 < ε ≤ c`, and let the configurations `U(z)` be a family of moves of the base on the support of the first link with a constant `ρ`, `Aρ ≤ ε`. Then the third configuration of the plain chain at the centre is regular with the constant `Aε`, those at `U(z)` are moved configurations of it with the bounds `Aρ`, and their averages are near its averages with the bound `Aρ`. The data of the three links at `U(z)` are moves of those of the centres by at most `Aρ`. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_plainChain_members (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
     ∃ c ϱ A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C : CubeSystem⦄ ⦃𝔫 : StageNumbers C G⦄, 𝔫.MinimiserSetting K hr hG eMc →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃P : OperationParams⦄ ⦃ξ : ℓ.RChoice⦄ (h𝒳 : ℓ.AreSmallOld P ξ.treated) (hL : 28 ≤ C.L) ⦃Y : ℓ.ChainDomains⦄ ⦃Y' : Finset (Site C.size)⦄,
@@ -137,7 +138,10 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_plainChain_members (hK : K.IsMi
       ∀ ⦃U : ℂ → Config N C.size⦄ ⦃U₀ : GField G C.size⦄ ⦃A₀ : ℂ → Form1 N C.size⦄ ⦃ρ : ℝ⦄, 0 ≤ ρ → A * ρ ≤ ε → restrict W₃ U₀ = restrict W₃ Z.base → (h𝒳.chainNewSeq hL).IsFamilyMoveOn G ρ W₃ U₀ A₀ (fun _ ↦ 0) (fun _ _ ↦ 1) U →
         restrict W₁ Zp.field₁ ∈ regularFields (ℓ.labelSeqOn 𝔟 Y.Y₁) W₁ 𝔟.hG (A * ε) ∧
         (∀ y ∈ Set.Icc (-1 : ℝ) 1, (ℓ.labelSeqOn 𝔟 Y.Y₁).IsMovedConfig Zp.field₁ (A * ρ) (A * ρ) (h𝒳.plainThird hL 𝔟 Y Zp (U (y * Complex.I)))) ∧
-        (ℓ.labelSeqOn 𝔟 Y.Y₁).IsAverageFamily 𝔟.hr Zp.field₁ (fun z ↦ h𝒳.plainThird hL 𝔟 Y Zp (U z)) (A * ρ) W₁ := by
+        (ℓ.labelSeqOn 𝔟 Y.Y₁).IsAverageFamily 𝔟.hr Zp.field₁ (fun z ↦ h𝒳.plainThird hL 𝔟 Y Zp (U z)) (A * ρ) W₁ ∧
+        (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), G.IsMoveOn ((h𝒳.newSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y.Y₃)).layerBonds i hi ∩ C.bondsWithin i hi W₃) (((h𝒳.chainNewSeq hL).plainCentre 𝔟.hr Zp.base Zp.base Zp.field₃ Zp.radius Zp.bound).data.toComplex i) (A * ρ) ((h𝒳.chainNewSeq hL).linkData (C.complexAverages (U (y * Complex.I))) 0 (U (y * Complex.I)) i)) ∧
+        (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), G.IsMoveOn ((h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y.Y₂)).layerBonds i hi ∩ C.bondsWithin i hi W₂) ((outerSeq[h𝒳, hL, 𝔟].plainCentre 𝔟.hr Zp.base Zp.field₃ Zp.field₂ Zp.radius Zp.bound).data.toComplex i) (A * ρ) (outerSeq[h𝒳, hL, 𝔟].linkData (C.complexAverages (U (y * Complex.I))) 0 (h𝒳.plainFirst hL 𝔟 Y Zp (U (y * Complex.I))) i)) ∧
+        (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), G.IsMoveOn ((ℓ.labelSeqOn 𝔟 Y.Y₁).layerBonds i hi ∩ C.bondsWithin i hi W₁) ((ℓ.toDomainSeq.plainCentre 𝔟.hr Zp.base Zp.field₂ Zp.field₁ Zp.radius Zp.bound).data.toComplex i) (A * ρ) (ℓ.toDomainSeq.linkData (C.complexAverages (U (y * Complex.I))) 0 (h𝒳.plainSecond hL 𝔟 Y Zp (U (y * Complex.I))) i)) := by
   obtain ⟨c₁, ϱ, A₁, hc₁, hA₁, H₁⟩ := hK.exists_averageFamily_link hS
   obtain ⟨c₂, A₂, hc₂, hA₂, H₂⟩ := DomainSeq.exists_isAverageFamily_of_isFamilyMoveOn (N := N) (G := G) hr hG L
   have hB₃ : 0 < K.B₃ := K.B₃_pos
@@ -204,18 +208,20 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_plainChain_members (hK : K.IsMi
   have f₀ : (h𝒳.chainNewSeq hL).IsAverageFamily 𝔫.cubeTest.hr Z.base U (A₂ * ρ) W₃.sites :=
     H₂ rfl C.two_le_mT C.two_mul_L_le_mul_pow_eM hρ (by linarith only [hρA, hρε, hεc.trans ((min_le_right _ _).trans (min_le_left _ _))]) hU₀ hfam
   -- the three links
-  obtain ⟨-, f₃⟩ := H₁ C.two_le_mT (hfit _) hϱ' hMc le_rfl W₃ hε hεc₁ hreg₃ v₃ rfl hθ₀ (by linarith only [g₁, g₂, g₃, g₄, hρε]) f₀ f₀ (fun i hi b hb hbW _ ↦ hlayer _ W₃ subset_rfl hΩ₃ i hi b hb hbW) (fun i hi b hb hbW _ ↦ hlayer _ W₃ subset_rfl hΩ₃ i hi b hb hbW)
-  obtain ⟨-, f₂⟩ := H₁ C.two_le_mT (hfit _) hϱ' hMc le_rfl W₂ hε hεc₁ hreg₂ v₂ rfl hθ₁ (by linarith only [g₂, g₃, g₄, hρε]) (f₀.mono g₁) f₃ (fun i hi b hb hbW _ ↦ hlayer _ W₂ hX₂₃ (fun j ↦ (AreSmallOld.outerSeqOn_Ω_subset_newSeqOn_Ω hY₂₃ j).trans (hΩ₃ j)) i hi b hb hbW)
+  obtain ⟨d₃, -, f₃⟩ := H₁ C.two_le_mT (hfit _) hϱ' hMc le_rfl W₃ hε hεc₁ hreg₃ v₃ rfl hθ₀ (by linarith only [g₁, g₂, g₃, g₄, hρε]) f₀ f₀ (fun i hi b hb hbW _ ↦ hlayer _ W₃ subset_rfl hΩ₃ i hi b hb hbW) (fun i hi b hb hbW _ ↦ hlayer _ W₃ subset_rfl hΩ₃ i hi b hb hbW)
+  obtain ⟨d₂, -, f₂⟩ := H₁ C.two_le_mT (hfit _) hϱ' hMc le_rfl W₂ hε hεc₁ hreg₂ v₂ rfl hθ₁ (by linarith only [g₂, g₃, g₄, hρε]) (f₀.mono g₁) f₃ (fun i hi b hb hbW _ ↦ hlayer _ W₂ hX₂₃ (fun j ↦ (AreSmallOld.outerSeqOn_Ω_subset_newSeqOn_Ω hY₂₃ j).trans (hΩ₃ j)) i hi b hb hbW)
     (fun i hi b hb hbW hb₀ ↦ ⟨hmeet (hout₂ i hi b hb hbW hb₀).2, (hout₂ i hi b hb hbW hb₀).1⟩)
-  obtain ⟨m₁, f₁⟩ := H₁ C.two_le_mT (hfit _) hϱ' hMc le_rfl W₁ hε hεc₁ hreg₁ v₁ rfl hθ₂ (by linarith only [g₃, g₄, hρε]) (f₀.mono (g₁.trans g₂)) f₂ (fun i hi b hb hbW _ ↦ hlayer _ W₁ hX₁₃ (fun j ↦ (h𝒳.labelSeqOn_Ω_subset_newSeqOn (hL := hL) (hY₁₂.trans hY₂₃) j).trans (hΩ₃ j)) i hi b hb hbW)
+  obtain ⟨d₁, m₁, f₁⟩ := H₁ C.two_le_mT (hfit _) hϱ' hMc le_rfl W₁ hε hεc₁ hreg₁ v₁ rfl hθ₂ (by linarith only [g₃, g₄, hρε]) (f₀.mono (g₁.trans g₂)) f₂ (fun i hi b hb hbW _ ↦ hlayer _ W₁ hX₁₃ (fun j ↦ (h𝒳.labelSeqOn_Ω_subset_newSeqOn (hL := hL) (hY₁₂.trans hY₂₃) j).trans (hΩ₃ j)) i hi b hb hbW)
     (fun i hi b hb hbW hb₀ ↦ ⟨hmeet (hout₁ i hi b hb hbW hb₀).2, (hout₁ i hi b hb hbW hb₀).1⟩)
   have r₁ : restrict W₁.sites (h𝒳.plainChainCentre hL 𝔫.toBoundaryParams Kd ε Y Z).field₁ ∈ regularFields (ℓ.labelSeqOn 𝔫.toBoundaryParams Y.Y₁) W₁.sites 𝔫.cubeTest.hG (A * ε) := by
     have h := v₁.restrict_field
     refine h ▸ regularFields_mono (mul_le_mul_of_nonneg_right (by linarith only [hA, hp₃]) hε.le) ((hK.minimiserHyp (hfit _) W₁).toMinimiserUniquenessHyp.axialMinimiser_mem_regularFields _ hε.le (Kd.le_of_Cd'_mul_le hε.le hCdε) hreg₁)
-  rw [hW₃] at f₃ f₂ f₁ m₁
-  rw [hW₂] at f₂ f₁ m₁
-  rw [hW₁] at f₁ m₁ r₁
-  exact ⟨r₁, fun y hy ↦ (m₁ y hy).mono g₅ g₅, f₁.mono g₅⟩
+  rw [hW₃] at d₃ f₃ d₂ f₂ d₁ f₁ m₁
+  rw [hW₂] at d₂ f₂ d₁ f₁ m₁
+  rw [hW₁] at d₁ f₁ m₁ r₁
+  have g₆ : A₁ * (A₁ * (A₂ * ρ)) ≤ A * ρ := g₃.trans g₅
+  have g₇ : A₁ * (A₂ * ρ) ≤ A * ρ := g₂.trans g₆
+  exact ⟨r₁, fun y hy ↦ (m₁ y hy).mono g₅ g₅, f₁.mono g₅, fun y hy i hi ↦ (d₃ y hy i hi).mono subset_rfl (g₁.trans g₇), fun y hy i hi ↦ (d₂ y hy i hi).mono subset_rfl g₇, fun y hy i hi ↦ (d₁ y hy i hi).mono subset_rfl g₆⟩
 
 end CoreLean.WilsonLoop
 

@@ -31,15 +31,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 variable [CompactSpace G.carrier] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {Kd : BackgroundFieldNumbers}
 
 omit [NeZero N] [CompactSpace G.carrier] in
-/-- A decaying form on a smaller set, with a larger number and a smaller rate. -/
-theorem DomainSeq.IsDecayingForm.mono {S : Scales} {e e₀ R R₀ : ℕ} {he : e ≤ S.mT} {he₀ : e₀ ≤ S.mT} [NeZero R₀] {D : DomainSeq S e he R} {D₀ : DomainSeq S e₀ he₀ R₀} {E E' T : Finset (Site S.size)} {A A' γ γ' : ℝ} {H : Form1 N S.size} (h : D.IsDecayingForm G D₀ E T A γ H) (hE : E' ⊆ E) (hA : 0 ≤ A) (hA' : A ≤ A') (hγ : 0 ≤ γ') (hγ' : γ' ≤ γ) :
-    D.IsDecayingForm G D₀ E' T A' γ' H := by
-  intro b hb
-  obtain ⟨h₁, h₂⟩ := h b (bondsIn_mono hE hb)
-  refine ⟨h₁, fun r hr ↦ (h₂ (max r 0) fun v hv ↦ max_le (hr v hv) (D₀.siteDist_nonneg b.2 v)).trans (mul_le_mul hA' (Real.exp_le_exp.2 (neg_le_neg ?_)) (Real.exp_pos _).le (hA.trans hA'))⟩
-  exact (mul_le_mul_of_nonneg_left (le_max_left r 0) hγ).trans (mul_le_mul_of_nonneg_right hγ' (le_max_right r 0))
-
-omit [NeZero N] [CompactSpace G.carrier] in
 /-- A decaying move on a smaller set, between configurations which agree there with the given ones. -/
 theorem DomainSeq.IsDecayingMove.congr {S : Scales} {e e₀ R R₀ : ℕ} {he : e ≤ S.mT} {he₀ : e₀ ≤ S.mT} [NeZero R₀] {D : DomainSeq S e he R} {D₀ : DomainSeq S e₀ he₀ R₀} {E E' T : Finset (Site S.size)} {A γ : ℝ} {V V' U U' : Config N S.size} {F : Form1 N S.size} {w : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} (h : D.IsDecayingMove G D₀ E T A γ V F w U) (hE : E' ⊆ E) (hV : EqOnBondsIn E' V V') (hU : EqOnBondsIn E' U U') :
     D.IsDecayingMove G D₀ E' T A γ V' F w U' := by
@@ -96,7 +87,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_plainChain_comparison [Connecte
       (∀ x ∈ Y₃ \ Λ, D₃.cellGauge (fun x ↦ (h₃ x : (Matrix (Fin N) (Fin N) ℂ)ˣ)⁻¹) x = 1) → (∀ x ∈ Y₂ \ Λ, D₂.cellGauge (fun x ↦ (h₂ x : (Matrix (Fin N) (Fin N) ℂ)ˣ)⁻¹) x = 1) →
       -- the configuration of the pair, and the fields of the chain
       (∃ (V₀ : GField G C.size) (A₀ : Form1 N C.size) (k₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ), N₃.IsLayerMove G W₃ V₀.toConfig (fun _ ↦ θ) A₀ k₀ I.config ∧ N₃.PlaqDevLE W₃ θ V₀) →
-      N₃.IsDecayingForm G N₃ W₃ T θ γ I.form₃ → N₂.IsDecayingForm G N₃ (W₃ \ Λ) T θ γ I.form₂ → N₁.IsDecayingForm G N₃ (W₂ \ Λ) T θ γ I.form₁ →
+      N₃.IsDecayingForm G N₃ W₃ T θ γ I.form₃ → N₂.IsDecayingForm G N₃ ((W₃ \ Λ) ∩ Y₂) T θ γ I.form₂ → N₁.IsDecayingForm G N₃ (W₂ \ Λ) T θ γ I.form₁ →
       ∃ (H : Form1 N C.size) (ω : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ), D₁.IsDecayingMove G N₃ W₁ T Kc (γ / 8) (h𝒳.plainThird hL 𝔟 J Zp I.config) H ω (h𝒳.thirdConfig 𝔟 hL ℓ.linkSupport J.Y₁ Y₂ Y₃ Za I) := by
   obtain ⟨δ, C₀, C₀', ϱ₁, c₁, hδ, hC₀, hC₀', hc₁, hchart⟩ := hK.exists_plainOperationCharts hS
   obtain ⟨c₂, A, ϱ₂, hc₂, hA, heval⟩ := hK.exists_plainOperationEvaluation hS
@@ -251,10 +242,11 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_plainChain_comparison [Connecte
   -- the second link
   obtain ⟨Q₃, ω₃, d₃⟩ := step₃
   rw [← hA₃] at d₃
-  obtain ⟨E₂, hE₂⟩ : ∃ E₂ : Finset (Site C.size), E₂ = outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].outerZone (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites J.Y₃)) ((C.pi n ℓ.ord_le).unionSites J.Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) (ℓ.treatedBoxRegion P.toOperationParams 𝒳) := ⟨_, rfl⟩
-  have hE₂m {x : Site C.size} (hx : x ∈ E₂) := DomainSeq.mem_outerZone.1 (hE₂ ▸ hx)
+  obtain ⟨E₂, hE₂⟩ : ∃ E₂ : Finset (Site C.size), E₂ = outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].outerZone (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites J.Y₃)) ((C.pi n ℓ.ord_le).unionSites J.Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) (ℓ.treatedBoxRegion P.toOperationParams 𝒳) ∩ (C.pi n ℓ.ord_le).unionSites J.Y₂ := ⟨_, rfl⟩
+  have hE₂m {x : Site C.size} (hx : x ∈ E₂) := DomainSeq.mem_outerZone.1 (mem_inter.1 (hE₂ ▸ hx)).1
+  have hE₂Y : E₂ ⊆ (C.pi n ℓ.ord_le).unionSites J.Y₂ := hE₂ ▸ inter_subset_right
   have hE₂W : E₂ ⊆ (C.pi n ℓ.ord_le).unionSites J.Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) := fun x hx ↦ (hE₂m hx).1.1
-  have hE₂Λ : E₂ ⊆ ((C.pi n ℓ.ord_le).unionSites J.Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) \ ℓ.treatedBoxRegion P.toOperationParams 𝒳 := fun x hx ↦ mem_sdiff.2 (hE₂m hx).1
+  have hE₂Λ : E₂ ⊆ (((C.pi n ℓ.ord_le).unionSites J.Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) \ ℓ.treatedBoxRegion P.toOperationParams 𝒳) ∩ (C.pi n ℓ.ord_le).unionSites J.Y₂ := fun x hx ↦ mem_inter.2 ⟨mem_sdiff.2 (hE₂m hx).1, hE₂Y hx⟩
   have q₃ := hone (M := h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.linkSupport ((C.pi n ℓ.ord_le).unionSites J.Y₃) Za I) (E := E₂) fun x hx ↦ g₃ x (mem_sdiff.2 ⟨(mem_inter.1 (hE₂W hx)).1, (hE₂m hx).1.2⟩)
   obtain ⟨Q, k, m₃⟩ := hmv₃ _ _ e₃
   obtain ⟨Q', k', m₃'⟩ := hmv₃ _ _ f₃
@@ -276,14 +268,16 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_plainChain_comparison [Connecte
     right
     have hcW : C.bondCells hi b ⊆ (C.pi n ℓ.ord_le).unionSites J.Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) :=
       (HW₂.containsLayerBlocks i hi b hbl k₁ k₂).trans (inter_subset_inter hY₂₃ (inter_subset_right.trans subset_union_left))
-    have hcE : C.bondCells hi b ⊆ E₂ := hE₂ ▸ h𝒳.bondCells_subset_outerZone_second hL 𝔫.toBoundaryParams hdom.second hin hbT (mem_inter.1 k₁).1 hcW
+    have hcE : C.bondCells hi b ⊆ E₂ := hE₂ ▸ subset_inter (h𝒳.bondCells_subset_outerZone_second hL 𝔫.toBoundaryParams hdom.second hin hbT (mem_inter.1 k₁).1 hcW) ((HW₂.containsLayerBlocks i hi b hbl k₁ k₂).trans inter_subset_left)
     have hcΩ : C.bondCells hi b ⊆ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].Ω i := (DomainSeq.bondCells_subset_of_notMem_layerBonds hRe (DomainSeq.hasCollar_univ (D := outerSeq[h𝒳, hL, 𝔫.toBoundaryParams])) (AreSmallOld.chainOuterSeq_Ω_succ _ _) hbl hbD).2
     refine ⟨hbD, Scales.mem_bondsMeeting.2 (Or.inl (hcΩ (C.centre_mem_bondCells_left hi b))), hcE, fun x hx ↦ ?_, ?_, ?_⟩
     · have hxE : x ∈ E₂ := by
         rcases hx with rfl | rfl
         exacts [hcE (C.centre_mem_bondCells_left hi b), hcE (C.centre_mem_bondCells_right hi b)]
+      have hsc : outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].toDomSeq.sc x ≤ n := DomainSeq.sc_le_of_notMem (by rw [AreSmallOld.chainOuterSeq_Ω_succ]; exact notMem_empty x)
+      have hun : (C.cells (outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].toDomSeq.sc x) (outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].toDomSeq.sc_le x)).IsUnion ((C.pi n ℓ.ord_le).unionSites J.Y₂) := (ℓ.isUnion_cells_unionSites J.Y₂).of_dvd (Nat.pow_dvd_pow C.L hsc)
       rw [hE₂] at hxE ⊢
-      exact outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].cell_subset_outerZone _ ℓ.ord_le hΩ₃ (AreSmallOld.chainOuterSeq_Ω_succ _ _) hΛu hxE
+      exact subset_inter (outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].cell_subset_outerZone _ ℓ.ord_le hΩ₃ (AreSmallOld.chainOuterSeq_Ω_succ _ _) hΛu (mem_inter.1 hxE).1) (hun x (mem_inter.1 hxE).2)
     · rw [DomainSeq.linkData_of_notMem hi hbD, DomainSeq.gaugedMove_zero]
     · rw [hgauge hi hu₁ hu₂, DomainSeq.linkData_of_notMem hi hbD]
   -- the third link

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChainSecondExists
+public import CoreLean.WilsonLoop.Core.DecayingForm
 public import CoreLean.WilsonLoop.Core.OuterOperationArgument
 public import CoreLean.WilsonLoop.Core.OuterOperationParameters
 public import CoreLean.WilsonLoop.Core.SecondPairExists
@@ -155,6 +156,10 @@ structure StepFrame.IsPointFamily (Φ : StepFrame C G) (A : TermPieceChain ℓ G
   second_form : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites D.Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.linkSupport)),
     ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₂ b.1 b.2 ∈ G.lieC ∧
       outerSeq[A.h𝒳, A.hL, A.𝔫.toBoundaryParams].spacingAt b.2 * ‖((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₂ b.1 b.2‖ ≤ t₁
+  /-- The fields of the first two links decay from the treated components, in the distance of the new sequence (Core, `lem:kept-anchors`(i), in its proof; used in `lem:chain-far`). -/
+  form_decay : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∀ y ∈ Set.Icc (-1 : ℝ) 1,
+    (A.h𝒳.chainNewSeq A.hL).IsDecayingForm G (A.h𝒳.chainNewSeq A.hL) ((C.pi n ℓ.ord_le).unionSites D.Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) (ℓ.treatedRegion 𝒳) t₁ (A.E.label.θ / 4) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₃ ∧
+      outerSeq[A.h𝒳, A.hL, A.𝔫.toBoundaryParams].IsDecayingForm G (A.h𝒳.chainNewSeq A.hL) ((C.pi n ℓ.ord_le).unionSites D.Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) (ℓ.treatedRegion 𝒳) t₁ (A.E.label.θ / 4) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₂
   /-- The first and the second link at the parameters of the line through `s`, holomorphic along the family and real at the real members, and the second link at the real centre with the same reference transformations. The transformation `u₀[𝐔]` of the boxes depends on the member (Core, `def:box-pair`(iii)). The base of the links is the base of the root of the pair, with the form
   which the pair carries on its domain and zero elsewhere, and the argument is the pair (Core, `def:chain-base`, `def:chain-entries`). Near the boundary of `Y₁`, which is far from the boxes, the transformation of the second frame is `k₂` where the third field is not zero (Core, `eq:second-pair-frame`). -/
   second : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∃ (Zr : MinimiserCentre G C.toScales) (h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n))
@@ -200,6 +205,9 @@ structure StepFrame.IsThirdFamily (Φ : StepFrame C G) (A : TermPieceChain ℓ G
     let H := fun z ↦ ((v z).outerPieceArguments D (pieceParameterLine s z)).form₁
     (∀ y ∈ Set.Icc (-1 : ℝ) 1, (∀ b ∈ T, AnalyticAt ℂ (fun z ↦ H z b.1 b.2) (y * Complex.I)) ∧ ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ b ∈ T, H z b.1 b.2 ∈ G.lieC ∧ ℓ.toDomainSeq.spacingAt b.2 * ‖H z b.1 b.2‖ ≤ t) ∧
       ∀ᶠ x : ℝ in 𝓝 0, ∀ b ∈ T, H x b.1 b.2 ∈ G.lie
+  /-- The third field decays from the treated components, in the distance of the new sequence (Core, `lem:kept-anchors`(i), in its proof; used in `lem:chain-far`). -/
+  form_decay : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∀ y ∈ Set.Icc (-1 : ℝ) 1,
+    ℓ.toDomainSeq.IsDecayingForm G (A.h𝒳.chainNewSeq A.hL) ((C.pi n ℓ.ord_le).unionSites D.Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.linkSupport)) (ℓ.treatedRegion 𝒳) t (A.E.label.θ / 4) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₁
   /-- The boundary field of the third link has the profile of the layers, in the frame of the second pair (Core, `eq:boundary-field-condition`, `lem:boundary-field-third`). -/
   profile : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) r, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ (A.h𝒳.secondSetting A.𝔫.toBoundaryParams A.hL ((C.pi n ℓ.ord_le).unionSites D.Y₂)).Y, x ∈ siteNbhd D.Y₁ 1 → x ∈ siteNbhd D.Y₁ᶜ (7 * (C.L ^ A.𝔫.toBoundaryParams.eMc * C.L ^ n)) →
     unitNorm ((SupportField.restrict (A.h𝒳.secondSetting A.𝔫.toBoundaryParams A.hL ((C.pi n ℓ.ord_le).unionSites D.Y₂)).X (A.centre.chainOf 𝒳 (v Complex.I).f).base).extend 1).toConfig (AdF1 (fun x ↦ (((v (y * Complex.I)).pieceFrames D (pieceParameterLine s (y * Complex.I))).second.gauge x)⁻¹) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₁) ((A.h𝒳.thirdSetting A.𝔫.toBoundaryParams A.hL D.Y₁).D.spacingAt x) x +

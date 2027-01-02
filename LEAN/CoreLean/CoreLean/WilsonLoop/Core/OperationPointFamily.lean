@@ -204,7 +204,7 @@ theorem forSmall_pointFamily [ConnectedSpace G.carrier] (B : OperationBase G) (h
           (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom), S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz →
           ∃ (Λ : S.t.1.label.ChainDomains → S.StageLinks) (v : ℂ → S.A.TermPiecePoint) (t tΛ τ₀ : ℝ), S.AreLinkedPoints Cb (ν K.sizeFree) (b₀ K) t (ϑ K) tΛ τ₀ (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) 𝒟 Yp fc p Pz Fz Λ v := by
   classical
-  obtain ⟨b₀, hb₀, HF⟩ := forSmall_secondForm B hϑ
+  obtain ⟨b₀, hb₀, HF⟩ := forSmall_formDecay B hϑ
   obtain ⟨ϑ₀, hϑ₀, HC⟩ := forSmall_secondClause B
   obtain ⟨ϑ', hϑ'⟩ : ∃ ϑ' : OperationConstants G B → ℝ, ϑ' = fun K ↦ min (ϑ K) (ϑ₀ K) := ⟨_, rfl⟩
   have hϑ'₀ (K : OperationConstants G B) : 0 < ϑ' K := hϑ' ▸ lt_min (hϑ K) (hϑ₀ K)
@@ -337,6 +337,13 @@ theorem forSmall_pointFamily [ConnectedSpace G.carrier] (B : OperationBase G) (h
         (hΛ D hD).self.choose (hΛ D hD).self.choose_spec.choose (hΛ D hD).self.choose_spec.choose_spec.1 (hΛ D hD).self.choose_spec.choose_spec.2.1 (hΛ D hD).self.choose_spec.choose_spec.2.2.1 (hΛ D hD).self.choose_spec.choose_spec.2.2.2
         (Λ D).W (Λ D).form (Λ D).𝔄 (Λ D).g₀ (Λ D).g₂ (Λ D).F₃ (hΛ D hD).family v hv.fields_eq hv.pair_eq (fun z ↦ hv.first_eq z D hD) s hs
         (fun y hy x hx hx' μ ↦ S.Ad_form₁_eq_of_near_boundary hW hR (hArg.stage D hD).1 (v := (Λ D).m.v) (k := (Λ D).secondGauge D (y * Complex.I) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I)))) (hv.second (y * Complex.I) D hD (pieceParameterLine s (y * Complex.I))).gauge_eq hx hx' μ)
+    have hdec : ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁), ∀ y ∈ Set.Icc (-1 : ℝ) 1,
+        (S.A.h𝒳.chainNewSeq S.A.hL).IsDecayingForm G (S.A.h𝒳.chainNewSeq S.A.hL) ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃ ∩ (S.t.1.label.linkSupport ∪ S.t.1.label.treatedRegion S.ξ.treated)) (S.t.1.label.treatedRegion S.ξ.treated) (ϑ K) (S.A.E.label.θ / 4) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₃ ∧
+          outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].IsDecayingForm G (S.A.h𝒳.chainNewSeq S.A.hL) ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂ ∩ (S.t.1.label.linkSupport ∪ S.t.1.label.treatedRegion S.ξ.treated)) (S.t.1.label.treatedRegion S.ξ.treated) (ϑ K) (S.A.E.label.θ / 4) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₂ := fun D hD s hs y hy ↦ by
+      have hσ : pieceParameterLine s (y * Complex.I) ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁) := pieceParameterLine_mem_ball hs hy
+      have hpt := ((hΛ D hD).family.point y hy).self_of_nhds (v (y * Complex.I)) (hv.pair_eq _) (hv.fields_eq _) (hv.first_eq _ D hD) (pieceParameterLine s (y * Complex.I)) hσ
+      have hgF : (v (y * Complex.I)).F.gauge = 1 := (congrArg PairFrame.gauge (hv.pair_eq (y * Complex.I))).trans rfl
+      exact I₅ n S fc D (Λ D).m (Cb * S.Φ.ρ.ρ₁ n) t tΛ τ₀ _ _ _ (v (y * Complex.I)) (pieceParameterLine s (y * Complex.I)) (hArg.stage D hD).1 (mul_nonneg hCb₀.le hρ₁.le) ht.1 htΛ (hΛ D hD).maps hpt hgF
     have hpf : S.Φ.IsPointFamily S.A 𝒟 (Real.exp K.κ₁) K.ν K.m (flowGaugeRadius B.hr B.hG B.L) K.cb (fun j ↦ K.Cς * a.ε j) t (ϑ K) τ₀ (6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) p Pz Fz v := {
       at_I := hArg.at_I
       fixed := hArg.fixed
@@ -365,9 +372,10 @@ theorem forSmall_pointFamily [ConnectedSpace G.carrier] (B : OperationBase G) (h
         rw [S.hnb]
         exact hcomp D hD y hy X hX' (mem_componentsIn.1 hX).2
       second_form := fun D hD s hs y hy b hb ↦ by
-        have hσ : pieceParameterLine s (y * Complex.I) ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁) := pieceParameterLine_mem_ball hs hy
-        have hpt := ((hΛ D hD).family.point y hy).self_of_nhds (v (y * Complex.I)) (hv.pair_eq _) (hv.fields_eq _) (hv.first_eq _ D hD) (pieceParameterLine s (y * Complex.I)) hσ
-        exact I₅ n S fc D (Λ D).m (Cb * S.Φ.ρ.ρ₁ n) t tΛ τ₀ _ _ _ (v (y * Complex.I)) (pieceParameterLine s (y * Complex.I)) (hArg.stage D hD).1 (mul_nonneg hCb₀.le hρ₁.le) ht.1 htΛ (hΛ D hD).maps hpt b hb
+        have h := (hdec D hD s hs y hy).2
+        have hb' : b ∈ bondsIn ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂ ∩ (S.t.1.label.linkSupport ∪ S.t.1.label.treatedRegion S.ξ.treated)) := bondsIn_mono (inter_subset_inter Subset.rfl (inter_subset_right.trans subset_union_left)) hb
+        exact ⟨(h b hb').1, h.le hb'⟩
+      form_decay := hdec
       second := fun D hD s hs ↦ by
         obtain ⟨Zr, h₀, v₀, A₀', θ, χ₂, Bf, 𝔄, y₃, 𝒜, y₂, J, E, u₀, k₃, h, υ, gJ, k₂, -, H⟩ := hsec D hD s hs
         rw [hv.fields_eq Complex.I]

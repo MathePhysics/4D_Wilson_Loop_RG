@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.DecayingForm
 public import CoreLean.WilsonLoop.Core.PlainStepDecay
 public import CoreLean.WilsonLoop.Core.PlainStepPatch
 
@@ -10,7 +11,7 @@ Core, `lem:chain-far`, "The differences of the data" and "The recursion": if the
 
 ## Main definitions
 
-* `DomainSeq.IsDecayingMove`, `DomainSeq.IsDecayingForm`: a move and a form which decay in the weighted distance from a set.
+* `DomainSeq.IsDecayingMove`: a move which decays in the weighted distance from a set.
 
 ## Main statements
 
@@ -34,10 +35,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 /-- **A move which decays from a set** (Core, `eq:chain-far-configuration`, `eq:chain-far-configuration-bound`): on `E` the configuration `U` is the move of `V` by `F` and `w`, whose size at `x`, in the unit of the sequence `D`, is at most `A e^{-γr}` for every lower bound `r` of the weighted distance of `x` from `T`, for the distance of the sequence `D₀`. -/
 def DomainSeq.IsDecayingMove (G : GaugeGroup N) {S : Scales} {e e₀ R R₀ : ℕ} {he : e ≤ S.mT} {he₀ : e₀ ≤ S.mT} [NeZero R₀] (D : DomainSeq S e he R) (D₀ : DomainSeq S e₀ he₀ R₀) (E T : Finset (Site S.size)) (A γ : ℝ) (V : Config N S.size) (F : Form1 N S.size) (w : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (U : Config N S.size) : Prop :=
   ∃ p : Site S.size → ℝ, D.IsLayerMove G E V p F w U ∧ ∀ x ∈ E, ∀ r : ℝ, (∀ v ∈ T, r ≤ D₀.siteDist x v) → p x ≤ A * Real.exp (-(γ * r))
-
-/-- **A form which decays from a set** (Core, `lem:chain-far`, "The recursion", the bound of `N(𝐇_i; z)`), with values in `𝔤^c`, in the units of the sequence `D`. -/
-def DomainSeq.IsDecayingForm (G : GaugeGroup N) {S : Scales} {e e₀ R R₀ : ℕ} {he : e ≤ S.mT} {he₀ : e₀ ≤ S.mT} [NeZero R₀] (D : DomainSeq S e he R) (D₀ : DomainSeq S e₀ he₀ R₀) (E T : Finset (Site S.size)) (A γ : ℝ) (H : Form1 N S.size) : Prop :=
-  ∀ b ∈ bondsIn E, H b.1 b.2 ∈ G.lieC ∧ ∀ r : ℝ, (∀ v ∈ T, r ≤ D₀.siteDist b.2 v) → D.spacingAt b.2 * ‖H b.1 b.2‖ ≤ A * Real.exp (-(γ * r))
 
 omit [NeZero N] in
 /-- **The blocks at the ends of an outer bond** (Core, `lem:chain-far`, "The differences of the data"): let a site `x` of `W` lie in every domain of `D''` of which it lies in the domain of `D`, and let `W` contain `Ω₁''`. Then the block of `D` at `x` lies in `W`, and its sites have the same property. -/

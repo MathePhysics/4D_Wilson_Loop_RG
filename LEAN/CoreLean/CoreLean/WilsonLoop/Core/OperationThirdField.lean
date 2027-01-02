@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.DecayingForm
+public import CoreLean.WilsonLoop.Core.FieldDecayAtSites
 public import CoreLean.WilsonLoop.Core.ArgumentAdmissibleOnCubes
 public import CoreLean.WilsonLoop.Core.BoundaryFieldWide
 public import CoreLean.WilsonLoop.Core.FramedSourceFieldBounds
@@ -138,7 +140,7 @@ theorem forSmall_widthDecay (B : OperationBase G) {δ : OperationConstants G B �
   rw [pow_two]
   exact mul_le_of_le_one_right hε.1.le hε.2
 
-/-- **The third field over the points of a family with the second link** (Core, `prop:membership-operation`, its third field; `lem:glued-admissible`, `lem:boundary-field-third`, `lem:cut-source-size`, `eq:third-constraint`): let the data `D_h` of the field of the chain be regular with the constant `a_⋆` in every treated component, let `v₀` and `A₀` be the gauges and the forms of the boxes, and let the pairs be those of an argument. For small couplings the glued pair of the second configuration and of the configuration `U₂` of the inner problem has a frame with the transformation `𝗄₂ = k₂ṽ⁻¹` and with values in `G^c`, which does not depend on the parameters of the field `𝐇₁`; it is bounded on `Y₂`, its transformation has `‖Ad_{𝗄₂}‖ ≤ 16` on the domain of the second link, and near the surface of `𝒲₂` its configuration is `e^{ia₀A}` with `a_h‖A‖ ≤ r_s` for a given `r_s > 0`. In this frame the field is defined at all parameters of the pieces, and its constraint field and its source are small for the factors up to `32`. The field has its values in `𝔤^c`, in the units of the layers it is at most a multiple of `a_⋆ + ε_n + ρ₀(n)`, and near the boundary of `Y₁` it has the profile of the layers. -/
+/-- **The third field over the points of a family with the second link** (Core, `prop:membership-operation`, its third field; `lem:glued-admissible`, `lem:boundary-field-third`, `lem:cut-source-size`, `eq:third-constraint`): let the data `D_h` of the field of the chain be regular with the constant `a_⋆` in every treated component, let `v₀` and `A₀` be the gauges and the forms of the boxes, and let the pairs be those of an argument. For small couplings the glued pair of the second configuration and of the configuration `U₂` of the inner problem has a frame with the transformation `𝗄₂ = k₂ṽ⁻¹` and with values in `G^c`, which does not depend on the parameters of the field `𝐇₁`; it is bounded on `Y₂`, its transformation has `‖Ad_{𝗄₂}‖ ≤ 16` on the domain of the second link, and near the surface of `𝒲₂` its configuration is `e^{ia₀A}` with `a_h‖A‖ ≤ r_s` for a given `r_s > 0`. In this frame the field is defined at all parameters of the pieces, and its constraint field and its source are small for the factors up to `32`. The field has its values in `𝔤^c`, in the units of the layers it is at most a multiple of `(a_⋆ + ε_n + ρ₀(n)) e^{-½δ₅d}` outside of `𝒲₂`, for the distance `d` of the new sequence from the treated components (Core, `lem:kept-anchors`(i), in its proof), and near the boundary of `Y₁` it has the profile of the layers. -/
 theorem forSmall_thirdField [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) {rs : ℝ} (hrs : 0 < rs) :
     ∃ (w₀ : ℕ) (e₀ : OperationConstants G B → ℕ) (D : OperationConstants G B → ℝ), (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ K.AreWalkNumbers w₀ → e₀ K.sizeFree ≤ K.e → S.A.E.label.ReadsCurrent → ∀ L : S.SecondLink,
       (∀ X ∈ S.ξ.treated, S.ℓ.IsBoxHalfRegular (S.op n) X S.A.𝔫 S.centre.oldField) →
@@ -157,7 +159,7 @@ theorem forSmall_thirdField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
             (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsSmallCubeSource S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F b
               (S.A.h𝒳.smoothPairSource S.A.𝔫.toBoundaryParams S.A.hL F.pairConfig (F.pairEntry (C.spacing 0 : ℂ))) (S.ℓ.thirdFieldRows S.A.E.eW_le_eM S.ξ.treated V₀ F.pairConfig)) ∧
           (∀ μ x, H₁ F s μ x ∈ G.lieC) ∧
-          (∀ b ∈ bondsIn (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)), S.ℓ.toDomainSeq.spacingAt b.2 * ‖H₁ F s b.1 b.2‖ ≤ D K * (S.aStar + a.ε n + S.Φ.ρ.ρ₀ n)) ∧
+          S.ℓ.toDomainSeq.IsDecayingForm G (S.A.h𝒳.chainNewSeq S.A.hL) (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) (S.ℓ.treatedRegion S.ξ.treated) (D K * (S.aStar + a.ε n + S.Φ.ρ.ρ₀ n)) (S.A.E.label.θ / 4) (H₁ F s) ∧
           ∀ x ∈ S.setting₂.Y, x ∈ siteNbhd S.D.Y₁ 1 → x ∈ siteNbhd S.D.Y₁ᶜ (7 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)) →
             unitNorm ((SupportField.restrict S.setting₂.X S.centre.base).extend 1).toConfig (AdF1 F.gauge⁻¹ (H₁ F s)) ((S.A.h𝒳.thirdSetting S.A.𝔫.toBoundaryParams S.A.hL S.D.Y₁).D.spacingAt x) x +
               (S.A.h𝒳.thirdSetting S.A.𝔫.toBoundaryParams S.A.hL S.D.Y₁).unitHolder K.ν.βd ((SupportField.restrict S.setting₂.X S.centre.base).extend 1).toConfig (AdF1 F.gauge⁻¹ (H₁ F s)) x ≤ K.cb * S.A.h𝒳.layerProfile S.A.hL S.Φ.ρ.ρ₀ x := by
@@ -187,11 +189,10 @@ theorem forSmall_thirdField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
   -- the constants
   obtain ⟨E₀, hE₀⟩ : ∃ E₀ : OperationConstants G B → ℝ, ∀ K, E₀ K = Real.exp (112 * K.κ₁) := ⟨_, fun _ ↦ rfl⟩
   have hE₀₀ (K : OperationConstants G B) : 0 < E₀ K := by rw [hE₀]; exact Real.exp_pos _
-  obtain ⟨c₁, hc₁⟩ : ∃ c₁ : OperationConstants G B → ℝ, ∀ K, c₁ K = summationC1 B.L (1 / 2) (K.Wc.δ / 4 / 2) := ⟨_, fun _ ↦ rfl⟩
-  have hc₁₀ (K : OperationConstants G B) : 0 ≤ c₁ K := by rw [hc₁]; exact summationC1_nonneg B.L (1 / 2) (K.Wc.δ / 4 / 2)
-  obtain ⟨D, hD⟩ : ∃ D : OperationConstants G B → ℝ, ∀ K, D K = 16 * (K.Wc.C₁₉ * (8 * c₁ K * (E₀ K * (16 * D₃ K)) + E₀ K * D₂ K)) + 1 := ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨D, hD⟩ : ∃ D : OperationConstants G B → ℝ, ∀ K, D K = 16 * (siteDecayConst B.L K.Wc.C₁₉ (K.Wc.δ / 4) * (E₀ K * (16 * D₃ K + D₂ K) + E₀ K * D₂ K)) + 1 := ⟨_, fun _ ↦ rfl⟩
+  have hsd (K : OperationConstants G B) : 0 ≤ siteDecayConst B.L K.Wc.C₁₉ (K.Wc.δ / 4) := siteDecayConst_nonneg B.L K.Wc.C₁₉_nonneg (K.Wc.δ / 4)
   have hD₀ (K : OperationConstants G B) : 0 < D K := by
-    have h₁ : 0 ≤ 16 * (K.Wc.C₁₉ * (8 * c₁ K * (E₀ K * (16 * D₃ K)) + E₀ K * D₂ K)) := mul_nonneg (by norm_num) (mul_nonneg K.Wc.C₁₉_nonneg (add_nonneg (mul_nonneg (mul_nonneg (by norm_num) (hc₁₀ K)) (mul_nonneg (hE₀₀ K).le (mul_nonneg (by norm_num) (hD₃ K).le))) (mul_nonneg (hE₀₀ K).le (hD₂ K).le)))
+    have h₁ : 0 ≤ siteDecayConst B.L K.Wc.C₁₉ (K.Wc.δ / 4) * (E₀ K * (16 * D₃ K + D₂ K) + E₀ K * D₂ K) := mul_nonneg (hsd K) (add_nonneg (mul_nonneg (hE₀₀ K).le (add_nonneg (mul_nonneg (by norm_num) (hD₃ K).le) (hD₂ K).le)) (mul_nonneg (hE₀₀ K).le (hD₂ K).le))
     linarith only [hD K, h₁]
   have hE₁ (K : OperationConstants G B) : 0 < 32 * E₀ K * (16 * D₃ K + D₂ K) := mul_pos (mul_pos (by norm_num) (hE₀₀ K)) (add_pos (mul_pos (by norm_num) (hD₃ K)) (hD₂ K))
   obtain ⟨τ₁, hτ₁⟩ : ∃ τ₁ : OperationConstants G B → ℝ, ∀ K, τ₁ K = min (K.Wc.c₁₂ / (32 * E₀ K * (16 * D₃ K + D₂ K))) 1 := ⟨_, fun _ ↦ rfl⟩
@@ -270,26 +271,56 @@ theorem forSmall_thirdField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
     · exact DomainSeq.paramCubeSourceField_mem_lieC (hFB'.mem_lieCStabilizer x hx) μ
     · rw [DomainSeq.paramCubeSourceField_apply_eq_zero hx μ]
       exact (G.lieCSubmodule S.A.𝔫.cubeTest.hG).zero_mem
-  · -- the field on every bond
+  · -- the field on every bond, with the largest room for its data
+    refine ⟨?_, fun r hr' ↦ ?_⟩
+    · rw [hH]
+      by_cases hx : b.2 ∈ ((C.pi n S.t.1.label.ord_le).unionSites (CubeSystem.fieldCubes (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁))
+      · exact DomainSeq.paramCubeSourceField_mem_lieC (hFB'.mem_lieCStabilizer b.2 hx) b.1
+      · rw [DomainSeq.paramCubeSourceField_apply_eq_zero hx b.1]
+        exact (G.lieCSubmodule S.A.𝔫.cubeTest.hG).zero_mem
     have hbY : b.2 ∈ S.setting₂.Y := by
       obtain ⟨h₁, h₂⟩ : b.2 ∈ S.Y₂ ∧ b.2 ∈ S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport := mem_inter.1 (mem_bondsIn.1 hb).1
       exact mem_inter.2 ⟨mem_sdiff.2 ⟨h₁, mem_compl.1 (mem_inter.1 h₂).1⟩, (mem_inter.1 h₂).2⟩
+    have hqpos : 0 < q := by rw [hq, ← hρ]; linarith only [ha₀, hε₀, hρ₀]
+    have hDD : 0 < 16 * D₃ K + D₂ K := add_pos (mul_pos (by norm_num) (hD₃ K)) (hD₂ K)
+    obtain ⟨m, hm⟩ : ∃ m : ℝ, m = E₀ K * (16 * D₃ K + D₂ K) * q := ⟨_, rfl⟩
+    have hm₀ : 0 < m := by rw [hm]; exact mul_pos (mul_pos hE₀K hDD) hqpos
+    obtain ⟨A, hA'⟩ : ∃ A : ℝ, A = K.Wc.c₁₂ / m := ⟨_, rfl⟩
+    have hmc : 32 * m ≤ K.Wc.c₁₂ := by
+      have k₁ : q ≤ K.Wc.c₁₂ / (32 * E₀ K * (16 * D₃ K + D₂ K)) := hqτ.trans (by rw [hτ₁]; exact min_le_left _ _)
+      have k₂ : 32 * E₀ K * (16 * D₃ K + D₂ K) * q ≤ K.Wc.c₁₂ := (le_div_iff₀' (hE₁ K)).1 k₁
+      rw [hm]
+      linarith only [k₂]
+    have hA₁ : 1 ≤ A := by rw [hA', le_div_iff₀ hm₀]; linarith only [hmc, hm₀]
+    have hAm : A * m = K.Wc.c₁₂ := by rw [hA']; exact div_mul_cancel₀ K.Wc.c₁₂ hm₀.ne'
+    have hcA : K.Wc.c₁₂ / A = m := by rw [div_eq_iff (one_pos.trans_le hA₁).ne', mul_comm]; exact hAm.symm
+    have hsmallA : A * Real.exp (112 * S.A.κ) * (16 * r₀ + σ) ≤ S.A.E.label.c₁₂ := by
+      have k₁ : 16 * r₀ + σ ≤ (16 * D₃ K + D₂ K) * q := by rw [hσq]; linarith only [hrq]
+      have k₂ : A * E₀ K * (16 * r₀ + σ) ≤ A * E₀ K * ((16 * D₃ K + D₂ K) * q) := mul_le_mul_of_nonneg_left k₁ (mul_nonneg (zero_le_one.trans hA₁) hE₀K.le)
+      have k₃ : A * E₀ K * ((16 * D₃ K + D₂ K) * q) = A * m := by rw [hm]; ring
+      rw [hκE, hc₁₂, ← hAm, ← k₃]
+      exact k₂
+    have hdataA : (S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsSmallCubeSource S.A.E.label (S.ℓ.labelFieldCentre S.ξ.treated S.D.Y₂) (pieceParameters S.D s).s₁ F A (S.A.h𝒳.smoothPairSource S.A.𝔫.toBoundaryParams S.A.hL F.pairConfig (F.pairEntry (C.spacing 0 : ℂ))) (S.ℓ.thirdFieldRows S.A.E.eW_le_eM S.ξ.treated V₀ F.pairConfig) :=
+      DomainSeq.IsSmallCubeSource.of_isBoundedOn hFB' h𝔟 h𝔧 (zero_le_one.trans hA₁) hr₀ hsmallA
     obtain ⟨H, hHe⟩ : ∃ H : Form1 N C.size, H = H₁ F s := ⟨_, rfl⟩
-    have h₁ : S.ℓ.toDomainSeq.spacingAt b.2 * ‖AdF1 F.gauge⁻¹ H b.1 b.2‖ ≤ S.A.E.label.C₁₉ * (8 * summationC1 C.L (1 / 2) (S.A.E.label.θ / 2) * (Real.exp (112 * S.A.κ) * (16 * r₀)) + Real.exp (112 * S.A.κ) * σ) := by
-      rw [hHe, hH]
-      exact DomainSeq.spacingAt_mul_norm_AdF1_paramCubeSourceField_le hdef (hdata 1 zero_le_one (by norm_num)) (mul_le_mul_of_nonneg_left ((S.ℓ.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).cubeRowNorm_le (E := S.A.E.label) (mul_nonneg (by norm_num) hr₀) fun c hc ↦ (DomainSeq.gaugeRow_mem_and_norm_le hFB' h𝔟 hc).2) (Real.exp_pos _).le) hσ₀ h𝔧 b.1 b.2
+    have h₁ : S.ℓ.toDomainSeq.spacingAt b.2 * ‖AdF1 F.gauge⁻¹ H b.1 b.2‖ ≤ siteDecayConst C.L S.A.E.label.C₁₉ S.A.E.label.θ * (S.A.E.label.c₁₂ / A + Real.exp (112 * S.A.κ) * σ) * Real.exp (-(S.A.E.label.θ / 4 * r)) := by
+      rw [hHe]
+      exact Label.AreSmallOld.spacingAt_mul_norm_thirdField_le (h𝒳 := S.A.h𝒳) (hL := S.A.hL) (𝔟 := S.A.𝔫.toBoundaryParams) (V₀ := V₀) hdef hA₁ hdataA hσ₀ h𝔧 b.1 b.2 hr'
     have h₂ : ‖H b.1 b.2‖ ≤ 16 * ‖AdF1 F.gauge⁻¹ H b.1 b.2‖ := by
       have h₃ : H b.1 b.2 = Ad (F.gauge b.2) (AdF1 F.gauge⁻¹ H b.1 b.2) := by rw [AdF1, Pi.inv_apply, ← Ad_mul, mul_inv_cancel, Ad_one]
       exact (congrArg norm h₃).trans_le (hFA b.2 hbY _)
     have h₃ : S.ℓ.toDomainSeq.spacingAt b.2 * ‖H b.1 b.2‖ ≤ S.ℓ.toDomainSeq.spacingAt b.2 * (16 * ‖AdF1 F.gauge⁻¹ H b.1 b.2‖) := mul_le_mul_of_nonneg_left h₂ (C.spacing_pos _).le
-    rw [hκE, hsup.label.C₁₉_eq, hsup.label.θ_eq, hCL, ← hc₁] at h₁
-    have h₄ : K.Wc.C₁₉ * (8 * c₁ K * (E₀ K * (16 * r₀)) + E₀ K * σ) ≤ K.Wc.C₁₉ * ((8 * c₁ K * (E₀ K * (16 * D₃ K)) + E₀ K * D₂ K) * q) := by
-      refine mul_le_mul_of_nonneg_left ?_ K.Wc.C₁₉_nonneg
-      have h₅ : 8 * c₁ K * (E₀ K * (16 * r₀)) ≤ 8 * c₁ K * (E₀ K * (16 * (D₃ K * q))) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hrq (by norm_num)) hE₀K.le) (mul_nonneg (by norm_num) (hc₁₀ K))
-      rw [hσq]
-      linarith only [h₅]
-    rw [← hq, ← hHe, hD]
-    linarith only [h₁, h₃, h₄, hq₀]
+    rw [hκE, hsup.label.C₁₉_eq, hc₁₂, hcA] at h₁
+    obtain ⟨g, hg⟩ : ∃ g : ℝ, g = Real.exp (-(S.A.E.label.θ / 4 * r)) := ⟨_, rfl⟩
+    have hg₀ : 0 ≤ g := hg ▸ (Real.exp_pos _).le
+    have hθe : S.A.E.label.θ = K.Wc.δ / 4 := hsup.label.θ_eq
+    have h₄ : 16 * (siteDecayConst B.L K.Wc.C₁₉ (K.Wc.δ / 4) * (m + E₀ K * σ)) ≤ D K * q := by
+      rw [hD, hm, hσq]
+      linarith only [hq₀]
+    have h₅ : 16 * (siteDecayConst B.L K.Wc.C₁₉ (K.Wc.δ / 4) * (m + E₀ K * σ)) * g ≤ D K * q * g := mul_le_mul_of_nonneg_right h₄ hg₀
+    rw [← hg, hθe, hCL] at h₁
+    rw [← hq, ← hHe, ← hg]
+    linarith only [h₁, h₃, h₅]
   · -- the field near the boundary of `Y₁`
     have hxn : S.ℓ.toDomainSeq.toDomSeq.sc x ≤ n := S.ℓ.sc_le x
     have hnear : ∀ z, S.ℓ.toDomainSeq.toDomSeq.sc x ≠ 0 → dinf x z ≤ C.L ^ S.ℓ.toDomainSeq.toDomSeq.sc x + 2 → z ∈ S.setting₂.Y ∧ ∀ X ∈ S.ξ.treated, z ∉ S.ℓ.treatedBox (S.op n).toOperationParams X := fun z h₀ hz ↦ by
