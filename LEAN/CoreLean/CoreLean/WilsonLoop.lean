@@ -75,7 +75,13 @@ public import CoreLean.WilsonLoop.Core.AliasForm
 public import CoreLean.WilsonLoop.Core.AliasGaugeParameter
 public import CoreLean.WilsonLoop.Core.AliasMinimiser
 public import CoreLean.WilsonLoop.Core.AlignedPairBoxes
+public import CoreLean.WilsonLoop.Core.AnchorCutoff
+public import CoreLean.WilsonLoop.Core.AnchorField
+public import CoreLean.WilsonLoop.Core.AnchorFieldFamily
+public import CoreLean.WilsonLoop.Core.AnchorFieldTwist
 public import CoreLean.WilsonLoop.Core.AnchorReactionBound
+public import CoreLean.WilsonLoop.Core.AnchorTwist
+public import CoreLean.WilsonLoop.Core.AnchoredFamily
 public import CoreLean.WilsonLoop.Core.AngularCoefficient
 public import CoreLean.WilsonLoop.Core.ArcContraction
 public import CoreLean.WilsonLoop.Core.ArcIndex
@@ -2368,6 +2374,7 @@ public import CoreLean.WilsonLoop.Core.LocalReference
 public import CoreLean.WilsonLoop.Core.LocalReferenceProof
 public import CoreLean.WilsonLoop.Core.LocalRegularTerms
 public import CoreLean.WilsonLoop.Core.LocalScalarUnits
+public import CoreLean.WilsonLoop.Core.LocalTermsParts
 public import CoreLean.WilsonLoop.Core.LocalTermsProposition
 public import CoreLean.WilsonLoop.Core.LocalTermsTheorem
 public import CoreLean.WilsonLoop.Core.Localisation
@@ -2810,6 +2817,7 @@ public import CoreLean.WilsonLoop.Core.OperationLinkPoint
 public import CoreLean.WilsonLoop.Core.OperationLinkReal
 public import CoreLean.WilsonLoop.Core.OperationLocality
 public import CoreLean.WilsonLoop.Core.OperationMember
+public import CoreLean.WilsonLoop.Core.OperationNewAction
 public import CoreLean.WilsonLoop.Core.OperationPairForms
 public import CoreLean.WilsonLoop.Core.OperationPairMove
 public import CoreLean.WilsonLoop.Core.OperationPieceGeometry
@@ -3528,6 +3536,7 @@ public import CoreLean.WilsonLoop.Core.SiteConditions
 public import CoreLean.WilsonLoop.Core.SiteCutoff
 public import CoreLean.WilsonLoop.Core.SiteDistanceBoundary
 public import CoreLean.WilsonLoop.Core.SiteGraph
+public import CoreLean.WilsonLoop.Core.SiteNear
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.Core.SiteRoom
 public import CoreLean.WilsonLoop.Core.SiteSets

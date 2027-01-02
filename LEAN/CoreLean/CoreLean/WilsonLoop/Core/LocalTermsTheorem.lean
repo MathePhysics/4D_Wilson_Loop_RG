@@ -88,7 +88,7 @@ structure IsNewAction (𝒜 : TermAction N C t.1.Pending) : Prop where
   R_eq : ∀ j hj, 𝒜.R j hj = t.1.action.R j hj
   collection : 𝒜.IsCollection (operationLabel hL t ρ) Φ.c.collection
   boundary : ∀ j : Fin n, ∀ X ∈ (operationLabel hL t ρ).boundaryDomains j,
-    if Disjoint ((t.1.bFamily j).support X) ρ.region then X ∈ t.1.label.boundaryDomains j ∧ ∀ p, (𝒜.B (j + 1) (t.1.label.succ_le_k j)).SameTermAt (t.1.bFamily j) X X p p
+    if X ∈ t.1.label.boundaryDomains j ∧ Disjoint ((t.1.bFamily j).support X) ρ.region then ∀ p, (𝒜.B (j + 1) (t.1.label.succ_le_k j)).SameTermAt (t.1.bFamily j) X X p p
     else (𝒜.B (j + 1) (t.1.label.succ_le_k j)).VanishesAt X
   relic_eq : ∀ q hq, ¬ q.2 ⊆ ρ.region → 𝒜.relic q hq = t.1.action.relic q hq
   const_eq : 𝒜.const = t.1.action.const + ∑ X ∈ ρ.treated, t.1.attachedNumbers Φ.c Φ.s.g op γr ((C.pi n t.1.label.ord_le).unionSites X)
