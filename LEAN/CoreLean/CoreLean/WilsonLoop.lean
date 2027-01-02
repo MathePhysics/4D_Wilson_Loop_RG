@@ -2759,6 +2759,7 @@ public import CoreLean.WilsonLoop.Core.OperationGauge
 public import CoreLean.WilsonLoop.Core.OperationGaugeAction
 public import CoreLean.WilsonLoop.Core.OperationGluedFrame
 public import CoreLean.WilsonLoop.Core.OperationGluing
+public import CoreLean.WilsonLoop.Core.OperationGoodFrames
 public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.OperationLabelBound
