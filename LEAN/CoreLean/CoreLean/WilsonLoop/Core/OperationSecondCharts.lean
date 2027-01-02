@@ -35,8 +35,9 @@ open OperationFamily
 /-- **The charts of the second link along the family** (Core, `prop:second-configuration`, `lem:third-exists`): for small couplings the data of the second link are moves of those of the centre, and on every set of sites in `Y₂ ∖ 𝒲₂` farther than `(6M_c + 3)L^n` from the complement of `Y₂` the second configuration is, in the gauge `k₂`, a move of the gauge field of the centre, by at most any number which is chosen before the couplings. -/
 theorem forSmall_secondCharts (B : OperationBase G) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ L : S.SecondLink,
   (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), G.IsMoveOn ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi ∩ C.bondsWithin i hi (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport))) ((S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre).data.toComplex i) (ϑ K) (outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args (y * Complex.I)).cutReference (S.args (y * Complex.I)).config) (S.args (y * Complex.I)).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args (y * Complex.I))) i)) ∧
-    ∀ T' : Finset (Site C.size), T' ⊆ S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) → (∀ x ∈ T', ∀ w ∉ S.Y₂, 6 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.n) + 3 * C.L ^ S.n < dinf x w) → ∀ y ∈ Set.Icc (-1 : ℝ) 1,
-      ∃ F : Form1 N C.size, ∀ j ≤ C.k, IsComplexMoveOn (S := C.toScales) G (ϑ K) (ϑ K) (C.spacing j) (T' ∩ S.ℓ.toDomainSeq.Ω j) S.centre.base F 0 (L.k₂ (y * Complex.I)) (S.config₂ (y * Complex.I)) := by
+    ∀ T' : Finset (Site C.size), T' ⊆ S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) → (∀ x ∈ T', ∀ w ∉ S.Y₂, 6 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.n) + 3 * C.L ^ S.n < dinf x w) →
+      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ F : Form1 N C.size, ∀ j ≤ C.k, IsComplexMoveOn (S := C.toScales) G (ϑ K) (ϑ K) (C.spacing j) (T' ∩ S.ℓ.toDomainSeq.Ω j) S.centre.base F 0 (L.k₂ (y * Complex.I)) (S.config₂ (y * Complex.I))) ∧
+      ∃ F : Form1 N C.size, ∀ j ≤ C.k, IsComplexMoveOn (S := C.toScales) G (ϑ K) (ϑ K) (C.spacing j) (T' ∩ S.ℓ.toDomainSeq.Ω j) S.centre.base F 0 L.kc₂ (S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₂ S.Y₃ S.centre S.centre.arguments) := by
   -- the constants
   obtain ⟨c₁, K₁, hc₁, hK₁, H₂⟩ := Label.AreSmallOld.exists_isMoveOn_secondLink B.hr B.hG B.L
   have hK₁' : 0 < K₁ := one_pos.trans_le hK₁
@@ -189,7 +190,7 @@ theorem forSmall_secondCharts (B : OperationBase G) {ϑ : OperationConstants G B
   have hform₂ := S.hv.second_form S.D S.hD S.s S.hs_mem
   have hnear (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) := (L.near y hy).self_of_nhds
   have hcZ₃ : S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre S.centre.arguments = S.centre.field₃.toConfig := Label.AreSmallOld.firstConfig_centre hcen
-  refine ⟨fun y hy i hi ↦ ?_, fun T' hT' hfar y hy ↦ ?_⟩
+  refine ⟨fun y hy i hi ↦ ?_, fun T' hT' hfar ↦ ?_⟩
   · -- the second link
     obtain ⟨O, I, -, -⟩ := hnear y hy
     have hT₂ : S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) ⊆ S.setting₂.X := fun _ hx ↦ hY₂X (Finset.mem_inter.1 hx).1 (Finset.mem_inter.1 (Finset.mem_inter.1 hx).2).2
@@ -208,10 +209,13 @@ theorem forSmall_secondCharts (B : OperationBase G) {ϑ : OperationConstants G B
       h𝔫.r_eq heMc hYu₂ hD₂₃ (fun _ hx ↦ Finset.mem_inter.2 ⟨(Finset.mem_inter.1 hx).1, Finset.mem_union_left _ (Finset.mem_inter.1 (Finset.mem_inter.1 hx).2).2⟩) (Finset.inter_subset_right.trans Finset.inter_subset_left) G₅ G₄ ht₀ (hpl outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams] (S.A.h𝒳.chainOuterSeq_Ω_subset_chainOldΩ S.A.hL S.A.𝔫.toBoundaryParams.M₁_le S.A.𝔫.toBoundaryParams.eMc_add_two_le) hT₂).1 hcen.averages₂ hcen.averages_field₃
       (s := s) O.firstFrame O.frame (fun x hx ↦ I.norm_gauge_le x hx) (fun b hb ↦ (hform₂ y hy b hb).imp_right fun h ↦ h.trans ht₁s) L.output_centre.firstFrame hfc (fun x hx ↦ L.input_centre.norm_gauge_le x hx) hC₂₈ hς₀ (mul_nonneg hC₂₈ (mul_nonneg (Nat.cast_nonneg _) hς₀)) (hLt.trans hsc₁) hts
       (by linarith only [q₃, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]) (by linarith only [q₁, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅, show K.m.C₂₈ * (S.ς + S.ς) = 2 * (K.m.C₂₈ * S.ς) by ring]) (by linarith only [q₄, hsum, hX₀, hm₀, p₁, p₂, p₃, p₄, p₅]) hsc₁ i hi).mono subset_rfl hsϑ₁
-  · obtain ⟨O, I, -, -⟩ := hnear y hy
-    have hTY : T' ⊆ S.setting₂.Y := fun _ hz ↦ Finset.mem_inter.2 ⟨Finset.mem_sdiff.2 ⟨(Finset.mem_inter.1 (hT' hz)).1, Finset.mem_compl.1 (Finset.mem_inter.1 (Finset.mem_inter.1 (hT' hz)).2).1⟩, (Finset.mem_inter.1 (Finset.mem_inter.1 (hT' hz)).2).2⟩
-    obtain ⟨F, hF⟩ := hmove O (L.gauge_eq _) I hTY hfar
-    exact ⟨F, fun j hj ↦ (hF j hj).mono subset_rfl hsϑ₃ hsϑ₃⟩
+  · have hTY : T' ⊆ S.setting₂.Y := fun _ hz ↦ Finset.mem_inter.2 ⟨Finset.mem_sdiff.2 ⟨(Finset.mem_inter.1 (hT' hz)).1, Finset.mem_compl.1 (Finset.mem_inter.1 (Finset.mem_inter.1 (hT' hz)).2).1⟩, (Finset.mem_inter.1 (Finset.mem_inter.1 (hT' hz)).2).2⟩
+    refine ⟨fun y hy ↦ ?_, ?_⟩
+    · obtain ⟨O, I, -, -⟩ := hnear y hy
+      obtain ⟨F, hF⟩ := hmove O (L.gauge_eq _) I hTY hfar
+      exact ⟨F, fun j hj ↦ (hF j hj).mono subset_rfl hsϑ₃ hsϑ₃⟩
+    · obtain ⟨F, hF⟩ := hmove L.output_centre L.gauge_centre L.input_centre hTY hfar
+      exact ⟨F, fun j hj ↦ (hF j hj).mono subset_rfl hsϑ₃ hsϑ₃⟩
 
 end CoreLean.WilsonLoop
 

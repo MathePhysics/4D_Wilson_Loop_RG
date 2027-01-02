@@ -28,15 +28,14 @@ open Label Cubes Blocks Lattices SeqDom AverageHolo OperationFamily
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-- **The rows next to the old region** (Core, `prop:third-configuration`, "The other bonds"): in a component `X` of an operation there is a transformation `g_s`, which is within `β2^{-(n-h)}ρ_{0,h} + Dε_n` of `1` at the points of the determining set of the second link outside `𝒲₂` within `5M_ca_h` of it, such that on the bonds
-of the layers `i < h` there the averages of the third configuration are those of the second one in the gauge `g_s`, up to rows of the size `β2^{-(n-i)}ρ_{0,i} + Dε_n`. -/
-theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {β : OperationConstants G B → ℝ} (hβ : ∀ K, 0 < β K) : ∃ D : OperationConstants G B → ℝ, (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ S.ThirdLink →
-    ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X ∈ S.ξ.treated, (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.D.Y₁ → ∃ gs : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+/-- **The rows next to the old region at a point** (Core, `prop:third-configuration`, `prop:chain-excess`): the statement of `forSmall_surfaceRows` at every point whose links are close to the real centre, so at the members and at the centre. -/
+theorem forSmall_surfaceRows_point [ConnectedSpace G.carrier] (B : OperationBase G) {β : OperationConstants G B → ℝ} (hβ : ∀ K, 0 < β K) : ∃ ϑ D : OperationConstants G B → ℝ, (∀ K, 0 < ϑ K) ∧ (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ ∀ (L : S.SecondLink) (V : S.PointValues), L.IsPoint V → V.HasSource → V.IsClose (ϑ K) →
+    ∀ X ∈ S.ξ.treated, (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.D.Y₁ → ∃ gs : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
       (∀ z ∈ (C.pi S.n S.ℓ.ord_le).unionSites X \ S.ℓ.chainNbhd S.ops S.ξ.treated 2, z ∈ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (5 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old)) →
         SmallFieldBlocks.bc (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).toDomSeq z = z → ∃ l ∈ G.lieC, ‖l‖ ≤ β K * (2⁻¹ ^ (n - S.old) * S.Φ.ρ.ρ₀ S.old) + D K * a.ε n ∧ gs z = expU (Complex.I • l)) ∧
       ∀ i (hi : i ≤ C.k), i < S.old → ∀ b ∈ C.bondsWithin i hi ((C.pi S.n S.ℓ.ord_le).unionSites X \ S.ℓ.chainNbhd S.ops S.ξ.treated 2), b ∈ C.bondsWithin i hi (siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (5 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old))) →
         ∃ Y₀ ∈ G.lieC, ‖Y₀‖ ≤ β K * (2⁻¹ ^ (n - i) * S.Φ.ρ.ρ₀ i) + D K * a.ε n ∧
-          C.complexAverages (S.config₁ (y * Complex.I)) i b.1 b.2 = expU (Complex.I • Y₀) * (C.complexAverages (S.config₂ (y * Complex.I)) i).gauge (fun y ↦ gs ((C.cells i hi).centre y)) b.1 b.2 := by
+          C.complexAverages V.config₁ i b.1 b.2 = expU (Complex.I • Y₀) * (C.complexAverages V.config₂ i).gauge (fun y ↦ gs ((C.cells i hi).centre y)) b.1 b.2 := by
   have hL28 : 28 ≤ B.L := B.hL
   have hBL : (28 : ℝ) ≤ B.L := by exact_mod_cast hL28
   have hBL₀ : (0 : ℝ) < B.L := by linarith only [hBL]
@@ -53,7 +52,7 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
   obtain ⟨u, hu⟩ : ∃ u : ℝ, u = 1 / (2048 * (B.L : ℝ) ^ 2 * √N) := ⟨_, rfl⟩
   have hu₀ : 0 < u := hu ▸ by positivity
   have hC₄₀ (K : OperationConstants G B) : 0 < K.m.C₄₀ + 1 := by linarith only [K.hC₄₀]
-  obtain ⟨Ds, hDs, hnear⟩ := forSmall_nearSource B (δ := fun K ↦ u / (K.m.C₄₀ + 1)) fun K ↦ div_pos hu₀ (hC₄₀ K)
+  obtain ⟨Ds, hDs, hnear⟩ := forSmall_nearSource_point B (δ := fun K ↦ u / (K.m.C₄₀ + 1)) fun K ↦ div_pos hu₀ (hC₄₀ K)
   -- the constants of the bounds
   obtain ⟨Cb, hCb⟩ : ∃ Cb : OperationConstants G B → ℝ, ∀ K, Cb K = 12 * (K.Cς + 1) := ⟨_, fun _ ↦ rfl⟩
   have hCb₀ (K : OperationConstants G B) : 0 < Cb K := by
@@ -106,10 +105,10 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
     refine h₅.trans (le_trans ?_ (h.2.2.2.1 S.old n hlt.le hn))
     rw [pow_two]
     exact mul_le_of_le_one_right hε.1.le hε.2
-  refine ⟨P, hP₀, ?_⟩
+  refine ⟨fun K ↦ K.nb.ε, P, fun K ↦ K.hε.1, hP₀, ?_⟩
   refine ((((forSmall_constants B (max ϱ₁ ϱ₂) hc₀).and (forSmall_sizes B (δ := fun K ↦ μ K / (2 * P K)) fun K ↦ div_pos (hμ₀ K) (mul_pos two_pos (hP₀ K)))).and ((forSmall_threshold_pos B).and hbase)).and ((hnear.and hdecay).and
-    ((forSmall_layerRatio B (τ := fun K ↦ β K / P K) fun K ↦ div_pos (hβ K) (hP₀ K)).and (forSmall_outerCharts B ⟨1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, by norm_num⟩ (ϑ := fun K ↦ K.nb.ε) fun K ↦ K.hε.1)))).mono ?_
-  intro K T f c' ϖ' a C n S ⟨⟨⟨⟨hMc, hϱ, hεc₀⟩, _, hεn, hρn⟩, hε₀, htu, hτu, haS⟩, ⟨hsrc, hexp⟩, Hlay, Hch⟩ L y hy X hX hXY
+    (forSmall_layerRatio B (τ := fun K ↦ β K / P K) fun K ↦ div_pos (hβ K) (hP₀ K)))).mono ?_
+  intro K T f c' ϖ' a C n S ⟨⟨⟨⟨hMc, hϱ, hεc₀⟩, _, hεn, hρn⟩, hε₀, htu, hτu, haS⟩, ⟨hsrc, hexp⟩, Hlay⟩ L V hpt hV hcl X hX hXY
   have hρ₀ : ∀ i, 0 ≤ S.Φ.ρ.ρ₀ i := S.hΦ.valid.ρ₀_nonneg
   have hltn : S.old < n := S.lt
   have hnk : n ≤ C.k := S.ℓ.ord_le
@@ -148,10 +147,9 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
   have k₅ := hCg₀ K
   have k₆ := hKm₀ K
   -- the numbers of the point
-  obtain ⟨z, hz⟩ : ∃ z : ℂ, z = (y : ℂ) * Complex.I := ⟨_, rfl⟩
-  have O := L.output y hy
-  have I := (L.near y hy).self_of_nhds.2.1
-  have hfrm := L.frame y hy
+  have O := hpt.output
+  have I := hpt.input
+  have hfrm := hpt.frame
   obtain ⟨m₃, m₂, h₃, h₃₀, h₂₀, h₂, hle⟩ := I.exists_le
   have hς₀ : 0 ≤ S.ς := by linarith only [h₃₀, h₂₀, hle, S.ht₀, I.base_nonneg]
   have hςρ : S.ς ≤ K.Cς * S.Φ.ρ.ρ₀ n := S.hς
@@ -180,28 +178,26 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
   have hXs : (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.Y₂ := hXY.trans (hD₁.le.trans hD₁₂)
   have hXY₂ : X ⊆ S.D.Y₂ := (C.pi S.n S.ℓ.ord_le).unionSites_subset_unionSites.1 hXs
   obtain ⟨-, -, -, -, -, hreg₁, hcen₁⟩ := (S.hcentre S.D S.hD).1
-  have hcomp := S.hv.component S.D S.hD y hy X (mem_componentsIn.2 ⟨hX, hXY.trans (hD₁.le.trans hD₁₂)⟩) hX
-  rw [S.hnb] at hcomp
+  have hcomp := hpt.component X hX hXs
   rw [K.hKd] at hcomp hcen₁
-  rw [← hz] at hcomp O I hfrm ⊢
   have hXs' := S.A.h𝒳 X hX
-  obtain ⟨V₀, hV₀⟩ : ∃ V₀ : ComplexData N C.toScales, V₀ = S.ℓ.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.v z).F.pairConfig n) := ⟨_, rfl⟩
+  obtain ⟨V₀, hV₀⟩ : ∃ V₀ : ComplexData N C.toScales, V₀ = S.ℓ.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages V.args.config n) := ⟨_, rfl⟩
   -- the reference field and the field of the box
   have hrefm (i : ℕ) (hi : i ≤ C.k) (hin : i < n) (b : Fin 4 × Site (C.cellNum i)) (hb : b ∈ hXs'.boxBonds S.A.hL i hi) : G.IsMoveOn {b} 1 (S.ς * (C.spacing i / C.spacing n)) (V₀ i) := by
     rw [hV₀]
     exact hcomp.reference_move i hi hin b hb
-  have hboxl (i : ℕ) (hi : i ≤ C.k) (b : Fin 4 × Site (C.cellNum i)) (hb : b ∈ hXs'.boxBonds S.A.hL i hi) : ((S.v z).f X).box i b ∈ G.lieC ∧ ‖((S.v z).f X).box i b‖ ≤ K.Cς * a.ε n :=
+  have hboxl (i : ℕ) (hi : i ≤ C.k) (b : Fin 4 × Site (C.cellNum i)) (hb : b ∈ hXs'.boxBonds S.A.hL i hi) : ((S.v Complex.I).f X).box i b ∈ G.lieC ∧ ‖((S.v Complex.I).f X).box i b‖ ≤ K.Cς * a.ε n :=
     ⟨G.lie_subset_lieC (hcomp.box_le i hi b hb).1, (hcomp.box_le i hi b hb).2⟩
   -- the data of the component
-  obtain ⟨Wd, hWd⟩ : ∃ Wd : ComplexData N C.toScales, Wd = hXs'.lastStageData S.A.hL S.A.𝔫 (C.complexAverages (S.v z).F.pairConfig n) V₀ ((S.v z).f X).box ((S.v z).f X).old.toComplex := ⟨_, rfl⟩
-  obtain ⟨Af, hAf⟩ : ∃ Af : StageForms N C n S.ops, Af = ((S.v z).f X).starForms S.ℓ X := ⟨_, rfl⟩
-  have hlab : (S.args z).labelData X = hXs'.pairLabelData S.A.hL S.A.𝔫 (S.A.centre.label X) Wd Af 0 := by
+  obtain ⟨Wd, hWd⟩ : ∃ Wd : ComplexData N C.toScales, Wd = hXs'.lastStageData S.A.hL S.A.𝔫 (C.complexAverages V.args.config n) V₀ ((S.v Complex.I).f X).box ((S.v Complex.I).f X).old.toComplex := ⟨_, rfl⟩
+  obtain ⟨Af, hAf⟩ : ∃ Af : StageForms N C n S.ops, Af = ((S.v Complex.I).f X).starForms S.ℓ X := ⟨_, rfl⟩
+  have hlab : V.args.labelData X = hXs'.pairLabelData S.A.hL S.A.𝔫 (S.A.centre.label X) Wd Af 0 := by
     rw [hWd, hV₀, hAf]
-    exact dite_eq_left hX
+    exact hpt.labelData X hX hXs
   have hlabc : S.centre.labelData X = hXs'.realLabelData S.A.hL S.A.𝔫 (S.A.centre.label X).data (S.A.centre.label X).coord 0 := hcomp.labelData_eq
   have hhalf : S.ℓ.IsBoxHalfRegular (S.op n) X S.A.𝔫 S.centre.oldField := by
-    have h := S.A.h𝒳.isBoxHalfRegular_chainOf (𝒵 := S.A.centre) hX (f := (S.v z).f) hcomp.halfRegular
-    rwa [(S.hv.fields z).1] at h
+    have h := S.A.h𝒳.isBoxHalfRegular_chainOf (𝒵 := S.A.centre) hX (f := (S.v Complex.I).f) hcomp.halfRegular
+    exact h
   -- the bound `b₀` of the data near the old region
   obtain ⟨b₀, hb₀⟩ : ∃ b₀ : ℝ, b₀ = Cb K * r₀ := ⟨_, rfl⟩
   have hb₀₀ : 0 ≤ b₀ := hb₀ ▸ mul_nonneg k₁ hr₀₀.le
@@ -230,14 +226,14 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
     have h₃ : G.IsMoveOn {b} (1 : Config N (C.cellNum ((S.op n).oldOrder n))) (4 * d) (Wd ((S.op n).oldOrder n)) := by
       have h₄ : G.IsMoveOn {b} (V₀ ((S.op n).oldOrder n)) (K.Cς * a.ε n) (Wd ((S.op n).oldOrder n)) := fun b' hb' ↦ by
         rw [mem_singleton.1 hb']
-        refine ⟨((S.v z).f X).box ((S.op n).oldOrder n) b, (hboxl _ hh b hB).1, (hboxl _ hh b hB).2, ?_⟩
+        refine ⟨((S.v Complex.I).f X).box ((S.op n).oldOrder n) b, (hboxl _ hh b hB).1, (hboxl _ hh b hB).2, ?_⟩
         rw [hWd, Label.IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hh hBd, ComplexData.piecewise_apply_of_mem hh hB]
       exact ((hrefm _ hh hltn b hB).trans B.hG h₄ (by linarith only [hd, hdμ, hμs])).mono subset_rfl (by linarith only [hd, hd₀])
     exact (h₃.of_common B.hG h₁ (by linarith only [hdμ, hμs])).mono subset_rfl (by linarith only [hdb, hd₀])
   have hrows : ∀ c, (S.ℓ.labelSeqOn S.A.𝔫.toBoundaryParams S.D.Y₁).lbondCentre c ∈ S.ℓ.thirdInsideSites S.ops X 16 →
       ‖(S.ℓ.labelSeqOn S.A.𝔫.toBoundaryParams S.D.Y₁).centredRows (S.D.Y₁ ∩ S.ℓ.linkSupport) (S.ℓ.thirdLink S.ops S.ξ.treated S.A.𝔫.toBoundaryParams S.D.Y₁ S.centre)
-        (S.ℓ.toDomainSeq.linkData (S.centre.pairLabelData S.ops S.ξ.treated (S.args z) S.D.Y₁) (S.args z).form₁ (S.config₂ z)) c‖ ≤ b₀ := fun c hc ↦
-    S.A.h𝒳.norm_centredRows_inside S.A.hL S.A.𝔫 hX hXY hlab hlabc hb₀₀ (by linarith only [hb₀μ, hμs, Real.log_two_gt_d9]) hmv (S.D.Y₁ ∩ S.ℓ.linkSupport) (S.args z).form₁ (S.config₂ z) c hc
+        (S.ℓ.toDomainSeq.linkData (S.centre.pairLabelData S.ops S.ξ.treated V.args S.D.Y₁) V.args.form₁ V.config₂) c‖ ≤ b₀ := fun c hc ↦
+    S.A.h𝒳.norm_centredRows_inside S.A.hL S.A.𝔫 hX hXY hlab hlabc hb₀₀ (by linarith only [hb₀μ, hμs, Real.log_two_gt_d9]) hmv (S.D.Y₁ ∩ S.ℓ.linkSupport) V.args.form₁ V.config₂ c hc
   have hdat : ∀ (hh : (S.op n).oldOrder n ≤ C.k) (b : Fin 4 × Site (C.cellNum ((S.op n).oldOrder n))), C.bondCells hh b ⊆ S.ℓ.oldNbhd X ((S.op n).oldOrder n) 3 \ S.ℓ.oldNbhd X ((S.op n).oldOrder n) 1 →
       ‖(((S.ℓ.thirdLink S.ops S.ξ.treated S.A.𝔫.toBoundaryParams S.D.Y₁ S.centre).data ((S.op n).oldOrder n) b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ b₀ := fun hh b hb ↦ by
     obtain ⟨hbℓ, hb₃, hb₁⟩ := hXs'.mem_layerBonds_inside S.A.hL S.A.𝔫 hb
@@ -247,9 +243,7 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
     have h₂ : 2 * (S.ς * (C.spacing ((S.op n).oldOrder n) / C.spacing n) + K.Cς * a.ε n) = 2 * d := by rw [hd]
     linarith only [h₂, hdb, hd₀]
   -- the third configuration is defined
-  obtain ⟨U₀, Bf, hch, -⟩ := Hch L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.pairSites₂) rfl
-  have hch' := hch y hy
-  rw [← hz] at hch'
+  have hch' := hcl.third
   have hdef := Hdef hMc ((le_max_right _ _).trans hϱ) S.A.hL hS S.A.h𝒳 hY₁ K.hε.1.le (hεc₀.trans hc₀₂) hreg₁ hcen₁ hch'
   -- the frame next to `𝒲₂`
   obtain ⟨θ', hθ'⟩ := Label.AreSmallOld.exists_isSiteCutoff_chainNbhd (ℓ := S.ℓ) (P := S.op n) (𝒳 := S.ξ.treated) S.A.hL he
@@ -258,9 +252,8 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
   have hw₀q : Ds K * w₀ ≤ q := by
     rw [hq, hr₀]
     exact mul_le_mul_of_nonneg_left (by linarith only [hε₀]) k₄
-  have hnearq (x : Site C.size) (hx : x ∈ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (10 * C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old)) : S.setting₂.linkSource K.ν.rate K.ν.βd S.realField (L.flow z).move (L.flow z).exponent x ≤ q := by
-    rw [hz]
-    exact (((hsrc L.toSecondLink x).2 hx).1 y hy).trans (hw₀ ▸ hw₀q)
+  have hnearq (x : Site C.size) (hx : x ∈ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (10 * C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old)) : S.setting₂.linkSource K.ν.rate K.ν.βd S.realField V.𝒜 V.E x ≤ q := by
+    exact ((hsrc V hV x).2 hx).trans (hw₀ ▸ hw₀q)
   have hfr := hfrm.frame θ' hθ' (u / (K.m.C₄₀ + 1)) q (by
     have h₁ : K.m.C₄₀ * (u / (K.m.C₄₀ + 1)) ≤ u := by
       rw [← mul_div_assoc, div_le_iff₀ (hC₄₀ K)]
@@ -274,7 +267,7 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
       field_simp
       norm_num
     rw [h₃]
-    norm_num) (fun x _ ↦ by rw [hz]; exact (hsrc L.toSecondLink x).1.1 y hy) (fun x _ hx ↦ hnearq x hx)
+    norm_num) (fun x _ ↦ (hsrc V hV x).1) (fun x _ hx ↦ hnearq x hx)
   -- the sizes next to `𝒲₂`
   have haSc : (S.op n).aStar ≤ c₁ := (S.hop.aStar_eq n).trans_le (haS.trans (min_le_left _ _))
   have haS₁ : (S.op n).aStar ≤ 1 := (S.hop.aStar_eq n).trans_le (haS.trans (min_le_right _ _))
@@ -307,7 +300,7 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
     rw [hCm, add_mul, mul_assoc]
     exact (mul_le_mul_of_nonneg_left h₂ K.hC₄₀).trans (le_add_of_nonneg_left (mul_nonneg k₂ hr₀₀.le))
   have hsrcq : ∀ x ∈ S.setting₂.Y, SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x ∈ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (5 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old)) →
-      S.setting₂.weightedUnitNorm K.ν.rate S.realField (L.𝒜 z) x + S.setting₂.dataNorm K.ν.rate (L.E z) x ≤ q := fun x _ hbx ↦ by
+      S.setting₂.weightedUnitNorm K.ν.rate S.realField (V.𝒜) x + S.setting₂.dataNorm K.ν.rate (V.E) x ≤ q := fun x _ hbx ↦ by
     obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 hbx
     have h₁ := (S.A.h𝒳.sc_chainOldSeq_le_of_mem_siteNbhd S.A.hL S.A.𝔫.eMc_add_two_le (siteNbhd_mono subset_rfl (by rw [mul_assoc]; exact Nat.mul_le_mul_right _ (by norm_num)) hbx)).2
     have h₂ : S.setting₂.D'.toDomSeq.sc x ≤ S.old := by
@@ -323,9 +316,9 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
     have h₁ := hsmall₀ (x := Cs K + Ds K) (add_nonneg k₂ k₄) (by linarith only [hP₂, k₁, k₃, k₅, k₆, hCςK])
     exact ⟨by linarith only [hsq, h₁, hq₀], hsq.trans h₁⟩
   have hmc : Cm K * r₀ ≤ c K := (hsmall₀ k₃ (by linarith only [hP₂, k₁, k₂, k₄, k₅, k₆, hCςK])).trans hμc
-  have hgeq : ∀ x, L.k₂ z x = L.h z (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * L.υ z (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * (L.g₂ z x)⁻¹ := fun x ↦ congrFun (L.gauge_eq z) x
+  have hgeq : ∀ x, V.k₂ x = V.h (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * V.υ (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * (V.g₂ x)⁻¹ := fun x ↦ congrFun hpt.gauge_eq x
   -- the third configuration and the averages next to `𝒲₂`
-  obtain ⟨T₁, κ₁, hsurf⟩ := Hone hMc ((le_max_left _ _).trans hϱ) S.A.hL hS h𝔱 S.A.h𝒳 hY₁ hX hXY (Z := S.centre) (ε := K.nb.ε) K.hε.1.le (hεc₀.trans hc₀₁) hreg₁ hcen₁ haSc hhalf (ϖ := b₀) hb₀₀ (hb₀μ.trans hμc₁) hdat (A' := S.args z) (Y₂ := S.Y₂) (Y₃ := S.Y₃) hdef (b₀ := b₀) hb₀₀ (hb₀μ.trans hμc₁) hrows
+  obtain ⟨T₁, κ₁, hsurf⟩ := Hone hMc ((le_max_left _ _).trans hϱ) S.A.hL hS h𝔱 S.A.h𝒳 hY₁ hX hXY (Z := S.centre) (ε := K.nb.ε) K.hε.1.le (hεc₀.trans hc₀₁) hreg₁ hcen₁ haSc hhalf (ϖ := b₀) hb₀₀ (hb₀μ.trans hμc₁) hdat (A' := V.args) (Y₂ := S.Y₂) (Y₃ := S.Y₃) hdef (b₀ := b₀) hb₀₀ (hb₀μ.trans hμc₁) hrows
     (T := ((C.pi S.n S.ℓ.ord_le).unionSites X ∩ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (9 * C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old)) \ S.ℓ.chainNbhd S.ops S.ξ.treated 2) fun x hx ↦ by
       obtain ⟨hx₁, hxO⟩ := mem_sdiff.1 hx
       obtain ⟨hxX, hxn⟩ := mem_inter.1 hx₁
@@ -345,7 +338,7 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
     have h₄ := mul_le_mul_of_nonneg_right hxP hε₀.le
     rw [mul_add]
     linarith only [h₃, h₄]
-  obtain ⟨gs, hgs⟩ : ∃ gs : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, gs = fun w ↦ κ₁ w * (L.k₂ z w * (S.ℓ.secondFrameGauge (S.op S.n) S.ξ.treated S.D.Y₂ L.v₀ w)⁻¹)⁻¹ := ⟨_, rfl⟩
+  obtain ⟨gs, hgs⟩ : ∃ gs : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, gs = fun w ↦ κ₁ w * (V.k₂ w * (S.ℓ.secondFrameGauge (S.op S.n) S.ξ.treated S.D.Y₂ L.v₀ w)⁻¹)⁻¹ := ⟨_, rfl⟩
   have S₁' : ∀ w ∈ (C.pi S.n S.ℓ.ord_le).unionSites X \ S.ℓ.chainNbhd S.ops S.ξ.treated 2, w ∈ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (5 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old)) →
       SmallFieldBlocks.bc (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).toDomSeq w = w → ∃ l ∈ G.lieC, ‖l‖ ≤ K₀ K * (s + q) ∧ gs w = expU (Complex.I • l) := by
     intro w hw hwn hbc
@@ -353,7 +346,7 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
     exact ⟨l, hl, hln, (congrFun hgs w).trans hle⟩
   have S₂' : ∀ i (hi : i ≤ C.k), i < S.old → ∀ b ∈ C.bondsWithin i hi ((C.pi S.n S.ℓ.ord_le).unionSites X \ S.ℓ.chainNbhd S.ops S.ξ.treated 2), b ∈ C.bondsWithin i hi (siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (5 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old))) →
       ∃ l ∈ G.lieC, ‖l‖ ≤ K₀ K * (C.spacing i / C.spacing S.old * (Cm K * r₀)) ∧
-        C.complexAverages (S.config₁ z) i b.1 b.2 = expU (Complex.I • l) * (C.complexAverages (S.config₂ z) i).gauge (fun y ↦ gs ((C.cells i hi).centre y)) b.1 b.2 := by
+        C.complexAverages V.config₁ i b.1 b.2 = expU (Complex.I • l) * (C.complexAverages V.config₂ i).gauge (fun y ↦ gs ((C.cells i hi).centre y)) b.1 b.2 := by
     intro i hi hih b hb hbn
     obtain ⟨l, hl, hln, hle⟩ := S₂ i hi hih b hb hbn
     refine ⟨l, hl, hln, ?_⟩
@@ -380,6 +373,20 @@ theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {�
     have h₂ := mul_le_mul_of_nonneg_left h₁ k₆
     refine le_trans (le_of_eq ?_) h₂
     ring
+
+/-- **The rows next to the old region** (Core, `prop:third-configuration`, "The other bonds"): in a component `X` of an operation there is a transformation `g_s`, which is within `β2^{-(n-h)}ρ_{0,h} + Dε_n` of `1` at the points of the determining set of the second link outside `𝒲₂` within `5M_ca_h` of it, such that on the bonds
+of the layers `i < h` there the averages of the third configuration are those of the second one in the gauge `g_s`, up to rows of the size `β2^{-(n-i)}ρ_{0,i} + Dε_n`. -/
+theorem forSmall_surfaceRows [ConnectedSpace G.carrier] (B : OperationBase G) {β : OperationConstants G B → ℝ} (hβ : ∀ K, 0 < β K) : ∃ D : OperationConstants G B → ℝ, (∀ K, 0 < D K) ∧ ForSmallOperations B fun {K _ _ _ _ a C n} S ↦ S.ThirdLink →
+    ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X ∈ S.ξ.treated, (C.pi S.n S.ℓ.ord_le).unionSites X ⊆ S.D.Y₁ → ∃ gs : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+      (∀ z ∈ (C.pi S.n S.ℓ.ord_le).unionSites X \ S.ℓ.chainNbhd S.ops S.ξ.treated 2, z ∈ siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (5 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old)) →
+        SmallFieldBlocks.bc (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).toDomSeq z = z → ∃ l ∈ G.lieC, ‖l‖ ≤ β K * (2⁻¹ ^ (n - S.old) * S.Φ.ρ.ρ₀ S.old) + D K * a.ε n ∧ gs z = expU (Complex.I • l)) ∧
+      ∀ i (hi : i ≤ C.k), i < S.old → ∀ b ∈ C.bondsWithin i hi ((C.pi S.n S.ℓ.ord_le).unionSites X \ S.ℓ.chainNbhd S.ops S.ξ.treated 2), b ∈ C.bondsWithin i hi (siteNbhd (S.ℓ.chainNbhd S.ops S.ξ.treated 2) (5 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ S.old))) →
+        ∃ Y₀ ∈ G.lieC, ‖Y₀‖ ≤ β K * (2⁻¹ ^ (n - i) * S.Φ.ρ.ρ₀ i) + D K * a.ε n ∧
+          C.complexAverages (S.config₁ (y * Complex.I)) i b.1 b.2 = expU (Complex.I • Y₀) * (C.complexAverages (S.config₂ (y * Complex.I)) i).gauge (fun y ↦ gs ((C.cells i hi).centre y)) b.1 b.2 := by
+  obtain ⟨ϑ, D, hϑ, hD, H⟩ := forSmall_surfaceRows_point B hβ
+  refine ⟨D, hD, ((H.and (forSmall_hasSource B)).and (forSmall_isClose_member B hϑ)).mono ?_⟩
+  intro K T f c' ϖ' a C n S ⟨⟨H, hS⟩, hC⟩ L y hy
+  exact H L.toSecondLink (L.toSecondLink.member (y * Complex.I)) (L.toSecondLink.isPoint_member hy) ((hS L.toSecondLink).1 y hy) (hC L y hy)
 
 end CoreLean.WilsonLoop
 

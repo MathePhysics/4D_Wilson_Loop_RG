@@ -32,10 +32,11 @@ theorem OperationFamily.bc_common_mem_region_iff (S : OperationFamily G K T f c 
   rw [DomainSeq.bc_toDomSeq_eq_centre_cubeOf S.common x]
   exact (hU.mem_iff_centre x).symm
 
-/-- **The comparison of the averages, the sources, and the allowances** (Core, `prop:second-configuration`, `prop:chain-excess`): the averages of the second and the third configuration differ by rows with decay, in a gauge which is close to
-`1` in the unit of the old region, and the excess is within the room of the radii. -/
-theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q : OuterConstants) {ϑ κg : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) (hκg : ∀ K, 0 < κg K) (hκgb : OperationConstants.IsBoundaryFree κg) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ L : S.ThirdLink,
+/-- **The comparison of the averages, the sources, and the allowances, at a point** (Core, `prop:second-configuration`, `prop:chain-excess`): the numbers of `forSmall_outerRows` do not depend on the link, they bound the rows and the sources at every point whose links are close to the real
+centre, and the excess and the Hölder number are at most a given multiple of the radius at the site. -/
+theorem forSmall_outerRows_point [ConnectedSpace G.carrier] (B : OperationBase G) (Q : OuterConstants) {ϑ κg : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) (hκg : ∀ K, 0 < κg K) (hκgb : OperationConstants.IsBoundaryFree κg) : ∃ ϑ₀ : OperationConstants G B → ℝ, (∀ K, 0 < ϑ₀ K) ∧ ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦
     ∃ (κ₀ : ∀ i, Fin 4 × Site (C.cellNum i) → ℝ) (κ σ ϱd s ηg : Site C.size → ℝ),
+      (∀ L : S.ThirdLink,
       (∀ x, 0 < ηg x ∧ ηg x ≤ min (ϑ K) (κg K)) ∧ (∀ x, ηg (SmallFieldBlocks.bc S.common.toDomSeq x) ≤ ηg x) ∧ (∀ x ∈ S.A.outerReadingSet, ηg x ≤ κg K * S.room x ∧ 2 * (Q.C₀ * κ x) ≤ κg K * S.room x) ∧
       (∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, κ₀ i b ≤ 1 / 2 ^ 30 ∧ κ₀ i b ≤ ϑ K) ∧
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ ηg x ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, ∃ Y ∈ G.lieC, ‖Y‖ ≤ κ₀ i b ∧ C.complexAverages (S.config₁ (y * Complex.I)) i b.1 b.2 = expU (Complex.I • Y) * (C.complexAverages (S.config₂ (y * Complex.I))).gauge (S.common.cellGauge g) i b.1 b.2) ∧
@@ -53,7 +54,11 @@ theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q :
       (∀ x ∈ S.A.outerReadingSet, ∀ i ≤ S.n, x ∈ layerOf S.ℓ.Ω S.n S.A.outerReadingSet i → ∀ m, InLayer S.Φ.D₀.toSeqDom S.p.Ω S.n m (x.cast S.Φ.D₀.size_eq_N0) → i ≤ S.common.toDomSeq.sc x ∧ S.common.toDomSeq.sc x ≤ m ∧ (i = m → 20 * S.outerRadii.CJ * S.outerRadii.Cα * (S.excess Q κ σ ϱd s) x ≤ min (S.outerRadii.β * S.outerRadii.θ / 2) ((1 - S.outerRadii.θ) * (1 - S.outerRadii.β)) * 2⁻¹ ^ (S.n - m) * S.outerRadii.ρ₀ m) ∧ (i < m → 20 * S.outerRadii.CJ * S.outerRadii.Cα * (C.spacing i / S.common.spacingAt x * (S.excess Q κ σ ϱd s) x) ≤ min (S.outerRadii.β * S.outerRadii.θ / 2) ((1 - S.outerRadii.θ) * (1 - S.outerRadii.β)) * S.outerRadii.ρ₀ i) ∧ holderRadiiRoom S.outerRadii.θ S.outerRadii.β S.outerRadii.ρ₁ S.n i m (C.spacing i / S.common.spacingAt x * (327680 * holderDecayCost C.toScales ((1 + K.ν.βd) / 2) (Q.Cd * κ x)) + C.spacing i / S.setting₂.D'.spacingAt x * ((C.L : ℝ) ^ 2 * (K.m.Cfl * σ x)))) ∧
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, S.setting₂.IsFlowSource K.ν.rate (ϑ K) S.base₂ (L.flow (y * Complex.I)).move (L.flow (y * Complex.I)).exponent) ∧
       (∀ x ∈ S.A.outerReadingSet, Q.C₀ * κ x ≤ (ϑ K)) ∧
-      (∀ x ∈ S.A.outerReadingSet, 2 * (Q.C₀ * κ x) ≤ κg K ∧ (x ∈ (S.A.h𝒳.chainNewSeq S.A.hL).Ω S.n → S.common.toDomSeq.sc x = S.old → ηg x ≤ S.small (κg K) ∧ 2 * (Q.C₀ * κ x) ≤ S.small (κg K) ∧ 320 * S.outerRadii.CJ * S.outerRadii.Cα * S.excess Q κ σ ϱd s x ≤ S.small (κg K) ∧ ∀ m, InLayer S.Φ.D₀.toSeqDom S.p.Ω S.n m (x.cast S.Φ.D₀.size_eq_N0) → S.old ≤ m ∧ C.spacing S.old / C.spacing m * (S.outerRadii.θ * layerFactor S.outerRadii.β S.n m * S.outerRadii.ρ₀ m) ≤ S.small (κg K) / 2 ∧ C.spacing S.old / C.spacing m * (S.outerRadii.θ * layerFactor S.outerRadii.β S.n m * S.outerRadii.ρ₁ m) ≤ S.small (κg K) / 2 ∧ holderRadiiTarget C.toScales S.outerRadii.θ S.outerRadii.β S.outerRadii.ρ₁ S.n S.old m (C.spacing S.old / S.common.spacingAt x * (327680 * holderDecayCost C.toScales ((1 + K.ν.βd) / 2) (Q.Cd * κ x)) + C.spacing S.old / S.setting₂.D'.spacingAt x * ((C.L : ℝ) ^ 2 * (K.m.Cfl * σ x))) (S.small (κg K)))) := by
+      (∀ x ∈ S.A.outerReadingSet, 2 * (Q.C₀ * κ x) ≤ κg K ∧ (x ∈ (S.A.h𝒳.chainNewSeq S.A.hL).Ω S.n → S.common.toDomSeq.sc x = S.old → ηg x ≤ S.small (κg K) ∧ 2 * (Q.C₀ * κ x) ≤ S.small (κg K) ∧ 320 * S.outerRadii.CJ * S.outerRadii.Cα * S.excess Q κ σ ϱd s x ≤ S.small (κg K) ∧ ∀ m, InLayer S.Φ.D₀.toSeqDom S.p.Ω S.n m (x.cast S.Φ.D₀.size_eq_N0) → S.old ≤ m ∧ C.spacing S.old / C.spacing m * (S.outerRadii.θ * layerFactor S.outerRadii.β S.n m * S.outerRadii.ρ₀ m) ≤ S.small (κg K) / 2 ∧ C.spacing S.old / C.spacing m * (S.outerRadii.θ * layerFactor S.outerRadii.β S.n m * S.outerRadii.ρ₁ m) ≤ S.small (κg K) / 2 ∧ holderRadiiTarget C.toScales S.outerRadii.θ S.outerRadii.β S.outerRadii.ρ₁ S.n S.old m (C.spacing S.old / S.common.spacingAt x * (327680 * holderDecayCost C.toScales ((1 + K.ν.βd) / 2) (Q.Cd * κ x)) + C.spacing S.old / S.setting₂.D'.spacingAt x * ((C.L : ℝ) ^ 2 * (K.m.Cfl * σ x))) (S.small (κg K))))) ∧
+      (∀ (L : S.SecondLink) (V : S.PointValues), L.IsPoint V → V.HasSource → V.IsClose (ϑ₀ K) → V.HasThirdBound → (∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ ηg x ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, ∃ Y ∈ G.lieC, ‖Y‖ ≤ κ₀ i b ∧ C.complexAverages V.config₁ i b.1 b.2 = expU (Complex.I • Y) * (C.complexAverages V.config₂).gauge (S.common.cellGauge g) i b.1 b.2) ∧
+        ∀ x ∈ S.A.outerReadingSet, ∀ x' ∈ S.setting₂.Y, d1 x' x ≤ C.L ^ S.setting₂.D.toDomSeq.sc x → S.setting₂.linkSource K.ν.rate K.ν.βd S.realField V.𝒜 V.E x' ≤ σ x) ∧
+      ∀ x ∈ S.A.outerReadingSet, (S.excess Q κ σ ϱd s) x ≤ κg K * S.siteRadius x ∧
+        327680 * holderDecayCost C.toScales ((1 + K.ν.βd) / 2) (Q.Cd * κ x) + S.common.spacingAt x / S.setting₂.D'.spacingAt x * ((C.L : ℝ) ^ 2 * (K.m.Cfl * σ x)) ≤ κg K * S.siteRadius x ∧ 0 ≤ ϱd x := by
   classical
   obtain ⟨hδ, hC₀, -, hCd, -⟩ := Q.pos
   have hBL : (28 : ℝ) ≤ B.L := by exact_mod_cast B.hL
@@ -127,7 +132,7 @@ theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q :
     have h := hϑ K
     rw [hτκ]
     exact lt_min (by norm_num) (div_pos (lt_min h (hκg K)) (by positivity))
-  obtain ⟨D, hD, hrow⟩ := forSmall_rowBounds B hβ₀ hβb
+  obtain ⟨ϑ₀, D, hϑ₀, hD, hrow⟩ := forSmall_rowBounds_point B hβ₀ hβb
   -- the bounds of `ε_n` and of the unit of the old order
   obtain ⟨τe, hτe⟩ : ∃ τe : OperationConstants G B → ℝ, ∀ K, τe K = κg K * K.roomFactor / (4 * K.Cα * D K) := ⟨_, fun _ ↦ rfl⟩
   have hCα₀ (K : OperationConstants G B) : 0 < K.Cα := one_pos.trans_le K.hCα
@@ -141,10 +146,10 @@ theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q :
   have hargs : ForSmallOperations B fun {K _ _ _ _ _ _ _} S ↦ K.cb ≤ θ K ∧ S.t₀ ≤ u ∧ S.τ₀ ≤ u := by
     refine ⟨0, 1, θ, one_pos, hθ₀, fun K _ _ hb ↦ ⟨1, 1, u, le_rfl, one_pos, hu₀, fun T f c ϖ _ _ _ _ _ _ _ ↦ ⟨1 / 2, by norm_num, by norm_num, fun γ _ _ _ _ _ n S ht hτ _ ↦ ⟨?_, S.ht₁.trans ht, hτ⟩⟩⟩⟩
     rwa [hθb K] at hb
-  refine (((hrow.and (forSmall_siteBound B hδ hβ₀ hD hτκ₀)).and ((forSmall_sourceNumbers B hκσ₀ hκσb hτσ₀).and hargs)).and
+  refine ⟨ϑ₀, hϑ₀, ((((hrow.and ((OperationFamily.forSmall_hasSource B).and (OperationFamily.forSmall_isClose_member B hϑ₀))).and (forSmall_siteBound B hδ hβ₀ hD hτκ₀)).and ((forSmall_sourceNumbers_profile B hκσ₀ hκσb hτσ₀).and hargs)).and
     (((forSmall_operationCouplings B hτe₀).and (forSmall_operationDepth B (τ := fun K ↦ min (τe K) (κg K / (4 * K.Cα))) fun K ↦ lt_min (hτe₀ K) (div_pos (hκg K) (mul_pos four_pos (hCα₀ K))))).and
       (((forSmall_roomFactor B).and (forSmall_regionRoom B (τ := fun K ↦ κg K / (2 * D K)) fun K ↦ div_pos (hκg K) (mul_pos two_pos (hD K)))).and ((forSmall_sizes B hδs).and (forSmall_threshold_pos B))))).mono
-    fun {K _ _ _ _ a C n} S ⟨⟨⟨hrow, hκ₀, hκ⟩, ⟨σ, hσ, hσs⟩, hcb, ht₀, hτ₀⟩, ⟨⟨hc₁, hc₂, hmono⟩, hdep⟩, ⟨hroom, hregr⟩, ⟨_, hεs, hsz⟩, hε₀⟩ L ↦ ?_
+    fun {K _ _ _ _ a C n} S ⟨⟨⟨⟨hrow, hsrcL, hclL⟩, hκ₀, hκ⟩, ⟨σ, hσ, hσs⟩, hcb, ht₀, hτ₀⟩, ⟨⟨hc₁, hc₂, hmono⟩, hdep⟩, ⟨hroom, hregr⟩, ⟨_, hεs, hsz⟩, hε₀⟩ ↦ ?_⟩
   have hst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
   have hg : S.A.IsPieceGeometry := S.hv.geometry
   obtain ⟨hD₁, hD₁₂, -⟩ := hg.outerStageDomains (D := S.D) hst
@@ -339,9 +344,34 @@ theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q :
   have hscc (x : Site C.size) : S.common.toDomSeq.sc x ≤ n := by
     refine le_trans ((S.ℓ.toDomainSeq.toDomSeq.mem_iff x _).1 ((DomainSeq.mem_toDomSeq_Ω S.ℓ.toDomainSeq).2 ?_)) (S.ℓ.sc_le x)
     exact (S.A.h𝒳.thirdSetting S.A.𝔫.toBoundaryParams S.A.hL S.D.Y₁).Ω_subset _ ((DomainSeq.mem_toDomSeq_Ω S.common).1 (S.common.toDomSeq.mem_sc x))
-  refine ⟨fun i b ↦ if hi : i ≤ C.k then S.rowBound (β K) (D K) ((C.cells i hi).centre b.2) else 0, κ, σ, fun x ↦ θ K * S.siteRadius x, fun x ↦ Q.C₀ * Cn * κ x, fun x ↦ if x ∈ S.ξ.region then if S.common.toDomSeq.sc x = S.old then e₀ else e₁ else η₀, ?_⟩
+  -- the rows at a point
+  have hrowV : ∀ (L : S.SecondLink) (V : S.PointValues), L.IsPoint V → V.HasSource → V.IsClose (ϑ₀ K) → V.HasThirdBound → ∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ (if x ∈ S.ξ.region then if S.common.toDomSeq.sc x = S.old then e₀ else e₁ else η₀) ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, ∃ Y ∈ G.lieC, ‖Y‖ ≤ (if hi : i ≤ C.k then S.rowBound (β K) (D K) ((C.cells i hi).centre b.2) else 0) ∧ C.complexAverages V.config₁ i b.1 b.2 = expU (Complex.I • Y) * (C.complexAverages V.config₂).gauge (S.common.cellGauge g) i b.1 b.2 := by
+    intro L V hpt hV hcl h3
+    obtain ⟨g, hgl, hgr⟩ := hrow L V hpt hV hcl h3
+    refine ⟨g, fun x ↦ ?_, fun i hi b hb ↦ ?_⟩
+    · obtain ⟨l, hl, hl', hgx⟩ := hgl x
+      refine ⟨l, hl, hl'.trans ?_, hgx⟩
+      rw [← he₀, ← he₁]
+      split_ifs
+      · exact le_rfl
+      · exact le_rfl
+      · exact hη₀.le
+    · obtain ⟨Y, hY, hY', hYe⟩ := hgr i hi b hb
+      refine ⟨Y, hY, ?_, hYe⟩
+      rwa [dite_eq_left hi]
+  refine ⟨fun i b ↦ if hi : i ≤ C.k then S.rowBound (β K) (D K) ((C.cells i hi).centre b.2) else 0, κ, σ, fun x ↦ θ K * S.siteRadius x, fun x ↦ Q.C₀ * Cn * κ x, fun x ↦ if x ∈ S.ξ.region then if S.common.toDomSeq.sc x = S.old then e₀ else e₁ else η₀, fun L ↦ ?_, fun L V hpt hV hcl h3 ↦ ⟨hrowV L V hpt hV hcl h3, fun x _ x' _ hx' ↦ (hV x').trans (hσs x x' hx')⟩, fun x hx ↦ ⟨?_, ?_, mul_nonneg hθK.le (hR x).1⟩⟩
+  rotate_left
+  · exact (hexc x hx).trans ((mul_assoc _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right (hc₅.trans (hW₃.trans (div_le_self hκgK.le (by norm_num)))) (hR x).1))
+  · have h := hhol x hx (i := S.common.toDomSeq.sc x) rfl
+    have e : C.spacing (S.common.toDomSeq.sc x) = S.common.spacingAt x := rfl
+    rw [e, div_self (S.common.spacingAt_pos x).ne', one_mul] at h
+    have k₁ : 2 * θ K ≤ κg K := by
+      have k : θ K ≤ κg K / 2 ^ 26 := hc₁'.trans hW₃
+      have k' : κg K / 2 ^ 26 ≤ κg K / 2 := div_le_div_of_nonneg_left hκgK.le (by norm_num) (by norm_num)
+      linarith only [k, k']
+    exact h.trans ((mul_assoc _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right k₁ (hR x).1))
   refine ⟨fun x ↦ ?_, fun x ↦ ?_, fun x hx ↦ ⟨?_, ?_⟩, fun i hi b _ ↦ ?_, fun y hy ↦ ?_, hκp, fun x _ i hi b _ ↦ ?_, fun x hx ↦ ?_, fun x _ ↦ (hflow₁ x).trans hu₁, fun x _ ↦ ?_, fun x _ ↦ ?_, fun x _ ↦ ?_, fun b _ μ _ ↦ ?_, fun v hv ↦ ?_,
-    fun v hv x _ x' _ hx' ↦ (hσs L.toSecondLink x x' hx').1 v hv, fun x hx ↦ ?_, fun x hx i hi hil m hm ↦ ?_, fun y hy ↦ ?_, fun x _ ↦ ?_, fun x hx ↦ ⟨?_, fun hxn hsc ↦ ?_⟩⟩
+    fun v hv x _ x' _ hx' ↦ ((hsrcL L.toSecondLink).1 v hv x').trans (hσs x x' hx'), fun x hx ↦ ?_, fun x hx i hi hil m hm ↦ ?_, fun y hy ↦ ?_, fun x _ ↦ ?_, fun x hx ↦ ⟨?_, fun hxn hsc ↦ ?_⟩⟩
   · -- the gauge transformation against the unit of the old order
     dsimp only
     split_ifs with hxr hxo
@@ -390,20 +420,7 @@ theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q :
     have hm : 0 ≤ min (ϑ K) (κg K) := (lt_min (hϑ K) (hκg K)).le
     exact ⟨(hκ₀ _).trans ((hτκ K).trans_le (min_le_left _ _)), (hκ₀ _).trans ((hτκ K).trans_le ((min_le_right _ _).trans ((div_le_self hm hC).trans (min_le_left _ _))))⟩
   · -- the rows
-    obtain ⟨g, hgl, hgr⟩ := hrow L y hy
-    refine ⟨g, fun x ↦ ?_, fun i hi b hb ↦ ?_⟩
-    · obtain ⟨l, hl, hl', hgx⟩ := hgl x
-      refine ⟨l, hl, hl'.trans ?_, hgx⟩
-      rw [← he₀, ← he₁]
-      dsimp only
-      split_ifs
-      · exact le_rfl
-      · exact le_rfl
-      · exact hη₀.le
-    · obtain ⟨Y, hY, hY', hYe⟩ := hgr i hi b hb
-      refine ⟨Y, hY, ?_, hYe⟩
-      dsimp only
-      rwa [dite_eq_left hi]
+    exact hrowV L.toSecondLink (L.toSecondLink.member (y * Complex.I)) (L.toSecondLink.isPoint_member hy) ((hsrcL L.toSecondLink).1 y hy) (hclL L y hy) (L.hasThirdBound_member hy)
   · dsimp only
     rw [dite_eq_left hi]
     exact (hκ x).2.2.1 _
@@ -488,7 +505,7 @@ theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q :
   · -- the source of the flow
     have h := (L.output y hy).chainLink.isFlowArgument.isFlowSource
     refine { h with norm_le := fun x _ ↦ ?_ }
-    refine (LocalisedSetting.weightedUnitNorm_add_dataNorm_le_linkSource (β := K.ν.βd) K.hν.2.2.1).trans (((hσs L.toSecondLink x x ?_).1 y hy).trans ((hσ x).2.1.trans ((hτσ K).trans_le (min_le_left _ _))))
+    refine (LocalisedSetting.weightedUnitNorm_add_dataNorm_le_linkSource (β := K.ν.βd) K.hν.2.2.1).trans ((((hsrcL L.toSecondLink).1 y hy x).trans (hσs x x ?_)).trans ((hσ x).2.1.trans ((hτσ K).trans_le (min_le_left _ _))))
     rw [Transports.d1_self]
     exact Nat.zero_le _
   · have h₁ := (hC₀κ x).1.trans (div_le_div_of_nonneg_right (min_le_left _ _) (by norm_num))
@@ -556,6 +573,33 @@ theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q :
       have h₅ := mul_le_mul_of_nonneg_left h₂ (show 0 ≤ 32768 * (1 + S.outerRadii.ρ₁ S.old) by positivity)
       have h₆ := mul_le_mul_of_nonneg_right h₃ (mul_nonneg hθK.le (hR x).1)
       linarith only [h₁, h₅, h₆, hθR, hWr, hsmall, hκr]
+
+/-- **The comparison of the averages, the sources, and the allowances** (Core, `prop:second-configuration`, `prop:chain-excess`): the averages of the second and the third configuration differ by rows with decay, in a gauge which is close to
+`1` in the unit of the old region, and the excess is within the room of the radii. -/
+theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q : OuterConstants) {ϑ κg : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) (hκg : ∀ K, 0 < κg K) (hκgb : OperationConstants.IsBoundaryFree κg) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ L : S.ThirdLink,
+    ∃ (κ₀ : ∀ i, Fin 4 × Site (C.cellNum i) → ℝ) (κ σ ϱd s ηg : Site C.size → ℝ),
+      (∀ x, 0 < ηg x ∧ ηg x ≤ min (ϑ K) (κg K)) ∧ (∀ x, ηg (SmallFieldBlocks.bc S.common.toDomSeq x) ≤ ηg x) ∧ (∀ x ∈ S.A.outerReadingSet, ηg x ≤ κg K * S.room x ∧ 2 * (Q.C₀ * κ x) ≤ κg K * S.room x) ∧
+      (∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, κ₀ i b ≤ 1 / 2 ^ 30 ∧ κ₀ i b ≤ ϑ K) ∧
+      (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ ηg x ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, ∃ Y ∈ G.lieC, ‖Y‖ ≤ κ₀ i b ∧ C.complexAverages (S.config₁ (y * Complex.I)) i b.1 b.2 = expU (Complex.I • Y) * (C.complexAverages (S.config₂ (y * Complex.I))).gauge (S.common.cellGauge g) i b.1 b.2) ∧
+      (∀ x, 0 < κ x) ∧
+      (∀ x ∈ S.D.Y₁ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport), ∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, κ₀ i b ≤ κ x * Real.exp (Q.δ * S.common.siteDist (SmallFieldBlocks.bc S.common.toDomSeq x) ((C.cells i hi).centre b.2))) ∧
+      (∀ x ∈ S.A.outerReadingSet, 512 * (C.L : ℝ) ^ 2 * Real.sqrt N * (S.t₀ + S.τ₀ + (K.m.Cfl + K.m.Cβ K.ν.βd) * σ x) ≤ 1) ∧
+      (∀ x ∈ S.A.outerReadingSet, (K.m.Cfl + K.m.Cβ K.ν.βd) * σ x ≤ 1 / 8192) ∧
+      (∀ x ∈ S.A.outerReadingSet, 4 * (Q.C₀ * κ x) ≤ 1 / 8192) ∧
+      (∀ x ∈ S.A.outerReadingSet, ϱd x ≤ 1 / 8192) ∧
+      (∀ x ∈ S.A.outerReadingSet, Q.C₀ * κ x ≤ s x) ∧
+      (∀ b ∈ innerBondsIn S.A.outerReadingSet, ∀ μ ≠ b.1, Q.C₀ * κ (b.2 - unit _ μ) ≤ s b.2) ∧
+      (∀ v ∈ Set.Icc (-1 : ℝ) 1, (∀ b ∈ bondsIn S.A.outerReadingSet, L.𝔄 (v * Complex.I) b.1 b.2 ∈ G.lieC) ∧ ∀ x ∈ S.A.outerReadingSet, unitNorm S.realField (L.𝔄 (v * Complex.I)) (S.common.spacingAt x) x ≤ ϱd x) ∧
+      (∀ v ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.outerReadingSet, ∀ x' ∈ S.setting₂.Y, d1 x' x ≤ C.L ^ S.setting₂.D.toDomSeq.sc x → S.setting₂.linkSource K.ν.rate K.ν.βd S.realField (L.flow (v * Complex.I)).move (L.flow (v * Complex.I)).exponent x' ≤ σ x) ∧
+      (∀ x ∈ S.A.outerReadingSet, (S.excess Q κ σ ϱd s) x ≤ 1 / 1024) ∧
+      (∀ x ∈ S.A.outerReadingSet, ∀ i ≤ S.n, x ∈ layerOf S.ℓ.Ω S.n S.A.outerReadingSet i → ∀ m, InLayer S.Φ.D₀.toSeqDom S.p.Ω S.n m (x.cast S.Φ.D₀.size_eq_N0) → i ≤ S.common.toDomSeq.sc x ∧ S.common.toDomSeq.sc x ≤ m ∧ (i = m → 20 * S.outerRadii.CJ * S.outerRadii.Cα * (S.excess Q κ σ ϱd s) x ≤ min (S.outerRadii.β * S.outerRadii.θ / 2) ((1 - S.outerRadii.θ) * (1 - S.outerRadii.β)) * 2⁻¹ ^ (S.n - m) * S.outerRadii.ρ₀ m) ∧ (i < m → 20 * S.outerRadii.CJ * S.outerRadii.Cα * (C.spacing i / S.common.spacingAt x * (S.excess Q κ σ ϱd s) x) ≤ min (S.outerRadii.β * S.outerRadii.θ / 2) ((1 - S.outerRadii.θ) * (1 - S.outerRadii.β)) * S.outerRadii.ρ₀ i) ∧ holderRadiiRoom S.outerRadii.θ S.outerRadii.β S.outerRadii.ρ₁ S.n i m (C.spacing i / S.common.spacingAt x * (327680 * holderDecayCost C.toScales ((1 + K.ν.βd) / 2) (Q.Cd * κ x)) + C.spacing i / S.setting₂.D'.spacingAt x * ((C.L : ℝ) ^ 2 * (K.m.Cfl * σ x)))) ∧
+      (∀ y ∈ Set.Icc (-1 : ℝ) 1, S.setting₂.IsFlowSource K.ν.rate (ϑ K) S.base₂ (L.flow (y * Complex.I)).move (L.flow (y * Complex.I)).exponent) ∧
+      (∀ x ∈ S.A.outerReadingSet, Q.C₀ * κ x ≤ (ϑ K)) ∧
+      (∀ x ∈ S.A.outerReadingSet, 2 * (Q.C₀ * κ x) ≤ κg K ∧ (x ∈ (S.A.h𝒳.chainNewSeq S.A.hL).Ω S.n → S.common.toDomSeq.sc x = S.old → ηg x ≤ S.small (κg K) ∧ 2 * (Q.C₀ * κ x) ≤ S.small (κg K) ∧ 320 * S.outerRadii.CJ * S.outerRadii.Cα * S.excess Q κ σ ϱd s x ≤ S.small (κg K) ∧ ∀ m, InLayer S.Φ.D₀.toSeqDom S.p.Ω S.n m (x.cast S.Φ.D₀.size_eq_N0) → S.old ≤ m ∧ C.spacing S.old / C.spacing m * (S.outerRadii.θ * layerFactor S.outerRadii.β S.n m * S.outerRadii.ρ₀ m) ≤ S.small (κg K) / 2 ∧ C.spacing S.old / C.spacing m * (S.outerRadii.θ * layerFactor S.outerRadii.β S.n m * S.outerRadii.ρ₁ m) ≤ S.small (κg K) / 2 ∧ holderRadiiTarget C.toScales S.outerRadii.θ S.outerRadii.β S.outerRadii.ρ₁ S.n S.old m (C.spacing S.old / S.common.spacingAt x * (327680 * holderDecayCost C.toScales ((1 + K.ν.βd) / 2) (Q.Cd * κ x)) + C.spacing S.old / S.setting₂.D'.spacingAt x * ((C.L : ℝ) ^ 2 * (K.m.Cfl * σ x))) (S.small (κg K)))) := by
+  obtain ⟨ϑ₀, -, H⟩ := forSmall_outerRows_point B Q hϑ hκg hκgb
+  refine H.mono ?_
+  intro K T f c ϖ a C n S ⟨κ₀, κ, σ, ϱd, s, ηg, H₁, _⟩ L
+  exact ⟨κ₀, κ, σ, ϱd, s, ηg, H₁ L⟩
 
 end CoreLean.WilsonLoop
 

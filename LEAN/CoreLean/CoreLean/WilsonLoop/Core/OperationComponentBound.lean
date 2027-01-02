@@ -159,14 +159,17 @@ theorem OperationSetting.isRealFields_of_isComponentPoint {B : OperationBase G} 
   refine ⟨hreal, Label.IsSmallOld.starForms_newBackgroundFields (P := S.op n) (S.A.h𝒳 X hX) S.A.hL, h.label.data_eq.trans ?_⟩
   exact (S.A.h𝒳 X hX).lastStageData_congr S.A.hL S.A.𝔫 (fun b hb ↦ (hV₁ b hb).symm) (fun i hi b hb ↦ Label.IsSmallOld.boxPairReferenceAt_apply_congr (P := S.op n) (S.A.h𝒳 X hX) S.A.hL (fun b hb ↦ (hV₁ b hb).symm) (hi := hi) (.inr hb)) (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ _ ↦ rfl)
 
-/-- **The data of a component at the pairs of an argument** (Core, `lem:label-data-real`(i), `lem:label-data-complex`): for small couplings the data of the stages are regular at the centre with the constant `2a_⋆`, they are defined at every pair of the family, and the data of the last stage are within `ς` of those of the centre, for every `ς` which is at least a multiple of `ρ_{0,n}`. The thresholds of the couplings are chosen after `a_⋆`. -/
+/-- **The data of a component at the pairs of an argument** (Core, `lem:label-data-real`(i), `lem:label-data-complex`): for small couplings the data of the stages are regular at the centre with the constant `2a_⋆`, they are defined at every pair of the family, and the data of the last stage are within `ς` of those of the centre, for every `ς` which is at least a multiple of `ρ_{0,n}`. The same holds at the gauge field of the centre, where the data of the last stage are those of the centre (Core, `lem:label-data-background`). The thresholds of the couplings are chosen after `a_⋆`. -/
 theorem forSmall_componentBounded [ConnectedSpace G.carrier] (B : OperationBase G) (Cρ : ℝ) :
     ∃ (m₀ : ℕ) (ε₀ : ℝ) (Cr : OperationConstants G B → ℝ) (Cs : OperationConstants G B → ℝ → ℝ), 0 < ε₀ ∧ ∀ K : OperationConstants G B, m₀ ≤ K.eMc → K.nb.ε ≤ ε₀ → ∀ Cb : ℝ, 0 < Cb → Cr K.sizeFree ≤ Cb → Cs K.sourceFree Cb ≤ K.Cς →
       ∃ a₀ : ℝ, 0 < a₀ ∧ ∀ aₛ : ℝ, 0 < aₛ → aₛ ≤ a₀ → ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 < c → 15 * c ≤ K.cb → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ Cρ * T.Cα₀ →
         ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n), S.aStar = aₛ → ∀ (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
           (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom), S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz → ∀ ς : ℝ, Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n ≤ ς →
           ∀ D ∈ 𝒟, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X (hX : X ∈ S.ξ.treated), X ⊆ D.Y₂ →
-            S.A.IsComponentBounded hX K.nb.Kd K.nb.ε ς ς (fun j ↦ K.Cς * a.ε j) ((Pz (y * Complex.I)).Ub.cast S.Φ.D₀.size_eq_N0.symm) (fc X) := by
+            S.A.IsComponentBounded hX K.nb.Kd K.nb.ε ς ς (fun j ↦ K.Cς * a.ε j) ((Pz (y * Complex.I)).Ub.cast S.Φ.D₀.size_eq_N0.symm) (fc X) ∧
+            S.A.IsComponentBounded hX K.nb.Kd K.nb.ε ς ς (fun j ↦ K.Cς * a.ε j) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig (fc X) ∧
+            (S.A.h𝒳 X hX).lastStageData (P := (S.op n).toOperationParams) S.A.hL S.A.𝔫 (C.complexAverages (S.A.centre.chainOf S.ξ.treated fc).base.toConfig n)
+              (S.t.1.label.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.A.centre.chainOf S.ξ.treated fc).base.toConfig n)) (fc X).box (fc X).old.toComplex = (S.A.centre.label X).data.toComplex := by
   have hL : 28 ≤ B.L := B.hL
   have hL₀ : 0 < B.L := (by norm_num : 0 < 28).trans_le hL
   have hL₁ : 1 < B.L := (by norm_num : 1 < 28).trans_le hL
@@ -400,8 +403,25 @@ theorem forSmall_componentBounded [ConnectedSpace G.carrier] (B : OperationBase 
     have t₁ : S.A.𝔫.cubeTest.a₁v = B.Kₘ.a₁v := by rw [huse.cubeTest_eq]; rfl
     rw [hPa, t₁]
     exact haₛ₃
-  rw [K.hKd]
-  exact Label.TermPieceChain.isComponentBounded_of_dataBounds (A := S.A) hX (K := B.Kₘ) (Kd := B.Kd) (c₉ := K.c₉) (B₈ := K.B₈) (ε := ε₁) (e := K.nb.ε) (t := Kc * (s₀ * ρ₁)) (ς := ς) (K₁ := K₁) (δ₁ := δ₁) (V := V₁) S.hsize.2 hcen hF hstar hP.labelData_eq hdata
-    (hbounds (hmove.mono Finset.sdiff_subset le_rfl)) (hbounds (GaugeGroup.IsMoveOn.self B.hG hε₁p.le)) ht₀ htm htς ha₁v hδ₁₀.le ((hδ₁ε.trans hεnm).trans hm₃') (fun j hj ↦ (hthr' j hj).1) (fun j hj ↦ (hthr' j hj).2.trans (le_mul_of_one_le_left (hpos j (hj.trans hn)).2.2.1.le hCς)) hK₁δ
+  -- the averages of the gauge field of the centre
+  obtain ⟨Uc, hUc⟩ : ∃ Uc : Config N C.size, Uc = (S.A.centre.chainOf S.ξ.treated fc).base.toConfig := ⟨_, rfl⟩
+  have hVc : ∀ b ∈ C.outerBonds n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X) (S.t.1.label.treatedBox (S.op n).toOperationParams X), C.complexAverages Uc n b.1 b.2 = V₁.toConfig b.1 b.2 := fun b hb ↦ by
+    have hreg := restrict_mem_regularFields_of_subset (Finset.inter_subset_inter_left (s := (C.pi n S.t.1.label.ord_le).unionSites Yp) (Finset.union_subset_union_left S.t.1.label.linkSupport_subset_supportPlus)) hArg.regular
+    rw [← hρ₁, ← hε₁] at hreg
+    rw [hV₁e, hUc]
+    exact (Hcv S.hCL S.A.h𝒳 S.A.hL (Y := Yp) (hG := B.hG) (t := ε₁) (U := (S.A.centre.chainOf S.ξ.treated fc).base) hε₁p.le (b₀.trans hm₄') hreg X hX hXY b (Finset.mem_sdiff.1 hb).1).symm
+  have hmovec : G.IsMoveOn (C.outerBonds n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X) (S.t.1.label.treatedBox (S.op n).toOperationParams X)) V₁.toConfig ε₁ (C.complexAverages Uc n) := fun b hb ↦
+    ⟨0, (G.lieCSubmodule B.hG).zero_mem, norm_zero.trans_le hε₁p.le, by rw [smul_zero, expU_zero, one_mul]; exact hVc b hb⟩
+  have key {U : Config N C.size} (hU : G.IsMoveOn (C.outerBonds n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X) (S.t.1.label.treatedBox (S.op n).toOperationParams X)) V₁.toConfig ε₁ (C.complexAverages U n)) :
+      S.A.IsComponentBounded hX K.nb.Kd K.nb.ε ς ς (fun j ↦ K.Cς * a.ε j) U (fc X) := by
+    rw [K.hKd]
+    exact Label.TermPieceChain.isComponentBounded_of_dataBounds (A := S.A) hX (K := B.Kₘ) (Kd := B.Kd) (c₉ := K.c₉) (B₈ := K.B₈) (ε := ε₁) (e := K.nb.ε) (t := Kc * (s₀ * ρ₁)) (ς := ς) (K₁ := K₁) (δ₁ := δ₁) (V := V₁) (U := U) S.hsize.2 hcen hF hstar hP.labelData_eq hdata
+      (hbounds hU) (hbounds (GaugeGroup.IsMoveOn.self B.hG hε₁p.le)) ht₀ htm htς ha₁v hδ₁₀.le ((hδ₁ε.trans hεnm).trans hm₃') (fun j hj ↦ (hthr' j hj).1) (fun j hj ↦ (hthr' j hj).2.trans (le_mul_of_one_le_left (hpos j (hj.trans hn)).2.2.1.le hCς)) hK₁δ
+  refine ⟨key (hmove.mono Finset.sdiff_subset le_rfl), by rw [← hUc]; exact key hmovec, ?_⟩
+  have hform : (S.A.h𝒳 X hX).lastStageDataAt (P := S.op n) S.A.hL S.A.𝔫 B.Kₘ B.Kd K.c₉ K.B₈ ε₁ (S.A.R X) V₁ V₁.toConfig (fc X).box (fc X).old.toComplex =
+      (S.A.h𝒳 X hX).lastStageData S.A.hL S.A.𝔫 V₁.toConfig (S.t.1.label.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) V₁.toConfig) (fc X).box (fc X).old.toComplex := by
+    rw [Label.IsSmallOld.lastStageDataAt, ← hcen, ← S.hsize.2]
+  rw [← hUc, hdata, hform]
+  exact (S.A.h𝒳 X hX).lastStageData_congr S.A.hL S.A.𝔫 hVc (fun i hi b hb ↦ Label.IsSmallOld.boxPairReferenceAt_apply_congr (P := S.op n) (S.A.h𝒳 X hX) S.A.hL hVc (hi := hi) (.inr hb)) (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ _ ↦ rfl)
 
 end CoreLean.WilsonLoop

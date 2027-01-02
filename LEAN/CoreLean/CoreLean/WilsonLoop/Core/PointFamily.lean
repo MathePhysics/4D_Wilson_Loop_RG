@@ -184,7 +184,9 @@ structure StepFrame.IsPointFamily (Φ : StepFrame C G) (A : TermPieceChain ℓ G
       A.h𝒳.IsSecondInput A.hL A.𝔫 ν D.Y₃ D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f) t τ₀ ς Bc 0 (A.centre.chainOf 𝒳 (v Complex.I).f).arguments yc₃ kc₃ Jc ∧
       (kc₂ = fun x ↦ hc (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * υc (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * (gc₂ x)⁻¹) ∧ (∀ b ∈ bondsIn 𝔖.X, Jc.config b.1 b.2 ∈ G.carrier ∧ yc₂ b.1 b.2 ∈ G.lie) ∧ (∀ y ∈ 𝔖.Y, kc₂ y ∈ G.carrier) ∧
       A.h𝒳.HasProfile A.hL A.𝔫 ν.βd D.Y₃ D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f) Φ.ρ.ρ₀ cb 0 (A.centre.chainOf 𝒳 (v Complex.I).f).arguments Jc χ₂ 𝒜c ∧
-      A.h𝒳.HasSecondFrame A.hL A.𝔫 ν D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f).base m.C₄₀ t τ₀ ς v₀ A₀ Bc 𝒜c Ec yc₂ hc
+      A.h𝒳.HasSecondFrame A.hL A.𝔫 ν D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f).base m.C₄₀ t τ₀ ς v₀ A₀ Bc 𝒜c Ec yc₂ hc ∧
+      Bc.config = (A.centre.chainOf 𝒳 (v Complex.I).f).base.toConfig ∧ Bc.form = 0 ∧
+      A.h𝒳.IsNearOneOutside A.hL A.𝔫 ν D.Y₃ D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f) m.Cfl m.Cl e₃ (2 * m.cg) 0 (A.centre.chainOf 𝒳 (v Complex.I).f).arguments.form₃ hc
 
 /-- **The third field of the points of a chain over a family of pairs** (Core, `prop:chain-membership`(iii), `prop:boundary-fields`): with it the points are chains, at the parameters within `r`. The number `t` bounds the field in `Y₂ ∖ 𝒲₂`, and `cb` its profile near the boundary of `Y₁`. -/
 structure StepFrame.IsThirdFamily (Φ : StepFrame C G) (A : TermPieceChain ℓ G P 𝒳) (𝒟 : Set ℓ.ChainDomains) (r : ℝ) (ν : FlowNumbers) (cb t : ℝ) (v : ℂ → A.TermPiecePoint) : Prop where

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.OperationRowPoint
 public import CoreLean.WilsonLoop.Core.OuterGaugeNear
 public import CoreLean.WilsonLoop.Core.SourceNumbers
 
@@ -33,9 +34,14 @@ open OperationFamily
 theorem forSmall_boundaryConstant (B : OperationBase G) {b : OperationConstants G B → ℝ} (hb : ∀ K, 0 < b K) (hbb : OperationConstants.IsBoundaryFree b) : ForSmallOperations B fun {K _ _ _ _ _ _ _} _ ↦ K.cb ≤ b K :=
   ⟨0, 1, b, one_pos, hb, fun K _ _ h ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun _ _ _ _ _ _ _ _ _ _ _ ↦ ⟨1 / 2, by norm_num, by norm_num, fun _ _ _ _ _ _ _ _ _ _ _ ↦ h.trans_eq (hbb K)⟩⟩⟩
 
-/-- **The sources of the first link outside the components** (Core, the proof of `prop:chain-excess`, the source `S₃`; `eq:excess-room`): they are at most any multiple of the radius at the site which is chosen before `c_b`. -/
-theorem forSmall_firstNumbers (B : OperationBase G) {κ : OperationConstants G B → ℝ} (hκ : ∀ K, 0 < κ K) (hκb : OperationConstants.IsBoundaryFree κ) : ForSmallOperations B fun {K _ _ _ _ _ _ _} S ↦ ∀ L : S.SecondLink, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∉ S.ξ.region,
-    S.A.h𝒳.firstBound S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.centre K.m.Cfl K.m.Cl S.e₃ (L.𝔄 (y * Complex.I)) (S.args (y * Complex.I)).form₃ x ≤ κ K * S.siteRadius x := by
+variable {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} in
+/-- **The gauge of the argument at a point**, `1` at the points of the determining set (Core, `eq:argument-gauge`). -/
+abbrev OperationFamily.PointValues.argGauge {S : OperationFamily G K T f c ϖ a C n} (V : S.PointValues) (x : Site C.size) : (Matrix (Fin N) (Fin N) ℂ)ˣ :=
+  RetainedSmallField.blockChainTransport S.ℓ.toDomainSeq.toSeqDom (V.args.config.cast S.ℓ.toDomainSeq.size_eq_N0) (x.cast S.ℓ.toDomainSeq.size_eq_N0)
+
+/-- **The sources of the first link outside the components, at a point** (Core, the proof of `prop:chain-excess`, the source `S₃`; `eq:excess-room`). -/
+theorem forSmall_firstNumbers_point (B : OperationBase G) {κ : OperationConstants G B → ℝ} (hκ : ∀ K, 0 < κ K) (hκb : OperationConstants.IsBoundaryFree κ) : ForSmallOperations B fun {K _ _ _ _ _ _ _} S ↦ ∀ (L : S.SecondLink) (V : S.PointValues), L.IsPoint V → ∀ x ∉ S.ξ.region,
+    S.A.h𝒳.firstBound S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.centre K.m.Cfl K.m.Cl S.e₃ V.𝔄 V.args.form₃ x ≤ κ K * S.siteRadius x := by
   have hr : 0 < B.rate := B.hrate
   obtain ⟨F, hF⟩ : ∃ F : OperationConstants G B → ℝ, ∀ K, F K = 4 * (K.ν.boundFactor B.L K.m.Cfl) + 1 := ⟨_, fun _ ↦ rfl⟩
   have hF₀ (K : OperationConstants G B) : 0 < F K := by
@@ -56,9 +62,9 @@ theorem forSmall_firstNumbers (B : OperationBase G) {κ : OperationConstants G B
     exact add_pos_of_nonneg_of_pos (div_nonneg (mul_nonneg (mul_pos two_pos (hF₀ K)).le (hBς K)) (hκ K).le) one_pos
   have hE : 0 < 1 + 1 / (B.rate / 8) := by positivity
   refine (((forSmall_layerKernel B).and (forSmall_boundaryConstant B hb₀ hbb)).and (forSmall_boxes B fun K ↦ (1 + 1 / (B.rate / 8)) * (w K + 1) ^ 2)).mono ?_
-  intro K T f c ϖ a C n S ⟨⟨⟨hρ, _, hprof⟩, hcb⟩, hR⟩ L y hy x hx
+  intro K T f c ϖ a C n S ⟨⟨⟨hρ, _, hprof⟩, hcb⟩, hR⟩ L V hpt x hx
   have hrν : K.ν.rate = B.rate := K.hνr
-  have hk := (L.profile y hy).firstSource_le (Cl := K.m.Cl) (e₃ := S.e₃) (Cς := K.Cς) K.hlink.nonneg K.hcb.le S.he₃.1 S.he₃.2 (hrν ▸ hr) hρ hprof K.hCς x
+  have hk := hpt.profile.firstSource_le (Cl := K.m.Cl) (e₃ := S.e₃) (Cς := K.Cς) K.hlink.nonneg K.hcb.le S.he₃.1 S.he₃.2 (hrν ▸ hr) hρ hprof K.hCς x
   have hx' : x ∉ S.ℓ.treatedRegion S.ξ.treated := hx
   obtain ⟨R, hRe⟩ : ∃ R, R = S.siteRadius x := ⟨_, rfl⟩
   have hR' : R = 2⁻¹ ^ (n - S.ℓ.toDomainSeq.toDomSeq.sc x) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x) := by rw [hRe, OperationFamily.siteRadius, ite_eq_right hx]
@@ -94,13 +100,17 @@ theorem forSmall_firstNumbers (B : OperationBase G) {κ : OperationConstants G B
     _ = (F K * ((1 + K.m.Cl) * K.cb) + F K * (K.Cς * Real.exp (B.rate / 4) * (1 / (w K + 1)))) * R := by ring
     _ ≤ κ K * R := mul_le_mul_of_nonneg_right (by linarith only [hn₁, hn₂]) hR₀
 
-/-- **The transformation of the second link outside the components** (Core, `lem:argument-gauge`(ii), `prop:third-pair`(iv)): on the reading set `k₂⁻¹û` is close to `1`, where `û` is the gauge of the argument. The facts on the second link and its centre are those of
-`forSmall_outerCentres`. -/
-theorem forSmall_outerGaugeOutside (B : OperationBase G) {κr : OperationConstants G B → ℝ} (hκr : ∀ K, 0 < κr K) (hκrb : OperationConstants.IsBoundaryFree κr) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ (L : S.SecondLink) (B₃ : ℝ),
+/-- **The sources of the first link outside the components** (Core, the proof of `prop:chain-excess`, the source `S₃`; `eq:excess-room`): they are at most any multiple of the radius at the site which is chosen before `c_b`. -/
+theorem forSmall_firstNumbers (B : OperationBase G) {κ : OperationConstants G B → ℝ} (hκ : ∀ K, 0 < κ K) (hκb : OperationConstants.IsBoundaryFree κ) : ForSmallOperations B fun {K _ _ _ _ _ _ _} S ↦ ∀ L : S.SecondLink, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∉ S.ξ.region,
+    S.A.h𝒳.firstBound S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.centre K.m.Cfl K.m.Cl S.e₃ (L.𝔄 (y * Complex.I)) (S.args (y * Complex.I)).form₃ x ≤ κ K * S.siteRadius x :=
+  (forSmall_firstNumbers_point B hκ hκb).mono fun _ H L y hy ↦ H L (L.member (y * Complex.I)) (L.isPoint_member hy)
+
+/-- **The transformation of the second link outside the components, at a point** (Core, `lem:argument-gauge`(ii), `prop:third-pair`(iv)): the statement of `forSmall_outerGaugeOutside` at the members and at the real centre. -/
+theorem forSmall_outerGaugeOutside_point (B : OperationBase G) {κr : OperationConstants G B → ℝ} (hκr : ∀ K, 0 < κr K) (hκrb : OperationConstants.IsBoundaryFree κr) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ (L : S.SecondLink) (V : S.PointValues), L.IsPoint V → V.HasSource → ∀ B₃ : ℝ,
     S.setting₂.D'.MinimiserUniquenessHyp B.hr S.setting₂.Y B.hG K.ν.a₀v K.ν.a₁v B₃ → S.setting₂.D'.HasCollar S.setting₂.Y →
     (∀ x ∈ S.setting₂.X, ∀ m < S.setting₂.D.toDomSeq.sc x, (TransportRule.mean C.toScales B.hr B.hG).chainStep B.hr (S.base₂.extend 1) m x = 1) →
     S.setting₂.IsReferenceCentre B.hr B.hG K.ν S.base₂ L.Zr →
-    ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.outerReadingSet, x ∉ S.ξ.region → AnchorBound ((L.k₂ (y * Complex.I) x)⁻¹ * S.argGauge (y * Complex.I) x) (κr K * S.room x) := by
+    ∀ x ∈ S.A.outerReadingSet, x ∉ S.ξ.region → AnchorBound ((V.k₂ x)⁻¹ * V.argGauge x) (κr K * S.room x) := by
   obtain ⟨Kb, hc, hKb, hblock⟩ := (LocalisedSetting.exists_norm_gauge_block (N := N) B.hr B.hG B.L).choose_spec
   have hcf : flowGaugeRadius B.hr B.hG B.L ≤ (LocalisedSetting.exists_norm_gauge_block (N := N) B.hr B.hG B.L).choose := flowGaugeRadius_le_gaugeBlock B.hr B.hG B.L
   obtain ⟨c, hce⟩ : ∃ c : ℝ, c = (LocalisedSetting.exists_norm_gauge_block (N := N) B.hr B.hG B.L).choose := ⟨_, rfl⟩
@@ -123,8 +133,8 @@ theorem forSmall_outerGaugeOutside (B : OperationBase G) {κr : OperationConstan
   have hδ (K : OperationConstants G B) : 0 < min (1 / (4 * Q K)) c := lt_min (div_pos one_pos (mul_pos (by norm_num) (hQ₁ K))) hc
   have hbase : ForSmallOperations B fun {_ _ _ _ _ _ _ _} S ↦ S.t₀ ≤ min c (1 / (2 * Kb)) ∧ S.τ₀ ≤ min c (1 / (2 * Kb)) :=
     ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, min c (1 / (2 * Kb)), le_rfl, one_pos, lt_min hc (div_pos one_pos (mul_pos two_pos hKb)), fun T f c' ϖ _ _ _ _ _ _ _ ↦ ⟨1 / 2, by norm_num, by norm_num, fun γ _ _ _ _ _ n S ht hτ _ ↦ ⟨S.ht₁.trans ht, hτ⟩⟩⟩⟩
-  refine ((((forSmall_sourceNumbers B (κ := κ) (τ := fun _ ↦ 1) hκ₀ hκb fun _ ↦ one_pos).and (forSmall_firstNumbers B (κ := κ) hκ₀ hκb)).and ((forSmall_boundaryConstant B (b := κ) hκ₀ hκb).and hbase)).and ((forSmall_sizes B hδ).and (forSmall_roomFactor B))).mono ?_
-  intro K T f c' ϖ a C n S ⟨⟨⟨⟨σ, hσ, hsrc⟩, hfirst⟩, ⟨hcb, htc, hτc⟩⟩, ⟨⟨_, _, hsz⟩, hroom⟩⟩ L B₃ huni hcol hax hZr y hy x hx hxr
+  refine ((((forSmall_sourceNumbers_profile B (κ := κ) (τ := fun _ ↦ 1) hκ₀ hκb fun _ ↦ one_pos).and (forSmall_firstNumbers_point B (κ := κ) hκ₀ hκb)).and ((forSmall_boundaryConstant B (b := κ) hκ₀ hκb).and hbase)).and ((forSmall_sizes B hδ).and (forSmall_roomFactor B))).mono ?_
+  intro K T f c' ϖ a C n S ⟨⟨⟨⟨σ, hσ, hsrc⟩, hfirst⟩, ⟨hcb, htc, hτc⟩⟩, ⟨⟨_, _, hsz⟩, hroom⟩⟩ L V hpt hV B₃ huni hcol hax hZr x hx hxr
   have hg : S.A.IsPieceGeometry := S.hv.geometry
   have hst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
   obtain ⟨hD₁, hD₁₂, hD₂₃, -⟩ := hg.outerStageDomains (D := S.D) hst
@@ -197,16 +207,16 @@ theorem forSmall_outerGaugeOutside (B : OperationBase G) {κr : OperationConstan
   have hκ₁ : κ K ≤ 1 := (hκ K).trans_le (min_le_left _ _)
   have hm₀ : 0 ≤ κ K * R := mul_nonneg (hκ₀ K).le hR₀
   have hmR : κ K * R ≤ R := mul_le_of_le_one_left hR₀ hκ₁
-  have O := L.output y hy
-  have I := (L.near y hy).self_of_nhds.2.1
+  have O := hpt.output
+  have I := hpt.input
   have hτ₀ : 0 ≤ S.τ₀ := I.base_nonneg
-  have hυ : L.υ (y * Complex.I) (bc S.setting₂.D'.toDomSeq x) = 1 := Label.AreSmallOld.boundaryFactor_eq_one O.chainLink hxY hfar
-  obtain ⟨g₀, hg₀⟩ : ∃ g₀, g₀ = (L.J (y * Complex.I)).gauge x := ⟨_, rfl⟩
+  have hυ : V.υ (bc S.setting₂.D'.toDomSeq x) = 1 := Label.AreSmallOld.boundaryFactor_eq_one O.chainLink hxY hfar
+  obtain ⟨g₀, hg₀⟩ : ∃ g₀, g₀ = V.J.gauge x := ⟨_, rfl⟩
   obtain ⟨b₂, hb₂⟩ : ∃ b₂, b₂ = bc S.setting₂.D'.toDomSeq x := ⟨_, rfl⟩
   have hbc : (C.cells i hi).cubeOf b₂ = (C.cells i hi).cubeOf x := (DomainSeq.cubeOf_eq_of_bc_eq hi hsx (hb₂ ▸ bc_bc S.setting₂.D'.toDomSeq x)).1
   -- the first factor: the sources of the second link
-  have hθ : AnchorBound (L.g₂ (y * Complex.I) x * g₀⁻¹) (2 * K.m.cg * (κ K * R)) := by
-    have h₁ : ‖((L.g₂ (y * Complex.I) x * g₀⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ K.m.cg * (κ K * R) := by
+  have hθ : AnchorBound (V.g₂ x * g₀⁻¹) (2 * K.m.cg * (κ K * R)) := by
+    have h₁ : ‖((V.g₂ x * g₀⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ K.m.cg * (κ K * R) := by
       have h := O.collarFlow.norm_gauge_sub_one_le x hxY (κ K * R) fun z _ hb ↦ by
         have hz := (DomainSeq.cubeOf_eq_of_bc_eq hi hsx hb).1
         have k₁ := (hσ z).2.2
@@ -214,7 +224,7 @@ theorem forSmall_outerGaugeOutside (B : OperationBase G) {κr : OperationConstan
           have e : S.setting₂.D.spacingAt z = S.ℓ.toDomainSeq.spacingAt z := congrArg C.spacing (hold z (hcell z hz).1)
           rw [e, div_self (S.ℓ.toDomainSeq.spacingAt_pos z).ne']
         rw [k₂, one_mul, (hcell z hz).2.1, show S.n = n from rfl, ← hRe] at k₁
-        exact (LocalisedSetting.weightedUnitNorm_add_dataNorm_le_linkSource K.hν.2.2.1).trans (((hsrc L z z (by rw [d1_self]; exact Nat.zero_le _)).1 y hy).trans k₁)
+        exact (LocalisedSetting.weightedUnitNorm_add_dataNorm_le_linkSource K.hν.2.2.1).trans (((hV z).trans (hsrc z z (by rw [d1_self]; exact Nat.zero_le _))).trans k₁)
       rw [hg₀]
       exact h.trans (mul_le_mul_of_nonneg_right (mul_le_of_le_one_right K.hm.1 ((div_le_one (S.setting₂.D.spacingAt_pos _)).2 (S.setting₂.spacingAt_le _))) hm₀)
     have h₂ : K.m.cg * (κ K * R) ≤ 1 / 2 := by
@@ -225,7 +235,7 @@ theorem forSmall_outerGaugeOutside (B : OperationBase G) {κr : OperationConstan
   -- the bonds of the block
   have hbY (z : Site C.size) (hz : (C.cells i hi).cubeOf z = (C.cells i hi).cubeOf x) : z ∈ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).Y ∧ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).D.spacingAt z = C.spacing i :=
     ⟨Finset.mem_inter.2 ⟨hD₂₃ ((C.pi n S.ℓ.ord_le).subset_enlargeSites 1 _ (hcell z hz).2.2.2), Finset.mem_union_left _ (hcell z hz).2.2.1⟩, congrArg C.spacing ((hnew z (hcell z hz).1).trans (hcell z hz).2.1)⟩
-  have hblk := hblock S.hCL S.setting₂ K.ν B₃ huni hcol (by rw [K.hν.1]; exact B.Kₘ.a₀v_pos.le) (by rw [K.hν.1]; exact B.ha₀.trans hcf) S.base₂ L.Zr S.t₀ S.τ₀ (L.J (y * Complex.I)).toFlowBase I.isReferenceField S.ht₀ (htc.trans (min_le_left _ _)) hax hZr L.centre_le.1 (L.centre_le.2.trans hcf) O.linkArgument.isFlowBase (hτc.trans (min_le_left _ _))
+  have hblk := hblock S.hCL S.setting₂ K.ν B₃ huni hcol (by rw [K.hν.1]; exact B.Kₘ.a₀v_pos.le) (by rw [K.hν.1]; exact B.ha₀.trans hcf) S.base₂ L.Zr S.t₀ S.τ₀ V.J.toFlowBase I.isReferenceField S.ht₀ (htc.trans (min_le_left _ _)) hax hZr L.centre_le.1 (L.centre_le.2.trans hcf) O.linkArgument.isFlowBase (hτc.trans (min_le_left _ _))
     x hxY i hi hsx _ rfl
   -- the base
   have hg₀₁ : AdBound g₀ 4 := by
@@ -235,7 +245,7 @@ theorem forSmall_outerGaugeOutside (B : OperationBase G) {κr : OperationConstan
       have hbz : (C.cells i hi).cubeOf b.2 = (C.cells i hi).cubeOf x := CubeGrid.mem_sites.1 (mem_bondsIn.1 hb).1
       have h₁ := (mul_norm_le_unitNorm (((S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).D.spacingAt_pos b.2).le) b.1).trans (I.isBaseRep.unitNorm_le b.2 (hbY b.2 hbz).1)
       rw [(hbY b.2 hbz).2] at h₁
-      have hJ : (L.J (y * Complex.I)).toFlowBase.form b.1 b.2 = (L.Bf (y * Complex.I)).form b.1 b.2 := congrFun (congrFun I.form_eq b.1) b.2
+      have hJ : V.J.toFlowBase.form b.1 b.2 = V.Bf.form b.1 b.2 := congrFun (congrFun I.form_eq b.1) b.2
       rw [hJ]
       exact h₁
     have h₂ : Kb * S.τ₀ ≤ 1 / 2 := by
@@ -243,7 +253,7 @@ theorem forSmall_outerGaugeOutside (B : OperationBase G) {κr : OperationConstan
       linarith only [h]
     exact ((h₁.mono h₂).adBound (b := 3) (by norm_num)).mono (by norm_num)
   -- the second factor: the sources of the first link
-  have hh : AnchorBound (L.h (y * Complex.I) b₂)⁻¹ (4 * K.m.cg * (κ K * R)) := by
+  have hh : AnchorBound (V.h b₂)⁻¹ (4 * K.m.cg * (κ K * R)) := by
     have hbY₂ : b₂ ∈ S.Y₂ := (hcell b₂ hbc).2.2.2
     have hs₃ : (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).D'.toDomSeq.sc b₂ = i := (Label.AreSmallOld.sc_firstSetting_eq (h𝒳 := S.A.h𝒳) (𝔟 := S.A.𝔫.toBoundaryParams) (hL := S.A.hL) (Y₂ := S.Y₂) (Y₃ := S.Y₃) hD₂₃ hbY₂).trans ((hnew b₂ (hcell b₂ hbc).1).trans (hcell b₂ hbc).2.1)
     have hself : bc (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).D'.toDomSeq b₂ = b₂ := by
@@ -253,23 +263,23 @@ theorem forSmall_outerGaugeOutside (B : OperationBase G) {κr : OperationConstan
       have h' : 18 * K.m.cg * R ≤ Q K * R := mul_le_mul_of_nonneg_right (by rw [hQ]; linarith only [hKb]) hR₀
       have h'' : 0 ≤ K.m.cg * (κ K * R) := mul_nonneg K.hm.1 hm₀
       linarith only [h, h', h'', hQR]
-    obtain ⟨-, h₁⟩ := L.near_one y hy b₂ (Finset.mem_inter.2 ⟨hbY₂, (hcell b₂ hbc).2.2.1⟩) (hcell b₂ hbc).1 hself (κ K * R) (fun w _ hw ↦ by
+    obtain ⟨-, h₁⟩ := hpt.near_one b₂ (Finset.mem_inter.2 ⟨hbY₂, (hcell b₂ hbc).2.2.1⟩) (hcell b₂ hbc).1 hself (κ K * R) (fun w _ hw ↦ by
       have hwz : (C.cells i hi).cubeOf w = (C.cells i hi).cubeOf x := (DomainSeq.cubeOf_eq_of_bc_eq hi hs₃ (hw.trans hself.symm)).1.trans hbc
-      exact (hfirst L y hy w (hcell w hwz).1).trans_eq (by rw [hcellR w hwz])) (hm₁.trans (by norm_num : (1 / 2 : ℝ) ≤ 1))
+      exact (hfirst L V hpt w (hcell w hwz).1).trans_eq (by rw [hcellR w hwz])) (hm₁.trans (by norm_num : (1 / 2 : ℝ) ≤ 1))
     exact AnchorBound.inv ⟨h₁.trans (by linarith only [mul_nonneg K.hm.1 hm₀]), (Units.norm_inv_sub_one_le_two_mul _ h₁ hm₁).trans_eq (by ring)⟩
   -- the third factor: the move of the argument
-  have hu : AnchorBound (g₀ * S.argGauge (y * Complex.I) x) (Kb * (κ K * R)) := by
-    have h := hblk.2 S.ℓ.toDomainSeq (L.𝔄 (y * Complex.I)) (κ K * R) hix hm₀ (hmR.trans (hRδ.trans (min_le_right _ _))) fun b hb ↦ by
+  have hu : AnchorBound (g₀ * V.argGauge x) (Kb * (κ K * R)) := by
+    have h := hblk.2 S.ℓ.toDomainSeq V.𝔄 (κ K * R) hix hm₀ (hmR.trans (hRδ.trans (min_le_right _ _))) fun b hb ↦ by
       have hbz : (C.cells i hi).cubeOf b.2 = (C.cells i hi).cubeOf x := CubeGrid.mem_sites.1 (mem_bondsIn.1 hb).1
-      have h₁ := (mul_norm_le_unitNorm (((S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).D.spacingAt_pos b.2).le) b.1).trans ((L.profile y hy).move_le b.2 ((S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).Y_subset_plusSites (hbY b.2 hbz).1))
+      have h₁ := (mul_norm_le_unitNorm (((S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).D.spacingAt_pos b.2).le) b.1).trans (hpt.profile.move_le b.2 ((S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).Y_subset_plusSites (hbY b.2 hbz).1))
       have h₂ : S.A.h𝒳.layerProfile S.A.hL S.Φ.ρ.ρ₀ b.2 = R := by rw [Label.AreSmallOld.layerProfile, hnew b.2 (hcell b.2 hbz).1, (hcell b.2 hbz).2.1, hRe]
       rw [(hbY b.2 hbz).2, h₂] at h₁
       exact h₁.trans (mul_le_mul_of_nonneg_right hcb hR₀)
-    rw [hg₀, OperationFamily.argGauge, L.argument_eq y hy]
+    rw [hg₀, PointValues.argGauge, hpt.argument_eq]
     exact h
   -- the product
-  have he : (L.k₂ (y * Complex.I) x)⁻¹ * S.argGauge (y * Complex.I) x = L.g₂ (y * Complex.I) x * g₀⁻¹ * (g₀ * (L.h (y * Complex.I) b₂)⁻¹ * g₀⁻¹) * (g₀ * S.argGauge (y * Complex.I) x) := by
-    rw [L.gauge_eq (y * Complex.I)]
+  have he : (V.k₂ x)⁻¹ * V.argGauge x = V.g₂ x * g₀⁻¹ * (g₀ * (V.h b₂)⁻¹ * g₀⁻¹) * (g₀ * V.argGauge x) := by
+    rw [hpt.gauge_eq]
     dsimp only
     rw [hυ, mul_one, ← hb₂]
     group
@@ -292,6 +302,17 @@ theorem forSmall_outerGaugeOutside (B : OperationBase G) {κr : OperationConstan
     _ ≤ κr K * K.roomFactor * R := mul_le_mul_of_nonneg_right hκ₂ hR₀
     _ = κr K * (K.roomFactor * S.siteRadius x) := by rw [hR, mul_assoc]
     _ ≤ κr K * S.room x := mul_le_mul_of_nonneg_left (hroom x hx) (hκr K).le
+
+/-- **The transformation of the second link outside the components** (Core, `lem:argument-gauge`(ii), `prop:third-pair`(iv)): on the reading set `k₂⁻¹û` is close to `1`, where `û` is the gauge of the argument. The facts on the second link and its centre are those of
+`forSmall_outerCentres`. -/
+theorem forSmall_outerGaugeOutside (B : OperationBase G) {κr : OperationConstants G B → ℝ} (hκr : ∀ K, 0 < κr K) (hκrb : OperationConstants.IsBoundaryFree κr) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ (L : S.SecondLink) (B₃ : ℝ),
+    S.setting₂.D'.MinimiserUniquenessHyp B.hr S.setting₂.Y B.hG K.ν.a₀v K.ν.a₁v B₃ → S.setting₂.D'.HasCollar S.setting₂.Y →
+    (∀ x ∈ S.setting₂.X, ∀ m < S.setting₂.D.toDomSeq.sc x, (TransportRule.mean C.toScales B.hr B.hG).chainStep B.hr (S.base₂.extend 1) m x = 1) →
+    S.setting₂.IsReferenceCentre B.hr B.hG K.ν S.base₂ L.Zr →
+    ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.outerReadingSet, x ∉ S.ξ.region → AnchorBound ((L.k₂ (y * Complex.I) x)⁻¹ * S.argGauge (y * Complex.I) x) (κr K * S.room x) := by
+  refine ((forSmall_outerGaugeOutside_point B hκr hκrb).and (forSmall_hasSource B)).mono ?_
+  intro K T f c' ϖ a C n S ⟨H, hS⟩ L B₃ huni hcol hax hZr y hy x hx hxr
+  exact H L (L.member (y * Complex.I)) (L.isPoint_member hy) ((hS L).1 y hy) B₃ huni hcol hax hZr x hx hxr
 
 end CoreLean.WilsonLoop
 

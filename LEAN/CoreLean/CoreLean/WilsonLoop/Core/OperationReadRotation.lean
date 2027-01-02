@@ -63,8 +63,8 @@ namespace OperationFamily
 
 variable (S : OperationFamily G K T f c ϖ a C n)
 
-/-- **The gauge of the argument is `1` at the anchors** of the relic regions, which are points of the determining set (Core, `eq:argument-gauge`). -/
-theorem argGauge_anchor (z : ℂ) {q : ℕ × Finset (Site C.size)} (hq : q ∈ S.ℓ.relics) {x : Site C.size} (hx : x ∈ C.relicAnchors q) : S.argGauge z x = 1 := by
+/-- **The transports to the determining set are `1` at the anchors** of the relic regions, for every configuration (Core, `eq:argument-gauge`). -/
+theorem blockChainTransport_anchor (W : Config N C.size) {q : ℕ × Finset (Site C.size)} (hq : q ∈ S.ℓ.relics) {x : Site C.size} (hx : x ∈ C.relicAnchors q) : RetainedSmallField.blockChainTransport S.ℓ.toDomainSeq.toSeqDom (W.cast S.ℓ.toDomainSeq.size_eq_N0) (x.cast S.ℓ.toDomainSeq.size_eq_N0) = 1 := by
   have hqk : q.1 ≤ C.k := S.ℓ.relic_scale_le_k hq
   obtain ⟨-, hlay⟩ : x ∈ S.ℓ.Ω q.1 ∧ x ∉ S.ℓ.Ω (q.1 + 1) := S.t.1.formation.anchor_layer hq hx
   obtain ⟨y, hy⟩ : x ∈ Set.range (C.cells q.1 hqk).centre := by
@@ -85,6 +85,10 @@ theorem argGauge_anchor (z : ℂ) {q : ℕ × Finset (Site C.size)} (hq : q ∈ 
   change RetainedSmallField.blockChainTransport S.ℓ.toDomainSeq.toSeqDom _ (((C.cells q.1 hqk).centre y).cast S.ℓ.toDomainSeq.size_eq_N0) = 1
   rw [← he]
   exact RetainedSmallField.blockChainTransport_det_one _ _ p
+
+/-- **The gauge of the argument is `1` at the anchors** of the relic regions, which are points of the determining set (Core, `eq:argument-gauge`). -/
+theorem argGauge_anchor (z : ℂ) {q : ℕ × Finset (Site C.size)} (hq : q ∈ S.ℓ.relics) {x : Site C.size} (hx : x ∈ C.relicAnchors q) : S.argGauge z x = 1 :=
+  S.blockChainTransport_anchor (S.v z).F.pairConfig hq hx
 
 /-- The room at a site is at most the radius of its layer. -/
 theorem room_le_layer {x : Site C.size} {i : ℕ} (h₁ : 1 ≤ i) (hi : i ≤ n) (hx : x ∈ S.ℓ.rotationLayers n S.ℓ.ord_le i ∨ i = 1) (hx' : x ∉ S.ℓ.rotationLayers n S.ℓ.ord_le (i + 1)) : S.room x ≤ S.Φ.c.rotationRadius i * 2⁻¹ ^ (n - i) := by

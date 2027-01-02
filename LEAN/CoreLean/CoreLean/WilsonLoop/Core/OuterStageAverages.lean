@@ -10,7 +10,8 @@ public import CoreLean.WilsonLoop.Core.StageRealAverages
 
 Core, `lem:third-exists` ("The averages of `c₁^r`").
 
-* `forSmall_centrePlaquettes`: the plaquettes of the second configuration at the real centre are small.
+* `forSmall_secondPlaquettes`: the plaquettes of the second configuration at the real centre are small in the whole domain of the second link.
+* `forSmall_centrePlaquettes`: the same for the sequence of the second link of the centre.
 * `forSmall_stageAverages`: the averages of the last stage of a component are regular data of the outer sequence, and those of the second configuration are a small move of them.
 -/
 
@@ -29,9 +30,9 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 open OperationFamily
 
-/-- **The plaquettes of the second configuration at the real centre** (Core, the proof of `lem:third-exists`): they are at most `ϑ(a₀/a_j)²` in the domains of the sequence of the second link, for every `ϑ > 0` which is chosen before the couplings. -/
-theorem forSmall_centrePlaquettes (B : OperationBase G) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ S.SecondLink →
-    (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).HasSmallPlaquettesOn (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) S.centre.field₂ (ϑ K) := by
+/-- **The plaquettes of the second configuration at the real centre** (Core, the proof of `lem:third-exists`): in the domain of the second link they are at most `ϑ(a₀/a_j)²` in the domains of its sequence, for every `ϑ > 0` which is chosen before the couplings. -/
+theorem forSmall_secondPlaquettes (B : OperationBase G) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ S.SecondLink →
+    S.setting₂.D.HasSmallPlaquettesOn S.setting₂.Y S.centre.field₂ (ϑ K) := by
   have hBL : (0 : ℝ) ≤ B.L := Nat.cast_nonneg _
   choose D hD hbd using fun K : OperationConstants G B ↦ Label.AreSmallOld.exists_secondOutput_bounds (G := G) (Cfl := K.m.Cfl) (Cl := K.m.Cl) (C₂₈ := K.m.C₂₈) (cg := K.m.cg) (F := K.ν.boundFactor B.L K.m.Cfl) K.hcol.nonneg K.hlink.nonneg K.hm.2.2 K.hm.1 (FlowNumbers.boundFactor_nonneg K.hcol.nonneg)
   obtain ⟨M, hM₀, hMe⟩ : ∃ M : OperationConstants G B → ℝ, (∀ K, 0 ≤ M K) ∧ ∀ K, M K = (B.L : ℝ) ^ K.e := ⟨_, fun K ↦ pow_nonneg hBL _, fun _ ↦ rfl⟩
@@ -92,7 +93,6 @@ theorem forSmall_centrePlaquettes (B : OperationBase G) {ϑ : OperationConstants
   have hpst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
   obtain ⟨-, -, hD₂₃, -, -, -, -⟩ := hg.outerStageDomains (D := S.D) hpst
   have hcen := (S.hcentre S.D S.hD).1.isChainCentre
-  have hTY : S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) ⊆ S.setting₂.Y := fun _ hz ↦ Finset.mem_inter.2 ⟨Finset.mem_sdiff.2 ⟨(Finset.mem_inter.1 hz).1, Finset.mem_compl.1 (Finset.mem_inter.1 (Finset.mem_inter.1 hz).2).1⟩, (Finset.mem_inter.1 (Finset.mem_inter.1 hz).2).2⟩
   have hY₂ : ∀ x ∈ S.setting₂.Y, unitNorm S.realField L.yc₂ (S.setting₂.D.spacingAt x) x ≤ m := by
     rw [hm]
     exact (hbd K (by rw [S.hCL]) O L.gauge_centre I.fluctuation_eq I.norm_second_gauge_le (fun x hx ↦ (h₃ x hx).trans (by linarith only [h₂₀, hle, ht₀, hτ₀, hςX])) (fun x hx ↦ (h₂ x hx).trans (by linarith only [h₃₀, hle, ht₀, hτ₀, hςX])) hD₂₃ K.hν.2.2.1 he₃.1 he₃.2 hς₀ hςX
@@ -101,9 +101,7 @@ theorem forSmall_centrePlaquettes (B : OperationBase G) {ϑ : OperationConstants
   have heq : EqOnBondsIn S.setting₂.Y S.centre.field₂.toConfig ((expMul (C.spacing 0 : ℂ) L.yc₂ L.Jc.config).gauge L.kc₂) := by
     rw [← hcZ]
     exact O.secondConfig.eq_gauge
-  have hΩ (j) : (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).Ω j ⊆ S.setting₂.D.Ω j := fun x hx ↦ cutΩ_subset j (DomainSeq.localisedSeq_Ω_subset j hx)
-  intro j hj x μ ν hx
-  have hxY : plaqCorners x μ ν ⊆ S.setting₂.Y ∩ S.setting₂.D.Ω j := hx.trans (Finset.inter_subset_inter hTY (hΩ j))
+  intro j hj x μ ν hxY
   have hx₀ : x ∈ S.setting₂.Y := (Finset.mem_inter.1 (hxY (mem_plaqCorners_self x μ ν))).1
   have hp : hs (((plaq S.realField μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ S.t₀ * (C.spacing 0 / C.spacing j) ^ 2 :=
     DomainSeq.HasSmallPlaquettesOn.of_restrict_mem_regularFields (D := S.setting₂.D) (X := S.setting₂.X) (U := S.base₂.extend 1) (hG := S.A.𝔫.cubeTest.hG) ht₀ (by rw [SupportField.restrict_extend]; exact I.isReferenceField.mem_regularFields) j hj x μ ν
@@ -113,6 +111,15 @@ theorem forSmall_centrePlaquettes (B : OperationBase G) {ϑ : OperationConstants
   have hdev : (plaqDev S.centre.field₂ (x, μ, ν) : ℝ) = hs (((plaq S.centre.field₂.toConfig μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1) := coe_plaqDev _ _
   rw [hdev, plaq_congr_of_bondsIn heq (hxY.trans Finset.inter_subset_left), hs_plaq_gauge_sub_one (L.real_centre.2 x hx₀)]
   exact key.trans (mul_le_mul_of_nonneg_right (by linarith only [htX, hτX, hsum, hsϑ]) (sq_nonneg _))
+
+/-- **The plaquettes of the second configuration at the real centre** (Core, the proof of `lem:third-exists`): they are, for the second link of the centre, at most `ϑ(a₀/a_j)²` in the domains of the sequence of the second link, for every `ϑ > 0` which is chosen before the couplings. -/
+theorem forSmall_centrePlaquettes (B : OperationBase G) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ S.SecondLink →
+    (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).HasSmallPlaquettesOn (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) S.centre.field₂ (ϑ K) := by
+  refine (forSmall_secondPlaquettes B hϑ).mono ?_
+  intro K T f c ϖ a C n S H L j hj x μ ν hx
+  have hTY : S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) ⊆ S.setting₂.Y := fun _ hz ↦ Finset.mem_inter.2 ⟨Finset.mem_sdiff.2 ⟨(Finset.mem_inter.1 hz).1, Finset.mem_compl.1 (Finset.mem_inter.1 (Finset.mem_inter.1 hz).2).1⟩, (Finset.mem_inter.1 (Finset.mem_inter.1 hz).2).2⟩
+  have hΩ (j) : (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).Ω j ⊆ S.setting₂.D.Ω j := fun x hx ↦ cutΩ_subset j (DomainSeq.localisedSeq_Ω_subset j hx)
+  exact H L j hj x μ ν (hx.trans (Finset.inter_subset_inter hTY (hΩ j)))
 
 /-- **The averages of the last stage are real data of the outer sequence** (Core, the proof of `lem:third-exists`): for every treated component `X` in `Y₂` and every part `X₀` of `X` which contains the box with its distance and lies at a distance of `(4M_c + 2)L^n` from the complement of `X`, there are data `V'` with values in `G`, regular with the constant `ϑ` for the outer part of the cut sequence localised to `X₀`, of which the averages of the last stage and those of the second configuration at the real centre are moves of at most `ϑ` on the bonds of the layers. -/
 theorem forSmall_stageAverages (B : OperationBase G) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ S.SecondLink →

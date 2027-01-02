@@ -84,12 +84,10 @@ theorem forSmall_boxes (B : OperationBase G) (ϱ : OperationConstants G B → �
   refine (forSmall_basic T (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ one_pos ⌈ϱ K⌉₊).mono fun a C h n S _ _ _ i hi ↦ ?_
   exact (Nat.le_ceil (ϱ K)).trans (by exact_mod_cast h.2.2.2.2 i (hi.trans S.ℓ.ord_le))
 
-/-- **The source of the second link near a site is small in the unit of the label** (Core, the proof of `prop:membership-moves`, the three kinds of sites; `eq:excess-room`): for every number `κ` which is chosen before `c_b` and every number `τ` which is chosen before the couplings there is a bound `σ` of the source at the sites within a unit of `x`, along the family and at the real centre, with
-`σ(x) ≤ τ` and `(a_l/a(x))σ(x) ≤ κ2^{-(n-l)}ρ_{0,l}`, where `a(x)` is the unit of the old sequence and `l` the layer of the label. -/
-theorem forSmall_sourceNumbers (B : OperationBase G) {κ τ : OperationConstants G B → ℝ} (hκ : ∀ K, 0 < κ K) (hκb : OperationConstants.IsBoundaryFree κ) (hτ : ∀ K, 0 < τ K) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∃ σ : Site C.size → ℝ,
+/-- **The numbers of the sources against the profile of the layers** (Core, `lem:second-pair-frame`, `eq:excess-room`): the numbers of `forSmall_sourceNumbers`, which bound the profile of the source of the second link at the sites next to a site. -/
+theorem forSmall_sourceNumbers_profile (B : OperationBase G) {κ τ : OperationConstants G B → ℝ} (hκ : ∀ K, 0 < κ K) (hκb : OperationConstants.IsBoundaryFree κ) (hτ : ∀ K, 0 < τ K) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∃ σ : Site C.size → ℝ,
     (∀ x, 0 ≤ σ x ∧ σ x ≤ τ K ∧ S.ℓ.toDomainSeq.spacingAt x / S.setting₂.D.spacingAt x * σ x ≤ κ K * (2⁻¹ ^ (S.n - S.ℓ.toDomainSeq.toDomSeq.sc x) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x))) ∧
-      ∀ (L : S.SecondLink) (x x' : Site C.size), d1 x' x ≤ C.L ^ S.setting₂.D.toDomSeq.sc x →
-        (∀ y ∈ Set.Icc (-1 : ℝ) 1, S.setting₂.linkSource K.ν.rate K.ν.βd S.realField (L.flow (y * Complex.I)).move (L.flow (y * Complex.I)).exponent x' ≤ σ x) ∧ S.setting₂.linkSource K.ν.rate K.ν.βd S.realField L.𝒜c L.Ec x' ≤ σ x := by
+      ∀ x x' : Site C.size, d1 x' x ≤ C.L ^ S.setting₂.D.toDomSeq.sc x → S.secondProfile x' ≤ σ x := by
   have hBL : (0 : ℝ) < B.L := by exact_mod_cast (show 0 < 28 by norm_num).trans_le B.hL
   have hr : 0 < B.rate := B.hrate
   -- the factor of the move of the site
@@ -116,8 +114,8 @@ theorem forSmall_sourceNumbers (B : OperationBase G) {κ τ : OperationConstants
   have hδ₀ (K : OperationConstants G B) : 0 < δ K := by
     rw [hδ]
     exact div_pos (hτ K) (hAB K)
-  refine (((forSmall_layerKernel B).and hcb).and (((forSmall_sizes B (δ := δ) hδ₀).and (forSmall_boxes B fun K ↦ (1 + 1 / (B.rate / 8)) * (w K + 1) ^ 2)).and (forSmall_secondSource B))).mono
-    fun {K _ _ _ _ _ C n} S ⟨⟨⟨hρ, hlog, hprof⟩, hcb⟩, ⟨⟨⟨_, _, hsz⟩, hR⟩, hsrc⟩⟩ ↦ ?_
+  refine (((forSmall_layerKernel B).and hcb).and ((forSmall_sizes B (δ := δ) hδ₀).and (forSmall_boxes B fun K ↦ (1 + 1 / (B.rate / 8)) * (w K + 1) ^ 2))).mono
+    fun {K _ _ _ _ _ C n} S ⟨⟨⟨hρ, hlog, hprof⟩, hcb⟩, ⟨_, _, hsz⟩, hR⟩ ↦ ?_
   have hrν : K.ν.rate = B.rate := K.hνr
   rw [hrν] at hlog hprof
   have hA : 0 ≤ K.sourceFactor * K.cb := mul_nonneg K.sourceFactor_pos.le K.hcb.le
@@ -130,7 +128,7 @@ theorem forSmall_sourceNumbers (B : OperationBase G) {κ τ : OperationConstants
     rw [Label.AreSmallOld.chainNewSeq_Ω, chainNewΩ, ite_eq_right (by omega)] at h'
     exact notMem_empty z h'
   have hP₀ (x : Site C.size) : 0 ≤ S.secondProfile x := S.A.h𝒳.sourceProfile_nonneg S.A.hL hρ hA hB x
-  refine ⟨fun x ↦ M * S.secondProfile x, fun x ↦ ⟨mul_nonneg hM₀.le (hP₀ x), ?_, ?_⟩, fun L x x' hx' ↦ ?_⟩
+  refine ⟨fun x ↦ M * S.secondProfile x, fun x ↦ ⟨mul_nonneg hM₀.le (hP₀ x), ?_, ?_⟩, fun x x' hx' ↦ ?_⟩
   · -- the number itself
     have h₁ : S.A.h𝒳.layerProfile S.A.hL S.Φ.ρ.ρ₀ x ≤ δ K := (mul_le_of_le_one_left (hρ _) (pow_le_one₀ (by norm_num) (by norm_num))).trans (hsz _ (hsc x)).1.2
     have h₂ := S.A.h𝒳.spacing_ratio_mem S.A.hL x
@@ -168,7 +166,17 @@ theorem forSmall_sourceNumbers (B : OperationBase G) {κ τ : OperationConstants
       rw [← mul_assoc, ← Real.exp_add, S.hCL, Nat.cast_one, mul_one, show 3 * B.rate / 8 * (4 * (B.L : ℝ)) + -(3 * B.rate / 8) * (4 * B.L) = 0 by ring, Real.exp_zero, one_mul] at h'
       rw [hM, mul_assoc]
       exact h'
-    exact ⟨fun y hy ↦ ((hsrc L x').1 y hy).trans hmove, (hsrc L x').2.trans hmove⟩
+    exact hmove
+
+/-- **The source of the second link near a site is small in the unit of the label** (Core, the proof of `prop:membership-moves`, the three kinds of sites; `eq:excess-room`): for every number `κ` which is chosen before `c_b` and every number `τ` which is chosen before the couplings there is a bound `σ` of the source at the sites within a unit of `x`, along the family and at the real centre, with
+`σ(x) ≤ τ` and `(a_l/a(x))σ(x) ≤ κ2^{-(n-l)}ρ_{0,l}`, where `a(x)` is the unit of the old sequence and `l` the layer of the label. -/
+theorem forSmall_sourceNumbers (B : OperationBase G) {κ τ : OperationConstants G B → ℝ} (hκ : ∀ K, 0 < κ K) (hκb : OperationConstants.IsBoundaryFree κ) (hτ : ∀ K, 0 < τ K) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∃ σ : Site C.size → ℝ,
+    (∀ x, 0 ≤ σ x ∧ σ x ≤ τ K ∧ S.ℓ.toDomainSeq.spacingAt x / S.setting₂.D.spacingAt x * σ x ≤ κ K * (2⁻¹ ^ (S.n - S.ℓ.toDomainSeq.toDomSeq.sc x) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x))) ∧
+      ∀ (L : S.SecondLink) (x x' : Site C.size), d1 x' x ≤ C.L ^ S.setting₂.D.toDomSeq.sc x →
+        (∀ y ∈ Set.Icc (-1 : ℝ) 1, S.setting₂.linkSource K.ν.rate K.ν.βd S.realField (L.flow (y * Complex.I)).move (L.flow (y * Complex.I)).exponent x' ≤ σ x) ∧ S.setting₂.linkSource K.ν.rate K.ν.βd S.realField L.𝒜c L.Ec x' ≤ σ x := by
+  refine ((forSmall_sourceNumbers_profile B hκ hκb hτ).and (forSmall_secondSource B)).mono ?_
+  intro K T f c' ϖ a C n S ⟨⟨σ, hσ, hmove⟩, hsrc⟩
+  exact ⟨σ, hσ, fun L x x' hx' ↦ ⟨fun y hy ↦ ((hsrc L x').1 y hy).trans (hmove x x' hx'), (hsrc L x').2.trans (hmove x x' hx')⟩⟩
 
 end CoreLean.WilsonLoop
 

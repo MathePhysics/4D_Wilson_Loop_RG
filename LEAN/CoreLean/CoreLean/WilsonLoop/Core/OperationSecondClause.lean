@@ -85,13 +85,15 @@ theorem OperationSetting.IsLinkMaps.exists_centre (hm : S.IsLinkMaps fc D ν ε 
       (S.t.1.label.referenceTransform (S.op n) S.ξ.treated S.A.𝔫 S.A.R S.A.size S.A.centre.box (S.A.centre.chainOf S.ξ.treated fc).arguments.config) (m.firstForm B₀ 0 (S.A.centre.chainOf S.ξ.treated fc).arguments.form₃) (m.firstGauge D B₀ 0 (S.A.centre.chainOf S.ξ.treated fc).arguments.form₃) m.χ₂ J h (m.𝒜₂ J) (m.E₂ J) (m.υ₂ J) (m.y₂ (m.secondFlow J)) (m.g₂ (m.secondFlow J)) (S.A.h𝒳.secondGauge S.A.hL S.A.𝔫 D.Y₂ m.𝒜₂ m.E₂ m.υ₂ m.g₂ J h))
     (hI : S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) t τ₀ ς B₀ 0 (S.A.centre.chainOf S.ξ.treated fc).arguments (m.firstForm B₀ 0 (S.A.centre.chainOf S.ξ.treated fc).arguments.form₃) (m.firstGauge D B₀ 0 (S.A.centre.chainOf S.ξ.treated fc).arguments.form₃) J)
     (hF : S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν D.Y₂ (S.A.centre.chainOf S.ξ.treated fc).base C₄₀ t τ₀ ς m.v m.A₀ B₀ (m.𝒜₂ J) (m.E₂ J) (m.y₂ (m.secondFlow J)) h)
-    (hl : ∀ b ∈ bondsIn (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X, m.𝒜₂ J b.1 b.2 = movedForm (C.spacing 0) (scaleForm (fun x ↦ (m.χ₂ x : ℂ)) J.outer) (movedForm (C.spacing 0) J.inner J.fluctuation) b.1 b.2) :
+    (hl : ∀ b ∈ bondsIn (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X, m.𝒜₂ J b.1 b.2 = movedForm (C.spacing 0) (scaleForm (fun x ↦ (m.χ₂ x : ℂ)) J.outer) (movedForm (C.spacing 0) J.inner J.fluctuation) b.1 b.2)
+    (hN : S.A.h𝒳.IsNearOneOutside S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) K.m.Cfl K.m.Cl e (2 * K.m.cg) 0 (S.A.centre.chainOf S.ξ.treated fc).arguments.form₃ h) :
     ∃ (Bc : FlowBase N C.toScales) (yc₃ 𝒜c yc₂ : Form1 N C.size) (Jc : LinkArgument N C.toScales) (Ec : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales) (uc₀ kc₃ hc υc gc₂ kc₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
       S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ m.Zr₂ (S.A.centre.chainOf S.ξ.treated fc) S.t.1.label.linkSupport K.m.Cfl K.m.Cl e C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ t τ₀ ς Bc 0 (S.A.centre.chainOf S.ξ.treated fc).arguments m.h₀ m.v m.A₀ m.θ uc₀ yc₃ kc₃ m.χ₂ Jc hc 𝒜c Ec υc yc₂ gc₂ kc₂ ∧
       S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) t τ₀ ς Bc 0 (S.A.centre.chainOf S.ξ.treated fc).arguments yc₃ kc₃ Jc ∧
       (kc₂ = fun x ↦ hc (SmallFieldBlocks.bc (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).D'.toDomSeq x) * υc (SmallFieldBlocks.bc (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).D'.toDomSeq x) * (gc₂ x)⁻¹) ∧ (∀ b ∈ bondsIn (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X, Jc.config b.1 b.2 ∈ G.carrier ∧ yc₂ b.1 b.2 ∈ G.lie) ∧ (∀ y ∈ (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).Y, kc₂ y ∈ G.carrier) ∧
       S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) S.Φ.ρ.ρ₀ K.cb 0 (S.A.centre.chainOf S.ξ.treated fc).arguments Jc m.χ₂ 𝒜c ∧
-      S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν D.Y₂ (S.A.centre.chainOf S.ξ.treated fc).base C₄₀ t τ₀ ς m.v m.A₀ Bc 𝒜c Ec yc₂ hc := by
+      S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν D.Y₂ (S.A.centre.chainOf S.ξ.treated fc).base C₄₀ t τ₀ ς m.v m.A₀ Bc 𝒜c Ec yc₂ hc ∧
+      Bc.config = (S.A.centre.chainOf S.ξ.treated fc).base.toConfig ∧ Bc.form = 0 ∧ S.A.h𝒳.IsNearOneOutside S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) K.m.Cfl K.m.Cl e (2 * K.m.cg) 0 (S.A.centre.chainOf S.ξ.treated fc).arguments.form₃ hc := by
   have hU : ∀ (μ : Fin 4) (x : Site C.size), (S.A.centre.chainOf S.ξ.treated fc).base.toConfig μ x ∈ G.carrier := fun μ x ↦ GField.isGField_toConfig _ μ x
   have hz : (0 : Matrix (Fin N) (Fin N) ℂ) ∈ G.lie := G.zero_mem_lie
   obtain ⟨-, -, -, -, h₅, h₆⟩ := hm.secondMap.real B₀ gc 0 (S.A.centre.chainOf S.ξ.treated fc).arguments ⟨τ₀, ς, 0, hA₁, hA₂, hς⟩ (fun b _ ↦ by rw [hB₀]; exact hU b.1 b.2) (fun x _ ↦ by rw [hB₀]; exact (hgc x).1) (fun x _ ↦ (hgc x).2) (fun _ _ ↦ ⟨hz, hz⟩) (fun _ _ ↦ hz) J h hJ hh
@@ -104,7 +106,7 @@ theorem OperationSetting.IsLinkMaps.exists_centre (hm : S.IsLinkMaps fc D ν ε 
     move_le := fun x _ ↦ unitNorm_zero.le.trans (hp x)
     move_norm_le := fun b _ ↦ ?_
     first_le := fun x _ _ ↦ ?_
-    second_le := fun x _ _ ↦ ?_ }, hF⟩
+    second_le := fun x _ _ ↦ ?_ }, hF, by rw [hB₀], by rw [hB₀], hN⟩
   · rw [hJ]
     change B₀.config b.1 b.2 ∈ G.carrier
     rw [hB₀]
@@ -166,7 +168,8 @@ theorem forSmall_secondClause [ConnectedSpace G.carrier] (B : OperationBase G) :
               S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) t τ₀ (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) Bc 0 (S.A.centre.chainOf S.ξ.treated fc).arguments yc₃ kc₃ Jc ∧
               (kc₂ = fun x ↦ hc (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * υc (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * (gc₂ x)⁻¹) ∧ (∀ b ∈ bondsIn 𝔖.X, Jc.config b.1 b.2 ∈ G.carrier ∧ yc₂ b.1 b.2 ∈ G.lie) ∧ (∀ y ∈ 𝔖.Y, kc₂ y ∈ G.carrier) ∧
               S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) S.Φ.ρ.ρ₀ K.cb 0 (S.A.centre.chainOf S.ξ.treated fc).arguments Jc χ₂ 𝒜c ∧
-              S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν D.Y₂ (S.A.centre.chainOf S.ξ.treated fc).base K.m.C₄₀ t τ₀ (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) v₀ A₀ Bc 𝒜c Ec yc₂ hc := by
+              S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν D.Y₂ (S.A.centre.chainOf S.ξ.treated fc).base K.m.C₄₀ t τ₀ (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) v₀ A₀ Bc 𝒜c Ec yc₂ hc ∧
+              Bc.config = (S.A.centre.chainOf S.ξ.treated fc).base.toConfig ∧ Bc.form = 0 ∧ S.A.h𝒳.IsNearOneOutside S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) K.m.Cfl K.m.Cl (6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) (2 * K.m.cg) 0 (S.A.centre.chainOf S.ξ.treated fc).arguments.form₃ hc := by
   obtain ⟨c₀, hc₀, H₂⟩ := AreSmallOld.exists_centreArguments (G := G) B.hr B.L
   refine ⟨fun K ↦ min c₀ K.m.ϑ, fun K ↦ lt_min hc₀ K.hlink.pos, fun ν Cs {b₀} hb₀ ↦ ?_⟩
   obtain ⟨C₄₀, H₁⟩ := exists_secondPoint B ν
@@ -314,7 +317,7 @@ theorem forSmall_secondClause [ConnectedSpace G.carrier] (B : OperationBase G) :
     have hς₀ : 0 ≤ Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n := (hkey h0).self_of_nhds.1
     obtain ⟨k₁, k₂⟩ := H₂ S.hCL (𝔫 := S.A.𝔫) (ℓ := S.t.1.label) (P := S.op n) (𝒳 := S.ξ.treated) (h𝒳 := S.A.h𝒳) (hL := S.A.hL) (R := S.A.R) (s := S.A.size) (ν := K.ν) (Y := D.Y₃) (Y₂ := D.Y₂) (z := S.A.centre.box) (Zr := m.Zr) (Zr₂ := m.Zr₂) (Z := S.A.centre.chainOf S.ξ.treated fc) (A' := A₀') (g := gc₀) (g₂ := gc₂) (ϑ := (ν K.sizeFree).C₂₄ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) (e₃ := 32000 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) (ς := Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n)
       (k₃ := m.firstGauge D ⟨(S.A.centre.chainOf S.ξ.treated fc).base.toConfig, 0, gc₀⟩ 0 (S.A.centre.chainOf S.ξ.treated fc).arguments.form₃) hr𝔫 (htϑ.trans (min_le_left _ _)) hτ₀ hε' hY₂₃ hZ hZ₂ hself₁ hself₂ hA₀'.isBoxArgument (ν K.sizeFree).pos.1.le (by linarith only [hle₁, hm₃]) hς₀ (by linarith only [hle₂, hm₃', hm₂'])
-    obtain ⟨-, k₃, k₄, k₅, k₆, -⟩ := H₁ K hC₂₈ hC₄₀ S hArg.toIsArgumentChain hR D hD hε' htΛ hlm hZ hZ₂ hMς k₁ k₂ hgc'
-    exact hlm.exists_centre (fun i ↦ (hρ₀ i).le) hMς hgc rfl k₁ k₂ rfl rfl k₃ k₄ k₅ k₆
+    obtain ⟨-, k₃, k₄, k₅, k₆, k₇⟩ := H₁ K hC₂₈ hC₄₀ S hArg.toIsArgumentChain hR D hD hε' htΛ hlm hZ hZ₂ hMς k₁ k₂ hgc'
+    exact hlm.exists_centre (fun i ↦ (hρ₀ i).le) hMς hgc rfl k₁ k₂ rfl rfl k₃ k₄ k₅ k₆ k₇
 
 end CoreLean.WilsonLoop

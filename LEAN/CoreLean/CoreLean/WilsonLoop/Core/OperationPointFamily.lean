@@ -151,12 +151,13 @@ theorem OperationFamily.exists_secondLink {B : OperationBase G} {K : OperationCo
       S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f) S.t₀ S.τ₀ S.ς Bc 0 (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f).arguments yc₃ kc₃ Jc ∧
       (kc₂ = fun x ↦ hc (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * υc (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * (gc₂ x)⁻¹) ∧ (∀ b ∈ bondsIn 𝔖.X, Jc.config b.1 b.2 ∈ G.carrier ∧ yc₂ b.1 b.2 ∈ G.lie) ∧ (∀ y ∈ 𝔖.Y, kc₂ y ∈ G.carrier) ∧
       S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd S.D.Y₃ S.D.Y₂ (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f) S.Φ.ρ.ρ₀ K.cb 0 (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f).arguments Jc χ₂ 𝒜c ∧
-      S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν S.D.Y₂ (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f).base K.m.C₄₀ S.t₀ S.τ₀ S.ς v₀ A₀ Bc 𝒜c Ec yc₂ hc) :
+      S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν S.D.Y₂ (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f).base K.m.C₄₀ S.t₀ S.τ₀ S.ς v₀ A₀ Bc 𝒜c Ec yc₂ hc ∧
+      Bc.config = (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f).base.toConfig ∧ Bc.form = 0 ∧ S.A.h𝒳.IsNearOneOutside S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f) K.m.Cfl K.m.Cl S.e₃ (2 * K.m.cg) 0 (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f).arguments.form₃ hc) :
     ∃ L : S.SecondLink, L.h₀ = h₀ ∧ L.v₀ = v₀ ∧ L.A₀ = A₀ ∧ L.k₂ = k₂ := by
-  obtain ⟨Zr, θ, χ₂, Bf, 𝔄, y₃, 𝒜, y₂, J, E, u₀, k₃, h, υ, g₂, HZ, Hk, H, Hp, Hr, Bc, yc₃, 𝒜c, yc₂, Jc, Ec, uc₀, kc₃, hc, υc, gc₂, kc₂, Hc, Hi, Hk', Hc₁, Hc₂, Hpc, Hfc⟩ := H
+  obtain ⟨Zr, θ, χ₂, Bf, 𝔄, y₃, 𝒜, y₂, J, E, u₀, k₃, h, υ, g₂, HZ, Hk, H, Hp, Hr, Bc, yc₃, 𝒜c, yc₂, Jc, Ec, uc₀, kc₃, hc, υc, gc₂, kc₂, Hc, Hi, Hk', Hc₁, Hc₂, Hpc, Hfc, Hbc, Hb0, Hnc⟩ := H
   exact ⟨{ Zr := Zr, h₀ := h₀, v₀ := v₀, u₀ := u₀, A₀ := A₀, θ := θ, χ₂ := χ₂, Bf := Bf, 𝔄 := 𝔄, y₃ := y₃, 𝒜 := 𝒜, y₂ := y₂, J := J, E := E, k₃ := k₃, h := h, υ := υ, g₂ := g₂, k₂ := k₂, centre_le := ⟨HZ.1, HZ.2.1⟩, reference_centre := HZ.2.2, profile := fun y hy ↦ (Hp y hy).1, frame := fun y hy ↦ (Hp y hy).2.1, near_one := fun y hy ↦ (Hp y hy).2.2.1, frame_gauge := fun y hy ↦ (Hp y hy).2.2.2,
            gauge_eq := Hk, gauge_centre := Hk', near := fun y hy ↦ (H y hy).1, input_centre := Hi, analytic := fun y hy ↦ ⟨(H y hy).2.1, (H y hy).2.2.1, (H y hy).2.2.2⟩, real := Hr.mono fun _ hx ↦ hx.2, Bc := Bc, yc₃ := yc₃, 𝒜c := 𝒜c, yc₂ := yc₂, Jc := Jc, Ec := Ec, uc₀ := uc₀, kc₃ := kc₃, hc := hc, υc := υc, gc₂ := gc₂, kc₂ := kc₂,
-           output_centre := Hc, real_centre := ⟨Hc₁, Hc₂⟩, profile_centre := Hpc, frame_centre := Hfc }, rfl, rfl, rfl, rfl⟩
+           output_centre := Hc, real_centre := ⟨Hc₁, Hc₂⟩, profile_centre := Hpc, frame_centre := Hfc, base_centre := Hbc, form_centre := Hb0, near_one_centre := Hnc }, rfl, rfl, rfl, rfl⟩
 
 /-- **The operation with the family of an argument**: the points over the family, for one stage and for parameters of its pieces (Core, `prop:membership-operation`). -/
 abbrev OperationSetting.IsArgumentFamily.family {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} {S : OperationSetting G K T f c ϖ a C n} {Cb : ℝ} {𝒟 : Set S.t.1.label.ChainDomains} {Yp : Finset (C.pi n S.t.1.label.ord_le).Idx}
@@ -185,6 +186,10 @@ structure OperationSetting.AreLinkedPoints {B : OperationBase G} {K : OperationC
   base_le : 0 < τ₀ ∧ τ₀ ≤ t₁
   error_le : 0 ≤ 6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n) ∧ 6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n) ≤ K.Cς * S.Φ.ρ.ρ₀ n
   source_le : ς ≤ K.Cς * S.Φ.ρ.ρ₀ n
+  /-- The bounds of the components at the gauge field of the centre, where the data of the last stage are those of the centre (Core, `lem:label-data-background`, `lem:label-data-real`). -/
+  centre_component : ∀ D ∈ 𝒟, ∀ X (hX : X ∈ S.ξ.treated), X ⊆ D.Y₂ → S.A.IsComponentBounded hX K.nb.Kd K.nb.ε ς ς (fun j ↦ K.Cς * a.ε j) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig (fc X) ∧
+    (S.A.h𝒳 X hX).lastStageData (P := (S.op n).toOperationParams) S.A.hL S.A.𝔫 (C.complexAverages (S.A.centre.chainOf S.ξ.treated fc).base.toConfig n)
+      (S.t.1.label.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.A.centre.chainOf S.ξ.treated fc).base.toConfig n)) (fc X).box (fc X).old.toComplex = (S.A.centre.label X).data.toComplex
   valid : ∀ D ∈ 𝒟, (Λ D).IsValid fc D ν b₀ (Cb * S.Φ.ρ.ρ₁ n) t tΛ τ₀ ς Yp Pz Fz
   points : S.ArePoints 𝒟 Yp fc Pz Fz Λ v
   family : S.Φ.IsPointFamily S.A 𝒟 (Real.exp K.κ₁) K.ν K.m (flowGaugeRadius B.hr B.hG B.L) K.cb (fun j ↦ K.Cς * a.ε j) t t₁ τ₀ (6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) ς p Pz Fz v
@@ -331,7 +336,7 @@ theorem forSmall_pointFamily [ConnectedSpace G.carrier] (B : OperationBase G) (h
     have hcomp : ∀ D ∈ 𝒟, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X (hX : X ∈ S.ξ.treated), (C.pi n S.t.1.label.ord_le).unionSites X ⊆ (C.pi n S.t.1.label.ord_le).unionSites D.Y₂ →
         S.A.IsComponentBounded hX K.nb.Kd K.nb.ε (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) (fun j ↦ K.Cς * a.ε j) (v (y * Complex.I)).F.pairConfig ((v (y * Complex.I)).f X) := fun D hD y hy X hX hXY ↦ by
       rw [hv.fields_eq, hpair]
-      exact I₂ n S haS 𝒟 Yp fc p Pz Fz hArg (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) (mul_le_mul_of_nonneg_right (hCc _ _) hρ₀.le) D hD y hy X hX (CubeGrid.unionSites_subset_unionSites.1 hXY)
+      exact (I₂ n S haS 𝒟 Yp fc p Pz Fz hArg (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) (mul_le_mul_of_nonneg_right (hCc _ _) hρ₀.le) D hD y hy X hX (CubeGrid.unionSites_subset_unionSites.1 hXY)).1
     -- the second link at one stage, with the names of its gauges
     have hsec := fun (D : S.t.1.label.ChainDomains) (hD : D ∈ 𝒟) (s : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (hs : s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁)) ↦
       I₄ n S hMς 𝒟 Yp fc p Pz Fz hArg D hD t tΛ τ₀ (ht.2.trans (hϑ'₂ K)) htΛ (hτ₀.2.trans (hϑ'₂ K)) (Λ D).m (hΛ D hD).radius.2 (hΛ D hD).maps (hΛ D hD).first (hΛ D hD).second
@@ -393,7 +398,8 @@ theorem forSmall_pointFamily [ConnectedSpace G.carrier] (B : OperationBase G) (h
     rw [e₄]
     exact hk z
   have hkey := fun (r : ℝ) (hr : r ∈ Set.Icc (-1 : ℝ) 1) ↦ key (Pz ((r : ℂ) * Complex.I)) (fun z ↦ Pz ((r : ℂ) * z)) (fun z ↦ Fz ((r : ℂ) * z)) (hArg.rescale hr) (fun D ↦ (Λ D).rescale r) (fun z ↦ v ((r : ℂ) * z)) (fun D hD ↦ (hΛ D hD).rescale hr) (hv.rescale r)
-  exact ⟨Λ, v, t, tΛ, τ₀, hArg, ⟨ht.1, ht.2.trans (hϑ'₁ K)⟩, htΛ, ⟨hτ₀.1, hτ₀.2.trans (hϑ'₁ K)⟩, herr, hςς, hΛ, hv, (key p Pz Fz hArg Λ v hΛ hv).choose, fun r hr ↦ (hkey r hr).choose, fun r hr D hD σ hσ ↦ (hkey r hr).choose_spec D hD σ hσ⟩
+  exact ⟨Λ, v, t, tΛ, τ₀, hArg, ⟨ht.1, ht.2.trans (hϑ'₁ K)⟩, htΛ, ⟨hτ₀.1, hτ₀.2.trans (hϑ'₁ K)⟩, herr, hςς,
+    fun D hD X hX hXY ↦ (I₂ n S haS 𝒟 Yp fc p Pz Fz hArg (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) (mul_le_mul_of_nonneg_right (hCc _ _) hρ₀.le) D hD 0 ⟨by norm_num, by norm_num⟩ X hX hXY).2, hΛ, hv, (key p Pz Fz hArg Λ v hΛ hv).choose, fun r hr ↦ (hkey r hr).choose, fun r hr D hD σ hσ ↦ (hkey r hr).choose_spec D hD σ hσ⟩
 
 end CoreLean.WilsonLoop
 
