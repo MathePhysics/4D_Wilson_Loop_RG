@@ -186,7 +186,7 @@ theorem forSmall_linkCharts (B : OperationBase G) {rF : ℝ} (hrF : 0 < rF) {ϑ 
       (hk : k₂ = fun x ↦ h (bc S.setting₂.D'.toDomSeq x) * υ (bc S.setting₂.D'.toDomSeq x) * (g₂ x)⁻¹) (I : S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre S.t₀ S.τ₀ S.ς B' 𝔄 A y₃ k₃ J) :
       (∀ x ∈ S.setting₂.Y, unitNorm S.realField y₂ (S.setting₂.D.spacingAt x) x ≤ m) ∧ ∀ x ∈ S.outerSites, ∃ w ∈ G.complexified ⊔ G.carrier, ‖(w : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ m ∧ k₂ x = w * (q x : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
     obtain ⟨-, -, -, h₁, h₂⟩ := hin I
-    obtain ⟨h₃, h₄⟩ := hbd K (by rw [S.hCL]) O hk I.fluctuation_eq I.norm_second_gauge_le h₁ h₂ hD₂₃ K.hν.2.2.1 he₃.1 he₃.2 hς₀ hςX (by rw [← hm]; exact hm1.2.1)
+    obtain ⟨h₃, h₄, -⟩ := hbd K (by rw [S.hCL]) O hk I.fluctuation_eq I.norm_second_gauge_le h₁ h₂ hD₂₃ K.hν.2.2.1 he₃.1 he₃.2 hς₀ hςX (by rw [← hm]; exact hm1.2.1)
     rw [← hm] at h₃ h₄
     refine ⟨h₃, fun x hx ↦ ?_⟩
     rw [hq x]

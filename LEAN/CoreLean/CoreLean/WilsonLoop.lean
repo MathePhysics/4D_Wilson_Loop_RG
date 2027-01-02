@@ -524,6 +524,7 @@ public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairLocality
 public import CoreLean.WilsonLoop.Core.BoxPairMatched
 public import CoreLean.WilsonLoop.Core.BoxPairMatchedAnalytic
+public import CoreLean.WilsonLoop.Core.BoxPairMatchedCentres
 public import CoreLean.WilsonLoop.Core.BoxPairMatchedNear
 public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.BoxPairObjectsReal
@@ -3456,6 +3457,7 @@ public import CoreLean.WilsonLoop.Core.SecondFamilyTrivial
 public import CoreLean.WilsonLoop.Core.SecondFormBound
 public import CoreLean.WilsonLoop.Core.SecondFormSeen
 public import CoreLean.WilsonLoop.Core.SecondFrameChain
+public import CoreLean.WilsonLoop.Core.SecondGaugeAdjoint
 public import CoreLean.WilsonLoop.Core.SecondGaugeBound
 public import CoreLean.WilsonLoop.Core.SecondGaugeReal
 public import CoreLean.WilsonLoop.Core.SecondLinkBase

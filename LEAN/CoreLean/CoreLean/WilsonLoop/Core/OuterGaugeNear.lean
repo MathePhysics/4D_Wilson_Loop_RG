@@ -259,7 +259,7 @@ theorem forSmall_outerGaugeRegion (B : OperationBase G) {κr : OperationConstant
   obtain ⟨m₃, m₂, h₃, h₃₀, h₂₀, h₂, hle⟩ := I.exists_le
   have h₀ := I.base_nonneg
   have ht := S.ht₀
-  obtain ⟨-, hk⟩ := hbd K (by rw [S.hCL]) O (L.gauge_eq _) I.fluctuation_eq I.norm_second_gauge_le (fun x hx ↦ (h₃ x hx).trans (by linarith only [h₂₀, hle, ht, h₀, hςX])) (fun x hx ↦ (h₂ x hx).trans (by linarith only [h₃₀, hle, ht, h₀, hςX])) hD₂₃ K.hν.2.2.1 he₃.1 he₃.2
+  obtain ⟨-, hk, -⟩ := hbd K (by rw [S.hCL]) O (L.gauge_eq _) I.fluctuation_eq I.norm_second_gauge_le (fun x hx ↦ (h₃ x hx).trans (by linarith only [h₂₀, hle, ht, h₀, hςX])) (fun x hx ↦ (h₂ x hx).trans (by linarith only [h₃₀, hle, ht, h₀, hςX])) hD₂₃ K.hν.2.2.1 he₃.1 he₃.2
     (by linarith only [h₃₀, h₂₀, hle, ht, h₀]) hςX (hm.trans (hm₁.trans (by norm_num)))
   obtain ⟨w, -, hw, e⟩ := hk x hxY hfar
   obtain ⟨q, hq, hqG⟩ : ∃ q, q = S.A.h𝒳.secondReference S.A.𝔫.toBoundaryParams S.A.hL S.Y₃ L.h₀ L.v₀ (bc S.setting₂.D'.toDomSeq x) ∧ q ∈ G.carrier := ⟨_, rfl, O.source.reference_mem _⟩

@@ -144,11 +144,12 @@ end StepFrame
 the class on every torus; a step carries densities of the class to densities of the class; and if the families of the densities on two tori agree on the small domains, in both directions, so do the new
 families, if the coefficients of the step are the same numbers. The numbers `op` of the operations
 and the smallness `s₀` of the boxes, which the histories read (`def:history` (iii)(c)), are fixed
-before the step (`def:admissible`): the frame carries the given ones. The numbers `op` of the
-operations and the smallness `s₀` of the boxes, which the histories read (`def:history` (iii)(c)),
-are fixed before the step (`def:admissible`): the frame carries the given ones. -/
-theorem step_density_tori (G : GaugeGroup N) [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ L) (hLo : Odd L) :
-    ∃ (r : ℝ) (hr : G.IsLogRadius r) (Kₘ : MinimiserConstants G r L) (eMc : ℕ), Kₘ.IsMinimalOrbit hr hG ∧
+before the step (`def:admissible`): the frame carries the given ones. The constants of the minimiser
+are known before `κ`, and so before `γ`, and have any given property `Q` which holds for all of them
+beyond some thresholds (Core, the proof of `thm:minimiser`, "Constants"). -/
+theorem step_density_tori (G : GaugeGroup N) [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ L) (hLo : Odd L)
+    {Q : ∀ r : ℝ, G.IsLogRadius r → MinimiserConstants G r L → Prop} (hQ : ∀ (r : ℝ) (hr : G.IsLogRadius r), ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, Q r hr K) :
+    ∃ (r : ℝ) (hr : G.IsLogRadius r) (Kₘ : MinimiserConstants G r L) (eMc : ℕ), Kₘ.IsMinimalOrbit hr hG ∧ Q r hr Kₘ ∧
     ∃ κ₁ : ℝ, ∀ κ κ₀ : ℝ, κ₁ ≤ κ → 8 < κ₀ → ∃ e₀ : ℕ, ∀ e : ℕ, e₀ ≤ e → ∃ (e₂ : ℕ) (cA : ℝ), 0 < cA ∧
     ∀ (D : ThresholdData), 1 / 2 < D.p₀ → D.p₀ + 2 < D.q₀ → D.p₀ + D.r * Real.log 4 / Real.log L + 1 < D.q₀ → D.q₁ = D.q₀ → D.A₁ ≤ cA * D.A₀ → ∀ b : ℝ, 0 ≤ b →
     ∃ E₀c cθ ch γ₅ : ℝ, 0 < E₀c ∧ 0 < cθ ∧ 0 < ch ∧ 0 < γ₅ ∧ ∀ (γ : ℝ) (hγ : 0 < γ), γ ≤ γ₅ →
@@ -169,8 +170,8 @@ theorem step_density_tori (G : GaugeGroup N) [CompactSpace G.carrier] [Connected
           ∀ m h m' h', (Φ m h).FamiliesAgree (Φ m' h') n (Rf m h) (Rf m' h') (ϱ m h).couplings (ϱ m' h').couplings →
             (Φ m' h').FamiliesAgree (Φ m h) n (Rf m' h') (Rf m h) (ϱ m' h').couplings (ϱ m h).couplings → ∀ β βc, (Φ m h).FamiliesAgree (Φ m' h') (n + 1) (Rf' m h) (Rf' m' h') ((ϱ m h).couplings.extend n β βc (E m h) (Ec m h))
               ((ϱ m' h').couplings.extend n β βc (E m' h') (Ec m' h')) := by
-  obtain ⟨r, hr, Kₘ, eMc, hKₘ, κ₁, H⟩ := exists_stepWorld_tori G hG hsimple hL hLo
-  refine ⟨r, hr, Kₘ, eMc, hKₘ, κ₁, fun κ κ₀ hκ hκ₀ => ?_⟩
+  obtain ⟨r, hr, Kₘ, eMc, hKₘ, hQₘ, κ₁, H⟩ := exists_stepWorld_tori G hG hsimple hL hLo (Q := Q) hQ
+  refine ⟨r, hr, Kₘ, eMc, hKₘ, hQₘ, κ₁, fun κ κ₀ hκ hκ₀ => ?_⟩
   obtain ⟨e₀, H⟩ := H κ κ₀ hκ hκ₀
   refine ⟨e₀, fun e he => ?_⟩
   obtain ⟨e₂, cA, hcA, H⟩ := H e he

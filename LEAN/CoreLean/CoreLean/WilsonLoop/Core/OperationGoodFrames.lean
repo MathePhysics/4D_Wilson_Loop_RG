@@ -75,7 +75,7 @@ theorem OperationSetting.thirdField_eq_of_isGoodFrame [ConnectedSpace G.carrier]
   rw [Label.AreSmallOld.thirdField, Label.AreSmallOld.thirdField, hp, he]
   exact DomainSeq.paramCubeSourceField_eq_of_samePairOn (F := F) (F' := F₀) hE.label h₁ hd₀ (fun _ _ ↦ rfl) hsame (fun b _ ↦ hm₀ b.1 b.2) (fun _ _ _ ↦ rfl) (fun _ _ ↦ rfl) h₂ hs₀
 
-/-- **The second frames are good on the segment** (Core, `prop:membership-operation`, its third field; `lem:glued-admissible`, `lem:boundary-field-third`): there is a bound `ϑ₁`, chosen before the numbers of the links, such that for small couplings at every member of the segment and at all parameters of the pieces the second frame of the points is good, the third field has its values in `𝔤^c`, is at most `½ϑ e^{-½δ₅d}` in the units of the layers, for the distance `d` from the treated components, and has the profile of the layers near the boundary of `Y₁`. -/
+/-- **The second frames are good on the segment** (Core, `prop:membership-operation`, its third field; `lem:glued-admissible`, `lem:boundary-field-third`): there is a bound `ϑ₁`, chosen before the numbers of the links, such that for small couplings at every member of the segment and at all parameters of the pieces the second frame of the points is good, the third field has its values in `𝔤^c`, is at most `½ϑ e^{-½δ₅d}` in the units of the layers, for the distance `d` from the treated components, and has the profile of the layers near the boundary of `Y₁`. The same pair has a frame with the same transformation which is admissible for the smaller domains of the families, so that it can be transported by a complex transformation (Core, the comparison of two formations after `prop:membership-operation`). -/
 theorem forSmall_goodFrames [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) :
     ∃ ϑ₁ : OperationConstants G B → ℝ, (∀ K, 0 < ϑ₁ K) ∧ ∀ {ϑ : OperationConstants G B → ℝ}, (∀ K, 0 < ϑ K ∧ ϑ K ≤ ϑ₁ K) → ∀ (ν : OperationConstants G B → LinkNumbers (N := N)) (b₀ : OperationConstants G B → ℝ) (Cs : OperationConstants G B → ℝ → ℝ), (∀ K, 16 ≤ b₀ K) →
       ∃ (w₀ m₀ : ℕ) (ε₀ ϱ₀ : ℝ) (bc : OperationConstants G B → ℝ) (e₀ : OperationConstants G B → ℝ → ℕ) (Cr : OperationConstants G B → ℝ) (Cm : OperationConstants G B → ℝ → ℝ), 0 < ε₀ ∧ (∀ K, 0 < bc K) ∧
@@ -88,11 +88,16 @@ theorem forSmall_goodFrames [ConnectedSpace G.carrier] (B : OperationBase G) (h�
             ∀ D ∈ 𝒟, ∀ σ ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁), ∀ y ∈ Set.Icc (-1 : ℝ) 1,
               S.IsGoodFrame (v (y * Complex.I)) D ((v (y * Complex.I)).pieceFrames D σ).second ∧ (∀ μ x, ((v (y * Complex.I)).outerPieceArguments D σ).form₁ μ x ∈ G.lieC) ∧
               S.t.1.label.toDomainSeq.IsDecayingForm G (S.A.h𝒳.chainNewSeq S.A.hL) ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂ ∩ (S.t.1.label.chainOuterRegion (S.op n).toOperationParams S.ξ.treated ∩ S.t.1.label.linkSupport)) (S.t.1.label.treatedRegion S.ξ.treated) (ϑ K / 2) (S.A.E.label.θ / 4) ((v (y * Complex.I)).outerPieceArguments D σ).form₁ ∧
-              ∀ x ∈ (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).Y, x ∈ siteNbhd D.Y₁ 1 → x ∈ siteNbhd D.Y₁ᶜ (7 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)) →
+              (∀ x ∈ (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).Y, x ∈ siteNbhd D.Y₁ 1 → x ∈ siteNbhd D.Y₁ᶜ (7 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)) →
                 unitNorm ((SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X (S.A.centre.chainOf S.ξ.treated fc).base).extend 1).toConfig
                     (AdF1 (fun x ↦ (((v (y * Complex.I)).pieceFrames D σ).second.gauge x)⁻¹) ((v (y * Complex.I)).outerPieceArguments D σ).form₁) ((S.A.h𝒳.thirdSetting S.A.𝔫.toBoundaryParams S.A.hL D.Y₁).D.spacingAt x) x +
                   (S.A.h𝒳.thirdSetting S.A.𝔫.toBoundaryParams S.A.hL D.Y₁).unitHolder K.ν.βd ((SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X (S.A.centre.chainOf S.ξ.treated fc).base).extend 1).toConfig
-                    (AdF1 (fun x ↦ (((v (y * Complex.I)).pieceFrames D σ).second.gauge x)⁻¹) ((v (y * Complex.I)).outerPieceArguments D σ).form₁) x ≤ K.cb * S.A.h𝒳.layerProfile S.A.hL S.Φ.ρ.ρ₀ x := by
+                    (AdF1 (fun x ↦ (((v (y * Complex.I)).pieceFrames D σ).second.gauge x)⁻¹) ((v (y * Complex.I)).outerPieceArguments D σ).form₁) x ≤ K.cb * S.A.h𝒳.layerProfile S.A.hL S.Φ.ρ.ρ₀ x) ∧
+              ∃ F₀ : PairFrame N C.size, S.IsSecondFrameAt (v (y * Complex.I)) D σ (Λ D).m.v ((Λ D).secondGauge D (y * Complex.I) ((v (y * Complex.I)).outerPieceArguments D σ)) F₀ ∧ (∀ μ x, F₀.config μ x ∈ G.complexified) ∧ ∀ b : ℝ, 1 ≤ b → b ≤ 32 →
+                (S.t.1.label.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label.shrink (S.t.1.label.labelFieldCentre S.ξ.treated D.Y₂) (pieceParameters D σ).s₁ F₀ (Cubes.shrink 1 D.Y₂) ∧
+                (S.t.1.label.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsSmallCubeSource S.A.E.label (S.t.1.label.labelFieldCentre S.ξ.treated D.Y₂) (pieceParameters D σ).s₁ F₀ b
+                  (S.A.h𝒳.smoothPairSource S.A.𝔫.toBoundaryParams S.A.hL F₀.pairConfig (F₀.pairEntry (C.spacing 0 : ℂ)))
+                  (S.t.1.label.thirdFieldRows S.A.E.eW_le_eM S.ξ.treated ((S.A.centre.chainOf S.ξ.treated (v (y * Complex.I)).f).pairLabelData (S.op n).toOperationParams S.ξ.treated ((v (y * Complex.I)).outerPieceArguments D σ) ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)) F₀.pairConfig) := by
   obtain ⟨w₀, e₀, Dc, hDc, H⟩ := forSmall_thirdField B hβ hA₀ (rs := 1) one_pos
   obtain ⟨m₀, ε₀, bc, ϑ₁, hε₀, hbc, hϑ₁, H⟩ := H.exists_bound
   refine ⟨ϑ₁, hϑ₁, fun {ϑ} hϑ ν b₀ Cs hb₀ ↦ ⟨w₀, m₀, ε₀, 0, bc, fun K _ ↦ e₀ K, fun _ ↦ 0, fun _ _ ↦ 0, hε₀, hbc, fun K hW hm hε _ _ hcb Cb _ _ he _ _ _ ↦ ?_⟩⟩
@@ -164,13 +169,13 @@ theorem forSmall_goodFrames [ConnectedSpace G.carrier] (B : OperationBase G) (h�
       exact h
   -- the field is defined with `F₀` at all parameters
   have hdef (s' : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (hs' : s' ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁)) (b : ℝ) (hb : 1 ≤ b) (hb' : b ≤ 32) :
-      (S.t.1.label.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label (S.t.1.label.labelFieldCentre S.ξ.treated D.Y₂) (pieceParameters D s').s₁ F₀ (Cubes.shrink 1 D.Y₂) ∧
+      (S.t.1.label.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsCubeFieldDefined S.A.E.label.shrink (S.t.1.label.labelFieldCentre S.ξ.treated D.Y₂) (pieceParameters D s').s₁ F₀ (Cubes.shrink 1 D.Y₂) ∧
       (S.t.1.label.toDomainSeq.reblock S.A.E.eW S.A.E.eW_le_eM).IsSmallCubeSource S.A.E.label (S.t.1.label.labelFieldCentre S.ξ.treated D.Y₂) (pieceParameters D s').s₁ F₀ b
         (S.A.h𝒳.smoothPairSource S.A.𝔫.toBoundaryParams S.A.hL F₀.pairConfig (F₀.pairEntry (C.spacing 0 : ℂ)))
         (S.t.1.label.thirdFieldRows S.A.E.eW_le_eM S.ξ.treated ((S.A.centre.chainOf S.ξ.treated u.f).pairLabelData (S.op n).toOperationParams S.ξ.treated (u.outerPieceArguments D s') ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)) F₀.pairConfig) := by
     rw [← hV s', hu]
-    exact ⟨((g₅ s' hs').1 b hb hb').1.of_shrink, ((g₅ s' hs').1 b hb hb').2⟩
-  have hgood₀ : S.IsGoodFrame u D F₀ := ⟨g₄, fun s' hs' ↦ (hdef s' hs' 1 le_rfl (by norm_num)).1, fun s' hs' ↦ (hdef s' hs' 16 (by norm_num) (by norm_num)).2⟩
+    exact ⟨((g₅ s' hs').1 b hb hb').1, ((g₅ s' hs').1 b hb hb').2⟩
+  have hgood₀ : S.IsGoodFrame u D F₀ := ⟨g₄, fun s' hs' ↦ (hdef s' hs' 1 le_rfl (by norm_num)).1.of_shrink, fun s' hs' ↦ (hdef s' hs' 16 (by norm_num) (by norm_num)).2⟩
   have hsec : S.IsSecondFrameAt u D σ (Λ D).m.v ((Λ D).secondGauge D ((y : ℂ) * Complex.I) (u.outerPieceArguments D σ)) (u.pieceFrames D σ).second := by
     rw [hu]
     exact hP.points.second _ D hD σ
@@ -180,7 +185,7 @@ theorem forSmall_goodFrames [ConnectedSpace G.carrier] (B : OperationBase G) (h�
   -- the third field is the field with the frame `F₀`
   have hform : (u.outerPieceArguments D σ).form₁ = S.A.h𝒳.thirdField S.A.hL S.A.𝔫.toBoundaryParams D.Y₂ (pieceParameters D σ).s₁ S.A.E.label ((S.A.centre.chainOf S.ξ.treated u.f).pairLabelData (S.op n).toOperationParams S.ξ.treated (u.outerPieceArguments D (pieceParameterLine σ Complex.I)) ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)) F₀ := by
     rw [hV σ]
-    exact S.thirdField_eq_of_isGoodFrame hP.argument.pairFunction hσ hsec hF₀ hgood g₄ (hdef σ hσ 1 le_rfl (by norm_num)).1 (hdef σ hσ 1 le_rfl (by norm_num)).2
+    exact S.thirdField_eq_of_isGoodFrame hP.argument.pairFunction hσ hsec hF₀ hgood g₄ (hdef σ hσ 1 le_rfl (by norm_num)).1.of_shrink (hdef σ hσ 1 le_rfl (by norm_num)).2
   have hgauge : (u.pieceFrames D σ).second.gauge = F₀.gauge := hsec.gauge_eq.trans hF₀.gauge_eq.symm
   obtain ⟨-, k₁, k₂, k₃⟩ := g₅ σ hσ
   rw [← hu, hform, hgauge]
@@ -197,7 +202,7 @@ theorem forSmall_goodFrames [ConnectedSpace G.carrier] (B : OperationBase G) (h�
     have r₂ : 0 < a.ε n := (hpos n hn).2.2.1
     have r₃ : 0 < S.aStar := haS ▸ haₛ
     exact mul_nonneg (hDc K).le (by linarith only [r₁, r₂, r₃])
-  refine ⟨hgood, k₁, k₂.mono Subset.rfl hq₀ ?_ hθ₀ le_rfl, ?_⟩
+  refine ⟨hgood, k₁, k₂.mono Subset.rfl hq₀ ?_ hθ₀ le_rfl, ?_, F₀, hF₀, g₄, hdef σ hσ⟩
   · have hf₀' : 0 < f := one_pos.trans_le (hf₀.trans hf)
     have hρ₀ : S.Φ.ρ.ρ₀ n ≤ δ := by
       have h : S.Φ.ρ.ρ₀ n = a.α₀ n / f := by

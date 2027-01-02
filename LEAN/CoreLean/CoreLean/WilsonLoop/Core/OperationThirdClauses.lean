@@ -180,7 +180,7 @@ theorem forSmall_isThirdFamily [ConnectedSpace G.carrier] (B : OperationBase G) 
           exact div_nonneg (div_nonneg K.Wc.δ_pos.le (by norm_num)) (by norm_num)
         exact (hC D hD _ (pieceParameterLine_mem_ball hs hy) y hy).2.2.1.mono Subset.rfl (half_pos (hϑ K).1).le hϑ₂.le hθ₀ le_rfl
       profile := fun D hD s hs y hy x hx hx₁ hx₂ ↦ by
-        have h := (hC D hD _ (pieceParameterLine_mem_ball hs hy) y hy).2.2.2 x hx hx₁ hx₂
+        have h := (hC D hD _ (pieceParameterLine_mem_ball hs hy) y hy).2.2.2.1 x hx hx₁ hx₂
         rw [← hvf Complex.I] at h
         exact h }
 

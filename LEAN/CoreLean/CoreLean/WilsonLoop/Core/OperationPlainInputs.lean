@@ -32,8 +32,8 @@ theorem DomainSeq.IsPlainInput.mono [NeZero N] {r : ℝ} {S : Scales} {e R : ℕ
     (h : D.IsPlainInput D' hr hG W W' a₀ a₁ Kd ε η η' U Z V h₀) (hη : η ≤ η₁) (hη' : η' ≤ η₁') : D.IsPlainInput D' hr hG W W' a₀ a₁ Kd ε η₁ η₁' U Z V h₀ :=
   ⟨h.regular, h.centre, fun i hi ↦ (h.averages i hi).mono Finset.Subset.rfl hη', fun i hi ↦ (h.move i hi).mono Finset.Subset.rfl hη⟩
 
-/-- **The links of the chain as inputs of the comparison** (Core, `def:chain-pair`(iii)–(v), `lem:chain-far`, "The domain of the third link"): there is a number `A₀`, which depends on the base of the operation only, such that for small couplings and a base with small constants the data of the three links along the family are moves of those of the centres of at most `ε`, and the averages of the fields of the centres are moves of those of the base of at most `A₀ε`, in the gauges of the boxes for the first two links and on the domain without the interiors of the components for the third. These gauges are `1` outside the boxes. -/
-theorem forSmall_chainInputs [ConnectedSpace G.carrier] (B : OperationBase G) : ∃ A₀ : ℝ, 0 ≤ A₀ ∧ ∃ ϑc : OperationConstants G B → ℝ, (∀ K, 0 < ϑc K) ∧ ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ S.HasFirstCentre S.D (ϑc K) → S.HasThirdField →
+/-- **The links of the chain as inputs of the comparison** (Core, `def:chain-pair`(iii)–(v), `lem:chain-far`, "The domain of the third link"): there is a number `A₀`, which depends on the base of the operation only, such that for small couplings and a base with small constants the data of the three links along the family are moves of those of the centres of at most a number `η ≤ ε`, which is as small as one likes, and the averages of the fields of the centres are moves of those of the base of at most `A₀ε`, in the gauges of the boxes for the first two links and on the domain without the interiors of the components for the third. These gauges are `1` outside the boxes. -/
+theorem forSmall_chainInputs [ConnectedSpace G.carrier] (B : OperationBase G) {η : OperationConstants G B → ℝ} (hη : ∀ K, 0 < η K ∧ η K ≤ K.nb.ε) : ∃ A₀ : ℝ, 0 ≤ A₀ ∧ ∃ ϑc : OperationConstants G B → ℝ, (∀ K, 0 < ϑc K) ∧ ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ S.HasFirstCentre S.D (ϑc K) → S.HasThirdField →
     letI 𝔟 := S.A.𝔫.toBoundaryParams
     letI D₃ := S.A.h𝒳.newSeqOn 𝔟 S.A.hL S.Y₃
     letI D₂ := S.A.h𝒳.outerSeqOn 𝔟 S.A.hL S.Y₂
@@ -43,11 +43,11 @@ theorem forSmall_chainInputs [ConnectedSpace G.carrier] (B : OperationBase G) : 
     letI Λ := S.ℓ.treatedBoxRegion S.ops S.ξ.treated
     ∀ y ∈ Set.Icc (-1 : ℝ) 1, letI I := S.args (y * Complex.I)
       ∃ h₃ h₂ : Site C.size → G.carrier,
-        D₃.IsPlainInput D₃ 𝔟.hr 𝔟.hG W₃ W₃ B.Kₘ.a₀v B.Kₘ.a₁v K.nb.Kd K.nb.ε K.nb.ε (A₀ * K.nb.ε) S.centre.base (S.A.h𝒳.firstLink 𝔟 S.A.hL S.centre)
+        D₃.IsPlainInput D₃ 𝔟.hr 𝔟.hG W₃ W₃ B.Kₘ.a₀v B.Kₘ.a₁v K.nb.Kd K.nb.ε (η K) (A₀ * K.nb.ε) S.centre.base (S.A.h𝒳.firstLink 𝔟 S.A.hL S.centre)
           ((S.A.h𝒳.chainNewSeq S.A.hL).linkData (S.ℓ.pairBoxData S.ops S.ξ.treated I.boxField I.config) I.form₃ I.config) h₃ ∧
-        D₂.IsPlainInput D₂ 𝔟.hr 𝔟.hG W₂ W₂ B.Kₘ.a₀v B.Kₘ.a₁v K.nb.Kd K.nb.ε K.nb.ε (A₀ * K.nb.ε) S.centre.base (S.A.h𝒳.secondLink 𝔟 S.A.hL S.centre)
+        D₂.IsPlainInput D₂ 𝔟.hr 𝔟.hG W₂ W₂ B.Kₘ.a₀v B.Kₘ.a₁v K.nb.Kd K.nb.ε (η K) (A₀ * K.nb.ε) S.centre.base (S.A.h𝒳.secondLink 𝔟 S.A.hL S.centre)
           (outerSeq[S.A.h𝒳, S.A.hL, 𝔟].linkData (S.ℓ.pairCutData S.ops S.ξ.treated I.cutReference I.config) I.form₂ (S.A.h𝒳.firstConfig 𝔟 S.A.hL S.ℓ.linkSupport S.Y₃ S.centre I)) h₂ ∧
-        S.seq.IsPlainInput (S.ℓ.labelSeqOn 𝔟 (S.ℓ.plainCut S.ξ.treated S.D.Y₁)) 𝔟.hr 𝔟.hG S.sites W₁ B.Kₘ.a₀v B.Kₘ.a₁v K.nb.Kd K.nb.ε K.nb.ε (A₀ * K.nb.ε) S.centre.base S.link
+        S.seq.IsPlainInput (S.ℓ.labelSeqOn 𝔟 (S.ℓ.plainCut S.ξ.treated S.D.Y₁)) 𝔟.hr 𝔟.hG S.sites W₁ B.Kₘ.a₀v B.Kₘ.a₁v K.nb.Kd K.nb.ε (η K) (A₀ * K.nb.ε) S.centre.base S.link
           (S.ℓ.toDomainSeq.linkData (S.centre.pairLabelData S.ops S.ξ.treated I S.D.Y₁) I.form₁ (S.config₂ (y * Complex.I))) 1 ∧
       (∀ x ∈ S.Y₃ \ Λ, D₃.cellGauge (fun x ↦ (h₃ x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) x = 1) ∧ ∀ x ∈ S.Y₂ \ Λ, D₂.cellGauge (fun x ↦ (h₂ x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) x = 1 := by
   obtain ⟨c₁, A₁, hc₁, hA₁, H₁⟩ := B.hKₘ.exists_chainInput_first (Kd := B.Kd)
@@ -57,17 +57,19 @@ theorem forSmall_chainInputs [ConnectedSpace G.carrier] (B : OperationBase G) : 
   have hA₂₀ : 0 < A₂ := one_pos.trans_le hA₂
   have hB₃ : 0 < B.Kₘ.B₃ := B.Kₘ.B₃_pos
   have ha₁ : 0 < B.Kₘ.a₁v := B.Kₘ.a₁v_pos
-  obtain ⟨ρ, hρe⟩ : ∃ ρ : OperationConstants G B → ℝ, ∀ K, ρ K = min c₁ (K.nb.ε / (2 * A₁)) := ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨ρ, hρe⟩ : ∃ ρ : OperationConstants G B → ℝ, ∀ K, ρ K = min c₁ (η K / (2 * A₁)) := ⟨_, fun _ ↦ rfl⟩
   have hρ (K : OperationConstants G B) : 0 < ρ K := by
-    have h := K.hε.1
+    have h : 0 < η K := (hη K).1
     rw [hρe]
     positivity
   obtain ⟨ϑ₁, hϑ₁, hfam⟩ := forSmall_firstFamily B (ρ := ρ) hρ
-  refine ⟨6 + A₂ * (B.Kₘ.B₃ + 2), by positivity, fun K ↦ min (ϑ₁ K) (min (K.nb.ε / 2) (1 / 64)), fun K ↦ lt_min (hϑ₁ K) (lt_min (half_pos K.hε.1) (by norm_num)),
-    ((((OperationFamily.forSmall_constants B 0 (c₀ := min B.Kₘ.a₁v (min c₁ c₂ / (B.Kₘ.B₃ + 2))) (by positivity)).and hfam).and (forSmall_thirdNumber B hρ)).and (forSmall_outerCharts B Q (ϑ := fun K ↦ K.nb.ε) fun K ↦ K.hε.1)).mono ?_⟩
+  refine ⟨6 + A₂ * (B.Kₘ.B₃ + 2), by positivity, fun K ↦ min (ϑ₁ K) (min (η K / 2) (1 / 64)), fun K ↦ lt_min (hϑ₁ K) (lt_min (half_pos (hη K).1) (by norm_num)),
+    ((((OperationFamily.forSmall_constants B 0 (c₀ := min B.Kₘ.a₁v (min c₁ c₂ / (B.Kₘ.B₃ + 2))) (by positivity)).and hfam).and (forSmall_thirdNumber B hρ)).and (forSmall_outerCharts B Q (ϑ := η) fun K ↦ (hη K).1)).mono ?_⟩
   intro K T f c ϖ a C n S ⟨⟨⟨⟨hMc, _, hε⟩, hfm⟩, ht₁⟩, hcha⟩ hfc hthird
   have h𝔫 := S.minimiserSetting hMc
   have hε₀ : 0 < K.nb.ε := K.hε.1
+  have hη₀ : 0 < η K := (hη K).1
+  have hηε : η K ≤ K.nb.ε := (hη K).2
   obtain ⟨hεa, hεc⟩ := le_min_iff.1 hε
   have hεc' : (B.Kₘ.B₃ + 2) * K.nb.ε ≤ min c₁ c₂ := (le_div_iff₀' (by linarith only [hB₃])).1 hεc
   obtain ⟨hεc₁, hεc₂⟩ := le_min_iff.1 hεc'
@@ -75,17 +77,18 @@ theorem forSmall_chainInputs [ConnectedSpace G.carrier] (B : OperationBase G) : 
   obtain ⟨U₀, A₀, hU₀, hmv⟩ := hfm (hfc.mono (min_le_left _ _))
   obtain ⟨L⟩ := OperationFamily.HasThirdField.nonempty_thirdLink (S := S) hthird
   obtain ⟨-, -, hm₁, hm₂, -⟩ := hcha L (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.pairSites₂) rfl
-  obtain ⟨Zr, t, ht, hZr, ⟨Y₀, h₀, hbox⟩, hmove, h₂, hlink, hone⟩ := hfc.mono (min_le_right (ϑ₁ K) (min (K.nb.ε / 2) (1 / 64)))
-  obtain ⟨ϑf, hϑfe⟩ : ∃ ϑf : ℝ, ϑf = min (K.nb.ε / 2) (1 / 64) := ⟨_, rfl⟩
+  obtain ⟨Zr, t, ht, hZr, ⟨Y₀, h₀, hbox⟩, hmove, h₂, hlink, hone⟩ := hfc.mono (min_le_right (ϑ₁ K) (min (η K / 2) (1 / 64)))
+  obtain ⟨ϑf, hϑfe⟩ : ∃ ϑf : ℝ, ϑf = min (η K / 2) (1 / 64) := ⟨_, rfl⟩
   rw [← hϑfe] at ht hbox hmove hlink
   have hϑf₀ : 0 ≤ ϑf := by rw [hϑfe]; positivity
-  have hϑfε : ϑf ≤ K.nb.ε / 2 := by rw [hϑfe]; exact min_le_left _ _
+  have hϑfη : ϑf ≤ η K / 2 := by rw [hϑfe]; exact min_le_left _ _
+  have hϑfε : ϑf ≤ K.nb.ε / 2 := by linarith only [hϑfη, hηε]
   have hϑf₁ : ϑf ≤ 1 / 64 := by rw [hϑfe]; exact min_le_right _ _
   have ht₀ : 0 ≤ t := hZr.nonneg
   have hρc : ρ K ≤ c₁ := by rw [hρe]; exact min_le_left _ _
-  have hρε : A₁ * ρ K ≤ K.nb.ε / 2 := by
-    have h : ρ K ≤ K.nb.ε / (2 * A₁) := by rw [hρe]; exact min_le_right _ _
-    have h' : 2 * A₁ * ρ K ≤ K.nb.ε := (le_div_iff₀' (by positivity)).1 h
+  have hρε : A₁ * ρ K ≤ η K / 2 := by
+    have h : ρ K ≤ η K / (2 * A₁) := by rw [hρe]; exact min_le_right _ _
+    have h' : 2 * A₁ * ρ K ≤ η K := (le_div_iff₀' (by positivity)).1 h
     linarith only [h', show 2 * A₁ * ρ K = 2 * (A₁ * ρ K) by ring]
   -- the domains and the centres
   have hg : S.A.IsPieceGeometry := S.hv.geometry
@@ -118,7 +121,7 @@ theorem forSmall_chainInputs [ConnectedSpace G.carrier] (B : OperationBase G) : 
     rw [hU']
     exact hZr.chainStep_eq_one
   -- the second and the third link
-  have h₂₁ (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) := H₂ hMc h𝔫 S.A.h𝒳 S.A.hL hdom ⟨he₁, hgr⟩ (ε := K.nb.ε) (η := K.nb.ε) (ϑf := ϑf) (t := t) (ν := K.ν) (Z := S.centre) (U' := U') (h₂ := h₂) hε₀.le hεa hϑf₀ hϑf₁ ht₀
+  have h₂₁ (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) := H₂ hMc h𝔫 S.A.h𝒳 S.A.hL hdom ⟨he₁, hgr⟩ (ε := K.nb.ε) (η := η K) (ϑf := ϑf) (t := t) (ν := K.ν) (Z := S.centre) (U' := U') (h₂ := h₂) hε₀.le hεa hϑf₀ hϑf₁ ht₀
     (by linarith only [hεc₂, hBe, ht, hϑfε, hε₀]) hUU hplaq hax hlink hone hcen.regular₂ q₂ (hm₂ y hy) hcen.regular₁ q₁ (hm₁ y hy)
   -- the first link, whose transformation does not depend on the member
   have h₃₀ (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) := H₁ hMc h𝔫 S.A.h𝒳 S.A.hL hgr hu₃ (ε := K.nb.ε) (ϑf := ϑf) (t := ρ K) (ν := K.ν) (Z := S.centre) (U₀ := U₀) (A₀ := A₀ (y * Complex.I)) (I := S.args (y * Complex.I)) (V₀ := Y₀) (h₀ := h₀)
@@ -137,7 +140,7 @@ theorem forSmall_chainInputs [ConnectedSpace G.carrier] (B : OperationBase G) : 
   intro y hy
   obtain ⟨h₃, hi₃, hone₃⟩ := h₃₀ y hy
   obtain ⟨hi₂, hi₁⟩ := h₂₁ y hy
-  exact ⟨h₃, h₂, hi₃.mono (by linarith only [hρε, hϑfε]) h₆, hi₂.mono le_rfl h₆, hi₁.mono le_rfl h₁, hone₃, hone⟩
+  exact ⟨h₃, h₂, hi₃.mono (by linarith only [hρε, hϑfη]) h₆, hi₂.mono le_rfl h₆, hi₁.mono le_rfl h₁, hone₃, hone⟩
 
 /-- **The links of the plain chain as inputs of the comparison** (Core, `def:plain-chain`, `lem:chain-far`, "The domain of the third link"): there is a number `A₀`, which depends on the base of the operation only, such that for small couplings and a base with small constants the data of the three links of the plain chain along the family are moves of those of its centres of at most `ε`, and the averages of the fields of the centres are moves of those of the base of at most `A₀ε`, for the third link on the domain without the interiors of the components. -/
 theorem forSmall_plainInputs [ConnectedSpace G.carrier] (B : OperationBase G) : ∃ A₀ : ℝ, 0 ≤ A₀ ∧ ∃ ϑc : OperationConstants G B → ℝ, (∀ K, 0 < ϑc K) ∧ ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ S.HasFirstCentre S.D (ϑc K) →

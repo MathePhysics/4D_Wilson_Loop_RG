@@ -295,7 +295,8 @@ theorem exists_isHistoryFrames_tori (G : GaugeGroup N) [CompactSpace G.carrier]
     ∃ Φ : ∀ m (h : S.cubeSystem.mT ≤ m), StepFrame (S.cubeSystem.onTorus m h) G,
       S.IsHistoryFrames x κ κ₀ E₀c cθ ch b 𝓕 op s₀ Φ ∧
         ∀ m h, (Φ m h).c.HasMinimiser Kₘ eMc ∧ (Φ m h).nb = nb := by
-  obtain ⟨r, hr, Kₘ, eMc, hKₘ, κ₁, H⟩ := exists_stepWorld_tori_uniform G hG hsimple hL hLo
+  obtain ⟨r, hr, Kₘ, eMc, hKₘ, _, κ₁, H⟩ := exists_stepWorld_tori_uniform G hG hsimple hL hLo
+    (Q := fun _ _ _ ↦ True) fun _ _ ↦ Filter.Eventually.of_forall fun _ ↦ trivial
   refine ⟨r, hr, Kₘ, eMc, hKₘ, κ₁, fun κ κ₀ hκ hκ₀ ↦ ?_⟩
   obtain ⟨e₀, H⟩ := H κ κ₀ hκ hκ₀
   refine ⟨e₀, fun e he ↦ ?_⟩

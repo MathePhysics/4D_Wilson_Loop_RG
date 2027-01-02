@@ -147,11 +147,11 @@ def IsStepTermOf (K : StepConsts G) (D : DensityCouplings N C) (a : ℝ) (t : Fo
   ∃ d : Φ.StepTermData hk K D t p, u = d.formed a
 
 /-- **A density is formed from another one by a step** (Core, `thm:step-density`, `lem:step-gluing`), the measure `F_{n+1} T ϱ_n`: its terms belong to different pairs of an old term and regions of a step, they are
-the new terms of these pairs, their indices are the old ones with the marks of the regions, and the integral of a function of the average against an old term is the sum of the integrals against its new terms without
+the new terms of these pairs, every pair has a new term, their indices are the old ones with the marks of the regions, and the integral of a function of the average against an old term is the sum of the integrals against its new terms without
 the factor `F_{n+1}`. -/
 structure IsStepOf (K : StepConsts G) (a : ℝ) (ϱ : IndexedDensity C G n hk.le) (ϱ' : IndexedDensity C G (n + 1) hk) : Prop where
   exists_index : ∃ π : ϱ'.density.Index → Σ i, (ϱ.density.term i).label.StepTermIndex hk, (∀ i', Φ.IsStepTermOf hk K ϱ.density.couplings a (ϱ.formed (π i').1) (π i').2 (ϱ'.formed i')) ∧
-    (∀ i', ϱ'.index i' = ϱ.indexing.stepIndex Density.StepMarks.historyMark (π i').1 (π i').2) ∧
+    (∀ i', ϱ'.index i' = ϱ.indexing.stepIndex Density.StepMarks.historyMark (π i').1 (π i').2) ∧ Function.Surjective π ∧
     ∀ i (F : GField G (C.cellNum (n + 1)) → ℝ), Measurable F → (∃ b, ∀ V, |F V| ≤ b) →
       (ϱ.density.term i).complexIntegral (fun V ↦ (F (stepAverage C.toScales Φ.c.hr n hk V) : ℂ)) =
         ∑ᶠ i' ∈ {i' | (π i').1 = i}, ((ϱ'.density.term i').mulFactor (-a)).complexIntegral fun V ↦ (F V : ℂ)

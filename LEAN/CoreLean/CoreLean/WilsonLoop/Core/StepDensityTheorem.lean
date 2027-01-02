@@ -135,12 +135,14 @@ The numbers `op` of the operations and the smallness `s₀` of the boxes, which 
 ones. The block size `M₂` is any one with `M_c ≤ M₂` and `L² M₂ ≤ M` (`def:parameters`), with
 `M_c = L^{eMc}` and `L² M_c ≤ M`, and one choice of the constants `K` serves all the steps on all
 the tori (`sec:labels`). It implies `exists_stepWorld_tori`, which fixes one exponent of `M₂` and
-chooses the constants per step. -/
+chooses the constants per step. The constants of the minimiser are known before `κ`, and so before
+`γ`, and have any given property `Q` which holds for all of them beyond some thresholds. -/
 theorem exists_stepWorld_tori_uniform (G : GaugeGroup N) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hG : G.LieInput) (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ L)
-    (hLo : Odd L) :
+    (hLo : Odd L) {Q : ∀ r : ℝ, G.IsLogRadius r → MinimiserConstants G r L → Prop}
+    (hQ : ∀ (r : ℝ) (hr : G.IsLogRadius r), ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, Q r hr K) :
     ∃ (r : ℝ) (hr : G.IsLogRadius r) (Kₘ : MinimiserConstants G r L) (eMc : ℕ),
-      Kₘ.IsMinimalOrbit hr hG ∧
+      Kₘ.IsMinimalOrbit hr hG ∧ Q r hr Kₘ ∧
     ∃ κ₁ : ℝ, ∀ κ κ₀ : ℝ, κ₁ ≤ κ → 8 < κ₀ → ∃ e₀ : ℕ, ∀ e : ℕ, e₀ ≤ e →
       eMc + 2 ≤ e ∧ ∃ cA : ℝ, 0 < cA ∧
     ∀ (D : ThresholdData), 1 / 2 < D.p₀ → D.p₀ + 2 < D.q₀ →
@@ -164,8 +166,8 @@ theorem exists_stepWorld_tori_uniform (G : GaugeGroup N) [CompactSpace G.carrier
         ∃ 𝒲 : StepWorld ((Φ m h).withSeq (.torus (C.onTorus m h).toScales (C.onTorus m h).eM
           (C.onTorus m h).eM_le_mT (Φ m h).R₁ (n + 1) hk)), 𝒲.consts = K ∧
           StepRegionNums 𝒲 hk b := by
-  obtain ⟨r, hr, Kₘ, hKₘ, _, eMc, _, Kreg, ϖ₀, _, _, _, κ₁, H⟩ := exists_stepWorld_tori_radii G hG hsimple hL hLo (Q := fun _ _ _ ↦ True) (fun _ _ ↦ Eventually.of_forall fun _ ↦ trivial) (fun _ _ _ _ _ ↦ 0)
-  refine ⟨r, hr, Kₘ, eMc, hKₘ, κ₁, fun κ κ₀ hκ hκ₀ ↦ ?_⟩
+  obtain ⟨r, hr, Kₘ, hKₘ, hQₘ, eMc, _, Kreg, ϖ₀, _, _, _, κ₁, H⟩ := exists_stepWorld_tori_radii G hG hsimple hL hLo (Q := Q) hQ (fun _ _ _ _ _ ↦ 0)
+  refine ⟨r, hr, Kₘ, eMc, hKₘ, hQₘ, κ₁, fun κ κ₀ hκ hκ₀ ↦ ?_⟩
   obtain ⟨e₀, H⟩ := H κ κ₀ hκ hκ₀
   refine ⟨e₀, fun e he ↦ ?_⟩
   obtain ⟨he₂, cA, hcA, H⟩ := H e he
@@ -180,12 +182,14 @@ for given reference lengths of the coefficients. The numbers `op` of the operati
 smallness `s₀` of the boxes, which the histories read (`def:history` (iii)(c)), are fixed before the
 step (`def:admissible`): the frame carries the given ones. The exponent of `M₂` is that of `M_c`; see
 `exists_stepWorld_tori_uniform` for every compatible `M₂` and one choice of constants for all the
-steps. -/
+steps. The constants of the minimiser have any given property `Q` which holds for all of them beyond
+some thresholds. -/
 theorem exists_stepWorld_tori (G : GaugeGroup N) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hG : G.LieInput) (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ L)
-    (hLo : Odd L) :
+    (hLo : Odd L) {Q : ∀ r : ℝ, G.IsLogRadius r → MinimiserConstants G r L → Prop}
+    (hQ : ∀ (r : ℝ) (hr : G.IsLogRadius r), ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, Q r hr K) :
     ∃ (r : ℝ) (hr : G.IsLogRadius r) (Kₘ : MinimiserConstants G r L) (eMc : ℕ),
-      Kₘ.IsMinimalOrbit hr hG ∧
+      Kₘ.IsMinimalOrbit hr hG ∧ Q r hr Kₘ ∧
     ∃ κ₁ : ℝ, ∀ κ κ₀ : ℝ, κ₁ ≤ κ → 8 < κ₀ → ∃ e₀ : ℕ, ∀ e : ℕ, e₀ ≤ e →
       ∃ (e₂ : ℕ) (cA : ℝ), 0 < cA ∧
     ∀ (D : ThresholdData), 1 / 2 < D.p₀ → D.p₀ + 2 < D.q₀ →
@@ -209,8 +213,8 @@ theorem exists_stepWorld_tori (G : GaugeGroup N) [CompactSpace G.carrier]
         ∃ 𝒲 : StepWorld ((Φ m h).withSeq (.torus (C.onTorus m h).toScales (C.onTorus m h).eM
           (C.onTorus m h).eM_le_mT (Φ m h).R₁ (n + 1) hk)), 𝒲.consts = K ∧
           StepRegionNums 𝒲 hk b := by
-  obtain ⟨r, hr, Kₘ, eMc, hKₘ, κ₁, H⟩ := exists_stepWorld_tori_uniform G hG hsimple hL hLo
-  refine ⟨r, hr, Kₘ, eMc, hKₘ, κ₁, fun κ κ₀ hκ hκ₀ => ?_⟩
+  obtain ⟨r, hr, Kₘ, eMc, hKₘ, hQₘ, κ₁, H⟩ := exists_stepWorld_tori_uniform G hG hsimple hL hLo (Q := Q) hQ
+  refine ⟨r, hr, Kₘ, eMc, hKₘ, hQₘ, κ₁, fun κ κ₀ hκ hκ₀ => ?_⟩
   obtain ⟨e₀, H⟩ := H κ κ₀ hκ hκ₀
   refine ⟨e₀, fun e he => ?_⟩
   obtain ⟨-, cA, hcA, H⟩ := H e he
@@ -241,7 +245,7 @@ theorem exists_stepWorld (G : GaugeGroup N) [CompactSpace G.carrier] [ConnectedS
         Φ.c.boxSmallness = s₀ ∧ Φ.nb = nb ∧ (∀ q, Φ.Sp.relicNumber q = relicCount C s.ĝ q.1) ∧ ∀ n
         (hk : n < C.k), Φ.SeqAgree (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk) ∧
       ∃ 𝒲 : StepWorld (Φ.withSeq (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk)), StepRegionNums 𝒲 hk b := by
-  obtain ⟨r, hr, Kₘ, eMc, hKₘ, κ₁, h⟩ := exists_stepWorld_tori G hG hsimple hL hLo
+  obtain ⟨r, hr, Kₘ, eMc, hKₘ, _, κ₁, h⟩ := exists_stepWorld_tori G hG hsimple hL hLo (Q := fun _ _ _ ↦ True) fun _ _ ↦ Eventually.of_forall fun _ ↦ trivial
   refine ⟨r, hr, Kₘ, eMc, hKₘ, κ₁, fun κ κ₀ hκ hκ₀ => ?_⟩
   obtain ⟨e₀, h⟩ := h κ κ₀ hκ hκ₀
   refine ⟨e₀, fun e he => ?_⟩

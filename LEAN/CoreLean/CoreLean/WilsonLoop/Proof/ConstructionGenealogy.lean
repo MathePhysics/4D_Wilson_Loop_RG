@@ -253,6 +253,19 @@ theorem injective_origin : Function.Injective h.origin := fun i' j' hij ↦
     exact congrArg (fun p : Σ i, (ϱ.density.term i).label.StepTermIndex hk ↦
       ϱ.indexing.stepIndex Density.StepMarks.historyMark p.1 p.2) hij
 
+/-- **Every pair of an old term and marks of a step has a new term** (Core `lem:step-gluing`: the
+terms after the step are indexed by the index of the old term and the marks of the step). -/
+theorem surjective_origin : Function.Surjective h.origin :=
+  h.exists_index.choose_spec.2.2.1
+
+/-- **The index with the marks of a pair is the index of a new term** (Core `lem:step-gluing`), the
+form of `IsOperationOf.exists_term`. -/
+theorem exists_term (p : Σ i, (ϱ.density.term i).label.StepTermIndex hk) :
+    ∃ i', h.origin i' = p ∧
+      ϱ'.index i' = ϱ.indexing.stepIndex Density.StepMarks.historyMark p.1 p.2 := by
+  obtain ⟨i', rfl⟩ := h.surjective_origin p
+  exact ⟨i', rfl, h.exists_index.choose_spec.2.1 i'⟩
+
 /-- **The number of the new terms with a given old term and a given region of large fields** (Core,
 the proof of `prop:summed-factors`, "A step"). -/
 theorem encard_le (i : ϱ.density.Index) (S : Finset (Site C.size)) :

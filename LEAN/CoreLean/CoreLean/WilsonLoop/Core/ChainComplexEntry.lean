@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoxPairMatchedCentres
 public import CoreLean.WilsonLoop.Core.ChainLabelField
 public import CoreLean.WilsonLoop.Core.ChainSecondEntry
 public import CoreLean.WilsonLoop.Core.ComplexFrameTransition
@@ -327,6 +328,45 @@ theorem firstFieldRows_congr_of_treated [CompactSpace G.carrier] [ConnectedSpace
       (mem_unionSites_components (ℓ := ℓ) (𝒳 := 𝒳) (Y := Y) hX hXY (Scales.mem_bondsWithin.1 hbw).1)
   · rw [firstFieldRows_eq_zero h, firstFieldRows_eq_zero h]
 
+omit [NeZero N] in
+/-- **The constraint field of `𝐇₃` is the same about two centres of the boxes with the same
+backgrounds** (Core, `def:chain-fields`, the comparison of two formations after
+`prop:membership-operation`), at the bonds of the layers which begin in `Y`. -/
+theorem firstFieldRows_congr_centres [CompactSpace G.carrier] {𝔫 : StageNumbers C G}
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+    {z z' : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {eW : ℕ} {hw : eW ≤ C.eM}
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y)
+    (hz : ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ ℓ.treatedBoxBonds P X,
+      ℓ.boxPairBackgroundAt P X 𝔫 (R X) s (z X) (C.complexAverages U n) b.1 b.2 =
+        ℓ.boxPairBackgroundAt P X 𝔫 (R X) s (z' X) (C.complexAverages U n) b.1 b.2)
+    {c : LBond newWalkSeq[h𝒳, hL, hw].toSeqDom}
+    (hc : (C.cells c.scale c.2.1).centre (newWalkSeq[h𝒳, hL, hw].lbondSite c) ∈
+      (C.pi n ℓ.ord_le).unionSites Y) :
+    h𝒳.firstFieldRows hL 𝔫 R s z hw U c = h𝒳.firstFieldRows hL 𝔫 R s z' hw U c := by
+  by_cases h : (c.1.2.2, newWalkSeq[h𝒳, hL, hw].lbondSite c) ∈
+      C.bondsMeeting c.scale c.2.1 (ℓ.treatedBoxRegion P.toOperationParams 𝒳)
+  · have hin : c.scale ≤ n := DomainSeq.le_of_mem_layerBonds (D := newWalkSeq[h𝒳, hL, hw])
+      (chainNewSeq_Ω_succ (h𝒳 := h𝒳) (hL := hL))
+      (newWalkSeq[h𝒳, hL, hw].mem_layerBonds_lbondSite c)
+    obtain ⟨X, hX, hXY, hbX, -⟩ := h𝒳.exists_mem_bondsWithin hY hin h hc
+    have key : ∀ (i : ℕ) (hi : i ≤ C.k) (b : Fin 4 × Site (C.cellNum i)),
+        b ∈ C.bondsMeeting i hi (ℓ.treatedBox P.toOperationParams X) →
+        ℓ.matchedBoxData P 𝒳 𝔫 R s z U i b.1 b.2 = ℓ.matchedBoxData P 𝒳 𝔫 R s z' U i b.1 b.2 := by
+      intro i hi b hb
+      rcases eq_or_ne i n with rfl | hne
+      · rw [h𝒳.matchedBoxData_apply_of_mem hX hb, h𝒳.matchedBoxData_apply_of_mem hX hb]
+        exact CubeTestParams.boxPairMatchedField_congr_background (h𝒳 X hX).isFreeDataRegion
+          (hz X hX hXY) (fun _ _ ↦ rfl) hb
+      · rw [matchedBoxData_apply_of_ne hne b hi, matchedBoxData_apply_of_ne hne b hi]
+    refine RetainedVariational.retained_principal_constraint_local _ _ _ _ _ (fun b hb ↦ ?_)
+      fun _ _ ↦ rfl
+    by_cases hbc : b = c
+    · subst hbc
+      exact key b.scale b.2.1 (b.1.2.2, newWalkSeq[h𝒳, hL, hw].lbondSite b) hbX
+    · exact (matchedBoxData_toLayer_eq_of_uses hb hbc).trans
+        (matchedBoxData_toLayer_eq_of_uses hb hbc).symm
+  · rw [firstFieldRows_eq_zero h, firstFieldRows_eq_zero h]
+
 /-- **The constraint field of `𝐇₂` reads the configurations in the components** (Core, after
 `def:chain-fields`), at the bonds of the layers which begin in `Y`. -/
 theorem secondFieldRows_congr_of_treated {eW : ℕ} {hw : eW ≤ 𝔟.eMc}
@@ -403,10 +443,11 @@ theorem smoothPairSource_congr_of_treated {J J' : Form1 N C.size} (he : 1 ≤ �
 
 /-- **The field `𝐇₃` is the same in two frames of one pair with a complex transition** (Core, the
 comparison of two formations after `prop:membership-operation`), if the pairs agree in `Y` on a set
-`T` which contains the walks and the treated components. -/
+`T` which contains the walks and the treated components, and if the backgrounds of the boxes in `Y`
+about the two centres agree. -/
 theorem firstField_eq_of_sameComplexPairOn [CompactSpace G.carrier] [ConnectedSpace G.carrier]
     {𝔫 : StageNumbers C G} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
-    {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {eW : ℕ} {hw : eW ≤ C.eM}
+    {z z' : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {eW : ℕ} {hw : eW ≤ C.eM}
     {E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ}
     (hE : E.IsPairFunction) (hWT : newWalkSeq[h𝒳, hL, hw].WalksIn E T)
     (hTT : ℓ.treatedRegion 𝒳 ⊆ T) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
@@ -417,6 +458,9 @@ theorem firstField_eq_of_sameComplexPairOn [CompactSpace G.carrier] [ConnectedSp
     (hT : newWalkSeq[h𝒳, hL, hw].IsTransportable E
       (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) t F)
     (hs : ∀ i ∉ ℓ.chainFieldCentre P.toOperationParams 𝒳 Y, t i = t' i)
+    (hz : ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ ℓ.treatedBoxBonds P X,
+      ℓ.boxPairBackgroundAt P X 𝔫 (R X) s (z X) (C.complexAverages F'.pairConfig n) b.1 b.2 =
+        ℓ.boxPairBackgroundAt P X 𝔫 (R X) s (z' X) (C.complexAverages F'.pairConfig n) b.1 b.2)
     (hF : PairFrame.SameComplexPairOn G (C.spacing 0 : ℂ)
       ((C.pi n ℓ.ord_le).unionSites Y ∩ T) F F')
     (hU : ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y ∩ T), F'.config b.1 b.2 ∈ G.complexified)
@@ -425,12 +469,13 @@ theorem firstField_eq_of_sameComplexPairOn [CompactSpace G.carrier] [ConnectedSp
         (h𝒳.firstFieldRows hL 𝔫 R s z hw F.pairConfig))
     (h𝔟' : newWalkSeq[h𝒳, hL, hw].IsSmallCubeData E
       (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) t' F' 1
-        (h𝒳.firstFieldRows hL 𝔫 R s z hw F'.pairConfig)) :
-    h𝒳.firstField hL 𝔫 R s z Y t E F = h𝒳.firstField hL 𝔫 R s z Y t' E F' :=
+        (h𝒳.firstFieldRows hL 𝔫 R s z' hw F'.pairConfig)) :
+    h𝒳.firstField hL 𝔫 R s z Y t E F = h𝒳.firstField hL 𝔫 R s z' Y t' E F' :=
   have hsub := inter_subset_inter_right (u := T) (unionSites_fieldCubes_subset h.parameters)
   DomainSeq.paramCubeField_eq_of_sameComplexPairOn hE hWT h h' hT hs (hF.mono hsub)
     (fun b hb ↦ hU b (bondsIn_mono hsub hb))
-    (fun _ hc ↦ firstFieldRows_congr_of_treated hY hTT hF.config (mem_inter.1 (hsub hc)).1) h𝔟 h𝔟'
+    (fun _ hc ↦ (firstFieldRows_congr_of_treated hY hTT hF.config (mem_inter.1 (hsub hc)).1).trans
+      (firstFieldRows_congr_centres hY hz (mem_inter.1 (hsub hc)).1)) h𝔟 h𝔟'
 
 /-- **The field `𝐇₂` is the same in two frames of the pair `(c₃, 𝕁₃)` with a complex transition**
 (Core, the comparison of two formations after `prop:membership-operation`), for configurations `𝐔`

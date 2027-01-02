@@ -83,7 +83,7 @@ theorem IsStepOf.complexIntegral_one {hk : n < C.k} {ρ : IndexedDensity C G n h
   classical
   have := Fintype.ofFinite ρ.density.Index
   have := Fintype.ofFinite ρ'.density.Index
-  obtain ⟨π, -, -, hi⟩ := h.exists_index
+  obtain ⟨π, -, -, -, hi⟩ := h.exists_index
   rw [Density.complexIntegral_eq_sum, Density.complexIntegral_eq_sum,
     ← sum_finsum_fiberwise (g := fun i ↦ (π i).1) Function.injective_id (fun _ ↦ ⟨_, rfl⟩)]
   refine Finset.sum_congr rfl fun i _ ↦ ?_

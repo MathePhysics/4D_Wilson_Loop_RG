@@ -85,7 +85,7 @@ theorem forSmall_plainComparison [ConnectedSpace G.carrier] (B : OperationBase G
       (∀ b ∈ bondsIn (S.ℓ.plainCut S.ξ.treated S.D.Y₁ ∩ S.ℓ.linkSupport), H b.1 b.2 ∈ G.lieC) ∧
       ∀ x ∈ S.ℓ.plainCut S.ξ.treated S.D.Y₁ ∩ S.ℓ.linkSupport, x ∉ S.ξ.region → ∀ d : ℝ, (∀ v ∈ S.ξ.region, d ≤ (S.A.h𝒳.chainNewSeq S.A.hL).siteDist x v) →
         ∀ μ, S.seq.spacingAt x * ‖H μ x‖ + ‖(ω x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ Kc K * Real.exp (-(q * min 1 K.Wc.δ * d)) := by
-  obtain ⟨Aa, hAa, ϑa, hϑa, hchain⟩ := forSmall_chainInputs B
+  obtain ⟨Aa, hAa, ϑa, hϑa, hchain⟩ := forSmall_chainInputs B (η := fun K ↦ K.nb.ε) fun K ↦ ⟨K.hε.1, le_rfl⟩
   obtain ⟨Ap, hAp, ϑp, hϑp, hplain⟩ := forSmall_plainInputs B
   obtain ⟨q₀, c₀, ϱ, Kc, hq₀, hc₀, hKc, H⟩ := B.hKₘ.exists_plainChain_comparison_of_inputs B.moved B.ha₀' (A₀ := max Aa Ap) (le_max_of_le_left hAa)
   have hL₀ : (0 : ℝ) < B.L := by exact_mod_cast (by have := B.hL; omega : 0 < B.L)
