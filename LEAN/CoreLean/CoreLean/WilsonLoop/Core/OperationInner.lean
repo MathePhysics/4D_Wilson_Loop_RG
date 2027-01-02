@@ -15,7 +15,6 @@ public import CoreLean.WilsonLoop.Core.SiteRoom
 Core, `prop:third-inside`, `prop:third-pair`(v), `eq:anchor-rotation`.
 
 * `oldLayerDecay_mul_radius_le_pow`: the decay towards the lower layers against the growth of the radii and the room of the rotations.
-* `forSmall_room_ge`: the room of the rotations at every site is at least a constant times `2^{-(n-l)}ρ_{0,l}`.
 * `forSmall_collarDecay`: the decay over the collar of the old region is small against `2^{-(n-h)}ρ_{0,h}`.
 * `forSmall_innerFamily`: near and in the old region the third configuration is a move of the real centre, with a form of any given multiple of `ρ_{1,h}`, with its first differences and with their modulus.
 -/
@@ -54,39 +53,6 @@ theorem oldLayerDecay_mul_radius_le_pow {L : ℕ} (hL : 28 ≤ L) {ρ : ℕ → 
     _ = 4 ^ (h - i) * (2⁻¹ ^ (h - i) * ρ i) := by rw [h₅, mul_assoc]
     _ ≤ 16 * (L : ℝ) ^ (16 * (h - i - 2)) * (2⁻¹ ^ (h - i) * ρ i) := mul_le_mul_of_nonneg_right h₁ h₆
     _ = (L : ℝ) ^ (16 * (h - i - 2)) * (16 * (2⁻¹ ^ (h - i) * ρ i)) := by ring
-
-/-- **The room of the rotations at a site** (Core, `eq:rotation-bound`, `eq:anchor-rotation`): at every site of the layer `l` it is at least `min(1, c_ac_ρ)2^{-(n-l)}ρ_{0,l}`. -/
-theorem forSmall_room_ge (B : OperationBase G) : ForSmallOperations B fun {K _ _ _ _ _ _ _} S ↦ ∀ x, K.roomFactor * (2⁻¹ ^ (S.n - S.ℓ.toDomainSeq.toDomSeq.sc x) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x)) ≤ S.room x := by
-  refine (forSmall_operationCouplings B (τ := fun _ ↦ 1) fun _ ↦ one_pos).mono fun {K _ f _ _ a C n} S ⟨_, h₂, _⟩ x ↦ ?_
-  obtain ⟨l, hl⟩ : ∃ l, l = S.ℓ.toDomainSeq.toDomSeq.sc x := ⟨_, rfl⟩
-  have hln : l ≤ n := hl ▸ S.ℓ.sc_le x
-  have hρ : 0 ≤ S.Φ.ρ.ρ₀ l := S.hΦ.valid.ρ₀_nonneg l
-  have hcρ : 0 < K.cρ := K.hcθ.2.2
-  have hK₁ : K.roomFactor ≤ 1 := min_le_left _ _
-  have hR : 0 ≤ 2⁻¹ ^ (S.n - l) * S.Φ.ρ.ρ₀ l := mul_nonneg (by positivity) hρ
-  rw [← hl]
-  refine Finset.le_min' _ _ _ fun u hu ↦ ?_
-  rcases Finset.mem_insert.1 hu with rfl | hu
-  · refine (mul_le_of_le_one_left hR hK₁).trans ?_
-    have h : S.Φ.ρ.ρ₀ l ≤ 1 * S.Φ.c.rotationRadius (max 1 l) := (h₂ l hln).1
-    rw [one_mul] at h
-    rw [← hl, mul_comm]
-    exact mul_le_mul h (pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.sub_le_sub_left (le_max_right 1 l) _)) (by positivity) (hρ.trans h)
-  · obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 hu
-    obtain ⟨hq, hxq⟩ := Finset.mem_filter.1 hq
-    obtain ⟨k₁, k₂⟩ := S.t.1.formation.anchor_layer hq hxq
-    have hql : q.1 = l := by
-      have k₃ : q.1 ≤ l := hl ▸ S.ℓ.le_sc_iff.2 k₁
-      have k₄ : ¬ q.1 + 1 ≤ l := fun h ↦ k₂ (S.ℓ.le_sc_iff.1 (hl ▸ h))
-      omega
-    have hrad : S.Φ.c.collection.ρ₂ l = K.cρ * S.Φ.ρ.ρ₀ l := by
-      rw [S.hanchor l (hln.trans S.ℓ.ord_le), S.hρ]
-      change _ = K.cρ * (a.α₀ (min l C.k) / f)
-      rw [min_eq_left (hln.trans S.ℓ.ord_le)]
-    have hc : C.anchorConst = ((B.L : ℝ) ^ 2 * 2 ^ 14 * 2 ^ 7)⁻¹ := by rw [CubeSystem.anchorConst, S.hCL]
-    rw [hql, hrad, hc]
-    calc K.roomFactor * (2⁻¹ ^ (S.n - l) * S.Φ.ρ.ρ₀ l) ≤ ((B.L : ℝ) ^ 2 * 2 ^ 14 * 2 ^ 7)⁻¹ * K.cρ * (2⁻¹ ^ (S.n - l) * S.Φ.ρ.ρ₀ l) := mul_le_mul_of_nonneg_right (min_le_right _ _) hR
-      _ = ((B.L : ℝ) ^ 2 * 2 ^ 14 * 2 ^ 7)⁻¹ * (K.cρ * S.Φ.ρ.ρ₀ l) * 2⁻¹ ^ (S.n - l) := by ring
 
 /-- **The decay over the collar of the old region** (Core, `prop:third-inside`, the factor `e^{-δLMR_{h+1}}`): for an operation with a treated component it is at most any multiple of `2^{-(n-h)}ρ_{0,h}` for small couplings, since it is at most `ε_h²`. -/
 theorem forSmall_collarDecay (B : OperationBase G) {κ₀ : ℝ} (hκ₀ : 0 < κ₀) {τ : OperationConstants G B → ℝ} (hτ : ∀ K, 0 < τ K) : ForSmallOperations B fun {K _ _ _ _ _ C n} S ↦ S.ξ.treated.Nonempty →
@@ -173,7 +139,7 @@ theorem forSmall_innerFamily [ConnectedSpace G.carrier] (B : OperationBase G) {�
         S.seq.IsCurrentMove S.Φ.c.hG S.near S.link.field.toConfig (fun x ↦ S.small (κ K) * oldLayerDecay C.L S.old (S.seq.toDomSeq.sc x)) (F (y * Complex.I)) (k (y * Complex.I)) (S.config (y * Complex.I)) ∧
         (∀ x ∈ S.near, S.seq.unitCube x ⊆ S.sites →
           IsLinkBound S.link.field.toConfig (S.seq.spacingAt x) (S.seq.toDomSeq.sc x) S.βm x (F (y * Complex.I)) (S.small (κ K) * oldLayerDecay C.L S.old (S.seq.toDomSeq.sc x))) ∧
-        ∀ x ∈ S.near, S.IsNearArgument (κr K) (y * Complex.I) x (k (y * Complex.I) x)⁻¹ := by
+        ∀ x ∈ S.near, S.IsNearSite (κr K) (y * Complex.I) x (k (y * Complex.I) x)⁻¹ := by
   have hL28 : 28 ≤ B.L := B.hL
   have hL₀ : (0 : ℝ) < B.L := by exact_mod_cast (by omega : 0 < B.L)
   obtain ⟨c₀, ϱ, C₁, Aε, Cd, ρF, δ, hδ, hc₀, hC₁, hAε, hCd, hρF, H⟩ := MinimiserConstants.IsMinimalOrbit.exists_family_thirdInner (hr := B.hr) (hG := B.hG) (Kd := B.Kd) B.hKₘ B.moved B.hL
@@ -195,13 +161,12 @@ theorem forSmall_innerFamily [ConnectedSpace G.carrier] (B : OperationBase G) {�
   have hc₁₀ : 0 < c₁ := by
     rw [hc₁]
     exact lt_min hc₀ (by positivity)
-  have hrf (K : OperationConstants G B) : 0 < K.roomFactor := lt_min one_pos (mul_pos (by positivity) K.hcθ.2.2)
   have hCα (K : OperationConstants G B) : 0 < K.Cα := one_pos.trans_le K.hCα
   have hCς (K : OperationConstants G B) : 0 ≤ K.Cς := K.hCς
-  obtain ⟨τ₀, hτ₀⟩ : ∃ τ₀ : OperationConstants G B → ℝ, ∀ K, τ₀ K = min (min (κ K / (2 * P * K.Cα)) (κr K * K.roomFactor / (32 * P))) (1 / (64 * P)) := ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨τ₀, hτ₀⟩ : ∃ τ₀ : OperationConstants G B → ℝ, ∀ K, τ₀ K = min (min (κ K / (2 * P * K.Cα)) (κr K / (32 * P))) (1 / (64 * P)) := ⟨_, fun _ ↦ rfl⟩
   have hτ₀₀ (K : OperationConstants G B) : 0 < τ₀ K := by
     rw [hτ₀]
-    exact lt_min (lt_min (div_pos (hκ K) (by have := hCα K; positivity)) (div_pos (mul_pos (hκr K) (hrf K)) (by positivity))) (by positivity)
+    exact lt_min (lt_min (div_pos (hκ K) (by have := hCα K; positivity)) (div_pos (hκr K) (by positivity))) (by positivity)
   obtain ⟨ϑ, hϑ⟩ : ∃ ϑ : OperationConstants G B → ℝ, ∀ K, ϑ K = min (K.nb.ε / 18) 1 := ⟨_, fun _ ↦ rfl⟩
   have hϑ₀ (K : OperationConstants G B) : 0 < ϑ K := by
     rw [hϑ]
@@ -209,7 +174,7 @@ theorem forSmall_innerFamily [ConnectedSpace G.carrier] (B : OperationBase G) {�
   refine ((((forSmall_constants B (max ϱ B.L) hc₁₀).and (forSmall_sizes B (δ := fun K ↦ 1 / (64 * (K.Cς + 1))) fun K ↦ by have := hCς K; positivity)).and
     (forSmall_outerCharts B ⟨1, 0, 0, 0, 1, 1, 0, ρF, 1, 1, 1, by simp [hρF]⟩ hϑ₀)).and
     (((forSmall_layerRatio B (τ := fun K ↦ τ₀ K / (12 * (K.Cς + 1))) fun K ↦ by have := hCς K; have := hτ₀₀ K; positivity).and
-      (forSmall_collarDecay B hδ (τ := fun K ↦ τ₀ K / 2) fun K ↦ half_pos (hτ₀₀ K))).and ((forSmall_room_ge B).and (forSmall_operationCouplings B (τ := fun _ ↦ 1) fun _ ↦ one_pos)))).mono ?_
+      (forSmall_collarDecay B hδ (τ := fun K ↦ τ₀ K / 2) fun K ↦ half_pos (hτ₀₀ K))).and ((forSmall_layerRoom B).and (forSmall_operationCouplings B (τ := fun _ ↦ 1) fun _ ↦ one_pos)))).mono ?_
   intro K T f c ϖ a C n S ⟨⟨⟨⟨hMc, hϱ₀, hεc⟩, hβρ, _, hsz⟩, hcha⟩, ⟨⟨Hlay, hexp⟩, hroom, _, _, hmono⟩⟩ hcc hthird
   obtain ⟨L⟩ := hthird.nonempty_thirdLink
   have hltn : S.old < n := S.lt
@@ -446,23 +411,21 @@ theorem forSmall_innerFamily [ConnectedSpace G.carrier] (B : OperationBase G) {�
     have h₄ : 16 * (P * τ₀ K) * X₀ ≤ 1 / 2 := by
       have k₁ : P * τ₀ K * X₀ ≤ 1 / 64 * 1 := mul_le_mul h₃ hX₂ hX₀ (by norm_num)
       linarith only [k₁]
-    have h₅ : 2 * (16 * (P * τ₀ K) * X₀) ≤ κr K * S.room x := by
-      have k₁ : τ₀ K ≤ κr K * K.roomFactor / (32 * P) := (hτ₀ K).trans_le ((min_le_left _ _).trans (min_le_right _ _))
-      have k₂ : τ₀ K * (32 * P) ≤ κr K * K.roomFactor := (le_div_iff₀ (by positivity)).1 k₁
-      have k₃ : τ₀ K * (32 * P) * X₀ ≤ κr K * K.roomFactor * X₀ := mul_le_mul_of_nonneg_right k₂ hX₀
-      have k₄ : K.roomFactor * X₀ ≤ S.room x := by
-        rw [hX₁, hl]
-        exact hroom x
-      have k₅ : κr K * (K.roomFactor * X₀) ≤ κr K * S.room x := mul_le_mul_of_nonneg_left k₄ (hκr K).le
-      linarith only [k₃, k₅]
+    have h₅ : 2 * (16 * (P * τ₀ K) * X₀) ≤ κr K * X₀ := by
+      have k₁ : τ₀ K ≤ κr K / (32 * P) := (hτ₀ K).trans_le ((min_le_left _ _).trans (min_le_right _ _))
+      have k₂ : τ₀ K * (32 * P) ≤ κr K := (le_div_iff₀ (by positivity)).1 k₁
+      have k₃ : τ₀ K * (32 * P) * X₀ ≤ κr K * X₀ := mul_le_mul_of_nonneg_right k₂ hX₀
+      linarith only [k₃]
     have hk₂ : ‖(k (y * Complex.I) x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 16 * (P * τ₀ K) * X₀ := hk₁.trans h₂
     have hk₃ : ‖(((k (y * Complex.I) x)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 2 * (16 * (P * τ₀ K) * X₀) := Units.norm_inv_sub_one_le_two_mul (k (y * Complex.I) x) hk₂ h₄
     have hδ₀ : 0 ≤ 16 * (P * τ₀ K) * X₀ := (norm_nonneg _).trans hk₂
-    have hanc : AnchorBound (k (y * Complex.I) x)⁻¹ (κr K * S.room x) := by
+    have hanc : AnchorBound (k (y * Complex.I) x)⁻¹ (κr K * X₀) := by
       refine ⟨hk₃.trans h₅, ?_⟩
       rw [inv_inv]
       exact hk₂.trans ((by linarith only [hδ₀] : 16 * (P * τ₀ K) * X₀ ≤ 2 * (16 * (P * τ₀ K) * X₀)).trans h₅)
-    exact ⟨fun h ↦ absurd hxr h, fun _ ↦ ⟨1, G.carrier.one_mem, by rw [inv_one, mul_one]; exact hanc⟩, fun _ _ _ ↦ hanc⟩
+    have hX₃ : X₀ = 2⁻¹ ^ (S.n - S.ℓ.toDomainSeq.toDomSeq.sc x) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x) := by rw [hX₁, hl]
+    have hanc' : AnchorBound (k (y * Complex.I) x)⁻¹ (κr K * S.layerRoom x) := hanc.mono (mul_le_mul_of_nonneg_left (hX₃.trans_le (hroom x)) (hκr K).le)
+    exact ⟨fun h ↦ absurd hxr h, fun _ ↦ ⟨1, G.carrier.one_mem, by rw [inv_one, mul_one]; exact hanc'⟩, fun _ _ _ ↦ by rw [← hX₃]; exact hanc⟩
 
 end CoreLean.WilsonLoop
 

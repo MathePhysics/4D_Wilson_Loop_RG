@@ -57,7 +57,7 @@ theorem forSmall_centreForm [ConnectedSpace G.carrier] (B : OperationBase G) {κ
     ∃ (g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (𝔥 : Form1 N C.size), (∀ x, g x ∈ G.carrier) ∧ (∀ b ∈ bondsIn S.A.outerReadingSet, 𝔥 b.1 b.2 ∈ G.lie) ∧
       EqOnBondsIn S.A.outerReadingSet (S.link.field.toConfig.gauge g⁻¹) (expMul (C.spacing 0 : ℂ) 𝔥 S.field) ∧
       (∀ x ∈ S.A.outerReadingSet, IsLinkBound S.field (S.common.spacingAt x) (S.common.toDomSeq.sc x) S.βm x 𝔥 (κ K * S.siteRadius x)) ∧
-      ∀ x ∈ S.A.outerReadingSet, ∃ b ∈ G.complexified, g x = b * L.kc₂ x ∧ ‖(b : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ κ K ∧ ‖(b : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ κ K * S.room x ∧
+      ∀ x ∈ S.A.outerReadingSet, ∃ b ∈ G.complexified, g x = b * L.kc₂ x ∧ ‖(b : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ κ K ∧ ‖(b : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ κ K * S.siteRoom x ∧
         (x ∈ (S.A.h𝒳.chainNewSeq S.A.hL).Ω S.n → S.common.toDomSeq.sc x = S.old → ‖(b : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ S.small (κ K)) ∧ (x ∉ S.ξ.region → ‖(b : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ κ K * S.siteRadius x) := by
   obtain ⟨δ, C₀, Cm, Cd, A₀, c₀, ϱ, rF, hδ, hC₀, hCm, hCd, hA₀, hc₀, hrF, H⟩ := MinimiserConstants.IsMinimalOrbit.exists_family_thirdScaled (hr := B.hr) (hG := B.hG) (Kd := B.Kd) B.hKₘ B.moved B.hL
   obtain ⟨Q, hQ⟩ : ∃ Q : OuterConstants, Q = ⟨δ, C₀, Cm, Cd, A₀, c₀, ϱ, rF, 1, 1, 1, hδ, hC₀, hCm, hCd, hA₀, hc₀, hrF, le_rfl, le_rfl, one_pos⟩ := ⟨_, rfl⟩
@@ -248,11 +248,11 @@ theorem forSmall_centreForm [ConnectedSpace G.carrier] (B : OperationBase G) {κ
     rw [hβm]
     exact ((h𝔥b x hx).mono (by rw [hκκ]; linarith only [hsum x hx, mul_nonneg hκg₁.le (hR x).1])).congr_field hUS (hball x hx)
   · obtain ⟨p, hp, hpn, hpw⟩ := hgau x hx
-    have k₁ : ηg x ≤ κg K * S.room x ∧ 2 * (C₀ * κx x) ≤ κg K * S.room x := rη' x hx
+    have k₁ : ηg x ≤ κg K * S.siteRoom x ∧ 2 * (C₀ * κx x) ≤ κg K * S.siteRoom x := rη' x hx
     have k₂ : 0 < ηg x ∧ ηg x ≤ κg K := ⟨(rη x).1, (rη x).2.trans (min_le_right _ _)⟩
     have k₃ : 2 * (C₀ * κx x) ≤ κg K := (rnear x hx).1
     refine ⟨p, hp, (ite_eq_left hx).trans hpw, hpn.trans (by linarith only [k₂.1, k₂.2, k₃, hκκ, hκg₁]), hpn.trans ?_, fun hxn hxs ↦ hpn.trans ?_, fun hxr ↦ hpn.trans ?_⟩
-    · have h : κ K * S.room x = 200 * (κg K * S.room x) := by rw [hκκ]; ring
+    · have h : κ K * S.siteRoom x = 200 * (κg K * S.siteRoom x) := by rw [hκκ]; ring
       linarith only [h, k₁.1, k₁.2, k₂.1]
     · have k₄ : ηg x ≤ S.small (κg K) ∧ 2 * (C₀ * κx x) ≤ S.small (κg K) := ⟨((rnear x hx).2 hxn hxs).1, ((rnear x hx).2 hxn hxs).2.1⟩
       have h : S.small (κ K) = 200 * S.small (κg K) := by
@@ -325,7 +325,7 @@ theorem forSmall_outerCentreForm [ConnectedSpace G.carrier] (B : OperationBase G
       (l' < 1 / 256 ∧ m' ∈ Set.Icc 0 (1 / 1024) ∧ r + 10 * m' ≤ q ∧ r + 600 * l' * (1 + 20 * r) ≤ q) ∧
       (∀ x ∈ S.A.outerReadingSet, ∃ b ∈ G.complexified, ‖(b : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ (if x ∈ T' then q else κ K) ∧ g x = b * L.kc₂ x) ∧
       -- at the anchors the two transformations agree
-      ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.outerReadingSet, ∀ o ∈ S.ℓ.relics, x ∈ C.relicAnchors o → AnchorBound (g x * (L.k₂ (y * Complex.I) x)⁻¹) (κr K * S.room x) := by
+      ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.outerReadingSet, ∀ o ∈ S.ℓ.relics, x ∈ C.relicAnchors o → AnchorBound (g x * (L.k₂ (y * Complex.I) x)⁻¹) (κr K * S.siteRoom x) := by
   -- the constants
   obtain ⟨A, hA⟩ : ∃ A : OperationConstants G B → ℝ, ∀ K, A K = K.Cα := ⟨_, fun _ ↦ rfl⟩
   have hAb : OperationConstants.IsBoundaryFree A := fun K ↦ by
@@ -348,7 +348,7 @@ theorem forSmall_outerCentreForm [ConnectedSpace G.carrier] (B : OperationBase G
   have hδ (K : OperationConstants G B) : 0 < 1 / (κg K + 1) := one_div_pos.2 (by linarith only [(hκg K).1])
   obtain ⟨ϑ₁, hϑ₁, hform⟩ := forSmall_centreForm B hκ₁₀ hκ₁b
   obtain ⟨ϑ₂, hϑ₂, hcentres⟩ := forSmall_outerCentres B (ϑ := fun _ ↦ 1) fun _ ↦ one_pos
-  refine ⟨fun K ↦ min (ϑ₁ K) (ϑ₂ K), fun K ↦ lt_min (hϑ₁ K) (hϑ₂ K), (((hform.and hcentres).and ((forSmall_outerGaugeOutside_point B hκ₂₀ hκ₂b).and ((forSmall_isPoint_centre B).and (forSmall_hasSource B)))).and ((forSmall_room B).and ((forSmall_radiusMono B).and (forSmall_sizes B hδ)))).mono ?_⟩
+  refine ⟨fun K ↦ min (ϑ₁ K) (ϑ₂ K), fun K ↦ lt_min (hϑ₁ K) (hϑ₂ K), (((hform.and hcentres).and ((forSmall_outerGaugeOutside_point B hκ₂₀ hκ₂b).and ((forSmall_isPoint_centre B).and (forSmall_hasSource B)))).and ((OperationFamily.forSmall_siteRadii_pos B).and ((forSmall_radiusMono B).and (forSmall_sizes B hδ)))).mono ?_⟩
   intro K T f c ϖ a C n S ⟨⟨⟨hform, hcen⟩, hgau, hpt, hsou⟩, hroom, hmono, hsz⟩ hfirst hcomp L Ω T₁ T₂ T' hΩ hT₁ hT₂ hT' hfar hsh hne
   obtain ⟨g, 𝔥, hg₁, h𝔥, heq, hbd, hgk⟩ := hform (hfirst.mono (min_le_left _ _)) hcomp L
   obtain ⟨-, -, -, -, -, -, B₃, -, -, -, -, -, -, -, -, -, -, -, cuni, ccol, cax, crc, -⟩ := hcen (hfirst.mono (min_le_right _ _)) L
@@ -577,20 +577,20 @@ theorem forSmall_outerCentreForm [ConnectedSpace G.carrier] (B : OperationBase G
   · -- the anchors
     have hxr : x ∉ S.ξ.region := S.anchor_notMem_region hx ho hxo
     obtain ⟨b, hb, hgb, -, hb₂, -, -⟩ := hgk x hx
-    have key (V : S.PointValues) (hV : L.toSecondLink.IsPoint V) (hVs : V.HasSource) : AnchorBound (V.k₂ x)⁻¹ (κ₂ K * S.room x) := by
-      have h : AnchorBound ((V.k₂ x)⁻¹ * V.argGauge x) (κ₂ K * S.room x) := hgau L.toSecondLink V hV hVs B₃ cuni ccol cax crc x hx hxr
+    have key (V : S.PointValues) (hV : L.toSecondLink.IsPoint V) (hVs : V.HasSource) : AnchorBound (V.k₂ x)⁻¹ (κ₂ K * S.siteRoom x) := by
+      have h : AnchorBound ((V.k₂ x)⁻¹ * V.argGauge x) (κ₂ K * S.siteRoom x) := hgau L.toSecondLink V hV hVs B₃ cuni ccol cax crc x hx hxr
       have e : V.argGauge x = 1 := S.blockChainTransport_anchor V.args.config ho hxo
       rwa [e, mul_one] at h
-    have h₁ : AnchorBound (L.k₂ (y * Complex.I) x)⁻¹ (κ₂ K * S.room x) := key (L.toSecondLink.member (y * Complex.I)) (L.toSecondLink.isPoint_member hy) ((hsou L.toSecondLink).1 y hy)
-    have h₂ : AnchorBound (L.kc₂ x)⁻¹ (κ₂ K * S.room x) := key L.toSecondLink.centreValues (hpt hcomp L.toSecondLink) (hsou L.toSecondLink).2
-    obtain ⟨hρ₀, hρ₁⟩ := hroom x
-    obtain ⟨ε, hε⟩ : ∃ ε : ℝ, ε = κ₂ K * S.room x := ⟨_, rfl⟩
+    have h₁ : AnchorBound (L.k₂ (y * Complex.I) x)⁻¹ (κ₂ K * S.siteRoom x) := key (L.toSecondLink.member (y * Complex.I)) (L.toSecondLink.isPoint_member hy) ((hsou L.toSecondLink).1 y hy)
+    have h₂ : AnchorBound (L.kc₂ x)⁻¹ (κ₂ K * S.siteRoom x) := key L.toSecondLink.centreValues (hpt hcomp L.toSecondLink) (hsou L.toSecondLink).2
+    obtain ⟨hρ₀, hρ₁⟩ : 0 < S.siteRoom x ∧ S.siteRoom x ≤ 1 := siteRoom_pos (S := S) (x := x) (hroom x)
+    obtain ⟨ε, hε⟩ : ∃ ε : ℝ, ε = κ₂ K * S.siteRoom x := ⟨_, rfl⟩
     have hκ₂₁ : κ₂ K ≤ 1 / 8 ∧ 8 * κ₂ K ≤ κr K := by
       rw [hκ₂]
       exact ⟨by linarith only [min_le_right (κr K) 1], by linarith only [min_le_left (κr K) 1]⟩
     have hε₀ : 0 ≤ ε := by rw [hε]; exact mul_nonneg (hκ₂₀ K).le hρ₀.le
     have hε₁ : ε ≤ 1 / 8 := by rw [hε]; exact (mul_le_of_le_one_right (hκ₂₀ K).le hρ₁).trans hκ₂₁.1
-    have hε₂ : 8 * ε ≤ κr K * S.room x := by
+    have hε₂ : 8 * ε ≤ κr K * S.siteRoom x := by
       rw [hε, ← mul_assoc]
       exact mul_le_mul_of_nonneg_right hκ₂₁.2 hρ₀.le
     have hbε : ‖(b : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ε / 2 := by

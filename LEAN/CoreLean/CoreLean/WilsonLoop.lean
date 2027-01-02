@@ -2767,6 +2767,7 @@ public import CoreLean.WilsonLoop.Core.OperationArgumentRescale
 public import CoreLean.WilsonLoop.Core.OperationAverageFailure
 public import CoreLean.WilsonLoop.Core.OperationBareDensity
 public import CoreLean.WilsonLoop.Core.OperationBaseCurrent
+public import CoreLean.WilsonLoop.Core.OperationBaseExists
 public import CoreLean.WilsonLoop.Core.OperationBoxMoves
 public import CoreLean.WilsonLoop.Core.OperationBoxPair
 public import CoreLean.WilsonLoop.Core.OperationBoxReal
@@ -3814,6 +3815,7 @@ public import CoreLean.WilsonLoop.Core.StepFormCovariance
 public import CoreLean.WilsonLoop.Core.StepFormCurrentDeriv
 public import CoreLean.WilsonLoop.Core.StepFormReal
 public import CoreLean.WilsonLoop.Core.StepFormTermsAnalytic
+public import CoreLean.WilsonLoop.Core.StepFrameOperation
 public import CoreLean.WilsonLoop.Core.StepFrameSeq
 public import CoreLean.WilsonLoop.Core.StepFunctional
 public import CoreLean.WilsonLoop.Core.StepFunctionalAnalytic

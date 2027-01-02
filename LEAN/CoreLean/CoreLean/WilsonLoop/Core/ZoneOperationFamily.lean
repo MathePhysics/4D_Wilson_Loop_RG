@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AnchoredFamily
 public import CoreLean.WilsonLoop.Core.ChainJoined
 public import CoreLean.WilsonLoop.Core.OperationLinkData
 public import CoreLean.WilsonLoop.Core.OuterOperationFamily
@@ -13,7 +14,7 @@ public import CoreLean.WilsonLoop.Core.OperationZone
 Core, `prop:third-pair`, `prop:membership-operation`, `prop:chain-membership`(iii).
 
 * `forSmall_thirdFamily`: for small couplings the third configuration along the points of the chain of an operation is, on the reading set of the old terms, one holomorphic family over one gauge field, which satisfies the conditions
-  of the pairs with half of the room. The proof composes the parts of `ZoneOperationParts`.
+  of the pairs with three quarters of the room, in a gauge which is trivial at the anchors. The proof composes the parts of `ZoneOperationParts` and changes the gauge near the anchors by `forSmall_anchoredFamily`.
 -/
 
 @[expose] public section
@@ -31,8 +32,8 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
 
 /-- **The third configuration of an operation as one family** (Core, `prop:third-pair`, `prop:membership-operation`, `prop:chain-membership`(iii)): there are a gauge field `U`, which is critical and regular on the reading set, a
 holomorphic family `W`, `F` over `U`, and a transformation `w`, such that `W` is the transform of the third configuration by `w` on the reading set along the segment. The family has the explicit conditions and the Hölder bound with the
-radii `ρ.narrow (1/2)`, and the condition on a base for the scale `n` of the old label. The transformation is close to the gauge of the argument. -/
-theorem forSmall_thirdFamily (B : OperationBase G) (Cρ : ℝ) {κr : OperationConstants G B → ℝ} (hκr : ∀ K, 0 < κr K) (hκrb : OperationConstants.IsBoundaryFree κr) : ∃ ϑc : OperationConstants G B → ℝ, (∀ K, 0 < ϑc K) ∧ ForSmallOperations B fun {K T _ _ ϖ _ C _} S ↦ T.Cα₁ ≤ Cρ * T.Cα₀ → 32 * K.CJ * ϖ ≤ 1 → S.HasFirstCentre S.D (ϑc K) → S.HasCentreComponents → S.HasThirdField →
+radii `ρ.narrow (3/4)`, and the condition on a base for the scale `n` of the old label. The transformation is close to the gauge of the argument, and it is `1` up to the radius of the anchors at the anchors of the relic regions. -/
+theorem forSmall_thirdFamily (B : OperationBase G) {κr : OperationConstants G B → ℝ} (hκr : ∀ K, 0 < κr K) (hκrb : OperationConstants.IsBoundaryFree κr) : ∃ ϑc : OperationConstants G B → ℝ, (∀ K, 0 < ϑc K) ∧ ForSmallOperations B fun {K T _ _ ϖ _ C _} S ↦ T.Cα₁ ≤ K.Cρ * T.Cα₀ → 32 * K.CJ * ϖ ≤ 1 → S.HasFirstCentre S.D (ϑc K) → S.HasCentreComponents → S.HasThirdField →
     ∀ (Ω : ℕ → Set (Tor (ellT S.Φ.D₀.toSeqDom.L S.Φ.D₀.toSeqDom.mT))) (Y : Set (Tor (ellT S.Φ.D₀.toSeqDom.L S.Φ.D₀.toSeqDom.mT))), (∀ i, Ω i = C.toScales.toTorus (S.ℓ.Ω i)) → Y = C.toScales.toTorus (S.A.readSites ∩ S.ℓ.support) →
     ∃ (U : Config N (SequenceAverages.N0 S.Φ.D₀.toSeqDom)) (W : ℂ → Config N (SequenceAverages.N0 S.Φ.D₀.toSeqDom)) (F : ℂ → BaseForms N S.Φ.D₀.toSeqDom) (w : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
       -- the gauge field
@@ -45,25 +46,27 @@ theorem forSmall_thirdFamily (B : OperationBase G) (Cρ : ℝ) {κr : OperationC
         ∀ x, AnalyticAt ℂ (fun z ↦ (w z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) ∧
       (∀ᶠ x : ℝ in 𝓝 0, (∀ μ b, W x μ b ∈ G.carrier) ∧ FormsReal (S := S.Φ.D₀.toSeqDom) G Y (F x) ∧ ∀ b, w x b ∈ G.carrier) ∧
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, EqOnBondsIn (S.A.readSites ∩ S.ℓ.support) ((W (y * Complex.I)).cast S.Φ.D₀.size_eq_N0.symm) ((S.config (y * Complex.I)).gauge (w (y * Complex.I))) ∧
-        ExplicitConditions S.Φ.D₀.toSeqDom G S.Φ.Q₀.βd Ω S.n Y (S.radii.factor .large S.n) S.radii.ρ₀ S.radii.ρ₁ S.Φ.ρ.CJ (W (y * Complex.I)) (current (aC S.Φ.D₀.toSeqDom) S.Φ.c.hG (W (y * Complex.I)))
+        ExplicitConditions S.Φ.D₀.toSeqDom G S.Φ.Q₀.βd Ω S.n Y ((S.Φ.ρ.narrow (3 / 4)).factor .large S.n) (S.Φ.ρ.narrow (3 / 4)).ρ₀ (S.Φ.ρ.narrow (3 / 4)).ρ₁ S.Φ.ρ.CJ (W (y * Complex.I)) (current (aC S.Φ.D₀.toSeqDom) S.Φ.c.hG (W (y * Complex.I)))
           U (F (y * Complex.I)).A (F (y * Complex.I)).K (F (y * Complex.I)).ψ (F (y * Complex.I)).p ∧
-        HasHolderBound S.Φ.D₀.toSeqDom S.βm Ω S.n Y (fun i ↦ S.radii.factor .large S.n i * S.radii.ρ₁ i) U (F (y * Complex.I)).A ∧
+        HasHolderBound S.Φ.D₀.toSeqDom S.βm Ω S.n Y (fun i ↦ (S.Φ.ρ.narrow (3 / 4)).factor .large S.n i * (S.Φ.ρ.narrow (3 / 4)).ρ₁ i) U (F (y * Complex.I)).A ∧
         S.Φ.bases.holds S.n Ω Y U (W (y * Complex.I)) ∧
         -- the condition on a base for nearby parameters and members, in the same gauge
         ∀ᶠ q : (Fin 3 → (C.pi S.n S.ℓ.ord_le).Idx → ℂ) × ℂ in 𝓝 (S.s, (y : ℂ) * Complex.I),
           ∀ t : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x ∈ S.A.readSites ∩ S.ℓ.support, t x = w q.2 x) → S.Φ.bases.holds S.n Ω Y U ((((S.v q.2).pieceThird S.D (pieceParameterLine q.1 q.2)).gauge t).cast S.Φ.D₀.size_eq_N0)) ∧
       -- the transformation
       ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.readSites ∩ S.ℓ.support, S.IsNearArgument (κr K) (y * Complex.I) x (w (y * Complex.I) x) := by
-  obtain ⟨κ, hκ, hκb, hzone⟩ := forSmall_zone B Cρ
-  obtain ⟨κg, hκg⟩ : ∃ κg : OperationConstants G B → ℝ, ∀ K, κg K = min (κr K / 128) (min (1 / 64) (B.r / 8)) := ⟨_, fun _ ↦ rfl⟩
-  have hκgb : OperationConstants.IsBoundaryFree κg := fun K ↦ by rw [hκg, hκg, hκrb K]
+  obtain ⟨κ, hκ, hκb, hzone⟩ := forSmall_zone B
+  -- the change of gauge at the anchors, and the closeness which it needs
+  obtain ⟨κs, hκs, hκsb, hanchored⟩ := forSmall_anchoredFamily B hκr hκrb
+  obtain ⟨κg, hκg⟩ : ∃ κg : OperationConstants G B → ℝ, ∀ K, κg K = min (κs K / 128) (min (1 / 64) (B.r / 8)) := ⟨_, fun _ ↦ rfl⟩
+  have hκgb : OperationConstants.IsBoundaryFree κg := fun K ↦ by rw [hκg, hκg, hκsb K]
   have hκg₀ (K : OperationConstants G B) : 0 < κg K := by
     rw [hκg]
-    exact lt_min (div_pos (hκr K) (by norm_num)) (lt_min (by norm_num) (div_pos B.hr.pos (by norm_num)))
+    exact lt_min (div_pos (hκs K) (by norm_num)) (lt_min (by norm_num) (div_pos B.hr.pos (by norm_num)))
   obtain ⟨ϑc, hϑc, houter⟩ := forSmall_outerFamily B (κ := fun K ↦ κ K / 8) (κr := κg) (fun K ↦ div_pos (hκ K).1 (by norm_num)) (fun K ↦ congrArg (fun v : ℝ ↦ v / 8) (hκb K)) hκg₀ hκgb
   obtain ⟨ϑr, hϑr, hread⟩ := forSmall_readingField B
-  refine ⟨fun K ↦ min (ϑc K) (ϑr K), fun K ↦ lt_min (hϑc K) (hϑr K), ((((forSmall_linkData B).and hzone).and ((forSmall_innerFamily B (fun K ↦ (hκ K).1) hκg₀).and houter)).and ((forSmall_readingRegular B).and hread)).mono ?_⟩
-  intro K T f c ϖ a C n S ⟨⟨⟨hdat, hzon⟩, ⟨hinn, hout⟩⟩, ⟨hrin, hrea⟩⟩ hCρ hϖ hfirst₀ hcomp hthird Ω Y hΩ hY
+  refine ⟨fun K ↦ min (ϑc K) (ϑr K), fun K ↦ lt_min (hϑc K) (hϑr K), ((((forSmall_linkData B).and hzone).and ((forSmall_innerFamily B (fun K ↦ (hκ K).1) hκg₀).and houter)).and (((forSmall_readingRegular B).and hread).and hanchored)).mono ?_⟩
+  intro K T f c ϖ a C n S ⟨⟨⟨hdat, hzon⟩, ⟨hinn, hout⟩⟩, ⟨⟨hrin, hrea⟩, hanch⟩⟩ hCρ hϖ hfirst₀ hcomp hthird Ω Y hΩ hY
   have hfirst : S.HasFirstCentre S.D (ϑc K) := hfirst₀.mono (min_le_left _ _)
   have hdat := hdat hthird
   have hout := hout hfirst hcomp hthird
@@ -185,33 +188,37 @@ theorem forSmall_thirdFamily (B : OperationBase G) (Cρ : ℝ) {κr : OperationC
     (fun y hy ↦ ⟨(hao y hy).1, (hao y hy).2.1, (hao y hy).2.2, fun x hx ↦ (hWa y hy).2.2 x (hOs hx)⟩) hFr ((hro.and hWr).mono fun _ hx ↦ ⟨hx.1.1, hx.1.2.1, hx.1.2.2, fun y hy ↦ hx.2.2.2 y (hOs hy)⟩) S.Φ.αr
   obtain ⟨f₁, f₂, f₃, f₄, f₅, f₆, f₇, f₈, f₉, f₁₀, f₁₂, f₁₁⟩ := fam
   have hbase (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) := (continuous_snd.tendsto (S.s, (y : ℂ) * Complex.I)).eventually (f₁₁ y hy)
-  refine ⟨U.cast S.Φ.D₀.size_eq_N0, fun z ↦ (Bs.setup.joined (P.thirdPairValues ((W z).cast S.Φ.D₀.size_eq_N0.symm) (A z) (F z) (E z) (k z) (u z) g)).cast S.Φ.D₀.size_eq_N0,
-    fun z ↦ Bs.setup.joinedBaseForms (P.thirdPairValues ((W z).cast S.Φ.D₀.size_eq_N0.symm) (A z) (F z) (E z) (k z) (u z) g),
-    fun z ↦ Bs.setup.readingGauge (P.thirdPairValues ((W z).cast S.Φ.D₀.size_eq_N0.symm) (A z) (F z) (E z) (k z) (u z) g) (k z) (u z) g, f₁, hUl, hUτ, fun y hy ↦ ⟨f₂ y hy, f₃ y hy, f₈ y hy⟩, (f₄.and f₉).mono fun _ hx ↦ ⟨hx.1.1, hx.1.2, hx.2⟩, fun y hy ↦ ⟨f₁₀ y hy, f₅ y hy, f₆ y hy, f₇ y hy, by
+  have hηe : S.Φ.nb.η = K.nb.η := by rw [S.hnb]
+  -- the transformation is close to the gauge of the argument, in the radii of the site
+  have hnsite (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) (x : Site C.size) (hx : x ∈ S.A.readSites ∩ S.ℓ.support) : S.IsNearSite (κs K) (y * Complex.I) x (Bs.setup.readingGauge (P.thirdPairValues ((W (y * Complex.I)).cast S.Φ.D₀.size_eq_N0.symm) (A (y * Complex.I)) (F (y * Complex.I)) (E (y * Complex.I)) (k (y * Complex.I)) (u (y * Complex.I)) g) (k (y * Complex.I)) (u (y * Complex.I)) g x) := by
+    obtain ⟨⟨hr₀, hr₁⟩, hs₀, hs₁⟩ := hroom x
+    have hin' (h : x ∈ P.I ∪ P.E) : S.IsNearSite (κg K) (y * Complex.I) x (k (y * Complex.I) x)⁻¹ := (hF y hy).2.2.2.2 x (hinB h)
+    have hout' (h : x ∈ P.O) : S.IsNearSite (κg K) (y * Complex.I) x (g x * (u (y * Complex.I) x)⁻¹) := hun y hy x (hOs h)
+    have num {q : ℝ} (hq₀ : 0 < q) (hq₁ : q ≤ 1) : κg K * q ≤ 1 / 64 ∧ 8 * (κg K * q) ≤ B.r ∧ 128 * (κg K * q) ≤ κs K * q := by
+      have h₁ : κg K * q ≤ κg K := mul_le_of_le_one_right (hκg₀ K).le hq₁
+      have h₂ : κg K ≤ 1 / 64 := (hκg K).trans_le ((min_le_right _ _).trans (min_le_left _ _))
+      have h₃ : κg K ≤ B.r / 8 := (hκg K).trans_le ((min_le_right _ _).trans (min_le_right _ _))
+      have h₄ : κg K * q ≤ κs K / 128 * q := mul_le_mul_of_nonneg_right ((hκg K).trans_le (min_le_left _ _)) hq₀.le
+      exact ⟨h₁.trans h₂, by linarith only [h₁, h₃], by linarith only [h₄]⟩
+    obtain ⟨l₁, l₂, l₃⟩ := num hr₀ hr₁
+    obtain ⟨s₁, s₂, s₃⟩ := num hs₀ hs₁
+    refine ⟨fun h ↦ ?_, fun h ↦ ?_, fun o ho hx' ↦ ?_⟩
+    · exact ((f₁₂ y hy x hx _ s₁ s₂).1 _ (fun h' ↦ (hin' h').outer h) fun h' ↦ (hout' h').outer h).mono s₃
+    · have h' := (f₁₂ y hy x hx _ l₁ l₂).1 1 (fun h' ↦ by rw [mul_one]; exact (hin' h').inner h) fun h' ↦ by rw [mul_one]; exact (hout' h').inner h
+      rw [mul_one] at h'
+      exact h'.mono l₃
+    · exact ((f₁₂ y hy x hx _ s₁ s₂).2 (fun h' ↦ (hin' h').anchor o ho hx') fun h' ↦ (hout' h').anchor o ho hx').mono s₃
+  -- the family in the gauge which is trivial at the anchors
+  obtain ⟨W', F', w', g₁, g₂, g₃, g₄⟩ := hanch hthird Ω Y hΩ hY (U.cast S.Φ.D₀.size_eq_N0) (fun z ↦ (Bs.setup.joined (P.thirdPairValues ((W z).cast S.Φ.D₀.size_eq_N0.symm) (A z) (F z) (E z) (k z) (u z) g)).cast S.Φ.D₀.size_eq_N0)
+    (fun z ↦ Bs.setup.joinedBaseForms (P.thirdPairValues ((W z).cast S.Φ.D₀.size_eq_N0.symm) (A z) (F z) (E z) (k z) (u z) g))
+    (fun z ↦ Bs.setup.readingGauge (P.thirdPairValues ((W z).cast S.Φ.D₀.size_eq_N0.symm) (A z) (F z) (E z) (k z) (u z) g) (k z) (u z) g) hUl (fun y hy ↦ ⟨f₂ y hy, f₃ y hy, f₈ y hy⟩) ((f₄.and f₉).mono fun _ hx ↦ ⟨hx.1.1, hx.1.2, hx.2⟩)
+    (fun y hy ↦ ⟨f₁₀ y hy, f₅ y hy, f₆ y hy, by
       filter_upwards [hbase y hy, hmove y hy] with q h₁ h₂ t ht
       rw [S.third_eq (pieceParameterLine q.1 q.2) q.2, ← hV]
-      exact h₁ _ (by rw [hV]; exact h₂) t ht⟩, fun y hy x hx ↦ ?_⟩
-  -- the transformation is close to the gauge of the argument
-  obtain ⟨hr₀, hr₁⟩ := hroom x
-  obtain ⟨τ, hτ⟩ : ∃ τ, τ = κg K * S.room x := ⟨_, rfl⟩
-  have hτ₁ : τ ≤ 1 / 64 := by
-    rw [hτ]
-    exact (mul_le_of_le_one_right (hκg₀ K).le hr₁).trans ((hκg K).trans_le ((min_le_right _ _).trans (min_le_left _ _)))
-  have hτ₃ : 8 * τ ≤ B.r := by
-    have h := (mul_le_of_le_one_right (hκg₀ K).le hr₁).trans ((hκg K).trans_le ((min_le_right _ _).trans (min_le_right _ _)))
-    rw [← hτ] at h
-    linarith only [h]
-  have hτ₂ : 128 * τ ≤ κr K * S.room x := by
-    have h := mul_le_mul_of_nonneg_right ((hκg K).trans_le (min_le_left _ _)) hr₀.le
-    rw [← hτ] at h
-    linarith only [h]
-  have hin' (h : x ∈ P.I ∪ P.E) : S.IsNearArgument (κg K) (y * Complex.I) x (k (y * Complex.I) x)⁻¹ := (hF y hy).2.2.2.2 x (hinB h)
-  have hout' (h : x ∈ P.O) : S.IsNearArgument (κg K) (y * Complex.I) x (g x * (u (y * Complex.I) x)⁻¹) := hun y hy x (hOs h)
-  obtain ⟨h₁, h₂⟩ := f₁₂ y hy x hx τ hτ₁ hτ₃
-  refine ⟨fun h ↦ (h₁ _ (fun h' ↦ hτ ▸ (hin' h').outer h) fun h' ↦ hτ ▸ (hout' h').outer h).mono hτ₂, fun h ↦ ?_, fun o ho hx' ↦ (h₂ (fun h' ↦ hτ ▸ (hin' h').anchor o ho hx') fun h' ↦ hτ ▸ (hout' h').anchor o ho hx').mono hτ₂⟩
-  have h' := h₁ 1 (fun h' ↦ by rw [mul_one, hτ]; exact (hin' h').inner h) fun h' ↦ by rw [mul_one, hτ]; exact (hout' h').inner h
-  rw [mul_one] at h'
-  exact h'.mono hτ₂
+      refine h₁ _ (by rw [hV]; exact h₂) t fun x hx ↦ ?_
+      rw [hηe]
+      exact ht x hx⟩) hnsite
+  exact ⟨U.cast S.Φ.D₀.size_eq_N0, W', F', w', f₁, hUl, hUτ, g₁, g₂, g₃, g₄⟩
 
 end CoreLean.WilsonLoop
 

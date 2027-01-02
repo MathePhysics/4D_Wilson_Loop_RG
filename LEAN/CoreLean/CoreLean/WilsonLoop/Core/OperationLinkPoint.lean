@@ -63,9 +63,9 @@ structure OperationSetting.IsLinkPoint (S : OperationSetting G K T f c ϖ a C n)
 
 /-- **The first two links at the pairs of an argument** (Core, `prop:membership-operation`, `prop:boundary-fields`, `prop:chain-membership`(i)): let `m` be maps of the first two links for the numbers `t`, `t_Λ`, which are with `τ₀` at most a multiple of `Mρ_{1,n}`, with a factor which is chosen before the block size `M`. For small couplings, at every pair of an argument with a base for the two links with the constant `τ₀`, there is a frame of the first configuration, as a function of the parameters of the first field, such that the point of the chain over the pair
 with this frame has the properties `OperationSetting.IsLinkPoint` at all parameters of the pieces, with `ς` a multiple of `ρ_{0,n}` and `Mς ≤ ϑ₄`. The constants have the order of `eq:boundary-constants`: `C_b` before `M`, and `M` before the factor of `ς`. -/
-theorem forSmall_linkPoint [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) (b₀ : OperationConstants G B → ℝ) (ν : OperationConstants G B → LinkNumbers (N := N)) (κ : OperationConstants G B → ℝ → ℝ) (Cρ : ℝ) :
+theorem forSmall_linkPoint [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) (b₀ : OperationConstants G B → ℝ) (ν : OperationConstants G B → LinkNumbers (N := N)) (κ : OperationConstants G B → ℝ → ℝ) :
     ∃ (w₀ m₀ : ℕ) (ε₀ : ℝ) (e₀ : OperationConstants G B → ℝ → ℕ) (Cr : OperationConstants G B → ℝ) (Cs : OperationConstants G B → ℝ → ℝ), 0 < ε₀ ∧ ∀ K : OperationConstants G B, K.AreWalkNumbers w₀ → m₀ ≤ K.eMc → K.nb.ε ≤ ε₀ → ∀ Cb : ℝ, Cr K.sizeFree ≤ Cb → e₀ K.sizeFree Cb ≤ K.e →
-      ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 ≤ c → 15 * c ≤ K.cb → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ Cρ * T.Cα₀ →
+      ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 ≤ c → 15 * c ≤ K.cb → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ K.Cρ * T.Cα₀ →
         ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n), C.M * (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) ≤ (ν K.sizeFree).ϑ₄ ∧
           ∀ (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G) (q : PairSize) (p : PairData S.Φ.D₀.toSeqDom N) (Fp : BaseForms N S.Φ.D₀.toSeqDom), S.IsMember q Cb 𝒟 Yp fc p Fp →
           ∀ D ∈ 𝒟, ∀ (t tΛ τ₀ : ℝ), t ≤ κ K.sizeFree Cb * (B.L : ℝ) ^ K.e * S.Φ.ρ.ρ₁ n → 0 ≤ tΛ → tΛ ≤ κ K.sizeFree Cb * (B.L : ℝ) ^ K.e * S.Φ.ρ.ρ₁ n → 3 * S.Φ.ρ.ρ₁ n ≤ τ₀ → τ₀ ≤ κ K.sizeFree Cb * (B.L : ℝ) ^ K.e * S.Φ.ρ.ρ₁ n →
@@ -78,11 +78,11 @@ theorem forSmall_linkPoint [ConnectedSpace G.carrier] (B : OperationBase G) (hβ
             ∃ F₃ : ((C.pi n S.t.1.label.ord_le).Idx → ℂ) → PairFrame N C.size, ∀ u : S.A.TermPiecePoint, u.F = S.firstFrame Yp p Fp → u.f = fc → u.frame₃ D = F₃ →
               ∀ s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁), S.IsLinkPoint fc D (ν K.sizeFree) m (b₀ K) (Cb * S.Φ.ρ.ρ₁ n) t tΛ τ₀ (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) ⟨W₀, form₀, g₀⟩ g₂ 𝔄 u s := by
   have hL₀ : 0 < B.L := (by norm_num : 0 < 28).trans_le B.hL
-  obtain ⟨w₁, e₁, Cr₁, Ch₁, H₁⟩ := forSmall_firstField B hβ hA₀ b₀ Cρ
+  obtain ⟨w₁, e₁, Cr₁, Ch₁, H₁⟩ := forSmall_firstField B hβ hA₀ b₀
   obtain ⟨KΛ, hKΛ, H₂⟩ := forSmall_secondField B hβ hA₀
-  obtain ⟨Cm, hCm⟩ : ∃ Cm : OperationConstants G B → ℝ → ℝ, Cm = fun K Cb ↦ 3 * (|κ K Cb| * |Cρ|) + 2 * K.cb + (32000 * |K.B₈| + (ν K).C₂₄ + KΛ) * (|Cb| * |Cρ|) := ⟨_, rfl⟩
+  obtain ⟨Cm, hCm⟩ : ∃ Cm : OperationConstants G B → ℝ → ℝ, Cm = fun K Cb ↦ 3 * (|κ K Cb| * |K.Cρ|) + 2 * K.cb + (32000 * |K.B₈| + (ν K).C₂₄ + KΛ) * (|Cb| * |K.Cρ|) := ⟨_, rfl⟩
   obtain ⟨w₂, m₂, ε₂, e₂, Ch₂, hε₂, H₂⟩ := H₂ b₀ (fun K ↦ (ν K).K₁) Cm fun K ↦ (ν K).one_le.2.2.2
-  obtain ⟨Cs, hCs⟩ : ∃ Cs : OperationConstants G B → ℝ → ℝ, Cs = fun K Cb ↦ 3 * (|κ K.sizeFree Cb| * (B.L : ℝ) ^ K.e * |Cρ|) + 3 * K.cb + (32000 * |K.B₈| + (ν K.sizeFree).C₂₄) * ((B.L : ℝ) ^ K.e) ^ 7 * (|Cb| * |Cρ|) + |Cρ| + |Ch₁ K Cb| * |Cρ| + |Ch₂ K Cb| := ⟨_, rfl⟩
+  obtain ⟨Cs, hCs⟩ : ∃ Cs : OperationConstants G B → ℝ → ℝ, Cs = fun K Cb ↦ 3 * (|κ K.sizeFree Cb| * (B.L : ℝ) ^ K.e * |K.Cρ|) + 3 * K.cb + (32000 * |K.B₈| + (ν K.sizeFree).C₂₄) * ((B.L : ℝ) ^ K.e) ^ 7 * (|Cb| * |K.Cρ|) + |K.Cρ| + |Ch₁ K Cb| * |K.Cρ| + |Ch₂ K Cb| := ⟨_, rfl⟩
   refine ⟨max w₁ w₂, m₂, ε₂, fun K Cb ↦ max (e₁ K Cb) (e₂ K Cb), fun K ↦ max (Cr₁ K) (max (2 * K.Cα) (2 * (ν K).C₃)), Cs, hε₂, fun K hW hm hε Cb hCb he T f c ϖ hf hc hc' hϖ h₁ h₂ h₃ hρ ↦ ?_⟩
   have hW₁ : K.AreWalkNumbers w₁ := ⟨(le_max_left _ _).trans hW.cutoff, hW.radius, hW.blockSize⟩
   have hW₂ : K.AreWalkNumbers w₂ := ⟨(le_max_right _ _).trans hW.cutoff, hW.radius, hW.blockSize⟩
@@ -101,7 +101,7 @@ theorem forSmall_linkPoint [ConnectedSpace G.carrier] (B : OperationBase G) (hβ
   have hM₀ : 0 < M := one_pos.trans_le hM₁
   obtain ⟨k, hk⟩ : ∃ k : ℝ, k = |κ K.sizeFree Cb| := ⟨_, rfl⟩
   have hk₀ : 0 ≤ k := hk ▸ abs_nonneg _
-  obtain ⟨r, hr⟩ : ∃ r : ℝ, r = |Cρ| := ⟨_, rfl⟩
+  obtain ⟨r, hr⟩ : ∃ r : ℝ, r = |K.Cρ| := ⟨_, rfl⟩
   have hr₀ : 0 ≤ r := hr ▸ abs_nonneg _
   obtain ⟨x₁, hx₁⟩ : ∃ x₁ : ℝ, x₁ = |Ch₁ K.sourceFree Cb| := ⟨_, rfl⟩
   obtain ⟨x₂, hx₂⟩ : ∃ x₂ : ℝ, x₂ = |Ch₂ K.sourceFree Cb| := ⟨_, rfl⟩
@@ -156,7 +156,7 @@ theorem forSmall_linkPoint [ConnectedSpace G.carrier] (B : OperationBase G) (hβ
   have hρ₀ : 0 ≤ ρ' := hρ' ▸ hv.ρ₀_nonneg n
   have hρ₁ : 0 ≤ ρ'' := hρ'' ▸ hv.ρ₁_nonneg n
   have hρr : ρ'' ≤ r * ρ' := by
-    have j₁ : a.α₁ n ≤ Cρ * a.α₀ n := hrat Cρ hρ n hn
+    have j₁ : a.α₁ n ≤ K.Cρ * a.α₀ n := hrat K.Cρ hρ n hn
     have j₂ : a.α₁ n ≤ r * a.α₀ n := j₁.trans (mul_le_mul_of_nonneg_right (hr ▸ le_abs_self _) (hpos n hn).2.2.2.2.1.le)
     rw [hρ'', hρ', hρ₁e n le_rfl, hρ₀e n le_rfl, ← mul_div_assoc]
     exact div_le_div_of_nonneg_right j₂ hf₀.le

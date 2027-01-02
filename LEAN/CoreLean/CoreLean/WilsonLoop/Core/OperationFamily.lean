@@ -99,11 +99,8 @@ structure OperationConstants (G : GaugeGroup N) [CompactSpace G.carrier] (B : Op
   /-- The bound of the number `M₀` of the cut-offs of the boxes, which is chosen after the block size and before the couplings. -/
   M₀ : ℝ
   hM₀ : 0 ≤ M₀
-  /-- The numbers of the radii of the rotations, of the boundary fields, and of the anchors. -/
-  cθ : ℝ
-  ch : ℝ
-  cρ : ℝ
-  hcθ : 0 < cθ ∧ 0 < ch ∧ 0 < cρ
+  /-- The bound of the ratio `C^α₁/C^α₀` of the thresholds, which is given before the block sizes. -/
+  Cρ : ℝ
   ν : FlowNumbers
   m : SecondLinkNumbers
   /-- The numbers of the flow are those of the minimiser (Core, `lem:collar-flow`, `lem:chain-link`). -/
@@ -167,9 +164,9 @@ structure OperationSetting (G : GaugeGroup N) [CompactSpace G.carrier] {B : Oper
   hnb : Φ.nb = K.nb
   moved : HasSupportMovedMinimiser Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.nb.Kd
   hβd : K.ν.βd = Φ.Q₀.βd
-  /-- The radii of the rotations, of the boundary fields, and of the anchors (`StepFrame.IsFor`). -/
-  hturn : ∀ i, Φ.c.rotationRadius i = a.turnRadius C.k K.cθ i ∧ Φ.c.boundaryFieldRadius i = a.bdFieldRadius C.k K.ch i
-  hanchor : ∀ i ≤ C.k, Φ.c.collection.ρ₂ i = K.cρ * (a.α₀ i / f)
+  /-- The radii of the rotations, of the boundary fields, and of the anchors (`StepFrame.IsFor`), with the one number `c`, which is chosen after the thresholds. -/
+  hturn : ∀ i, Φ.c.rotationRadius i = a.turnRadius C.k c i ∧ Φ.c.boundaryFieldRadius i = a.bdFieldRadius C.k c i
+  hanchor : ∀ i ≤ C.k, Φ.c.collection.ρ₂ i = c * (a.α₀ i / f)
   /-- The plaquettes of the critical gauge fields among the roots are at most the numbers of the regularity (Core, `def:evaluation-pairs`(i), `lem:regular-membership`). -/
   hαr : ∀ l ≤ C.k, Φ.αr l ≤ Φ.ρ.reg l
   hϖ : K.ϖ₀ ≤ ϖ

@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.OperationCouplings
 public import CoreLean.WilsonLoop.Core.OuterOperationSetup
 public import CoreLean.WilsonLoop.Core.RelicLayer
 public import CoreLean.WilsonLoop.Core.SeparatedLabels
+public import CoreLean.WilsonLoop.Core.SiteNear
 
 /-!
 # The radius at a site and the room of the rotations
@@ -14,7 +15,10 @@ Core, `eq:layer-factor-plus`, `eq:rotation-bound`, `eq:anchor-rotation`, `lem:pr
 * `OperationFamily.siteRadius`: `ρ_{0,l}` in the components, and `2^{-(n-l)}ρ_{0,l}` outside of them.
 * `OperationFamily.oldOrder_le_sc`: a site of the reading set in a component has a layer of at least `h`.
 * `OperationFamily.anchor_notMem_region`: the anchors of the relic regions on the reading set lie outside the components.
-* `forSmall_roomFactor`: the room at a site of the reading set is at least a constant times the radius.
+* `OperationFamily.siteRoom`: the radius against which the transformation of the third configuration is measured at a site: the radius of the rotations of the layer in the components, and the radius at the site outside of them.
+* `forSmall_layerRoom`: the radius of the rotations of the layer is at least `2^{-(n-l)}ρ_{0,l}`.
+* `forSmall_siteRoom`: on the reading set the number `siteRoom` is at least the radius at the site.
+* `forSmall_regionRoom`: in the components it is large against `ρ_{0,n}`.
 -/
 
 @[expose] public section
@@ -39,8 +43,10 @@ open scoped Classical in
 def siteRadius (x : Site C.size) : ℝ :=
   (if x ∈ S.ξ.region then 1 else 2⁻¹ ^ (S.n - S.ℓ.toDomainSeq.toDomSeq.sc x)) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x)
 
-/-- The number `min(1, c_ac_ρ)` of the room at the anchors. -/
-def _root_.CoreLean.WilsonLoop.OperationConstants.roomFactor (K : OperationConstants G B) : ℝ := min 1 (((B.L : ℝ) ^ 2 * 2 ^ 14 * 2 ^ 7)⁻¹ * K.cρ)
+open scoped Classical in
+/-- **The radius of the transformation of the third configuration at a site** (Core, `eq:rotation-bound`, `lem:argument-gauge`(ii)): the radius of the rotations of the layer in the treated components, and `2^{-(n-l)}ρ_{0,l}` outside of them. -/
+def siteRoom (x : Site C.size) : ℝ :=
+  if x ∈ S.ξ.region then S.layerRoom x else 2⁻¹ ^ (S.n - S.ℓ.toDomainSeq.toDomSeq.sc x) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x)
 
 variable {S}
 
@@ -75,74 +81,55 @@ theorem anchor_notMem_region {x : Site C.size} (hx : x ∈ S.A.outerReadingSet) 
   refine (mem_sdiff.1 hx).2 (subset_siteNbhd _ _ (mem_chainNbhd.2 ⟨X, hX, oldNbhd_mono (show 1 ≤ 2 by norm_num) ?_⟩))
   exact hX'.siteNbhd_relic_subset_oldNbhd hq hqX (hX'.relic_scale_le_oldOrder S.isolated hq hqX) (mem_siteNbhd.2 ⟨y, hy, hxy⟩)
 
+/-- **The closeness in the radius of the site on the reading set**: the conditions of `OperationFamily.IsNearSite` with the one number `siteRoom`, since the anchors on the reading set lie outside the components. -/
+theorem IsNearSite.of_siteRoom {κ : ℝ} {z : ℂ} {x : Site C.size} {t : (Matrix (Fin N) (Fin N) ℂ)ˣ} (hx : x ∈ S.A.outerReadingSet) (ho : x ∉ S.ξ.region → G.NearGroup (t * S.argGauge z x) (κ * S.siteRoom x)) (hi : x ∈ S.ξ.region → G.NearGroup t (κ * S.siteRoom x))
+    (ha : ∀ q ∈ S.ℓ.relics, x ∈ C.relicAnchors q → AnchorBound t (κ * S.siteRoom x)) : S.IsNearSite κ z x t := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_, fun q hq hxq ↦ ?_⟩
+  · have h₁ : G.NearGroup (t * S.argGauge z x) (κ * S.siteRoom x) := ho h
+    rwa [siteRoom, ite_eq_right h] at h₁
+  · have h₁ : G.NearGroup t (κ * S.siteRoom x) := hi h
+    rwa [siteRoom, ite_eq_left h] at h₁
+  · have h₁ : AnchorBound t (κ * S.siteRoom x) := ha q hq hxq
+    rwa [siteRoom, ite_eq_right (anchor_notMem_region (S := S) (x := x) (q := q) hx hq hxq)] at h₁
+
 end OperationFamily
 
 open OperationFamily
 
-/-- **The room of the rotations at a site of the reading set** (Core, `eq:rotation-bound`, `eq:anchor-rotation`, `eq:component-rotation-room`) is at least `min(1, c_ac_ρ)` times the radius at the site. -/
-theorem forSmall_roomFactor (B : OperationBase G) : ForSmallOperations B fun {K _ _ _ _ _ _ _} S ↦ ∀ x ∈ S.A.outerReadingSet, K.roomFactor * S.siteRadius x ≤ S.room x := by
-  refine (forSmall_operationCouplings B (τ := fun _ ↦ 1) fun _ ↦ one_pos).mono fun {K _ f _ _ a C n} S ⟨h₁, h₂, h₃⟩ x hx ↦ ?_
+/-- **The radius of the rotations of the layer** `l` of a site is at least `2^{-(n-l)}ρ_{0,l}` (Core, `eq:rotation-bound`). -/
+theorem forSmall_layerRoom (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C _} S ↦ ∀ x : Site C.size, 2⁻¹ ^ (S.n - S.ℓ.toDomainSeq.toDomSeq.sc x) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x) ≤ S.layerRoom x := by
+  refine (forSmall_operationCouplings B (τ := fun _ ↦ 1) fun _ ↦ one_pos).mono fun {K _ f _ _ a C n} S ⟨_, h₂, _⟩ x ↦ ?_
   obtain ⟨l, hl⟩ : ∃ l, l = S.ℓ.toDomainSeq.toDomSeq.sc x := ⟨_, rfl⟩
   have hln : l ≤ n := hl ▸ S.ℓ.sc_le x
   have hρ : 0 ≤ S.Φ.ρ.ρ₀ l := S.hΦ.valid.ρ₀_nonneg l
-  have hcρ : 0 < K.cρ := K.hcθ.2.2
-  have hK₁ : K.roomFactor ≤ 1 := min_le_left _ _
-  have hK₀ : 0 ≤ K.roomFactor := le_min zero_le_one (mul_nonneg (by positivity) hcρ.le)
-  have hR : 0 ≤ S.siteRadius x := by
-    unfold siteRadius
-    rw [← hl]
-    split_ifs
-    · rwa [one_mul]
-    · exact mul_nonneg (by positivity) hρ
-  refine Finset.le_min' _ _ _ fun u hu ↦ ?_
-  rcases Finset.mem_insert.1 hu with rfl | hu
-  · -- the rotations of the layer
-    refine (mul_le_of_le_one_left hR hK₁).trans ?_
-    rw [siteRadius, ← hl]
-    split_ifs with hxr
-    · obtain ⟨X, hX, -⟩ := S.ξ.mem_region.1 hxr
-      have hold : S.old ≤ l := hl ▸ oldOrder_le_sc hx hxr
-      have hl₁ : max 1 l = l := max_eq_right (S.one_le.trans hold)
-      have h := (h₁ ⟨X, hX⟩ l hold hln).2
-      rw [one_mul] at h
-      rw [one_mul, hl₁]
-      exact (h₃ l n hln le_rfl).trans h
-    · have h := (h₂ l hln).1
-      rw [one_mul] at h
-      rw [mul_comm]
-      exact mul_le_mul h (pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.sub_le_sub_left (le_max_right 1 l) _)) (by positivity) (hρ.trans h)
-  · -- the anchors
-    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 hu
-    obtain ⟨hq, hxq⟩ := Finset.mem_filter.1 hq
-    have hxr := anchor_notMem_region hx hq hxq
-    obtain ⟨k₁, k₂⟩ := S.t.1.formation.anchor_layer hq hxq
-    have hql : q.1 = l := by
-      have k₃ : q.1 ≤ l := hl ▸ S.ℓ.le_sc_iff.2 k₁
-      have k₄ : ¬ q.1 + 1 ≤ l := fun h ↦ k₂ (S.ℓ.le_sc_iff.1 (hl ▸ h))
-      omega
-    have hrad : S.Φ.c.collection.ρ₂ l = K.cρ * S.Φ.ρ.ρ₀ l := by
-      rw [S.hanchor l (hln.trans S.ℓ.ord_le), S.hρ]
-      change _ = K.cρ * (a.α₀ (min l C.k) / f)
-      rw [min_eq_left (hln.trans S.ℓ.ord_le)]
-    have hc : C.anchorConst = ((B.L : ℝ) ^ 2 * 2 ^ 14 * 2 ^ 7)⁻¹ := by rw [CubeSystem.anchorConst, S.hCL]
-    rw [siteRadius, ← hl, ite_eq_right hxr, hql, hrad, hc]
-    calc K.roomFactor * (2⁻¹ ^ (S.n - l) * S.Φ.ρ.ρ₀ l) ≤ ((B.L : ℝ) ^ 2 * 2 ^ 14 * 2 ^ 7)⁻¹ * K.cρ * (2⁻¹ ^ (S.n - l) * S.Φ.ρ.ρ₀ l) := mul_le_mul_of_nonneg_right (min_le_right _ _) (mul_nonneg (by positivity) hρ)
-      _ = ((B.L : ℝ) ^ 2 * 2 ^ 14 * 2 ^ 7)⁻¹ * (K.cρ * S.Φ.ρ.ρ₀ l) * 2⁻¹ ^ (S.n - l) := by ring
+  have h : S.Φ.ρ.ρ₀ l ≤ 1 * S.Φ.c.rotationRadius (max 1 l) := (h₂ l hln).1
+  rw [one_mul] at h
+  rw [layerRoom, ← hl, mul_comm]
+  exact mul_le_mul h (pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.sub_le_sub_left (le_max_right 1 l) S.n)) (by positivity) (hρ.trans h)
 
-/-- **The room of the rotations in the components** (Core, `eq:rotation-bound`): on the reading set it is large against the radius `ρ_{0,n}`, since the anchors of the relic regions lie outside of the components. -/
-theorem forSmall_regionRoom (B : OperationBase G) {τ : OperationConstants G B → ℝ} (hτ : ∀ K, 0 < τ K) : ForSmallOperations B fun {K _ _ _ _ _ _ n} S ↦ ∀ x ∈ S.A.outerReadingSet, x ∈ S.ξ.region → S.Φ.ρ.ρ₀ n ≤ τ K * S.room x := by
+/-- **The radius at a site of the reading set** is at most the number `siteRoom` (Core, `eq:layer-factor-plus`, `eq:rotation-bound`, `eq:component-rotation-room`). -/
+theorem forSmall_siteRoom (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ _ _} S ↦ ∀ x ∈ S.A.outerReadingSet, S.siteRadius x ≤ S.siteRoom x := by
+  refine (forSmall_operationCouplings B (τ := fun _ ↦ 1) fun _ ↦ one_pos).mono fun {K _ f _ _ a C n} S ⟨h₁, _, h₃⟩ x hx ↦ ?_
+  rw [siteRadius, siteRoom]
+  split_ifs with hxr
+  · obtain ⟨X, hX, -⟩ := S.ξ.mem_region.1 hxr
+    have hold : S.old ≤ S.ℓ.toDomainSeq.toDomSeq.sc x := oldOrder_le_sc (S := S) (x := x) hx hxr
+    have hln : S.ℓ.toDomainSeq.toDomSeq.sc x ≤ n := S.ℓ.sc_le x
+    have hl₁ : max 1 (S.ℓ.toDomainSeq.toDomSeq.sc x) = S.ℓ.toDomainSeq.toDomSeq.sc x := max_eq_right (S.one_le.trans hold)
+    have h : S.Φ.ρ.ρ₀ n ≤ 1 * (S.Φ.c.rotationRadius (S.ℓ.toDomainSeq.toDomSeq.sc x) * 2⁻¹ ^ (n - S.ℓ.toDomainSeq.toDomSeq.sc x)) := (h₁ ⟨X, hX⟩ (S.ℓ.toDomainSeq.toDomSeq.sc x) hold hln).2
+    rw [one_mul] at h
+    rw [one_mul, layerRoom, hl₁]
+    exact (h₃ (S.ℓ.toDomainSeq.toDomSeq.sc x) n hln le_rfl).trans h
+  · exact le_rfl
+
+/-- **The room of the rotations in the components** (Core, `eq:rotation-bound`): on the reading set it is large against the radius `ρ_{0,n}`. -/
+theorem forSmall_regionRoom (B : OperationBase G) {τ : OperationConstants G B → ℝ} (hτ : ∀ K, 0 < τ K) : ForSmallOperations B fun {K _ _ _ _ _ _ n} S ↦ ∀ x ∈ S.A.outerReadingSet, x ∈ S.ξ.region → S.Φ.ρ.ρ₀ n ≤ τ K * S.siteRoom x := by
   refine (forSmall_operationCouplings B hτ).mono fun {K _ f _ _ a C n} S ⟨h₁, _, _⟩ x hx hxr ↦ ?_
   obtain ⟨X, hX, -⟩ := S.ξ.mem_region.1 hxr
-  have hold : S.old ≤ S.ℓ.toDomainSeq.toDomSeq.sc x := oldOrder_le_sc hx hxr
+  have hold : S.old ≤ S.ℓ.toDomainSeq.toDomSeq.sc x := oldOrder_le_sc (S := S) (x := x) hx hxr
   have hl₁ : max 1 (S.ℓ.toDomainSeq.toDomSeq.sc x) = S.ℓ.toDomainSeq.toDomSeq.sc x := max_eq_right (S.one_le.trans hold)
-  rw [mul_comm, ← div_le_iff₀ (hτ K)]
-  refine Finset.le_min' _ _ _ fun u hu ↦ ?_
-  rcases Finset.mem_insert.1 hu with rfl | hu
-  · rw [div_le_iff₀ (hτ K), mul_comm, hl₁]
-    exact (h₁ ⟨X, hX⟩ _ hold (S.ℓ.sc_le x)).2
-  · obtain ⟨q, hq, -⟩ := Finset.mem_image.1 hu
-    obtain ⟨hq, hxq⟩ := Finset.mem_filter.1 hq
-    exact absurd hxr (anchor_notMem_region hx hq hxq)
+  rw [siteRoom, ite_eq_left hxr, layerRoom, hl₁]
+  exact (h₁ ⟨X, hX⟩ (S.ℓ.toDomainSeq.toDomSeq.sc x) hold (S.ℓ.sc_le x)).2
 
 end CoreLean.WilsonLoop
 

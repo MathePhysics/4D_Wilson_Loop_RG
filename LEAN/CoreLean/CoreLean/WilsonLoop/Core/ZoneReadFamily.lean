@@ -51,9 +51,9 @@ structure ZoneReadFamilyNumbers (P : ZoneSetup D₀ G)
   /-- The outer gauge relative to its value at zero. -/
   outer : ∀ x ∈ P.O, let u := (1 + p x) * (1 + 2 * d x) - 1
     d x ≤ 1 ∧ u < 1 ∧ (u + u) / (1 - u) ≤ a
-  /-- The logarithm of the joining gauge in the base chart. -/
+  /-- The logarithm of the joining gauge in the base chart, with a margin for a further change of gauge. -/
   log : 2 * (2 * P.c₀ + a) ≤ Classical.choose (exists_zoneReadGaugeLog G) ∧
-    4 * (2 * P.c₀ + a) < η ∧ 4 * (2 * P.c₀ + a) ≤ 1 / 4
+    4 * (2 * P.c₀ + a) < η ∧ 4 * (2 * P.c₀ + a) ≤ 1 / 4 ∧ 4 * (2 * P.c₀ + a) < min (η / 4) (1 / 512)
   /-- The transition within the radius of the logarithm. -/
   radius : 4 * P.c₀ ≤ ϱ
   /-- The exponent of the first differences. -/
@@ -161,10 +161,10 @@ theorem IsThirdZone.zoneReadFamily {ϱ : ℝ} (hϱ : G.IsLogRadius ϱ)
       (∀ r : (Matrix (Fin N) (Fin N) ℂ)ˣ, (x ∈ P.I ∪ P.E → G.NearGroup ((k (y * Complex.I) x)⁻¹ * r) τ) → (x ∈ P.O → G.NearGroup (g x * (u (y * Complex.I) x)⁻¹ * r) τ) →
         G.NearGroup (t (y * Complex.I) x * r) (128 * τ)) ∧
       ((x ∈ P.I ∪ P.E → AnchorBound (k (y * Complex.I) x)⁻¹ τ) → (x ∈ P.O → AnchorBound (g x * (u (y * Complex.I) x)⁻¹) τ) → AnchorBound (t (y * Complex.I) x) (128 * τ))) ∧
-    -- the condition on a base for all data near those of the family
+    -- the condition on a base for all data near those of the family, with a margin for the gauge
     ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ V' : ComplexData N C.toScales,
       (∀ i (hi : i ≤ C.k), G.IsMoveOn ((ℓ.labelSeqOn 𝔟 Y).layerBonds i hi ∩ C.bondsWithin i hi S.sites) (Z.data.toComplex i) nb.η (V' i)) →
-      ∀ t' : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x ∈ X ∩ ℓ.support, t' x = t z x) → 𝔅.holds n Ω J U' ((((ℓ.labelSeqOn 𝔟 Y).centredMinimiser P.lie S.sites Z V').gauge t').cast D₀.size_eq_N0) := by
+      ∀ t' : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x ∈ X ∩ ℓ.support, ∃ e ∈ G.lieC, ‖e‖ ≤ min (nb.η / 8) (1 / 512) ∧ t' x = expU (Complex.I • e) * t z x) → 𝔅.holds n Ω J U' ((((ℓ.labelSeqOn 𝔟 Y).centredMinimiser P.lie S.sites Z V').gauge t').cast D₀.size_eq_N0) := by
   intro Q R t W' F' U' 𝔅
   have hv' : ρ.IsValid N D₀.toSeqDom.L := hv
   let D := ℓ.labelSeqOn 𝔟 Y
@@ -342,11 +342,11 @@ theorem IsThirdZone.zoneReadFamily {ϱ : ℝ} (hϱ : G.IsLogRadius ϱ)
   · -- the condition on a base for nearby data
     intro y hy
     have hlog2 : (1 / 4 : ℝ) < Real.log 2 := by linarith only [Real.log_two_gt_d9]
-    have hpt (x : Site C.size) (hx : x ∈ X ∩ ℓ.support) : ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∃ l ∈ G.lieC, ‖l‖ ≤ nb.η ∧ t z x = expU (Complex.I • l) := by
+    have hpt (x : Site C.size) (hx : x ∈ X ∩ ℓ.support) : ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∃ l ∈ G.lieC, ‖l‖ ≤ min (nb.η / 4) (1 / 512) ∧ t z x = expU (Complex.I • l) := by
       obtain ⟨f, hf⟩ : ∃ f : ℂ → Matrix (Fin N) (Fin N) ℂ, ∀ z, f z = (1 / Complex.I : ℂ) • LogM (t z x : Matrix (Fin N) (Fin N) ℂ) := ⟨_, fun _ ↦ rfl⟩
       have seg' (y' : ℝ) (hy' : y' ∈ Set.Icc (-1 : ℝ) 1) : f (y' * Complex.I) ∈ G.lieC ∧ ‖f (y' * Complex.I)‖ ≤ 4 * (2 * P.c₀ + a) ∧ ‖(t (y' * Complex.I) x : Matrix (Fin N) (Fin N) ℂ) - 1‖ < 1 := by
         obtain ⟨l, hl, hln, e⟩ := tlog y' hy' x hx
-        have hl' : ‖l‖ ≤ 1 / 4 := hln.trans hn.log.2.2
+        have hl' : ‖l‖ ≤ 1 / 4 := hln.trans hn.log.2.2.1
         have e' : f (y' * Complex.I) = l := by
           rw [hf, e, expU_val, LogM_exp (by rw [norm_smul, Complex.norm_I, one_mul]; exact hl'.trans_lt hlog2), smul_smul, one_div_mul_cancel Complex.I_ne_zero, one_smul]
         rw [e', e]
@@ -356,13 +356,23 @@ theorem IsThirdZone.zoneReadFamily {ϱ : ℝ} (hϱ : G.IsLogRadius ϱ)
         rw [funext hf]
         exact ((analyticOnNhd_LogM _ (seg' y hy).2.2).comp_of_eq hta rfl).fun_const_smul
       have h₁ := eventually_mem_lieC (G := G) P.lie (f := f) hy hfa fun y' hy' ↦ (seg' y' hy').1
-      have h₃ := hfa.continuousAt.norm.eventually_lt_const ((seg' y hy).2.1.trans_lt hn.log.2.1)
+      have h₃ := hfa.continuousAt.norm.eventually_lt_const ((seg' y hy).2.1.trans_lt hn.log.2.2.2)
       have h₄ := (hta.continuousAt.sub_const 1).norm.eventually_lt_const (seg' y hy).2.2
       filter_upwards [h₁, h₃, h₄] with z k₁ k₃ k₄
       refine ⟨f z, k₁, k₃.le, ?_⟩
       rw [hf]
       exact (expU_I_smul_logM k₄).symm
     filter_upwards [(Filter.eventually_all_finset (X ∩ ℓ.support)).2 hpt] with z hz V' hV' t' ht'
-    exact base.2.2 (V := V') (W := ((ℓ.labelSeqOn 𝔟 Y).centredMinimiser P.lie S.sites Z V').gauge t') (t := t') hV' (fun x hx ↦ (ht' x hx).symm ▸ hz x hx) fun _ _ ↦ rfl
+    refine base.2.2 (V := V') (W := ((ℓ.labelSeqOn 𝔟 Y).centredMinimiser P.lie S.sites Z V').gauge t') (t := t') hV' (fun x hx ↦ ?_) fun _ _ ↦ rfl
+    -- the product of the two exponentials
+    obtain ⟨l, hl, hln, hlt⟩ : ∃ l ∈ G.lieC, ‖l‖ ≤ min (nb.η / 4) (1 / 512) ∧ t z x = expU (Complex.I • l) := hz x hx
+    obtain ⟨e, he, hen, het⟩ : ∃ e ∈ G.lieC, ‖e‖ ≤ min (nb.η / 8) (1 / 512) ∧ t' x = expU (Complex.I • e) * t z x := ht' x hx
+    have h₁ : ‖e‖ ≤ nb.η / 8 ∧ ‖e‖ ≤ 1 / 512 := le_min_iff.1 hen
+    have h₂ : ‖l‖ ≤ nb.η / 4 ∧ ‖l‖ ≤ 1 / 512 := le_min_iff.1 hln
+    obtain ⟨k₁, k₂⟩ : expU (Complex.I • e) * expU (Complex.I • l) = expU (Complex.I • psi e l) ∧ ‖psi e l‖ ≤ ‖e‖ + ‖l‖ + 256 * ‖e‖ * ‖l‖ :=
+      RelativeAverage.expU_mul_psi (G := e) (S := l) (h₁.2.trans (by norm_num)) (h₂.2.trans (by norm_num))
+    have k₃ : ‖e‖ * ‖l‖ ≤ 1 / 512 * ‖l‖ := mul_le_mul_of_nonneg_right h₁.2 (norm_nonneg l)
+    refine ⟨psi e l, CoreLean.psi_mem P.lie (X := e) (Y := l) he hl (by linarith only [h₁.2, h₂.2]), k₂.trans ?_, by rw [het, hlt, k₁]⟩
+    linarith only [h₁.1, h₂.1, k₃, hη]
 
 end CoreLean.WilsonLoop.ZoneSetup

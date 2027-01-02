@@ -305,13 +305,11 @@ theorem forSmall_outerGaugeOutside_point (B : OperationBase G) {κr : OperationC
     S.setting₂.D'.MinimiserUniquenessHyp B.hr S.setting₂.Y B.hG K.ν.a₀v K.ν.a₁v B₃ → S.setting₂.D'.HasCollar S.setting₂.Y →
     (∀ x ∈ S.setting₂.X, ∀ m < S.setting₂.D.toDomSeq.sc x, (TransportRule.mean C.toScales B.hr B.hG).chainStep B.hr (S.base₂.extend 1) m x = 1) →
     S.setting₂.IsReferenceCentre B.hr B.hG K.ν S.base₂ L.Zr →
-    ∀ x ∈ S.A.outerReadingSet, x ∉ S.ξ.region → AnchorBound ((V.k₂ x)⁻¹ * V.argGauge x) (κr K * S.room x) := by
-  have hrf (K : OperationConstants G B) : 0 < K.roomFactor := lt_min one_pos (mul_pos (inv_pos.2 (mul_pos (mul_pos (pow_pos (by exact_mod_cast (show 0 < 28 by norm_num).trans_le B.hL) 2) (by norm_num)) (by norm_num))) K.hcθ.2.2)
-  have hκb : OperationConstants.IsBoundaryFree fun K : OperationConstants G B ↦ κr K * K.roomFactor := fun K ↦ congrArg (· * K.roomFactor) (hκrb K)
-  refine ((forSmall_outerGaugeRadius_point B (κr := fun K ↦ κr K * K.roomFactor) (fun K ↦ mul_pos (hκr K) (hrf K)) hκb).and (forSmall_roomFactor B)).mono ?_
+    ∀ x ∈ S.A.outerReadingSet, x ∉ S.ξ.region → AnchorBound ((V.k₂ x)⁻¹ * V.argGauge x) (κr K * S.siteRoom x) := by
+  refine ((forSmall_outerGaugeRadius_point B (κr := κr) hκr hκrb).and (forSmall_siteRoom B)).mono ?_
   intro K T f c' ϖ a C n S ⟨H, hroom⟩ L V hpt hV B₃ huni hcol hax hZr x hx hxr
-  have h : K.roomFactor * S.siteRadius x ≤ S.room x := hroom x hx
-  exact (H L V hpt hV B₃ huni hcol hax hZr x hx hxr).mono ((mul_assoc (κr K) K.roomFactor (S.siteRadius x)).trans_le (mul_le_mul_of_nonneg_left h (hκr K).le))
+  have h : S.siteRadius x ≤ S.siteRoom x := hroom x hx
+  exact (H L V hpt hV B₃ huni hcol hax hZr x hx hxr).mono (mul_le_mul_of_nonneg_left h (hκr K).le)
 
 /-- **The transformation of the second link outside the components** (Core, `lem:argument-gauge`(ii), `prop:third-pair`(iv)): on the reading set `k₂⁻¹û` is close to `1`, where `û` is the gauge of the argument. The facts on the second link and its centre are those of
 `forSmall_outerCentres`. -/
@@ -319,7 +317,7 @@ theorem forSmall_outerGaugeOutside (B : OperationBase G) {κr : OperationConstan
     S.setting₂.D'.MinimiserUniquenessHyp B.hr S.setting₂.Y B.hG K.ν.a₀v K.ν.a₁v B₃ → S.setting₂.D'.HasCollar S.setting₂.Y →
     (∀ x ∈ S.setting₂.X, ∀ m < S.setting₂.D.toDomSeq.sc x, (TransportRule.mean C.toScales B.hr B.hG).chainStep B.hr (S.base₂.extend 1) m x = 1) →
     S.setting₂.IsReferenceCentre B.hr B.hG K.ν S.base₂ L.Zr →
-    ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.outerReadingSet, x ∉ S.ξ.region → AnchorBound ((L.k₂ (y * Complex.I) x)⁻¹ * S.argGauge (y * Complex.I) x) (κr K * S.room x) := by
+    ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.outerReadingSet, x ∉ S.ξ.region → AnchorBound ((L.k₂ (y * Complex.I) x)⁻¹ * S.argGauge (y * Complex.I) x) (κr K * S.siteRoom x) := by
   refine ((forSmall_outerGaugeOutside_point B hκr hκrb).and (forSmall_hasSource B)).mono ?_
   intro K T f c' ϖ a C n S ⟨H, hS⟩ L B₃ huni hcol hax hZr y hy x hx hxr
   exact H L (L.member (y * Complex.I)) (L.isPoint_member hy) ((hS L).1 y hy) B₃ huni hcol hax hZr x hx hxr

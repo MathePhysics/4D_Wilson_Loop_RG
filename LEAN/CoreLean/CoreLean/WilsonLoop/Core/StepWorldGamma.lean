@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.StepFrameOperation
 public import CoreLean.WilsonLoop.Core.StepWorldOfStages
 
 @[expose] public section
@@ -126,7 +127,7 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
         ∀ ℓr : ℝ, (C.M : ℝ) ≤ ℓr ∧ ℓr ≤ Lattices.ellT C.L C.mT → ∀ 𝓕 : RelicClasses N C,
             ∀ (op : ℕ → ROperationParams) (s₀ : ℝ) (nb : BaseNumbers),
         ∃ (hα : ∀ i ≤ C.k, 0 < s.α₀ i ∧ 0 < s.α₁ i) (Φ : StepFrame C G), Φ.IsFor s κ κ₀ T.E₀c T.cθ
-            T.ch ∧ Φ.c.HasMinimiser S.K S.eMc ∧ Φ.ℓr = ℓr ∧ Φ.Sp.relicFamilies = 𝓕 ∧
+            T.ch ∧ Φ.HasOperationRadii T.f T.cρ (T.cr / (32 * T.Kτ)) T.CJ T.Cα (32 * T.Kτ) ∧ Φ.c.HasMinimiser S.K S.eMc ∧ Φ.ℓr = ℓr ∧ Φ.Sp.relicFamilies = 𝓕 ∧
           Φ.c.op = op ∧ Φ.c.boxSmallness = s₀ ∧ Φ.nb = nb ∧ (∀ q, Φ.Sp.relicNumber q = relicCount C s.ĝ q.1) ∧
           ∀ n (hk : n < C.k), Φ.SeqAgree (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk) ∧
             ∃ 𝒲 : StepWorld (Φ.withSeq (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk)), 𝒲.consts = T.stepConsts C s ((T.collection C s hα).depth C) S.A.Br ∧ StepRegionNums 𝒲 hk b := by
@@ -185,7 +186,7 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
   obtain ⟨γb, gb, -, Hb⟩ := exists_gamma_turn D hp hq0 hcθ hch (cR := 1) (C₁ := 0) (C₂ := 0) (C₃ := 0) one_pos le_rfl le_rfl le_rfl one_pos
   obtain ⟨γc, gc, -, Hc⟩ := forSmall_collectedConst D hq0 (hq₁ ▸ hq0) (κ := κ) (κ₀ := κ₀) (E₀c := T.E₀c) hf hcρ (by linarith only [hκ₀])
   obtain ⟨γd, gd, -, Hd⟩ := forSmall_weight D hp hq₁ exists_stepTermIntegrand_eq_weight_smul.choose hch
-  obtain ⟨γe, ge, -, He⟩ := exists_gamma_stepRadii D hp hq₁ hpq.le T.one_le_f T.one_le_CJ (mul_pos hKτ hKα).le hk₁ Y.k₁_ge Y.k₃_ge (Cs := 0) le_rfl hY hcθ hch one_pos
+  obtain ⟨γe, ge, -, He⟩ := exists_gamma_stepRadii D hp hq₁ hpq.le T.one_le_f T.one_le_CJ (mul_pos hKτ hKα).le hk₁ ((le_max_right 1 _).trans Y.k₁_ge) Y.k₃_ge (Cs := 0) le_rfl hY hcθ hch one_pos
   obtain ⟨γf, gf, -, Hf⟩ := exists_gamma_moves (G := G) D hp hq0 hq₁ L (by omega) hcθ hch (cR := S.F.δ / 8) (by positivity) Z.moves.c_pos Z.moves.C_pos.le (ct := 2 * Y.ct) (by positivity) (cρ := T.cρ / T.f) (by positivity) T.cmv_pos
   obtain ⟨γg, gg, -, Hg⟩ := exists_gamma_stepOld D hp₀ hq hq₁ L e (KD := T.KD) (βw := 0) (rs := 1) (κp := S.κp) hδ (by linarith only [hκ₀] : 5 < κ₀) hf hcρ hcζ.le le_rfl T.B₀_pos.le S.C₁₉_pos.le Z.Cb_pos.le hKf S.c₁₂_pos one_pos hct one_pos
   obtain ⟨γh, gh, Hh⟩ := Y.parts
@@ -231,7 +232,7 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
       Ec_mono := fun i j hij hj => hs.ĝ_le_of_le hij hj
       ϱ_le := fun j hj => Real.rpow_le_one (b₁ j hj).1.le (hγ1 j hj) (by linarith only [hκ₀])
       collected := Hc γ hγ hc hs, weight := Hd γ hγ hd hs }
-  refine ⟨hα, T.frame s hα 𝓕 ℓr op s₀ nb, T.frame_isFor s hα 𝓕 ℓr, ⟨rfl, rfl⟩, rfl, rfl, rfl, rfl, rfl, fun _ => rfl,
+  refine ⟨hα, T.frame s hα 𝓕 ℓr op s₀ nb, T.frame_isFor s hα 𝓕 ℓr, T.frame_hasOperationRadii hF hα 𝓕 ℓr hsize, ⟨rfl, rfl⟩, rfl, rfl, rfl, rfl, rfl, fun _ => rfl,
     T.exists_stepWorld_of_facts Y s hα 𝓕 op s₀ nb hℓ hs hF ?_ hκs hM₂ hMM hsize hsizeR⟩
   exact
     { parts := fun n hn => Hh γ hγ hh hs rfl hn rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl

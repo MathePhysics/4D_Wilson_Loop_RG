@@ -159,8 +159,8 @@ theorem forSmall_outerGauge (B : OperationBase G) {κ κr : OperationConstants G
     ∃ v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x ∈ S.A.outerReadingSet, ∃ e ∈ G.lieC, ‖e‖ ≤ (if x ∈ T' then S.small (κ K) else κ K) ∧ L.kc₂ x = expU (Complex.I • e) * v x) ∧
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.outerReadingSet, ∃ e ∈ G.lieC, ‖e‖ ≤ (if x ∈ T' then S.small (κ K) else κ K) ∧ L.k₂ (y * Complex.I) x = expU (Complex.I • e) * v x) ∧
       -- the comparison with the gauge of the argument
-      ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.outerReadingSet, AdBound (L.k₂ (y * Complex.I) x)⁻¹ 4 ∧ (x ∉ S.ξ.region → G.NearGroup ((L.k₂ (y * Complex.I) x)⁻¹ * S.argGauge (y * Complex.I) x) (κr K * S.room x)) ∧
-        (x ∈ S.ξ.region → G.NearGroup (L.k₂ (y * Complex.I) x)⁻¹ (κr K * S.room x)) := by
+      ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.outerReadingSet, AdBound (L.k₂ (y * Complex.I) x)⁻¹ 4 ∧ (x ∉ S.ξ.region → G.NearGroup ((L.k₂ (y * Complex.I) x)⁻¹ * S.argGauge (y * Complex.I) x) (κr K * S.siteRoom x)) ∧
+        (x ∈ S.ξ.region → G.NearGroup (L.k₂ (y * Complex.I) x)⁻¹ (κr K * S.siteRoom x)) := by
   refine (((forSmall_linkCharts B (rF := 1) one_pos (ϑ := fun K ↦ min (κ K) (1 / 8)) fun K ↦ lt_min (hκ K) (by norm_num)).and (forSmall_outerGaugeNear B hκ)).and ((forSmall_outerGaugeOutside B hκr hκrb).and (forSmall_outerGaugeRegion B hκr))).mono ?_
   intro K T f c ϖ a C n S ⟨⟨hcha, hnear⟩, ⟨hout, hin⟩⟩ L B₃ huni hcol hax hZr T' hT'
   obtain ⟨-, -, -, -, -, -, -, -, q, -, -, -, hqc, hqk⟩ := hcha L.toSecondLink (fun i ↦ C.toScales.toTorus (S.ℓ.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus S.pairSites₂) rfl

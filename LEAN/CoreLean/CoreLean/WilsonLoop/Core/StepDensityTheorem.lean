@@ -34,6 +34,100 @@ open DensityTerm.ComponentForm HistoryTests CoreTerm
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem}
 
+/-- **The constants on all tori, with the numbers of an operation** (Core `thm:step-density`, `thm:r-operation`, the constants of the construction): as `exists_stepWorld_tori_uniform`, with the numbers which the operation `𝐑` reads, in the order of the choices. The constants of the
+minimiser have any given property `Q` which holds for all of them beyond some thresholds, and the block size `M_c` lies above a given number `m₀`, which may depend on the constants of the minimiser. The constant `K_reg` of the currents depends on `L` and `G`, and the lower bound `ϖ₀` of the number `ϖ` of the regularity depends also on the ratio of the
+thresholds. The factor `f` of the radii is as large, and the number `c` of the radii of the rotations, of the boundary fields, and of the anchors is as small as we like, after the block size. -/
+theorem exists_stepWorld_tori_radii (G : GaugeGroup N) [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] (hG : G.LieInput) (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ L)
+    (hLo : Odd L) {Q : ∀ r : ℝ, G.IsLogRadius r → MinimiserConstants G r L → Prop}
+    (hQ : ∀ (r : ℝ) (hr : G.IsLogRadius r), ∀ᶠ K in MinimiserConstants.orbitRegime L hr hG, Q r hr K)
+    (m₀ : ∀ (r : ℝ) (hr : G.IsLogRadius r) (K : MinimiserConstants G r L), K.IsMinimalOrbit hr hG → Q r hr K → ℕ) :
+    ∃ (r : ℝ) (hr : G.IsLogRadius r) (Kₘ : MinimiserConstants G r L) (hKₘ : Kₘ.IsMinimalOrbit hr hG) (hQₘ : Q r hr Kₘ) (eMc : ℕ), m₀ r hr Kₘ hKₘ hQₘ ≤ eMc ∧
+    ∃ (Kreg : ℝ) (ϖ₀ : ℝ → ℝ), 1 ≤ Kreg ∧ ((∃ c₁ : ℝ, 0 < c₁ ∧ LayerCurrentHold (N := N) hG L c₁ (Kreg / 2)) ∧ 6 * (N : ℝ) ≤ Kreg) ∧ (∀ Cα : ℝ, 1 ≤ Cα → 0 < ϖ₀ Cα) ∧
+    ∃ κ₁ : ℝ, ∀ κ κ₀ : ℝ, κ₁ ≤ κ → 8 < κ₀ → ∃ e₀ : ℕ, ∀ e : ℕ, e₀ ≤ e →
+      eMc + 2 ≤ e ∧ ∃ cA : ℝ, 0 < cA ∧
+    ∀ (D : ThresholdData), 1 / 2 < D.p₀ → D.p₀ + 2 < D.q₀ →
+      D.p₀ + D.r * Real.log 4 / Real.log L + 1 < D.q₀ → D.q₁ = D.q₀ → D.A₁ ≤ cA * D.A₀ →
+      ∀ b : ℝ, 0 ≤ b → ∀ f₁ c₁ : ℝ, 0 < c₁ →
+    ∃ E₀c c f ϖ γ₅ : ℝ, 0 < E₀c ∧ (0 < c ∧ c ≤ c₁) ∧ (1 ≤ f ∧ f₁ ≤ f) ∧ (ϖ₀ (max 1 (D.Cα₀ / D.Cα₁)) ≤ ϖ ∧ 32 * ϖ ≤ 1) ∧ 0 < γ₅ ∧ ∀ (γ : ℝ) (hγ : 0 < γ), γ ≤ γ₅ →
+    ∀ (C : CubeSystem) (s : StepNumbers), s.IsAdmissible { D with γ := γ, γ_pos := hγ } C →
+      C.L = L → C.eM = e → eMc ≤ C.eM₂ → 20 * C.M * C.L ^ C.k < C.size →
+      (∀ i ≤ C.k, 516 * C.M * C.R i * C.L ^ i ≤ C.size) → s.κs ≤ 1 / 4 →
+    ∀ ℓr : ∀ m, C.mT ≤ m → ℝ, (∀ m h, (C.M : ℝ) ≤ ℓr m h ∧ ℓr m h ≤ Lattices.ellT C.L m) →
+    ∀ 𝓕 : ∀ m h, RelicClasses N (C.onTorus m h), ∀ (op : ℕ → ROperationParams) (s₀ : ℝ)
+      (nb : BaseNumbers),
+    ∃ Φ : ∀ m (h : C.mT ≤ m), StepFrame (C.onTorus m h) G,
+      (∀ m h, (Φ m h).IsFor s κ κ₀ E₀c c c ∧ (Φ m h).HasOperationRadii f c ϖ 1 (max 1 (D.Cα₀ / D.Cα₁)) Kreg ∧ (Φ m h).c.HasMinimiser Kₘ eMc ∧
+        (Φ m h).ℓr = ℓr m h ∧ (Φ m h).Sp.relicFamilies = 𝓕 m h ∧ (Φ m h).c.op = op ∧
+        (Φ m h).c.boxSmallness = s₀ ∧ (Φ m h).nb = nb ∧
+        ∀ q, (Φ m h).Sp.relicNumber q = relicCount (C.onTorus m h) s.ĝ q.1) ∧
+      ∃ K : StepConsts G, ∀ n (hk : n < C.k), ∀ m h,
+        (Φ m h).SeqAgree (.torus (C.onTorus m h).toScales (C.onTorus m h).eM
+          (C.onTorus m h).eM_le_mT (Φ m h).R₁ (n + 1) hk) ∧
+        ∃ 𝒲 : StepWorld ((Φ m h).withSeq (.torus (C.onTorus m h).toScales (C.onTorus m h).eM
+          (C.onTorus m h).eM_le_mT (Φ m h).R₁ (n + 1) hk)), 𝒲.consts = K ∧
+          StepRegionNums 𝒲 hk b := by
+  obtain ⟨R₀, rfl⟩ : ∃ R₀ : SeqDom, R₀.L = L :=
+    ⟨{  L := L
+        L_odd := hLo
+        three_le_L := by omega
+        k := 0
+        mT := 1
+        one_le_mT := le_rfl
+        mM := 0
+        mM_le := zero_le_one
+        R := 1
+        one_le_R := le_rfl
+        Ω := fun j => if j = 0 then univ else ∅
+        Ω_zero := ite_eq_left rfl
+        Ω_succ := fun j => by rw [ite_eq_right (Nat.succ_ne_zero j)]; exact empty_subset _
+        Ω_top := fun j hj => ite_eq_right (by omega)
+        cubes := fun j h1 h2 => absurd h2 (by omega)
+        sep := fun j h1 h2 => absurd h2 (by omega) }, rfl⟩
+  have hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ) := isConnected_iff_connectedSpace.2 inferInstance
+  obtain ⟨W, hWQ, hWm, hWK⟩ := exists_groundStage hG hconn hsimple R₀ hL hQ m₀
+  obtain ⟨κ₁, H⟩ := W.exists_actionStage
+  have hKr : 1 ≤ W.Kroot := W.roots.2.1
+  have hKr₀ : 0 < 32 * W.Kroot := by linarith only [hKr]
+  have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  refine ⟨W.r, W.hr, W.K, W.hK, hWQ, W.eMc, hWm, 32 * W.Kroot, fun Cα ↦ min (1 / 16) (min (1 / (2 * (|W.Cgau| + 1))) (1 / Cα)) / (32 * W.Kroot), by linarith only [hKr],
+    ⟨⟨W.croot, W.roots.1, W.roots.2.2.1.mono (by linarith only [hKr])⟩, by linarith only [hWK, hN]⟩, fun Cα hCα ↦ ?_, κ₁, fun κ κ₀ hκ hκ₀ => ?_⟩
+  · have h₁ : 0 < Cα := one_pos.trans_le hCα
+    positivity
+  obtain ⟨e₀, H⟩ := H κ hκ
+  refine ⟨e₀, fun e he => ?_⟩
+  obtain ⟨S, ⟨hSK, hSe, hSc, hSr⟩, ⟨Z⟩⟩ := H e he
+  have h6 := S.eMc_le
+  refine ⟨by omega, min S.O.c₈ (Real.pi / 2 * S.O.C₁₂), lt_min S.O.c₈_pos (mul_pos (half_pos Real.pi_pos) S.C₁₂_pos), fun D hp₀ hq hqr hq₁ hA b hb f₁ c₁ hc₁ => ?_⟩
+  obtain ⟨T, ⟨Y⟩, ⟨hTf, hTc, hTθ, hTh⟩, hTJ, hTα, hTr⟩ := exists_thresholdStage Z D hp₀ hq hq₁ hA hκ₀ hb (f₁ := f₁) (c₁ := c₁) hc₁
+  have hTK : T.Kτ = W.Kroot := T.Kτ_eq.trans hSr
+  have hcr : 16 * T.cr ≤ 1 := by
+    have h := T.cr_CJ
+    rwa [hTJ, mul_one] at h
+  have hϖ : T.cr / (32 * W.Kroot) ≤ T.cr / 32 := div_le_div_of_nonneg_left T.cr_pos.le (by norm_num) (by linarith only [hKr])
+  obtain ⟨γ₅, hγ₅, H⟩ := T.exists_gamma_stepWorld Y hp₀ hq hqr hq₁
+  refine ⟨T.E₀c, T.cρ, T.f, T.cr / (32 * W.Kroot), γ₅, T.E₀c_pos, ⟨T.cρ_pos, hTc⟩, ⟨T.one_le_f, hTf⟩, ⟨div_le_div_of_nonneg_right (hSc ▸ hTr) hKr₀.le, by linarith only [hϖ, hcr]⟩, hγ₅, fun γ hγ hle C s hs a1 a2 a3 a4
+      a5 a6 ℓr hℓ 𝓕 op s₀ nb => ?_⟩
+  have hM : (C.L + 9) * C.M₂ ≤ C.M := by
+    refine le_trans (Nat.mul_le_mul_right _ ?_) C.L_sq_mul_M₂_le_M
+    rw [a1, pow_two]
+    calc R₀.L + 9 ≤ 2 * R₀.L := by omega
+      _ ≤ R₀.L * R₀.L := Nat.mul_le_mul_right _ (by omega)
+  have hsize : ∀ m (h : C.mT ≤ m), C.size ≤ (C.onTorus m h).size := fun m h =>
+    Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos (Nat.add_le_add_right h C.k))
+  have key := fun m (h : C.mT ≤ m) => H γ hγ hle (C.onTorus m h) s { hs with } a1 a2
+      (by change S.eMc ≤ C.eM₂; omega) hM (a4.trans_le (hsize m h)) (fun i hi =>
+      (a5 i hi).trans (hsize m h)) a6 (ℓr m h) (hℓ m h) (𝓕 m h) op s₀ nb
+  choose hα Φ h1 hrad hmin h2 h3 hop hbox hnb h4 h5 using key
+  rw [hTθ, hTh] at h1
+  rw [hTJ, hTα, hTK] at hrad
+  refine ⟨Φ, fun m h => ⟨h1 m h, hrad m h, ⟨(hmin m h).isSame.trans hSK, (hmin m h).eMc_eq.trans hSe⟩,
+      h2 m h, h3 m h, hop m h, hbox m h, hnb m h, h4 m h⟩,
+      T.stepConsts C s ((T.collection C s (hα C.mT le_rfl)).depth C) S.A.Br, fun n hk m h =>
+      ⟨(h5 m h n hk).1, ?_⟩⟩
+  obtain ⟨𝒲, hc, hN⟩ := (h5 m h n hk).2
+  exact ⟨𝒲, hc.trans (congrArg (fun d => T.stepConsts C s d S.A.Br) (CollectionRadii.depth_onTorus _ C m h)), hN⟩
+
 /-- **The constants on all tori, for every block size** (Core `thm:step-density`): one choice of
 the constants for the systems on all larger tori, for given reference lengths of the coefficients.
 The numbers `op` of the operations and the smallness `s₀` of the boxes, which the histories read
@@ -70,53 +164,16 @@ theorem exists_stepWorld_tori_uniform (G : GaugeGroup N) [CompactSpace G.carrier
         ∃ 𝒲 : StepWorld ((Φ m h).withSeq (.torus (C.onTorus m h).toScales (C.onTorus m h).eM
           (C.onTorus m h).eM_le_mT (Φ m h).R₁ (n + 1) hk)), 𝒲.consts = K ∧
           StepRegionNums 𝒲 hk b := by
-  obtain ⟨R₀, rfl⟩ : ∃ R₀ : SeqDom, R₀.L = L :=
-    ⟨{  L := L
-        L_odd := hLo
-        three_le_L := by omega
-        k := 0
-        mT := 1
-        one_le_mT := le_rfl
-        mM := 0
-        mM_le := zero_le_one
-        R := 1
-        one_le_R := le_rfl
-        Ω := fun j => if j = 0 then univ else ∅
-        Ω_zero := ite_eq_left rfl
-        Ω_succ := fun j => by rw [ite_eq_right (Nat.succ_ne_zero j)]; exact empty_subset _
-        Ω_top := fun j hj => ite_eq_right (by omega)
-        cubes := fun j h1 h2 => absurd h2 (by omega)
-        sep := fun j h1 h2 => absurd h2 (by omega) }, rfl⟩
-  have hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ) := isConnected_iff_connectedSpace.2 inferInstance
-  obtain ⟨W⟩ := exists_groundStage hG hconn hsimple R₀ hL
-  obtain ⟨κ₁, H⟩ := W.exists_actionStage
-  refine ⟨W.r, W.hr, W.K, W.eMc, W.hK, κ₁, fun κ κ₀ hκ hκ₀ => ?_⟩
-  obtain ⟨e₀, H⟩ := H κ hκ
-  refine ⟨e₀, fun e he => ?_⟩
-  obtain ⟨S, ⟨hSK, hSe⟩, ⟨Z⟩⟩ := H e he
-  have h6 := S.eMc_le
-  refine ⟨by omega, min S.O.c₈ (Real.pi / 2 * S.O.C₁₂), lt_min S.O.c₈_pos (mul_pos (half_pos Real.pi_pos) S.C₁₂_pos), fun D hp₀ hq hqr hq₁ hA b hb => ?_⟩
-  obtain ⟨T, ⟨Y⟩⟩ := exists_thresholdStage Z D hp₀ hq hq₁ hA hκ₀ hb
-  obtain ⟨γ₅, hγ₅, H⟩ := T.exists_gamma_stepWorld Y hp₀ hq hqr hq₁
-  refine ⟨T.E₀c, T.cθ, T.ch, γ₅, T.E₀c_pos, T.cθ_pos, T.ch_pos, hγ₅, fun γ hγ hle C s hs a1 a2 a3 a4
-      a5 a6 ℓr hℓ 𝓕 op s₀ nb => ?_⟩
-  have hM : (C.L + 9) * C.M₂ ≤ C.M := by
-    refine le_trans (Nat.mul_le_mul_right _ ?_) C.L_sq_mul_M₂_le_M
-    rw [a1, pow_two]
-    calc R₀.L + 9 ≤ 2 * R₀.L := by omega
-      _ ≤ R₀.L * R₀.L := Nat.mul_le_mul_right _ (by omega)
-  have hsize : ∀ m (h : C.mT ≤ m), C.size ≤ (C.onTorus m h).size := fun m h =>
-    Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos (Nat.add_le_add_right h C.k))
-  have key := fun m (h : C.mT ≤ m) => H γ hγ hle (C.onTorus m h) s { hs with } a1 a2
-      (by change S.eMc ≤ C.eM₂; omega) hM (a4.trans_le (hsize m h)) (fun i hi =>
-      (a5 i hi).trans (hsize m h)) a6 (ℓr m h) (hℓ m h) (𝓕 m h) op s₀ nb
-  choose hα Φ h1 hmin h2 h3 hop hbox hnb h4 h5 using key
-  refine ⟨Φ, fun m h => ⟨h1 m h, ⟨(hmin m h).isSame.trans hSK, (hmin m h).eMc_eq.trans hSe⟩,
-      h2 m h, h3 m h, hop m h, hbox m h, hnb m h, h4 m h⟩,
-      T.stepConsts C s ((T.collection C s (hα C.mT le_rfl)).depth C) S.A.Br, fun n hk m h =>
-      ⟨(h5 m h n hk).1, ?_⟩⟩
-  obtain ⟨𝒲, hc, hN⟩ := (h5 m h n hk).2
-  exact ⟨𝒲, hc.trans (congrArg (fun d => T.stepConsts C s d S.A.Br) (CollectionRadii.depth_onTorus _ C m h)), hN⟩
+  obtain ⟨r, hr, Kₘ, hKₘ, _, eMc, _, Kreg, ϖ₀, _, _, _, κ₁, H⟩ := exists_stepWorld_tori_radii G hG hsimple hL hLo (Q := fun _ _ _ ↦ True) (fun _ _ ↦ Eventually.of_forall fun _ ↦ trivial) (fun _ _ _ _ _ ↦ 0)
+  refine ⟨r, hr, Kₘ, eMc, hKₘ, κ₁, fun κ κ₀ hκ hκ₀ ↦ ?_⟩
+  obtain ⟨e₀, H⟩ := H κ κ₀ hκ hκ₀
+  refine ⟨e₀, fun e he ↦ ?_⟩
+  obtain ⟨he₂, cA, hcA, H⟩ := H e he
+  refine ⟨he₂, cA, hcA, fun D h1 h2 h3 h4 h5 b hb ↦ ?_⟩
+  obtain ⟨E₀c, c, f, ϖ, γ₅, k1, ⟨k2, _⟩, _, _, k4, H⟩ := H D h1 h2 h3 h4 h5 b hb 1 1 one_pos
+  refine ⟨E₀c, c, c, γ₅, k1, k2, k2, k4, fun γ hγ hle C s hs a1 a2 a3 a4 a5 a6 ℓr hℓ 𝓕 op s₀ nb ↦ ?_⟩
+  obtain ⟨Φ, hΦ, K, hK⟩ := H γ hγ hle C s hs a1 a2 a3 a4 a5 a6 ℓr hℓ 𝓕 op s₀ nb
+  exact ⟨Φ, fun m h ↦ ⟨(hΦ m h).1, (hΦ m h).2.2⟩, K, hK⟩
 
 /-- **The constants on all tori**: one choice of the constants for the systems on all larger tori,
 for given reference lengths of the coefficients. The numbers `op` of the operations and the

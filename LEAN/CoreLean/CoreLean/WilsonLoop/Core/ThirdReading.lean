@@ -62,7 +62,7 @@ theorem forSmall_radii_pos (B : OperationBase G) : ForSmallOperations B fun {K _
 
 /-- **One stage and one point of the polydisc** (Core, `def:term-pieces`(iii), `prop:chain-membership`(iii)): a transformation `t` and boundary fields `h`, such that the terms read the third configuration in the gauge `t` near the
 parameters `s`, along the families from the real points, and along an open set of parameters. -/
-theorem forSmall_reading [ConnectedSpace G.carrier] (B : OperationBase G) (Cρ : ℝ) : ∃ (e₁ : OperationConstants G B → ℕ) (ϑc : OperationConstants G B → ℝ), (∀ K, e₁ K = e₁ K.sizeFree) ∧ (∀ K, 0 < ϑc K) ∧ ForSmallOperations B fun {K T _ _ ϖ _ C n} S ↦ T.Cα₁ ≤ Cρ * T.Cα₀ → 32 * K.CJ * ϖ ≤ 1 → e₁ K ≤ K.e → S.HasFirstCentre S.D (ϑc K) → S.HasCentreComponents → S.HasThirdField → S.Φ.IsRegularNear S.t.1 S.hn S.A.readSites S.p.U →
+theorem forSmall_reading [ConnectedSpace G.carrier] (B : OperationBase G) : ∃ (e₁ : OperationConstants G B → ℕ) (ϑc : OperationConstants G B → ℝ), (∀ K, e₁ K = e₁ K.sizeFree) ∧ (∀ K, 0 < ϑc K) ∧ ForSmallOperations B fun {K T _ _ ϖ _ C n} S ↦ T.Cα₁ ≤ K.Cρ * T.Cα₀ → 32 * K.CJ * ϖ ≤ 1 → e₁ K ≤ K.e → S.HasFirstCentre S.D (ϑc K) → S.HasCentreComponents → S.HasThirdField → S.Φ.IsRegularNear S.t.1 S.hn S.A.readSites S.p.U →
     ∀ (g : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (η : ℂ → ScaleForms N C.size) (Wp : ℝ → Config N C.size), S.IsArgumentRotation g η → S.IsPlain (S.v Complex.I).f (fun x ↦ (S.v x).F.pairConfig) S.D Wp → S.IsFreshTerm →
     ∃ (t : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (h : (Fin 3 → (C.pi n S.ℓ.ord_le).Idx → ℂ) → ScaleForms N C.size),
       (∀ᶠ s in 𝓝 S.s, S.Φ.ReadsOldTerms S.t.1 S.hn S.A.readSites (((S.v Complex.I).pieceThird S.D s).gauge t) ∧
@@ -72,7 +72,7 @@ theorem forSmall_reading [ConnectedSpace G.carrier] (B : OperationBase G) (Cρ :
       ∃ O : Set (Fin 3 → (C.pi n S.ℓ.ord_le).Idx → ℂ), IsOpen O ∧ S.s ∈ O ∧ ∀ (F : ScaleForms N C.size) (p : S.t.1.Pending), (fun l ↦ Form1.cast S.Φ.D₀.size_eq_N0 (F l)) ∈ S.Φ.fluct S.t.1.formation → (∀ l μ x, F l μ x ∈ G.lie) →
         S.t.1.ReadsAlong S.Φ.c S.Φ.Sp S.A.readSites O (fun s ↦ ((S.v Complex.I).pieceThird S.D s).gauge t) (fun _ ↦ t * S.rotation g Complex.I) h F p := by
   obtain ⟨κr, hκr, hκrb, e₁, ϑr, he₁, hϑr, hfield⟩ := forSmall_readFields B
-  obtain ⟨ϑf, hϑf, hfamily⟩ := forSmall_thirdFamily B Cρ hκr hκrb
+  obtain ⟨ϑf, hϑf, hfamily⟩ := forSmall_thirdFamily B hκr hκrb
   refine ⟨e₁, fun K ↦ min (ϑr K) (ϑf K), he₁, fun K ↦ lt_min (hϑr K) (hϑf K), ?_⟩
   refine (((((forSmall_thirdAnalytic B).and hfield).and hfamily).and (forSmall_widths B)).and (forSmall_radii_pos B)).mono ?_
   intro K T f c ϖ a C n S ⟨⟨⟨⟨hana, hfld⟩, hfam⟩, ⟨hR24, hRM⟩⟩, ⟨hβ₀, hρ₀⟩⟩ hCρ hϖ he hfc hcomp hthird hUn g η Wp hg hWp hfresh
@@ -145,7 +145,7 @@ theorem forSmall_reading [ConnectedSpace G.carrier] (B : OperationBase G) (Cρ :
     exact (hlc.tendsto (S.s, (y : ℂ) * Complex.I)).eventually h
   have htaG (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : ∀ᶠ q : (Fin 3 → (C.pi (n + 1) S.ℓ.ord_le).Idx → ℂ) × ℂ in 𝓝 (S.s, (y : ℂ) * Complex.I), ∀ x, AnalyticAt ℂ (fun z ↦ (t z x : Matrix (Fin N) (Fin N) ℂ)) q.2 ∧ t q.2 x ∈ G.complexified :=
     (continuous_snd.tendsto (S.s, (y : ℂ) * Complex.I)).eventually ((eventually_all.2 fun x ↦ (hta y hy x).eventually_analyticAt).and (htG y hy)) |>.mono fun q hq x ↦ ⟨hq.1 x, (hq.2 x).1⟩
-  have hreadq := StepFrame.exists_open_readsOldTerms (Φ := S.Φ) (n := n + 1) S.hΦ S.hnum S.hΦ.le_L (t := S.t.1) S.hn (Y₁ := S.A.readSites) (Ω := Ω) hΩ (Y := Y) hY (U := U) hU hUl (hUn.transfer hUτ) (W := W) (F := F) (σ := 1 / 2) (by norm_num) (by norm_num) hβ₀ hρ₀
+  have hreadq := StepFrame.exists_open_readsOldTerms (Φ := S.Φ) (n := n + 1) S.hΦ S.hnum S.hΦ.le_L (t := S.t.1) S.hn (Y₁ := S.A.readSites) (Ω := Ω) hΩ (Y := Y) hY (U := U) hU hUl (hUn.transfer hUτ) (W := W) (F := F) (σ := 3 / 4) (by norm_num) (by norm_num) hβ₀ hρ₀
     (fun y hy ↦ (ha y hy).2.1) (hr.mono fun _ h ↦ h.2.1) (fun y hy ↦ (hW y hy).2.1) (fun y hy ↦ (hW y hy).2.2.1) (e₀ := S.s) (R := R) (fun y hy b hb ↦ ?hRW) (fun y hy μ x ↦ ?hRc) (fun y hy ↦ ?hRa) ?hRr (fun y hy ↦ ?hRb)
   case hRW =>
     have h₁ := (mem_bondsIn.1 hb)
@@ -253,7 +253,7 @@ theorem forSmall_reading [ConnectedSpace G.carrier] (B : OperationBase G) (Cρ :
 
 /-- **The hypotheses of the pieces for an operation** (Core, `prop:chain-membership`(iii), `prop:membership-operation`): for small couplings there is a reading of the third configurations at all stages in `𝒟` and all parameters of the
 polydisc, with which every term with the reading set in `D_*` has the hypotheses of the pieces. -/
-theorem forSmall_readsTermPiece [ConnectedSpace G.carrier] (B : OperationBase G) (Cρ : ℝ) : ∃ (e₁ : OperationConstants G B → ℕ) (ϑc : OperationConstants G B → ℝ), (∀ K, e₁ K = e₁ K.sizeFree) ∧ (∀ K, 0 < ϑc K) ∧ ForSmallOperations B fun {K T _ _ ϖ _ C n} S ↦ T.Cα₁ ≤ Cρ * T.Cα₀ → 32 * K.CJ * ϖ ≤ 1 → e₁ K ≤ K.e → (∀ D ∈ S.𝒟, S.HasFirstCentre D (ϑc K)) →
+theorem forSmall_readsTermPiece [ConnectedSpace G.carrier] (B : OperationBase G) : ∃ (e₁ : OperationConstants G B → ℕ) (ϑc : OperationConstants G B → ℝ), (∀ K, e₁ K = e₁ K.sizeFree) ∧ (∀ K, 0 < ϑc K) ∧ ForSmallOperations B fun {K T _ _ ϖ _ C n} S ↦ T.Cα₁ ≤ K.Cρ * T.Cα₀ → 32 * K.CJ * ϖ ≤ 1 → e₁ K ≤ K.e → (∀ D ∈ S.𝒟, S.HasFirstCentre D (ϑc K)) →
       (∀ (D : S.t.1.label.ChainDomains) (hD : D ∈ S.𝒟) (s : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (hs : s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁)), (S.atStage D hD s hs).HasCentreComponents) → S.HasThirdField → S.Φ.IsRegularNear S.t.1 S.hn S.A.readSites S.p.U →
     ∀ (g : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (η : ℂ → ScaleForms N C.size) (Wp : ℝ → Config N C.size), S.IsArgumentRotation g η → (∀ D ∈ S.𝒟, S.IsPlain (S.v Complex.I).f (fun x ↦ (S.v x).F.pairConfig) D Wp) → S.IsFreshTerm →
     ∃ b : S.A.PieceReading, (∀ x : ℝ, b.member x = S.v x) ∧ ∀ {E₀ Ec₀ : ℕ → ℝ} {κ κc : ℝ},
@@ -261,7 +261,7 @@ theorem forSmall_readsTermPiece [ConnectedSpace G.carrier] (B : OperationBase G)
       ∀ (F : ScaleForms N C.size) (p : S.t.1.Pending), (fun l ↦ Form1.cast S.Φ.D₀.size_eq_N0 (F l)) ∈ S.Φ.fluct S.t.1.formation → (∀ l μ x, F l μ x ∈ G.lie) →
         ∀ τ ∈ S.t.1.action.termIdx S.t.1.label, S.t.1.action.readSupport τ ⊆ S.A.readSites → S.Φ.ReadsTermPiece S.t.1 (S.v Complex.I) b S.Dc F p τ S.hn S.𝒟 (Real.exp K.κ₁) := by
   classical
-  obtain ⟨e₁, ϑc, he₁, hϑc, hread⟩ := forSmall_reading B Cρ
+  obtain ⟨e₁, ϑc, he₁, hϑc, hread⟩ := forSmall_reading B
   refine ⟨e₁, ϑc, he₁, hϑc, ?_⟩
   refine hread.atStages.mono ?_
   intro K T f c ϖ a C n S hst hCρ hϖ he hfc hcomp hthird hUn g η Wp hg hWp hfresh
@@ -280,9 +280,9 @@ theorem forSmall_readsTermPiece [ConnectedSpace G.carrier] (B : OperationBase G)
 
 /-- **The pieces of an operation at an argument** (Core, `prop:chain-membership`(iii), `prop:membership-operation`): for small couplings and a family of an argument with its rotation and its boundary field, there are the points of the chain
 and a reading, with which every term with the reading set in `D_*` has the hypotheses of the pieces at the argument. The gauge field of the argument satisfies the condition (E2) near the sets of these terms. -/
-theorem forSmall_operation_reads [ConnectedSpace G.carrier] (B : OperationBase G) (hodd : Odd B.L) (hβ : B.βd = 1 / 2) (Cρ : ℝ) :
+theorem forSmall_operation_reads [ConnectedSpace G.carrier] (B : OperationBase G) (hodd : Odd B.L) (hβ : B.βd = 1 / 2) :
     ∃ (w₀ m₀ : ℕ) (ε₀ ϱ₀ : ℝ) (b₀ : OperationConstants G B → ℝ) (e₀ : OperationConstants G B → ℝ → ℕ) (Cr : OperationConstants G B → ℝ) (Cs : OperationConstants G B → ℝ → ℝ), 0 < ε₀ ∧ (∀ K, 0 < b₀ K) ∧ ∀ K : OperationConstants G B, K.AreWalkNumbers w₀ → m₀ ≤ K.eMc → K.nb.ε ≤ ε₀ → K.nb.η ≤ ε₀ * K.nb.ε → ϱ₀ ≤ K.nb.ϱ → K.cb ≤ b₀ K.boundaryFree →
-    ∀ Cb : ℝ, Cr K.sizeFree ≤ Cb → e₀ K.sizeFree Cb ≤ K.e → Cs K.sourceFree Cb ≤ K.m.C₂₈ → Cs K.sourceFree Cb ≤ K.m.C₄₀ → Cs K.sourceFree Cb ≤ K.Cς → ∃ f₀ c₀ a₀ : ℝ, 1 ≤ f₀ ∧ 0 < c₀ ∧ 0 < a₀ ∧ ∀ aₛ : ℝ, 0 < aₛ → aₛ ≤ a₀ → ∀ (T : ThresholdData) (f c ϖ : ℝ), f₀ ≤ f → 0 < c → c ≤ c₀ → 0 < ϖ → 32 * K.CJ * ϖ ≤ 1 → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ Cρ * T.Cα₀ →
+    ∀ Cb : ℝ, Cr K.sizeFree ≤ Cb → e₀ K.sizeFree Cb ≤ K.e → Cs K.sourceFree Cb ≤ K.m.C₂₈ → Cs K.sourceFree Cb ≤ K.m.C₄₀ → Cs K.sourceFree Cb ≤ K.Cς → ∃ f₀ c₀ a₀ : ℝ, 1 ≤ f₀ ∧ 0 < c₀ ∧ 0 < a₀ ∧ ∀ aₛ : ℝ, 0 < aₛ → aₛ ≤ a₀ → ∀ (T : ThresholdData) (f c ϖ : ℝ), f₀ ≤ f → 0 < c → c ≤ c₀ → 0 < ϖ → 32 * K.CJ * ϖ ≤ 1 → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ K.Cρ * T.Cα₀ →
       ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n), S.aStar = aₛ → ∀ (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
         (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom), S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz → 𝒟.Nonempty → S.IsFreshTerm → S.Φ.IsRegularNear S.t.1 S.hn S.A.readSites p.U →
         ∀ (g : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (η : ℂ → ScaleForms N C.size) (Wp : ℝ → Config N C.size), S.IsArgumentRotation g η → (∀ D ∈ 𝒟, S.IsPlain fc (fun x ↦ (Pz x).Ub.cast S.Φ.D₀.size_eq_N0.symm) D Wp) →
@@ -292,7 +292,7 @@ theorem forSmall_operation_reads [ConnectedSpace G.carrier] (B : OperationBase G
             ∀ (F : ScaleForms N C.size) (q : S.t.1.Pending), (fun l ↦ Form1.cast S.Φ.D₀.size_eq_N0 (F l)) ∈ S.Φ.fluct S.t.1.formation → (∀ l μ x, F l μ x ∈ G.lie) →
               ∀ τ ∈ S.t.1.action.termIdx S.t.1.label, S.t.1.action.readSupport τ ⊆ S.A.readSites → S.Φ.ReadsTermPiece S.t.1 (v Complex.I) b S.Dc F q τ S.hn 𝒟 (Real.exp K.κ₁) := by
   classical
-  obtain ⟨e₁, ϑc, he₁, hϑc, hpiece⟩ := forSmall_readsTermPiece B Cρ
+  obtain ⟨e₁, ϑc, he₁, hϑc, hpiece⟩ := forSmall_readsTermPiece B
   obtain ⟨cv, hcv, hav⟩ := Label.AreSmallOld.exists_fieldAverage_eq_complexAverages (G := G) B.hr B.L
   obtain ⟨m₃, e₃', ε₃, ϱ₃, A₃, KΛ, hε₃, -, -, H₃⟩ := forSmall_linkBases B (ϑ := fun K ↦ min (ϑc K) cv) fun K ↦ lt_min (hϑc K) hcv
   obtain ⟨Cr₄, H₄⟩ := forSmall_firstBoxes B (ϑ := ϑc) hϑc
@@ -300,7 +300,7 @@ theorem forSmall_operation_reads [ConnectedSpace G.carrier] (B : OperationBase G
   obtain ⟨m₆, e₆, ε₆, ϱ₆, Cr₆, hε₆, H₆⟩ := forSmall_secondLinkCentre B (ϑ := ϑc) hϑc
   obtain ⟨m₇, H₇⟩ := forSmall_averages_operationBackground B
   obtain ⟨m₁, ε₁, b₀, ϑ, hε₁, hb₀, hϑ, H₁⟩ := hpiece.exists_bound
-  obtain ⟨w₀, m₂, ε₂, ϱ₀, b₂, e₀, Cr, Cs, hε₂, hb₂, H₂⟩ := forSmall_operationFamily B hodd hβ hϑ Cρ
+  obtain ⟨w₀, m₂, ε₂, ϱ₀, b₂, e₀, Cr, Cs, hε₂, hb₂, H₂⟩ := forSmall_operationFamily B hodd hβ hϑ
   refine ⟨w₀, max (max m₇ (max m₅ m₆)) (max m₃ (max m₁ m₂)), min ε₆ (min ε₃ (min ε₁ ε₂)), max ϱ₆ (max ϱ₃ ϱ₀), fun K ↦ min (b₀ K) (b₂ K), fun K Cb ↦ max e₆ (max e₃' (max (e₀ K Cb) (e₁ K))), fun K ↦ max (max (Cr₅ K) (Cr₆ K)) (max (Cr K) (max (Cr₄ K) 1)), Cs, lt_min hε₆ (lt_min hε₃ (lt_min hε₁ hε₂)), fun K ↦ lt_min (hb₀ K) (hb₂ K), fun K hw hm₇ hε₅ hη₅ hϱ₅ hb Cb hCb₅ hee₅ hC₂₈ hC₄₀ hCς ↦ ?_⟩
   have hm₅ : max (max m₅ m₆) (max m₃ (max m₁ m₂)) ≤ K.eMc := (max_le_max (le_max_right m₇ (max m₅ m₆)) le_rfl).trans hm₇
   have hm' : max m₃ (max m₁ m₂) ≤ K.eMc := (le_max_right _ _).trans hm₅

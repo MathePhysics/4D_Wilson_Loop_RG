@@ -120,7 +120,7 @@ theorem forSmall_outerFamily (B : OperationBase G) {κ κr : OperationConstants 
       (∀ x ∈ S.A.outerReadingSet, ∃ b ∈ G.complexified, ∃ e ∈ G.lieC, ‖(b : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ d x ∧ ‖e‖ ≤ d x ∧ g x = b * expU (Complex.I • e) * v x) ∧
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.outerReadingSet, (∃ b ∈ G.complexified, ‖(b : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ d x ∧ u (y * Complex.I) x = b * k₂ (y * Complex.I) x) ∧
         ∃ e ∈ G.lieC, ‖e‖ ≤ d x ∧ k₂ (y * Complex.I) x = expU (Complex.I • e) * v x) ∧
-      ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.outerReadingSet, S.IsNearArgument (κr K) (y * Complex.I) x (g x * (u (y * Complex.I) x)⁻¹) := by
+      ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.outerReadingSet, S.IsNearSite (κr K) (y * Complex.I) x (g x * (u (y * Complex.I) x)⁻¹) := by
   obtain ⟨δ, C₀, Cm, Cd, A₀, c₀, ϱ, rF, Am, Bm, Kg, hδ, hC₀, hCm, hCd, hA₀, hc₀, hrF, hAm, hBm, hKg, H⟩ := MinimiserConstants.IsMinimalOrbit.exists_outerFamilyOn (hr := B.hr) (hG := B.hG) (Kd := B.Kd) B.hKₘ B.moved B.hL
   obtain ⟨Q, hQ⟩ : ∃ Q : OuterConstants, Q = ⟨δ, C₀, Cm, Cd, A₀, c₀, ϱ, rF, Am, Bm, Kg, hδ, hC₀, hCm, hCd, hA₀, hc₀, hrF, hAm, hBm, hKg⟩ := ⟨_, rfl⟩
   obtain ⟨ϑ, hϑ, hnum⟩ := forSmall_outerNumbers B Q
@@ -420,14 +420,14 @@ theorem forSmall_outerFamily (B : OperationBase G) {κ κr : OperationConstants 
   · -- the comparison with the gauge of the argument
     obtain ⟨b, -, hb', e⟩ := (hf y hy).2.1 x hx
     obtain ⟨hk, ho, hi⟩ := hvn y hy x hx
-    obtain ⟨hr₀, hr₁⟩ := hdat.1 x
+    obtain ⟨hr₀, hr₁⟩ : 0 < S.siteRoom x ∧ S.siteRoom x ≤ 1 := siteRoom_pos (S := S) (x := x) (hdat.1 x)
     obtain ⟨h₁, h₂⟩ := rη' x hx
     have hκg₃ : 2 ^ 13 * κg K ≤ κr K := by linarith only [(hκg K).trans_le (min_le_right _ _), min_le_left (κr K) 1]
     have hκg₄ : κg K ≤ 1 / 2 ^ 13 := by linarith only [(hκg K).trans_le (min_le_right _ _), min_le_right (κr K) 1]
-    obtain ⟨ε, hε⟩ : ∃ ε, ε = κg K * S.room x := ⟨_, rfl⟩
+    obtain ⟨ε, hε⟩ : ∃ ε, ε = κg K * S.siteRoom x := ⟨_, rfl⟩
     have hε₀ : 0 ≤ ε := by rw [hε]; exact mul_nonneg (hκg₀ K).le hr₀.le
     have hε₁ : ε ≤ 1 / 2 ^ 13 := by rw [hε]; exact (mul_le_of_le_one_right (hκg₀ K).le hr₁).trans hκg₄
-    have hε₂ : 8 * (258 * ε) ≤ κr K * S.room x := by
+    have hε₂ : 8 * (258 * ε) ≤ κr K * S.siteRoom x := by
       have h := mul_le_mul_of_nonneg_right hκg₃ hr₀.le
       rw [mul_assoc, ← hε] at h
       linarith only [h, hε₀]
@@ -436,7 +436,7 @@ theorem forSmall_outerFamily (B : OperationBase G) {κ κr : OperationConstants 
     have hb₂ : AnchorBound b (258 * ε) := ⟨hb₁.trans (by linarith only [hε₀]), (Units.norm_inv_sub_one_le_two_mul b hb₁ (by linarith only [hε₁])).trans_eq (by ring)⟩
     have hε₃ : ε ≤ 258 * ε := by linarith only [hε₀]
     have hε₄ : 258 * ε ≤ 1 / 16 := by linarith only [hε₁]
-    refine ⟨fun h ↦ ?_, fun h ↦ ?_, fun o ho' hx' ↦ ?_⟩
+    refine IsNearSite.of_siteRoom (S := S) (x := x) hx (fun h ↦ ?_) (fun h ↦ ?_) fun o ho' hx' ↦ ?_
     · rw [e]
       exact (GaugeGroup.NearGroup.of_factor (hUg x) hb₂ hk ((ho h).mono hε₃) hε₄).mono hε₂
     · have h' : G.NearGroup ((L.k₂ (y * Complex.I) x)⁻¹ * 1) (258 * ε) := by rw [mul_one]; exact (hi h).mono hε₃

@@ -224,7 +224,7 @@ theorem forSmall_outerGaugeNear (B : OperationBase G) {κ : OperationConstants G
 
 /-- **The transformation of the second link in the components** (Core, `prop:second-configuration`, `eq:rotation-bound`): `k₂` differs from a transformation with values in `G` by a multiple of `Mς`, which is small against the room of the rotations at the sites of the reading set in the components. -/
 theorem forSmall_outerGaugeRegion (B : OperationBase G) {κr : OperationConstants G B → ℝ} (hκr : ∀ K, 0 < κr K) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ L : S.SecondLink,
-    ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.outerReadingSet, x ∈ S.ξ.region → G.NearGroup (L.k₂ (y * Complex.I) x)⁻¹ (κr K * S.room x) := by
+    ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.outerReadingSet, x ∈ S.ξ.region → G.NearGroup (L.k₂ (y * Complex.I) x)⁻¹ (κr K * S.siteRoom x) := by
   choose D hD hbd using fun K : OperationConstants G B ↦ Label.AreSmallOld.exists_secondOutput_bounds (G := G) (Cfl := K.m.Cfl) (Cl := K.m.Cl) (C₂₈ := K.m.C₂₈) (cg := K.m.cg) (F := K.ν.boundFactor B.L K.m.Cfl) K.hcol.nonneg K.hlink.nonneg K.hm.2.2 K.hm.1 (FlowNumbers.boundFactor_nonneg K.hcol.nonneg)
   obtain ⟨P, hP⟩ : ∃ P : OperationConstants G B → ℝ, ∀ K, P K = D K * ((B.L : ℝ) ^ K.e * K.Cς) + 1 := ⟨_, fun _ ↦ rfl⟩
   have hP₀ (K : OperationConstants G B) : 0 < P K := by
@@ -266,9 +266,9 @@ theorem forSmall_outerGaugeRegion (B : OperationBase G) {κr : OperationConstant
   rw [← hq] at e
   have hwn := hw.trans hm
   have hwi := Units.norm_inv_sub_one_le_two_mul w hwn hm₁
-  have hr : 2 * (P K * S.Φ.ρ.ρ₀ n) ≤ κr K * S.room x := by
+  have hr : 2 * (P K * S.Φ.ρ.ρ₀ n) ≤ κr K * S.siteRoom x := by
     have h := mul_le_mul_of_nonneg_left (hroom x hx hxr) (mul_pos two_pos (hP₀ K)).le
-    have h' : 2 * P K * (κr K / (2 * P K) * S.room x) = κr K * S.room x := by field_simp [(hP₀ K).ne']
+    have h' : 2 * P K * (κr K / (2 * P K) * S.siteRoom x) = κr K * S.siteRoom x := by field_simp [(hP₀ K).ne']
     linarith only [h, h']
   refine ⟨q⁻¹, inv_mem hqG, ?_, ?_⟩
   · have e₁ : (L.k₂ (y * Complex.I) x)⁻¹ * q⁻¹⁻¹ = q⁻¹ * w⁻¹ * q⁻¹⁻¹ := by rw [e, mul_inv_rev]

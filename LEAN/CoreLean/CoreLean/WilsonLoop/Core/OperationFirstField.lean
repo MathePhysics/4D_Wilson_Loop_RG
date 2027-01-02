@@ -81,9 +81,9 @@ theorem exists_forall_mul_exp_le (A : ℝ) {δ b : ℝ} (hδ : 0 < δ) (hb : 0 <
 /-- **The first field over the pairs of an argument** (Core, `prop:membership-operation`, its first field; `prop:parameter-field`(iii), (vii), `lem:boundary-field-first`): for small couplings the field `𝐇₃` is defined in the frame of every pair of the argument with the radii `θρ` or `ρ⁺`, for all parameters of the pieces, and its constraint field is
 small for every factor up to `b₀`. The field has its values in `𝔤^c`, on every bond it is at most a multiple of `ρ_{1,n}/a₀`, with a factor which depends on the numbers before `C₂₈` and `C_ς` only, and near the boundary of `Y₃` it satisfies `eq:boundary-field-condition` with the constant `c_∂`. The families of the operators have the Hölder exponent `1/2`, which is that of the pairs (Core, `β_d`).
 The numbers `A₀` are those of `lem:argument-admissible`(ii). The constant `C_b` is chosen before the block size `M`, which is large against it (Core, `eq:boundary-constants`). -/
-theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) (b₀ : OperationConstants G B → ℝ) (Cρ : ℝ) :
+theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) (b₀ : OperationConstants G B → ℝ) :
     ∃ (w₀ : ℕ) (e₀ : OperationConstants G B → ℝ → ℕ) (Cr : OperationConstants G B → ℝ) (Ch : OperationConstants G B → ℝ → ℝ), ∀ K : OperationConstants G B, K.AreWalkNumbers w₀ → ∀ Cb : ℝ, Cr K.sizeFree ≤ Cb → e₀ K.sizeFree Cb ≤ K.e →
-      ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ Cρ * T.Cα₀ →
+      ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ K.Cρ * T.Cα₀ →
         ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n) (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
           (q : PairSize) (p : PairData S.Φ.D₀.toSeqDom N) (Fp : BaseForms N S.Φ.D₀.toSeqDom), S.IsMember q Cb 𝒟 Yp fc p Fp →
           ∀ D ∈ 𝒟, ∀ s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁),
@@ -106,7 +106,7 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
       h₂ t α γ₀ (ht.trans (min_le_right _ _)) (hα.trans (min_le_right _ _)) (hγ.trans (min_le_right _ _))⟩⟩
   choose c₂ hc₂ H₂ using HS
   -- the block size against the boundary field
-  have HM (K : OperationConstants G B) (Cb : ℝ) := exists_forall_mul_exp_le (C₃₆ K K.Wc.C₁₉ (K.Wc.δ / 4) * Real.exp (112 * K.κ₁) * Cb * Cρ) (δ := K.Wc.δ / 4 / 2) (b := K.cb) (by linarith only [K.Wc.δ_pos]) K.hcb
+  have HM (K : OperationConstants G B) (Cb : ℝ) := exists_forall_mul_exp_le (C₃₆ K K.Wc.C₁₉ (K.Wc.δ / 4) * Real.exp (112 * K.κ₁) * Cb * K.Cρ) (δ := K.Wc.δ / 4 / 2) (b := K.cb) (by linarith only [K.Wc.δ_pos]) K.hcb
   choose M₀ hM₀' using HM
   refine ⟨A₀.m₁ + 4, fun K Cb ↦ max ⌈16 / K.Wc.δ⌉₊ ⌈M₀ K Cb⌉₊, fun K ↦ max (2 * K.Cα) (2 * C₃ K), fun K Cb ↦ K.Wc.C₁₉ * (8 * summationC1 B.L (1 / 2) (K.Wc.δ / 4 / 2)) * (Real.exp (112 * K.κ₁) * (6400 * K.B₈ * ((B.L : ℝ) ^ K.e) ^ 7 * Cb)), fun K hW Cb hCb he' T f c ϖ hf hϖ h₁ h₂ h₃ h₄' ↦ ?_⟩
   have he : ⌈16 / K.Wc.δ⌉₊ ≤ K.e := (le_max_left _ _).trans he'
@@ -371,11 +371,11 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
     rw [← hi, hsup.new.C₁₉_eq, hsup.new.θ_eq, S.hκ, hCM, hε]
     -- the radii of the layers
     have h₆ := hv.quarter_pow_mul_le hin'
-    have h₇ : S.Φ.ρ.ρ₁ n ≤ Cρ * S.Φ.ρ.ρ₀ n := by
+    have h₇ : S.Φ.ρ.ρ₁ n ≤ K.Cρ * S.Φ.ρ.ρ₀ n := by
       rw [S.hρ]
-      change a.α₁ (min n C.k) / f ≤ Cρ * (a.α₀ (min n C.k) / f)
+      change a.α₁ (min n C.k) / f ≤ K.Cρ * (a.α₀ (min n C.k) / f)
       rw [← mul_div_assoc]
-      exact div_le_div_of_nonneg_right (hrat Cρ h₄' _ (min_le_right _ _)) hf₀.le
+      exact div_le_div_of_nonneg_right (hrat K.Cρ h₄' _ (min_le_right _ _)) hf₀.le
     have h₈ := hM₀' K.sizeFree Cb M (by
       have h₉ : (K.e : ℝ) ≤ M := by rw [hM]; exact_mod_cast (Nat.lt_pow_self ((by norm_num : 1 < 28).trans_le B.hL)).le
       exact (Nat.le_ceil _).trans ((Nat.cast_le.2 ((le_max_right _ _).trans he')).trans h₉))
@@ -383,14 +383,14 @@ theorem forSmall_firstField [ConnectedSpace G.carrier] (B : OperationBase G) (h�
     have hΞ₀ : 0 ≤ Ξ := by
       rw [hΞ]
       exact mul_nonneg (mul_nonneg (mul_nonneg (hC₃₆ K.sizeFree _ _ K.Wc.C₁₉_nonneg) (Real.exp_pos _).le) (pow_pos hM₀ 7).le) hCb₀.le
-    have hΞ₁ : Ξ * Cρ ≤ K.cb := by
+    have hΞ₁ : Ξ * K.Cρ ≤ K.cb := by
       refine le_trans (le_of_eq ?_) h₈
       rw [hΞ, sub_eq_add_neg, Real.exp_add]
-      change _ = C₃₆ K.sizeFree K.Wc.C₁₉ (K.Wc.δ / 4) * Real.exp (112 * K.κ₁) * Cb * Cρ * Real.exp (-(K.Wc.δ / 4 / 2 * M)) * M ^ 7
+      change _ = C₃₆ K.sizeFree K.Wc.C₁₉ (K.Wc.δ / 4) * Real.exp (112 * K.κ₁) * Cb * K.Cρ * Real.exp (-(K.Wc.δ / 4 / 2 * M)) * M ^ 7
       ring
     calc C₃₆ K.sizeFree K.Wc.C₁₉ (K.Wc.δ / 4) * Real.exp (112 * K.κ₁ - K.Wc.δ / 4 / 2 * M) * M ^ 7 * (Cb * S.Φ.ρ.ρ₁ n) * (1 / 4) ^ (n - i) = Ξ * S.Φ.ρ.ρ₁ n * (1 / 4) ^ (n - i) := by rw [hΞ]; ring
-      _ ≤ Ξ * (Cρ * S.Φ.ρ.ρ₀ n) * (1 / 4) ^ (n - i) := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₇ hΞ₀) (by positivity)
-      _ = Ξ * Cρ * ((1 / 4) ^ (n - i) * S.Φ.ρ.ρ₀ n) := by ring
+      _ ≤ Ξ * (K.Cρ * S.Φ.ρ.ρ₀ n) * (1 / 4) ^ (n - i) := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₇ hΞ₀) (by positivity)
+      _ = Ξ * K.Cρ * ((1 / 4) ^ (n - i) * S.Φ.ρ.ρ₀ n) := by ring
       _ ≤ K.cb * ((1 / 4) ^ (n - i) * S.Φ.ρ.ρ₀ n) := mul_le_mul_of_nonneg_right hΞ₁ (mul_nonneg (by positivity) (hv.ρ₀_nonneg n))
       _ ≤ K.cb * (2⁻¹ ^ (n - i) * S.Φ.ρ.ρ₀ i) := mul_le_mul_of_nonneg_left h₆ K.hcb.le
 

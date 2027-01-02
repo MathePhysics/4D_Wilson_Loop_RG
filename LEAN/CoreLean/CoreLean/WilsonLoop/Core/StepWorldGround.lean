@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.DomainChangeClasses
 public import CoreLean.WilsonLoop.Core.StepClassHolds
 public import CoreLean.WilsonLoop.Core.BoundaryMove
 public import CoreLean.WilsonLoop.Core.DensityStepRegular
+public import CoreLean.WilsonLoop.Core.MinimiserRegime
 public import CoreLean.WilsonLoop.Core.MinimiserRoots
 public import CoreLean.WilsonLoop.Core.OldTestsExistence
 
@@ -114,14 +115,14 @@ structure GroundStage {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpac
   mF : ℕ
   RW_eq : F.RW = 33 * R₀.L
   RX_eq : F.RX = 32 * R₀.L
-  β_eq : F.β = 1 / 4
+  β_eq : F.β = 1 / 2
   ccube_le : F.ccube ≤ 1 / 256
   F_e : F.e = F.m' + 2
   walk_low : (StepGrid.exists_walksCorr hG G.isClosed_mats conn R₀ h28 P₀ rM F.β F.β_pos F.β_lt F.RW F.hRW).choose ≤ F.m'
   walk_mw : (StepGrid.exists_walksCorr hG G.isClosed_mats conn R₀ h28 P₀ rM F.β F.β_pos F.β_lt F.RW F.hRW).choose_spec.choose ≤ mF
   walk_c : F.ccube ≤ (StepGrid.exists_walksCorr hG G.isClosed_mats conn R₀ h28 P₀ rM F.β F.β_pos F.β_lt F.RW F.hRW).choose_spec.choose_spec.choose
   source_c : F.ccube ≤ (WalkFamilies.FluctStep.exists_stepSource G hG G.isClosed_mats R₀ h28 rM rM_pos).choose
-  size : IsWalkSize hG R₀ P₀ rM (33 * R₀.L) (1 / 4) F C₁₇ 0 mF
+  size : IsWalkSize hG R₀ P₀ rM (33 * R₀.L) (1 / 2) F C₁₇ 0 mF
   second : ∃ X c : ℝ, 0 < c ∧ ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k →
       10 * S.L ^ S.mM < S.L ^ S.mT → 27 ≤ S.R → S.Ω (n + 2) = ∅ → X ≤ (S.L : ℝ) ^ S.mM →
     ∀ (hmw' : mF ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mF) (ΩD : Set (Tor (ellT S.L S.mT))),
@@ -138,7 +139,7 @@ structure GroundStage {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpac
   (a₆ b C₁₈ εBF crl cΓ cs γ₀ : ℝ)
   ν : SettingNumbers
   q : ℕ
-  actGood : Fa.IsGood R₀.L (1 / 4) (jacFactorConst.{0, 0} hG R₀ h28)
+  actGood : Fa.IsGood R₀.L (1 / 2) (jacFactorConst.{0, 0} hG R₀ h28)
   cGam_le : Fa.cGam ≤ polymerConst hG conn hr R₀ h28 P₀ good one_le_hS gridGood
   cGam_F : Fa.cGam' ≤ F.cE
   a₆_pos : 0 < a₆
@@ -153,7 +154,7 @@ structure GroundStage {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpac
   cΓ_pos : 0 < cΓ
   cs_pos : 0 < cs
   γ₀_pos : 0 < γ₀
-  ν_β : ν.βd = 1 / 4
+  ν_β : ν.βd = 1 / 2
   βd_le : ν.βd ≤ P₀.βb
   ν_ϱ : ν.layer.ϱb = P₀.ϱ
   ν_pairs : ∀ (Br κ : ℝ), 1 ≤ Br → 1 ≤ 2 ^ (10 : ℕ) * κ → ∃ A : PairSettingNumbers P₀, A.βd = ν.βd ∧ A.Br = Br ∧ A.layer = ν.layer ∧ A.block = ν.block ∧ A.mc = ν.mc ∧ A.κ₁ = 2 ^ (10 : ℕ) * κ
@@ -198,9 +199,12 @@ structure GroundStage {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpac
     ∃ ch₀ c₂ : ℝ, 0 < ch₀ ∧ 0 < c₂ ∧ ∀ {ch : ℝ}, 0 < ch → ch ≤ ch₀ → ∃ γ₅ : ℝ, 0 < γ₅ ∧ γ₅ < 1 ∧ ∀ (γ : ℝ) (hγ : 0 < γ), γ ≤ γ₅ → UncutTermsHold.{0, 0} hG K eMc Cu cu D Fa e mF γF CD κ K₂ Cr cR β ch c₂ γ hγ
 
 /-- **The constants which depend on `L` and `G` only exist.** They are chosen in this order: the numbers of the grid and of the boxes, the radius `r_M`, the numbers of the walks, those of the activities and of the
-minimiser, the tests, the block size `m_F` of the walks of the activities, and the numbers of the pair settings. -/
+minimiser, the tests, the block size `m_F` of the walks of the activities, and the numbers of the pair settings. The constants of the minimiser have any given property `Q` which holds for all of them beyond some thresholds
+(Core, the proof of `thm:minimiser`, "Constants"), and the block size `M_c` lies above a given one, which may depend on the constants of the minimiser. The constant of the roots is at least `N`. -/
 theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (conn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (simple : G.IsSimple)
-    (R₀ : SeqDom) (L49 : 49 ≤ R₀.L) : Nonempty (GroundStage hG conn simple R₀ L49) := by
+    (R₀ : SeqDom) (L49 : 49 ≤ R₀.L) {Q : ∀ r : ℝ, G.IsLogRadius r → MinimiserConstants G r R₀.L → Prop} (hQ : ∀ (r : ℝ) (hr : G.IsLogRadius r), ∀ᶠ K in MinimiserConstants.orbitRegime R₀.L hr hG, Q r hr K)
+    (m₀ : ∀ (r : ℝ) (hr : G.IsLogRadius r) (K : MinimiserConstants G r R₀.L), K.IsMinimalOrbit hr hG → Q r hr K → ℕ) :
+    ∃ (W : GroundStage hG conn simple R₀ L49) (h : Q W.r W.hr W.K), m₀ W.r W.hr W.K W.hK h ≤ W.eMc ∧ (N : ℝ) ≤ W.Kroot := by
   have hGc := G.isClosed_mats
   have h28 : 28 ≤ R₀.L := (by norm_num : 28 ≤ 49).trans L49
   have h33 : 33 ≤ R₀.L := (by norm_num : 33 ≤ 49).trans L49
@@ -221,7 +225,7 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
   let ref : RefNumbers := ⟨a, b, c, d, e⟩
   -- the radius `r_M`
   obtain ⟨rM, hrM, hrG, HS⟩ := small_field_step G hG hGc conn (simple.simpleLie hG) R₀ L49 P₀ hP₀ hh hPG
-    ref ha hb' hc hCt hCs hPol (1 / 4) (by norm_num) (by rw [hβb]; norm_num)
+    ref ha hb' hc hCt hCs hPol (1 / 2) (by norm_num) hβb.ge
   obtain ⟨r, hr, hrM_eq⟩ : ∃ r : ℝ, G.IsLogRadius r ∧ rM = avgHoloRadius r R₀.L := by
     obtain ⟨r', hr', h⟩ := hrG
     have hLr : (Lr (hS R₀) : ℝ) = R₀.L := by have := SequenceAverages.L_eq (S := R₀); rw [Lr, ← this]
@@ -231,12 +235,12 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
     rw [avgHoloRadius, mul_div_assoc, div_self hL0'.ne', mul_one]
   -- the walks
   obtain ⟨c₁, -, mP, hc₁, -, HP⟩ := exists_gamma_stepParts G hG hGc conn R₀ h33 rM hrM
-  obtain ⟨ml, mwY, cY, hcY, hWC⟩ : ∃ (ml mwY : ℕ) (cY : ℝ), 0 < cY ∧ ∀ (F : WalkNums), F.β = 1 / 4 → F.RW = 33 * R₀.L →
+  obtain ⟨ml, mwY, cY, hcY, hWC⟩ : ∃ (ml mwY : ℕ) (cY : ℝ), 0 < cY ∧ ∀ (F : WalkNums), F.β = 1 / 2 → F.RW = 33 * R₀.L →
       (StepGrid.exists_walksCorr hG G.isClosed_mats conn R₀ h28 P₀ rM F.β F.β_pos F.β_lt F.RW F.hRW).choose = ml ∧
       (StepGrid.exists_walksCorr hG G.isClosed_mats conn R₀ h28 P₀ rM F.β F.β_pos F.β_lt F.RW F.hRW).choose_spec.choose = mwY ∧
       (StepGrid.exists_walksCorr hG G.isClosed_mats conn R₀ h28 P₀ rM F.β F.β_pos F.β_lt F.RW F.hRW).choose_spec.choose_spec.choose = cY := by
-    have X := StepGrid.exists_walksCorr hG G.isClosed_mats conn R₀ h28 P₀ rM (1 / 4) (by norm_num) (by norm_num) (33 * R₀.L) (by omega)
-    have key : ∀ (β : ℝ) (h1 : 0 < β) (h2 : β < 1) (RW : ℕ) (h3 : 2 ≤ RW), β = 1 / 4 → RW = 33 * R₀.L →
+    have X := StepGrid.exists_walksCorr hG G.isClosed_mats conn R₀ h28 P₀ rM (1 / 2) (by norm_num) (by norm_num) (33 * R₀.L) (by omega)
+    have key : ∀ (β : ℝ) (h1 : 0 < β) (h2 : β < 1) (RW : ℕ) (h3 : 2 ≤ RW), β = 1 / 2 → RW = 33 * R₀.L →
         (StepGrid.exists_walksCorr hG G.isClosed_mats conn R₀ h28 P₀ rM β h1 h2 RW h3).choose = X.choose ∧
         (StepGrid.exists_walksCorr hG G.isClosed_mats conn R₀ h28 P₀ rM β h1 h2 RW h3).choose_spec.choose = X.choose_spec.choose ∧
         (StepGrid.exists_walksCorr hG G.isClosed_mats conn R₀ h28 P₀ rM β h1 h2 RW h3).choose_spec.choose_spec.choose = X.choose_spec.choose_spec.choose := by
@@ -244,7 +248,7 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
       exact ⟨rfl, rfl, rfl⟩
     exact ⟨X.choose, X.choose_spec.choose, X.choose_spec.choose_spec.choose, X.choose_spec.choose_spec.choose_spec.1, fun F e1 e2 => key F.β F.β_pos F.β_lt F.RW F.hRW e1 e2⟩
   have hsrc := (WalkFamilies.FluctStep.exists_stepSource G hG G.isClosed_mats R₀ h28 rM hrM).choose_spec.choose_spec.choose_spec.1
-  obtain ⟨F, C₁₇, mw₀, f1, f2, f3, f4, f5, f6, -, HW⟩ := exists_walkSize G hG hGc conn R₀ h33 P₀ hP₀ hrM (β := 1 / 4) (by norm_num) (by norm_num) (by rw [hβb]; norm_num)
+  obtain ⟨F, C₁₇, mw₀, f1, f2, f3, f4, f5, f6, -, HW⟩ := exists_walkSize G hG hGc conn R₀ h33 P₀ hP₀ hrM (β := 1 / 2) (by norm_num) (by norm_num) hβb.ge
     (lt_min (lt_min hc₁ hcY) (lt_min hsrc (by norm_num : (0 : ℝ) < 1 / 256))) ml 0
   obtain ⟨g1, g2, g3⟩ := hWC F f3 f1
   -- the activities and the minimiser
@@ -253,12 +257,14 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
   obtain ⟨e3, R3, HLP⟩ := MinimiserConstants.exists_isLayerPlaqConstants hr hG R₀.L
   obtain ⟨mU, HU⟩ := exists_gamma_uncutTerms.{0, 0} hr hG R₀.L L49 R₀.L_odd
   obtain ⟨c5', B2', mW, hc5', hB2', HWt⟩ := exists_weightHolds hr hG R₀.L h28 R₀.L_odd
+  obtain ⟨T₀, hT₀⟩ := MinimiserConstants.eventually_orbitRegime_iff.1 (hQ r hr)
   obtain ⟨eM₁, R₂, ā, Bo, k1, k2, hā, HK⟩ := exists_isMinimalOrbit_of_orbitBound hr hG R₀.three_le_L
-      (e1 + e2 + e3) (R1 + R2 + R3)
+      (e1 + e2 + e3 + T₀.e₀) (R1 + R2 + R3 + T₀.R₀)
   have hpol : 0 < polymerConst hG conn hr R₀ h28 P₀ hP₀ hh hPG := polymerConst_pos hG conn hr R₀ h28 P₀ hP₀ hh hPG
   obtain ⟨Fa, cA, CA, a₆, b, C₁₈, aV0, aV1, B₃, εBF, RW₀, hFa, ha₆, hb, hC₁₈, haV1, hB₃, hεBF, hOB, hSD, hFE, HS⟩ :=
-    HS (min (polymerConst hG conn hr R₀ h28 P₀ hP₀ hh hPG) (min (jacFactorConst.{0, 0} hG R₀ h28) F.cE)) (lt_min hpol (lt_min (jacFactorConst_pos hG R₀ h28) F.cE_pos)) ā hā Bo
-  obtain ⟨K, l1, l2, rfl, rfl, rfl, hK⟩ := HK aV0 aV1 B₃ hOB haV1
+    HS (min (polymerConst hG conn hr R₀ h28 P₀ hP₀ hh hPG) (min (jacFactorConst.{0, 0} hG R₀ h28) F.cE)) (lt_min hpol (lt_min (jacFactorConst_pos hG R₀ h28) F.cE_pos)) (min ā (T₀.ā₀ eM₁ R₂)) (lt_min hā (T₀.ā₀_pos eM₁ R₂)) Bo
+  obtain ⟨K, l1, l2, rfl, rfl, rfl, hK⟩ := HK aV0 aV1 B₃ { hOB with aV0_le := hOB.aV0_le.trans (min_le_left _ _), aV1_le := hOB.aV1_le.trans (min_le_left _ _) } haV1
+  have hQK : Q r hr K := hT₀ K { e₀_le := by omega, R₀_le := by omega, a₀v_le := by rw [l1, l2]; exact hOB.aV0_le.trans (min_le_right _ _) } hK
   -- the tests
   obtain ⟨m1, HBC⟩ := HBC K hK (by omega) (by omega)
   obtain ⟨m2, HBF⟩ := HBF K hK (by omega) (by omega)
@@ -272,10 +278,10 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
         fun _ hO ↦ ⟨one_pos.trans_le hO.1, hO.2⟩)
   obtain ⟨m6, HU⟩ := HU K hK
   obtain ⟨m7, HWt⟩ := HWt K hK
-  obtain ⟨eMc, n1, n2, n3, n4, n5, n6, n7, n8⟩ : ∃ m, m1 ≤ m ∧ m2 ≤ m ∧ m3 ≤ m ∧ m4 ≤ m ∧ m5 ≤ m ∧
-      m6 ≤ m ∧ m7 ≤ m ∧ R₀.L * (K.R₂ + 1) * K.M₁ ≤ m :=
-    ⟨m1 + m2 + m3 + m4 + m5 + m6 + m7 + R₀.L * (K.R₂ + 1) * K.M₁,
-        by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+  obtain ⟨eMc, n1, n2, n3, n4, n5, n6, n7, n8, n9⟩ : ∃ m, m1 ≤ m ∧ m2 ≤ m ∧ m3 ≤ m ∧ m4 ≤ m ∧ m5 ≤ m ∧
+      m6 ≤ m ∧ m7 ≤ m ∧ R₀.L * (K.R₂ + 1) * K.M₁ ≤ m ∧ m₀ r hr K hK hQK ≤ m :=
+    ⟨m1 + m2 + m3 + m4 + m5 + m6 + m7 + R₀.L * (K.R₂ + 1) * K.M₁ + m₀ r hr K hK hQK,
+        by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
   obtain ⟨O₀, hO₀, hOT⟩ := HOT eMc n5
   obtain ⟨O, -, o2, -, hO, B, hB, o3, o4⟩ := HBC eMc n1 O₀ hOT
   obtain ⟨cb, Cb', δb, hcb, hBF⟩ := HBF eMc n2
@@ -301,7 +307,7 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
   obtain ⟨mw₁, HS⟩ := HS RW₀ le_rfl
   obtain ⟨δ₁, crl, cΓ, cs, γ₀, hδ₁, hcrl, hcΓ, hcs, hγ₀, HS⟩ := HS mw₁ le_rfl
   have hR₂ : 1 ≤ P₀.R₂ := by obtain ⟨-, -, h, -⟩ := id hP₀; omega
-  obtain ⟨ν, v1, v2, v3, v4, v5, v6, Hν⟩ := WalkFamilies.exists_settingNumbers (L := R₀.L) R₀.three_le_L P₀ hR₂ (1 / 4) (by norm_num) (by rw [hβb]; norm_num) RW₀ mw₁ δ₁ hδ₁
+  obtain ⟨ν, v1, v2, v3, v4, v5, v6, Hν⟩ := WalkFamilies.exists_settingNumbers (L := R₀.L) R₀.three_le_L P₀ hR₂ (1 / 2) (by norm_num) hβb.ge RW₀ mw₁ δ₁ hδ₁
   obtain ⟨q, HS⟩ := HS ν v1 v2 v3 v4 v5 v6.ge
   -- the radii of the classes, and the moves
   obtain ⟨croot, Kroot, y1, y2, y3⟩ := exists_stepRoots hG hGc hcc R₀.L R₀.three_le_L
@@ -320,7 +326,7 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
   obtain ⟨cag, y7, y8⟩ := exists_agreeAt G hG hGc conn R₀ P₀ hP₀
   obtain ⟨c₀, C₀, M⟩ := exists_moveConst G hGc (hS R₀) hh
   have hc₀ : 0 < min c₀ (min (1 / 2) (r / 2)) := lt_min M.c_pos (lt_min (by norm_num) (half_pos hr.pos))
-  exact ⟨
+  refine ⟨
     { P₀ := P₀, good := hP₀, one_le_hS := hh, gridGood := hPG, pairGrid := hpg, mB := mB, box := hBox, r₀R := r₀R, γR := γR, c₅ := c₅, cdl := cdl, Crm := Crm, newR := hNew, r := r, hr := hr, K := K, hK := hK
       eMc := eMc, L_mul_le := n8.trans (Nat.lt_pow_self (by omega)).le, O := O, B := B, isOldTests := hO, isBoundaryChange := hB, C₁₂_pos := o2 ▸ hO₀, fieldClose := o4, c_bc_le := o3
       cb := min cb cp, Cb' := Cb', δb := δb, cp := cp, Cp := Cp, cr := cr, cd := cd, isBoundaryField := ⟨lt_min hcb hLP.1, hBF.1, hBF.2.1, fun a1 a2 a3 a4 a5 a6 a7 _ _ a8 _ a9 _ _ b1 b2 => hBF.2.2 a1 a2 a3 a4 a5 a6 a7 a8 a9 b1 (b2.trans (min_le_left _ _))⟩, isLayerPlaq := hLP, cb_le := min_le_right _ _, cr_pos := hcr, isReference := hRef, cd_pos := hcd
@@ -329,9 +335,9 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
       source_c := f4.trans ((min_le_right _ _).trans (min_le_left _ _)), size := HW mF (by omega), second := HSec mF (by omega), cA := cA, CA := CA, ref := ref, a₆ := a₆, b := b, C₁₈ := C₁₈, εBF := εBF
       crl := crl, cΓ := cΓ, cs := cs, γ₀ := γ₀, ν := ν, q := q, actGood := { hFa with cGam_le_bound := hFa.cGam_le_bound.trans ((min_le_right _ _).trans (min_le_left _ _)) }
       cGam_le := hFa.cGam_le_bound.trans (min_le_left _ _), cGam_F := hFa.cGam'_le.trans (hFa.cGam_le_bound.trans ((min_le_right _ _).trans (min_le_right _ _))), a₆_pos := ha₆, b_pos := hb, C₁₈_pos := hC₁₈
-      εBF_pos := hεBF, Ct_pos := hCt, Cs_ge := hCs, reference := ⟨ha, hb', hc, hCt, hCs, hPol, hCov, hInf⟩, stepData := hSD, crl_pos := hcrl, cΓ_pos := hcΓ, cs_pos := hcs, γ₀_pos := hγ₀, ν_β := v1, βd_le := by rw [v1, hβb]; norm_num
+      εBF_pos := hεBF, Ct_pos := hCt, Cs_ge := hCs, reference := ⟨ha, hb', hc, hCt, hCs, hPol, hCov, hInf⟩, stepData := hSD, crl_pos := hcrl, cΓ_pos := hcΓ, cs_pos := hcs, γ₀_pos := hγ₀, ν_β := v1, βd_le := by rw [v1, hβb]
       ν_ϱ := v6, ν_pairs := Hν, small := HS
-      croot := croot, Kroot := Kroot, crep₅ := crep₅, crepdl := crepdl, Crep := Crep, crep := crep, cgau := cgau, Cgau := Cgau, ccls := ccls, cag := cag, roots := ⟨y1, y2, y3⟩, reps := y4, explicitReps := y4', margin := y5, hasClass := y6
+      croot := croot, Kroot := max Kroot N, crep₅ := crep₅, crepdl := crepdl, Crep := Crep, crep := crep, cgau := cgau, Cgau := Cgau, ccls := ccls, cag := cag, roots := RootsHold.mono (K := Kroot) ⟨y1, y2, y3⟩ (le_max_left _ _), reps := y4, explicitReps := y4', margin := y5, hasClass := y6
       cag_pos := y7, agree := y8, reads := exists_stepRead hGc conn h28 hP₀ hSize hBox hLh hh hpg
       c₀ := min c₀ (min (1 / 2) (r / 2)), C₀ := C₀, Cb := Cb, c5' := c5', B2' := B2', cw := cw, Cw := Cw, mP := mP, mW := mW, md := md, R₂ := R₂w, Nw := Nw
       exp_adm := hexp _ (by omega), exp_parts := hexp _ (by omega), exp_weight := hexp _ (by omega), moves := M.mono hc₀ (min_le_left _ _), c₀_le := (min_le_right _ _).trans (min_le_left _ _)
@@ -341,7 +347,7 @@ theorem exists_groundStage {G : GaugeGroup N} [CompactSpace G.carrier] [Connecte
       weight := HWt, weight_low := HWl, gap := ⟨Mc, Mg, a₉, ha₉, HGap, (by omega : Mc ≤ mF).trans (Nat.lt_pow_self (by omega)).le⟩, c5'_pos := hc5', B2'_nonneg := hB2', cw_pos := hcw, Cw_pos := hCw, walk := HWF, Cb_pos := hCb, md_le := by omega, Nw_le := (by omega : Nw ≤ mF).trans (Nat.lt_pow_self (by omega)).le
       stepParts := fun D d1 d2 d3 => HP D d1 d2 d3 (f4.trans ((min_le_left _ _).trans (min_le_left _ _))) (by omega)
       uncut := ⟨Cu, cu, fun D d1 d2 {e γF CD κ K₂ Cr cR β} z1 z2 z3 z4 z5 => HU D d1 d2 hFa.cGam'_pos hFa.cGam'_le hFa.cGam_le hFa.cE_le (hFa.ccube_le.trans (by norm_num)) z1 (by rw [hFa.β_eq]; norm_num) (zero_le_one.trans hFa.one_le_γr)
-        (by rw [hFa.RX_eq]; omega) z2 (hexp _ (by omega)) z3 z4 z5⟩ }⟩
+        (by rw [hFa.RX_eq]; omega) z2 (hexp _ (by omega)) z3 z4 z5⟩ }, hQK, n9, le_max_right _ _⟩
 
 end CoreLean.WilsonLoop
 

@@ -181,14 +181,14 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 and `ρ_{0,l} ≤ τθ_{max(1,l)}` and `ε_l ≤ τρ_{0,l}` in every layer `l ≤ n`, in which `ρ_{0,l}` increases. -/
 theorem forSmall_operationCouplings (B : OperationBase G) {τ : OperationConstants G B → ℝ} (hτ : ∀ K, 0 < τ K) : ForSmallOperations B fun {K _ _ _ _ a _ n} S ↦
     (S.ξ.treated.Nonempty → ∀ i, (S.op n).oldOrder n ≤ i → i ≤ n → a.ε n ≤ τ K * S.Φ.ρ.ρ₀ i ∧ S.Φ.ρ.ρ₀ n ≤ τ K * (S.Φ.c.rotationRadius i * 2⁻¹ ^ (n - i))) ∧ (∀ l ≤ n, S.Φ.ρ.ρ₀ l ≤ τ K * S.Φ.c.rotationRadius (max 1 l) ∧ a.ε l ≤ τ K * S.Φ.ρ.ρ₀ l) ∧ ∀ i j, i ≤ j → j ≤ n → S.Φ.ρ.ρ₀ i ≤ S.Φ.ρ.ρ₀ j := by
-  refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun T f c ϖ hf _ _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
+  refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun T f c ϖ hf hc _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
   have hf₀ : 0 < f := one_pos.trans_le hf
   have hL : 4 ≤ B.L := (by norm_num : 4 ≤ 28).trans B.hL
-  have hcθ : 0 < K.cθ := K.hcθ.1
+  have hcθ : 0 < c := hc
   have hτK := hτ K
   have hC := T.Cα₀_pos
   refine (((forSmall_oldThresholds T hL (by linarith only [h₁]) (by linarith only [h₂]) (div_pos hτK hf₀)).and
-    (ComponentRotation.forSmall_component_rotation T (L := B.L) (by omega) (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ (cθ := K.cθ) (K := 1 / (τ K * f)) (B := T.Cα₀) hcθ (by positivity) hC.le T.q₀)).and
+    (ComponentRotation.forSmall_component_rotation T (L := B.L) (by omega) (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ (cθ := c) (K := 1 / (τ K * f)) (B := T.Cα₀) hcθ (by positivity) hC.le T.q₀)).and
     ((forSmall_turnRadius T (by linarith only [h₁, h₂]) hcθ (mul_pos hτK hf₀)).and
       ((forSmall_layerRadii T (by linarith only [h₁, h₂]) (by linarith only [h₂]) (div_pos hτK hf₀)).and (forSmall_coupling_le T (by linarith only [h₁]))))).imp fun γ₀ ⟨g₁, g₂, H⟩ ↦ ⟨g₁, g₂, fun γ hγ hγ' {a C} h₀ n S _ _ _ ↦ ?_⟩
   obtain ⟨⟨H₁, H₂⟩, H₃, ⟨H₅, H₆⟩, H₄⟩ := H γ hγ hγ' h₀
@@ -216,7 +216,7 @@ theorem forSmall_operationCouplings (B : OperationBase G) {τ : OperationConstan
       have k := H₂ S.hCL n hn N₀ d hd (a.α₀ n) hα i n i (by omega) hin le_rfl le_rfl
       have hdec : oldLayerDecay B.L (n - d) i = 1 := by
         rw [oldLayerDecay, show n - d - i - 2 = 0 by omega, mul_zero, pow_zero, inv_one]
-      have hθ : 0 ≤ a.turnRadius C.k K.cθ i * 2⁻¹ ^ (n - i) := by
+      have hθ : 0 ≤ a.turnRadius C.k c i * 2⁻¹ ^ (n - i) := by
         have k₁ : 0 ≤ 1 / (τ K * f) * oldLayerDecay B.L (n - d) i * a.α₀ n := by
           rw [hdec, h₀.α₀_eq n hn]
           have k₂ := h₀.ĝ_pos n hn
@@ -227,9 +227,9 @@ theorem forSmall_operationCouplings (B : OperationBase G) {τ : OperationConstan
       rw [hdec, mul_one, one_div_mul_eq_div, div_le_iff₀ (mul_pos hτK hf₀)] at k
       rw [hρ n le_rfl, (S.hturn _).1, div_le_iff₀ hf₀]
       refine k.trans ?_
-      calc 7 / 8 * a.turnRadius C.k K.cθ i * 2⁻¹ ^ (n - i) * (τ K * f) = 7 / 8 * (a.turnRadius C.k K.cθ i * 2⁻¹ ^ (n - i) * (τ K * f)) := by ring
-        _ ≤ 1 * (a.turnRadius C.k K.cθ i * 2⁻¹ ^ (n - i) * (τ K * f)) := mul_le_mul_of_nonneg_right (by norm_num) (mul_nonneg hθ (mul_pos hτK hf₀).le)
-        _ = τ K * (a.turnRadius C.k K.cθ i * 2⁻¹ ^ (n - i)) * f := by ring
+      calc 7 / 8 * a.turnRadius C.k c i * 2⁻¹ ^ (n - i) * (τ K * f) = 7 / 8 * (a.turnRadius C.k c i * 2⁻¹ ^ (n - i) * (τ K * f)) := by ring
+        _ ≤ 1 * (a.turnRadius C.k c i * 2⁻¹ ^ (n - i) * (τ K * f)) := mul_le_mul_of_nonneg_right (by norm_num) (mul_nonneg hθ (mul_pos hτK hf₀).le)
+        _ = τ K * (a.turnRadius C.k c i * 2⁻¹ ^ (n - i)) * f := by ring
   · rw [hρ l hl, (S.hturn _).1, div_le_iff₀ hf₀]
     refine (H₃ l (hl.trans hn)).trans (le_of_eq ?_)
     ring

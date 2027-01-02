@@ -70,7 +70,7 @@ theorem forSmall_anchoredFamily (B : OperationBase G) {κr : OperationConstants 
         HasHolderBound S.Φ.D₀.toSeqDom S.βm Ω S.n Y (fun i ↦ (S.Φ.ρ.narrow (1 / 2)).factor .large S.n i * (S.Φ.ρ.narrow (1 / 2)).ρ₁ i) U (F (y * Complex.I)).A ∧
         -- the condition on a base, with a margin for the gauge
         ∀ᶠ q : (Fin 3 → (C.pi S.n S.ℓ.ord_le).Idx → ℂ) × ℂ in 𝓝 (S.s, (y : ℂ) * Complex.I),
-          ∀ t : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x ∈ S.A.readSites ∩ S.ℓ.support, ∃ e ∈ G.lieC, ‖e‖ ≤ K.nb.η / 8 ∧ t x = expU (Complex.I • e) * w q.2 x) →
+          ∀ t : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x ∈ S.A.readSites ∩ S.ℓ.support, ∃ e ∈ G.lieC, ‖e‖ ≤ min (K.nb.η / 8) (1 / 512) ∧ t x = expU (Complex.I • e) * w q.2 x) →
             S.Φ.bases.holds S.n Ω Y U ((((S.v q.2).pieceThird S.D (pieceParameterLine q.1 q.2)).gauge t).cast S.Φ.D₀.size_eq_N0)) →
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.A.readSites ∩ S.ℓ.support, S.IsNearSite (κs K) (y * Complex.I) x (w (y * Complex.I) x)) →
       -- the new family
@@ -337,9 +337,9 @@ theorem forSmall_anchoredFamily (B : OperationBase G) {κr : OperationConstants 
     refine (anchorBound_expU (h₁.trans ((hu₀ _).2.trans (by linarith only [hκ₁, hκ₀])))).mono ?_
     rw [hu] at h₁
     linarith only [h₁]
-  have hsmallG (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : ∀ᶠ z : ℂ in 𝓝 ((y : ℂ) * Complex.I), ∀ x, l (X z) x ∈ G.lieC ∧ ‖l (X z) x‖ ≤ K.nb.η / 8 := by
-    have h₁ : ∀ᶠ z : ℂ in 𝓝 ((y : ℂ) * Complex.I), ∀ x, ‖l (X z) x‖ < K.nb.η / 8 := eventually_all.2 fun x ↦
-      (hla y hy x).continuousAt.norm.eventually_lt_const ((hlX y hy x).trans_lt ((hu₀ _).2.trans_lt (by linarith only [k₄, K.hη])))
+  have hsmallG (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : ∀ᶠ z : ℂ in 𝓝 ((y : ℂ) * Complex.I), ∀ x, l (X z) x ∈ G.lieC ∧ ‖l (X z) x‖ ≤ min (K.nb.η / 8) (1 / 512) := by
+    have h₁ : ∀ᶠ z : ℂ in 𝓝 ((y : ℂ) * Complex.I), ∀ x, ‖l (X z) x‖ < min (K.nb.η / 8) (1 / 512) := eventually_all.2 fun x ↦
+      (hla y hy x).continuousAt.norm.eventually_lt_const ((hlX y hy x).trans_lt ((hu₀ _).2.trans_lt (lt_min (by linarith only [k₄, K.hη]) (by linarith only [hκ₁]))))
     filter_upwards [h₁, hXc y hy] with z h₂ h₃ x
     exact ⟨Hlin.mem_lieC (X z) h₃ x, (h₂ x).le⟩
   have hbase (y : ℝ) (hy : y ∈ Set.Icc (-1 : ℝ) 1) : ∀ᶠ q : (Fin 3 → (C.pi S.n S.ℓ.ord_le).Idx → ℂ) × ℂ in 𝓝 (S.s, (y : ℂ) * Complex.I), ∀ t' : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x ∈ O, t' x = g q.2 x * w q.2 x) →

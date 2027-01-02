@@ -201,11 +201,11 @@ structure OperationSetting.AreLinkedPoints {B : OperationBase G} {K : OperationC
       L.h₀ = (Λ D).m.h₀ ∧ L.v₀ = (Λ D).m.v ∧ L.A₀ = (Λ D).m.A₀ ∧ ∀ z, L.k₂ z = ((Λ D).rescale r).secondGauge D z ((v ((r : ℂ) * z)).outerPieceArguments D (pieceParameterLine σ z))
 
 /-- **The points of the stages are a family of points** (Core, `prop:chain-membership`(iii), `prop:membership-operation`): for small couplings there are links `Λ` of all stages and points `v` over the family of an argument, with these links and with good second frames wherever there are any, which are a family of points up to the second link. The number `t₁` of the data of the label and of the field of the second link is `ϑ`. The factor `b₀` of the constraint fields is chosen after `ϑ`, the constant `C_b` before the block size, and the bound of `a_⋆` after all constants. -/
-theorem forSmall_pointFamily [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) (Cρ : ℝ) :
+theorem forSmall_pointFamily [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) :
     ∃ (ν : OperationConstants G B → LinkNumbers (N := N)) (b₀ : OperationConstants G B → ℝ) (w₀ m₀ : ℕ) (ε₀ ϱ₀ : ℝ) (e₀ : OperationConstants G B → ℝ → ℕ) (Cr : OperationConstants G B → ℝ) (Cl Cs : OperationConstants G B → ℝ → ℝ), 0 < ε₀ ∧ (∀ K, 16 ≤ b₀ K) ∧
       ∀ K : OperationConstants G B, K.AreWalkNumbers w₀ → m₀ ≤ K.eMc → K.nb.ε ≤ ε₀ → K.nb.η ≤ ε₀ * K.nb.ε → ϱ₀ ≤ K.nb.ϱ →
       ∀ Cb : ℝ, 0 < Cb → Cr K.sizeFree ≤ Cb → e₀ K.sizeFree Cb ≤ K.e → Cs K.sourceFree Cb ≤ K.m.C₂₈ → Cs K.sourceFree Cb ≤ K.m.C₄₀ → Cs K.sourceFree Cb ≤ K.Cς →
-      ∃ a₀ : ℝ, 0 < a₀ ∧ ∀ aₛ : ℝ, 0 < aₛ → aₛ ≤ a₀ → ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 < c → 15 * c ≤ K.cb → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ Cρ * T.Cα₀ →
+      ∃ a₀ : ℝ, 0 < a₀ ∧ ∀ aₛ : ℝ, 0 < aₛ → aₛ ≤ a₀ → ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 < c → 15 * c ≤ K.cb → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ K.Cρ * T.Cα₀ →
         ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n), S.aStar = aₛ → ∀ (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
           (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom), S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz →
           ∃ (Λ : S.t.1.label.ChainDomains → S.StageLinks) (v : ℂ → S.A.TermPiecePoint) (t tΛ τ₀ : ℝ), S.AreLinkedPoints Cb (ν K.sizeFree) (b₀ K) t (ϑ K) tΛ τ₀ (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) 𝒟 Yp fc p Pz Fz Λ v := by
@@ -216,15 +216,15 @@ theorem forSmall_pointFamily [ConnectedSpace G.carrier] (B : OperationBase G) (h
   have hϑ'₀ (K : OperationConstants G B) : 0 < ϑ' K := hϑ' ▸ lt_min (hϑ K) (hϑ₀ K)
   have hϑ'₁ (K : OperationConstants G B) : ϑ' K ≤ ϑ K := hϑ' ▸ min_le_left _ _
   have hϑ'₂ (K : OperationConstants G B) : ϑ' K ≤ ϑ₀ K := hϑ' ▸ min_le_right _ _
-  obtain ⟨ν, w₀, m₁, ε₁, ϱ₀, e₁, Cr₁, Ca, hε₁, HL⟩ := forSmall_argumentLinks B hβ hA₀ hϑ'₀ b₀ Cρ
-  obtain ⟨m₂, ε₂, Cr₂, Cc, hε₂, HB⟩ := forSmall_componentBounded B Cρ
+  obtain ⟨ν, w₀, m₁, ε₁, ϱ₀, e₁, Cr₁, Ca, hε₁, HL⟩ := forSmall_argumentLinks B hβ hA₀ hϑ'₀ b₀
+  obtain ⟨m₂, ε₂, Cr₂, Cc, hε₂, HB⟩ := forSmall_componentBounded B
   obtain ⟨m₃, ε₃, hε₃, HD⟩ := forSmall_labelBounded B
   -- the number of the sources
   obtain ⟨Cl, hCl⟩ : ∃ Cl : OperationConstants G B → ℝ → ℝ, Cl = fun K Cb ↦ max (Ca K Cb) (Cc K Cb) := ⟨_, rfl⟩
   have hCa (K : OperationConstants G B) (Cb : ℝ) : Ca K Cb ≤ Cl K Cb := hCl ▸ le_max_left _ _
   have hCc (K : OperationConstants G B) (Cb : ℝ) : Cc K Cb ≤ Cl K Cb := hCl ▸ le_max_right _ _
   obtain ⟨m₄, e₄, ε₄, Cr₄, C₄₀, hε₄, HC⟩ := HC ν Cl (b₀ := b₀) hb₀
-  obtain ⟨Ce, hCe⟩ : ∃ Ce : OperationConstants G B → ℝ → ℝ, Ce = fun K Cb ↦ 6400 * |K.B₈| * ((B.L : ℝ) ^ K.e) ^ 7 * (|Cb| * |Cρ|) := ⟨_, rfl⟩
+  obtain ⟨Ce, hCe⟩ : ∃ Ce : OperationConstants G B → ℝ → ℝ, Ce = fun K Cb ↦ 6400 * |K.B₈| * ((B.L : ℝ) ^ K.e) ^ 7 * (|Cb| * |K.Cρ|) := ⟨_, rfl⟩
   refine ⟨ν, b₀, w₀, max (max m₁ m₂) (max m₃ m₄), min (min ε₁ ε₂) (min ε₃ ε₄), ϱ₀, fun K Cb ↦ max (e₁ K Cb) e₄, fun K ↦ max (Cr₁ K) (max (Cr₂ K) (Cr₄ K)), Cl, fun K Cb ↦ max (max (Cl K Cb) (Ce K Cb)) (max (ν K.sizeFree).C₂₈ (C₄₀ K)),
     lt_min (lt_min hε₁ hε₂) (lt_min hε₃ hε₄), hb₀, fun K hW hm hε hη hϱ Cb hCb₀ hCb he hC₂₈ hC₄₀ hCς ↦ ?_⟩
   have hm₁ : m₁ ≤ K.eMc := ((le_max_left m₁ m₂).trans (le_max_left _ _)).trans hm
@@ -277,16 +277,16 @@ theorem forSmall_pointFamily [ConnectedSpace G.carrier] (B : OperationBase G) (h
   have hρ₀ : 0 < S.Φ.ρ.ρ₀ n := hρ₀e ▸ div_pos hα₀ hf₀
   have hρ₁ : 0 < S.Φ.ρ.ρ₁ n := hρ₁e ▸ div_pos hα₁ hf₀
   have hρ₀δ : S.Φ.ρ.ρ₀ n ≤ δ := (hρ₀e ▸ div_le_self hα₀.le hf : S.Φ.ρ.ρ₀ n ≤ a.α₀ n).trans (hsm n hn).2.2.2.1
-  have hρ₁₀ : S.Φ.ρ.ρ₁ n ≤ |Cρ| * S.Φ.ρ.ρ₀ n := by
+  have hρ₁₀ : S.Φ.ρ.ρ₁ n ≤ |K.Cρ| * S.Φ.ρ.ρ₀ n := by
     obtain ⟨j₀, j₁⟩ : a.α₀ n = T.Cα₀ * a.ĝ n * logInv (a.ĝ n) ^ T.q₀ ∧ a.α₁ n = T.Cα₁ * a.ĝ n * logInv (a.ĝ n) ^ T.q₁ := heqs n hn
     have hz : 0 ≤ a.ĝ n * logInv (a.ĝ n) ^ T.q₀ := by
       have q₁ : 0 < T.Cα₀ * (a.ĝ n * logInv (a.ĝ n) ^ T.q₀) := by
         rw [← mul_assoc, ← j₀]
         exact hα₀
       exact (pos_of_mul_pos_right q₁ T.Cα₀_pos.le).le
-    have j₂ : a.α₁ n ≤ |Cρ| * a.α₀ n := by
-      have q₁ : T.Cα₁ ≤ |Cρ| * T.Cα₀ := h₄.trans (mul_le_mul_of_nonneg_right (le_abs_self _) T.Cα₀_pos.le)
-      have q₂ : T.Cα₁ * (a.ĝ n * logInv (a.ĝ n) ^ T.q₀) ≤ |Cρ| * T.Cα₀ * (a.ĝ n * logInv (a.ĝ n) ^ T.q₀) := mul_le_mul_of_nonneg_right q₁ hz
+    have j₂ : a.α₁ n ≤ |K.Cρ| * a.α₀ n := by
+      have q₁ : T.Cα₁ ≤ |K.Cρ| * T.Cα₀ := h₄.trans (mul_le_mul_of_nonneg_right (le_abs_self _) T.Cα₀_pos.le)
+      have q₂ : T.Cα₁ * (a.ĝ n * logInv (a.ĝ n) ^ T.q₀) ≤ |K.Cρ| * T.Cα₀ * (a.ĝ n * logInv (a.ĝ n) ^ T.q₀) := mul_le_mul_of_nonneg_right q₁ hz
       rw [j₁, j₀, h₃]
       linarith only [q₂]
     rw [hρ₁e, hρ₀e, ← mul_div_assoc]
@@ -301,11 +301,11 @@ theorem forSmall_pointFamily [ConnectedSpace G.carrier] (B : OperationBase G) (h
   have herr : 0 ≤ 6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n) ∧ 6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n) ≤ K.Cς * S.Φ.ρ.ρ₀ n := by
     have q₀ : 0 ≤ 6400 * K.B₈ * (C.M : ℝ) ^ 7 := mul_nonneg (mul_nonneg (by norm_num) hB₈) (by positivity)
     refine ⟨mul_nonneg q₀ (mul_nonneg hCb₀.le hρ₁.le), ?_⟩
-    have q₁ : Cb * S.Φ.ρ.ρ₁ n ≤ Cb * (|Cρ| * S.Φ.ρ.ρ₀ n) := mul_le_mul_of_nonneg_left hρ₁₀ hCb₀.le
-    have q₂ : 6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n) ≤ 6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * (|Cρ| * S.Φ.ρ.ρ₀ n)) := mul_le_mul_of_nonneg_left q₁ q₀
-    have q₃ : Ce K.sourceFree Cb = 6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * |Cρ|) := by
+    have q₁ : Cb * S.Φ.ρ.ρ₁ n ≤ Cb * (|K.Cρ| * S.Φ.ρ.ρ₀ n) := mul_le_mul_of_nonneg_left hρ₁₀ hCb₀.le
+    have q₂ : 6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n) ≤ 6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * (|K.Cρ| * S.Φ.ρ.ρ₀ n)) := mul_le_mul_of_nonneg_left q₁ q₀
+    have q₃ : Ce K.sourceFree Cb = 6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * |K.Cρ|) := by
       rw [hCe, hM]
-      change 6400 * |K.B₈| * ((B.L : ℝ) ^ K.e) ^ 7 * (|Cb| * |Cρ|) = 6400 * K.B₈ * ((B.L : ℝ) ^ K.e) ^ 7 * (Cb * |Cρ|)
+      change 6400 * |K.B₈| * ((B.L : ℝ) ^ K.e) ^ 7 * (|Cb| * |K.Cρ|) = 6400 * K.B₈ * ((B.L : ℝ) ^ K.e) ^ 7 * (Cb * |K.Cρ|)
       rw [abs_of_nonneg hB₈, abs_of_pos hCb₀]
     have q₄ : Ce K.sourceFree Cb * S.Φ.ρ.ρ₀ n ≤ K.Cς * S.Φ.ρ.ρ₀ n := mul_le_mul_of_nonneg_right hCeς hρ₀.le
     rw [q₃] at q₄

@@ -37,7 +37,7 @@ centre, and the excess and the Hölder number are at most a given multiple of th
 theorem forSmall_outerRows_point [ConnectedSpace G.carrier] (B : OperationBase G) (Q : OuterConstants) {ϑ κg : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) (hκg : ∀ K, 0 < κg K) (hκgb : OperationConstants.IsBoundaryFree κg) : ∃ ϑ₀ : OperationConstants G B → ℝ, (∀ K, 0 < ϑ₀ K) ∧ ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦
     ∃ (κ₀ : ∀ i, Fin 4 × Site (C.cellNum i) → ℝ) (κ σ ϱd s ηg : Site C.size → ℝ),
       (∀ L : S.ThirdLink,
-      (∀ x, 0 < ηg x ∧ ηg x ≤ min (ϑ K) (κg K)) ∧ (∀ x, ηg (SmallFieldBlocks.bc S.common.toDomSeq x) ≤ ηg x) ∧ (∀ x ∈ S.A.outerReadingSet, ηg x ≤ κg K * S.room x ∧ 2 * (Q.C₀ * κ x) ≤ κg K * S.room x) ∧
+      (∀ x, 0 < ηg x ∧ ηg x ≤ min (ϑ K) (κg K)) ∧ (∀ x, ηg (SmallFieldBlocks.bc S.common.toDomSeq x) ≤ ηg x) ∧ (∀ x ∈ S.A.outerReadingSet, ηg x ≤ κg K * S.siteRoom x ∧ 2 * (Q.C₀ * κ x) ≤ κg K * S.siteRoom x) ∧
       (∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, κ₀ i b ≤ 1 / 2 ^ 30 ∧ κ₀ i b ≤ ϑ K) ∧
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ ηg x ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, ∃ Y ∈ G.lieC, ‖Y‖ ≤ κ₀ i b ∧ C.complexAverages (S.config₁ (y * Complex.I)) i b.1 b.2 = expU (Complex.I • Y) * (C.complexAverages (S.config₂ (y * Complex.I))).gauge (S.common.cellGauge g) i b.1 b.2) ∧
       (∀ x, 0 < κ x) ∧
@@ -87,11 +87,10 @@ theorem forSmall_outerRows_point [ConnectedSpace G.carrier] (B : OperationBase G
   have hPr₁ (K : OperationConstants G B) : 1 ≤ Pr K := by
     rw [hPr]
     exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le K.hCJ (one_le_pow₀ K.hCα)) hE₁
-  have hrf (K : OperationConstants G B) : 0 < K.roomFactor ∧ K.roomFactor ≤ 1 := ⟨lt_min one_pos (mul_pos (by positivity) K.hcθ.2.2), min_le_left _ _⟩
-  obtain ⟨θ, hθ⟩ : ∃ θ : OperationConstants G B → ℝ, ∀ K, θ K = min 1 (κg K * K.roomFactor) / (2 ^ 26 * Pr K) := ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨θ, hθ⟩ : ∃ θ : OperationConstants G B → ℝ, ∀ K, θ K = min 1 (κg K) / (2 ^ 26 * Pr K) := ⟨_, fun _ ↦ rfl⟩
   have hθ₀ (K : OperationConstants G B) : 0 < θ K := by
     rw [hθ]
-    exact div_pos (lt_min one_pos (mul_pos (hκg K) (hrf K).1)) (mul_pos (by norm_num) (one_pos.trans_le (hPr₁ K)))
+    exact div_pos (lt_min one_pos (hκg K)) (mul_pos (by norm_num) (one_pos.trans_le (hPr₁ K)))
   have hθb : OperationConstants.IsBoundaryFree θ := fun K ↦ by
     rw [hθ, hθ, hκgb K, hPr, hPr]
     rfl
@@ -135,11 +134,11 @@ theorem forSmall_outerRows_point [ConnectedSpace G.carrier] (B : OperationBase G
     exact lt_min (by norm_num) (div_pos (lt_min h (hκg K)) (by positivity))
   obtain ⟨ϑ₀, D, hϑ₀, hD, hrow⟩ := forSmall_rowBounds_point B hβ₀ hβb
   -- the bounds of `ε_n` and of the unit of the old order
-  obtain ⟨τe, hτe⟩ : ∃ τe : OperationConstants G B → ℝ, ∀ K, τe K = κg K * K.roomFactor / (4 * K.Cα * D K) := ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨τe, hτe⟩ : ∃ τe : OperationConstants G B → ℝ, ∀ K, τe K = κg K / (4 * K.Cα * D K) := ⟨_, fun _ ↦ rfl⟩
   have hCα₀ (K : OperationConstants G B) : 0 < K.Cα := one_pos.trans_le K.hCα
   have hτe₀ (K : OperationConstants G B) : 0 < τe K := by
     rw [hτe]
-    exact div_pos (mul_pos (hκg K) (hrf K).1) (mul_pos (mul_pos four_pos (hCα₀ K)) (hD K))
+    exact div_pos (hκg K) (mul_pos (mul_pos four_pos (hCα₀ K)) (hD K))
   obtain ⟨δs, hδse⟩ : ∃ δs : OperationConstants G B → ℝ, ∀ K, δs K = min 1 (min (ϑ K) (κg K) / (2 * (1 + D K))) := ⟨_, fun _ ↦ rfl⟩
   have hδs (K : OperationConstants G B) : 0 < δs K := by
     rw [hδse]
@@ -149,7 +148,7 @@ theorem forSmall_outerRows_point [ConnectedSpace G.carrier] (B : OperationBase G
     rwa [hθb K] at hb
   refine ⟨ϑ₀, hϑ₀, ((((hrow.and ((OperationFamily.forSmall_hasSource B).and (OperationFamily.forSmall_isClose_member B hϑ₀))).and (forSmall_siteBound B hδ hβ₀ hD hτκ₀)).and ((forSmall_sourceNumbers_profile B hκσ₀ hκσb hτσ₀).and hargs)).and
     (((forSmall_operationCouplings B hτe₀).and (forSmall_operationDepth B (τ := fun K ↦ min (τe K) (κg K / (4 * K.Cα))) fun K ↦ lt_min (hτe₀ K) (div_pos (hκg K) (mul_pos four_pos (hCα₀ K))))).and
-      (((forSmall_roomFactor B).and (forSmall_regionRoom B (τ := fun K ↦ κg K / (2 * D K)) fun K ↦ div_pos (hκg K) (mul_pos two_pos (hD K)))).and ((forSmall_sizes B hδs).and (forSmall_threshold_pos B))))).mono
+      (((forSmall_siteRoom B).and (forSmall_regionRoom B (τ := fun K ↦ κg K / (2 * D K)) fun K ↦ div_pos (hκg K) (mul_pos two_pos (hD K)))).and ((forSmall_sizes B hδs).and (forSmall_threshold_pos B))))).mono
     fun {K _ _ _ _ a C n} S ⟨⟨⟨⟨hrow, hsrcL, hclL⟩, hκ₀, hκ⟩, ⟨σ, hσ, hσs⟩, hcb, ht₀, hτ₀⟩, ⟨⟨hc₁, hc₂, hmono⟩, hdep⟩, ⟨hroom, hregr⟩, ⟨_, hεs, hsz⟩, hε₀⟩ ↦ ?_⟩
   have hst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
   have hg : S.A.IsPieceGeometry := S.hv.geometry
@@ -169,13 +168,13 @@ theorem forSmall_outerRows_point [ConnectedSpace G.carrier] (B : OperationBase G
   have hDK := hD K
   -- the products of the constants with the tolerance
   obtain ⟨W, hW⟩ : ∃ W, W = Pr K * θ K := ⟨_, rfl⟩
-  have hWe : W = min 1 (κg K * K.roomFactor) / 2 ^ 26 := by
+  have hWe : W = min 1 (κg K) / 2 ^ 26 := by
     have h : Pr K ≠ 0 := (one_pos.trans_le (hPr₁ K)).ne'
     rw [hW, hθ]
     field_simp
   have hW₁ : W ≤ 1 / 2 ^ 26 := hWe.trans_le (div_le_div_of_nonneg_right (min_le_left _ _) (by norm_num))
-  have hW₂ : W ≤ κg K * K.roomFactor / 2 ^ 26 := hWe.trans_le (div_le_div_of_nonneg_right (min_le_right _ _) (by norm_num))
-  have hW₃ : W ≤ κg K / 2 ^ 26 := hW₂.trans (div_le_div_of_nonneg_right (mul_le_of_le_one_right hκgK.le (hrf K).2) (by norm_num))
+  have hW₂ : W ≤ κg K / 2 ^ 26 := hWe.trans_le (div_le_div_of_nonneg_right (min_le_right _ _) (by norm_num))
+  have hW₃ : W ≤ κg K / 2 ^ 26 := hW₂
   have hW₀ : 0 ≤ W := hW ▸ (mul_pos (one_pos.trans_le (hPr₁ K)) hθK).le
   have hc₄ : K.CJ * K.Cα * (E * θ K) * K.Cα = W := by
     rw [hW, hPr]
@@ -294,23 +293,23 @@ theorem forSmall_outerRows_point [ConnectedSpace G.carrier] (B : OperationBase G
   obtain ⟨e₁, he₁⟩ : ∃ e₁, e₁ = D K * (a.ε n + S.Φ.ρ.ρ₀ n) := ⟨_, rfl⟩
   have he₀₀ : 0 < e₀ := he₀ ▸ add_pos (mul_pos (hβ₀ K) hr₀) (mul_pos hDK hε₀)
   have he₁₀ : 0 < e₁ := he₁ ▸ mul_pos hDK (add_pos hε₀ (hsz n le_rfl).1.1)
-  have hDτ : D K * τe K = κg K * K.roomFactor / (4 * K.Cα) := by
+  have hDτ : D K * τe K = κg K / (4 * K.Cα) := by
     rw [hτe]
     field_simp
   have hβθ : β K ≤ θ K := by
     have h₁ : 1 ≤ Λ := by linarith only [hΛ, hC₀Cn, hC₀, hΛh₀]
     have h₂ : β K ≤ β K * Λ := le_mul_of_one_le_right (hβ₀ K).le h₁
     linarith only [hθβ, h₂, hβ₀ K]
-  have he₀₁ (hne : S.ξ.treated.Nonempty) : e₀ ≤ κg K * K.roomFactor / (2 * K.Cα) * S.Φ.ρ.ρ₀ S.old := by
-    have h₁ : D K * a.ε n ≤ κg K * K.roomFactor / (4 * K.Cα) * S.Φ.ρ.ρ₀ S.old := by
+  have he₀₁ (hne : S.ξ.treated.Nonempty) : e₀ ≤ κg K / (2 * K.Cα) * S.Φ.ρ.ρ₀ S.old := by
+    have h₁ : D K * a.ε n ≤ κg K / (4 * K.Cα) * S.Φ.ρ.ρ₀ S.old := by
       rw [← hDτ, mul_assoc]
       exact mul_le_mul_of_nonneg_left (hc₁ hne S.old le_rfl hold.le).1 hDK.le
-    have h₂ : β K ≤ κg K * K.roomFactor / (4 * K.Cα) := by
+    have h₂ : β K ≤ κg K / (4 * K.Cα) := by
       rw [le_div_iff₀ (mul_pos four_pos hCα)]
       have h := (mul_le_mul_of_nonneg_right hβθ hCα.le).trans (hc₂'.trans hW₂)
-      have h' := mul_pos hκgK (hrf K).1
+      have h' := hκgK
       linarith only [h, h']
-    have h₃ : κg K * K.roomFactor / (2 * K.Cα) = 2 * (κg K * K.roomFactor / (4 * K.Cα)) := by
+    have h₃ : κg K / (2 * K.Cα) = 2 * (κg K / (4 * K.Cα)) := by
       field_simp
       ring
     rw [he₀, h₃]
@@ -329,16 +328,15 @@ theorem forSmall_outerRows_point [ConnectedSpace G.carrier] (B : OperationBase G
     exact ⟨by linarith only [he₀, h₁, h₃, hδm, h₅], by linarith only [he₁, h₁, h₂, h₄, hδm]⟩
   have he₀₂ (hne : S.ξ.treated.Nonempty) : e₀ ≤ S.small (κg K) := by
     refine (he₀₁ hne).trans (le_trans ?_ hsmall)
-    refine (mul_le_mul_of_nonneg_left (hρα S.old) (div_nonneg (mul_pos hκgK (hrf K).1).le (by positivity))).trans ?_
-    have h : κg K * K.roomFactor / (2 * K.Cα) * (K.Cα * S.Φ.ρ.ρ₁ S.old) = K.roomFactor * (κg K * (1 / 2 * S.Φ.ρ.ρ₁ S.old)) := by
+    refine (mul_le_mul_of_nonneg_left (hρα S.old) (div_nonneg hκgK.le (by positivity))).trans ?_
+    have h : κg K / (2 * K.Cα) * (K.Cα * S.Φ.ρ.ρ₁ S.old) = κg K * (1 / 2 * S.Φ.ρ.ρ₁ S.old) := by
       field_simp
-    rw [h]
-    exact mul_le_of_le_one_left (by positivity) (hrf K).2
-  obtain ⟨η₀, hη₀, hη₁, hη₂⟩ : ∃ η₀ : ℝ, 0 < η₀ ∧ (η₀ ≤ min (ϑ K) (κg K) ∧ η₀ ≤ S.small (κg K)) ∧ ∀ x, η₀ ≤ κg K * (K.roomFactor * S.siteRadius x) := by
+    exact h.le
+  obtain ⟨η₀, hη₀, hη₁, hη₂⟩ : ∃ η₀ : ℝ, 0 < η₀ ∧ (η₀ ≤ min (ϑ K) (κg K) ∧ η₀ ≤ S.small (κg K)) ∧ ∀ x, η₀ ≤ κg K * S.siteRadius x := by
     obtain ⟨x₀, hx₀⟩ := Finite.exists_min S.siteRadius
     have hpos : 0 < S.siteRadius x₀ := (mul_pos (by positivity) (hsz _ (S.ℓ.sc_le x₀)).1.1).trans_le (S.siteRadius_mem x₀).1
-    exact ⟨min (min (min (ϑ K) (κg K)) (S.small (κg K))) (κg K * (K.roomFactor * S.siteRadius x₀)), lt_min (lt_min (lt_min (hϑ K) hκgK) (lt_of_lt_of_le (by positivity) hsmall)) (mul_pos hκgK (mul_pos (hrf K).1 hpos)),
-      ⟨(min_le_left _ _).trans (min_le_left _ _), (min_le_left _ _).trans (min_le_right _ _)⟩, fun x ↦ (min_le_right _ _).trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hx₀ x) (hrf K).1.le) hκgK.le)⟩
+    exact ⟨min (min (min (ϑ K) (κg K)) (S.small (κg K))) (κg K * S.siteRadius x₀), lt_min (lt_min (lt_min (hϑ K) hκgK) (lt_of_lt_of_le (by positivity) hsmall)) (mul_pos hκgK hpos),
+      ⟨(min_le_left _ _).trans (min_le_left _ _), (min_le_left _ _).trans (min_le_right _ _)⟩, fun x ↦ (min_le_right _ _).trans (mul_le_mul_of_nonneg_left (hx₀ x) hκgK.le)⟩
   have hreg {x : Site C.size} (hx : x ∈ S.ξ.region) : S.ξ.treated.Nonempty := by
     obtain ⟨Y, hY, -⟩ := S.ξ.mem_region.1 hx
     exact ⟨Y, hY⟩
@@ -373,7 +371,7 @@ theorem forSmall_outerRows_point [ConnectedSpace G.carrier] (B : OperationBase G
     exact h.trans ((mul_assoc _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right k₁ (hR x).1))
   · dsimp only
     rw [ite_eq_right hxr]
-    exact (hη₂ x).trans (mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (hR x).1 (hrf K).2) hκgK.le)
+    exact hη₂ x
   · have h : Q.C₀ * κ x ≤ θ K * S.siteRadius x := hκR x hx hC₀ (by linarith only [hΛ, hC₀Cn, hΛh₀])
     have k₁ : 2 * θ K ≤ κg K := by
       have k : θ K ≤ κg K / 2 ^ 26 := hc₁'.trans hW₃
@@ -400,29 +398,28 @@ theorem forSmall_outerRows_point [ConnectedSpace G.carrier] (B : OperationBase G
     · have h₁ : S.Φ.ρ.ρ₀ S.old ≤ S.siteRadius x := by
         rw [siteRadius, ite_eq_left hxr, one_mul]
         exact hmono _ _ (oldOrder_le_sc hx hxr) (S.ℓ.sc_le x)
-      have h₂ : κg K * K.roomFactor / (2 * K.Cα) ≤ κg K * K.roomFactor := div_le_self (mul_pos hκgK (hrf K).1).le (by linarith only [hCα₁])
-      calc e₀ ≤ κg K * K.roomFactor / (2 * K.Cα) * S.Φ.ρ.ρ₀ S.old := he₀₁ (hreg hxr)
-        _ ≤ κg K * K.roomFactor * S.siteRadius x := mul_le_mul h₂ h₁ hr₀.le (mul_pos hκgK (hrf K).1).le
-        _ = κg K * (K.roomFactor * S.siteRadius x) := mul_assoc _ _ _
-        _ ≤ κg K * S.room x := mul_le_mul_of_nonneg_left (hroom x hx) hκgK.le
-    · have h₁ : D K * a.ε n ≤ κg K * K.roomFactor / (4 * K.Cα) * S.siteRadius x := by
+      have h₂ : κg K / (2 * K.Cα) ≤ κg K := div_le_self hκgK.le (by linarith only [hCα₁])
+      calc e₀ ≤ κg K / (2 * K.Cα) * S.Φ.ρ.ρ₀ S.old := he₀₁ (hreg hxr)
+        _ ≤ κg K * S.siteRadius x := mul_le_mul h₂ h₁ hr₀.le hκgK.le
+        _ ≤ κg K * S.siteRoom x := mul_le_mul_of_nonneg_left (hroom x hx) hκgK.le
+    · have h₁ : D K * a.ε n ≤ κg K / (4 * K.Cα) * S.siteRadius x := by
         rw [← hDτ, mul_assoc, siteRadius, ite_eq_left hxr, one_mul]
         exact mul_le_mul_of_nonneg_left (hc₁ (hreg hxr) _ (oldOrder_le_sc hx hxr) (S.ℓ.sc_le x)).1 hDK.le
-      have h₂ : κg K * K.roomFactor / (4 * K.Cα) ≤ κg K * K.roomFactor / 4 := div_le_div_of_nonneg_left (mul_pos hκgK (hrf K).1).le four_pos (by linarith only [hCα₁])
+      have h₂ : κg K / (4 * K.Cα) ≤ κg K / 4 := div_le_div_of_nonneg_left hκgK.le four_pos (by linarith only [hCα₁])
       have h₃ := mul_le_mul_of_nonneg_right h₂ (hR x).1
       have h₄ := mul_le_mul_of_nonneg_left (hroom x hx) hκgK.le
-      have h₅ : D K * S.Φ.ρ.ρ₀ n ≤ κg K / 2 * S.room x := by
+      have h₅ : D K * S.Φ.ρ.ρ₀ n ≤ κg K / 2 * S.siteRoom x := by
         refine (mul_le_mul_of_nonneg_left (hregr x hx hxr) hDK.le).trans (le_of_eq ?_)
         field_simp
-      have h₆ : 0 ≤ κg K * (K.roomFactor * S.siteRadius x) := mul_nonneg hκgK.le (mul_nonneg (hrf K).1.le (hR x).1)
+      have h₆ : 0 ≤ κg K * S.siteRadius x := mul_nonneg hκgK.le (hR x).1
       linarith only [he₁, h₁, h₃, h₄, h₅, h₆]
     · exact (hη₂ x).trans (mul_le_mul_of_nonneg_left (hroom x hx) hκgK.le)
   · -- the comparison against the room of the rotations
     have h₁ := hκR x hx hC₀ (by linarith only [hΛ, hC₀Cn, hΛh₀])
-    have h₂ : θ K ≤ κg K * K.roomFactor / 2 ^ 26 := hc₁'.trans hW₂
+    have h₂ : θ K ≤ κg K / 2 ^ 26 := hc₁'.trans hW₂
     have h₃ := mul_le_mul_of_nonneg_right h₂ (hR x).1
     have h₄ := mul_le_mul_of_nonneg_left (hroom x hx) hκgK.le
-    have h₅ : 0 ≤ κg K * (K.roomFactor * S.siteRadius x) := mul_nonneg hκgK.le (mul_nonneg (hrf K).1.le (hR x).1)
+    have h₅ : 0 ≤ κg K * S.siteRadius x := mul_nonneg hκgK.le (hR x).1
     linarith only [h₁, h₃, h₄, h₅]
   · -- the averages
     dsimp only
@@ -589,7 +586,7 @@ theorem forSmall_outerRows_point [ConnectedSpace G.carrier] (B : OperationBase G
 `1` in the unit of the old region, and the excess is within the room of the radii. -/
 theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q : OuterConstants) {ϑ κg : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) (hκg : ∀ K, 0 < κg K) (hκgb : OperationConstants.IsBoundaryFree κg) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ L : S.ThirdLink,
     ∃ (κ₀ : ∀ i, Fin 4 × Site (C.cellNum i) → ℝ) (κ σ ϱd s ηg : Site C.size → ℝ),
-      (∀ x, 0 < ηg x ∧ ηg x ≤ min (ϑ K) (κg K)) ∧ (∀ x, ηg (SmallFieldBlocks.bc S.common.toDomSeq x) ≤ ηg x) ∧ (∀ x ∈ S.A.outerReadingSet, ηg x ≤ κg K * S.room x ∧ 2 * (Q.C₀ * κ x) ≤ κg K * S.room x) ∧
+      (∀ x, 0 < ηg x ∧ ηg x ≤ min (ϑ K) (κg K)) ∧ (∀ x, ηg (SmallFieldBlocks.bc S.common.toDomSeq x) ≤ ηg x) ∧ (∀ x ∈ S.A.outerReadingSet, ηg x ≤ κg K * S.siteRoom x ∧ 2 * (Q.C₀ * κ x) ≤ κg K * S.siteRoom x) ∧
       (∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, κ₀ i b ≤ 1 / 2 ^ 30 ∧ κ₀ i b ≤ ϑ K) ∧
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ ηg x ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, ∃ Y ∈ G.lieC, ‖Y‖ ≤ κ₀ i b ∧ C.complexAverages (S.config₁ (y * Complex.I)) i b.1 b.2 = expU (Complex.I • Y) * (C.complexAverages (S.config₂ (y * Complex.I))).gauge (S.common.cellGauge g) i b.1 b.2) ∧
       (∀ x, 0 < κ x) ∧

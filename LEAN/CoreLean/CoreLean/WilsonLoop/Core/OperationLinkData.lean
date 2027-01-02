@@ -34,11 +34,11 @@ namespace OperationFamily
 
 /-- **The room of the rotations is positive and at most one** (Core, `eq:rotation-bound`, `eq:anchor-rotation`). -/
 theorem forSmall_room (B : OperationBase G) : ForSmallOperations B fun S ↦ ∀ x, 0 < S.room x ∧ S.room x ≤ 1 := by
-  refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun T f c ϖ hf _ _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
-  have hcρ : 0 < K.cρ := K.hcθ.2.2
+  refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun T f c ϖ hf hc _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
+  have hcρ : 0 < c := hc
   have hf₀ : 0 < f := one_pos.trans_le hf
-  obtain ⟨γ₁, k₁, k₁', H₁⟩ := exists_gamma_args T (k₁ := 1) (k₂ := 1) (k₃ := 1) (Cs := 0) (c := 1 / K.cρ) (by linarith only [h₁]) h₃ (by linarith only [h₂]) one_pos one_pos one_pos le_rfl (one_div_pos.2 hcρ)
-  obtain ⟨γ₂, k₂, -, H₂⟩ := exists_gamma_turn T (cθ := K.cθ) (ch := K.ch) (cR := 1) (C₁ := 0) (C₂ := 0) (C₃ := 0) (τ := 1) (by linarith only [h₁]) (by linarith only [h₁, h₂]) K.hcθ.1 K.hcθ.2.1 one_pos le_rfl le_rfl le_rfl one_pos
+  obtain ⟨γ₁, k₁, k₁', H₁⟩ := exists_gamma_args T (k₁ := 1) (k₂ := 1) (k₃ := 1) (Cs := 0) (c := 1 / c) (by linarith only [h₁]) h₃ (by linarith only [h₂]) one_pos one_pos one_pos le_rfl (one_div_pos.2 hcρ)
+  obtain ⟨γ₂, k₂, -, H₂⟩ := exists_gamma_turn T (cθ := c) (ch := c) (cR := 1) (C₁ := 0) (C₂ := 0) (C₃ := 0) (τ := 1) (by linarith only [h₁]) (by linarith only [h₁, h₂]) hc hc one_pos le_rfl le_rfl le_rfl one_pos
   refine ⟨min γ₁ γ₂, lt_min k₁ k₂, (min_le_left _ _).trans_lt k₁', fun γ hγ hγ₅ {a C} ha n S _ _ _ x ↦ ?_⟩
   have hn : n ≤ C.k := S.ℓ.ord_le
   have hL : 4 ≤ C.L := (by norm_num : 4 ≤ 28).trans S.A.hL
@@ -63,10 +63,34 @@ theorem forSmall_room (B : OperationBase G) : ForSmallOperations B fun S ↦ ∀
       obtain ⟨h₀, h₀', hs, -⟩ := hl q.1 hq₁
       refine hprod ?_ _
       rw [S.hanchor q.1 (hq₁.trans hn)]
-      have hα : a.α₀ q.1 / f ≤ 1 / K.cρ := (div_le_self h₀.le hf).trans (by linarith only [hA, hle, hs, h₀'])
-      have hρ : 0 < K.cρ * (a.α₀ q.1 / f) ∧ K.cρ * (a.α₀ q.1 / f) ≤ 1 := ⟨mul_pos hcρ (div_pos h₀ hf₀), (mul_le_mul_of_nonneg_left hα hcρ.le).trans_eq (mul_one_div_cancel hcρ.ne')⟩
+      have hα : a.α₀ q.1 / f ≤ 1 / c := (div_le_self h₀.le hf).trans (by linarith only [hA, hle, hs, h₀'])
+      have hρ : 0 < c * (a.α₀ q.1 / f) ∧ c * (a.α₀ q.1 / f) ≤ 1 := ⟨mul_pos hcρ (div_pos h₀ hf₀), (mul_le_mul_of_nonneg_left hα hcρ.le).trans_eq (mul_one_div_cancel hcρ.ne')⟩
       exact ⟨mul_pos hκ.1 hρ.1, mul_le_one₀ hκ.2 hρ.1.le hρ.2⟩
   exact hall _ (Finset.min'_mem _ _)
+
+/-- **The radii at a site are positive and at most one** (Core, `eq:rotation-bound`): the radius of the rotations of the layer, and `2^{-(n-l)}ρ_{0,l}`. -/
+theorem forSmall_siteRadii_pos (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C _} S ↦ ∀ x : Site C.size, (0 < S.layerRoom x ∧ S.layerRoom x ≤ 1) ∧
+    0 < 2⁻¹ ^ (S.n - S.ℓ.toDomainSeq.toDomSeq.sc x) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x) ∧ 2⁻¹ ^ (S.n - S.ℓ.toDomainSeq.toDomSeq.sc x) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x) ≤ 1 := by
+  have hpow (k : ℕ) : (0 : ℝ) < 2⁻¹ ^ k ∧ (2⁻¹ : ℝ) ^ k ≤ 1 := ⟨by positivity, pow_le_one₀ (by norm_num) (by norm_num)⟩
+  have hturn : ForSmallOperations B fun {_ _ _ _ _ _ _ _} S ↦ ∀ i, 0 < S.Φ.c.rotationRadius i ∧ S.Φ.c.rotationRadius i ≤ 1 := by
+    refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun T f c ϖ _ hc _ _ h₁ h₂ _ ↦ ?_⟩⟩
+    obtain ⟨γ₂, k₂, k₃, H₂⟩ := exists_gamma_turn T (cθ := c) (ch := c) (cR := 1) (C₁ := 0) (C₂ := 0) (C₃ := 0) (τ := 1) (by linarith only [h₁]) (by linarith only [h₁, h₂]) hc hc one_pos le_rfl le_rfl le_rfl one_pos
+    refine ⟨γ₂, k₂, k₃, fun γ hγ hγ₅ {a C} ha n S _ _ _ i ↦ ?_⟩
+    have hL : 4 ≤ C.L := (by norm_num : 4 ≤ 28).trans S.A.hL
+    rw [(S.hturn i).1]
+    exact ⟨((H₂ γ hγ hγ₅ ha hL).1 i).1, ((H₂ γ hγ hγ₅ ha hL).1 i).2.1⟩
+  refine (hturn.and (forSmall_sizes B (δ := fun _ ↦ 1) fun _ ↦ one_pos)).mono fun {K T f c ϖ a C n} S ⟨h₁, _, _, h₂⟩ x ↦ ?_
+  have hρ : 0 < S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x) ∧ S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x) ≤ 1 := (h₂ (S.ℓ.toDomainSeq.toDomSeq.sc x) (S.ℓ.sc_le x)).1
+  exact ⟨⟨mul_pos (h₁ _).1 (hpow _).1, mul_le_one₀ (h₁ _).2 (hpow _).1.le (hpow _).2⟩, mul_pos (hpow _).1 hρ.1, mul_le_one₀ (hpow _).2 hρ.1.le hρ.2⟩
+
+/-- The number `siteRoom` is positive and at most one, if the two radii at the site are. -/
+theorem siteRoom_pos {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} {S : OperationFamily G K T f c ϖ a C n} {x : Site C.size}
+    (h : (0 < S.layerRoom x ∧ S.layerRoom x ≤ 1) ∧ 0 < 2⁻¹ ^ (S.n - S.ℓ.toDomainSeq.toDomSeq.sc x) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x) ∧ 2⁻¹ ^ (S.n - S.ℓ.toDomainSeq.toDomSeq.sc x) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x) ≤ 1) :
+    0 < S.siteRoom x ∧ S.siteRoom x ≤ 1 := by
+  rw [siteRoom]
+  split_ifs
+  · exact h.1
+  · exact h.2
 
 end OperationFamily
 
@@ -76,7 +100,7 @@ open OperationFamily
 theorem forSmall_linkData (B : OperationBase G) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ S.HasThirdField →
     let 𝔟 := S.A.𝔫.toBoundaryParams
     let K₀ := S.Φ.c.minimiser
-    (∀ x, 0 < S.room x ∧ S.room x ≤ 1) ∧ S.A.readSites ⊆ S.D.Y₁ ∧ 4 * S.Φ.D₀.toSeqDom.L ^ S.n < SequenceAverages.N0 S.Φ.D₀.toSeqDom ∧
+    (∀ x, (0 < S.layerRoom x ∧ S.layerRoom x ≤ 1) ∧ 0 < 2⁻¹ ^ (S.n - S.ℓ.toDomainSeq.toDomSeq.sc x) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x) ∧ 2⁻¹ ^ (S.n - S.ℓ.toDomainSeq.toDomSeq.sc x) * S.Φ.ρ.ρ₀ (S.ℓ.toDomainSeq.toDomSeq.sc x) ≤ 1) ∧ S.A.readSites ⊆ S.D.Y₁ ∧ 4 * S.Φ.D₀.toSeqDom.L ^ S.n < SequenceAverages.N0 S.Φ.D₀.toSeqDom ∧
     (∀ i ≤ S.n, ∀ x ∈ siteNbhd S.A.readSites (2 + 4 * C.L ^ S.n), DistGE (minimalDepth C.toScales 𝔟.eMc 𝔟.M₁ i) S.D.Y₁ᶜ {x}) ∧
     K₀.Fits S.seq ∧ C.L * K₀.R₂ * K₀.M₁ ≤ C.L ^ 𝔟.eMc ∧ S.Φ.nb.ϱ ≤ ((27 * C.L ^ 𝔟.eMc : ℕ) : ℝ) ∧ S.Φ.nb.Kd.Cd' * S.Φ.nb.ε ≤ K₀.a₁v ∧
     (∃ (heM₁ : K₀.eM₁ ≤ C.mT + C.k) (V : S.seq.Support K₀.eM₁ heM₁ K₀.R₂), V.sites = S.sites) ∧
@@ -85,7 +109,7 @@ theorem forSmall_linkData (B : OperationBase G) : ForSmallOperations B fun {K _ 
       G.IsMoveOn (S.seq.layerBonds i hi ∩ C.bondsWithin i hi S.sites) (S.link.data.toComplex i) S.Φ.nb.η ((S.v q.2).thirdData S.centre S.D (pieceParameterLine q.1 q.2) i) := by
   obtain ⟨Q⟩ : Nonempty OuterConstants := ⟨⟨1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, by simp⟩⟩
   have hϑ (K : OperationConstants G B) : 0 < min (K.nb.η / 2) (1 / 1024) := lt_min (half_pos K.hη) (by norm_num)
-  refine (((forSmall_room B).and (forSmall_constants B 0 one_pos)).and (forSmall_outerCharts B Q hϑ)).mono ?_
+  refine (((forSmall_siteRadii_pos B).and (forSmall_constants B 0 one_pos)).and (forSmall_outerCharts B Q hϑ)).mono ?_
   intro K T f c ϖ a C n S ⟨⟨hroom, ⟨hM, _, _⟩⟩, hcha⟩ hthird
   obtain ⟨h𝔫, hM₀⟩ := S.frameSetting hM
   have heMc : S.A.𝔫.toBoundaryParams.eMc = S.Φ.c.eMc := h𝔫.eMc_eq

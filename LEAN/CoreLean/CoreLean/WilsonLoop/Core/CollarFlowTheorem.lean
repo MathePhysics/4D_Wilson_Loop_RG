@@ -85,7 +85,7 @@ theorem exists_hasCollarFlow [ConnectedSpace G.carrier] (hr : G.IsLogRadius r) (
       ∀ {Kd : BackgroundFieldNumbers}, HasSupportMovedMinimiser K hr hG Kd → n₁ ≤ K.eM₁ →
       ∀ {ν : FlowNumbers}, ν.a₀v = K.a₀v → ν.a₁v = K.a₁v → 0 < ν.radius → 0 ≤ ν.bound → ν.βd = βd →
         0 < ν.rate → ν.rate ≤ δ₀ →
-    ∃ ϑ Cfl cg Cb ϱ : ℝ, 0 < ϑ ∧ 0 ≤ Cfl ∧
+    ∃ ϑ Cfl cg Cb ϱ : ℝ, 0 < ϑ ∧ 0 ≤ Cfl ∧ (0 ≤ cg ∧ 0 ≤ Cb) ∧
       ∀ {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R] [NeZero R']
         (𝔖 : LocalisedSetting he R he' R'), S.L = L → e' ≤ e → 27 ≤ R → 27 ≤ R' → ϱ ≤ (S.L : ℝ) ^ e' →
       ∀ {M₁ m₀ : ℕ} {gd : CubeGrid S.size} {Y₀ : Finset (Site S.size)}, m₀ ≤ S.k → 𝔖.IsRefinement M₁ m₀ gd Y₀ →
@@ -126,7 +126,7 @@ theorem exists_hasCollarFlow [ConnectedSpace G.carrier] (hr : G.IsLogRadius r) (
   obtain ⟨⟨tF, tB⟩, ⟨tA, tM⟩, tO, tI⟩ := hϑl
   obtain ⟨q, hq⟩ : ∃ q : ℕ, q = L * K.R₂ * K.M₁ + ((20 + 5 * C.P.size.R_sf) * L ^ C.P.size.m₁ + 5) +
     10 * L ^ C.P.size.m₁ + L ^ C.P.size.m₁ + 1 := ⟨_, rfl⟩
-  refine ⟨ϑ, Cfl, cg, Cb, max (max (max ϱF ϱB) (max ϱA ϱM)) (max (max ϱO ϱI) (max C.ϱ q)), hϑ₀, hCfl, ?_⟩
+  refine ⟨ϑ, Cfl, cg, Cb, max (max (max ϱF ϱB) (max ϱA ϱM)) (max (max ϱO ϱI) (max C.ϱ q)), hϑ₀, hCfl, ⟨hcg, hCb⟩, ?_⟩
   intro S e e' he he' R R' _ _ 𝔖 hSL hee' hR hR' hϱ M₁ m₀ gd Y₀ hm₀ hr' heM₁ hsupp t₀ ht₀ϑ U hU₀ Z hZ
   obtain rfl := hSL
   simp only [max_le_iff] at hϱ
@@ -216,16 +216,17 @@ theorem exists_collarFlow {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace 
     ∃ δ₀ > 0, ∃ n₁ : ℕ, ∀ {K : MinimiserConstants G r L}, K.IsMinimalOrbit hr hG →
       ∀ {Kd : BackgroundFieldNumbers}, HasSupportMovedMinimiser K hr hG Kd → n₁ ≤ K.eM₁ →
       ∀ {ν : FlowNumbers}, ν.a₀v = K.a₀v → ν.a₁v = K.a₁v → 0 < ν.radius → 0 ≤ ν.bound → ν.βd = βd →
-        0 < ν.rate → ν.rate ≤ δ₀ → ∃ e₀ : ℕ, ∀ eMc, e₀ ≤ eMc → K.CollarFlow hr hG eMc ν := by
+        0 < ν.rate → ν.rate ≤ δ₀ → ∃ e₀ : ℕ, ∀ eMc, e₀ ≤ eMc →
+          ∃ (ϑ Cfl cg : ℝ) (Cβ : ℝ → ℝ), 0 ≤ cg ∧ (∀ β, 0 ≤ Cβ β) ∧ K.IsCollarFlowConstants hr hG eMc ν ϑ Cfl cg Cβ := by
   obtain ⟨δ₀, hδ₀, n₁, H⟩ := LocalisedSetting.exists_hasCollarFlow (N := N) hr hG hL hodd hβ hβ₁
   refine ⟨δ₀, hδ₀, n₁, ?_⟩
   intro K hK Kd hS hn₁ ν hν₀ hν₁ hνr hνb hνβ hδ hδ'
-  obtain ⟨ϑ, Cfl, cg, Cb, ϱ, hϑ, hCfl, H⟩ := H hK hS hn₁ hν₀ hν₁ hνr hνb hνβ hδ hδ'
+  obtain ⟨ϑ, Cfl, cg, Cb, ϱ, hϑ, hCfl, ⟨hcg, hCb⟩, H⟩ := H hK hS hn₁ hν₀ hν₁ hνr hνb hνβ hδ hδ'
   have hL₁ : 1 < L := by omega
   obtain ⟨e₀, he₀⟩ : ∃ e₀ : ℕ, max ϱ ((K.R₂ * L ^ K.eM₁ : ℕ) : ℝ) ≤ (L : ℝ) ^ e₀ :=
     (pow_unbounded_of_one_lt (max ϱ ((K.R₂ * L ^ K.eM₁ : ℕ) : ℝ)) (by exact_mod_cast hL₁ : (1 : ℝ) < L)).imp
       fun _ h ↦ h.le
-  refine ⟨e₀, fun eMc heMc₀ ↦ ⟨ϑ, Cfl, cg, fun _ ↦ Cb, hϑ, hCfl, ?_, ?_⟩⟩
+  refine ⟨e₀, fun eMc heMc₀ ↦ ⟨ϑ, Cfl, cg, fun _ ↦ Cb, hcg, fun _ ↦ hCb, hϑ, hCfl, ?_, ?_⟩⟩
   all_goals have hbig := he₀.trans (pow_le_pow_right₀ (by exact_mod_cast hL₁.le : (1 : ℝ) ≤ L) heMc₀)
   all_goals have hϱ : ϱ ≤ (L : ℝ) ^ eMc := (le_max_left _ _).trans hbig
   all_goals have hR₂ : K.R₂ * L ^ K.eM₁ ≤ L ^ eMc := by exact_mod_cast (le_max_right _ _).trans hbig

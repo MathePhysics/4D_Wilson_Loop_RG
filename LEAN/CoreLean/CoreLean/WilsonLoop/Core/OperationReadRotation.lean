@@ -37,12 +37,12 @@ theorem CubeSystem.anchorConst_le_one (C : CubeSystem) : C.anchorConst ≤ 1 := 
 
 /-- The radii of the rotations and of the anchors are positive and at most one for small couplings. -/
 theorem forSmall_roomRadii (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C n} S ↦ (∀ i, 0 < S.Φ.c.rotationRadius i ∧ S.Φ.c.rotationRadius i ≤ 1) ∧ ∀ i ≤ n, 0 < C.anchorConst * S.Φ.c.collection.ρ₂ i ∧ C.anchorConst * S.Φ.c.collection.ρ₂ i ≤ 1 := by
-  refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun T f c ϖ hf _ _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
+  refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun T f c ϖ hf hc _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
   have hp₀ : 0 < T.p₀ := by linarith only [h₁]
   have hq₀ : 0 ≤ T.q₀ := by linarith only [h₁, h₂]
-  have hcρ : 0 < K.cρ := K.hcθ.2.2
-  have G₁ : ForSmall T fun a C ↦ 4 ≤ C.L → ∀ i, 0 < a.turnRadius C.k K.cθ i ∧ a.turnRadius C.k K.cθ i ≤ 1 := by
-    obtain ⟨γ₅, k₀, k₁, H⟩ := exists_gamma_turn T hp₀ hq₀ (cR := 1) (C₁ := 0) (C₂ := 0) (C₃ := 0) (τ := 1) K.hcθ.1 K.hcθ.2.1 one_pos le_rfl le_rfl le_rfl one_pos
+  have hcρ : 0 < c := hc
+  have G₁ : ForSmall T fun a C ↦ 4 ≤ C.L → ∀ i, 0 < a.turnRadius C.k c i ∧ a.turnRadius C.k c i ≤ 1 := by
+    obtain ⟨γ₅, k₀, k₁, H⟩ := exists_gamma_turn T hp₀ hq₀ (cR := 1) (C₁ := 0) (C₂ := 0) (C₃ := 0) (τ := 1) hc hc one_pos le_rfl le_rfl le_rfl one_pos
     exact ⟨γ₅, k₀, k₁, fun γ hγ hγ' {a C} ha hL i ↦ ⟨((H γ hγ hγ' ha hL).1 i).1, ((H γ hγ hγ' ha hL).1 i).2.1⟩⟩
   refine (G₁.and (forSmall_basic T hp₀ hq₀ h₃ (inv_pos.2 hcρ) 1)).mono fun a C ⟨g₁, hpos, hsm, _, _, _⟩ n S _ _ _ ↦ ⟨fun i ↦ ?_, fun i hi ↦ ?_⟩
   · have hL : 4 ≤ C.L := by
@@ -53,9 +53,9 @@ theorem forSmall_roomRadii (B : OperationBase G) : ForSmallOperations B fun {_ _
   · have hik : i ≤ C.k := hi.trans S.ℓ.ord_le
     have hα : 0 < a.α₀ i := (hpos i hik).2.2.2.2.1
     have hf₀ : 0 < f := one_pos.trans_le hf
-    have h₄ : a.α₀ i / f ≤ K.cρ⁻¹ := (div_le_self hα.le hf).trans (hsm i hik).2.2.2.1
-    have h₅ : K.cρ * (a.α₀ i / f) ≤ 1 := (mul_le_mul_of_nonneg_left h₄ hcρ.le).trans_eq (mul_inv_cancel₀ hcρ.ne')
-    have h₆ : 0 < K.cρ * (a.α₀ i / f) := mul_pos hcρ (div_pos hα hf₀)
+    have h₄ : a.α₀ i / f ≤ c⁻¹ := (div_le_self hα.le hf).trans (hsm i hik).2.2.2.1
+    have h₅ : c * (a.α₀ i / f) ≤ 1 := (mul_le_mul_of_nonneg_left h₄ hcρ.le).trans_eq (mul_inv_cancel₀ hcρ.ne')
+    have h₆ : 0 < c * (a.α₀ i / f) := mul_pos hcρ (div_pos hα hf₀)
     rw [S.hanchor i hik]
     exact ⟨mul_pos C.anchorConst_pos h₆, (mul_le_mul C.anchorConst_le_one h₅ h₆.le zero_le_one).trans_eq (one_mul 1)⟩
 

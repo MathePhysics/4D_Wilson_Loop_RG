@@ -73,6 +73,13 @@ def RootsHold {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ) (c K : ℝ) : Prop 
       (∀ r ∈ stepRoots (N := N) hG S α 𝔅, IsLayerRegular hG S 𝔅.Kreg 𝔅.reg r.P) ∧ (∀ r ∈ layerRoots (N := N) hG S α 𝔅, IsLayerRegular hG S 1 (fun l => K * α l) r.P) ∧
       ∀ {Q : PairSetting hG S} {ρ : StepRadii}, ρ.IsValid N S.L → (∀ l ≤ S.k, 16 * ρ.CJ * (𝔅.Kreg * 𝔅.reg l) ≤ ρ.ρ₀ l) → IsRootClass Q ρ (stepRoots hG S α 𝔅) ∅
 
+/-- **The constant of the roots can be made larger.** -/
+theorem RootsHold.mono {G : GaugeGroup N} {hG : G.LieInput} {L : ℕ} {c K K' : ℝ} (h : RootsHold (N := N) hG L c K) (hK : K ≤ K') : RootsHold (N := N) hG L c K' := by
+  refine ⟨h.1, h.2.1.trans hK, h.2.2.1.mono hK, fun S hSL α hα hα₀ hαc 𝔅 hB hreg ↦ ?_⟩
+  have hα' (l : ℕ) : K * α l ≤ K' * α l := mul_le_mul_of_nonneg_right hK (hα₀.trans (hα (Nat.zero_le l)))
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := h.2.2.2 S hSL hα hα₀ hαc 𝔅 hB fun l ↦ (hα' l).trans (hreg l)
+  exact ⟨fun hR ↦ h₁ hR, h₂, fun r hr ↦ (h₃ r hr).mono fun l _ ↦ hα' l, fun hρ hβ ↦ h₄ hρ hβ⟩
+
 /-- **The constants of the representatives of the gauge fields over themselves** (`exists_currentPair_rep`). -/
 def RepHold {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ) (P₀ : DerivedConstants hG L) (m₁ R₁ : ℕ) (c₅ cdl Crm c : ℝ) : Prop :=
   0 < c₅ ∧ 0 < cdl ∧ 0 < Crm ∧ 0 < c ∧
@@ -268,6 +275,8 @@ structure ActionStage (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) (κ 
   RW_ne : F.RW ≠ F.RX
   F_e : F.e = F.m' + 2
   F_β : A.βd = F.β
+  /-- The exponent of the pairs. -/
+  βd_eq : A.βd = 1 / 2
   ccube_le : F.ccube ≤ 1 / 256
   cGam_F : 𝔫.F.cGam' ≤ F.cE
   mw_ge : 3 ≤ 𝔫.mw
@@ -340,8 +349,10 @@ structure ThresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ} {
   cr_gau : S.Cgau * cr ≤ 1 / 2
   cr_Cα : Cα * cr ≤ 1
   cr_le : cr ≤ Kτ * Kα
-  cr_k₁ : cr ≤ Kτ * Kα * (D.A₀ / D.Cα₀)
+  cr_k₁ : cr ≤ max 1 (Kτ * Kα * (D.A₀ / D.Cα₀))
   Kε_ge : 16 * (Kτ * Kα) * f * (32 * Kτ) ≤ cr * Kε
+  /-- The same with room for the backgrounds in the layers. -/
+  Kε_layers : 16 * (Kτ * Kα) * f * (32 * Kτ) * (128 * (L : ℝ) ^ 2) ≤ cr * Kε
   cmv_pos : 0 < cmv
   cρ_le : cρ ≤ 1
   -- the constants of the density
@@ -548,7 +559,7 @@ structure RegionStage {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpac
   -- the bound `a` of the radii of the arguments
   a_pos : 0 < a
   k₁_pos : 0 < k₁
-  k₁_ge : T.Kτ * T.Kα * (D.A₀ / D.Cα₀) ≤ k₁
+  k₁_ge : max 1 (T.Kτ * T.Kα * (D.A₀ / D.Cα₀)) ≤ k₁
   k₃_ge : k₁ + 1 ≤ k₃
   a_c₃ : a ≤ c₃
   a_lt : a < 1 / 1024

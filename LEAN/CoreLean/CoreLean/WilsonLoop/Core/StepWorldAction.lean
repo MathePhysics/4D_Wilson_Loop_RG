@@ -39,7 +39,7 @@ theorem StepObjsAt.exists_pos {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDo
 block size, for which the radii `ᾱ₀, ᾱ₁` are small, and last the bound `c_s` of the data. The numbers of the minimiser and the exponent of `M_c` are those of the first stage, which do not depend on `κ` and `e`. -/
 theorem GroundStage.exists_actionStage {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier] {hG : G.LieInput} {conn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)} {simple : G.IsSimple}
     {R₀ : SeqDom} {L49 : 49 ≤ R₀.L} (W : GroundStage hG conn simple R₀ L49) :
-    ∃ κ₁ : ℝ, ∀ κ : ℝ, κ₁ ≤ κ → ∃ e₀ : ℕ, ∀ e : ℕ, e₀ ≤ e → ∃ S : ActionStage G R₀.L κ e, (S.K.IsSame W.K ∧ S.eMc = W.eMc) ∧ Nonempty (RegionAction S) := by
+    ∃ κ₁ : ℝ, ∀ κ : ℝ, κ₁ ≤ κ → ∃ e₀ : ℕ, ∀ e : ℕ, e₀ ≤ e → ∃ S : ActionStage G R₀.L κ e, (S.K.IsSame W.K ∧ S.eMc = W.eMc ∧ S.Cgau = W.Cgau ∧ S.Kroot = W.Kroot) ∧ Nonempty (RegionAction S) := by
   have hLh : R₀.L = 2 * hS R₀ + 1 := SequenceAverages.L_eq (S := R₀)
   have hL2 : 1 < R₀.L := by omega
   have hL1 : (1 : ℝ) < R₀.L := by exact_mod_cast hL2
@@ -239,7 +239,7 @@ theorem GroundStage.exists_actionStage {G : GaugeGroup N} [CompactSpace G.carrie
       r₀R := W.r₀R, γR := W.γR, c₅ := W.c₅, cdl := W.cdl, Crm := W.Crm, newR := W.newR, γR_le := u5, h28 := W.h28, rM_pos := W.rM_pos, γF_pos := hγF, RW_ge := by rw [W.RW_eq]; omega
       RW_le := by show W.F.RW ≤ W.Fa.RW; rw [W.RW_eq, W.actGood.RW_eq]; omega
       RX_ge := W.RX_eq.ge, RW_ne := by rw [W.RW_eq, W.RX_eq]; omega
-      F_e := W.F_e, F_β := A1.trans (W.ν_β.trans W.β_eq.symm), ccube_le := W.ccube_le, cGam_F := W.cGam_F, mw_ge := W.size.three_le, RWM := w7, omega := hω
+      F_e := W.F_e, F_β := A1.trans (W.ν_β.trans W.β_eq.symm), βd_eq := A1.trans W.ν_β, ccube_le := W.ccube_le, cGam_F := W.cGam_F, mw_ge := W.size.three_le, RWM := w7, omega := hω
       walk_low := W.walk_low, walk_mw := W.walk_mw, walk_c := W.walk_c, sizes := fun S n a1 a2 a3 a4 a5 a6 => HX S n a1 a3 a4 a5 a6 (by rw [a1, a2]; exact (le_max_left _ _).trans w9)
       Bv := Bv, κp := 2 ^ 10 * κ, c₁₂ := c₁₂, C₁₉ := C₁₉', a₃ := R3 (2 ^ 10 * κ), a₅ := R5 (2 ^ 10 * κ), C₁₇ := W.C₁₇, C₁₉_pos := hC₁₉', objs := hobj, source_c := W.source_c, κ_created := q4, κp_ge := le_rfl
       cA_pos := hcA.1, C₁₀_pos := hC₁₀, C₁₈_pos := W.C₁₈_pos, c₁₂_pos := hc₁₂, gam_pos := hgF e, space_sum := by rw [A2, one_mul]; linarith only [ha₀₁, ha₁g], space_five := by
@@ -249,7 +249,7 @@ theorem GroundStage.exists_actionStage {G : GaugeGroup N} [CompactSpace G.carrie
   have hunc : (20 + 2 * W.Fa.RW) * R₀.L * R₀.L ^ W.mF ≤ R₀.L ^ (e - 1) := by
     refine Nat.le_of_mul_le_mul_right (w8.trans_eq ?_) R₀.Lpos
     rw [← pow_succ, Nat.sub_add_cancel (by omega)]
-  refine ⟨S, ⟨rfl, rfl⟩, ⟨
+  refine ⟨S, ⟨rfl, rfl, rfl, rfl⟩, ⟨
     { c₀ := W.c₀, C₀ := W.C₀, Cb := W.Cb, c5' := W.c5', B2' := W.B2', cw := W.cw, Cw := W.Cw, mP := W.mP, mW := W.mW, md := W.md, R₂ := W.R₂, Nw := W.Nw
       actGood := by show W.Fa.IsGood R₀.L A.βd _; rw [A1, W.ν_β]; exact W.actGood, κM := w13, block_act := w6, exp_adm := W.exp_adm, exp_parts := W.exp_parts, exp_weight := W.exp_weight, moves := W.moves, c₀_le := W.c₀_le, c₀_log := W.c₀_log
       cloc_move := (mul_le_mul_of_nonneg_left hcloc1 (by positivity)).trans (by rw [← mul_assoc]; exact x11), cloc_le := by rw [← mul_assoc]; exact (mul_le_mul_of_nonneg_left hcloc1 (by positivity)).trans (by rw [← mul_assoc]; exact x12), weight := W.weight, weight_low := W.weight_low, gap := ⟨Mc, Mg, a₉, HGap, hMc, x15, hclocM.trans x16⟩, c5'_pos := W.c5'_pos, B2'_nonneg := W.B2'_nonneg, cw_pos := W.cw_pos, Cw_pos := W.Cw_pos, a₃_pos := (hR35 _).1, a₅_pos := (hR35 _).2

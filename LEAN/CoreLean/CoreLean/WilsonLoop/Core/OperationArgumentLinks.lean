@@ -49,9 +49,9 @@ private theorem familyNumbers_eq {r r' : ℝ} (hr : G.IsLogRadius r) (hr' : G.Is
   exact ⟨rfl, rfl⟩
 
 /-- **The first two links along the family of an argument** (Core, `prop:membership-operation`, `def:chain-base`(iii), `lem:frame-base`(ii)): for small couplings the pairs near the segment which joins a pair of an argument to real pairs have the properties of the first two links at every stage, with numbers `t`, `t_Λ`, `τ₀` of the reference field, of the boxes, and of the bases which are below any number chosen before the thresholds, and with a multiple `ς` of `ρ_{0,n}`. The data of the links are holomorphic along the segment, and real at the real members near zero. The gauge field is a base of both links over itself, with the form zero (Core, `lem:layer-base`(i)). -/
-theorem forSmall_argumentLinks [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) (b₀ : OperationConstants G B → ℝ) (Cρ : ℝ) :
+theorem forSmall_argumentLinks [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) (b₀ : OperationConstants G B → ℝ) :
     ∃ (ν : OperationConstants G B → LinkNumbers (N := N)) (w₀ m₀ : ℕ) (ε₀ ϱ₀ : ℝ) (e₀ : OperationConstants G B → ℝ → ℕ) (Cr : OperationConstants G B → ℝ) (Cs : OperationConstants G B → ℝ → ℝ), 0 < ε₀ ∧ ∀ K : OperationConstants G B, K.AreWalkNumbers w₀ → m₀ ≤ K.eMc → K.nb.ε ≤ ε₀ → K.nb.η ≤ ε₀ * K.nb.ε → ϱ₀ ≤ K.nb.ϱ →
-      ∀ Cb : ℝ, Cr K.sizeFree ≤ Cb → e₀ K.sizeFree Cb ≤ K.e → ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 < c → 15 * c ≤ K.cb → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ Cρ * T.Cα₀ →
+      ∀ Cb : ℝ, Cr K.sizeFree ≤ Cb → e₀ K.sizeFree Cb ≤ K.e → ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 < c → 15 * c ≤ K.cb → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ K.Cρ * T.Cα₀ →
         ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n), C.M * (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) ≤ (ν K.sizeFree).ϑ₄ ∧
           ∀ (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G) (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom), S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz →
           ∃ t tΛ τ₀ : ℝ, (0 ≤ t ∧ t ≤ ϑ K) ∧ 0 ≤ tΛ ∧ (0 < τ₀ ∧ τ₀ ≤ ϑ K) ∧ ∀ D ∈ 𝒟, ∃ m : S.LinkMaps, (m.Zr.radius = B.Kd.Cd * K.nb.ε ∧ m.Zr₂.radius = B.Kd.Cd * K.nb.ε) ∧ S.IsLinkMaps fc D (ν K.sizeFree) (Cb * S.Φ.ρ.ρ₁ n) t tΛ m ∧
@@ -76,7 +76,7 @@ theorem forSmall_argumentLinks [ConnectedSpace G.carrier] (B : OperationBase G) 
   obtain ⟨m₂, e₂, ε₂, ϱ₀, A, KΛ, hε₂, hA, hKΛ, H₂⟩ := forSmall_linkBases B hϑ₀'
   have hA₀' : 0 < A := one_pos.trans_le hA
   obtain ⟨κ, hκ⟩ : ∃ κ : OperationConstants G B → ℝ → ℝ, κ = fun _ Cb ↦ |B.CR * Cb| + KΛ * |Cb| + 3 * K₀ * (A * (|B.CR * Cb| + 1)) := ⟨_, rfl⟩
-  obtain ⟨w₀, m₃, ε₃, e₃, Cr, Cs, hε₃, H₃⟩ := forSmall_linkPoint B hβ hA₀ b₀ ν κ Cρ
+  obtain ⟨w₀, m₃, ε₃, e₃, Cr, Cs, hε₃, H₃⟩ := forSmall_linkPoint B hβ hA₀ b₀ ν κ
   have hd₀ : 0 < (|B.Kd.B₆| + 1) * (|B.Kd.Cd| + 1) := by positivity
   refine ⟨ν, w₀, max (max m₁ m₂) (max m₃ (B.Kₘ.eM₁ + B.Kₘ.R₂ + 1)), min (min ε₁ ε₂) (min ε₃ (c₀ / ((|B.Kd.B₆| + 1) * (|B.Kd.Cd| + 1)))), ϱ₀, fun K Cb ↦ max e₂ (e₃ K Cb), fun K ↦ max (Cr K) 1, Cs,
     lt_min (lt_min hε₁ hε₂) (lt_min hε₃ (div_pos hc₀' hd₀)), fun K hW hm hε hη hϱ Cb hCb he T f c ϖ hf hc hc' hϖ h₁ h₂ h₃ hρ ↦ ?_⟩

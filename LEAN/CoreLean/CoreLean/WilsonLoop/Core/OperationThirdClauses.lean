@@ -40,19 +40,19 @@ private theorem finite_chainDomains {C : CubeSystem} {n : ℕ} (ℓ : Label C n)
     rfl
 
 /-- **The clauses of the third field** (Core, `prop:chain-membership`(iii), `prop:membership-operation`): for small couplings the points over the family of an argument are chains, and the third field and the data of the third link are holomorphic and real. -/
-theorem forSmall_isThirdFamily [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) (Cρ : ℝ) :
+theorem forSmall_isThirdFamily [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) :
     ∃ ϑ₁ : OperationConstants G B → ℝ, (∀ K, 0 < ϑ₁ K) ∧ ∀ {ϑ : OperationConstants G B → ℝ}, (∀ K, 0 < ϑ K ∧ ϑ K ≤ ϑ₁ K) → ∀ (ν : OperationConstants G B → LinkNumbers (N := N)) (b₀ : OperationConstants G B → ℝ) (Cs : OperationConstants G B → ℝ → ℝ), (∀ K, 16 ≤ b₀ K) →
       ∃ (w₀ m₀ : ℕ) (ε₀ ϱ₀ : ℝ) (bc : OperationConstants G B → ℝ) (e₀ : OperationConstants G B → ℝ → ℕ) (Cr : OperationConstants G B → ℝ) (Cm : OperationConstants G B → ℝ → ℝ), 0 < ε₀ ∧ (∀ K, 0 < bc K) ∧
         ∀ K : OperationConstants G B, K.AreWalkNumbers w₀ → m₀ ≤ K.eMc → K.nb.ε ≤ ε₀ → K.nb.η ≤ ε₀ * K.nb.ε → ϱ₀ ≤ K.nb.ϱ → K.cb ≤ bc K.boundaryFree →
         ∀ Cb : ℝ, 0 < Cb → Cr K.sizeFree ≤ Cb → e₀ K.sizeFree Cb ≤ K.e → Cm K.sourceFree Cb ≤ K.m.C₂₈ → Cm K.sourceFree Cb ≤ K.m.C₄₀ → Cm K.sourceFree Cb ≤ K.Cς →
-        ∃ f₀ c₀ a₀ : ℝ, 1 ≤ f₀ ∧ 0 < c₀ ∧ 0 < a₀ ∧ ∀ aₛ : ℝ, 0 < aₛ → aₛ ≤ a₀ → ∀ (T : ThresholdData) (f c ϖ : ℝ), f₀ ≤ f → 0 < c → c ≤ c₀ → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ Cρ * T.Cα₀ →
+        ∃ f₀ c₀ a₀ : ℝ, 1 ≤ f₀ ∧ 0 < c₀ ∧ 0 < a₀ ∧ ∀ aₛ : ℝ, 0 < aₛ → aₛ ≤ a₀ → ∀ (T : ThresholdData) (f c ϖ : ℝ), f₀ ≤ f → 0 < c → c ≤ c₀ → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ K.Cρ * T.Cα₀ →
           ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n), S.aStar = aₛ → ∀ (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
             (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom) (Λ : S.t.1.label.ChainDomains → S.StageLinks) (v : ℂ → S.A.TermPiecePoint) (t tΛ τ₀ : ℝ),
             S.AreLinkedPoints Cb (ν K.sizeFree) (b₀ K) t (ϑ K) tΛ τ₀ (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) 𝒟 Yp fc p Pz Fz Λ v →
             S.Φ.IsThirdFamily S.A 𝒟 (Real.exp K.κ₁) K.ν K.cb (ϑ K) v := by
   classical
-  obtain ⟨ϑa, hϑa, HC⟩ := forSmall_goodFrames B hβ hA₀ Cρ
-  obtain ⟨ϑb, hϑb, HJ⟩ := forSmall_jointThirdForm B hβ hA₀ Cρ
+  obtain ⟨ϑa, hϑa, HC⟩ := forSmall_goodFrames B hβ hA₀
+  obtain ⟨ϑb, hϑb, HJ⟩ := forSmall_jointThirdForm B hβ hA₀
   obtain ⟨ϑc, hϑc, HR⟩ := forSmall_realThirdForm B hβ hA₀
   obtain ⟨ϑd, hϑd, HD⟩ := forSmall_jointThirdData B
   refine ⟨fun K ↦ min (min (ϑa K) (ϑb K)) (min (ϑc K) (ϑd K)), fun K ↦ lt_min (lt_min (hϑa K) (hϑb K)) (lt_min (hϑc K) (hϑd K)), fun {ϑ} hϑ ν b₀ Cs hb₀ ↦ ?_⟩
@@ -186,9 +186,9 @@ theorem forSmall_isThirdFamily [ConnectedSpace G.carrier] (B : OperationBase G) 
 
 /-- **The family of an argument** (Core, `prop:chain-membership`(i), (iii), `prop:membership-operation`): for small couplings, a family of pairs from the real pairs to the argument, over the gauge field of an operation, has the points of
 the chain above it, with bounds `t₁`, `τ₀` below any number chosen before the thresholds. The bases lie near regular data, so that `η/ε` is small and the size `ϱ` of their sequences is large. The bound `C_ρ` of the ratio `C^α₁/C^α₀` of the radii is given before all other constants (Core, the constants of the construction), and the constant `C_b` of the regularity of the gauge field is chosen before the block size `M` (Core, `eq:boundary-constants`), which is chosen before `C₂₈`, `C₄₀`, and `C_ς`. The operators of the walks and the pairs have the same exponent `β_d = 1/2`. The bounds of `c_∂` and of `a_⋆` are chosen after the constants with which they are compared; the third field is given by `StepFrame.IsThirdFamily`. The bounds of the components hold at the gauge field of the centre too, with the same number `ς`, and there the data of the last stage are those of the centre (Core, `lem:label-data-background`). -/
-theorem forSmall_operationFamily [ConnectedSpace G.carrier] (B : OperationBase G) (hodd : Odd B.L) (hβ : B.βd = 1 / 2) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) (Cρ : ℝ) :
+theorem forSmall_operationFamily [ConnectedSpace G.carrier] (B : OperationBase G) (hodd : Odd B.L) (hβ : B.βd = 1 / 2) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) :
     ∃ (w₀ m₀ : ℕ) (ε₀ ϱ₀ : ℝ) (b₀ : OperationConstants G B → ℝ) (e₀ : OperationConstants G B → ℝ → ℕ) (Cr : OperationConstants G B → ℝ) (Cs : OperationConstants G B → ℝ → ℝ), 0 < ε₀ ∧ (∀ K, 0 < b₀ K) ∧ ∀ K : OperationConstants G B, K.AreWalkNumbers w₀ → m₀ ≤ K.eMc → K.nb.ε ≤ ε₀ → K.nb.η ≤ ε₀ * K.nb.ε → ϱ₀ ≤ K.nb.ϱ → K.cb ≤ b₀ K.boundaryFree →
-    ∀ Cb : ℝ, Cr K.sizeFree ≤ Cb → e₀ K.sizeFree Cb ≤ K.e → Cs K.sourceFree Cb ≤ K.m.C₂₈ → Cs K.sourceFree Cb ≤ K.m.C₄₀ → Cs K.sourceFree Cb ≤ K.Cς → ∃ f₀ c₀ a₀ : ℝ, 1 ≤ f₀ ∧ 0 < c₀ ∧ 0 < a₀ ∧ ∀ aₛ : ℝ, 0 < aₛ → aₛ ≤ a₀ → ∀ (T : ThresholdData) (f c ϖ : ℝ), f₀ ≤ f → 0 < c → c ≤ c₀ → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ Cρ * T.Cα₀ →
+    ∀ Cb : ℝ, Cr K.sizeFree ≤ Cb → e₀ K.sizeFree Cb ≤ K.e → Cs K.sourceFree Cb ≤ K.m.C₂₈ → Cs K.sourceFree Cb ≤ K.m.C₄₀ → Cs K.sourceFree Cb ≤ K.Cς → ∃ f₀ c₀ a₀ : ℝ, 1 ≤ f₀ ∧ 0 < c₀ ∧ 0 < a₀ ∧ ∀ aₛ : ℝ, 0 < aₛ → aₛ ≤ a₀ → ∀ (T : ThresholdData) (f c ϖ : ℝ), f₀ ≤ f → 0 < c → c ≤ c₀ → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ K.Cρ * T.Cα₀ →
       ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n), S.aStar = aₛ → ∀ (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
         (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom), S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz →
         ∃ (v : ℂ → S.A.TermPiecePoint) (t₀ t₁ τ₀ e₃ ς : ℝ), (0 ≤ t₀ ∧ t₀ ≤ t₁ ∧ t₁ ≤ ϑ K) ∧ τ₀ ≤ ϑ K ∧ (0 ≤ e₃ ∧ e₃ ≤ K.Cς * S.Φ.ρ.ρ₀ n) ∧ ς ≤ K.Cς * S.Φ.ρ.ρ₀ n ∧ (∀ z, (v z).f = fc) ∧ S.Φ.IsPointFamily S.A 𝒟 (Real.exp K.κ₁) K.ν K.m (flowGaugeRadius B.hr B.hG B.L) K.cb (fun j ↦ K.Cς * a.ε j) t₀ t₁ τ₀ e₃ ς p Pz Fz v ∧
@@ -196,12 +196,12 @@ theorem forSmall_operationFamily [ConnectedSpace G.carrier] (B : OperationBase G
             (S.A.h𝒳 X hX).lastStageData (P := (S.op n).toOperationParams) S.A.hL S.A.𝔫 (C.complexAverages (S.A.centre.chainOf S.ξ.treated fc).base.toConfig n)
               (S.t.1.label.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.A.centre.chainOf S.ξ.treated fc).base.toConfig n)) (fc X).box (fc X).old.toComplex = (S.A.centre.label X).data.toComplex := by
   obtain ⟨A₀, hA₀⟩ : ∃ A₀ : ArgumentNumbers, A₀.Supplies B.hG B.L := ArgumentNumbers.exists_supplies (hG := B.hG) (L := B.L) hodd B.hL
-  obtain ⟨ϑ₁, hϑ₁, HT⟩ := forSmall_isThirdFamily B hβ hA₀ Cρ
+  obtain ⟨ϑ₁, hϑ₁, HT⟩ := forSmall_isThirdFamily B hβ hA₀
   obtain ⟨ϑ', hϑ'⟩ : ∃ ϑ' : OperationConstants G B → ℝ, ϑ' = fun K ↦ min (ϑ K) (ϑ₁ K) := ⟨_, rfl⟩
   have hϑ'₀ (K : OperationConstants G B) : 0 < ϑ' K := hϑ' ▸ lt_min (hϑ K) (hϑ₁ K)
   have hϑ'₁ (K : OperationConstants G B) : ϑ' K ≤ ϑ K := hϑ' ▸ min_le_left _ _
   have hϑ'₂ (K : OperationConstants G B) : ϑ' K ≤ ϑ₁ K := hϑ' ▸ min_le_right _ _
-  obtain ⟨ν, b₀, w₁, m₁, ε₁, ϱ₁, e₁, Cr₁, Cl, Cs, hε₁, hb₀, HA⟩ := forSmall_pointFamily B hβ hA₀ hϑ'₀ Cρ
+  obtain ⟨ν, b₀, w₁, m₁, ε₁, ϱ₁, e₁, Cr₁, Cl, Cs, hε₁, hb₀, HA⟩ := forSmall_pointFamily B hβ hA₀ hϑ'₀
   obtain ⟨w₂, m₂, ε₂, ϱ₂, bc, e₂, Cr₂, Cm, hε₂, hbc, HT⟩ := HT (ϑ := ϑ') (fun K ↦ ⟨hϑ'₀ K, hϑ'₂ K⟩) ν b₀ Cl hb₀
   refine ⟨max w₁ w₂, max m₁ m₂, min ε₁ ε₂, max ϱ₁ ϱ₂, bc, fun K Cb ↦ max (e₁ K Cb) (e₂ K Cb), fun K ↦ max 1 (max (Cr₁ K) (Cr₂ K)), fun K Cb ↦ max (Cs K Cb) (Cm K Cb), lt_min hε₁ hε₂, hbc, fun K hW hm hε hη hϱ hb Cb hCb he hC₂₈ hC₄₀ hCς ↦ ?_⟩
   have hW₁ : K.AreWalkNumbers w₁ := ⟨(le_max_left w₁ w₂).trans hW.cutoff, hW.radius, hW.blockSize⟩

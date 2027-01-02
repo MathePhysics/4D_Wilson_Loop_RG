@@ -55,17 +55,17 @@ theorem forSmall_fieldRadius_growth (D : ThresholdData) (hp₀ : 0 < D.p₀) (hq
 
 /-- **The radii `𝔡_i` are small for small couplings** (Core, `eq:boundary-field-bound`): they are at most a multiple of the coupling. -/
 theorem forSmall_fieldRadius_small (B : OperationBase G) {τ : ℝ} (hτ : 0 < τ) : ForSmallOperations B fun {_ _ _ _ _ _ _ _} S ↦ ∀ i, S.Φ.c.boundaryFieldRadius i ≤ τ := by
-  refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun T f c ϖ hf _ _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
-  have hch : 0 < K.ch := K.hcθ.2.1
+  refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun T f c ϖ hf hc _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
+  have hch : 0 < c := hc
   have hA : 0 < T.A₀ := T.A₀_pos
-  have hτ' : 0 < min (Real.exp (-(1 / 2))) (τ * T.A₀ / (2 * K.ch)) := lt_min (Real.exp_pos _) (by positivity)
+  have hτ' : 0 < min (Real.exp (-(1 / 2))) (τ * T.A₀ / (2 * c)) := lt_min (Real.exp_pos _) (by positivity)
   obtain ⟨γ₁, hγ₁, hγ₁1, H⟩ := forSmall_basic T (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ hτ' 1
   refine ⟨γ₁, hγ₁, hγ₁1, fun γ hγ hγ' {a C} ha n S _ _ _ i ↦ ?_⟩
   obtain ⟨hpos, hle, -⟩ := H γ hγ hγ' ha
   obtain ⟨l, hl⟩ : ∃ l, l = min (i - 1) C.k := ⟨_, rfl⟩
   have hlk : l ≤ C.k := hl.trans_le (min_le_right _ _)
   obtain ⟨hx, hg, hε, -⟩ := hpos l hlk
-  have hx₁ : a.ĝ l ≤ min (Real.exp (-(1 / 2))) (τ * T.A₀ / (2 * K.ch)) := (hle l hlk).1
+  have hx₁ : a.ĝ l ≤ min (Real.exp (-(1 / 2))) (τ * T.A₀ / (2 * c)) := (hle l hlk).1
   have hlog : 1 ≤ logInv (a.ĝ l) := by
     have h : Real.exp (-(1 / 2) * logInv (a.ĝ l)) ≤ Real.exp (-(1 / 2)) := (eq_exp_logInv hx).symm.trans_le (hx₁.trans (min_le_left _ _))
     have h' : -(1 / 2) * logInv (a.ĝ l) ≤ -(1 / 2) := Real.exp_le_exp.1 h
@@ -77,10 +77,10 @@ theorem forSmall_fieldRadius_small (B : OperationBase G) {τ : ℝ} (hτ : 0 < �
     have h : a.g l ^ 2 ≤ (Real.sqrt (3 / 2) * a.ĝ l) ^ 2 := pow_le_pow_left₀ hg.le (ha.g_le_ĝ l hlk) 2
     rw [mul_pow, Real.sq_sqrt (by norm_num)] at h
     linarith only [h, sq_nonneg (a.ĝ l)]
-  have hx₂ : a.ĝ l * (2 * K.ch) ≤ τ * T.A₀ := (le_div_iff₀ (by positivity)).1 (hx₁.trans (min_le_right _ _))
+  have hx₂ : a.ĝ l * (2 * c) ≤ τ * T.A₀ := (le_div_iff₀ (by positivity)).1 (hx₁.trans (min_le_right _ _))
   rw [(S.hturn i).2, StepNumbers.bdFieldRadius, ← hl, div_le_iff₀ hε]
-  calc K.ch * a.g l ^ 2 ≤ K.ch * (2 * a.ĝ l ^ 2) := mul_le_mul_of_nonneg_left hg₂ hch.le
-    _ = a.ĝ l * (2 * K.ch) * a.ĝ l := by ring
+  calc c * a.g l ^ 2 ≤ c * (2 * a.ĝ l ^ 2) := mul_le_mul_of_nonneg_left hg₂ hch.le
+    _ = a.ĝ l * (2 * c) * a.ĝ l := by ring
     _ ≤ τ * T.A₀ * a.ĝ l := mul_le_mul_of_nonneg_right hx₂ hx.le
     _ = τ * (T.A₀ * a.ĝ l) := by ring
     _ ≤ τ * a.ε l := mul_le_mul_of_nonneg_left hε₁ hτ.le
@@ -89,8 +89,8 @@ theorem forSmall_fieldRadius_small (B : OperationBase G) {τ : ℝ} (hτ : 0 < �
 theorem forSmall_fieldRoom (B : OperationBase G) {C₀ δ : OperationConstants G B → ℝ} {κ : ℝ} (hC₀ : ∀ K, 0 ≤ C₀ K) (hδ : ∀ K, 0 < δ K) (hκ : 0 < κ) : ForSmallOperations B fun {K _ _ _ _ _ C n} S ↦ Real.log 12 / (26 * δ K) ≤ K.e →
     ∀ m, m + 1 ≤ n → C₀ K * Real.exp (-(δ K * ((C.M * C.R n : ℝ) - 2 + 26 * (C.M * ((n - m - 2 : ℕ) : ℝ))))) ≤ κ * (S.Φ.c.boundaryFieldRadius (m + 1) * 2⁻¹ ^ (n - (m + 1))) := by
   have hgrowth : ForSmallOperations B fun {_ _ _ _ _ _ C _} S ↦ ∀ i, 1 ≤ i → i + 1 ≤ C.k → S.Φ.c.boundaryFieldRadius (i + 1) ≤ 6 * S.Φ.c.boundaryFieldRadius i := by
-    refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun T f c ϖ hf _ _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
-    obtain ⟨γ₁, hγ₁, hγ₁1, H⟩ := forSmall_fieldRadius_growth T (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ (ch := K.ch) K.hcθ.2.1
+    refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun T f c ϖ hf hc _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
+    obtain ⟨γ₁, hγ₁, hγ₁1, H⟩ := forSmall_fieldRadius_growth T (by linarith only [h₁]) (by linarith only [h₁, h₂]) h₃ (ch := c) hc
     refine ⟨γ₁, hγ₁, hγ₁1, fun γ hγ hγ' {a C} ha n S _ _ _ i hi hik ↦ ?_⟩
     rw [(S.hturn i).2, (S.hturn (i + 1)).2]
     exact H γ hγ hγ' ha i hi hik

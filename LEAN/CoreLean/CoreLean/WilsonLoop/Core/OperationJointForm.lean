@@ -32,12 +32,12 @@ theorem ParameterFamilies.IsSmallSource.of_factor_le {hG : G.LieInput} {T : Latt
     (add_nonneg (WalkLocal.retainedTripleSetLayerNorm_nonneg _ _ (fun _ ↦ zero_le_one) _) (WalkLocal.landauFieldNorm_nonneg _ _ (fun _ ↦ zero_le_one) _))).trans h.le
 
 /-- **The third field is holomorphic in the parameters and the member together** (Core, `prop:membership-operation`, `prop:parameter-field`(iii), (vii)): near every member of the segment and all parameters of the pieces the second frame of the points stays good, and the third field is holomorphic there. -/
-theorem forSmall_jointThirdForm [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) (Cρ : ℝ) :
+theorem forSmall_jointThirdForm [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) :
     ∃ ϑ₁ : OperationConstants G B → ℝ, (∀ K, 0 < ϑ₁ K) ∧ ∀ {ϑ : OperationConstants G B → ℝ}, (∀ K, 0 < ϑ K ∧ ϑ K ≤ ϑ₁ K) → ∀ (ν : OperationConstants G B → LinkNumbers (N := N)) (b₀ : OperationConstants G B → ℝ) (Cs : OperationConstants G B → ℝ → ℝ), (∀ K, 16 ≤ b₀ K) →
       ∃ (w₀ m₀ : ℕ) (ε₀ ϱ₀ : ℝ) (bc : OperationConstants G B → ℝ) (e₀ : OperationConstants G B → ℝ → ℕ) (Cr : OperationConstants G B → ℝ) (Cm : OperationConstants G B → ℝ → ℝ), 0 < ε₀ ∧ (∀ K, 0 < bc K) ∧
         ∀ K : OperationConstants G B, K.AreWalkNumbers w₀ → m₀ ≤ K.eMc → K.nb.ε ≤ ε₀ → K.nb.η ≤ ε₀ * K.nb.ε → ϱ₀ ≤ K.nb.ϱ → K.cb ≤ bc K.boundaryFree →
         ∀ Cb : ℝ, 0 < Cb → Cr K.sizeFree ≤ Cb → e₀ K.sizeFree Cb ≤ K.e → Cm K.sourceFree Cb ≤ K.m.C₂₈ → Cm K.sourceFree Cb ≤ K.m.C₄₀ → Cm K.sourceFree Cb ≤ K.Cς →
-        ∃ f₀ c₀ a₀ : ℝ, 1 ≤ f₀ ∧ 0 < c₀ ∧ 0 < a₀ ∧ ∀ aₛ : ℝ, 0 < aₛ → aₛ ≤ a₀ → ∀ (T : ThresholdData) (f c ϖ : ℝ), f₀ ≤ f → 0 < c → c ≤ c₀ → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ Cρ * T.Cα₀ →
+        ∃ f₀ c₀ a₀ : ℝ, 1 ≤ f₀ ∧ 0 < c₀ ∧ 0 < a₀ ∧ ∀ aₛ : ℝ, 0 < aₛ → aₛ ≤ a₀ → ∀ (T : ThresholdData) (f c ϖ : ℝ), f₀ ≤ f → 0 < c → c ≤ c₀ → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ K.Cρ * T.Cα₀ →
           ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n), S.aStar = aₛ → ∀ (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
             (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom) (Λ : S.t.1.label.ChainDomains → S.StageLinks) (v : ℂ → S.A.TermPiecePoint) (t tΛ τ₀ : ℝ),
             S.AreLinkedPoints Cb (ν K.sizeFree) (b₀ K) t (ϑ K) tΛ τ₀ (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) 𝒟 Yp fc p Pz Fz Λ v →
@@ -49,7 +49,7 @@ theorem forSmall_jointThirdForm [ConnectedSpace G.carrier] (B : OperationBase G)
   obtain ⟨w₁, ew, Dc, hDc, H⟩ := forSmall_thirdField B hβ hA₀ hrs
   obtain ⟨m₁, ε₁, bc₁, ϑa, hε₁, hbc₁, hϑa, H⟩ := H.exists_bound
   obtain ⟨ϑb, hϑb, HR⟩ := forSmall_jointRows B
-  obtain ⟨ϑg, hϑg, HG⟩ := forSmall_goodFrames B hβ hA₀ Cρ
+  obtain ⟨ϑg, hϑg, HG⟩ := forSmall_goodFrames B hβ hA₀
   refine ⟨fun K ↦ min (ϑa K) (min (ϑb K) (ϑg K)), fun K ↦ lt_min (hϑa K) (lt_min (hϑb K) (hϑg K)), fun {ϑ} hϑ ν b₀ Cs hb₀ ↦ ?_⟩
   obtain ⟨m₂, e₁, ε₂, bc₂, Cr₂, hε₂, hbc₂, HR⟩ := HR (ϑ := ϑ) (fun K ↦ ⟨(hϑ K).1, (hϑ K).2.trans ((min_le_right _ _).trans (min_le_left _ _))⟩) ν b₀ Cs hb₀
   obtain ⟨w₃, m₃, ε₃, ϱ₃, bc₃, e₃, Cr₃, Cm₃, hε₃, hbc₃, HG⟩ := HG (ϑ := ϑ) (fun K ↦ ⟨(hϑ K).1, (hϑ K).2.trans ((min_le_right _ _).trans (min_le_right _ _))⟩) ν b₀ Cs hb₀

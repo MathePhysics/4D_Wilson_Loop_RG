@@ -36,10 +36,12 @@ theorem eventually_mul_le_nhdsGT (K : ℝ) {B : ℝ} (hB : 0 < B) : ∀ᶠ x : �
   rw [mul_zero] at h
   exact (h.eventually (eventually_le_nhds hB)).filter_mono nhdsWithin_le_nhds
 
-/-- **The constants of the thresholds exist** (see the module documentation). -/
+/-- **The constants of the thresholds exist** (see the module documentation), for any given lower bound `f₁` of the factor `f` of the radii and any given upper bound `c₁` of the number `c_ρ`. The radii of the rotations and of the boundary fields have the same number `c_ρ`,
+and the number `cr` of the regularity is bounded below by the constants of `L` and `G` and the ratio of the thresholds. -/
 theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier] {L : ℕ} {κ : ℝ} {e : ℕ} {S : ActionStage G L κ e} (Z : RegionAction S) (D : ThresholdData)
-    (hp₀ : 1 / 2 < D.p₀) (hq : D.p₀ + 2 < D.q₀) (hq₁ : D.q₁ = D.q₀) (hA : D.A₁ ≤ min S.O.c₈ (Real.pi / 2 * S.O.C₁₂) * D.A₀) {κ₀ b : ℝ} (hκ₀ : 8 < κ₀) (hb : 0 ≤ b) :
-    ∃ T : ThresholdStage S D κ₀ b, Nonempty (RegionStage T Z) := by
+    (hp₀ : 1 / 2 < D.p₀) (hq : D.p₀ + 2 < D.q₀) (hq₁ : D.q₁ = D.q₀) (hA : D.A₁ ≤ min S.O.c₈ (Real.pi / 2 * S.O.C₁₂) * D.A₀) {κ₀ b : ℝ} (hκ₀ : 8 < κ₀) (hb : 0 ≤ b) {f₁ c₁ : ℝ} (hc₁ : 0 < c₁) :
+    ∃ T : ThresholdStage S D κ₀ b, Nonempty (RegionStage T Z) ∧ (f₁ ≤ T.f ∧ T.cρ ≤ c₁ ∧ T.cθ = T.cρ ∧ T.ch = T.cρ) ∧ T.CJ = 1 ∧ T.Cα = max 1 (D.Cα₀ / D.Cα₁) ∧
+      min (1 / 16) (min (1 / (2 * (|S.Cgau| + 1))) (1 / max 1 (D.Cα₀ / D.Cα₁))) ≤ T.cr := by
   have hLn : 0 < L := S.L_pos
   have hL49 : 49 ≤ L := by rw [S.L_eq]; exact S.L49
   have hL : (0 : ℝ) < L := by exact_mod_cast hLn
@@ -77,19 +79,15 @@ theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
   obtain ⟨K₂, hK₂⟩ : ∃ K₂ : ℝ, K₂ = 1 + Real.pi / 2 * S.O.C₁₂ * (D.A₀ / D.A₁) := ⟨_, rfl⟩
   have hK₂0 : 0 < K₂ := by rw [hK₂]; have := Real.pi_pos; positivity
   -- the factors of the radii
-  obtain ⟨f, hf1, hf2, hfC⟩ : ∃ f : ℝ, 1 ≤ f ∧ 4 ≤ f * 1 ∧ 8 * (S.Crm * D.Cα₁) ≤ f * 1 * D.Cα₀ :=
-    ⟨max 4 (8 * (S.Crm * D.Cα₁) / D.Cα₀), (by norm_num : (1 : ℝ) ≤ 4).trans (le_max_left _ _), by rw [mul_one]; exact le_max_left _ _, by rw [mul_one]; exact (div_le_iff₀ hα₀).1 (le_max_right _ _)⟩
+  obtain ⟨f, hf1, hf2, hfC, hff⟩ : ∃ f : ℝ, 1 ≤ f ∧ 4 ≤ f * 1 ∧ 8 * (S.Crm * D.Cα₁) ≤ f * 1 * D.Cα₀ ∧ f₁ ≤ f :=
+    ⟨max f₁ (max 4 (8 * (S.Crm * D.Cα₁) / D.Cα₀)), (by norm_num : (1 : ℝ) ≤ 4).trans ((le_max_left _ _).trans (le_max_right _ _)), by rw [mul_one]; exact (le_max_left _ _).trans (le_max_right _ _),
+      by rw [mul_one]; exact (div_le_iff₀ hα₀).1 ((le_max_right _ _).trans (le_max_right _ _)), le_max_left _ _⟩
   have hf0 : 0 < f := one_pos.trans_le hf1
-  obtain ⟨Cα, hCα, hCαα⟩ : ∃ Cα : ℝ, 1 ≤ Cα ∧ D.Cα₀ ≤ Cα * D.Cα₁ := ⟨max 1 (D.Cα₀ / D.Cα₁), le_max_left _ _, (div_le_iff₀ hα₁).1 (le_max_right _ _)⟩
+  obtain ⟨Cα, hCα, hCαα, hCαe⟩ : ∃ Cα : ℝ, 1 ≤ Cα ∧ D.Cα₀ ≤ Cα * D.Cα₁ ∧ Cα = max 1 (D.Cα₀ / D.Cα₁) := ⟨max 1 (D.Cα₀ / D.Cα₁), le_max_left _ _, (div_le_iff₀ hα₁).1 (le_max_right _ _), rfl⟩
   have hCα0 : 0 < Cα := one_pos.trans_le hCα
   obtain ⟨n₀, hn₀⟩ : ∃ n₀ : ℝ, n₀ = 13 + 3 * (1024 * N) := ⟨_, rfl⟩
   have hn₀13 : 13 ≤ n₀ := by rw [hn₀]; linarith only [hN]
   have hn₀0 : 0 < n₀ := by linarith only [hn₀13]
-  obtain ⟨cρ, hcρ, hcρ1, hcρs⟩ : ∃ cρ : ℝ, 0 < cρ ∧ cρ ≤ 1 ∧ n₀ * 1 * Cα * cρ ≤ 1 / 2 * (1 / 8) / 4 :=
-    ⟨1 / (64 * n₀ * Cα), by positivity, by
-      rw [div_le_one (by positivity)]
-      have h1 : 1 * 1 ≤ n₀ * Cα := mul_le_mul (by linarith only [hn₀13]) hCα zero_le_one hn₀0.le
-      linarith only [h1], le_of_eq (by field_simp; norm_num)⟩
   obtain ⟨r₀, hr₀⟩ : ∃ r₀ : ℝ, r₀ = 1 / (1024 * Real.sqrt N * (L : ℝ) ^ 2) := ⟨_, rfl⟩
   have hr₀0 : 0 < r₀ := by rw [hr₀]; positivity
   obtain ⟨cD, hcD⟩ : ∃ cD : ℝ, cD = 1 / (64 * n₀) := ⟨_, rfl⟩
@@ -120,12 +118,21 @@ theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
   have hKτ0 : 0 < Kτ := by rw [hKτ]; exact one_pos.trans_le hKroot
   obtain ⟨Kα, hKα⟩ : ∃ Kα, Kα = 4 * (L : ℝ) ^ 2 * S.K.B₃ + 8 * (S.Cp * S.O.C₁₂) := ⟨_, rfl⟩
   have hKα0 : 0 < Kα := by rw [hKα]; positivity
-  obtain ⟨k₁, hk₁⟩ : ∃ k₁, k₁ = Kτ * Kα * (D.A₀ / D.Cα₀) := ⟨_, rfl⟩
-  have hk₁0 : 0 < k₁ := by rw [hk₁]; positivity
+  have hKK : 1 ≤ Kτ * Kα := by
+    have h₁ : (1 : ℝ) ≤ L := by exact_mod_cast hLn
+    have h₂ : 1 ≤ (L : ℝ) ^ 2 * S.K.B₃ := one_le_mul_of_one_le_of_one_le (one_le_pow₀ h₁) S.B₃_eq
+    have h₃ : 0 < S.Cp * S.O.C₁₂ := mul_pos hCp hC₁₂
+    exact one_le_mul_of_one_le_of_one_le (hKτ ▸ hKroot) (by rw [hKα]; linarith only [h₂, h₃])
+  obtain ⟨k₁, hk₁⟩ : ∃ k₁, k₁ = max 1 (Kτ * Kα * (D.A₀ / D.Cα₀)) := ⟨_, rfl⟩
+  have hk₁0 : 0 < k₁ := hk₁ ▸ lt_max_of_lt_left one_pos
+  have hk₁r : Kτ * Kα * (D.A₀ / D.Cα₀) ≤ k₁ := hk₁ ▸ le_max_right _ _
   -- the regularity of the gauge fields
-  obtain ⟨cr, hcr, r1, r2, r3, r4, r5⟩ : ∃ cr : ℝ, 0 < cr ∧ cr ≤ 1 / 16 ∧ cr ≤ 1 / (2 * (|S.Cgau| + 1)) ∧ cr ≤ 1 / Cα ∧ cr ≤ Kτ * Kα ∧ cr ≤ k₁ := by
-    refine ⟨min (1 / 16) (min (1 / (2 * (|S.Cgau| + 1))) (min (1 / Cα) (min (Kτ * Kα) k₁))), by positivity, ?_⟩
-    simp only [min_le_iff, le_refl, true_or, or_true, and_self]
+  obtain ⟨cr, hcr, r1, r2, r3, hcre⟩ : ∃ cr : ℝ, 0 < cr ∧ cr ≤ 1 / 16 ∧ cr ≤ 1 / (2 * (|S.Cgau| + 1)) ∧ cr ≤ 1 / Cα ∧ cr = min (1 / 16) (min (1 / (2 * (|S.Cgau| + 1))) (1 / Cα)) :=
+    ⟨min (1 / 16) (min (1 / (2 * (|S.Cgau| + 1))) (1 / Cα)), by positivity, min_le_left _ _, (min_le_right _ _).trans (min_le_left _ _), (min_le_right _ _).trans (min_le_right _ _), rfl⟩
+  have r0 : cr ≤ 1 := r1.trans (by norm_num)
+  have hL128 : 1 ≤ 128 * (L : ℝ) ^ 2 := by
+    have h₁ : (1 : ℝ) ≤ L := by exact_mod_cast hLn
+    linarith only [one_le_pow₀ (n := 2) h₁]
   -- the numbers of the terms of `P(X)`
   obtain ⟨cR, hcR⟩ : ∃ cR, cR = S.𝔫.F.δI / 256 := ⟨_, rfl⟩
   have hcR0 : 0 < cR := by rw [hcR]; positivity
@@ -137,8 +144,20 @@ theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
   obtain ⟨ch₀, c₂u, hch₀, hc₂u, HU⟩ := HU D hp₀ hq₁ hK₂0 hCrr0.le hcR0 (one_pos : (0 : ℝ) < 1)
   obtain ⟨η, ε', c₀, hc₀, HP⟩ := exists_gamma_partsNums D hp₀ hq hq₁ S.𝔫 (E₀ := 2 * S.E₀) (cJ := jacConst.{0, 0}) (Kj := Kj) (W := (2 * S.𝔫.F.RW + 20) * L * (L : ℝ) ^ S.𝔫.mw + 2 * (L : ℝ) ^ admExp S.hG S.R₀ ((by norm_num : 28 ≤ 49).trans S.L49))
     (f := f) (CJ := 1) (Cτ := Kτ * Kα) (k₁ := k₁) (k₃ := k₁ + 1) hL49 Z.actConst S.C₁₀_pos Z.cly_pos Z.actGood.cGam'_pos S.γF_pos (by linarith only [hE₀]) S.κ_L Z.κM Z.act_exp hCW' hCW hK₁ hK₂0 hK₁W hcR0 hCrr0.le jacConst_pos.{0, 0} hKj0 (by positivity)
-    (admRad_pos S.hG S.R₀ ((by norm_num : 28 ≤ 49).trans S.L49)) (admDer_nonneg S.hG S.R₀ ((by norm_num : 28 ≤ 49).trans S.L49)) hf1 le_rfl (mul_pos hKτ0 hKα0).le hk₁0 hk₁.ge le_rfl (one_pos : (0 : ℝ) < 1)
-  obtain ⟨τp, hτp, HP⟩ := HP hc₀ le_rfl (lt_min hc₀ hch₀) (min_le_left c₀ ch₀)
+    (admRad_pos S.hG S.R₀ ((by norm_num : 28 ≤ 49).trans S.L49)) (admDer_nonneg S.hG S.R₀ ((by norm_num : 28 ≤ 49).trans S.L49)) hf1 le_rfl (mul_pos hKτ0 hKα0).le hk₁0 hk₁r le_rfl (one_pos : (0 : ℝ) < 1)
+  -- the number of the radii of the rotations, of the boundary fields, and of the anchors
+  obtain ⟨cρ, hcρ, hcρ1, hcρs, hcρc, hcρh, hcρd⟩ : ∃ cρ : ℝ, 0 < cρ ∧ cρ ≤ 1 ∧ n₀ * 1 * Cα * cρ ≤ 1 / 2 * (1 / 8) / 4 ∧ cρ ≤ c₀ ∧ cρ ≤ ch₀ ∧ cρ ≤ c₁ := by
+    have h1 : 1 * 1 ≤ n₀ * Cα := mul_le_mul (by linarith only [hn₀13]) hCα zero_le_one hn₀0.le
+    have h2 : 1 / (64 * n₀ * Cα) ≤ 1 := by
+      rw [div_le_one (by positivity)]
+      linarith only [h1]
+    have h3 : n₀ * 1 * Cα * (1 / (64 * n₀ * Cα)) = 1 / 2 * (1 / 8) / 4 := by
+      field_simp
+      norm_num
+    refine ⟨min (1 / (64 * n₀ * Cα)) (min (min c₀ ch₀) c₁), lt_min (by positivity) (lt_min (lt_min hc₀ hch₀) hc₁), (min_le_left _ _).trans h2, (mul_le_mul_of_nonneg_left (min_le_left _ _) (by positivity)).trans_eq h3, ?_, ?_, (min_le_right _ _).trans (min_le_right _ _)⟩
+    · exact (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
+    · exact (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
+  obtain ⟨τp, hτp, HP⟩ := HP hcρ hcρc hcρ hcρc
   -- the constants of the density
   obtain ⟨bP, hbP⟩ : ∃ bP, bP = Real.exp (2 * κ) * stepE₀ S.𝔫.F (Module.finrank ℝ (JacReal.VR S.hG)) L e κ + 6 * 1 := ⟨_, rfl⟩
   have hbP0 : 0 ≤ bP := by
@@ -184,9 +203,9 @@ theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
     (max (r₀ * f / (1 / 2 * D.Cα₀)) (max (r₀ * f / (1 / 2 * D.Cα₁)) (cD * r₀ * f / (cρ * D.Cα₀)))))) ^ 4) := ⟨_, rfl⟩
   have pe : ∀ x y : ℝ, x * (Kτ * (Kα * y)) = x * (Kτ * Kα) * y := fun x y => by ring
   let T : ThresholdStage S D κ₀ b :=
-    { E₀c := E₀c, cθ := c₀, ch := min c₀ ch₀, fR := 1, f := f, cρ := cρ, CJ := 1, Cα := Cα, r₀ := r₀, r₁ := r₀, cD := cD, K₁ := K₁, K₂ := K₂, B₀ := B₀, cmv := 1, Kα := Kα, Kτ := Kτ, τ := τ, a₈ := a₈, mv := mv
-      Kε := 16 * (Kτ * Kα) * f * (32 * Kτ) / cr, bP := bP, cr := cr, Da := 0, Rm := Rm
-      E₀c_pos := hE₀c ▸ lt_max_of_lt_left one_pos, cθ_pos := hc₀, ch_pos := lt_min hc₀ hch₀, f_pos := hf0, cρ_pos := hcρ, r₀_pos := hr₀0, r₁_pos := hr₀0, cD_pos := hcD0, one_le_CJ := le_rfl
+    { E₀c := E₀c, cθ := cρ, ch := cρ, fR := 1, f := f, cρ := cρ, CJ := 1, Cα := Cα, r₀ := r₀, r₁ := r₀, cD := cD, K₁ := K₁, K₂ := K₂, B₀ := B₀, cmv := 1, Kα := Kα, Kτ := Kτ, τ := τ, a₈ := a₈, mv := mv
+      Kε := 16 * (Kτ * Kα) * f * (32 * Kτ) * (128 * (L : ℝ) ^ 2) / cr, bP := bP, cr := cr, Da := 0, Rm := Rm
+      E₀c_pos := hE₀c ▸ lt_max_of_lt_left one_pos, cθ_pos := hcρ, ch_pos := hcρ, f_pos := hf0, cρ_pos := hcρ, r₀_pos := hr₀0, r₁_pos := hr₀0, cD_pos := hcD0, one_le_CJ := le_rfl
       valid_const :=
         { half_le := le_rfl, lt_one := by norm_num, β_nonneg := by norm_num, β_le := by norm_num, one_le_CJ := le_rfl, one_le_Cα := le_rfl, c_nonneg := hcD0.le, ρ₀_nonneg := fun _ => hr₀0.le, ρ₁_nonneg := fun _ => hr₀0.le, reg_nonneg := fun _ => le_rfl, one_le_Kreg := le_rfl
           growth₀ := hgr, growth₁ := hgr, ρ₀_le := fun _ => (one_mul r₀).ge
@@ -196,12 +215,12 @@ theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
       fR_pos := one_pos, f_fR := hf2, one_le_f := hf1, one_le_Cα := hCα, radii_step := by rw [← hn₀]; exact hcρs, Cα_le := hCαα, f_Crm := hfC, fR_small := by rw [one_mul]; exact t2, Kτ_eq := hKτ, root_le := t3
       rep_le := ⟨by rw [pe]; exact t4, by rw [← two_mul]; exact le_trans (le_of_eq (by ring)) t5, by rw [pe]; exact t6, by rw [← mul_assoc]; exact t7, by rw [← two_mul]; exact le_trans (le_of_eq (by ring)) t8, by rw [← mul_assoc]; exact t9, by rw [pe]; exact t10⟩
       explicitRep_le := ⟨le_trans (le_of_eq (by ring)) t21, le_trans (le_of_eq (by ring)) t22⟩
-      cr_pos := hcr, cr_CJ := by linarith only [r1], cr_Cα := (le_div_iff₀' hCα0).1 r3, cr_le := r4, cr_k₁ := r5.trans hk₁.le
+      cr_pos := hcr, cr_CJ := by linarith only [r1], cr_Cα := (le_div_iff₀' hCα0).1 r3, cr_le := r0.trans hKK, cr_k₁ := r0.trans (le_max_left _ _)
       cr_gau := by
         have h1 := (le_div_iff₀' (by positivity)).1 r2
         have h2 := mul_le_mul_of_nonneg_right (le_abs_self S.Cgau) hcr.le
         linarith only [h1, h2, hcr]
-      Kε_ge := (mul_div_cancel₀ _ hcr.ne').ge, cmv_pos := one_pos, cρ_le := hcρ1, E₀c_ge := hE₀c ▸ le_max_right _ _, B₀_ge := hB₀.ge, Kα_pos := hKα0, Kα_ge := hKα.ge, τ_pos := hτ, τ_le_c₈ := t11, τ_small := t12, τ_εmax := t13, τ_data := t14, τ_dev := t15, τ_mean := t16
+      Kε_ge := (le_mul_of_one_le_right (by positivity) hL128).trans (mul_div_cancel₀ _ hcr.ne').ge, Kε_layers := (mul_div_cancel₀ _ hcr.ne').ge, cmv_pos := one_pos, cρ_le := hcρ1, E₀c_ge := hE₀c ▸ le_max_right _ _, B₀_ge := hB₀.ge, Kα_pos := hKα0, Kα_ge := hKα.ge, τ_pos := hτ, τ_le_c₈ := t11, τ_small := t12, τ_εmax := t13, τ_data := t14, τ_dev := t15, τ_mean := t16
       τ_cbc := t17, a₈_le := ha₈, A₁_le := hA, K₁_nonneg := hK₁, K₁_le := hK₁1, K₂_ge := hK₂.ge, B₀_pos := hB₀0, Rm_ge := hR50, Rm_tail := R1, Rm_field := R2, Rm_const := R3
       mv_ge := by rw [← mul_assoc]; exact t18, coord := by rw [← mul_assoc]; exact t19, mv_le := m1, mv_lt := m2.trans_lt (half_lt_self hX1)
       mv_data := (add_le_add Z.cs_data m3).trans (add_halves _).le
@@ -210,9 +229,9 @@ theorem exists_thresholdStage {G : GaugeGroup N} [CompactSpace G.carrier] [Conne
       mv_mean := by
         have e1 : Real.sqrt N * (6 * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 * (2 * (S.K.B₃ * S.cs) + 8 * mv)) = Real.sqrt N * (6 * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 * (2 * (S.K.B₃ * S.cs))) + Real.sqrt N * (6 * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 * 8) * mv := by ring
         exact e1.trans_le ((add_le_add Z.cs_mean m5).trans (add_halves _).le) }
-  refine ⟨T, ?_⟩
+  refine ⟨T, ?_, ⟨hff, hcρd, rfl, rfl⟩, rfl, hCαe, by rw [← hCαe]; exact hcre.ge⟩
   obtain ⟨c₂p, γp, hc₂p, hγp, -, HS⟩ := Z.stepParts D hp₀ hq hq₁ (κ₀ := κ₀) (KD := T.KD) (cζ := stepZeta_bounds.choose) hK₂0 (by linarith only [hκ₀]) hf0 hcρ hb hB₀0.le hct0 hτp stepZeta_bounds.choose_spec.1.le
-  obtain ⟨γu, hγu, -, HU⟩ := HU (lt_min hc₀ hch₀) (min_le_right c₀ ch₀)
+  obtain ⟨γu, hγu, -, HU⟩ := HU hcρ hcρh
   obtain ⟨γq, hγq, -, HP⟩ := HP (lt_min hc₂p hc₂u)
   obtain ⟨c₃, hc₃, hreads⟩ := Z.reads
   have hcG := Z.actGood.cGam'_pos

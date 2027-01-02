@@ -160,9 +160,9 @@ theorem OperationSetting.isRealFields_of_isComponentPoint {B : OperationBase G} 
   exact (S.A.h𝒳 X hX).lastStageData_congr S.A.hL S.A.𝔫 (fun b hb ↦ (hV₁ b hb).symm) (fun i hi b hb ↦ Label.IsSmallOld.boxPairReferenceAt_apply_congr (P := S.op n) (S.A.h𝒳 X hX) S.A.hL (fun b hb ↦ (hV₁ b hb).symm) (hi := hi) (.inr hb)) (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ _ ↦ rfl)
 
 /-- **The data of a component at the pairs of an argument** (Core, `lem:label-data-real`(i), `lem:label-data-complex`): for small couplings the data of the stages are regular at the centre with the constant `2a_⋆`, they are defined at every pair of the family, and the data of the last stage are within `ς` of those of the centre, for every `ς` which is at least a multiple of `ρ_{0,n}`. The same holds at the gauge field of the centre, where the data of the last stage are those of the centre (Core, `lem:label-data-background`). The thresholds of the couplings are chosen after `a_⋆`. -/
-theorem forSmall_componentBounded [ConnectedSpace G.carrier] (B : OperationBase G) (Cρ : ℝ) :
+theorem forSmall_componentBounded [ConnectedSpace G.carrier] (B : OperationBase G) :
     ∃ (m₀ : ℕ) (ε₀ : ℝ) (Cr : OperationConstants G B → ℝ) (Cs : OperationConstants G B → ℝ → ℝ), 0 < ε₀ ∧ ∀ K : OperationConstants G B, m₀ ≤ K.eMc → K.nb.ε ≤ ε₀ → ∀ Cb : ℝ, 0 < Cb → Cr K.sizeFree ≤ Cb → Cs K.sourceFree Cb ≤ K.Cς →
-      ∃ a₀ : ℝ, 0 < a₀ ∧ ∀ aₛ : ℝ, 0 < aₛ → aₛ ≤ a₀ → ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 < c → 15 * c ≤ K.cb → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ Cρ * T.Cα₀ →
+      ∃ a₀ : ℝ, 0 < a₀ ∧ ∀ aₛ : ℝ, 0 < aₛ → aₛ ≤ a₀ → ∀ (T : ThresholdData) (f c ϖ : ℝ), 1 ≤ f → 0 < c → 15 * c ≤ K.cb → 0 < ϖ → 1 / 2 < T.p₀ → T.p₀ + 2 < T.q₀ → T.q₁ = T.q₀ → T.Cα₁ ≤ K.Cρ * T.Cα₀ →
         ForSmall T fun a C ↦ ∀ (n : ℕ) (S : OperationSetting G K T f c ϖ a C n), S.aStar = aₛ → ∀ (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx) (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G)
           (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom), S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz → ∀ ς : ℝ, Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n ≤ ς →
           ∀ D ∈ 𝒟, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X (hX : X ∈ S.ξ.treated), X ⊆ D.Y₂ →
@@ -196,7 +196,7 @@ theorem forSmall_componentBounded [ConnectedSpace G.carrier] (B : OperationBase 
       exact ⟨c₁₀, C₁₄, c₁₀', c₁₄, C₂₄, fun _ ↦ ⟨hgen, h₁, h₂, h₃, hbox⟩⟩
     · exact ⟨0, 0, 0, 0, 0, fun h ↦ absurd h hm⟩
   choose c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ HC using HC
-  refine ⟨m₀, ε₀, Cr, fun K Cb ↦ max 1 (Kc * ((1 + C₂₄ K * ((B.L : ℝ) ^ K.e) ^ 7) * Cb) * Cρ), hε₀, fun K hm hKε Cb hCb hCr hCs ↦ ?_⟩
+  refine ⟨m₀, ε₀, Cr, fun K Cb ↦ max 1 (Kc * ((1 + C₂₄ K * ((B.L : ℝ) ^ K.e) ^ 7) * Cb) * K.Cρ), hε₀, fun K hm hKε Cb hCb hCr hCs ↦ ?_⟩
   have hMc : B.L * B.Kₘ.R₂ * B.Kₘ.M₁ ≤ B.L ^ K.eMc := HMc K hm
   have hCς : 1 ≤ K.Cς := (le_max_left _ _).trans hCs
   obtain ⟨hgen, hc₁₀, hc₁₄, hC₂₄, hboxc⟩ : B.Kₘ.IsBoxGeneralConstants B.hr B.hG K.eMc K.c₉ K.B₈ (c₁₀ K.sourceFree) (C₁₄ K.sourceFree) ∧ 0 < c₁₀' K.sourceFree ∧ 0 < c₁₄ K.sourceFree ∧ 1 ≤ C₂₄ K.sourceFree ∧
@@ -219,7 +219,7 @@ theorem forSmall_componentBounded [ConnectedSpace G.carrier] (B : OperationBase 
   have hM₀ : 0 < M := hM ▸ pow_pos (Nat.cast_pos.2 hL₀) _
   obtain ⟨s₀, hs₀⟩ : ∃ s₀ : ℝ, s₀ = (1 + C₂ * M ^ 7) * Cb := ⟨_, rfl⟩
   have hs₀₀ : 0 < s₀ := by rw [hs₀]; positivity
-  have hCs' : max 1 (Kc * s₀ * Cρ) ≤ K.Cς := by rw [hs₀, hC₂, hM]; exact hCs
+  have hCs' : max 1 (Kc * s₀ * K.Cρ) ≤ K.Cς := by rw [hs₀, hC₂, hM]; exact hCs
   have hfl : 0 < fluctCoordRadius B.r B.L / (5 * Real.pi) := div_pos (fluctCoordRadius_pos B.hr.pos hL₀) (by positivity)
   obtain ⟨m, hm'⟩ : ∃ m : ℝ, m = min (min (cX / 2) (5 * d)) (min (min (1 / 8) cv) (min B.r (fluctCoordRadius B.r B.L / (5 * Real.pi)))) := ⟨_, rfl⟩
   have hmp : 0 < m := hm' ▸ lt_min (lt_min (half_pos hcX) (by positivity)) (lt_min (lt_min (by norm_num) hcv) (lt_min B.hr.pos hfl))
@@ -278,7 +278,7 @@ theorem forSmall_componentBounded [ConnectedSpace G.carrier] (B : OperationBase 
     rw [logInv_eq]
     linarith only [h]
   obtain ⟨he₀, he₁, he₂⟩ : a.ε n = T.A₀ * a.ĝ n * logInv (a.ĝ n) ^ T.p₀ ∧ a.α₀ n = T.Cα₀ * a.ĝ n * logInv (a.ĝ n) ^ T.q₀ ∧ a.α₁ n = T.Cα₁ * a.ĝ n * logInv (a.ĝ n) ^ T.q₁ := heqs n hn
-  have hratio : ρ₁ ≤ Cρ * ρ₀ := by
+  have hratio : ρ₁ ≤ K.Cρ * ρ₀ := by
     rw [hρ₁e, hρ₀e, ← mul_div_assoc, he₁, he₂, h₃, ← mul_assoc, ← mul_assoc]
     exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCα hĝ.le) (Real.rpow_nonneg hlog.le _)) hf₀.le
   -- the depth of the operation
@@ -336,11 +336,11 @@ theorem forSmall_componentBounded [ConnectedSpace G.carrier] (B : OperationBase 
     rw [← mul_assoc]
     exact (hle hρ₁m q₆.le (by linarith only [hQ, q₁, q₂, q₃, q₄, q₅, hCb])).trans hm₃'
   have htς : Kc * (s₀ * ρ₁) ≤ ς := by
-    have t₁ : max 1 (Kc * s₀ * Cρ) * ρ₀ ≤ ς := by rw [hs₀, hC₂, hM, hρ₀]; exact hς
+    have t₁ : max 1 (Kc * s₀ * K.Cρ) * ρ₀ ≤ ς := by rw [hs₀, hC₂, hM, hρ₀]; exact hς
     calc Kc * (s₀ * ρ₁) = Kc * s₀ * ρ₁ := (mul_assoc _ _ _).symm
-      _ ≤ Kc * s₀ * (Cρ * ρ₀) := mul_le_mul_of_nonneg_left hratio q₆.le
-      _ = Kc * s₀ * Cρ * ρ₀ := (mul_assoc _ _ _).symm
-      _ ≤ max 1 (Kc * s₀ * Cρ) * ρ₀ := mul_le_mul_of_nonneg_right (le_max_right _ _) hρ₀p.le
+      _ ≤ Kc * s₀ * (K.Cρ * ρ₀) := mul_le_mul_of_nonneg_left hratio q₆.le
+      _ = Kc * s₀ * K.Cρ * ρ₀ := (mul_assoc _ _ _).symm
+      _ ≤ max 1 (Kc * s₀ * K.Cρ) * ρ₀ := mul_le_mul_of_nonneg_right (le_max_right _ _) hρ₀p.le
       _ ≤ ς := t₁
   have hpowy : Kc ^ (S.op n).depth * (a.ε n + Kc * (s₀ * ρ₁)) ≤ cd := by
     have t₁ : T.A₀ * Kc ^ (dp + 1) * a.ĝ n * logInv (a.ĝ n) ^ T.p₀ ≤ cd / 2 := (hpow₁ S.hCL n hn N₀ dp hdp).2

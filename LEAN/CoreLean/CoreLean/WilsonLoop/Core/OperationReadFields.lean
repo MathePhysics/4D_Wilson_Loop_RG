@@ -33,8 +33,8 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-- The radii of the boundary fields are positive for small couplings. -/
 theorem forSmall_fieldRadii_pos (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ _ _} S ↦ ∀ i, 0 < S.Φ.c.boundaryFieldRadius i := by
-  refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun T f c ϖ hf _ _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
-  obtain ⟨γ₅, k₀, k₁, H⟩ := exists_gamma_turn T (by linarith only [h₁]) (by linarith only [h₁, h₂]) (cR := 1) (C₁ := 0) (C₂ := 0) (C₃ := 0) (τ := 1) K.hcθ.1 K.hcθ.2.1 one_pos le_rfl le_rfl le_rfl one_pos
+  refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun T f c ϖ hf hc _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
+  obtain ⟨γ₅, k₀, k₁, H⟩ := exists_gamma_turn T (by linarith only [h₁]) (by linarith only [h₁, h₂]) (cR := 1) (C₁ := 0) (C₂ := 0) (C₃ := 0) (τ := 1) hc hc one_pos le_rfl le_rfl le_rfl one_pos
   refine ⟨γ₅, k₀, k₁, fun γ hγ hγ' {a C} ha n S _ _ _ i ↦ ?_⟩
   have hL : 4 ≤ C.L := by
     rw [S.hCL]

@@ -31,12 +31,12 @@ open OperationFamily Blocks Label Cubes Lattices SeqDom PairConcrete SequenceAve
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ}
 
 /-- **The ratio of the radii** (Core, `def:admissible`(iv), the constants of the construction): `ρ_{1,i} ≤ C_ρρ_{0,i}` for the bound `C_ρ` of the ratio `C^α₁/C^α₀`. -/
-theorem forSmall_radiusRatio (B : OperationBase G) (Cρ : ℝ) : ForSmallOperations B fun {_ T _ _ _ _ _ _} S ↦ T.Cα₁ ≤ Cρ * T.Cα₀ → ∀ i, S.Φ.ρ.ρ₁ i ≤ Cρ * S.Φ.ρ.ρ₀ i := by
+theorem forSmall_radiusRatio (B : OperationBase G) : ForSmallOperations B fun {K T _ _ _ _ _ _} S ↦ T.Cα₁ ≤ K.Cρ * T.Cα₀ → ∀ i, S.Φ.ρ.ρ₁ i ≤ K.Cρ * S.Φ.ρ.ρ₀ i := by
   refine ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, 1, le_rfl, one_pos, one_pos, fun T f c ϖ hf _ _ _ h₁ h₂ h₃ ↦ ?_⟩⟩
   have hf₀ : 0 < f := one_pos.trans_le hf
   refine (forSmall_secondRadius T (by linarith only [h₁]) (by linarith only [h₁, h₂]) (by linarith only [h₂]) h₃).mono fun a C h n S _ _ _ hC i ↦ ?_
   rw [S.hρ]
-  exact (div_le_div_of_nonneg_right (h.2 Cρ hC (min i C.k) (min_le_right _ _)) hf₀.le).trans_eq (mul_div_assoc _ _ _)
+  exact (div_le_div_of_nonneg_right (h.2 K.Cρ hC (min i C.k) (min_le_right _ _)) hf₀.le).trans_eq (mul_div_assoc _ _ _)
 
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- The decay towards the lower layers is stronger than the growth of the radii: `L^{-16(h-i-2)}ρ_h ≤ 4ρ_i` (Core, `lem:factor-field`, `prop:membership-chain`(c)). -/
@@ -60,7 +60,7 @@ theorem oldLayerDecay_mul_radius_le {L : ℕ} (hL : 28 ≤ L) {ρ : ℕ → ℝ}
 
 /-- **The zone around the old region** (Core, `prop:third-pair`(iii), `prop:membership-chain`): there is a small number `κ`, such that the numbers of the gluing hold with the bound `κρ_{1,h}` of the inner move and of the gauge factors
 near the old region, and with the bound `κ/8` of the gauge factors elsewhere. The number `κ` depends on the bound `C_ρ` of the ratio of the radii, and the radii of the regularity are small against `ρ₀`. The set `T₁` lies far from the old region, `T₂` in the shells around it, and `T'` around the transition. -/
-theorem forSmall_zone [ConnectedSpace G.carrier] (B : OperationBase G) (Cρ : ℝ) : ∃ κ : OperationConstants G B → ℝ, (∀ K, 0 < κ K ∧ κ K ≤ 1) ∧ OperationConstants.IsBoundaryFree κ ∧ ForSmallOperations B fun {K T _ _ ϖ _ C _} S ↦ T.Cα₁ ≤ Cρ * T.Cα₀ → 32 * K.CJ * ϖ ≤ 1 →
+theorem forSmall_zone [ConnectedSpace G.carrier] (B : OperationBase G) : ∃ κ : OperationConstants G B → ℝ, (∀ K, 0 < κ K ∧ κ K ≤ 1) ∧ OperationConstants.IsBoundaryFree κ ∧ ForSmallOperations B fun {K T _ _ ϖ _ C _} S ↦ T.Cα₁ ≤ K.Cρ * T.Cα₀ → 32 * K.CJ * ϖ ≤ 1 →
     let 𝔟 := S.A.𝔫.toBoundaryParams
     let ρ := S.radii
     let q := S.small (κ K)
@@ -80,33 +80,33 @@ theorem forSmall_zone [ConnectedSpace G.carrier] (B : OperationBase G) (Cρ : �
   obtain ⟨sG, hsG₀, hsG⟩ : ∃ r > 0, ZoneLogChart G r := exists_zoneLogChart B.hG
   obtain ⟨δG, hδG⟩ : ∃ δG : ℝ, δG = Classical.choose (ZoneSetup.exists_zoneReadGaugeLog G) := ⟨_, rfl⟩
   have hδG₀ : 0 < δG := hδG ▸ (Classical.choose_spec (ZoneSetup.exists_zoneReadGaugeLog G)).1
-  obtain ⟨R₁, hR₁⟩ : ∃ R₁ : ℝ, R₁ = max Cρ 1 := ⟨_, rfl⟩
-  have hR₁₁ : 1 ≤ R₁ := hR₁ ▸ le_max_right _ _
-  have hR₁C : Cρ ≤ R₁ := hR₁ ▸ le_max_left _ _
+  obtain ⟨R₁, hR₁⟩ : ∃ R₁ : OperationConstants G B → ℝ, ∀ K, R₁ K = max K.Cρ 1 := ⟨_, fun _ ↦ rfl⟩
+  have hR₁₁ (K : OperationConstants G B) : 1 ≤ R₁ K := (le_max_right K.Cρ 1).trans_eq (hR₁ K).symm
+  have hR₁C (K : OperationConstants G B) : K.Cρ ≤ R₁ K := (le_max_left K.Cρ 1).trans_eq (hR₁ K).symm
   obtain ⟨Kν, hKν⟩ : ∃ Kν : ℝ, Kν = max (2 ^ 27) (512 * (B.L : ℝ) ^ 16) := ⟨_, rfl⟩
   have hKν₀ : 2 ^ 27 ≤ Kν := hKν ▸ le_max_left _ _
   have hKν₁ : 512 * (B.L : ℝ) ^ 16 ≤ Kν := hKν ▸ le_max_right _ _
   have hKνp : 0 < Kν := by linarith only [hKν₀]
-  obtain ⟨V, hV⟩ : ∃ V : OperationConstants G B → ℝ, ∀ K, V K = 3072 * Kν * K.CJ * K.Cα * R₁ := ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨V, hV⟩ : ∃ V : OperationConstants G B → ℝ, ∀ K, V K = 3072 * Kν * K.CJ * K.Cα * R₁ K := ⟨_, fun _ ↦ rfl⟩
   have hV₀ (K : OperationConstants G B) : 0 < V K := by
     have h₁ : 0 < K.CJ := one_pos.trans_le K.hCJ
     have h₂ : 0 < K.Cα := one_pos.trans_le K.hCα
-    have h₃ : 0 < R₁ := one_pos.trans_le hR₁₁
+    have h₃ : 0 < R₁ K := one_pos.trans_le (hR₁₁ K)
     rw [hV]
     positivity
-  obtain ⟨κ, hκ⟩ : ∃ κ : OperationConstants G B → ℝ, ∀ K, κ K = min (1 / 2 ^ 40) (min (min (sG / 32) (δG / 1000)) (min (min (K.nb.η / 1000) (B.r / 1000)) (1 / V K))) := ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨κ, hκ⟩ : ∃ κ : OperationConstants G B → ℝ, ∀ K, κ K = min (1 / 2 ^ 40) (min (min (sG / 32) (δG / 1000)) (min (min (K.nb.η / 8000) (B.r / 1000)) (1 / V K))) := ⟨_, fun _ ↦ rfl⟩
   have hκ₀ (K : OperationConstants G B) : 0 < κ K := by
     rw [hκ]
     exact lt_min (by norm_num) (lt_min (lt_min (by positivity) (by positivity)) (lt_min (lt_min (div_pos K.hη (by norm_num)) (div_pos B.hr.pos (by norm_num))) (one_div_pos.2 (hV₀ K))))
   have hκ₁ (K : OperationConstants G B) : κ K ≤ 1 / 2 ^ 40 := by rw [hκ]; exact min_le_left _ _
   have hκs (K : OperationConstants G B) : κ K ≤ sG / 32 := by rw [hκ]; exact (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
   have hκδ (K : OperationConstants G B) : κ K ≤ δG / 1000 := by rw [hκ]; exact (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
-  have hκη (K : OperationConstants G B) : κ K ≤ K.nb.η / 1000 := by rw [hκ]; exact (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _)))
+  have hκη (K : OperationConstants G B) : κ K ≤ K.nb.η / 8000 := by rw [hκ]; exact (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _)))
   have hκr (K : OperationConstants G B) : κ K ≤ B.r / 1000 := by rw [hκ]; exact (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _)))
   have hκV (K : OperationConstants G B) : κ K * V K ≤ 1 := by
     have h : κ K ≤ 1 / V K := by rw [hκ]; exact (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
     exact (le_div_iff₀ (hV₀ K)).1 h
-  refine ⟨κ, fun K ↦ ⟨hκ₀ K, (hκ₁ K).trans (by norm_num)⟩, fun K ↦ by rw [hκ, hκ, hV, hV]; rfl, ((forSmall_radiusRatio B Cρ).and ((forSmall_constants B (2 ^ 36) one_pos).and (forSmall_sizes B (δ := fun _ ↦ 1) fun _ ↦ one_pos))).mono ?_⟩
+  refine ⟨κ, fun K ↦ ⟨hκ₀ K, (hκ₁ K).trans (by norm_num)⟩, fun K ↦ by rw [hκ, hκ, hV, hV, hR₁, hR₁]; rfl, ((forSmall_radiusRatio B).and ((forSmall_constants B (2 ^ 36) one_pos).and (forSmall_sizes B (δ := fun _ ↦ 1) fun _ ↦ one_pos))).mono ?_⟩
   intro K T f c ϖ a C n S ⟨hratio, ⟨_, hMc, _⟩, hsz⟩ hCρ hϖ
   have hratio := hratio hCρ
   have hk₀ : 0 < κ K := hκ₀ K
@@ -136,9 +136,9 @@ theorem forSmall_zone [ConnectedSpace G.carrier] (B : OperationBase G) (Cρ : �
   have hr₁ (i : ℕ) : 0 ≤ S.radii.ρ₁ i := hv.ρ₁_nonneg i
   have hρs₀ (i : ℕ) : S.radii.ρ₀ i = s * S.Φ.ρ.ρ₀ i := by rw [hs]; rfl
   have hρs₁ (i : ℕ) : S.radii.ρ₁ i = s * S.Φ.ρ.ρ₁ i := by rw [hs]; rfl
-  have hrat (i : ℕ) : S.radii.ρ₁ i ≤ R₁ * S.radii.ρ₀ i := by
+  have hrat (i : ℕ) : S.radii.ρ₁ i ≤ R₁ K * S.radii.ρ₀ i := by
     rw [hρs₀, hρs₁, mul_left_comm]
-    exact mul_le_mul_of_nonneg_left ((hratio i).trans (mul_le_mul_of_nonneg_right hR₁C (hvΦ.ρ₀_nonneg i))) hs₀.le
+    exact mul_le_mul_of_nonneg_left ((hratio i).trans (mul_le_mul_of_nonneg_right (hR₁C K) (hvΦ.ρ₀_nonneg i))) hs₀.le
   have hold : S.old ≤ S.n := S.lt.le
   have hρh : 0 < S.radii.ρ₁ S.old ∧ S.radii.ρ₁ S.old ≤ 1 := by
     obtain ⟨-, h₁, h₂⟩ := hsz.2.2 S.old hold
@@ -152,14 +152,14 @@ theorem forSmall_zone [ConnectedSpace G.carrier] (B : OperationBase G) (Cρ : �
   -- the number `ν` of the inner radii
   have hCJe : S.radii.CJ = K.CJ := by change S.Φ.ρ.CJ = K.CJ; rw [S.hρ]; rfl
   have hCαe : S.radii.Cα = K.Cα := by change S.Φ.ρ.Cα = K.Cα; rw [S.hρ]; rfl
-  have hν : 4 * (κ K * R₁) ≤ 1 / 2 * innerNu S.radii Kν := by
+  have hν : 4 * (κ K * R₁ K) ≤ 1 / 2 * innerNu S.radii Kν := by
     have h₁ : 0 < K.CJ := one_pos.trans_le K.hCJ
     have h₂ : 0 < K.Cα := one_pos.trans_le K.hCα
     have h₃ : 0 < 6 * Kν * K.CJ * K.Cα := by positivity
     have h₄ : 1 / 64 / (6 * Kν * K.CJ * K.Cα) ≤ innerNu S.radii Kν := by
       rw [innerNu, hCJe, hCαe]
       exact div_le_div_of_nonneg_right hroom h₃.le
-    have h₅ : 8 * (κ K * R₁) ≤ 1 / 64 / (6 * Kν * K.CJ * K.Cα) := by
+    have h₅ : 8 * (κ K * R₁ K) ≤ 1 / 64 / (6 * Kν * K.CJ * K.Cα) := by
       rw [le_div_iff₀ h₃]
       have h := hκV K
       rw [hV] at h
@@ -168,14 +168,14 @@ theorem forSmall_zone [ConnectedSpace G.carrier] (B : OperationBase G) (Cρ : �
   have hνq {i : ℕ} (hi : i ≤ S.old) : q * oldLayerDecay C.L S.old i ≤ 1 / 2 * innerNu S.radii Kν * S.radii.ρ₀ i := by
     have hD : 0 ≤ oldLayerDecay C.L S.old i := inv_nonneg.2 (by positivity)
     calc q * oldLayerDecay C.L S.old i = κ K * (oldLayerDecay C.L S.old i * S.radii.ρ₁ S.old) := by rw [hqe]; ring
-      _ ≤ κ K * (oldLayerDecay C.L S.old i * (R₁ * S.radii.ρ₀ S.old)) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hrat _) hD) hk₀.le
-      _ = κ K * R₁ * (oldLayerDecay C.L S.old i * S.radii.ρ₀ S.old) := by ring
-      _ ≤ κ K * R₁ * (4 * S.radii.ρ₀ i) := mul_le_mul_of_nonneg_left (oldLayerDecay_mul_radius_le S.A.hL hr₀ hv.growth₀ hi) (mul_nonneg hk₀.le (zero_le_one.trans hR₁₁))
-      _ = 4 * (κ K * R₁) * S.radii.ρ₀ i := by ring
+      _ ≤ κ K * (oldLayerDecay C.L S.old i * (R₁ K * S.radii.ρ₀ S.old)) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hrat _) hD) hk₀.le
+      _ = κ K * R₁ K * (oldLayerDecay C.L S.old i * S.radii.ρ₀ S.old) := by ring
+      _ ≤ κ K * R₁ K * (4 * S.radii.ρ₀ i) := mul_le_mul_of_nonneg_left (oldLayerDecay_mul_radius_le S.A.hL hr₀ hv.growth₀ hi) (mul_nonneg hk₀.le (zero_le_one.trans (hR₁₁ K)))
+      _ = 4 * (κ K * R₁ K) * S.radii.ρ₀ i := by ring
       _ ≤ 1 / 2 * innerNu S.radii Kν * S.radii.ρ₀ i := mul_le_mul_of_nonneg_right hν (hr₀ i)
   have hdec : oldLayerDecay C.L S.old S.old = 1 := by
     rw [oldLayerDecay, Nat.sub_self, Nat.zero_sub, Nat.mul_zero, pow_zero, inv_one]
-  have hν₀ : 0 ≤ innerNu S.radii Kν := by linarith only [hν, mul_nonneg hk₀.le (zero_le_one.trans hR₁₁)]
+  have hν₀ : 0 ≤ innerNu S.radii Kν := by linarith only [hν, mul_nonneg hk₀.le (zero_le_one.trans (hR₁₁ K))]
   have hθ : 1 / 2 ≤ S.radii.θ ∧ S.radii.θ < 1 := ⟨hv.half_le, hv.lt_one⟩
   -- the geometry
   have hg : S.A.IsPieceGeometry := S.hv.geometry
@@ -476,7 +476,7 @@ theorem forSmall_zone [ConnectedSpace G.carrier] (B : OperationBase G) (Cρ : �
         simp only [ite_eq_right hx]
         exact ⟨h₁, h₂, h₃.trans (by linarith only [hk₀])⟩
     · rw [← hδG, hc₀, hηe]
-      exact ⟨by linarith only [hqκ, hκδ K, hδG₀, hk₀], by linarith only [hqκ, hκη K, K.hη, hk₀], by linarith only [hqκ, hκ₁ K]⟩
+      exact ⟨by linarith only [hqκ, hκδ K, hδG₀, hk₀], by linarith only [hqκ, hκη K, K.hη, hk₀], by linarith only [hqκ, hκ₁ K], lt_min (by linarith only [hqκ, hκη K, K.hη, hk₀]) (by linarith only [hqκ, hκ₁ K])⟩
     · rw [hc₀]
       linarith only [hqκ, hκr K, B.hr.pos]
     · change 0 < (1 + S.Φ.Q₀.βd) / 2 ∧ (1 + S.Φ.Q₀.βd) / 2 < 1
