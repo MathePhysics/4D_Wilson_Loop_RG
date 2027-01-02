@@ -79,12 +79,16 @@ theorem BoundaryParams.IsOfMinimiser.plainOperationSupports
 
 /-- The comparison polydiscs of the first, second and cut third link
 with one set of numbers. The three reference fields are the clauses of
-`def:chain-base`(i). Only regularity of the restrictions is needed. -/
-theorem BoundaryParams.IsOfMinimiser.exists_plainOperationCharts [ConnectedSpace G.carrier]
-    (h : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr 𝔟.hG)
-    (hS : HasSupportMovedMinimiser K 𝔟.hr 𝔟.hG Kd) :
+`def:chain-base`(i). Only regularity of the restrictions is needed.
+The numbers are chosen before the cube system, hence uniformly in the
+lattice. -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_plainOperationCharts [ConnectedSpace G.carrier]
+    {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
+    (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
     ∃ δ M M' ϱ c : ℝ, 0 < δ ∧ 0 ≤ M ∧ 0 ≤ M' ∧ 0 < c ∧
-    ∀ _ : ϱ ≤ ((27 * C.L ^ 𝔟.eMc : ℕ) : ℝ),
+    ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc →
+    ∀ ⦃C : CubeSystem⦄ ⦃𝔫 : StageNumbers C G⦄, 𝔫.MinimiserSetting K hr hG eMc →
+    letI 𝔟 := 𝔫.toBoundaryParams
     ∀ {t a s : ℝ}, 0 ≤ t → 2 * ((C.L : ℝ) ^ 2 * t) ≤ a → a ≤ c →
       Kd.Cd' * a ≤ K.a₁v → 0 ≤ s → 9 * s ≤ a →
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams}
@@ -109,8 +113,15 @@ theorem BoundaryParams.IsOfMinimiser.exists_plainOperationCharts [ConnectedSpace
       U K.a₀v K.a₁v a (Kd.Cd * a) Kd.B₆ δ M M' s := by
   obtain ⟨δ, M, M', ϱ, c, hδ, hM, hM', hc, hmap⟩ := hK.exists_isComparisonMap Kd
   refine ⟨δ, M, M', ϱ, c, hδ, hM, hM', hc, ?_⟩
-  intro hϱ t a s ht hta hac hCd hs hsa n ℓ P 𝒳 h𝒳 hL J hg hY U Y₃ Y₂ Y₁ D₃ D₂
+  intro eMc hMc hϱ₀ C 𝔫 h𝔫 t a s ht hta hac hCd hs hsa n ℓ P 𝒳 h𝒳 hL J hg hY U Y₃ Y₂ Y₁ D₃ D₂
     h₃ h₂ X₁ hx₁ h₁
+  obtain rfl := h𝔫.L_eq
+  obtain rfl := h𝔫.r_eq
+  obtain rfl := h𝔫.eMc_eq
+  let 𝔟 : BoundaryParams C G := 𝔫.toBoundaryParams
+  have h : 𝔟.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
+  have hϱ : ϱ ≤ ((27 * C.L ^ 𝔟.eMc : ℕ) : ℝ) := hϱ₀.trans
+    (by exact_mod_cast Nat.le_mul_of_pos_left (C.L ^ 𝔟.eMc) (by norm_num : 0 < 27))
   have ha : 0 ≤ a := le_trans (by positivity) hta
   have havg := h.le_regAvgSmallConst_of_two_mul_le
     (hta.trans ((Kd.le_of_Cd'_mul_le ha hCd).trans_eq h.a₁v_eq.symm))

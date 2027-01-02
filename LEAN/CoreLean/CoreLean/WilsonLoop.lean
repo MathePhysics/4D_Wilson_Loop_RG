@@ -3006,6 +3006,7 @@ public import CoreLean.WilsonLoop.Core.PlainAssemblyDisc
 public import CoreLean.WilsonLoop.Core.PlainAssemblyGauge
 public import CoreLean.WilsonLoop.Core.PlainChainAtCentre
 public import CoreLean.WilsonLoop.Core.PlainChainCentre
+public import CoreLean.WilsonLoop.Core.PlainChainComparison
 public import CoreLean.WilsonLoop.Core.PlainChainFar
 public import CoreLean.WilsonLoop.Core.PlainChainKept
 public import CoreLean.WilsonLoop.Core.PlainChainMembers
@@ -3025,6 +3026,10 @@ public import CoreLean.WilsonLoop.Core.PlainOperationPatch
 public import CoreLean.WilsonLoop.Core.PlainOperationRows
 public import CoreLean.WilsonLoop.Core.PlainOperationSmall
 public import CoreLean.WilsonLoop.Core.PlainOperationSources
+public import CoreLean.WilsonLoop.Core.PlainOuterBonds
+public import CoreLean.WilsonLoop.Core.PlainStepDecay
+public import CoreLean.WilsonLoop.Core.PlainStepNext
+public import CoreLean.WilsonLoop.Core.PlainStepPatch
 public import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 public import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove
 public import CoreLean.WilsonLoop.Core.PlaneWaveFormAverage

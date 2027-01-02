@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AverageRadius
 public import CoreLean.WilsonLoop.Core.CentredMinimiserCommon
 public import CoreLean.WilsonLoop.Core.PlainOperationChart
 public import CoreLean.WilsonLoop.Core.PlainOperationRows
@@ -42,10 +43,12 @@ def DomainSeq.IsPlainEvaluation {S : Scales} {e R : ℕ} {he : e ≤ S.mT} [NeZe
 
 /-- The chart of the reference data for a separately centred link
 (`lem:minimiser-function`(ii), (iv)). For the first two links take
-`D' = D`. For the third take the localisation to the cut and `h₀ = 1`. -/
+`D' = D`. For the third take the localisation to the cut and `h₀ = 1`.
+The number `a^v_0` of the minimisers is below the one of the averages at
+complex data (`averageRadius`), which depends on `G`, `r`, and `L` only. -/
 theorem HasSupportMovedMinimiser.exists_plainEvaluation [ConnectedSpace G.carrier]
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) :
-    ∃ c A ϱ : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ _ : K.a₀v ≤ c,
+    ∃ c A ϱ : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ _ : K.a₀v ≤ averageRadius hr hG L,
     ∀ {S : Scales}, S.L = L → 2 ≤ S.mT →
     ∀ {e R : ℕ} {he : e ≤ S.mT} [NeZero R] {D : DomainSeq S e he R}
       {e' R' : ℕ} {he' : e' ≤ S.mT} [NeZero R'] {D' : DomainSeq S e' he' R'},
@@ -72,7 +75,8 @@ theorem HasSupportMovedMinimiser.exists_plainEvaluation [ConnectedSpace G.carrie
   obtain ⟨c₁, A, ϱ₁, hc₁, hA, hres⟩ := hS.exists_centredMinimiser_restrict_eq hK
   obtain ⟨c₂, ϱ₂, hc₂, hgauge⟩ := hS.exists_centredMinimiser_gauge_eq hK
   obtain ⟨c₃, _, ϱ₃, hc₃, -, hpoly⟩ := hS.exists_isMinimiserPolydisc hK
-  obtain ⟨c₄, hc₄, hav⟩ := DomainSeq.exists_complexAverages_minimiserAt_eq hr hG L
+  obtain ⟨c₄, hc₄'⟩ : ∃ c₄ : ℝ, c₄ = averageRadius hr hG L := ⟨_, rfl⟩
+  have hc₄ : 0 < c₄ := hc₄' ▸ averageRadius_pos hr hG L
   have hCd : 0 < Kd.Cd := zero_lt_one.trans_le Kd.one_le_Cd
   have hB := Kd.B₆_nonneg
   refine ⟨min (min c₁ c₂) (min (min c₃ c₄) (min 1 (c₄ / ((1 + Kd.B₆) * Kd.Cd)))),
@@ -81,7 +85,7 @@ theorem HasSupportMovedMinimiser.exists_plainEvaluation [ConnectedSpace G.carrie
     hWW hΩ ε η η' s hε hεc hη hη' hAs hs Z Z' V h₀ hreg hZ hreg' hZ' hnear hV M u V' hV'
   simp only [le_min_iff] at hεc
   obtain ⟨⟨h₁, h₂⟩, ⟨h₃, -⟩, h₄, h₅⟩ := hεc
-  have ha₄ := ((le_min_iff.1 (le_min_iff.1 ha).2).1.trans (min_le_right _ _))
+  have ha₄ : K.a₀v ≤ averageRadius hr hG L := ha
   have hq := le_div_iff₀' (by positivity : 0 < (1 + Kd.B₆) * Kd.Cd) |>.mp h₅
   rw [mul_assoc, add_mul, one_mul] at hq
   have hρ₀ := mul_nonneg hCd.le hε
@@ -90,6 +94,8 @@ theorem HasSupportMovedMinimiser.exists_plainEvaluation [ConnectedSpace G.carrie
   have hBρ : Z.bound * Z.radius ≤ c₄ := by
     rw [hZ.radius_eq, hZ.bound_eq]
     exact (le_add_of_nonneg_left hρ₀).trans hq
+  have hρ₄ : Z.radius ≤ averageRadius hr hG L := hρ.trans_eq hc₄'
+  have hBρ₄ : Z.bound * Z.radius ≤ averageRadius hr hG L := hBρ.trans_eq hc₄'
   have hAη : 6 * (A * (η + η')) ≤ s := by rwa [← mul_assoc]
   have hn : 0 ≤ A * (η + η') := mul_nonneg (zero_le_one.trans hA) (add_nonneg hη hη')
   have hs₀ : 0 ≤ s := (mul_nonneg (by norm_num : (0:ℝ) ≤ 6) hn).trans hAη
@@ -111,8 +117,8 @@ theorem HasSupportMovedMinimiser.exists_plainEvaluation [ConnectedSpace G.carrie
     by_cases h : b ∈ D.layerBonds i hi
     · rw [ComplexData.piecewise_apply_of_mem hi h]
       obtain ⟨hx, hy⟩ := Scales.mem_bondsWithin.1 hw
-      exact (hav hL hm D H.two_mul_L_le _ H.hasCollar _ Z H.a₀v_nonneg ha₄
-        (hZ.bound_eq.symm ▸ hB) hρ hBρ V hdef i hi b h
+      exact ((DomainSeq.exists_complexAverages_minimiserAt_eq (G := G) hr hG L).choose_spec.2 hL hm D H.two_mul_L_le _ H.hasCollar _ Z H.a₀v_nonneg ha₄
+        (hZ.bound_eq.symm ▸ hB) hρ₄ hBρ₄ V hdef i hi b h
         (H.containsLayerBlocks i hi b h (hWW hx) (hWW hy))).symm
     · exact ComplexData.piecewise_apply_of_notMem hi h
   let F := Z'.data.gauge (D'.cellGauge h₀)
@@ -238,18 +244,20 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_plainInput (hK : K.IsMinimalOrb
     (DomainSeq.cellGauge_centre_of_notMem h₀ hi hx').symm
     (DomainSeq.cellGauge_centre_of_notMem h₀ hi hy').symm
 
-variable {C : CubeSystem} {𝔟 : BoundaryParams C G} {K₀ : MinimiserConstants G 𝔟.r C.L}
-  {n : ℕ} {ℓ : Label C n} {P : OperationParams}
-  {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
-
 /-- Both chains of `lem:chain-far` in the three charts of the operation.
 The first two links have their box gauges removed. The last pair uses
-exactly the data of `Label.AreSmallOld.exists_plainCutRows`. -/
-theorem BoundaryParams.IsOfMinimiser.exists_plainOperationEvaluation [ConnectedSpace G.carrier]
-    (h : 𝔟.IsOfMinimiser K₀) (hK : K₀.IsMinimalOrbit 𝔟.hr 𝔟.hG)
-    (hS : HasSupportMovedMinimiser K₀ 𝔟.hr 𝔟.hG Kd) :
-    ∃ c A ϱ : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ _ : K₀.a₀v ≤ c,
-    ϱ ≤ ((27 * C.L ^ 𝔟.eMc : ℕ) : ℝ) → 2 ≤ C.mT →
+exactly the data of `Label.AreSmallOld.exists_plainCutRows`. The
+numbers are chosen before the cube system, hence uniformly in the
+lattice. -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_plainOperationEvaluation
+    [ConnectedSpace G.carrier] {K₀ : MinimiserConstants G r L}
+    (hK : K₀.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K₀ hr hG Kd) :
+    ∃ c A ϱ : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ _ : K₀.a₀v ≤ averageRadius hr hG L,
+    ∀ ⦃eMc : ℕ⦄, L * K₀.R₂ * K₀.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc →
+    ∀ ⦃C : CubeSystem⦄ ⦃𝔫 : StageNumbers C G⦄, 𝔫.MinimiserSetting K₀ hr hG eMc → 2 ≤ C.mT →
+    letI 𝔟 := 𝔫.toBoundaryParams
+    ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+      {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)},
     ∀ {ε η η' s δ B B' : ℝ}, 0 ≤ ε → ε ≤ c → 0 ≤ η → 0 ≤ η' → A * (η + η') ≤ s → s ≤ ε / 9 →
     ∀ (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (J : ℓ.ChainDomains)
       {hg : 𝔟.eMc + 1 ≤ C.mT + C.k},
@@ -310,9 +318,16 @@ theorem BoundaryParams.IsOfMinimiser.exists_plainOperationEvaluation [ConnectedS
       (ℓ.plainCutDatum 𝔟 J.Y₁ (Za.pairLabelData P 𝒳 I J.Y₁) I.form₁ F₂ F₁) F₁ := by
   obtain ⟨c, A, ϱ, hc, hA, ev⟩ := hS.exists_plainEvaluation hK
   refine ⟨c, A, ϱ, hc, hA, ?_⟩
-  intro ha hϱ hm ε η η' s δ B B' hε hcε hη hη' hAs hs h𝒳 hL J hg hY U Zp Za I h₃ h₂
+  intro ha eMc hMc hϱ₀ C 𝔫 h𝔫 hm n ℓ P 𝒳 ε η η' s δ B B' hε hcε hη hη' hAs hs h𝒳 hL J hg hY U Zp Za I h₃ h₂
     Y₃ Y₂ Y₁ D₃ D₂ D₁ D W₃ W₂ W₁ W N₃ N₂ N₁ M₃ M₂ M₁ F₃ F₂ F₁ V V₃ V₂ V₁ X₃ X₂ X₁
     u₃ u₂ Z₃ Z₂ Z₁ hc₃ hc₂ hc₁ hp₃ hx₃ hp₂ hx₂ hp₁ hx₁
+  obtain rfl := h𝔫.L_eq
+  obtain rfl := h𝔫.r_eq
+  obtain rfl := h𝔫.eMc_eq
+  let 𝔟 : BoundaryParams C G := 𝔫.toBoundaryParams
+  have h : 𝔟.IsOfMinimiser K₀ := ⟨h𝔫.cubeTest_eq, hMc⟩
+  have hϱ : ϱ ≤ ((27 * C.L ^ 𝔟.eMc : ℕ) : ℝ) := hϱ₀.trans
+    (by exact_mod_cast Nat.le_mul_of_pos_left (C.L ^ 𝔟.eMc) (by norm_num : 0 < 27))
   have eval {E E' : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27}
       {T T' : Finset (Site C.size)}
       (ht : ∃ w : E.Support K₀.eM₁ h.eM₁_le K₀.R₂, w.sites = T)
