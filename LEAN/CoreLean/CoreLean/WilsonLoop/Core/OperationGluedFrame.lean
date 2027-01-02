@@ -44,18 +44,21 @@ open Cubes Label Label.TermPieceChain Label.AreSmallOld Lattices SeqDom PairConc
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-- **The second configuration of an operation has its values in `G^c`** (Core, `prop:second-configuration`, `lem:minimiser-function`), at the members of the family near a point of the segment, for a small number `ε` of the bases and a large block size `M_c`. -/
-theorem OperationFamily.SecondLink.eventually_config₂_mem_complexified [ConnectedSpace G.carrier] {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} {S : OperationFamily G K T f c ϖ a C n} (L : S.SecondLink) (hMc : B.Kₘ.R₂ * B.Kₘ.M₁ ≤ B.L ^ K.eMc)
-    (hε : (|B.Kd.B₆| + 1) * (|B.Kd.Cd| + 1) * K.nb.ε ≤ secondLinkRadius B.hr B.hG B.L) (hne : S.A.D.Nonempty) {y : ℝ} (hy : y ∈ Set.Icc (-1 : ℝ) 1) : ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ (μ : Fin 4) (x : Site C.size), S.config₂ z μ x ∈ G.complexified := by
+/-- **The second configuration has its values in `G^c`** (Core, `prop:second-configuration`, `lem:minimiser-function`), at every pair at which it is defined, for a small number `ε` of the bases and a large block size `M_c`. -/
+theorem OperationSetting.secondConfig_mem_complexified [ConnectedSpace G.carrier] {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} (S : OperationSetting G K T f c ϖ a C n)
+    {fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G} (hgeo : S.A.IsPieceGeometry) {D : S.t.1.label.ChainDomains} (hst : S.A.IsPieceStage D) (hcent : S.A.IsRealCentre K.nb.Kd K.nb.ε D (S.A.centre.chainOf S.ξ.treated fc)) (hMc : B.Kₘ.R₂ * B.Kₘ.M₁ ≤ B.L ^ K.eMc)
+    (hε : (|B.Kd.B₆| + 1) * (|B.Kd.Cd| + 1) * K.nb.ε ≤ secondLinkRadius B.hr B.hG B.L) (hne : S.A.D.Nonempty) {Cfl Cl e : ℝ} {𝔄 : Form1 N C.size} {A : S.t.1.label.ChainArguments N} {J : LinkArgument N C.toScales} {y₂ : Form1 N C.size} {k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (h : S.A.h𝒳.IsSecondConfig S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) S.t.1.label.linkSupport Cfl Cl e 𝔄 A J y₂ k) (μ : Fin 4) (x : Site C.size) :
+    S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.t.1.label.linkSupport ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂) ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃) (S.A.centre.chainOf S.ξ.treated fc) A μ x ∈ G.complexified := by
   obtain ⟨r₀, hr₀⟩ : ∃ r₀ : ℝ, r₀ = secondLinkRadius B.hr B.hG B.L := ⟨_, rfl⟩
   rw [← hr₀] at hε
   have hcx : (G.carrier ≤ G.complexified → ∀ {S : Scales}, S.L = B.L → 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e → ∀ (W : Finset (Site S.size)), D.HasCollar W → ∀ (a₀v : ℝ) (Z : MinimiserCentre G S), 0 ≤ a₀v → a₀v ≤ (DomainSeq.exists_minimiserAt_mem_complexified (G := G) B.hr B.hG B.L).choose → 0 ≤ Z.bound → Z.bound * Z.radius ≤ (DomainSeq.exists_minimiserAt_mem_complexified (G := G) B.hr B.hG B.L).choose → ∀ V : ComplexData N S, D.IsMinimiserAtDefined B.hG W a₀v Z V → ∀ (μ : Fin 4) (x : Site S.size), D.minimiserAt B.hG W Z V μ x ∈ G.complexified) :=
     (DomainSeq.exists_minimiserAt_mem_complexified (G := G) B.hr B.hG B.L).choose_spec.2
   have hr₂ : r₀ ≤ (DomainSeq.exists_minimiserAt_mem_complexified (G := G) B.hr B.hG B.L).choose := hr₀ ▸ (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
-  have hpst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
-  obtain ⟨-, hY₂, -, -, hu₂, -, -⟩ : S.D.Y₁ = S.A.Y₁ ∧ S.A.Y₁ ⊆ (C.pi n S.t.1.label.ord_le).unionSites S.D.Y₂ ∧ (C.pi n S.t.1.label.ord_le).enlargeSites 1 ((C.pi n S.t.1.label.ord_le).unionSites S.D.Y₂) ⊆ (C.pi n S.t.1.label.ord_le).unionSites S.D.Y₃ ∧ (C.pi n S.t.1.label.ord_le).enlargeSites 1 ((C.pi n S.t.1.label.ord_le).unionSites S.D.Y₃) ⊆ (C.pi n S.t.1.label.ord_le).unionSites S.D.Y ∧ IsUnionOfComponents S.ξ.treated S.D.Y₂ ∧ IsUnionOfComponents S.ξ.treated S.D.Y₃ ∧ IsUnionOfComponents S.ξ.treated S.D.Y :=
-    S.hv.geometry.outerStageDomains (D := S.D) hpst
-  have hY₂₀ : S.D.Y₂.Nonempty := by
+  have hpst : S.A.IsPieceStage D := hst
+  obtain ⟨-, hY₂, -, -, hu₂, -, -⟩ : D.Y₁ = S.A.Y₁ ∧ S.A.Y₁ ⊆ (C.pi n S.t.1.label.ord_le).unionSites D.Y₂ ∧ (C.pi n S.t.1.label.ord_le).enlargeSites 1 ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂) ⊆ (C.pi n S.t.1.label.ord_le).unionSites D.Y₃ ∧ (C.pi n S.t.1.label.ord_le).enlargeSites 1 ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃) ⊆ (C.pi n S.t.1.label.ord_le).unionSites D.Y ∧ IsUnionOfComponents S.ξ.treated D.Y₂ ∧ IsUnionOfComponents S.ξ.treated D.Y₃ ∧ IsUnionOfComponents S.ξ.treated D.Y :=
+    hgeo.outerStageDomains (D := D) hpst
+  have hY₂₀ : D.Y₂.Nonempty := by
     obtain ⟨d, hd⟩ : ∃ d, d ∈ S.A.D := hne
     obtain ⟨x, hx⟩ : ((C.pi n S.t.1.label.ord_le).unionSites (pieceBase (fun X : S.ξ.treated ↦ X.val) S.A.D)).Nonempty := CubeGrid.unionSites_nonempty.2 ⟨d, subset_pieceBase hd⟩
     have hx₁ : x ∈ S.A.Y₁ := by
@@ -66,30 +69,35 @@ theorem OperationFamily.SecondLink.eventually_config₂_mem_complexified [Connec
     rw [S.h𝔫]
     exact S.hmin.usesMinimiserConstants B.hr B.hG
   have hmT : 2 ≤ C.mT := by have := C.eM₂_add_two_le; have := C.eM_le_mT; omega
-  have hmin : S.setting₂.D'.MinimiserHyp S.A.𝔫.cubeTest.hr S.setting₂.Y S.A.𝔫.cubeTest.hG B.Kₘ.a₀v B.Kₘ.a₁v B.Kₘ.B₃ := B.hKₘ.minimiserHyp_secondSetting huse hMc S.A.h𝒳 S.A.hL S.one_le S.lt hY₂₀ hu₂
-  have hcen : (S.A.h𝒳.newSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites S.D.Y₃)).IsCentreAt S.A.𝔫.cubeTest.hr S.A.𝔫.cubeTest.hG ((C.pi n S.t.1.label.ord_le).unionSites S.D.Y₃ ∩ (S.ℓ.linkSupport ∪ S.ℓ.treatedRegion S.ξ.treated)) S.A.𝔫.cubeTest.a₀v S.A.𝔫.cubeTest.a₁v K.nb.Kd K.nb.ε (S.A.h𝒳.firstLink S.A.𝔫.toBoundaryParams S.A.hL S.centre).data (S.A.h𝒳.firstLink S.A.𝔫.toBoundaryParams S.A.hL S.centre) :=
-    (S.hcentre S.D S.hD).1.centre₃
-  have hZr : S.centre.radius = B.Kd.Cd * K.nb.ε := K.hKd ▸ hcen.radius_eq
-  have hZb : S.centre.bound = B.Kd.B₆ := K.hKd ▸ hcen.bound_eq
+  have hmin : (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).D'.MinimiserHyp S.A.𝔫.cubeTest.hr (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).Y S.A.𝔫.cubeTest.hG B.Kₘ.a₀v B.Kₘ.a₁v B.Kₘ.B₃ := B.hKₘ.minimiserHyp_secondSetting huse hMc S.A.h𝒳 S.A.hL S.one_le S.lt hY₂₀ hu₂
+  have hcen : (S.A.h𝒳.newSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).IsCentreAt S.A.𝔫.cubeTest.hr S.A.𝔫.cubeTest.hG ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃ ∩ (S.t.1.label.linkSupport ∪ S.t.1.label.treatedRegion S.ξ.treated)) S.A.𝔫.cubeTest.a₀v S.A.𝔫.cubeTest.a₁v K.nb.Kd K.nb.ε (S.A.h𝒳.firstLink S.A.𝔫.toBoundaryParams S.A.hL (S.A.centre.chainOf S.ξ.treated fc)).data (S.A.h𝒳.firstLink S.A.𝔫.toBoundaryParams S.A.hL (S.A.centre.chainOf S.ξ.treated fc)) :=
+    hcent.centre₃
+  have hZr : (S.A.centre.chainOf S.ξ.treated fc).radius = B.Kd.Cd * K.nb.ε := K.hKd ▸ hcen.radius_eq
+  have hZb : (S.A.centre.chainOf S.ξ.treated fc).bound = B.Kd.B₆ := K.hKd ▸ hcen.bound_eq
   have hb₀ : 0 ≤ B.Kd.B₆ := by
     have e₁ : K.ν.bound = B.Kd.B₆ := K.hKd ▸ K.hνZ.2.2
     exact e₁ ▸ K.hν.2.2.2.1
-  have hZb₀ : 0 ≤ S.centre.bound := hZb ▸ hb₀
+  have hZb₀ : 0 ≤ (S.A.centre.chainOf S.ξ.treated fc).bound := hZb ▸ hb₀
   have hε₀ : 0 < K.nb.ε := K.hε.1
   have ha₀v : K.ν.a₀v ≤ r₀ := by rw [K.hν.1, hr₀]; exact B.ha₀''
   have hν₀ : 0 ≤ K.ν.a₀v := by rw [K.hν.1]; exact B.Kₘ.a₀v_pos.le
-  have hprod : S.centre.bound * S.centre.radius ≤ r₀ := by
+  have hprod : (S.A.centre.chainOf S.ξ.treated fc).bound * (S.A.centre.chainOf S.ξ.treated fc).radius ≤ r₀ := by
     have e₁ : B.Kd.Cd * K.nb.ε ≤ (|B.Kd.Cd| + 1) * K.nb.ε := mul_le_mul_of_nonneg_right ((le_abs_self _).trans (le_add_of_nonneg_right zero_le_one)) hε₀.le
     have e₂ : 0 ≤ (|B.Kd.Cd| + 1) * K.nb.ε := by positivity
     have e₃ : B.Kd.B₆ * (B.Kd.Cd * K.nb.ε) ≤ |B.Kd.B₆| * ((|B.Kd.Cd| + 1) * K.nb.ε) := (mul_le_mul_of_nonneg_left e₁ hb₀).trans (mul_le_mul_of_nonneg_right (le_abs_self _) e₂)
     rw [hZr, hZb]
     linarith only [e₂, e₃, hε]
-  have hWY : S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) = S.setting₂.Y := by
-    change _ = (S.Y₂ \ S.ℓ.chainNbhd S.ops S.ξ.treated 2) ∩ S.ℓ.linkSupport
+  have hWY : (C.pi n S.t.1.label.ord_le).unionSites D.Y₂ ∩ (S.t.1.label.chainOuterRegion (S.op n).toOperationParams S.ξ.treated ∩ S.t.1.label.linkSupport) = (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).Y := by
+    change _ = ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂ \ S.t.1.label.chainNbhd (S.op n).toOperationParams S.ξ.treated 2) ∩ S.t.1.label.linkSupport
     ext z
     simp only [Label.chainOuterRegion, mem_inter, mem_sdiff, mem_compl, and_assoc]
-  refine (L.near y hy).mono fun z hz μ x ↦ hcx G.carrier_le_complexified (S := C.toScales) S.hCL hmT S.setting₂.D' hmin.toMinimiserUniquenessHyp.two_mul_L_le (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) (hWY.symm ▸ hmin.hasCollar) K.ν.a₀v (S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre) hν₀ (ha₀v.trans hr₂) hZb₀ (hprod.trans hr₂) _
-    hz.1.secondConfig.isDefined μ x
+  exact hcx G.carrier_le_complexified (S := C.toScales) S.hCL hmT (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).D' hmin.toMinimiserUniquenessHyp.two_mul_L_le ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂ ∩ (S.t.1.label.chainOuterRegion (S.op n).toOperationParams S.ξ.treated ∩ S.t.1.label.linkSupport)) (hWY.symm ▸ hmin.hasCollar) K.ν.a₀v (S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL (S.A.centre.chainOf S.ξ.treated fc)) hν₀ (ha₀v.trans hr₂) hZb₀ (hprod.trans hr₂) _
+    h.isDefined μ x
+
+/-- **The second configuration of an operation has its values in `G^c`** (Core, `prop:second-configuration`, `lem:minimiser-function`), at the members of the family near a point of the segment, for a small number `ε` of the bases and a large block size `M_c`. -/
+theorem OperationFamily.SecondLink.eventually_config₂_mem_complexified [ConnectedSpace G.carrier] {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} {S : OperationFamily G K T f c ϖ a C n} (L : S.SecondLink) (hMc : B.Kₘ.R₂ * B.Kₘ.M₁ ≤ B.L ^ K.eMc)
+    (hε : (|B.Kd.B₆| + 1) * (|B.Kd.Cd| + 1) * K.nb.ε ≤ secondLinkRadius B.hr B.hG B.L) (hne : S.A.D.Nonempty) {y : ℝ} (hy : y ∈ Set.Icc (-1 : ℝ) 1) : ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ (μ : Fin 4) (x : Site C.size), S.config₂ z μ x ∈ G.complexified := by
+  exact (L.near y hy).mono fun z hz ↦ S.toOperationSetting.secondConfig_mem_complexified S.hv.geometry (D := S.D) (S.h𝒟 S.D S.hD).1 (S.hcentre S.D S.hD).1 hMc hε hne hz.1.secondConfig
 
 /-- **The second configuration of an operation has its values in `G^c`** (Core, `prop:second-configuration`, `lem:minimiser-function`), for a small number `ε` of the bases and a large block size `M_c`. -/
 theorem OperationFamily.SecondLink.config₂_mem_complexified [ConnectedSpace G.carrier] {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} {S : OperationFamily G K T f c ϖ a C n} (L : S.SecondLink) (hMc : B.Kₘ.R₂ * B.Kₘ.M₁ ≤ B.L ^ K.eMc)

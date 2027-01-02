@@ -2762,6 +2762,7 @@ public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationGoodFrames
 public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
+public import CoreLean.WilsonLoop.Core.OperationJointLinks
 public import CoreLean.WilsonLoop.Core.OperationLabelBound
 public import CoreLean.WilsonLoop.Core.OperationLabelReal
 public import CoreLean.WilsonLoop.Core.OperationLayerRatio
