@@ -171,6 +171,16 @@ def AveragesAgree (D' : DomainSeq S e' he' R') (hr : G.IsLogRadius r) (Y' : Fins
   ∀ i hi, ∀ b ∈ D'.layerBonds i hi, b ∈ S.bondsWithin i hi Y' →
     S.complexAverage i hi U.toConfig b.1 b.2 = (fieldAverage S hr i hi U b.1 b.2 : GLN)
 
+/-- **The averages which a link reads are the holomorphic averages** (Core, `def:chain-pair`(iii)–(v)): the data of a link are averages
+of the configuration on the outer bonds only, the bonds of the layers of `D'` with both ends in `Y'` which are not bonds of
+the layers of `D`. So `AveragesAgree` is needed on these bonds only. -/
+def OuterAveragesAgree (D : DomainSeq S e he R) (D' : DomainSeq S e' he' R') (hr : G.IsLogRadius r) (Y' : Finset (Site S.size)) (U : GField G S.size) : Prop :=
+  ∀ i hi, ∀ b ∈ D'.layerBonds i hi, b ∈ S.bondsWithin i hi Y' → b ∉ D.layerBonds i hi → S.complexAverage i hi U.toConfig b.1 b.2 = (fieldAverage S hr i hi U b.1 b.2 : GLN)
+
+/-- If the averages agree on all bonds of the layers, they agree on the outer bonds. -/
+theorem AveragesAgree.outer {hr : G.IsLogRadius r} {Y' : Finset (Site S.size)} {U : GField G S.size} (h : D'.AveragesAgree hr Y' U) : D.OuterAveragesAgree D' hr Y' U :=
+  fun i hi b hb hbY _ ↦ h i hi b hb hbY
+
 /-- **The averages of a gauge field with small plaquettes are the holomorphic averages** (Core,
 `def:average`, `lem:average-domain`(ii)): there is `c > 0`, depending on `G`, `r` and `L`, such that
 it holds if the plaquettes on the blocks of the bonds of a layer `i` are at most `c (a₀/a_i)²`. -/
@@ -193,7 +203,7 @@ def realLinkData (D : DomainSeq S e he R) (hr : G.IsLogRadius r) (V : Data G S)
 with both ends in `Y'`: for the vanishing form, a gauge field whose averages are the holomorphic
 ones there, and given data `W` which are `V` on the inner bonds. -/
 theorem linkData_zero_eq_realLinkData [NeZero N] {hr : G.IsLogRadius r} {Y' : Finset (Site S.size)}
-    {V : Data G S} {W : ComplexData N S} {U : GField G S.size} (hU : D'.AveragesAgree hr Y' U)
+    {V : Data G S} {W : ComplexData N S} {U : GField G S.size} (hU : D.OuterAveragesAgree D' hr Y' U)
     (hW : ∀ i hi, ∀ b ∈ D'.layerBonds i hi, b ∈ S.bondsWithin i hi Y' → b ∈ D.layerBonds i hi →
       W i b.1 b.2 = V i b.1 b.2) (i : ℕ) (hi : i ≤ S.k) (b : Fin 4 × Site (S.cellNum i))
     (hb : b ∈ D'.layerBonds i hi) (hbY : b ∈ S.bondsWithin i hi Y') :
@@ -203,7 +213,7 @@ theorem linkData_zero_eq_realLinkData [NeZero N] {hr : G.IsLogRadius r} {Y' : Fi
     exact hW i hi b hb hbY hbD
   · rw [linkData_of_notMem hi hbD, gaugedMove_zero, realLinkData,
       Data.piecewise_apply_of_notMem hi hbD, Data.averages_apply_of_le _ _ hi]
-    exact hU i hi b hb hbY
+    exact hU i hi b hb hbY hbD
 
 end DomainSeq
 
@@ -277,7 +287,7 @@ link there (`DomainSeq.realLinkData`). -/
 theorem linkMinimiser_zero [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {W : Data G S}
     {U₀ : GField G S.size}
     (hZ : D'.IsSupportBackgroundBase hG Y' a₀v Z.data Z.field Z.radius Z.bound)
-    (hdata : Z.data = D.realLinkData hr W U₀) (hU : D'.AveragesAgree hr Y' U₀)
+    (hdata : Z.data = D.realLinkData hr W U₀) (hU : D.OuterAveragesAgree D' hr Y' U₀)
     (hV : ∀ i hi, ∀ b ∈ D'.layerBonds i hi, b ∈ S.bondsWithin i hi Y' → b ∈ D.layerBonds i hi →
       V i b.1 b.2 = W i b.1 b.2) :
     D.linkMinimiser D' hG Y' Z V 0 U₀.toConfig = Z.field.toConfig :=

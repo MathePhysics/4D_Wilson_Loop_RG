@@ -160,7 +160,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_outerFamilyOn [ConnectedSpace G
         𝔖.IsFlowSource ν.rate s₀ V (I (y * Complex.I)).move (I (y * Complex.I)).exponent) →
       let D := ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁
       let T := Y₁ ∩ ℓ.linkSupport
-    D.AveragesAgree 𝔫.cubeTest.hr T Z.field₂ →
+    ℓ.toDomainSeq.OuterAveragesAgree D 𝔫.cubeTest.hr T Z.field₂ →
     (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C'.k), ∀ b ∈ D.layerBonds i hi ∩ C'.bondsWithin i hi T,
       C'.PlaqLeOnBlocks hi b Z.base α ∧
       (b ∉ ℓ.toDomainSeq.layerBonds i hi →

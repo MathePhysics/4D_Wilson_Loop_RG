@@ -107,7 +107,7 @@ theorem forSmall_isClose_centre (B : OperationBase G) {ϑ : OperationConstants G
   exact {
     second := fun i hi ↦ hself fun b hb ↦ by
       have h : outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated S.centre.arguments.cutReference S.centre.arguments.config) 0 S.centre.field₃.toConfig i b.1 b.2 = ((S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre).data.toComplex i) b.1 b.2 :=
-        DomainSeq.linkData_zero_eq_realLinkData hcen.averages_field₃ (fun i hi b hb hbY _ ↦ pairCutData_toConfig_apply _ (hcen.averages₂ i hi b hb hbY)) i hi b (Finset.mem_inter.1 hb).1 (Finset.mem_inter.1 hb).2
+        DomainSeq.linkData_zero_eq_realLinkData hcen.averages_field₃.outer (fun i hi b hb hbY _ ↦ pairCutData_toConfig_apply _ (hcen.averages₂ i hi b hb hbY)) i hi b (Finset.mem_inter.1 hb).1 (Finset.mem_inter.1 hb).2
       rw [← hc₃] at h
       exact h
     third := fun i hi ↦ hself fun b hb ↦ by

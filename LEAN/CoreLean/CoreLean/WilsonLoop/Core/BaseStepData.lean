@@ -156,7 +156,7 @@ theorem exists_baseStepData (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ {e R : ℕ} {he : e ≤ C.mT} (D' : DomainSeq C.toScales e he R),
     let T := Y ∩ ℓ.linkSupport
     let T' := Y ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)
-    D.AveragesAgree hr T Z.field₂ →
+    ℓ.toDomainSeq.OuterAveragesAgree D hr T Z.field₂ →
     (∀ i (hi : i ≤ C.k), ∀ b ∈ D.layerBonds i hi ∩ C.bondsWithin i hi T,
       C.PlaqLeOnBlocks hi b Z.base α ∧
       (b ∉ ℓ.toDomainSeq.layerBonds i hi →
@@ -221,7 +221,7 @@ theorem exists_baseStepData (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
       obtain ⟨Z', hZ', hZn, ez⟩ := baseStepCompose hG hX ((G.lieCSubmodule hG).neg_mem hY)
         (by rw [norm_neg]; linarith only [hXn, hYn, hK₁])
       rw [Data.piecewise_apply_of_notMem hi h, Data.averages_apply_of_le _ _ hi,
-        DomainSeq.linkData_of_notMem hi h, ← hreal i hi b (mem_inter.1 hb).1 (mem_inter.1 hb).2]
+        DomainSeq.linkData_of_notMem hi h, ← hreal i hi b (mem_inter.1 hb).1 (mem_inter.1 hb).2 h]
       refine ⟨Z', hZ', hZn.trans (by rw [norm_neg]; linarith only [hXn, hYn]), ?_⟩
       rw [Scales.complexAverages_of_le _ hi] at ex ey
       rw [ex, ey, ← ez, smul_neg, ← expU_inv, mul_assoc, inv_mul_cancel_left]

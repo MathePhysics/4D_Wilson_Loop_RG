@@ -504,23 +504,23 @@ structure IsChainCentre : Prop where
   /-- The averages of `c₃` on the support of `c₂`. -/
   averages_field₃ :
     (h𝒳.outerSeqOn 𝔟 hL Y₂).AveragesAgree 𝔟.hr (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp)) Z.field₃
-  /-- The averages of `c₂` on the support of `c₁`. -/
+  /-- The averages of `c₂` on the outer bonds of the third link, in the support of `c₁`. The configuration `c₂` is not formed in `𝒲₂`, and the third link does not read it there. -/
   averages_field₂ :
-    (ℓ.labelSeqOn 𝔟 Y₁).AveragesAgree 𝔟.hr (Y₁ ∩ Wp) Z.field₂
+    ℓ.toDomainSeq.OuterAveragesAgree (ℓ.labelSeqOn 𝔟 Y₁) 𝔟.hr (Y₁ ∩ Wp) Z.field₂
 
 variable {h𝒳 𝔟 hL Wp Y₁ Y₂ Y₃ Z}
 
 /-- **The first configuration at the centre** is the minimal configuration of its regular data. -/
 theorem firstConfig_centre (H : h𝒳.IsChainCentre 𝔟 hL Wp Y₁ Y₂ Y₃ Z) :
     h𝒳.firstConfig 𝔟 hL Wp Y₃ Z Z.arguments = Z.field₃.toConfig :=
-  DomainSeq.linkMinimiser_zero H.base₃ rfl H.averages₃ fun i hi b hb hbY _ ↦
+  DomainSeq.linkMinimiser_zero H.base₃ rfl H.averages₃.outer fun i hi b hb hbY _ ↦
     pairBoxData_toConfig_apply _ (H.averages₃ i hi b hb hbY)
 
 /-- **The second configuration at the centre** is the minimal configuration of its regular data. -/
 theorem secondConfig_centre (H : h𝒳.IsChainCentre 𝔟 hL Wp Y₁ Y₂ Y₃ Z) :
     h𝒳.secondConfig 𝔟 hL Wp Y₂ Y₃ Z Z.arguments = Z.field₂.toConfig := by
   rw [secondConfig, firstConfig_centre H]
-  exact DomainSeq.linkMinimiser_zero H.base₂ rfl H.averages_field₃ fun i hi b hb hbY _ ↦
+  exact DomainSeq.linkMinimiser_zero H.base₂ rfl H.averages_field₃.outer fun i hi b hb hbY _ ↦
     pairCutData_toConfig_apply _ (H.averages₂ i hi b hb hbY)
 
 /-- **The third configuration at the centre** is the minimal configuration of its regular data. -/

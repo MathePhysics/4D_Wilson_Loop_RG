@@ -210,7 +210,7 @@ theorem exists_isMoveOn_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieI
     obtain ⟨hb₁, hb₂⟩ := mem_inter.1 hb
     exact hU.plaqLeOnBlocks hα hRM hi (Scales.bondsMeeting_mono (DomainSeq.localisedSeq_Ω_subset i) (Scales.mem_bondsMeeting.2 ((DomainSeq.mem_layerBonds _).1 hb₁).1)) (hTc i hi b hb₁ (Scales.mem_bondsWithin.1 hb₂).1 (Scales.mem_bondsWithin.1 hb₂).2)
   have hα₀ : 0 ≤ (C.L : ℝ) ^ 2 * α := mul_nonneg (sq_nonneg _) hα
-  refine DomainSeq.isMoveOn_linkData (D := outerSeq[h𝒳, hL, 𝔫.toBoundaryParams]) 𝔫.cubeTest.hr (V₀ := ℓ.chainCutData P.toOperationParams 𝒳 (Data.averages 𝔫.cubeTest.hr Z.base) Z.cutReference) (F := Z.field₃) hi (fun b hb ↦ hav₃ i hi b (mem_inter.1 hb).1 (mem_inter.1 hb).2) (fun b hb hbD ↦ ?_) fun b hb hbD ↦ ?_
+  refine DomainSeq.isMoveOn_linkData (D := outerSeq[h𝒳, hL, 𝔫.toBoundaryParams]) 𝔫.cubeTest.hr (V₀ := ℓ.chainCutData P.toOperationParams 𝒳 (Data.averages 𝔫.cubeTest.hr Z.base) Z.cutReference) (F := Z.field₃) hi (fun b hb _ ↦ hav₃ i hi b (mem_inter.1 hb).1 (mem_inter.1 hb).2) (fun b hb hbD ↦ ?_) fun b hb hbD ↦ ?_
   · -- the inner bonds
     have e : (ℓ.chainCutData P.toOperationParams 𝒳 (Data.averages 𝔫.cubeTest.hr Z.base) Z.cutReference).toComplex i b.1 b.2 = ℓ.pairCutData P.toOperationParams 𝒳 Z.arguments.cutReference Z.arguments.config i b.1 b.2 := by
       rw [Data.toComplex_apply]

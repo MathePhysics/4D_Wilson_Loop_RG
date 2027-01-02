@@ -59,7 +59,7 @@ theorem HasSupportMovedMinimiser.exists_isMinimiserBase_of_values
     let D' := h𝒳.commonSeqOn 𝔫.toBoundaryParams hL Y₁
     let T := Y₁ ∩ ℓ.linkSupport
     let T' := Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.linkSupport)
-    D.AveragesAgree 𝔫.cubeTest.hr T Z.field₂ →
+    ℓ.toDomainSeq.OuterAveragesAgree D 𝔫.cubeTest.hr T Z.field₂ →
     (∀ i (hi : i ≤ C'.k), ∀ b ∈ D.layerBonds i hi ∩ C'.bondsWithin i hi T,
       C'.PlaqLeOnBlocks hi b Z.base α ∧
       (b ∉ ℓ.toDomainSeq.layerBonds i hi →

@@ -98,7 +98,7 @@ private theorem isRegularData_realLinkData {e : ℕ} {he : e ≤ C.mT} (he' : �
 /-- **Passage to the next link** (Core, `thm:minimiser`(i), `lem:two-minimisers`(i)). On the
 original support the averages recover the layer data. On a smaller sequence and support with
 collar their regularity bound is `2L²B₃a` in layer units for data regular with `a`. -/
-private theorem averages_at_link {e : ℕ} {he : e ≤ C.mT} {D : DomainSeq C.toScales e he 27}
+theorem averages_at_link {e : ℕ} {he : e ≤ C.mT} {D : DomainSeq C.toScales e he 27}
     {D' : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27} {W W' : Finset (Site C.size)}
     (h𝔟 : 𝔟.IsOfMinimiser K) (H : D.MinimiserHyp 𝔟.hr W 𝔟.hG 𝔟.a₀v 𝔟.a₁v K.B₃)
     (H' : D'.MinimiserHyp 𝔟.hr W' 𝔟.hG 𝔟.a₀v 𝔟.a₁v K.B₃)

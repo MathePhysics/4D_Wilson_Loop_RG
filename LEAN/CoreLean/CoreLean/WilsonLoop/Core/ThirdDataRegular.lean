@@ -24,6 +24,26 @@ namespace CoreLean.WilsonLoop
 
 open Label
 
+/-- **The blocks of a plaquette of a layer lie in every set with the collar which contains its corners** (Core, `lem:layer-bonds`(i), `lem:third-exists`). The case of a bond is `DomainSeq.HasCollar.containsPlaquetteBlocks`. -/
+theorem DomainSeq.HasCollar.plaqCells_subset_of_plaqCornerSites_subset {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {W : Finset (Site S.size)} (hW : D.HasCollar W) (hRM : 2 * S.L ≤ R * S.L ^ e) {j : ℕ} {hj : j ≤ S.k}
+    {p : Site (S.cellNum j) × Fin 4 × Fin 4} (hp : p.2.1 ≠ p.2.2) (hpW : DomainSeq.plaqCornerSites j hj p ⊆ W) {z : Site S.size} (hz : z ∈ DomainSeq.plaqCornerSites j hj p) (hzΩ : z ∈ D.Ω j) : S.plaqCells hj p ⊆ W := by
+  cases j with
+  | zero =>
+    intro x hx
+    have e₁ : (S.cells 0 hj).centre (x.cast S.cellNum_zero.symm) = x := S.centre_cells_zero_cast x
+    have e₂ : (S.cells 0 hj).cubeOf x = x.cast S.cellNum_zero.symm := (congrArg (S.cells 0 hj).cubeOf e₁.symm).trans (CubeGrid.cubeOf_centre (g := S.cells 0 hj) _)
+    have h₁ : (S.cells 0 hj).cubeOf x ∈ plaqCorners p.1 p.2.1 p.2.2 := Scales.mem_plaqCells.1 hx
+    rw [e₂] at h₁
+    have h₂ : (S.cells 0 hj).centre (x.cast S.cellNum_zero.symm) ∈ W := hpW (DomainSeq.centre_mem_plaqCornerSites_of_mem hj h₁)
+    rwa [e₁] at h₂
+  | succ i =>
+    intro x hx
+    obtain ⟨q, -, hq⟩ : ∃ q ∈ plaqCorners p.1 p.2.1 p.2.2, (S.cells (i + 1) hj).centre q = z := DomainSeq.exists_centre_eq_of_mem_plaqCornerSites (y := p.1) (μ := p.2.1) (ν := p.2.2) hz
+    have h₁ : (S.cells (i + 1) hj).centre ((S.cells (i + 1) hj).cubeOf x) ∈ DomainSeq.plaqCornerSites (i + 1) hj (p.1, p.2.1, p.2.2) := DomainSeq.centre_mem_plaqCornerSites_of_mem hj (Scales.mem_plaqCells.1 hx)
+    have h₂ : (S.cells (i + 1) hj).centre q ∈ DomainSeq.plaqCornerSites (i + 1) hj (p.1, p.2.1, p.2.2) := by rw [hq]; exact hz
+    have h₃ : (S.cells (i + 1) hj).centre q ∈ D.Ω (i + 1) := by rw [hq]; exact hzΩ
+    exact hW.mem_of_touch hRM hj (q := q) h₃ (DomainSeq.touch_of_mem_plaqCornerSites (y := p.1) (μ := p.2.1) (ν := p.2.2) hp h₁ h₂)
+
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-- **The data on `Y₁` are regular if those of the components are** (Core, `lem:third-exists`, "The regular data"): let the data `V` agree, in the set `X^{∼-1}` of every component `X ⊆ Y₁` of `𝒳`, with data `V₀ X` which are regular on `X ∩ W⁺` with the constant `a`, and let the plaquettes of the data of the layers
@@ -96,23 +116,7 @@ theorem Label.AreSmallOld.isRegularData_thirdLink {C : CubeSystem} {𝔟 : Bound
     · exact h𝒳.gluedLabelData_of_mem_componentInterior hX hF hbI
   · -- away from the sets `X^{∼-2}` the data are the averages of the second configuration
     obtain ⟨hlt, ⟨z, hz, hzΩ⟩, -⟩ := (DomainSeq.mem_layerPlaquettes _).1 hp
-    have hcells : C.plaqCells hj p ⊆ Y₁ ∩ W' := by
-      cases j with
-      | zero =>
-        intro x hx
-        have e₁ : (C.cells 0 hj).centre (x.cast C.toScales.cellNum_zero.symm) = x := C.toScales.centre_cells_zero_cast x
-        have e₂ : (C.cells 0 hj).cubeOf x = x.cast C.toScales.cellNum_zero.symm := (congrArg (C.cells 0 hj).cubeOf e₁.symm).trans (CubeGrid.cubeOf_centre (g := C.cells 0 hj) _)
-        have h₁ : (C.cells 0 hj).cubeOf x ∈ plaqCorners p.1 p.2.1 p.2.2 := Scales.mem_plaqCells.1 hx
-        rw [e₂] at h₁
-        have h₂ : (C.cells 0 hj).centre (x.cast C.toScales.cellNum_zero.symm) ∈ Y₁ ∩ W' := hpY (DomainSeq.centre_mem_plaqCornerSites_of_mem hj h₁)
-        rwa [e₁] at h₂
-      | succ i =>
-        intro x hx
-        obtain ⟨q, -, hq⟩ : ∃ q ∈ plaqCorners p.1 p.2.1 p.2.2, (C.cells (i + 1) hj).centre q = z := DomainSeq.exists_centre_eq_of_mem_plaqCornerSites (y := p.1) (μ := p.2.1) (ν := p.2.2) hz
-        have h₁ : (C.cells (i + 1) hj).centre ((C.cells (i + 1) hj).cubeOf x) ∈ DomainSeq.plaqCornerSites (i + 1) hj (p.1, p.2.1, p.2.2) := DomainSeq.centre_mem_plaqCornerSites_of_mem hj (Scales.mem_plaqCells.1 hx)
-        have h₂ : (C.cells (i + 1) hj).centre q ∈ DomainSeq.plaqCornerSites (i + 1) hj (p.1, p.2.1, p.2.2) := by rw [hq]; exact hz
-        have h₃ : (C.cells (i + 1) hj).centre q ∈ (ℓ.labelSeqOn 𝔟 Y₁).Ω (i + 1) := by rw [hq]; exact hzΩ
-        exact hcol.mem_of_touch hRM hj (q := q) h₃ (DomainSeq.touch_of_mem_plaqCornerSites (y := p.1) (μ := p.2.1) (ν := p.2.2) hlt.ne h₁ h₂)
+    have hcells : C.plaqCells hj p ⊆ Y₁ ∩ W' := hcol.plaqCells_subset_of_plaqCornerSites_subset hRM hlt.ne hpY hz hzΩ
     have hnot {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ C.bondsWithin i hi (C.plaqCells hj p)) : ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∉ C.bondsMeeting i hi (ℓ.componentInterior X 2) := fun X hX h ↦ by
       obtain ⟨hb₁, hb₂⟩ := Scales.mem_bondsWithin.1 hb
       exact (Scales.mem_bondsMeeting.1 h).elim (hpI X hX _ hb₁) (hpI X hX _ hb₂)

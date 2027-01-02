@@ -57,7 +57,7 @@ theorem plainLink_centre {hr : G.IsLogRadius r} {hG : G.LieInput} {Y : Finset (S
     (hZ : D'.IsRegularCentre hr hG Y a₀ a₁ (D.plainCentre hr U V W ρ B))
     (hU : D'.AveragesAgree hr Y U) (hV : D'.AveragesAgree hr Y V) :
     D.plainLink D' hG Y (D.plainCentre hr U V W ρ B) U.toConfig V.toConfig = W.toConfig := by
-  refine linkMinimiser_zero (W := Data.averages hr U) hZ.isBase rfl hV ?_
+  refine linkMinimiser_zero (W := Data.averages hr U) hZ.isBase rfl hV.outer ?_
   intro i hi b hb hbY _
   exact Scales.complexAverages_toConfig_apply (hU i hi b hb hbY)
 

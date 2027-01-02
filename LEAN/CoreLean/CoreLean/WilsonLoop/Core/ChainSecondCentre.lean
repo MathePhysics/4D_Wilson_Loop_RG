@@ -253,7 +253,7 @@ theorem IsFirstCentre.firstConfig_arguments (hZ : h𝒳.IsFirstCentre hL 𝔫 R 
     h𝒳.firstConfig 𝔫.toBoundaryParams hL Wp ((C.pi n ℓ.ord_le).unionSites Y) Z Z.arguments =
       Z.field₃.toConfig := by
   rw [firstConfig, hYp]
-  exact DomainSeq.linkMinimiser_zero hZ.isRegularCentre.isBase rfl hav fun i hi b hb hbY _ ↦
+  exact DomainSeq.linkMinimiser_zero hZ.isRegularCentre.isBase rfl hav.outer fun i hi b hb hbY _ ↦
     pairBoxData_toConfig_apply _ (hav i hi b hb hbY)
 
 end Centre
@@ -485,7 +485,7 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
         (𝔖.linkData n ((C.pi n ℓ.ord_le).unionSites Y₂) J).transform h i b.1 b.2 := by
       rw [← F.linkData_eq_transform (H₂ := 0) h1 hn hYc hY hW hb hbY hE.2.2.2.2 fun _ d hd ↦ ?_,
         hcentre]
-      · exact (DomainSeq.linkData_zero_eq_realLinkData hav₂ (fun j hj d hd hdY _ ↦
+      · exact (DomainSeq.linkData_zero_eq_realLinkData hav₂.outer (fun j hj d hd hdY _ ↦
           pairCutData_toConfig_apply _ (hav j hj d hd hdY)) i hi b hb hbY).symm
       · have h0 : AdF1 (fun x ↦ (k₃ x)⁻¹) (0 : Form1 N C.size) = 0 := by
           funext μ x; simp [AdF1, Ad]

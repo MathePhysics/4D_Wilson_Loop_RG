@@ -169,7 +169,7 @@ theorem exists_isMoveOn_of_isBaseStepChart (hr : G.IsLogRadius r) (hG : G.LieInp
 omit [NeZero N] in
 /-- **The data of a link are moves of its regular data** (Core, `def:chain-pair`(iii)–(v)), if the given data are on the bonds of the sequence, and the averages of the gauged move are moves of those of the field of the centre on the other bonds. -/
 theorem DomainSeq.isMoveOn_linkData {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R) (hr : G.IsLogRadius r) {V₀ : Data G S} {F : GField G S.size} {V : ComplexData N S} {H : Form1 N S.size} {W : Config N S.size} {i : ℕ} (hi : i ≤ S.k)
-    {B : Finset (Fin 4 × Site (S.cellNum i))} {t : ℝ} (hF : ∀ b ∈ B, S.complexAverage i hi F.toConfig b.1 b.2 = (fieldAverage S hr i hi F b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ)) (h₁ : ∀ b ∈ B, b ∈ D.layerBonds i hi → G.IsMoveOn {b} (V₀.toComplex i) t (V i))
+    {B : Finset (Fin 4 × Site (S.cellNum i))} {t : ℝ} (hF : ∀ b ∈ B, b ∉ D.layerBonds i hi → S.complexAverage i hi F.toConfig b.1 b.2 = (fieldAverage S hr i hi F b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ)) (h₁ : ∀ b ∈ B, b ∈ D.layerBonds i hi → G.IsMoveOn {b} (V₀.toComplex i) t (V i))
     (h₂ : ∀ b ∈ B, b ∉ D.layerBonds i hi → G.IsMoveOn {b} (S.complexAverages F.toConfig i) t (S.complexAverages (D.gaugedMove H W) i)) :
     G.IsMoveOn B ((D.realLinkData hr V₀ F).toComplex i) t (D.linkData V H W i) := by
   intro b hb
@@ -179,7 +179,7 @@ theorem DomainSeq.isMoveOn_linkData {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R 
     rw [DomainSeq.linkData_of_mem hi h, e, Data.toComplex_apply, Data.toComplex_apply, DomainSeq.realLinkData, Data.piecewise_apply_of_mem hi h]
   · obtain ⟨X, hX, hXn, e⟩ := h₂ b hb h b (mem_singleton_self _)
     refine ⟨X, hX, hXn, ?_⟩
-    rw [Scales.complexAverages_of_le _ hi, Scales.complexAverages_of_le _ hi, hF b hb] at e
+    rw [Scales.complexAverages_of_le _ hi, Scales.complexAverages_of_le _ hi, hF b hb h] at e
     rw [DomainSeq.linkData_of_notMem hi h, e, Data.toComplex_apply, DomainSeq.realLinkData, Data.piecewise_apply_of_notMem hi h, Data.averages_apply_of_le _ _ hi]
 
 end CoreLean.WilsonLoop

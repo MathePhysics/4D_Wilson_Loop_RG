@@ -103,6 +103,7 @@ public import CoreLean.WilsonLoop.Core.ArgRangedWeight
 public import CoreLean.WilsonLoop.Core.ArgWeight
 public import CoreLean.WilsonLoop.Core.ArgsAtBackground
 public import CoreLean.WilsonLoop.Core.ArgumentAdmissibleOnCubes
+public import CoreLean.WilsonLoop.Core.ArgumentChainExists
 public import CoreLean.WilsonLoop.Core.ArgumentGaugeBlock
 public import CoreLean.WilsonLoop.Core.ArgumentGaugeBoundary
 public import CoreLean.WilsonLoop.Core.ArgumentGaugeFamily
@@ -470,6 +471,7 @@ public import CoreLean.WilsonLoop.Core.BoxExtensionNumbers
 public import CoreLean.WilsonLoop.Core.BoxFactorCovariance
 public import CoreLean.WilsonLoop.Core.BoxFieldLocality
 public import CoreLean.WilsonLoop.Core.BoxFieldSize
+public import CoreLean.WilsonLoop.Core.BoxFieldsOverField
 public import CoreLean.WilsonLoop.Core.BoxFirstOrderComparison
 public import CoreLean.WilsonLoop.Core.BoxFluctuation
 public import CoreLean.WilsonLoop.Core.BoxFluctuationAction
@@ -692,6 +694,7 @@ public import CoreLean.WilsonLoop.Core.ChainCentreArgument
 public import CoreLean.WilsonLoop.Core.ChainCentreExists
 public import CoreLean.WilsonLoop.Core.ChainCentreLinks
 public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
+public import CoreLean.WilsonLoop.Core.ChainCentreOverField
 public import CoreLean.WilsonLoop.Core.ChainCentreReference
 public import CoreLean.WilsonLoop.Core.ChainCentreRegular
 public import CoreLean.WilsonLoop.Core.ChainCentres
@@ -703,6 +706,7 @@ public import CoreLean.WilsonLoop.Core.ChainCutSource
 public import CoreLean.WilsonLoop.Core.ChainCutTrivial
 public import CoreLean.WilsonLoop.Core.ChainCutoffBounds
 public import CoreLean.WilsonLoop.Core.ChainCutoffs
+public import CoreLean.WilsonLoop.Core.ChainDataOverField
 public import CoreLean.WilsonLoop.Core.ChainDomainChange
 public import CoreLean.WilsonLoop.Core.ChainDomainStages
 public import CoreLean.WilsonLoop.Core.ChainDomains
@@ -2778,6 +2782,7 @@ public import CoreLean.WilsonLoop.Core.OperationBareDensity
 public import CoreLean.WilsonLoop.Core.OperationBaseCurrent
 public import CoreLean.WilsonLoop.Core.OperationBaseExists
 public import CoreLean.WilsonLoop.Core.OperationBoxMoves
+public import CoreLean.WilsonLoop.Core.OperationBoxNumbers
 public import CoreLean.WilsonLoop.Core.OperationBoxPair
 public import CoreLean.WilsonLoop.Core.OperationBoxReal
 public import CoreLean.WilsonLoop.Core.OperationBoxesDefined

@@ -35,7 +35,7 @@ size `Ks` over `U` in the gauge `q`, and the data of the third link at the pair 
 theorem Label.AreSmallOld.exists_isMoveOn_thirdLink (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c K : ℝ, 0 < c ∧ 1 ≤ K ∧ ∀ {C : CubeSystem}, C.L = L → 28 ≤ C.L → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (_ : ℓ.AreSmallOld P 𝒳) {𝔟 : BoundaryParams C G} {Z : ℓ.ChainCentre G} {Y₁ Y T : Finset (Site C.size)} {α : ℝ}, 𝔟.r = r →
       (ℓ.labelSeqOn 𝔟 Y₁).ContainsLayerBlocks Y → ℓ.toDomainSeq.IsBlockUnion T → (∀ i (hi : i ≤ C.k), ∀ b ∈ (ℓ.labelSeqOn 𝔟 Y₁).layerBonds i hi ∩ C.bondsWithin i hi Y, b ∉ ℓ.toDomainSeq.layerBonds i hi → C.bondCells hi b ⊆ T ∩ ℓ.toDomainSeq.Ω i) →
-      0 ≤ α → ℓ.toDomainSeq.PlaqDevLE Y α Z.base → (ℓ.labelSeqOn 𝔟 Y₁).AveragesAgree 𝔟.hr Y Z.base → (ℓ.labelSeqOn 𝔟 Y₁).AveragesAgree 𝔟.hr Y Z.field₂ →
+      0 ≤ α → ℓ.toDomainSeq.PlaqDevLE Y α Z.base → (ℓ.labelSeqOn 𝔟 Y₁).AveragesAgree 𝔟.hr Y Z.base → ℓ.toDomainSeq.OuterAveragesAgree (ℓ.labelSeqOn 𝔟 Y₁) 𝔟.hr Y Z.field₂ →
       ∀ {s s₀ : ℝ} {F Fc F₀ : Form1 N C.size} {k kc : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {q : Site C.size → G.carrier} {c₂ : Config N C.size} {A : ℓ.ChainArguments N},
         -- the second configurations of the pair and of the centre
         (∀ j ≤ C.k, IsComplexMoveOn (S := C.toScales) G s s (C.spacing j) (T ∩ ℓ.toDomainSeq.Ω j) Z.base F A.form₁ k c₂) → (∀ x ∈ T, ∃ l ∈ G.lieC, ‖l‖ ≤ s ∧ k x = expU (Complex.I • l) * (q x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) →
@@ -80,7 +80,7 @@ theorem Label.AreSmallOld.exists_isMoveOn_thirdLink (hr : G.IsLogRadius r) (hG :
     exact ⟨(H₁ (S := C.toScales) hCL ((by norm_num : 11 ≤ 28).trans hL) C.two_le_mT ℓ.toDomainSeq hRM hi b (T := T) (U := Z.base) (A := Fc) (H := 0) (k := kc) (W := Z.field₂.toConfig) (q := q) hs hsc₁ hTb hcl hcc fun y hy ↦ hkc _ (hend hy)).1,
       (H₁ (S := C.toScales) hCL ((by norm_num : 11 ≤ 28).trans hL) C.two_le_mT ℓ.toDomainSeq hRM hi b (T := T) (U := Z.base) (A := F) (H := A.form₁) (k := k) (W := c₂) (q := q) hs hsc₁ hTb hcl hc fun y hy ↦ hk _ (hend hy)).2⟩
   refine ⟨fun b hb ↦ ⟨hpl hb, fun hbD ↦ ⟨(hch hb hbD).1.mono hsKK, (hch hb hbD).2.mono hsKK⟩⟩, ?_⟩
-  refine DomainSeq.isMoveOn_linkData (D := ℓ.toDomainSeq) 𝔟.hr (V₀ := Z.realLabelData P 𝒳 𝔟.hr Y₁) (F := Z.field₂) hi (fun b hb ↦ hav₂ i hi b (mem_inter.1 hb).1 (mem_inter.1 hb).2) (fun b hb hbD ↦ ?_) fun b hb hbD ↦ ?_
+  refine DomainSeq.isMoveOn_linkData (D := ℓ.toDomainSeq) 𝔟.hr (V₀ := Z.realLabelData P 𝒳 𝔟.hr Y₁) (F := Z.field₂) hi (fun b hb hbD ↦ hav₂ i hi b (mem_inter.1 hb).1 (mem_inter.1 hb).2 hbD) (fun b hb hbD ↦ ?_) fun b hb hbD ↦ ?_
   · -- the data of the label
     have e : (Z.realLabelData P 𝒳 𝔟.hr Y₁).toComplex i b.1 b.2 = Z.pairLabelData P 𝒳 Z.arguments Y₁ i b.1 b.2 := by
       rw [Data.toComplex_apply]

@@ -57,7 +57,7 @@ theorem forSmall_outerCentres [ConnectedSpace G.carrier] (B : OperationBase G) {
       (S.setting₂.D'.HasCollar S.setting₂.Y) ∧
       (∀ x ∈ S.setting₂.X, ∀ m < S.setting₂.D.toDomSeq.sc x, (TransportRule.mean C.toScales B.hr B.hG).chainStep B.hr (S.base₂.extend 1) m x = 1) ∧
       (S.setting₂.IsReferenceCentre B.hr B.hG K.ν S.base₂ L.Zr) ∧
-      (S.seq.AveragesAgree S.A.𝔫.cubeTest.hr S.sites S.centre.field₂) ∧
+      (S.ℓ.toDomainSeq.OuterAveragesAgree S.seq S.A.𝔫.cubeTest.hr S.sites S.centre.field₂) ∧
       (∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, C.PlaqLeOnBlocks hi b S.centre.base (ϑ K) ∧ ∃ u : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, IsBaseStepChart (S := C.toScales) hi b S.centre.base (S.common.cellGauge h') (S.centre.field₂.toConfig.gauge u) (ϑ K) ∧ ∃ Y ∈ G.lieC, ‖Y‖ ≤ (ϑ K) ∧ C.complexAverages S.centre.field₁.toConfig i b.1 b.2 = expU (Complex.I • Y) * (C.complexAverages S.centre.field₂.toConfig i).gauge (fun y ↦ u ((C.cells i hi).centre y)) b.1 b.2) ∧
       (∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, V₀ i b.1 b.2 = Data.averages S.A.𝔫.cubeTest.hr S.centre.base i b.1 b.2) ∧
       (EqOnBondsIn S.A.outerReadingSet S.realField (Z₀.field.toConfig.gauge fun x ↦ (u' x : (Matrix (Fin N) (Fin N) ℂ)ˣ))) ∧
