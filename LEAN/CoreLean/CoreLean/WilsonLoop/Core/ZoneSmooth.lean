@@ -45,7 +45,7 @@ def ZoneSetup.SmoothBand.setup {P : ZoneSetup D G} (B : P.SmoothBand) : ZoneSetu
 
 /-- The smoothed band at the scale of the label. The two geometric
 conditions are those of `ZoneBand.thirdZoneSetup`. The last four units
-are reserved after the third convolution. -/
+are reserved after the third convolution. The gradient of the cut-off is at most `12/w`. -/
 theorem exists_zoneSmooth [NeZero N] (D : DomainSeq C.toScales C.eM he R)
     (hG : G.LieInput) (hc : G.carrier ≤ G.complexified) (U : Config N C.size)
     (hchart : ZoneLogChart G s) (hv : ρ.IsValid N D.toSeqDom.L)
@@ -61,7 +61,7 @@ theorem exists_zoneSmooth [NeZero N] (D : DomainSeq C.toScales C.eM he R)
         dinf x y ≤ C.L ^ i + 2 → i ≤ h ∧ 2 ^ 29 * q ≤ ρ.ρ₁ i)
     (hn : ∀ p, 2 ≤ p → ThirdZoneNumbers C N n n h ρ θb K b q s p) :
     ∃ P : ZoneSetup D G, P.IsThirdZone W X Y w n n h ρ θb K b q s β Ω U ∧
-      P.lie = hG ∧ Nonempty P.SmoothBand := by
+      P.lie = hG ∧ (0 < P.κ ∧ P.κ * w ≤ 12) ∧ Nonempty P.SmoothBand := by
   let r := 5 * w * C.L ^ h
   let O := Y \ siteNbhd W r
   let E := O ∩ siteNbhd W (r + w * C.L ^ h)
@@ -116,7 +116,12 @@ theorem exists_zoneSmooth [NeZero N] (D : DomainSeq C.toScales C.eM he R)
     rw [← heq]
     rfl
   have hκ : (2 : ℝ) ≤ p := by exact_mod_cast hp2
-  refine ⟨P,hthird,rfl,⟨⟨χ,hχ,⟨?_,?_⟩,hcut,hroom,?_,?_,?_⟩⟩⟩
+  have hgrad : 0 < P.κ ∧ P.κ * w ≤ 12 := by
+    have hp₀ : (0 : ℝ) < p := by linarith only [hκ]
+    have hpw : (w : ℝ) ≤ 12 * p := by exact_mod_cast hp
+    change 0 < (p : ℝ)⁻¹ ∧ (p : ℝ)⁻¹ * w ≤ 12
+    exact ⟨inv_pos.2 hp₀, by rw [inv_mul_le_iff₀ hp₀, mul_comm (p : ℝ) 12]; exact hpw⟩
+  refine ⟨P,hthird,rfl,hgrad,⟨⟨χ,hχ,⟨?_,?_⟩,hcut,hroom,?_,?_,?_⟩⟩⟩
   · change 0 < 2 * (p : ℝ)⁻¹
     positivity
   · change 2 * (p : ℝ)⁻¹ ≤ 1

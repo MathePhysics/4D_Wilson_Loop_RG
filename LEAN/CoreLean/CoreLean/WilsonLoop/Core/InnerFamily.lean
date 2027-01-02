@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.CentredMinimiserFamily
 public import CoreLean.WilsonLoop.Core.StageOuterNear
 public import CoreLean.WilsonLoop.Core.ThirdInsideConfig
 public import CoreLean.WilsonLoop.Core.ThirdLinkFamily
+public import CoreLean.WilsonLoop.Core.ZoneReadInner
 
 /-!
 # The third configuration over its real centre
@@ -31,8 +32,8 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
 
 /-- The comparison of a link with the constant family at its centre
 (`prop:third-inside`, first identity), with the current bound of `prop:third-pair`(vi). -/
-theorem MinimiserConstants.IsMinimalOrbit.exists_family_innerMove [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
-    ∃ c ϱ C ρ δ : ℝ, 0 < δ ∧ 0 < c ∧ 0 ≤ C ∧ 0 < ρ ∧ ∀ {S : Scales}, 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}, K.Fits D → ϱ ≤ ((R * S.L ^ e : ℕ) : ℝ) → L * K.R₂ * K.M₁ ≤ S.L ^ e → 27 ≤ R →
+theorem MinimiserConstants.IsMinimalOrbit.exists_family_innerMove [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) (hL₀ : 28 ≤ L) :
+    ∃ c ϱ C Aε Cd ρ δ : ℝ, 0 < δ ∧ 0 < c ∧ 0 ≤ C ∧ 0 ≤ Aε ∧ 0 ≤ Cd ∧ 0 < ρ ∧ ∀ {S : Scales}, 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}, K.Fits D → ϱ ≤ ((R * S.L ^ e : ℕ) : ℝ) → L * K.R₂ * K.M₁ ≤ S.L ^ e → 27 ≤ R → ϱ ≤ (S.L : ℝ) ^ e →
       ∀ {e₀ : ℕ} {he₀ : e₀ ≤ S.mT} {R₀ : ℕ} [NeZero R₀] {D₀ : DomainSeq S e₀ he₀ R₀} {heM₁ : K.eM₁ ≤ S.mT + S.k} (W : D.Support K.eM₁ heM₁ K.R₂) {ε : ℝ}, 0 < ε → ε ≤ c → ∀ {Z : MinimiserCentre G S}, IsRegularData hr D W.sites Z.data ε → D.IsCentreAt hr hG W.sites K.a₀v K.a₁v Kd ε Z.data Z → ∀ {η : ℝ}, 0 ≤ η → 18 * η ≤ ε →
       ∀ {V : ℂ → ComplexData N S} {H : ℂ → Form1 N S.size} {W₀ : ℂ → Config N S.size}, letI U := fun z ↦ D₀.linkMinimiser D hG W.sites Z (V z) (H z) (W₀ z)
       (∀ y ∈ Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ S.k), G.IsMoveOn (D.layerBonds i hi ∩ S.bondsWithin i hi W.sites) (Z.data.toComplex i) η (D₀.linkData (V (y * Complex.I)) (H (y * Complex.I)) (W₀ (y * Complex.I)) i)) →
@@ -52,25 +53,22 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_innerMove [ConnectedSpac
             (D₀.linkData (V (y * Complex.I)) (H (y * Complex.I)) (W₀ (y * Complex.I))))
             δ (κ x) (SmallFieldBlocks.bc D.toDomSeq x)) →
           D.IsCurrentMove hG X Z.field.toConfig (fun x ↦ C * κ x)
-            (F (y * Complex.I)) (w (y * Complex.I)) (U (y * Complex.I)) := by
-  obtain ⟨δ, C, C₁, C₂, c, ϱ, hδ, hC, hC₁, hC₂, hc, hcmp⟩ :=
-    hK.exists_relative_centredMinimiser hS
+            (F (y * Complex.I)) (w (y * Complex.I)) (U (y * Complex.I)) ∧
+            ∃ κ' : Site S.size → ℝ, (∀ x ∈ X, κ' x ≤ Cd * κ x) ∧
+              D.HasRelativeDecay G W.sites Z.field.toConfig (F (y * Complex.I)) (Aε * ε) κ' := by
+  obtain ⟨c, ϱ, δ, C, Aε, Cd, m, hc, hδ, hC, hA, hCd, hmain⟩ := hK.exists_zoneReadInner hS hL₀
   obtain ⟨ρ₁, hρ₁, hav⟩ := DomainSeq.exists_analyticAt_complexAverage_gaugedMove (N := N) hG L
   obtain ⟨c₂, K₂, hc₂, _, hreal⟩ := DomainSeq.exists_complexAverage_gaugedMove_real hr hG L
-  have hs₁ := summationC1_nonneg L (1 / 2) (δ / 2)
-  let q := (1 + C₂) * (C₁ * (8 * summationC1 L (1 / 2) (δ / 2)))
-  have hq₀ : 0 ≤ q := by unfold q; positivity
   have hr₀ := hr.pos
   have hd : 0 < Kd.Cd' := by linarith only [Kd.one_add_four_mul_Cd_le, Kd.one_le_Cd]
   have ha := K.a₁v_pos
-  refine ⟨min (min c (K.a₁v / Kd.Cd')) (min (min (1 / 64) r) (1 / (32 * (q + 1)))),
-    max ϱ (summationR1 L (1 / 2) (δ / 2)), C, min ρ₁ c₂, δ / 2, half_pos hδ,
-    by positivity, hC, by positivity, ?_⟩
-  intro S hmT e he R _ D hD hϱ hM hR e₀ he₀ R₀ _ D₀ heM₁ W ε hε hεc Z hV₀ hZ η hη hηε V H W₀ hmove hin hinr T hT hout U₀ A k h
-  simp only [le_min_iff, max_le_iff] at hεc hϱ
-  obtain ⟨⟨hc₁, hc₂'⟩, ⟨hc₃, hc₄⟩, hc₅⟩ := hεc
+  refine ⟨min (min c (K.a₁v / Kd.Cd')) (min (1 / 64) r), max ϱ m, C, Aε, Cd, min ρ₁ c₂, δ, hδ,
+    by positivity, hC, hA, hCd, by positivity, ?_⟩
+  intro S hmT e he R _ D hD hϱ hM hR hϱ' e₀ he₀ R₀ _ D₀ heM₁ W ε hε hεc Z hV₀ hZ η hη hηε V H W₀ hmove hin hinr T hT hout U₀ A k h
+  simp only [le_min_iff, max_le_iff] at hεc hϱ hϱ'
+  obtain ⟨⟨hc₁, hc₂'⟩, hc₃, hc₄⟩ := hεc
   rw [le_div_iff₀' hd] at hc₂'
-  rw [le_div_iff₀' (by positivity)] at hc₅
+  have hm : m ≤ S.L ^ e := by exact_mod_cast hϱ'.2
   have hρ : 0 ≤ min ρ₁ c₂ := by positivity
   let M := fun z ↦ D₀.linkData (V z) (H z) (W₀ z)
   have hdata :
@@ -99,112 +97,23 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_innerMove [ConnectedSpac
       obtain ⟨g, hg, -⟩ := hreal hD.L_eq hmT hT hρ (min_le_right _ _) hp hU' hρ (min_le_right _ _) hH (hj := hi) (hbT.trans Finset.inter_subset_left) (hbT.trans Finset.inter_subset_right)
       rw [DomainSeq.linkData_of_notMem hi hb₀, hg]
       exact g.2
-  obtain ⟨F, w, hmap, hmain⟩ := hcmp hmT hD hϱ.1 hM hR W hε.le hc₁ hV₀ hZ
-  have hreg := hZ.isRegularCentre hS hK hD hM hR hε.le hc₂' hV₀
-  have hbase : D.centredMinimiser hG W.sites Z Z.data.toComplex = Z.field.toConfig :=
-    hreg.centredMinimiser_eq fun _ _ _ _ _ ↦ rfl
-  let B := fun z ↦ D.centredRows W.sites Z (M z)
-  let B₀ := D.centredRows W.sites Z Z.data.toComplex
   have hη₁ : η ≤ 1 / 16 := by linarith only [hηε, hc₃]
-  have hη₂ : η < Real.log 2 := by linarith only [hη₁, Real.log_two_gt_d9]
   have hη₃ : η < ε / 9 := by linarith only [hηε, hε]
-  have hB₀ : B₀ ∈ rowPolydisc G (LBond D.toSeqDom) (ε / 9) := by
-    have heq : B₀ = 0 := funext fun _ ↦ DomainSeq.centredRows_eq_zero rfl
-    rw [heq]
-    exact ⟨fun _ ↦ G.zero_mem_lie, by rw [norm_zero]; positivity⟩
-  have m₀ := rowPolydisc_subset_rowPolydiscC hB₀
-  have hB (y : ℝ) (hy : y ∈ Icc (-1 : ℝ) 1) :
-      B (y * Complex.I) ∈ rowPolydiscC G (LBond D.toSeqDom) (ε / 9) ∧
-        AnalyticAt ℂ B (y * Complex.I) := by
-    have hm := DomainSeq.centredRows_mem_rowPolydiscC (Z := Z) hG hη hη₂ (hmove y hy)
-    exact ⟨⟨hm.1, hm.2.trans hη₃.le⟩, DomainSeq.analyticAt_centredRows hG hη
-      (by linarith only [hη₁]) (hmove y hy) (hdata.1 y hy)⟩
-  have hBr : ∀ᶠ x : ℝ in 𝓝 0, B x ∈ rowPolydisc G (LBond D.toSeqDom) (ε / 9) := by
-    have h0 : (0 : ℝ) ∈ Icc (-1 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
-    have m := hmove 0 h0
-    have a := hdata.1 0 h0
-    simp only [Complex.ofReal_zero, zero_mul] at m a
-    exact DomainSeq.eventually_centredRows_mem_rowPolydisc hG hr hη
-      (by linarith only [hη₁]) (by linarith only [hc₄, hηε, hε]) hη₃ m a hdata.2
-  -- the forms are small
-  have hL := hD.L_eq
-  have hsmall {b} (hb : b ∈ rowPolydiscC G (LBond D.toSeqDom) (ε / 9)) (μ : Fin 4) {x : Site S.size} (hx : x ∈ W.sites) : S.spacing 0 * ‖F b μ x‖ ≤ 1 / 32 := by
-    have hm := hmap.isSmoothLayerMove hδ hC₁ hC₂ (by linarith only [(hK.minimiserHyp hD W).two_mul_L_le]) (hL ▸ hϱ.2) (by positivity) hb
-    have h₄ := hm.size_le x hx
-    have h₅ : (1 + C₂) * (C₁ * (8 * summationC1 S.L (1 / 2) (δ / 2) * (ε / 9))) ≤ 1 / 32 := by
-      rw [hL]
-      calc _ = q * ε / 9 := by unfold q; ring
-        _ ≤ _ := by linarith only [hc₅, mul_nonneg hq₀ hε.le, hε]
-    have h₆ : S.spacing 0 * ‖F b μ x‖ ≤ S.spacing (D.toDomSeq.sc x) * ‖fun μ ↦ F b μ x‖ := mul_le_mul (S.spacing_monotone (Nat.zero_le _)) (norm_le_pi_norm (fun μ ↦ F b μ x) μ) (norm_nonneg _) (S.spacing_pos _).le
-    linarith only [h₄, h₅, h₆, norm_nonneg ((w b x : Matrix (Fin N) (Fin N) ℂ) - 1)]
-
-  refine ⟨fun z ↦ DomainSeq.relativeForm S W.sites (F B₀) (F (B z)) (w B₀),
-    fun z x ↦ w (B z) x * (w B₀ x)⁻¹, ?_, fun y hy ↦ ⟨?_, ?_, ?_⟩⟩
-  · filter_upwards [hBr] with x hx
-    exact ⟨DomainSeq.relativeForm_mem_lie hG (hmap.form_mem _ hB₀) (hmap.form_mem _ hx)
-      (hmap.gauge_mem _ hB₀) fun μ x hx' ↦ (add_le_add
-        (hsmall (rowPolydisc_subset_rowPolydiscC hx) μ hx') (hsmall m₀ μ hx')).trans (by norm_num),
-      fun z ↦ mul_mem (hmap.gauge_mem _ hx z) (inv_mem (hmap.gauge_mem _ hB₀ z))⟩
-  · obtain ⟨hm, han⟩ := hB y hy
-    have hf (μ x) : AnalyticAt ℂ (fun z ↦ F (B z) μ x) (y * Complex.I) :=
-      AnalyticAt.comp_of_eq (g := fun b ↦ F b μ x) (hmap.analyticAt_form _ hm μ x) han rfl
-    exact DomainSeq.analyticAt_relativeForm (H₁ := fun _ ↦ F B₀) (w₁ := fun _ ↦ w B₀)
-      (fun _ _ ↦ analyticAt_const) hf (fun _ ↦ analyticAt_const)
-      fun μ x hx ↦ (add_le_add (hsmall hm μ hx) (hsmall m₀ μ hx)).trans (by norm_num)
-  · intro x
-    obtain ⟨hm, han⟩ := hB y hy
-    have hw : AnalyticAt ℂ (fun z ↦ (w (B z) x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I) :=
-      AnalyticAt.comp_of_eq (g := fun b ↦ (w b x : Matrix (Fin N) (Fin N) ℂ))
-        (hmap.analyticAt_gauge _ hm x) han rfl
-    simp only [Units.val_mul]
-    exact hw.fun_mul analyticAt_const
-  · intro X hX κ hκ hg
-    let u := fun x ↦ if x ∈ X then κ x else η
-    have hu (x) (_ : x ∈ W.sites) : 0 ≤ u x := by
-      unfold u
-      split_ifs with hx
-      exacts [hκ x hx, hη]
-    have grow (x) : D.RowGrowthLE (B (y * Complex.I)) (δ / 2) (u x)
-        (SmallFieldBlocks.bc D.toDomSeq x) := by
-      unfold u
-      split_ifs with hx
-      · exact hg x hx
-      · have hm := DomainSeq.centredRows_mem_rowPolydiscC (Z := Z) hG hη hη₂ (hmove y hy)
-        intro c
-        exact ((norm_le_pi_norm (B (y * Complex.I)) c).trans hm.2).trans
-          (le_mul_of_one_le_right hη (Real.one_le_exp
-            (mul_nonneg (half_pos hδ).le (D.siteDist_nonneg _ _))))
-    have heq : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi ∩ S.bondsWithin i hi W.sites,
-        ∃ Y : Matrix (Fin N) (Fin N) ℂ, ‖Y‖ ≤ 1 / 16 ∧
-          M (y * Complex.I) i b.1 b.2 = expU (Complex.I • Y) * Z.data.toComplex i b.1 b.2 ∧
-          ∀ x ∈ W.sites, ‖Y‖ ≤ u x * Real.exp
-            (δ / 2 * D.siteDist (SmallFieldBlocks.bc D.toDomSeq x) ((S.cells i hi).centre b.2)) := by
-      intro i hi b hb
-      obtain ⟨Y, -, hY, hY'⟩ := hmove y hy i hi b hb
-      refine ⟨Y, hY.trans hη₁, hY', fun x hx ↦ ?_⟩
-      obtain ⟨hbD, hbW⟩ := Finset.mem_inter.1 hb
-      have e : B (y * Complex.I) (D.toLBond hi b hbD) = Y := by
-        apply layerRows_eq_of_eq_expU_mul (hY.trans_lt hη₂)
-        rw [ComplexData.toLayer_toLBond, ComplexData.piecewise_apply_of_mem hi hbW, Data.toLayer_toLBond]
-        exact hY'
-      have hrow := grow x (D.toLBond hi b hbD)
-      rw [← e]
-      rw [D.lbondSite_toLBond] at hrow
-      exact hrow
-    choose! Y hY hY' hg' using heq
-    have key := hmain (V₁ := Z.data.toComplex) (V₂ := M (y * Complex.I))
-      (fun _ _ ↦ GaugeGroup.IsMoveOn.self hG (by positivity))
-      (fun i hi ↦ (hmove y hy i hi).mono subset_rfl hη₃.le)
-      (Y := Y) (fun i hi b hb ↦ ⟨hY i hi b hb, hY' i hi b hb⟩) hu
-      (fun x hx i hi b hb ↦ hg' i hi b hb x hx)
-    rw [hbase] at key
-    exact key.mono hX fun x hx ↦ by simp only [u, ite_eq_left hx, le_refl]
+  have h0 : (0 : ℝ) ∈ Icc (-1 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  have m₀ := hmove 0 h0
+  have a₀ := hdata.1 0 h0
+  simp only [Complex.ofReal_zero, zero_mul] at m₀ a₀
+  obtain ⟨F, w, hFr, hF⟩ := hmain hmT hD hϱ.1 hM hR hm W hε hc₁ hc₂' hV₀ hZ (V := M) hη hη₁ hηε hmove
+    (fun y hy ↦ DomainSeq.analyticAt_centredRows hG hη (by linarith only [hη₁]) (hmove y hy) (hdata.1 y hy))
+    (DomainSeq.eventually_centredRows_mem_rowPolydisc hG hr hη (by linarith only [hη₁])
+      (by linarith only [hc₄, hηε, hε]) hη₃ m₀ a₀ hdata.2)
+  exact ⟨F, w, hFr, fun y hy ↦ ⟨(hF y hy).1, (hF y hy).2.1, (hF y hy).2.2.2⟩⟩
 
 /-- The family on the support of the localised sequence of the label.
 The rows in the growth condition are the actual logarithmic distances of the data
 of the third link from its centre. -/
-theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdInside [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
-    ∃ c ϱ C ρ δ : ℝ, 0 < δ ∧ 0 < c ∧ 0 ≤ C ∧ 0 < ρ ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc →
+theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdInside [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) (hL₀ : 28 ≤ L) :
+    ∃ c ϱ C Aε Cd ρ δ : ℝ, 0 < δ ∧ 0 < c ∧ 0 ≤ C ∧ 0 ≤ Aε ∧ 0 ≤ Cd ∧ 0 < ρ ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C' n⦄ ⦃P : OperationParams⦄ ⦃𝒳 : Finset (Finset (C'.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P 𝒳) ⦃Y₁ Y₂ Y₃ : Finset (Site C'.size)⦄, (∃ hg, (C'.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) → (C'.cells n ℓ.ord_le).IsUnion Y₁ →
       (∀ X ∈ 𝒳, ((C'.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C'.pi n ℓ.ord_le).unionSites X ⊆ Y₁) →
       ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 < ε → ε ≤ c → IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
@@ -226,9 +135,11 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdInside [ConnectedSp
               (A (y * Complex.I)).form₁ (c₂ (y * Complex.I))))
             δ (κ x) (SmallFieldBlocks.bc (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).toDomSeq x)) →
           (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCurrentMove hG X Z.field₁.toConfig (fun x ↦ C * κ x)
-            (F (y * Complex.I)) (w (y * Complex.I)) (c₁ (y * Complex.I)) := by
-  obtain ⟨c, ϱ, C, ρ, δ, hδ, hc, hC, hρ, hlink⟩ := hK.exists_family_innerMove hS
-  refine ⟨c, ϱ, C, ρ, δ, hδ, hc, hC, hρ, ?_⟩
+            (F (y * Complex.I)) (w (y * Complex.I)) (c₁ (y * Complex.I)) ∧
+            ∃ κ' : Site C'.size → ℝ, (∀ x ∈ X, κ' x ≤ Cd * κ x) ∧
+              (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).HasRelativeDecay G (Y₁ ∩ ℓ.linkSupport) Z.field₁.toConfig (F (y * Complex.I)) (Aε * ε) κ' := by
+  obtain ⟨c, ϱ, C, Aε, Cd, ρ, δ, hδ, hc, hC, hAε, hCd, hρ, hlink⟩ := hK.exists_family_innerMove hS hL₀
+  refine ⟨c, ϱ, C, Aε, Cd, ρ, δ, hδ, hc, hC, hAε, hCd, hρ, ?_⟩
   intro eMc hMc hϱ C' hL 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 Y₁ Y₂ Y₃ hY₁ hYu hYX Z ε hε hεc hV₁ hZ₁ η hη hηε A hm hin hinr U₀ B k h
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
@@ -256,7 +167,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdInside [ConnectedSp
     exacts [.inl hyΩ, .inr hyΩ]
   rw [← hW₁, h𝔫.a₀v_eq, h𝔫.a₁v_eq] at hZ₁
   rw [← hW₁] at hV₁ hm hin hinr hout
-  have key := hlink C'.two_le_mT (hfit _) (hϱ.trans hpow) hMc le_rfl (D₀ := ℓ.toDomainSeq) W₁ hε hεc hV₁ hZ₁ hη hηε (V := fun z ↦ Z.pairLabelData P 𝒳 (A z) Y₁) (H := fun z ↦ (A z).form₁) (W₀ := fun z ↦ h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z (A z)) hm hin hinr hT hout h
+  have key := hlink C'.two_le_mT (hfit _) (hϱ.trans hpow) hMc le_rfl hϱ (D₀ := ℓ.toDomainSeq) W₁ hε hεc hV₁ hZ₁ hη hηε (V := fun z ↦ Z.pairLabelData P 𝒳 (A z) Y₁) (H := fun z ↦ (A z).form₁) (W₀ := fun z ↦ h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z (A z)) hm hin hinr hT hout h
   rw [hW₁] at key
   exact key
 
@@ -280,7 +191,7 @@ theorem Label.AreSmallOld.rowGrowthLE_thirdInside
     let B := D.centredRows (Y ∩ ℓ.linkSupport) Z₁ V
     (∀ i (hi : i ≤ C.k), G.IsMoveOn (D.layerBonds i hi ∩ C.bondsWithin i hi (Y ∩ ℓ.linkSupport))
       (Z₁.data.toComplex i) η (V i)) →
-    (∀ c, D.lbondCentre c ∈ ℓ.oldNbhd X (P.oldOrder n) 3 → ‖B c‖ ≤ b₀) →
+    (∀ c, D.lbondCentre c ∈ ℓ.thirdInsideSites P X 16 → ‖B c‖ ≤ b₀) →
     ∀ x ∈ ℓ.thirdInsideSites P X 8, D.RowGrowthLE B δ
       (Real.exp (5 * (δ / 2)) *
         (b₀ + Real.exp (-(δ / 2 * (C.L * C.M * C.R (P.oldOrder n + 1) / 16))) * η) *
@@ -290,7 +201,7 @@ theorem Label.AreSmallOld.rowGrowthLE_thirdInside
   have h := ((h𝒳 X hX).hasOldLayers_labelSeqOn hL 𝔫 hXY).rowGrowthLE
     (h𝒳 X hX).oldOrder_lt (by positivity : 0 ≤ δ / 2) hlog (b := B) hb₀ hη
     (fun c hc ↦ h𝒳.centredRows_thirdLink_eq_zero hL hX hXY _ _ _ hc)
-    (fun c hc ↦ hb c (Finset.mem_filter.1 hc).1)
+    (fun c hc ↦ hb c hc)
     (fun c ↦ (norm_le_pi_norm B c).trans hall.2) hx
   rwa [show 2 * (δ / 2) = δ by ring] at h
 
@@ -342,8 +253,8 @@ theorem thirdInnerMargin {S : Scales} {W Y : Finset (Site S.size)} {e h : ℕ}
 /-- The inner move of `prop:third-pair`(v), (vi) on all treated components together,
 up to distance `9 M_c a_h`, including the transition zone. The near bound `b₀` can
 include the variation of the data of the term. -/
-theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdInner [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
-    ∃ c ϱ C ρ δ : ℝ, 0 < δ ∧ 0 < c ∧ 0 ≤ C ∧ 0 < ρ ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc →
+theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdInner [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) (hL₀ : 28 ≤ L) :
+    ∃ c ϱ C Aε Cd ρ δ : ℝ, 0 < δ ∧ 0 < c ∧ 0 ≤ C ∧ 0 ≤ Aε ∧ 0 ≤ Cd ∧ 0 < ρ ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc → ∀ ⦃C' : CubeSystem⦄ (hL : 28 ≤ C'.L) ⦃𝔫 : StageNumbers C' G⦄, 𝔫.MinimiserSetting K hr hG eMc →
       ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C' n⦄ ⦃P : OperationParams⦄ ⦃𝒳 : Finset (Finset (C'.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P 𝒳) ⦃Y₁ Y₂ Y₃ : Finset (Site C'.size)⦄, (∃ hg, (C'.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) → (C'.cells n ℓ.ord_le).IsUnion Y₁ →
       (∀ X ∈ 𝒳, ((C'.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty → (C'.pi n ℓ.ord_le).unionSites X ⊆ Y₁) →
       ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 < ε → ε ≤ c → IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
@@ -357,7 +268,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdInner [ConnectedSpa
       𝔫.toBoundaryParams.eMc + 2 ≤ C'.eM →
       ∀ {b₀ : ℝ}, 0 ≤ b₀ →
       (∀ y ∈ Icc (-1 : ℝ) 1, ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, ∀ c,
-        (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).lbondCentre c ∈ ℓ.oldNbhd X (P.oldOrder n) 3 →
+        (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).lbondCentre c ∈ ℓ.thirdInsideSites P X 16 →
         ‖(ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.linkSupport)
           (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z)
           (ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 (A (y * Complex.I)) Y₁)
@@ -372,10 +283,12 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdInner [ConnectedSpa
           (∀ x, AnalyticAt ℂ (fun z ↦ (w z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)) ∧
           D.IsCurrentMove hG T Z.field₁.toConfig
             (fun x ↦ C * (b₀ + ω) * oldLayerDecay C'.L (P.oldOrder n) (D.toDomSeq.sc x))
-            (F (y * Complex.I)) (w (y * Complex.I)) (c₁ (y * Complex.I)) := by
-  obtain ⟨c, ϱ, C, ρ, δ, hδ, hc, hC, hρ, H⟩ := hK.exists_family_thirdInside hS
-  refine ⟨min c 1, max ϱ (32 * Real.log L / δ), C * Real.exp (5 * (δ / 2)), ρ, δ / 32,
-    by positivity, by positivity, by positivity, hρ, ?_⟩
+            (F (y * Complex.I)) (w (y * Complex.I)) (c₁ (y * Complex.I)) ∧
+          ∃ κ' : Site C'.size → ℝ, (∀ x ∈ T, κ' x ≤ Cd * (b₀ + ω) * oldLayerDecay C'.L (P.oldOrder n) (D.toDomSeq.sc x)) ∧
+            D.HasRelativeDecay G (Y₁ ∩ ℓ.linkSupport) Z.field₁.toConfig (F (y * Complex.I)) (Aε * ε) κ' := by
+  obtain ⟨c, ϱ, C, Aε, Cd, ρ, δ, hδ, hc, hC, hAε, hCd, hρ, H⟩ := hK.exists_family_thirdInside hS hL₀
+  refine ⟨min c 1, max ϱ (32 * Real.log L / δ), C * Real.exp (5 * (δ / 2)), Aε, Cd * Real.exp (5 * (δ / 2)), ρ, δ / 32,
+    by positivity, by positivity, by positivity, hAε, by positivity, hρ, ?_⟩
   intro eMc hMc hϱ C' hL 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 Y₁ Y₂ Y₃ hY₁ hYu hYX Z ε hε hεc hV hZ η hη hηε
     A hm hin hinr U₀ B k h he b₀ hb₀ hb D T ω
   obtain ⟨F, w, hr', hf⟩ := H hMc ((le_max_left _ _).trans hϱ) hL h𝔫 h𝒳 hY₁ hYu hYX
@@ -396,9 +309,10 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdInner [ConnectedSpa
     have hω : 0 ≤ ω := mul_nonneg (Real.exp_pos _).le hη
     exact mul_nonneg (mul_nonneg (Real.exp_pos _).le (add_nonneg hb₀ hω))
       (oldLayerDecay_nonneg _ _ _)
-  refine (DomainSeq.IsCurrentMove.mono ((hf y hy).2.2 Finset.inter_subset_left hu ?_)
-    (Finset.Subset.refl T) (fun x _ ↦ le_of_eq ?_))
-  · intro x hx
+  have hgrow : ∀ x ∈ T, D.RowGrowthLE (D.centredRows (Y₁ ∩ ℓ.linkSupport) (ℓ.thirdLink P 𝒳 𝔫.toBoundaryParams Y₁ Z)
+      (ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 (A (y * Complex.I)) Y₁) (A (y * Complex.I)).form₁
+        (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z (A (y * Complex.I))))) δ (u x) (SmallFieldBlocks.bc D.toDomSeq x) := by
+    intro x hx
     obtain ⟨z, hz, hd⟩ := mem_siteNbhd.1 (Finset.mem_inter.1 hx).2
     obtain ⟨X, hX, hzX⟩ := mem_chainNbhd.1 hz
     obtain ⟨hX', hXY⟩ := mem_componentsIn.1 hX
@@ -410,6 +324,10 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_family_thirdInner [ConnectedSpa
         δ / 32 * (C'.L * C'.M * C'.R (P.oldOrder n + 1)) := by ring
     rw [eq] at grow
     exact grow
+  obtain ⟨hmv, κ', hκ', hdec⟩ := (hf y hy).2.2 Finset.inter_subset_left hu hgrow
+  refine ⟨hmv.mono (Finset.Subset.refl T) fun x _ ↦ le_of_eq ?_, κ', fun x hx ↦ (hκ' x hx).trans_eq ?_, hdec⟩
+  · unfold u
+    ring
   · unfold u
     ring
 

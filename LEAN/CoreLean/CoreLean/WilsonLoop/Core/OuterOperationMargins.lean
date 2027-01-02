@@ -27,12 +27,12 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
   {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {A : TermPieceChain ℓ G P 𝒳}
 
-/-- The first domain contains each treated component which it meets.
+/-- The base of the reading set contains each treated component which meets its first enlargement.
 Even a cube added to `D_*` in its first enlargement can meet only a
 component already present in `D_*` (`def:term-pieces`). -/
-theorem IsPieceGeometry.outerPieceSaturated (hg : A.IsPieceGeometry) :
+theorem IsPieceGeometry.pieceBase_saturated (hg : A.IsPieceGeometry) :
     ∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ A.Y₁).Nonempty →
-      (C.pi n ℓ.ord_le).unionSites X ⊆ A.Y₁ := by
+      (C.pi n ℓ.ord_le).unionSites X ⊆ (C.pi n ℓ.ord_le).unionSites (pieceBase (fun B : 𝒳 ↦ B.val) A.D) := by
   let π := C.pi n ℓ.ord_le
   let B := pieceBase (fun X : 𝒳 ↦ X.val) A.D
   rintro X hX ⟨x, hx⟩
@@ -52,9 +52,14 @@ theorem IsPieceGeometry.outerPieceSaturated (hg : A.IsPieceGeometry) :
   have hXB : X ⊆ B := fun c hc ↦
     (mem_pieceBase (X := fun X : 𝒳 ↦ X.val) (D := A.D) (c := c)).2
       (.inr ⟨⟨X, hX⟩, hD, hc⟩)
-  exact (CubeGrid.unionSites_mono (g := π) hXB).trans
-    (((C.grid (C.eM - 1 + n) (C.eM_sub_one_add_le ℓ.ord_le)).subset_enlargeSites
-      1 (π.unionSites B)).trans hg.layer)
+  exact CubeGrid.unionSites_mono (g := π) hXB
+
+/-- The first domain contains each treated component which it meets. -/
+theorem IsPieceGeometry.outerPieceSaturated (hg : A.IsPieceGeometry) :
+    ∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ A.Y₁).Nonempty →
+      (C.pi n ℓ.ord_le).unionSites X ⊆ A.Y₁ := fun X hX hne ↦
+  (hg.pieceBase_saturated X hX hne).trans (((C.grid (C.eM - 1 + n) (C.eM_sub_one_add_le ℓ.ord_le)).subset_enlargeSites
+    1 ((C.pi n ℓ.ord_le).unionSites (pieceBase (fun B : 𝒳 ↦ B.val) A.D))).trans hg.layer)
 
 /-- The domains at every stage, including the initial unexpanded domains
 (`def:term-pieces`(i),(ii)). -/

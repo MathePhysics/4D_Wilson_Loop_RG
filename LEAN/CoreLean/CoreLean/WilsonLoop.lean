@@ -2787,6 +2787,7 @@ public import CoreLean.WilsonLoop.Core.OperationGluedFrame
 public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationGoodFrames
 public import CoreLean.WilsonLoop.Core.OperationIndex
+public import CoreLean.WilsonLoop.Core.OperationInner
 public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.OperationJointForm
 public import CoreLean.WilsonLoop.Core.OperationJointLinks
@@ -2854,6 +2855,7 @@ public import CoreLean.WilsonLoop.Core.OperationThirdPoint
 public import CoreLean.WilsonLoop.Core.OperationThirdReal
 public import CoreLean.WilsonLoop.Core.OperationTreatedCosts
 public import CoreLean.WilsonLoop.Core.OperationUntreatedCosts
+public import CoreLean.WilsonLoop.Core.OperationZone
 public import CoreLean.WilsonLoop.Core.OrderZeroGrid
 public import CoreLean.WilsonLoop.Core.OrderZeroStep
 public import CoreLean.WilsonLoop.Core.OrderZeroTerms
@@ -4795,6 +4797,7 @@ public import CoreLean.WilsonLoop.Core.ZoneCutoffGeometry
 public import CoreLean.WilsonLoop.Core.ZoneFullOrbit
 public import CoreLean.WilsonLoop.Core.ZoneHolder
 public import CoreLean.WilsonLoop.Core.ZoneHolderCutoff
+public import CoreLean.WilsonLoop.Core.ZoneOperationGeometry
 public import CoreLean.WilsonLoop.Core.ZonePairOuter
 public import CoreLean.WilsonLoop.Core.ZoneReadFamily
 public import CoreLean.WilsonLoop.Core.ZoneReadGauge

@@ -73,7 +73,7 @@ theorem ZoneSetup.IsThirdZone.centreOuterInputs {W₂ X Y : Finset (Site C.size)
     (hT : P.O ⊆ T) (hZ : P.E ⊆ T') (hE : ∀ x ∈ P.E, ∀ μ ν, plaqCorners x μ ν ⊆ T')
     (hlz : ∀ x ∈ P.E, ∀ i ≤ P.j, x ∈ layerOf P.Ω P.j P.E i → i ≤ h ∧ C.spacing i / C.spacing h * q ≤ innerNu ρ K * ρ.ρ₀ i)
     (hlbn : ∀ x ∈ T', IsLinkBound U (C.spacing h) h β' x 𝔥 l')
-    (hroomE : ∀ i ≤ h, v + 600 * l' * (1 + 20 * v) ≤ (ρ.factor .large n i - roomE i) * ρ.ρ₁ i)
+    (hroomE : ∀ i ≤ h, (layerOf P.Ω P.j P.E i).Nonempty → v + 600 * l' * (1 + 20 * v) ≤ (ρ.factor .large n i - roomE i) * ρ.ρ₁ i)
     -- the family over `U`
     {W : ℂ → Config N (SequenceAverages.N0 D₀.toSeqDom)} {F : ℂ → BaseForms N D₀.toSeqDom}
     (hW : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ μ x, AnalyticAt ℂ (fun z ↦ (W z μ x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I))
@@ -183,7 +183,7 @@ theorem ZoneSetup.IsThirdZone.centreOuterInputs {W₂ X Y : Finset (Site C.size)
     rw [H.layers, H.scale]
     exact ((D₀.inLayer_toTorus_iff (Ω := Λ) (j := n) hxE).1 (by rw [← funext hΩ]; exact hi)).2
   have hih : i ≤ h := (hlz x hxE i (H.scale ▸ hi.le) hli).1
-  exact ⟨hih, hroomE i hih⟩
+  exact ⟨hih, hroomE i hih ⟨x, hli⟩⟩
 
 end CoreLean.WilsonLoop
 

@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxPairTrivial
 public import CoreLean.WilsonLoop.Core.CentredMinimiserComparison
+public import CoreLean.WilsonLoop.Core.HolderDecayMap
 public import CoreLean.WilsonLoop.Core.PlainAssemblyGauge
 public import CoreLean.WilsonLoop.Core.RelativeHolder
 
@@ -32,10 +33,11 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 The small gauge of the centre in the cubes of its layers is `exists_plainSmallGauge`, for blocks of at least `M` units.
 The input rows use `DomainSeq.analyticAt_centredRows`,
 `DomainSeq.eventually_centredRows_mem_rowPolydisc` and
-`Label.AreSmallOld.rowGrowthLE_thirdInside`. -/
+`Label.AreSmallOld.rowGrowthLE_thirdInside`. The relative comparison has the decay of the rows,
+which gives the Hölder bounds of the first differences (`DomainSeq.HasRelativeDecay.isLinkBound_decay`). -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_zoneReadInner
     (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) (hL : 28 ≤ L) :
-    ∃ c ϱ δ C A : ℝ, ∃ M : ℕ, 0 < c ∧ 0 < δ ∧ 0 ≤ C ∧ 0 ≤ A ∧
+    ∃ c ϱ δ C A Cd : ℝ, ∃ M : ℕ, 0 < c ∧ 0 < δ ∧ 0 ≤ C ∧ 0 ≤ A ∧ 0 ≤ Cd ∧
     ∀ {S : Scales}, 2 ≤ S.mT → ∀ {e R : ℕ} {he : e ≤ S.mT} [NeZero R]
       {D : DomainSeq S e he R}, K.Fits D → ϱ ≤ ((R * S.L ^ e : ℕ) : ℝ) →
       L * K.R₂ * K.M₁ ≤ S.L ^ e → 27 ≤ R → M ≤ S.L ^ e →
@@ -60,7 +62,9 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_zoneReadInner
           (∀ x ∈ T, 0 ≤ κ x) →
           (∀ x ∈ T, D.RowGrowthLE (B z) δ (κ x) (SmallFieldBlocks.bc D.toDomSeq x)) →
           D.IsCurrentMove hG T Z.field.toConfig (fun x ↦ C * κ x)
-            (F z) (k z) (D.centredMinimiser hG W.sites Z (V z)) := by
+            (F z) (k z) (D.centredMinimiser hG W.sites Z (V z)) ∧
+            ∃ κ' : Site S.size → ℝ, (∀ x ∈ T, κ' x ≤ Cd * κ x) ∧
+              D.HasRelativeDecay G W.sites Z.field.toConfig (F z) (A * ε) κ' := by
   let rel := hK.exists_relative_centredMinimiser hS
   let δ : ℝ := rel.choose
   let C : ℝ := rel.choose_spec.choose
@@ -88,8 +92,9 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_zoneReadInner
     positivity
   refine ⟨min (min c (1 / (32 * ((1 + B) * a + 1)))) (min K.a₁v (min (c₀ / (M * K.B₃))
       (retainedVectorSchauderGaugeCutoff N / ((L : ℝ) ^ 2 * (B₀ * (M * K.B₃)) + 1)))),
-    max ϱ (summationR1 L (1 / 2) (δ / 2)),δ / 2,C,a,M,
-    by positivity,half_pos hδ,hC,ha,?_⟩
+    max ϱ (summationR1 L (1 / 2) (δ / 2)),δ / 2,C,a,
+    4 * (A * (8 * summationC1 L (1 / 2) (δ / 2) * Real.exp (δ / 2 * (16 * L + 4)))),M,
+    by positivity,half_pos hδ,hC,ha,by positivity,?_⟩
   intro S hmT e R he _ D hD hϱ hM hR hMe heM₁ W ε hε hεc' hCd Z hdata hZ V η hη
     hη₁ hηε hmove rows han hr'
   have hεc : ε ≤ min c (1 / (32 * ((1 + B) * a + 1))) := hεc'.trans (min_le_left _ _)
@@ -273,9 +278,30 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_zoneReadInner
       (Y := Y) (fun i hi d hd ↦ ⟨hY i hi d hd,heq i hi d hd⟩) (κ := u) hu
       (fun x hx i hi d hd ↦ hbound i hi d hd x hx)
     rw [hbase] at key
-    exact key.mono (W' := T) (t' := fun x ↦ C * κ x) hT
+    refine ⟨key.mono (W' := T) (t' := fun x ↦ C * κ x) hT
       fun x hx ↦ by
         simp only [u,ite_eq_left hx]
-        exact le_rfl
+        exact le_rfl, ?_⟩
+    have hfive : 5 * S.L ≤ R * S.L ^ e := by
+      have h₁ : 6 * L ≤ S.L ^ e := (le_max_right _ _).trans hMe
+      calc 5 * S.L ≤ 1 * S.L ^ e := by rw [hSL]; rw [hSL] at h₁; omega
+        _ ≤ R * S.L ^ e := Nat.mul_le_mul_right _ (by omega)
+    have hzero' : EqOnBondsIn W.sites Z.field.toConfig
+        (D.complexAxialMinimiser hG W.sites Z.data Z.field Z.radius Z.bound
+          (retainedBackgroundMovedData (Z.data.toLayer D) zero)) := by
+      have he : retainedBackgroundMovedData (Z.data.toLayer D) zero = Z.data.toLayer D := by
+        rw [hz0]
+        funext c
+        simp [retainedBackgroundMovedData]
+      intro d _
+      rw [he,← hbase,DomainSeq.centredMinimiser,ComplexData.piecewise_self,
+        ComplexData.toLayer_toComplex]
+    have hdec := hmap.hasRelativeDecay hδ hA hB hfive hsum (by rw [hSL]; exact hsmall) hz
+      (hrows y hy) (κ := u) hu
+      (fun x _ ↦ by rw [hz0,sub_zero]; exact bound x) hzero' fun x ↦ ⟨hroom x,hbox x⟩
+    rw [hSL,show 8 * A * summationC1 L (1 / 2) (δ / 2) * (ε / 9) = a * ε by unfold a; ring] at hdec
+    refine ⟨_,fun x hx ↦ le_of_eq ?_,hdec⟩
+    simp only [u,ite_eq_left hx]
+    ring
 
 end CoreLean.WilsonLoop

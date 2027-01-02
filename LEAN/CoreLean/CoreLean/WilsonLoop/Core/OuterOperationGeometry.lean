@@ -44,11 +44,11 @@ def outerReadingSet (A : TermPieceChain ℓ G P 𝒳) : Finset (Site C.size) :=
   A.readingNbhd \ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2)
     ((4 * C.L ^ A.𝔫.toBoundaryParams.eMc + 1) * C.L ^ P.oldOrder n)
 
-/-- On the reading set the extra layer of the finer grid gives more than the
+/-- On the neighbourhood of the reading set the extra layer of the finer grid gives more than the
 depth of the minimal sequence, including a margin of two units of order `n`
 (`def:term-pieces`). -/
-theorem IsPieceGeometry.outerReadingMargin (hg : A.IsPieceGeometry)
-    {y : Site C.size} (hy : y ∈ A.outerReadingSet) :
+theorem IsPieceGeometry.readingMargin (hg : A.IsPieceGeometry)
+    {y : Site C.size} (hy : y ∈ A.readingNbhd) :
     ∀ z ∉ A.Y₁, (4 * C.L ^ A.𝔫.toBoundaryParams.eMc + 2) * C.L ^ n < dinf z y := by
   let e := A.𝔫.toBoundaryParams.eMc
   have he : e + 2 ≤ C.eM := A.𝔫.toBoundaryParams.eMc_add_two_le
@@ -64,7 +64,7 @@ theorem IsPieceGeometry.outerReadingMargin (hg : A.IsPieceGeometry)
   apply hg.layer
   apply (C.grid (C.eM - 1 + n) (C.eM_sub_one_add_le ℓ.ord_le)).siteNbhd_subset_enlargeSites
     1 ((C.pi n ℓ.ord_le).unionSites (pieceBase (fun B : 𝒳 ↦ B.val) A.D))
-  obtain ⟨i, hi, x, hx, -, -, hyx⟩ := (mem_readingNbhd.1 (mem_sdiff.1 hy).1).1
+  obtain ⟨i, hi, x, hx, -, -, hyx⟩ := (mem_readingNbhd.1 hy).1
   refine mem_siteNbhd.2 ⟨x, hx, ?_⟩
   rw [mul_one, Scales.grid_side, pow_add]
   have hin : C.L ^ i ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos hi
@@ -73,6 +73,12 @@ theorem IsPieceGeometry.outerReadingMargin (hg : A.IsPieceGeometry)
   have hzy' : dinf z y ≤ 4 * C.L ^ e * C.L ^ n + 2 * C.L ^ n := hzy.trans_eq (add_mul _ _ _)
   rw [add_mul]
   exact (dinf_triangle z y x).trans (by omega)
+
+/-- The margin on the outer reading set (`def:term-pieces`). -/
+theorem IsPieceGeometry.outerReadingMargin (hg : A.IsPieceGeometry)
+    {y : Site C.size} (hy : y ∈ A.outerReadingSet) :
+    ∀ z ∉ A.Y₁, (4 * C.L ^ A.𝔫.toBoundaryParams.eMc + 2) * C.L ^ n < dinf z y :=
+  hg.readingMargin (mem_sdiff.1 hy).1
 
 /-- The localised common sequence contains the domains of the old label at
 every site of the outer part and at its neighbours (`eq:third-sequence`). -/
