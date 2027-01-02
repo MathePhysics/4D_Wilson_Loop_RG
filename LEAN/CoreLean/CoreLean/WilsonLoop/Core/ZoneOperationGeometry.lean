@@ -74,26 +74,10 @@ namespace Label.TermPieceChain
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {A : TermPieceChain ℓ G P 𝒳}
 
 /-- A site next to the neighbourhood of the reading set lies in the support of the links (Core, `def:chain-sequences`). -/
-theorem mem_linkSupport_of_mem_readingNbhd {x y : Site C.size} (hx : x ∈ A.readingNbhd) (hd : dinf y x ≤ 1) (hn : 1 ≤ n) : y ∈ ℓ.linkSupport := by
-  have hL : 28 ≤ C.L := A.hL
-  have he : 2 ≤ C.eM := (Nat.le_add_left 2 _).trans A.𝔫.toBoundaryParams.eMc_add_two_le
+theorem mem_linkSupport_of_mem_readingNbhd {x y : Site C.size} (hx : x ∈ A.readingNbhd) (hd : dinf y x ≤ 1) (_hn : 1 ≤ n) : y ∈ ℓ.linkSupport := by
   obtain ⟨⟨i, hi, z, -, hz, hzi, hxz⟩, -⟩ := mem_readingNbhd.1 hx
-  have hyz : dinf z y ≤ C.L ^ i + 5 := by
-    rw [dinf_comm]
-    exact (dinf_triangle y x z).trans (by omega)
-  have hs : i ≤ ℓ.toDomainSeq.toDomSeq.sc z := (ℓ.toDomainSeq.toDomSeq.mem_iff z i).1 ((DomainSeq.mem_toDomSeq_Ω ℓ.toDomainSeq).2 hzi)
-  have hs₁ : ℓ.toDomainSeq.toDomSeq.sc z ≤ ℓ.toDomainSeq.toDomSeq.sc y + 1 := ℓ.sc_le_succ_of_dinf_le hL (by omega) (hyz.trans (Nat.add_le_add_right (Nat.pow_le_pow_right C.L_pos hs) 5))
-  by_cases hy : 1 ≤ ℓ.toDomainSeq.toDomSeq.sc y
-  · exact ℓ.support_subset_linkSupport (ℓ.Ω_one_subset_support hn ((DomainSeq.mem_toDomSeq_Ω ℓ.toDomainSeq).1 ((ℓ.toDomainSeq.toDomSeq.mem_iff y 1).2 hy)))
-  · have hi₁ : i ≤ 1 := by omega
-    refine (C.grid C.eM (C.eM_le_mT.trans (Nat.le_add_right _ _))).siteNbhd_subset_enlargeSites 1 ℓ.support (mem_siteNbhd.2 ⟨z, hz, ?_⟩)
-    rw [mul_one, Scales.grid_side, dinf_comm]
-    have h₁ : C.L ^ i ≤ C.L := (Nat.pow_le_pow_right C.L_pos hi₁).trans_eq (pow_one _)
-    have h₂ : C.L ^ 2 ≤ C.L ^ C.eM := Nat.pow_le_pow_right C.L_pos he
-    have h₃ : 28 * C.L ≤ C.L ^ 2 := by
-      rw [sq]
-      exact Nat.mul_le_mul_right _ hL
-    omega
+  have hL : 28 ≤ C.L := A.hL
+  exact mem_linkSupport_of_dinf_le_readingRadius (A := A) (y := y) (z := z) (l := i) hi hz hzi ((dinf_triangle y x z).trans (Nat.add_le_add (hd.trans (by omega)) hxz))
 
 /-- **A neighbourhood of a site of the reading set in a component** (Core, `def:term-pieces`(i)): the base of the reading set contains each component which it meets, so that a site `x` of the support next to `𝒲₂` lies in the base, and the sites within `L^i + 4` of it, `i` its layer, lie in the neighbourhood of the reading set. -/
 theorem IsPieceGeometry.mem_readingNbhd_of_near (hg : A.IsPieceGeometry) {x y : Site C.size} (hx : x ∈ A.readingNbhd) (hxZ : x ∈ ℓ.treatedRegion 𝒳) (hxs : x ∈ ℓ.support) (hy : y ∈ ℓ.treatedRegion 𝒳)
@@ -102,7 +86,7 @@ theorem IsPieceGeometry.mem_readingNbhd_of_near (hg : A.IsPieceGeometry) {x y : 
   have hxY : x ∈ A.Y₁ := by
     by_contra h
     exact absurd (hg.readingMargin hx x h) (by rw [dinf_self]; exact Nat.not_lt_zero _)
-  refine mem_readingNbhd.2 ⟨⟨ℓ.toDomainSeq.toDomSeq.sc x, ℓ.sc_le x, x, hg.pieceBase_saturated X hX ⟨x, mem_inter.2 ⟨hxX, hxY⟩⟩ hxX, hxs, (DomainSeq.mem_toDomSeq_Ω ℓ.toDomainSeq).1 (ℓ.toDomainSeq.toDomSeq.mem_sc x), hd⟩, mem_union_right _ hy⟩
+  refine mem_readingNbhd.2 ⟨⟨ℓ.toDomainSeq.toDomSeq.sc x, ℓ.sc_le x, x, hg.pieceBase_saturated X hX ⟨x, mem_inter.2 ⟨hxX, hxY⟩⟩ hxX, hxs, (DomainSeq.mem_toDomSeq_Ω ℓ.toDomainSeq).1 (ℓ.toDomainSeq.toDomSeq.mem_sc x), hd.trans (A.le_readingRadius (ℓ.sc_le x))⟩, mem_union_right _ hy⟩
 
 /-- **The layers of the localised sequence on the neighbourhood of the reading set** (Core, `def:minimal-sequence`, `def:term-pieces`): they are those of the label. -/
 theorem IsPieceGeometry.sc_labelSeqOn (hg : A.IsPieceGeometry) {x : Site C.size} (hx : x ∈ A.readingNbhd) :

@@ -27,14 +27,29 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
   {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {A : TermPieceChain ℓ G P 𝒳}
 
-/-- The sites which the conditions on the reading domain can read: the ball of the radius `a_i + 4a_0` around every site of the
+/-- The radius of the reading neighbourhood around the sites of the layer `i`: `6M_c` units of the next layer, and of the last one for `i = n`. It contains the ball of the radius `a_i + 4a_0`, which the conditions on the reading domain can read, and a region on
+which the current of a minimal configuration at a site within `4a_{i-1}` of the reading domain is determined. -/
+def readingRadius (A : TermPieceChain ℓ G P 𝒳) (i : ℕ) : ℕ := 6 * C.L ^ A.𝔫.toBoundaryParams.eMc * C.L ^ min (i + 1) n
+
+theorem le_readingRadius (A : TermPieceChain ℓ G P 𝒳) {i : ℕ} (hi : i ≤ n) : C.L ^ i + 4 ≤ A.readingRadius i := by
+  have h₁ : 1 ≤ C.L ^ A.𝔫.toBoundaryParams.eMc := Nat.one_le_pow _ _ C.L_pos
+  have h₂ : C.L ^ i ≤ C.L ^ min (i + 1) n := Nat.pow_le_pow_right C.L_pos (le_min (Nat.le_succ i) hi)
+  have h₃ : 1 ≤ C.L ^ i := Nat.one_le_pow _ _ C.L_pos
+  have h₄ : 6 * C.L ^ min (i + 1) n ≤ 6 * C.L ^ A.𝔫.toBoundaryParams.eMc * C.L ^ min (i + 1) n := Nat.mul_le_mul_right _ (by omega)
+  unfold readingRadius
+  omega
+
+theorem readingRadius_le (A : TermPieceChain ℓ G P 𝒳) (i : ℕ) : A.readingRadius i ≤ 6 * C.L ^ A.𝔫.toBoundaryParams.eMc * C.L ^ n :=
+  Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos (min_le_right _ _))
+
+/-- The sites around the reading domain on which the third configuration is compared with the gauge field of the argument: the ball of the radius `readingRadius i` around every site of the
 reading domain in the domain `Ω_i` of the label, inside the support of the pair. The gluing in `prop:third-pair` reads both representations there. -/
 def readingNbhd (A : TermPieceChain ℓ G P 𝒳) : Finset (Site C.size) :=
-  ((range (n + 1)).biUnion fun i ↦ siteNbhd (((C.pi n ℓ.ord_le).unionSites (pieceBase (fun B : 𝒳 ↦ B.val) A.D) ∩ ℓ.support) ∩ ℓ.Ω i) (C.L ^ i + 4)) ∩
+  ((range (n + 1)).biUnion fun i ↦ siteNbhd (((C.pi n ℓ.ord_le).unionSites (pieceBase (fun B : 𝒳 ↦ B.val) A.D) ∩ ℓ.support) ∩ ℓ.Ω i) (A.readingRadius i)) ∩
     (ℓ.support ∪ ℓ.treatedRegion 𝒳)
 
 theorem mem_readingNbhd {A : TermPieceChain ℓ G P 𝒳} {y : Site C.size} : y ∈ A.readingNbhd ↔ (∃ i ≤ n, ∃ x ∈ (C.pi n ℓ.ord_le).unionSites (pieceBase (fun B : 𝒳 ↦ B.val) A.D),
-    x ∈ ℓ.support ∧ x ∈ ℓ.Ω i ∧ dinf y x ≤ C.L ^ i + 4) ∧ y ∈ ℓ.support ∪ ℓ.treatedRegion 𝒳 := by
+    x ∈ ℓ.support ∧ x ∈ ℓ.Ω i ∧ dinf y x ≤ A.readingRadius i) ∧ y ∈ ℓ.support ∪ ℓ.treatedRegion 𝒳 := by
   rw [readingNbhd, mem_inter]
   simp only [mem_biUnion, mem_range, Nat.lt_succ_iff, mem_siteNbhd, mem_inter, and_assoc]
 
@@ -54,10 +69,10 @@ theorem IsPieceGeometry.readingMargin (hg : A.IsPieceGeometry)
   have he : e + 2 ≤ C.eM := A.𝔫.toBoundaryParams.eMc_add_two_le
   have hL : 28 ≤ C.L := A.hL
   have hp : 1 ≤ C.L ^ e := Nat.one_le_pow _ _ C.L_pos
-  have hside : 4 * C.L ^ e + 7 ≤ C.L ^ (C.eM - 1) := by
+  have hside : 10 * C.L ^ e + 2 ≤ C.L ^ (C.eM - 1) := by
     refine le_trans ?_ (Nat.pow_le_pow_right C.L_pos (show e + 1 ≤ C.eM - 1 by omega))
     rw [pow_succ]
-    exact le_trans (by omega : 4 * C.L ^ e + 7 ≤ C.L ^ e * 28) (Nat.mul_le_mul_left _ hL)
+    exact le_trans (by omega : 10 * C.L ^ e + 2 ≤ C.L ^ e * 28) (Nat.mul_le_mul_left _ hL)
   intro z hz
   by_contra! hzy
   apply hz
@@ -67,12 +82,10 @@ theorem IsPieceGeometry.readingMargin (hg : A.IsPieceGeometry)
   obtain ⟨i, hi, x, hx, -, -, hyx⟩ := (mem_readingNbhd.1 hy).1
   refine mem_siteNbhd.2 ⟨x, hx, ?_⟩
   rw [mul_one, Scales.grid_side, pow_add]
-  have hin : C.L ^ i ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos hi
-  have h1 : 1 ≤ C.L ^ n := Nat.one_le_pow _ _ C.L_pos
   refine le_trans ?_ (Nat.mul_le_mul_right _ hside)
-  have hzy' : dinf z y ≤ 4 * C.L ^ e * C.L ^ n + 2 * C.L ^ n := hzy.trans_eq (add_mul _ _ _)
-  rw [add_mul]
-  exact (dinf_triangle z y x).trans (by omega)
+  have hr : dinf y x ≤ 6 * C.L ^ e * C.L ^ n := hyx.trans (A.readingRadius_le i)
+  refine (dinf_triangle z y x).trans ((Nat.add_le_add hzy hr).trans_eq ?_)
+  ring
 
 /-- The margin on the outer reading set (`def:term-pieces`). -/
 theorem IsPieceGeometry.outerReadingMargin (hg : A.IsPieceGeometry)

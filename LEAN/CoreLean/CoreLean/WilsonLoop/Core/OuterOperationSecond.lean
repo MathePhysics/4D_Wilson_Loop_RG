@@ -46,24 +46,21 @@ theorem outerStageBoundary (hs : A.IsPieceStage D) {x : Site C.size}
     · exact enlarge_pieceDomain_subset (X := fun X : 𝒳 ↦ X.val) (D := A.D) (σ := σ) 0
     · exact subset_univ _
   have hm : 1 ≤ C.L ^ A.𝔫.toBoundaryParams.eMc := Nat.one_le_pow _ _ C.L_pos
-  have hm2 : 2 ≤ C.L ^ A.𝔫.toBoundaryParams.eMc :=
-    (show 2 ≤ C.L from le_trans (by norm_num) A.hL).trans ((pow_one C.L).symm.le.trans (Nat.pow_le_pow_right C.L_pos A.𝔫.one_le_eMc))
-  have hside : 6 * (C.L ^ A.𝔫.toBoundaryParams.eMc * C.L ^ n) + 8 * C.L ^ n ≤ π.side := by
+  have hside : 12 * (C.L ^ A.𝔫.toBoundaryParams.eMc * C.L ^ n) + 3 * C.L ^ n ≤ π.side := by
     rw [← mul_assoc, ← add_mul]
-    exact (Nat.mul_le_mul_right _ (show 6 * C.L ^ A.𝔫.toBoundaryParams.eMc + 8 ≤
-      12 * C.L ^ A.𝔫.toBoundaryParams.eMc by omega)).trans
-      (A.𝔫.toBoundaryParams.twelve_mul_le_pi_side A.hL ℓ.ord_le)
+    exact (Nat.mul_le_mul_right _ (show 12 * C.L ^ A.𝔫.toBoundaryParams.eMc + 3 ≤
+      28 * 28 * C.L ^ A.𝔫.toBoundaryParams.eMc by omega)).trans
+      (A.𝔫.toBoundaryParams.sq_mul_le_pi_side A.hL ℓ.ord_le)
   intro w hw
   by_contra! hd
   apply hw
   apply hsub
   obtain ⟨i, hi, z, hz, -, -, hxz⟩ := (mem_readingNbhd.1 (mem_sdiff.1 hx).1).1
-  have hin : C.L ^ i ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos hi
-  have h1 : 1 ≤ C.L ^ n := Nat.one_le_pow _ _ C.L_pos
+  have hr : dinf x z ≤ 6 * (C.L ^ A.𝔫.toBoundaryParams.eMc * C.L ^ n) := (hxz.trans (A.readingRadius_le i)).trans_eq (mul_assoc _ _ _)
   refine π.siteNbhd_subset_enlargeSites 1 (π.unionSites B) (mem_siteNbhd.2 ⟨z, hz, ?_⟩)
   rw [mul_one]
   rw [dinf_comm] at hd
-  exact ((dinf_triangle w x z).trans (Nat.add_le_add hd hxz)).trans (le_trans (by omega) hside)
+  exact ((dinf_triangle w x z).trans (Nat.add_le_add hd hr)).trans (le_trans (by omega) hside)
 
 /-- At the output of `MinimiserConstants.exists_isSecondConfig`, the flow
 has the base and sources of the second link. Its real gauge is the

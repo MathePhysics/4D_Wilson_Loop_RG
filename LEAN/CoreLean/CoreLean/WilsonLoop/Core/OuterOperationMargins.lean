@@ -137,6 +137,53 @@ theorem IsPieceGeometry.outerSecondDomain (hg : A.IsPieceGeometry)
     rw [pow_succ', ← mul_assoc] at hd
     exact (Nat.not_lt_of_ge (hd.trans (Nat.mul_le_mul_right _ hM))) (by omega)
 
+/-- **The neighbourhood of the reading domain lies in `W'`**: a site within `readingRadius l + 2L` of a site of `W` in the layer `l`. For `l = 0` it is within `M` of `W`; for `l ≥ 1` it lies in the collar of `Ω₁` in `W`. -/
+theorem mem_linkSupport_of_dinf_le_readingRadius {y z : Site C.size} {l : ℕ} (hl : l ≤ n) (hzs : z ∈ ℓ.support) (hzΩ : z ∈ ℓ.Ω l) (hyz : dinf y z ≤ 2 * C.L + A.readingRadius l) : y ∈ ℓ.linkSupport := by
+  obtain ⟨m, hm⟩ : ∃ m, m = C.L ^ A.𝔫.toBoundaryParams.eMc := ⟨_, rfl⟩
+  have hL : 28 ≤ C.L := A.hL
+  have hm₁ : 1 ≤ m := by rw [hm]; exact Nat.one_le_pow _ _ C.L_pos
+  have hM : m * C.L ^ 2 ≤ C.M := by
+    rw [hm, ← pow_add]
+    exact Nat.pow_le_pow_right C.L_pos A.𝔫.toBoundaryParams.eMc_add_two_le
+  have hr : A.readingRadius l ≤ 6 * m * C.L ^ (l + 1) := by
+    rw [hm]
+    exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos (min_le_left _ _))
+  have hmL : C.L ≤ m * C.L := Nat.le_mul_of_pos_left _ hm₁
+  have hmL₂ : 28 * (m * C.L) ≤ C.M := by
+    refine le_trans ?_ hM
+    have e : 28 * (m * C.L) = m * (28 * C.L) := by ring
+    rw [e, sq]
+    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hL)
+  rcases Nat.eq_zero_or_pos l with rfl | hl₁
+  · refine ℓ.mem_linkSupport_of_dinf_le_of_mem_support (x := y) (y := z) hzs (hyz.trans ?_)
+    rw [zero_add, pow_one, mul_assoc] at hr
+    omega
+  have hMM : 6 * m * C.L ^ 2 ≤ 6 * C.M := by
+    rw [mul_assoc]
+    exact Nat.mul_le_mul_left 6 hM
+  rcases (show l = 1 ∨ 1 < l by omega) with rfl | h
+  · refine ℓ.support_subset_linkSupport (ℓ.mem_support_of_mem_Ω_one hzΩ (hyz.trans ?_))
+    have h₁ : 28 * C.M ≤ C.M * C.L := by rw [mul_comm 28]; exact Nat.mul_le_mul_left _ hL
+    change _ ≤ C.M * C.L
+    have h₂ : A.readingRadius 1 ≤ 6 * m * C.L ^ 2 := hr
+    omega
+  obtain ⟨j, hj⟩ : ∃ j, l = j + 1 := ⟨l - 1, by omega⟩
+  subst hj
+  have hk : j < C.k := Nat.lt_of_succ_le (hl.trans ℓ.ord_le)
+  have h1 : 1 ≤ C.L ^ j := Nat.one_le_pow _ _ C.L_pos
+  have hyΩ : y ∈ ℓ.Ω j := by
+    apply (ℓ.toDomainSeq.sep j (by omega) hk).mem_of_dinf_le (x := y) (y := z) (Nat.succ_pos _) hzΩ
+    have h₁ : 6 * m * C.L ^ (j + 1 + 1) ≤ 6 * C.M * C.L ^ j := by
+      have e : 6 * m * C.L ^ (j + 1 + 1) = 6 * m * C.L ^ 2 * C.L ^ j := by ring
+      rw [e]
+      exact Nat.mul_le_mul_right _ hMM
+    have h₂ : 2 * C.L ≤ 2 * C.M * C.L ^ j := (Nat.mul_le_mul_left 2 (by omega : C.L ≤ C.M)).trans (Nat.le_mul_of_pos_right _ h1)
+    have h₃ : 2 * C.M * C.L ^ j + 6 * C.M * C.L ^ j ≤ 27 * C.M * C.L ^ j := by
+      rw [← add_mul]
+      exact Nat.mul_le_mul_right _ (by omega)
+    exact (hyz.trans ((Nat.add_le_add h₂ (hr.trans h₁)).trans h₃)).trans (Nat.le_succ _)
+  exact ℓ.Ω_one_subset_linkSupport (by omega) (ℓ.toDomainSeq.Ω_anti (i := 1) (j := j) (by omega) hyΩ)
+
 /-- **A site near an outer reading site lies in `W'`**: the sites within `2 L^j` of a reading site `x`
 of the layer `j` of the old sequence.  For `j ≤ 1` they are within `4L ≤ M` of a site of `W`, or in `Ω₁`;
 at the scales above one the separation of the old sequence keeps them in `Ω₁`. -/
@@ -153,27 +200,7 @@ theorem mem_linkSupport_of_mem_outerReadingSet {x y : Site C.size} (hx : x ∈ A
   rcases le_or_gt i 1 with h | h
   · obtain ⟨l, hl, z, -, hzs, hzΩ, hxz⟩ := (mem_readingNbhd.1 (mem_sdiff.1 hx).1).1
     have hdL : dinf y x ≤ 2 * C.L := hd.trans (Nat.mul_le_mul_left _ ((Nat.pow_le_pow_right C.L_pos h).trans_eq (pow_one _)))
-    have hyz : dinf y z ≤ 2 * C.L + (C.L ^ l + 4) := (dinf_triangle y x z).trans (Nat.add_le_add hdL hxz)
-    rcases le_or_gt l 1 with hl1 | hl1
-    · refine ℓ.mem_linkSupport_of_dinf_le_of_mem_support (x := y) (y := z) hzs (hyz.trans ?_)
-      have hl' : C.L ^ l ≤ C.L := (Nat.pow_le_pow_right C.L_pos hl1).trans_eq (pow_one _)
-      omega
-    obtain ⟨j, hj⟩ : ∃ j, l = j + 1 := ⟨l - 1, by omega⟩
-    have hk : j < C.k := Nat.lt_of_succ_le ((hj.symm.le.trans hl).trans ℓ.ord_le)
-    rw [hj] at hzΩ hyz
-    have h1 : 1 ≤ C.L ^ j := Nat.one_le_pow _ _ C.L_pos
-    have hLj : C.L ≤ C.L * C.L ^ j := Nat.le_mul_of_pos_right _ h1
-    have hML : C.L * C.L ^ j ≤ C.M * C.L ^ j := Nat.mul_le_mul_right _ (by omega)
-    have hyΩ : y ∈ ℓ.Ω j := by
-      apply (ℓ.toDomainSeq.sep j (by omega) hk).mem_of_dinf_le (x := y) (y := z) (Nat.succ_pos _) hzΩ
-      rw [pow_succ'] at hyz
-      have h4 : 4 ≤ C.L * C.L ^ j := (show 4 ≤ C.L by omega).trans hLj
-      have h5 : 2 * C.L + (C.L * C.L ^ j + 4) ≤ 4 * (C.M * C.L ^ j) := by omega
-      have h6 : 4 * (C.M * C.L ^ j) ≤ 27 * C.M * C.L ^ j := by
-        rw [mul_assoc 27]
-        exact Nat.mul_le_mul_right _ (by norm_num)
-      exact hyz.trans ((h5.trans h6).trans (Nat.le_succ _))
-    exact ℓ.Ω_one_subset_linkSupport (by omega) (ℓ.toDomainSeq.Ω_anti (i := 1) (j := j) (by omega) hyΩ)
+    exact mem_linkSupport_of_dinf_le_readingRadius (A := A) (y := y) (z := z) (l := l) hl hzs hzΩ ((dinf_triangle y x z).trans (Nat.add_le_add hdL hxz))
   obtain ⟨j, hj⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
   have hin : i ≤ n := by
     by_contra! h'

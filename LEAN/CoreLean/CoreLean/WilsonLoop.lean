@@ -99,6 +99,7 @@ public import CoreLean.WilsonLoop.Core.ArgumentAdmissibleOnCubes
 public import CoreLean.WilsonLoop.Core.ArgumentGaugeBlock
 public import CoreLean.WilsonLoop.Core.ArgumentGaugeBoundary
 public import CoreLean.WilsonLoop.Core.ArgumentGaugeFamily
+public import CoreLean.WilsonLoop.Core.ArgumentPlaquettes
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 public import CoreLean.WilsonLoop.Core.ArtefactIncrement
 public import CoreLean.WilsonLoop.Core.ArtefactIncrementBound
@@ -1026,6 +1027,8 @@ public import CoreLean.WilsonLoop.Core.ConstructionRealPoint
 public import CoreLean.WilsonLoop.Core.ConstructionRun
 public import CoreLean.WilsonLoop.Core.ConstructionSequence
 public import CoreLean.WilsonLoop.Core.ConstructionTheorem
+public import CoreLean.WilsonLoop.Core.ContinuedCentre
+public import CoreLean.WilsonLoop.Core.ContinuedPlaquettes
 public import CoreLean.WilsonLoop.Core.ContractedLayers
 public import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 public import CoreLean.WilsonLoop.Core.CoordinateSetting
@@ -1138,6 +1141,7 @@ public import CoreLean.WilsonLoop.Core.CurlAverageTranspose
 public import CoreLean.WilsonLoop.Core.CurlLieValues
 public import CoreLean.WilsonLoop.Core.CurrentAffinePart
 public import CoreLean.WilsonLoop.Core.CurrentBilinearSplit
+public import CoreLean.WilsonLoop.Core.CurrentBondClose
 public import CoreLean.WilsonLoop.Core.CurrentBondLocal
 public import CoreLean.WilsonLoop.Core.CurrentBracketVertices
 public import CoreLean.WilsonLoop.Core.CurrentContinuity
@@ -2074,6 +2078,7 @@ public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 public import CoreLean.WilsonLoop.Core.LayerSchur
 public import CoreLean.WilsonLoop.Core.LayerValues
 public import CoreLean.WilsonLoop.Core.LayerZeroForms
+public import CoreLean.WilsonLoop.Core.LayeredCutoff
 public import CoreLean.WilsonLoop.Core.LeastSupport
 public import CoreLean.WilsonLoop.Core.LevelAverage
 public import CoreLean.WilsonLoop.Core.LevelAverageColumn
@@ -3210,6 +3215,7 @@ public import CoreLean.WilsonLoop.Core.ReadRegular
 public import CoreLean.WilsonLoop.Core.ReadRegularAlong
 public import CoreLean.WilsonLoop.Core.ReadWeights
 public import CoreLean.WilsonLoop.Core.ReadZ
+public import CoreLean.WilsonLoop.Core.ReadingComparison
 public import CoreLean.WilsonLoop.Core.ReadsOldFamily
 public import CoreLean.WilsonLoop.Core.ReadsTerms
 public import CoreLean.WilsonLoop.Core.RealAverages
@@ -3217,6 +3223,7 @@ public import CoreLean.WilsonLoop.Core.RealBodyFields
 public import CoreLean.WilsonLoop.Core.RealCentreCurrent
 public import CoreLean.WilsonLoop.Core.RealCentreInside
 public import CoreLean.WilsonLoop.Core.RealCentreRegular
+public import CoreLean.WilsonLoop.Core.RealCentreTransition
 public import CoreLean.WilsonLoop.Core.RealCentreZero
 public import CoreLean.WilsonLoop.Core.RealFieldExpansions
 public import CoreLean.WilsonLoop.Core.RealFieldFamilies

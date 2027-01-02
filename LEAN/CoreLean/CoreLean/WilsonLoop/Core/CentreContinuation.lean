@@ -35,13 +35,39 @@ variable {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {S : Scales}
 private def centreDiff (S : Scales) (χ : Site S.size → ℝ) (p : Fin 4) (y : Site S.size) : ℝ :=
   (S.spacing 0)⁻¹ * (χ (y + unit _ p) - χ y)
 
-private theorem centreBackward (hU : IsGField G U) (hχ : IsUnitCutoff S h 2 χ)
-    (ha : 0 < a) (hah : a ≤ S.spacing h)
+/-- **A cut-off function near one site**, in the unit `a` with the constant `κ`: its values are in `[0, 1]`, and its first and second difference quotients which start within the distance one of `x` are at most `κ / a` and `κ / a²`. A function adapted to the layers of a sequence of domains has this in the unit of every layer. -/
+structure IsCutoffAt (S : Scales) (a κ : ℝ) (χ : Site S.size → ℝ) (x : Site S.size) : Prop where
+  /-- The values lie in the unit interval. -/
+  mem_Icc : ∀ y, χ y ∈ Set.Icc (0 : ℝ) 1
+  /-- The first difference quotients near the site. -/
+  diff_le : ∀ y, dinf y x ≤ 1 → ∀ p, a * |(S.spacing 0)⁻¹ * (χ (y + unit _ p) - χ y)| ≤ κ
+  /-- The second difference quotients near the site. -/
+  second_diff_le : ∀ y, dinf y x ≤ 1 → ∀ ν p, a ^ 2 * |(S.spacing 0)⁻¹ * ((S.spacing 0)⁻¹ * (χ (y + unit _ ν + unit _ p) - χ (y + unit _ ν)) - (S.spacing 0)⁻¹ * (χ (y + unit _ p) - χ y))| ≤ κ
+
+theorem IsCutoffAt.nonneg {κ : ℝ} (hχ : IsCutoffAt S a κ χ x) (ha : 0 ≤ a) : 0 ≤ κ :=
+  (mul_nonneg ha (abs_nonneg _)).trans (hχ.diff_le x (by rw [dinf_self]; exact zero_le_one) 0)
+
+/-- A cut-off function in the unit `a_h` is one near every site, in every smaller unit. -/
+theorem IsUnitCutoff.isCutoffAt (hχ : IsUnitCutoff S h 2 χ) (ha : 0 ≤ a) (hah : a ≤ S.spacing h) (x : Site S.size) : IsCutoffAt S a 2 χ x where
+  mem_Icc := hχ.mem_Icc
+  diff_le y _ p := hχ.mul_abs_inv_mul_sub_le hah y p
+  second_diff_le y _ ν p := by
+    refine (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ha hah 2) (abs_nonneg _)).trans ?_
+    have h₀ : 0 < S.spacing 0 := S.spacing_pos 0
+    rw [← mul_sub, ← mul_assoc, ← sq, abs_mul, abs_pow, abs_inv, abs_of_pos h₀,
+      ← mul_assoc, ← mul_pow, S.spacing_eq_pow_mul h, mul_assoc, mul_inv_cancel₀ h₀.ne', mul_one]
+    exact hχ.second_diff_le y ν p
+
+private theorem centreBackward {κ : ℝ} (hU : IsGField G U) (hχ : IsCutoffAt S a κ χ x)
+    (ha : 0 < a)
     (hx : unitNorm U H a x ≤ E) (hy : unitNorm U H a (x - unit _ ν) ≤ E) (p q : Fin 4) :
     a ^ 3 * ‖Dbw (S.spacing 0 : ℂ) U ν
       (gradU (S.spacing 0 : ℂ) U (scaleForm (fun y ↦ (χ y : ℂ)) H) (p,q)) x -
       (χ x : ℂ) • Dbw (S.spacing 0 : ℂ) U ν (gradU (S.spacing 0 : ℂ) U H (p,q)) x‖ ≤
-      10 * E := by
+      5 * (κ * E) := by
+  have hκ : 0 ≤ κ := hχ.nonneg ha.le
+  have hxx : dinf x x ≤ 1 := by rw [dinf_self]; exact zero_le_one
+  have hyx : dinf (x - unit _ ν) x ≤ 1 := by rw [dinf_comm]; exact dinf_self_sub_unit x ν
   let y := x - unit _ ν
   let V := U.val ⟨x, ν, false⟩
   let F := gradU (S.spacing 0 : ℂ) U H (p,q)
@@ -59,21 +85,16 @@ private theorem centreBackward (hU : IsGField G U) (hχ : IsUnitCutoff S h 2 χ)
       show x - unit _ ν = y from rfl, he, Complex.ofReal_mul, Complex.ofReal_inv,
       Complex.ofReal_sub]
     module
-  have hd (i z) : a * ‖(d i z : ℂ)‖ ≤ 2 := by
+  have hd (i z) (hz : dinf z x ≤ 1) : a * ‖(d i z : ℂ)‖ ≤ κ := by
     rw [Complex.norm_real]
-    exact hχ.mul_abs_inv_mul_sub_le hah z i
-  have hd₂ : a ^ 2 * ‖(centreDiff S (d p) ν y : ℂ)‖ ≤ 2 := by
+    exact hχ.diff_le z hz i
+  have hd₂ : a ^ 2 * ‖(centreDiff S (d p) ν y : ℂ)‖ ≤ κ := by
     rw [Complex.norm_real, Real.norm_eq_abs]
-    refine (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ha.le hah 2) (abs_nonneg _)).trans ?_
-    have h₀ : 0 < S.spacing 0 := S.spacing_pos 0
-    simp only [d, centreDiff]
-    rw [← mul_sub, ← mul_assoc, ← sq, abs_mul, abs_pow, abs_inv, abs_of_pos h₀,
-      ← mul_assoc, ← mul_pow, S.spacing_eq_pow_mul h, mul_assoc, mul_inv_cancel₀ h₀.ne', mul_one]
-    exact hχ.second_diff_le y ν p
-  have prod (i z) {M : Matrix (Fin N) (Fin N) ℂ} (hm : a ^ 2 * ‖M‖ ≤ E) :
-      a ^ 3 * ‖(d i z : ℂ) • M‖ ≤ 2 * E := by
+    exact hχ.second_diff_le y hyx ν p
+  have prod (i z) (hz : dinf z x ≤ 1) {M : Matrix (Fin N) (Fin N) ℂ} (hm : a ^ 2 * ‖M‖ ≤ E) :
+      a ^ 3 * ‖(d i z : ℂ) • M‖ ≤ κ * E := by
     rw [norm_smul, show a ^ 3 = a * a ^ 2 by ring, mul_mul_mul_comm]
-    exact mul_le_mul (hd i z) hm (by positivity) (by norm_num)
+    exact mul_le_mul (hd i z hz) hm (by positivity) hκ
   have hf : a ^ 2 * ‖Ad V (F y)‖ ≤ E := by
     rw [G.opNorm_Ad hv]
     exact (sq_mul_norm_gradU_le_unitNorm ha.le (p,q)).trans hy
@@ -81,22 +102,50 @@ private theorem centreBackward (hU : IsGField G U) (hχ : IsUnitCutoff S h 2 χ)
     rw [show B = -Ad V (Dfw (S.spacing 0 : ℂ) U ν (H q) y) from
       Dbw_eq_neg_Ad_Dfw _ U ν (H q) x, norm_neg, G.opNorm_Ad hv]
     exact (sq_mul_norm_gradU_le_unitNorm ha.le (ν,q)).trans hy
-  have last : a ^ 3 * ‖(centreDiff S (d p) ν y : ℂ) • H q x‖ ≤ 2 * E := by
+  have last : a ^ 3 * ‖(centreDiff S (d p) ν y : ℂ) • H q x‖ ≤ κ * E := by
     rw [norm_smul, pow_succ, mul_mul_mul_comm]
-    exact mul_le_mul hd₂ ((mul_norm_le_unitNorm ha.le q).trans hx) (by positivity) (by norm_num)
-  rw [eqn, show 10 * E = 2 * E + 2 * E + 2 * E + 2 * E + 2 * E by ring]
+    exact mul_le_mul hd₂ ((mul_norm_le_unitNorm ha.le q).trans hx) (by positivity) hκ
+  rw [eqn, show 5 * (κ * E) = κ * E + κ * E + κ * E + κ * E + κ * E by ring]
   refine (mul_le_mul_of_nonneg_left (norm_sub_le _ _) (pow_pos ha 3).le).trans ?_
   rw [mul_add]
   refine add_le_add ?_ last
   refine (mul_le_mul_of_nonneg_left (norm_add_le _ _) (pow_pos ha 3).le).trans ?_
   rw [mul_add]
-  refine add_le_add ?_ (prod p y hb)
+  refine add_le_add ?_ (prod p y hyx hb)
   refine (mul_le_mul_of_nonneg_left (norm_sub_le _ _) (pow_pos ha 3).le).trans ?_
   rw [mul_add]
-  refine add_le_add ?_ (prod p x ((sq_mul_norm_gradU_le_unitNorm ha.le (p,q)).trans hx))
+  refine add_le_add ?_ (prod p x hxx ((sq_mul_norm_gradU_le_unitNorm ha.le (p,q)).trans hx))
   refine (mul_le_mul_of_nonneg_left (norm_sub_le _ _) (pow_pos ha 3).le).trans ?_
   rw [mul_add]
-  exact add_le_add (prod p y hf) (prod ν y hf)
+  exact add_le_add (prod p y hyx hf) (prod ν y hyx hf)
+
+/-- Commuting the cut-off through the covariant Maxwell operator.
+The two first differences at each end of the bond suffice. The cut-off is one near the site, with any constant. -/
+theorem centreCommutatorAt {κ : ℝ} (hU : IsGField G U) (hχ : IsCutoffAt S a κ χ x)
+    (ha : 0 < a)
+    (hH : ∀ ν, ν ≠ μ → ∀ y ∈ ({x, x - unit _ ν} : Finset (Site S.size)), unitNorm U H a y ≤ E) :
+    a ^ 3 * ‖Ds2 (S.spacing 0 : ℂ) U
+      (D1 (S.spacing 0 : ℂ) U (scaleForm (fun y ↦ (χ y : ℂ)) H)) μ x -
+      (χ x : ℂ) • Ds2 (S.spacing 0 : ℂ) U (D1 (S.spacing 0 : ℂ) U H) μ x‖ ≤ 30 * (κ * E) := by
+  simp only [Ds2, ← sum_filter, filter_ne', Finset.smul_sum, ← sum_sub_distrib]
+  refine (mul_le_mul_of_nonneg_left (norm_sum_le _ _) (pow_pos ha 3).le).trans ?_
+  rw [mul_sum]
+  refine (sum_le_sum (g := fun _ ↦ 10 * (κ * E)) fun ν hν ↦ ?_).trans_eq ?_
+  · have hn : ν ≠ μ := ne_of_mem_erase hν
+    have bound (p q : Fin 4) : a ^ 3 * ‖Dbw (S.spacing 0 : ℂ) U ν
+        (gradU (S.spacing 0 : ℂ) U (scaleForm (fun z ↦ (χ z : ℂ)) H) (p,q)) x -
+        (χ x : ℂ) • Dbw (S.spacing 0 : ℂ) U ν (gradU (S.spacing 0 : ℂ) U H (p,q)) x‖ ≤ 5 * (κ * E) :=
+      centreBackward (ν := ν) hU hχ ha (hH ν hn x (mem_insert_self _ _))
+      (hH ν hn _ (mem_insert_of_mem (mem_singleton_self _))) p q
+    have diff (A : Form1 N S.size) : D1 (S.spacing 0 : ℂ) U A ν μ =
+        gradU (S.spacing 0 : ℂ) U A (ν,μ) - gradU (S.spacing 0 : ℂ) U A (μ,ν) := rfl
+    rw [diff, diff H, Dbw_sub, Dbw_sub, smul_sub, sub_sub_sub_comm]
+    refine (mul_le_mul_of_nonneg_left (norm_sub_le _ _) (pow_pos ha 3).le).trans ?_
+    rw [mul_add, show 10 * (κ * E) = 5 * (κ * E) + 5 * (κ * E) by ring]
+    exact add_le_add (bound ν μ) (bound μ ν)
+  · rw [sum_const, card_erase_of_mem (mem_univ μ), card_univ, Fintype.card_fin]
+    norm_num
+    ring
 
 /-- Commuting the cut-off through the covariant Maxwell operator.
 The two first differences at each end of the bond suffice. -/
@@ -106,25 +155,7 @@ theorem centreCommutator (hU : IsGField G U) (hχ : IsUnitCutoff S h 2 χ)
     a ^ 3 * ‖Ds2 (S.spacing 0 : ℂ) U
       (D1 (S.spacing 0 : ℂ) U (scaleForm (fun y ↦ (χ y : ℂ)) H)) μ x -
       (χ x : ℂ) • Ds2 (S.spacing 0 : ℂ) U (D1 (S.spacing 0 : ℂ) U H) μ x‖ ≤ 60 * E := by
-  simp only [Ds2, ← sum_filter, filter_ne', Finset.smul_sum, ← sum_sub_distrib]
-  refine (mul_le_mul_of_nonneg_left (norm_sum_le _ _) (pow_pos ha 3).le).trans ?_
-  rw [mul_sum]
-  refine (sum_le_sum (g := fun _ ↦ 20 * E) fun ν hν ↦ ?_).trans_eq ?_
-  · have hn : ν ≠ μ := ne_of_mem_erase hν
-    have bound (p q : Fin 4) : a ^ 3 * ‖Dbw (S.spacing 0 : ℂ) U ν
-        (gradU (S.spacing 0 : ℂ) U (scaleForm (fun z ↦ (χ z : ℂ)) H) (p,q)) x -
-        (χ x : ℂ) • Dbw (S.spacing 0 : ℂ) U ν (gradU (S.spacing 0 : ℂ) U H (p,q)) x‖ ≤ 10 * E :=
-      centreBackward (ν := ν) hU hχ ha hah (hH ν hn x (mem_insert_self _ _))
-      (hH ν hn _ (mem_insert_of_mem (mem_singleton_self _))) p q
-    have diff (A : Form1 N S.size) : D1 (S.spacing 0 : ℂ) U A ν μ =
-        gradU (S.spacing 0 : ℂ) U A (ν,μ) - gradU (S.spacing 0 : ℂ) U A (μ,ν) := rfl
-    rw [diff, diff H, Dbw_sub, Dbw_sub, smul_sub, sub_sub_sub_comm]
-    refine (mul_le_mul_of_nonneg_left (norm_sub_le _ _) (pow_pos ha 3).le).trans ?_
-    rw [mul_add, show 20 * E = 10 * E + 10 * E by ring]
-    exact add_le_add (bound ν μ) (bound μ ν)
-  · rw [sum_const, card_erase_of_mem (mem_univ μ), card_univ, Fintype.card_fin]
-    norm_num
-    ring
+  exact (centreCommutatorAt hU (hχ.isCutoffAt ha.le hah x) ha hH).trans_eq (by ring)
 
 private theorem centreRemainder [NeZero N] (hG : G.LieInput) (hc : G.carrier ≤ G.complexified)
     (hU : IsGField G U) (ha : S.spacing 0 ≤ a)
@@ -183,19 +214,18 @@ private theorem centreRemainder [NeZero N] (hG : G.LieInput) (hc : G.carrier ≤
       gcongr
     _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith only [h₀]) (by positivity)
 
-private theorem centreUnit (hχ : IsUnitCutoff S h 2 χ) (ha : 0 ≤ a) (hah : a ≤ S.spacing h)
-    (hH : unitNorm U H a x ≤ E) :
-    unitNorm U (scaleForm (fun y ↦ (χ y : ℂ)) H) a x ≤ 3 * E := by
-  rw [show (3 : ℝ) = 1 + 2 by norm_num]
-  exact (unitNorm_scaleForm_le_mul (S := S) (U := U) (φ := χ) (x := x) (c := H) ha
+private theorem centreUnit {κ : ℝ} {y : Site S.size} (hχ : IsCutoffAt S a κ χ x) (hy : dinf y x ≤ 1) (ha : 0 ≤ a)
+    (hH : unitNorm U H a y ≤ E) :
+    unitNorm U (scaleForm (fun y ↦ (χ y : ℂ)) H) a y ≤ (1 + κ) * E := by
+  exact (unitNorm_scaleForm_le_mul (S := S) (U := U) (φ := χ) (x := y) (c := H) ha
     (fun y ↦ by rw [abs_of_nonneg (hχ.mem_Icc y).1]; exact (hχ.mem_Icc y).2)
-    (hχ.mul_abs_inv_mul_sub_le hah x)).trans (mul_le_mul_of_nonneg_left hH (by norm_num))
+    (hχ.diff_le y hy)).trans (mul_le_mul_of_nonneg_left hH (add_nonneg zero_le_one (hχ.nonneg ha)))
 
 /-- Convex combination of the endpoint currents on the transition,
-up to a multiple of the comparison norm. -/
-theorem centreCurrentMix [NeZero N] (hG : G.LieInput) (hc : G.carrier ≤ G.complexified)
+up to a multiple of the comparison norm. The cut-off is one near the site, with any constant. -/
+theorem centreCurrentMixAt {κ : ℝ} [NeZero N] (hG : G.LieInput) (hc : G.carrier ≤ G.complexified)
     (hU : IsGField G U) (hg : ∀ y, g y ∈ G.carrier)
-    (hχ : IsUnitCutoff S h 2 χ) (ha : S.spacing 0 ≤ a) (hah : a ≤ S.spacing h)
+    (hχ : IsCutoffAt S a κ χ x) (ha : S.spacing 0 ≤ a)
     (he : EqOnBondsIn X (V.gauge g⁻¹) (expMul (S.spacing 0 : ℂ) H U))
     (hl : ∀ b ∈ bondsIn X, H b.1 b.2 ∈ G.lie)
     (hb : (μ, x) ∈ innerBondsIn X)
@@ -203,11 +233,11 @@ theorem centreCurrentMix [NeZero N] (hG : G.LieInput) (hc : G.carrier ≤ G.comp
     (hp : ∀ ν, ν ≠ μ → ∀ y ∈ ({x, x - unit _ ν} : Finset (Site S.size)),
       hs ((plaq U ν μ y : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ t * (S.spacing 0 / a) ^ 2)
     (ht : 0 ≤ t) (ht' : t ≤ 1 / (48 * Real.sqrt N))
-    (hE : 3 * E ≤ 1 / (48 * Real.sqrt N)) :
+    (hE : (1 + κ) * E ≤ 1 / (48 * Real.sqrt N)) :
     a ^ 3 * ‖current (S.spacing 0 : ℂ) hG
       ((expMul (S.spacing 0 : ℂ) (scaleForm (fun y ↦ (χ y : ℂ)) H) U).gauge g) μ x‖ ≤
       (1 - χ x) * (a ^ 3 * ‖current (S.spacing 0 : ℂ) hG U μ x‖) +
-      χ x * (a ^ 3 * ‖current (S.spacing 0 : ℂ) hG V μ x‖) + (60 + 2048 * N) * E := by
+      χ x * (a ^ 3 * ‖current (S.spacing 0 : ℂ) hG V μ x‖) + (30 * κ + 512 * N * (2 + κ)) * E := by
   let A := scaleForm (fun y ↦ (χ y : ℂ)) H
   let J := fun W : Config N S.size ↦ current (S.spacing 0 : ℂ) hG W μ x
   let W := fun B : Form1 N S.size ↦ expMul (S.spacing 0 : ℂ) B U
@@ -216,13 +246,18 @@ theorem centreCurrentMix [NeZero N] (hG : G.LieInput) (hc : G.carrier ≤ G.comp
   have ha' : 0 < a := (S.spacing_pos 0).trans_le ha
   obtain ⟨ν₀, hn⟩ : ∃ ν₀ : Fin 4, ν₀ ≠ μ := exists_ne μ
   have h₀ : 0 ≤ E := (unitNorm_nonneg ha'.le).trans (hH ν₀ hn x (mem_insert_self _ _))
+  have hκ : 0 ≤ κ := hχ.nonneg ha'.le
+  have hnear (ν : Fin 4) (y : Site S.size) (hy : y ∈ ({x, x - unit _ ν} : Finset (Site S.size))) : dinf y x ≤ 1 := by
+    rcases Finset.mem_insert.1 hy with rfl | hy
+    · rw [dinf_self]; exact zero_le_one
+    · rw [Finset.mem_singleton.1 hy, dinf_comm]; exact dinf_self_sub_unit x ν
   have hR : a ^ 3 * ‖R H‖ ≤ 512 * N * E :=
-    centreRemainder hG hc hU ha hl hb hH hp ht ht' h₀ (by linarith only [h₀, hE])
-  have hA : a ^ 3 * ‖R A‖ ≤ 512 * N * (3 * E) :=
+    centreRemainder hG hc hU ha hl hb hH hp ht ht' h₀ (by linarith only [h₀, hE, mul_nonneg hκ h₀])
+  have hA : a ^ 3 * ‖R A‖ ≤ 512 * N * ((1 + κ) * E) :=
     centreRemainder (H := A) hG hc hU ha (fun b h ↦ G.smul_mem_lie (hl b h) (χ b.2)) hb
-      (fun ν hν y hy ↦ centreUnit hχ ha'.le hah (hH ν hν y hy)) hp ht ht' (by positivity) hE
-  have hD : a ^ 3 * ‖D A - (χ x : ℂ) • D H‖ ≤ 60 * E :=
-    centreCommutator hU hχ ha' hah hH
+      (fun ν hν y hy ↦ centreUnit hχ (hnear ν y hy) ha'.le (hH ν hν y hy)) hp ht ht' (by positivity) hE
+  have hD : a ^ 3 * ‖D A - (χ x : ℂ) • D H‖ ≤ 30 * (κ * E) :=
+    centreCommutatorAt hU hχ ha' hH
   have hj (W' : Config N S.size) {w : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
       (hw : ∀ y, w y ∈ G.carrier) : ‖J (W'.gauge w)‖ = ‖J W'‖ := by
     unfold J
@@ -253,8 +288,59 @@ theorem centreCurrentMix [NeZero N] (hG : G.LieInput) (hc : G.carrier ≤ G.comp
   have hR' : a ^ 3 * (χ x * ‖R H‖) ≤ 512 * N * E :=
     (mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (norm_nonneg _) (hχ.mem_Icc x).2)
       (pow_pos ha' 3).le).trans hR
-  change _ ≤ (1 - χ x) * (a ^ 3 * ‖J U‖) + χ x * (a ^ 3 * ‖J V‖) + (60 + 2048 * ↑N) * E
+  change _ ≤ (1 - χ x) * (a ^ 3 * ‖J U‖) + χ x * (a ^ 3 * ‖J V‖) + (30 * κ + 512 * ↑N * (2 + κ)) * E
   linarith only [hR']
+
+/-- Convex combination of the endpoint currents on the transition,
+up to a multiple of the comparison norm. -/
+theorem centreCurrentMix [NeZero N] (hG : G.LieInput) (hc : G.carrier ≤ G.complexified)
+    (hU : IsGField G U) (hg : ∀ y, g y ∈ G.carrier)
+    (hχ : IsUnitCutoff S h 2 χ) (ha : S.spacing 0 ≤ a) (hah : a ≤ S.spacing h)
+    (he : EqOnBondsIn X (V.gauge g⁻¹) (expMul (S.spacing 0 : ℂ) H U))
+    (hl : ∀ b ∈ bondsIn X, H b.1 b.2 ∈ G.lie)
+    (hb : (μ, x) ∈ innerBondsIn X)
+    (hH : ∀ ν, ν ≠ μ → ∀ y ∈ ({x, x - unit _ ν} : Finset (Site S.size)), unitNorm U H a y ≤ E)
+    (hp : ∀ ν, ν ≠ μ → ∀ y ∈ ({x, x - unit _ ν} : Finset (Site S.size)),
+      hs ((plaq U ν μ y : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ t * (S.spacing 0 / a) ^ 2)
+    (ht : 0 ≤ t) (ht' : t ≤ 1 / (48 * Real.sqrt N))
+    (hE : 3 * E ≤ 1 / (48 * Real.sqrt N)) :
+    a ^ 3 * ‖current (S.spacing 0 : ℂ) hG
+      ((expMul (S.spacing 0 : ℂ) (scaleForm (fun y ↦ (χ y : ℂ)) H) U).gauge g) μ x‖ ≤
+      (1 - χ x) * (a ^ 3 * ‖current (S.spacing 0 : ℂ) hG U μ x‖) +
+      χ x * (a ^ 3 * ‖current (S.spacing 0 : ℂ) hG V μ x‖) + (60 + 2048 * N) * E := by
+  have ha' : 0 < a := (S.spacing_pos 0).trans_le ha
+  exact (centreCurrentMixAt hG hc hU hg (hχ.isCutoffAt ha'.le hah x) ha he hl hb hH hp ht ht' ((by ring : (1 + 2) * E = 3 * E).trans_le hE)).trans_eq (by ring)
+
+/-- The plaquette estimate retains the original plaquette with coefficient one. -/
+theorem centrePlaquetteAt {κ : ℝ} [NeZero N] (hU : IsGField G U) (hg : g x ∈ G.carrier)
+    (hχ : IsCutoffAt S a κ χ x) (ha : S.spacing 0 ≤ a)
+    (hH : unitNorm U H a x ≤ E)
+    (hp : hs ((plaq U μ ν x : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ t * (S.spacing 0 / a) ^ 2)
+    (ht₀ : 0 ≤ t) (ht : Real.sqrt N * t ≤ 1 / 512) (hE : (1 + κ) * E ≤ 1 / 512) :
+    hs ((plaq ((expMul (S.spacing 0 : ℂ) (scaleForm (fun y ↦ (χ y : ℂ)) H) U).gauge g)
+      μ ν x : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
+      hs ((plaq U μ ν x : Matrix (Fin N) (Fin N) ℂ) - 1) + 10 * ((1 + κ) * E) * (S.spacing 0 / a) ^ 2 := by
+  rw [hs_plaq_gauge_sub_one hg]
+  let A := scaleForm (fun y ↦ (χ y : ℂ)) H
+  have ha' : 0 ≤ a := (S.spacing_pos 0).le.trans ha
+  have hA : unitNorm U A a x ≤ (1 + κ) * E := centreUnit hχ (by rw [dinf_self]; exact zero_le_one) ha' hH
+  have val (p) : a * ‖A p x‖ ≤ (1 + κ) * E := (mul_norm_le_unitNorm ha' p).trans hA
+  have nxt (p q) : a * ‖A q (x + unit _ p)‖ ≤ (1 + κ) * E := (mul_norm_add_unit_le hU ha p q).trans hA
+  have grad (p q) : a ^ 2 * ‖gradU (S.spacing 0 : ℂ) U A (p,q) x‖ ≤ (1 + κ) * E :=
+    (sq_mul_norm_gradU_le_unitNorm ha' (p,q)).trans hA
+  have eq : MovedPlaquette.move U A (S.spacing 0) = expMul (S.spacing 0 : ℂ) A U := by
+    funext κ y
+    simp only [MovedPlaquette.move, expMul, mul_smul]
+  have est : hs ((plaq (MovedPlaquette.move U A (S.spacing 0)) μ ν x :
+      Matrix (Fin N) (Fin N) ℂ) - (plaq U μ ν x : Matrix (Fin N) (Fin N) ℂ)) ≤
+      10 * ((1 + κ) * E) * (S.spacing 0 / a) ^ 2 := by
+    exact And.elim LE.le.trans (MovedPlaquette.moved_plaquette G (Nat.one_le_iff_ne_zero.2 (NeZero.ne N))
+      U hU A μ ν x (S.spacing_pos 0) ha ht₀ ((unitNorm_nonneg ha').trans hA) hp (val μ)
+      (nxt μ ν) (nxt ν μ) (val ν) (grad μ ν) (grad ν μ) ht hE)
+  rw [eq] at est
+  rw [add_comm]
+  exact (le_of_eq_of_le (congrArg hs (sub_add_sub_cancel _ _ _).symm)
+    (hs_add_le _ _)).trans (add_le_add est le_rfl)
 
 /-- The plaquette estimate retains the original plaquette with coefficient one. -/
 theorem centrePlaquette [NeZero N] (hU : IsGField G U) (hg : g x ∈ G.carrier)
@@ -265,27 +351,8 @@ theorem centrePlaquette [NeZero N] (hU : IsGField G U) (hg : g x ∈ G.carrier)
     hs ((plaq ((expMul (S.spacing 0 : ℂ) (scaleForm (fun y ↦ (χ y : ℂ)) H) U).gauge g)
       μ ν x : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
       hs ((plaq U μ ν x : Matrix (Fin N) (Fin N) ℂ) - 1) + 30 * E * (S.spacing 0 / a) ^ 2 := by
-  rw [hs_plaq_gauge_sub_one hg]
-  let A := scaleForm (fun y ↦ (χ y : ℂ)) H
   have ha' : 0 ≤ a := (S.spacing_pos 0).le.trans ha
-  have hA : unitNorm U A a x ≤ 3 * E := centreUnit hχ ha' hah hH
-  have val (p) : a * ‖A p x‖ ≤ 3 * E := (mul_norm_le_unitNorm ha' p).trans hA
-  have nxt (p q) : a * ‖A q (x + unit _ p)‖ ≤ 3 * E := (mul_norm_add_unit_le hU ha p q).trans hA
-  have grad (p q) : a ^ 2 * ‖gradU (S.spacing 0 : ℂ) U A (p,q) x‖ ≤ 3 * E :=
-    (sq_mul_norm_gradU_le_unitNorm ha' (p,q)).trans hA
-  have eq : MovedPlaquette.move U A (S.spacing 0) = expMul (S.spacing 0 : ℂ) A U := by
-    funext κ y
-    simp only [MovedPlaquette.move, expMul, mul_smul]
-  have est : hs ((plaq (MovedPlaquette.move U A (S.spacing 0)) μ ν x :
-      Matrix (Fin N) (Fin N) ℂ) - (plaq U μ ν x : Matrix (Fin N) (Fin N) ℂ)) ≤
-      10 * (3 * E) * (S.spacing 0 / a) ^ 2 := by
-    exact And.elim LE.le.trans (MovedPlaquette.moved_plaquette G (Nat.one_le_iff_ne_zero.2 (NeZero.ne N))
-      U hU A μ ν x (S.spacing_pos 0) ha ht₀ ((unitNorm_nonneg ha').trans hA) hp (val μ)
-      (nxt μ ν) (nxt ν μ) (val ν) (grad μ ν) (grad ν μ) ht hE)
-  rw [eq, ← mul_assoc, show (10 : ℝ) * 3 = 30 by norm_num] at est
-  rw [add_comm]
-  exact (le_of_eq_of_le (congrArg hs (sub_add_sub_cancel _ _ _).symm)
-    (hs_add_le _ _)).trans (add_le_add est le_rfl)
+  exact (centrePlaquetteAt hU hg (hχ.isCutoffAt ha' hah x) ha hH hp ht₀ ht ((by ring : (1 + 2) * E = 3 * E).trans_le hE)).trans_eq (by ring)
 
 /-- Continuation of the third centre. At a site of the inner region use
 the centre directly, since the comparison need only hold outside. -/
