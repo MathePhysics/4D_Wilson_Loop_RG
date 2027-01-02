@@ -16,7 +16,10 @@ public import CoreLean.WilsonLoop.Core.ThirdDataReal
 Core, `prop:chain-membership`(iii), `prop:average-order`, `lem:average-domain`: at a bond of `T^{(m)}` which meets `Ω_m` and whose two cells lie in the reading set, the average of the third configuration is a holomorphic function of the parameters and the member together, and it has values in `G` at the real members for real parameters.
 
 * `MinimiserConstants.IsMinimalOrbit.exists_joint_thirdAverages`: the averages of the minimiser of the third link.
+* `MinimiserConstants.IsMinimalOrbit.exists_isMovedConfig_labelSeqOn`: a minimiser over the sequence of the third link is a move of the field of its centre.
+* `OperationFamily.mem_bondsMeeting_seq`: a bond of the reading set in the third link.
 * `forSmall_thirdAverages`: the averages of the third configuration of an operation.
+* `forSmall_thirdMoved`: the third configuration is a small move of a regular gauge field.
 -/
 
 open Filter Finset
@@ -87,31 +90,62 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_joint_thirdAverages [ConnectedS
     obtain ⟨-, -, hreal, -⟩ := H₂ C.two_le_mT (hfit _) (hϱ₂.trans hpow) hMc le_rfl W₁ hε (hεc.trans hcc₂) hV₁ hZ₁ (η := ε / 18) (by positivity) (by linarith only []) (V := fun _ ↦ V) (fun _ _ ↦ hmv) (fun _ _ _ _ _ _ ↦ analyticAt_const) (.of_forall fun _ ↦ hV)
     exact hreal.self_of_nhds m hm b hb hbW
 
-/-- **The averages of the third configuration** (Core, `prop:chain-membership`(iii), `prop:average-order`) at a bond with its two cells in the reading set: they are holomorphic jointly in the parameters and the member, and real at the real members for real parameters. -/
-theorem forSmall_thirdAverages [ConnectedSpace G.carrier] (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C n} S ↦ S.HasThirdField →
-    ∀ m (hm : m ≤ C.k), ∀ b ∈ C.bondsMeeting m hm (S.ℓ.Ω m), C.bondCells hm b ⊆ S.A.readSites ∩ S.ℓ.linkSupport →
-    (∀ y ∈ Set.Icc (-1 : ℝ) 1, AnalyticAt ℂ (fun q : (Fin 3 → (C.pi n S.ℓ.ord_le).Idx → ℂ) × ℂ ↦ (C.complexAverages ((S.v q.2).pieceThird S.D q.1) m b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (pieceParameterLine S.s ((y : ℂ) * Complex.I), (y : ℂ) * Complex.I)) ∧
-    ∀ᶠ q : (Fin 3 → (C.pi n S.ℓ.ord_le).Idx → ℂ) × ℝ in 𝓝 (S.s, 0), C.complexAverages ((S.v q.2).pieceThird S.D (pieceParameterLine q.1 q.2)) m b.1 b.2 ∈ G.carrier := by
-  obtain ⟨c, ϱ, hc, H⟩ := B.hKₘ.exists_joint_thirdAverages B.moved
-  obtain ⟨Q₁, -⟩ : ∃ Q : OperationFamily.OuterConstants, Q.rF = 1 := ⟨⟨1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, by simp⟩, rfl⟩
-  have hϑ (K : OperationConstants G B) : 0 < K.nb.ε / 36 := div_pos K.hε.1 (by norm_num)
-  refine ((OperationFamily.forSmall_constants B ϱ (lt_min hc (by norm_num : (0 : ℝ) < 1 / 1024))).and ((forSmall_outerCharts B Q₁ hϑ).and (forSmall_eventually_thirdData_mem_carrier B))).mono ?_
-  intro K T f c' ϖ a C n S ⟨⟨hMc, hϱ, hε₁⟩, ⟨hcha, hreal⟩⟩ hthird m hm b hb hbc
-  have hreal := hreal hthird
-  have hε : 0 < K.nb.ε := K.hε.1
-  have hkd : K.nb.Kd = B.Kd := K.hKd
+/-- **A minimiser of the third link's sequence as a moved configuration** (Core, `eq:moved-minimiser`, `lem:support-moved-minimiser`): about a centre with regular data of the constant `ε`, the field of the centre is regular with the constant `Aε`, and the minimiser at data within `η ≤ ε` is a move of it with the bounds `Aη`. -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_isMovedConfig_labelSeqOn {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {Kd : BackgroundFieldNumbers} (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
+    ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ ⦃eMc : ℕ⦄, L * K.R₂ * K.M₁ ≤ L ^ eMc → ∀ ⦃C : CubeSystem⦄ ⦃𝔫 : StageNumbers C G⦄, 𝔫.MinimiserSetting K hr hG eMc →
+      ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃Y₁ : Finset (Site C.size)⦄, (∃ hg, (C.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) →
+      ∀ ⦃Z : MinimiserCentre G C.toScales⦄ ⦃ε : ℝ⦄, 0 < ε → ε ≤ c → IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport) Z.data ε →
+      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG (Y₁ ∩ ℓ.linkSupport) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε Z.data Z →
+      SupportField.restrict (Y₁ ∩ ℓ.linkSupport) Z.field ∈ regularFields (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport) 𝔫.cubeTest.hG (A * ε) ∧
+      ∀ {V : ComplexData N C.toScales} {η : ℝ}, 0 ≤ η → η ≤ ε → (∀ i (hi : i ≤ C.k), G.IsMoveOn ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ ℓ.linkSupport)) (Z.data.toComplex i) η (V i)) →
+        (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsMovedConfig Z.field (A * η) (A * η) ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredMinimiser 𝔫.toBoundaryParams.hG (Y₁ ∩ ℓ.linkSupport) Z V) := by
+  obtain ⟨c₁, A₁, hc₁, hA₁, H⟩ := hS.exists_isMovedConfig_centredMinimiser hK
+  have hB₃ : 0 < K.B₃ := K.B₃_pos
+  have hB₆ : 0 ≤ Kd.B₆ := Kd.B₆_nonneg
+  have hCd : 1 ≤ Kd.Cd := Kd.one_le_Cd
+  have hCd' : 1 ≤ Kd.Cd' := Kd.one_le_Cd'
+  have ha₁ : 0 < K.a₁v := K.a₁v_pos
+  have hAB : 0 ≤ A₁ * Kd.B₆ := mul_nonneg (zero_le_one.trans hA₁) hB₆
+  have hBA : Kd.B₆ ≤ A₁ * Kd.B₆ := le_mul_of_one_le_left hB₆ hA₁
+  obtain ⟨A, hA⟩ : ∃ A : ℝ, A = Kd.Cd' + K.B₃ + A₁ * Kd.B₆ := ⟨_, rfl⟩
+  have hA1 : 1 ≤ A := by linarith only [hA, hCd', hB₃, hAB]
+  have hA0 : 0 < A := zero_lt_one.trans_le hA1
+  refine ⟨min c₁ K.a₁v / A, A, by positivity, hA1, ?_⟩
+  intro eMc hMc C 𝔫 h𝔫 n ℓ Y₁ hY₁ Z ε hε hεc hV₁ hZ₁
+  obtain rfl := h𝔫.L_eq
+  obtain rfl := h𝔫.r_eq
+  obtain rfl := h𝔫.eMc_eq
+  have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
+  obtain ⟨W₁, hW₁⟩ := h𝔟.exists_support_labelSeqOn_linkSupport (ℓ := ℓ) hY₁.choose_spec
+  have hfit : K.Fits (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) := h𝔫.fits le_rfl (by norm_num) _
+  rw [← hW₁, h𝔫.a₀v_eq, h𝔫.a₁v_eq] at hZ₁
+  rw [← hW₁] at hV₁ ⊢
+  have hAε : A * ε ≤ min c₁ K.a₁v := by rwa [le_div_iff₀ hA0, mul_comm] at hεc
+  have hε₁ : Kd.Cd' * ε ≤ A * ε := mul_le_mul_of_nonneg_right (by linarith only [hA, hB₃, hAB]) hε.le
+  have hε₂ : K.B₃ * ε ≤ A * ε := mul_le_mul_of_nonneg_right (by linarith only [hA, hCd', hAB]) hε.le
+  have hCdε : Kd.Cd' * ε ≤ K.a₁v := hε₁.trans (hAε.trans (min_le_right _ _))
+  have hBε : K.B₃ * ε ≤ c₁ := hε₂.trans (hAε.trans (min_le_left _ _))
+  refine ⟨?_, fun {V η} hη hηε hmv ↦ ?_⟩
+  · rw [hZ₁.restrict_field]
+    exact regularFields_mono hε₂ ((hK.minimiserHyp hfit W₁).axialMinimiser_mem_regularFields _ hε.le (Kd.le_of_Cd'_mul_le hε.le hCdε) hV₁)
+  · have hη₁ : Kd.B₆ * η ≤ A * η := mul_le_mul_of_nonneg_right (by linarith only [hA, hCd', hB₃, hBA]) hη
+    have hη₂ : A₁ * (Kd.B₆ * η) ≤ A * η := by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right (by linarith only [hA, hCd', hB₃]) hη
+    have hη₃ : A * η ≤ c₁ := (mul_le_mul_of_nonneg_left hηε hA0.le).trans (hAε.trans (min_le_left _ _))
+    have hη₄ : η ≤ A * η := le_mul_of_one_le_left hη hA1
+    obtain ⟨-, ⟨F, w, hF, h₁, h₂, h₃⟩⟩ := H C.two_le_mT hfit hMc le_rfl W₁ hε.le hCdε hBε hV₁ hZ₁ (V := V) (η := η) hη (hηε.trans (le_mul_of_one_le_left hε.le hCd)) (hη₄.trans hη₃) (hη₁.trans hη₃) hmv
+    exact ⟨F, w, hF, fun μ x ↦ (h₁ μ x).trans hη₁, fun ν μ x ↦ (h₂ ν μ x).trans hη₁, fun x ↦ (h₃ x).trans hη₂⟩
+
+/-- **A bond of the reading set in the third link**: a bond which meets `Ω_m` and has its two cells in the reading set meets the domain of the sequence of the third link, and its cells lie in the sites of the link. -/
+theorem OperationFamily.mem_bondsMeeting_seq {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} (S : OperationFamily G K T f c ϖ a C n) (m : ℕ) (hm : m ≤ C.k) (b : Fin 4 × Site (C.cellNum m)) (hb : b ∈ C.bondsMeeting m hm (S.ℓ.Ω m)) (hbc : C.bondCells hm b ⊆ S.A.readSites ∩ S.ℓ.linkSupport) :
+    b ∈ C.bondsMeeting m hm (S.seq.Ω m) ∧ C.bondCells hm b ⊆ S.sites := by
   have hL : 28 ≤ C.L := S.A.hL
-  have h𝔫 := S.minimiserSetting hMc
-  -- the geometry of the piece
   have hg : S.A.IsPieceGeometry := S.hv.geometry
   have hpst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
   have hD₁ : S.D.Y₁ = S.A.Y₁ := (hg.outerStageDomains (D := S.D) hpst).1
-  obtain ⟨-, he₁, hgr⟩ := hg.outerStageCollars S.hY₁ (D := S.D) hpst
-  have hY₁ : ∃ hg, (C.grid (S.A.𝔫.toBoundaryParams.eMc + 1) hg).IsUnion S.D.Y₁ := by rw [hD₁]; exact ⟨he₁, hgr⟩
   have hsub : S.A.readSites ⊆ S.D.Y₁ := by
     rw [hD₁, S.hY₁]
     exact (C.grid (C.eM - 1 + n) (C.eM_sub_one_add_le S.ℓ.ord_le)).subset_enlargeSites 1 S.A.readSites
-  have hbW : C.bondCells hm b ⊆ S.sites := hbc.trans (Finset.inter_subset_inter_right hsub)
+  refine ⟨?_, hbc.trans (Finset.inter_subset_inter_right hsub)⟩
   -- the bond meets the domain of the sequence of the third link
   have hmn : m ≤ n := by
     by_contra h
@@ -138,10 +172,32 @@ theorem forSmall_thirdAverages [ConnectedSpace G.carrier] (B : OperationBase G) 
     have h₄ : 1 ≤ C.L ^ S.A.𝔫.toBoundaryParams.eMc := Nat.one_le_pow _ _ C.L_pos
     rw [pow_succ] at h₂
     omega
-  have hbs : b ∈ C.bondsMeeting m hm (S.seq.Ω m) := by
-    rcases Scales.mem_bondsMeeting.1 hb with h | h
-    · exact Scales.mem_bondsMeeting.2 (.inl (hdeep (Finset.mem_inter.1 (hbc (C.centre_mem_bondCells_left hm b))).1 h))
-    · exact Scales.mem_bondsMeeting.2 (.inr (hdeep (Finset.mem_inter.1 (hbc (C.centre_mem_bondCells_right hm b))).1 h))
+  rcases Scales.mem_bondsMeeting.1 hb with h | h
+  · exact Scales.mem_bondsMeeting.2 (.inl (hdeep (Finset.mem_inter.1 (hbc (C.centre_mem_bondCells_left hm b))).1 h))
+  · exact Scales.mem_bondsMeeting.2 (.inr (hdeep (Finset.mem_inter.1 (hbc (C.centre_mem_bondCells_right hm b))).1 h))
+
+/-- **The averages of the third configuration** (Core, `prop:chain-membership`(iii), `prop:average-order`) at a bond with its two cells in the reading set: they are holomorphic jointly in the parameters and the member, and real at the real members for real parameters. -/
+theorem forSmall_thirdAverages [ConnectedSpace G.carrier] (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C n} S ↦ S.HasThirdField →
+    ∀ m (hm : m ≤ C.k), ∀ b ∈ C.bondsMeeting m hm (S.ℓ.Ω m), C.bondCells hm b ⊆ S.A.readSites ∩ S.ℓ.linkSupport →
+    (∀ y ∈ Set.Icc (-1 : ℝ) 1, AnalyticAt ℂ (fun q : (Fin 3 → (C.pi n S.ℓ.ord_le).Idx → ℂ) × ℂ ↦ (C.complexAverages ((S.v q.2).pieceThird S.D q.1) m b.1 b.2 : Matrix (Fin N) (Fin N) ℂ)) (pieceParameterLine S.s ((y : ℂ) * Complex.I), (y : ℂ) * Complex.I)) ∧
+    ∀ᶠ q : (Fin 3 → (C.pi n S.ℓ.ord_le).Idx → ℂ) × ℝ in 𝓝 (S.s, 0), C.complexAverages ((S.v q.2).pieceThird S.D (pieceParameterLine q.1 q.2)) m b.1 b.2 ∈ G.carrier := by
+  obtain ⟨c, ϱ, hc, H⟩ := B.hKₘ.exists_joint_thirdAverages B.moved
+  obtain ⟨Q₁, -⟩ : ∃ Q : OperationFamily.OuterConstants, Q.rF = 1 := ⟨⟨1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, by simp⟩, rfl⟩
+  have hϑ (K : OperationConstants G B) : 0 < K.nb.ε / 36 := div_pos K.hε.1 (by norm_num)
+  refine ((OperationFamily.forSmall_constants B ϱ (lt_min hc (by norm_num : (0 : ℝ) < 1 / 1024))).and ((forSmall_outerCharts B Q₁ hϑ).and (forSmall_eventually_thirdData_mem_carrier B))).mono ?_
+  intro K T f c' ϖ a C n S ⟨⟨hMc, hϱ, hε₁⟩, ⟨hcha, hreal⟩⟩ hthird m hm b hb hbc
+  have hreal := hreal hthird
+  have hε : 0 < K.nb.ε := K.hε.1
+  have hkd : K.nb.Kd = B.Kd := K.hKd
+  have hL : 28 ≤ C.L := S.A.hL
+  have h𝔫 := S.minimiserSetting hMc
+  -- the geometry of the piece
+  have hg : S.A.IsPieceGeometry := S.hv.geometry
+  have hpst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
+  have hD₁ : S.D.Y₁ = S.A.Y₁ := (hg.outerStageDomains (D := S.D) hpst).1
+  obtain ⟨-, he₁, hgr⟩ := hg.outerStageCollars S.hY₁ (D := S.D) hpst
+  have hY₁ : ∃ hg, (C.grid (S.A.𝔫.toBoundaryParams.eMc + 1) hg).IsUnion S.D.Y₁ := by rw [hD₁]; exact ⟨he₁, hgr⟩
+  obtain ⟨hbs, hbW⟩ := S.mem_bondsMeeting_seq m hm b hb hbc
   -- the centre and the moves
   obtain ⟨L⟩ := OperationFamily.HasThirdField.nonempty_thirdLink (S := S) hthird
   have hcent : S.A.IsRealCentre K.nb.Kd K.nb.ε S.D S.centre := (S.hcentre S.D S.hD).1
@@ -177,6 +233,38 @@ theorem forSmall_thirdAverages [ConnectedSpace G.carrier] (B : OperationBase G) 
     rw [hl] at hq
     rw [S.third_eq (pieceParameterLine q.1 q.2) q.2]
     exact hcar (V := (S.v q.2).thirdData S.centre S.D (pieceParameterLine q.1 q.2)) (fun i hi ↦ hq i hi hi) hr
+
+/-- **The third configuration as a moved configuration** (Core, `prop:chain-membership`(iii), `eq:moved-minimiser`): along the segment it is a small move of a regular gauge field, for the sequence and the sites of the third link. -/
+theorem forSmall_thirdMoved (B : OperationBase G) {τ : ℝ} (hτ : 0 < τ) : ForSmallOperations B fun {_ _ _ _ _ _ C _} S ↦ S.HasThirdField →
+    ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ V : GField G C.size, SupportField.restrict S.sites V ∈ regularFields S.seq S.sites B.hG τ ∧ S.seq.IsMovedConfig V τ τ (S.config (y * Complex.I)) := by
+  obtain ⟨c, A, hc, hA, H⟩ := B.hKₘ.exists_isMovedConfig_labelSeqOn B.moved
+  have hA0 : 0 < A := zero_lt_one.trans_le hA
+  obtain ⟨Q₁, -⟩ : ∃ Q : OperationFamily.OuterConstants, Q.rF = 1 := ⟨⟨1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, by simp⟩, rfl⟩
+  have hϑ (K : OperationConstants G B) : 0 < K.nb.ε / 36 := div_pos K.hε.1 (by norm_num)
+  refine ((OperationFamily.forSmall_constants B 0 (lt_min hc (div_pos hτ hA0))).and (forSmall_outerCharts B Q₁ hϑ)).mono ?_
+  intro K T f c' ϖ a C n S ⟨⟨hMc, _, hε₁⟩, hcha⟩ hthird y hy
+  have hε : 0 < K.nb.ε := K.hε.1
+  have hAε : A * K.nb.ε ≤ τ := by
+    have h : K.nb.ε ≤ τ / A := hε₁.trans (min_le_right _ _)
+    rwa [le_div_iff₀ hA0, mul_comm] at h
+  have hAε' : A * (K.nb.ε / 36) ≤ τ := (mul_le_mul_of_nonneg_left (by linarith only [hε]) hA0.le).trans hAε
+  have hg : S.A.IsPieceGeometry := S.hv.geometry
+  have hpst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
+  have hD₁ : S.D.Y₁ = S.A.Y₁ := (hg.outerStageDomains (D := S.D) hpst).1
+  obtain ⟨-, he₁, hgr⟩ := hg.outerStageCollars S.hY₁ (D := S.D) hpst
+  have hY₁ : ∃ hg, (C.grid (S.A.𝔫.toBoundaryParams.eMc + 1) hg).IsUnion S.D.Y₁ := by rw [hD₁]; exact ⟨he₁, hgr⟩
+  obtain ⟨L⟩ := OperationFamily.HasThirdField.nonempty_thirdLink (S := S) hthird
+  have hcent : S.A.IsRealCentre K.nb.Kd K.nb.ε S.D S.centre := (S.hcentre S.D S.hD).1
+  have cZ₁ := hcent.centre₁
+  rw [K.hKd] at cZ₁
+  obtain ⟨Ω, hΩ⟩ : ∃ Ω : ℕ → Set (Tor (ellT S.Φ.D₀.toSeqDom.L S.Φ.D₀.toSeqDom.mT)), ∀ i, Ω i = C.toScales.toTorus (S.ℓ.Ω i) := ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨-, -, fm₁, -⟩ := hcha L Ω hΩ (C.toScales.toTorus S.pairSites₂) rfl
+  obtain ⟨hreg, hmov⟩ := H hMc (S.minimiserSetting hMc) (ℓ := S.ℓ) hY₁ (Z := S.link) hε (hε₁.trans (min_le_left _ _)) hcent.regular₁ cZ₁
+  obtain ⟨F, w, hF, h₁, h₂, h₃⟩ := hmov (V := S.data (y * Complex.I)) (η := K.nb.ε / 36) (by positivity) (by linarith only [hε]) (fm₁ y hy)
+  refine ⟨S.link.field, regularFields_mono hAε hreg, F, w, ?_, fun μ x ↦ (h₁ μ x).trans hAε', fun ν μ x ↦ (h₂ ν μ x).trans hAε', fun x ↦ (h₃ x).trans hAε'⟩
+  have e : S.config (y * Complex.I) = S.seq.centredMinimiser S.A.𝔫.toBoundaryParams.hG S.sites S.link (S.data (y * Complex.I)) := S.third_eq (pieceParameterLine S.s (y * Complex.I)) (y * Complex.I)
+  rw [e]
+  exact hF
 
 end CoreLean.WilsonLoop
 
