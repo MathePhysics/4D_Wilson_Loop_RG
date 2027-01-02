@@ -171,7 +171,8 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
           h𝒳.IsFirstOutput hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y Y₂ z Zr Z Wp Cfl Cl
             (6400 * B₈ * (C.M : ℝ) ^ p * ε) K₁ (C₂₄ * (C.M : ℝ) ^ 7 * ε) τ₀ ς B 𝔄 A h₀
               (y (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜 E B 𝔄 A.form₃))
-              (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜 E υ g B 𝔄 A.form₃) := by
+              (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜 E υ g B 𝔄 A.form₃) ∧
+          h𝒳.IsNearOneOutside hL 𝔫 ν Y Y₂ Z Cfl Cl (6400 * B₈ * (C.M : ℝ) ^ p * ε) (2 * |cg|) 𝔄 A.form₃ (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜 E υ g B 𝔄 A.form₃) := by
   obtain ⟨a, Kγ, ha, hKγ, Hγ⟩ := LocalisedSetting.exists_norm_gauge_sub_one_le (G := G) hr hG L
   refine ⟨a, ha, ?_⟩
   intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg Cβ hK hMc haK hν₀ hν₁ hδ hBd hc hfl hl
@@ -190,7 +191,7 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
     linarith
   intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp hn hD ε hε h16 h5 h14 R t z Zr Z ht hZ
     hZr χ hχ
-  obtain ⟨-, hY₃, -, hYp⟩ := hD
+  obtain ⟨-, hY₃, hYY, hYp⟩ := hD
   have hY := hY₃.subset_of_nonempty_inter
   simp only [le_min_iff] at ht h16 h5
   obtain ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, hol, H⟩ := H₁ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn hY₃ hYp ε hε
@@ -213,13 +214,7 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
   have hMp : 6400 * B₈ * (C.M : ℝ) ^ p * ε ≤ 6400 * B₈ * (C.M : ℝ) ^ 7 * ε := by
     have h₁ : (C.M : ℝ) ^ p ≤ (C.M : ℝ) ^ 7 := pow_le_pow_right₀ C.one_le_cast_M (by omega)
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₁ (by positivity)) hε.le
-  have hcgK : 2 * |cg| ≤ 32 * (1 + Cl) * (1 + Cfl + |cg|) * Real.exp (8 * L * ν.rate) := by
-    have h₁ : 1 ≤ Real.exp (8 * L * ν.rate) := Real.one_le_exp (by positivity)
-    have h₂ : 0 ≤ |cg| := abs_nonneg cg
-    have h₃ : 0 ≤ Cl * (1 + Cfl + |cg|) := by positivity
-    have h₄ : 2 * |cg| ≤ 32 * (1 + Cl) * (1 + Cfl + |cg|) := by linarith only [h₂, h₃, hCfl]
-    exact h₄.trans (le_mul_of_one_le_right (by positivity) h₁)
-  refine
+  refine ⟨
     { transform_eq_one := (H τ₀ B 𝔄 A' A hA₁ p hp).2.1.eq_one
       isFirstConfig := (H τ₀ B 𝔄 A' A hA₁ p hp).2.2
       isFirstFrame := (hA.isFirstFrame hY
@@ -228,16 +223,14 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
         (by positivity) (by positivity) hm hA.norm_le hmm (by linarith) hm₀ (by linarith) hτ₀ (by linarith) (by linarith)
           (by linarith) (by linarith) (F := Real.exp (8 * L * ν.rate))
             (by rw [h𝔫.L_eq])).mono (le_max_left _ _) hς₀ hτ₀
-      norm_sub_one_le := fun x hx hbx hxZ m₀ hxm hKm ↦ hA.norm_firstTransform_sub_one_le hY
-        (CubeGrid.enlargeSites_unionSites_subset_iff.2 subset_rfl) hCfl hCl hδ hyg hAE
-        (H τ₀ B 𝔄 A' A hA₁ p hp).2.1 (by positivity) (fun w hw ↦ (hm w hw).trans hmm) hA.norm_le (by linarith) (by linarith)
-        (hcgK.trans (le_max_left _ _)) hx hbx hxZ hxm hKm
       isFlowBase := hA.isFlowBase
       norm_gauge_sub_one_le := fun x hx ↦ ?_
       areBoxFieldsDefined := (H τ₀ B 𝔄 A' A hA₁ p hp).1
       boxPair := fun X hX hXY ↦ ?_
       boxField_eq := hA.boxField_eq
-      cutReference_eq := hcut }
+      cutReference_eq := hcut }, fun x hx hxZ hbx m₀ hxm hKm ↦ hA.norm_firstTransform_sub_one_le hY hYY hCfl hCl hδ hyg hAE
+        (H τ₀ B 𝔄 A' A hA₁ p hp).2.1 (by positivity) (fun w hw ↦ (hm w hw).trans hmm) hA.norm_le (by linarith) (by linarith)
+        le_rfl (mem_inter.2 ⟨(mem_inter.1 hx).1, mem_union_left _ (mem_inter.1 hx).2⟩) hbx (fun X hX h ↦ hxZ (Label.mem_treatedRegion.2 ⟨X, hX, h⟩)) hxm hKm⟩
   · have hmin := hK.minimiserHyp_firstSetting h𝔫 hMc h𝒳 hL Y
     rw [← hν₀, ← hν₁] at hmin
     obtain rfl := h𝔫.r_eq

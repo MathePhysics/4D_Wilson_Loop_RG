@@ -2869,6 +2869,7 @@ public import CoreLean.WilsonLoop.Core.OuterFieldHolo
 public import CoreLean.WilsonLoop.Core.OuterFieldLink
 public import CoreLean.WilsonLoop.Core.OuterFieldPair
 public import CoreLean.WilsonLoop.Core.OuterGaugeNear
+public import CoreLean.WilsonLoop.Core.OuterGaugeOutside
 public import CoreLean.WilsonLoop.Core.OuterLayerBonds
 public import CoreLean.WilsonLoop.Core.OuterNearSource
 public import CoreLean.WilsonLoop.Core.OuterOperationArgument

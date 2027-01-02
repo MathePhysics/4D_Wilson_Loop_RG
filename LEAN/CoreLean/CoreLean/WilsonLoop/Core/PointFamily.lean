@@ -75,12 +75,6 @@ structure Label.AreSmallOld.HasSecondFrame (h𝒳 : ℓ.AreSmallOld P.toOperatio
       (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).linkSource ν.rate ν.βd ((SupportField.restrict (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).X U).extend 1).toConfig 𝒜 E x ≤ sh) →
     h𝒳.IsSecondPairFrame hL 𝔫 Y₂ U v A₀ θ' y₂ B ν.βd C₄₀ t τ₀ ς s₂ sh
 
-/-- **The transformation `h` of the second link away from the components** (Core, `lem:kept-anchors`(ii)): at a point of the determining set of the first link, outside the components, `h = k₃ = g₃⁻¹` is as close to `1` as the source of the first link, with the fields `𝔄` and `H = 𝐇₃`, is small on the block of the point. -/
-def Label.AreSmallOld.IsNearOneOutside (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (ν : FlowNumbers) (Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx) (Z : ℓ.ChainCentre G) (Cfl Cl e K : ℝ) (𝔄 H : Form1 N C.size) (h : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) : Prop :=
-  ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ ℓ.linkSupport, x ∉ ℓ.treatedRegion 𝒳 → SmallFieldBlocks.bc (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).D'.toDomSeq x = x → ∀ m : ℝ,
-    (∀ w ∈ (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Y, SmallFieldBlocks.bc (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).D'.toDomSeq w = x → h𝒳.firstBound hL 𝔫 ν Y Z Cfl Cl e 𝔄 H w ≤ m) →
-    K * m ≤ 1 → h x ∈ G.complexified ∧ ‖(h x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ K * m
-
 /-- The data of the third link at the domains `D` and the parameters `s`, over the centre `Z` (Core, `def:chain-pair`(ii)). -/
 abbrev Label.TermPieceChain.TermPiecePoint.thirdData {A : TermPieceChain ℓ G P 𝒳} (u : A.TermPiecePoint) (Z : ℓ.ChainCentre G) (D : ℓ.ChainDomains) (s : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) : ComplexData N C.toScales :=
   ℓ.toDomainSeq.linkData (Z.pairLabelData P.toOperationParams 𝒳 (u.outerPieceArguments D s) D.Y₁) (u.outerPieceArguments D s).form₁
@@ -180,7 +174,7 @@ structure StepFrame.IsPointFamily (Φ : StepFrame C G) (A : TermPieceChain ℓ G
       (∀ b ∈ bondsIn 𝔖.X, AnalyticAt ℂ (fun z ↦ y₂ z b.1 b.2) (y * Complex.I) ∧ AnalyticAt ℂ (fun z ↦ 𝔄 z b.1 b.2) (y * Complex.I)) ∧ (∀ x ∈ 𝔖.Y, AnalyticAt ℂ (fun z ↦ (k₂ z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I))) ∧
     (∀ y ∈ Set.Icc (-1 : ℝ) 1, A.h𝒳.HasProfile A.hL A.𝔫 ν.βd D.Y₃ D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f) Φ.ρ.ρ₀ cb (𝔄 (y * Complex.I)) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))) (J (y * Complex.I)) χ₂ (𝒜 (y * Complex.I)) ∧
       A.h𝒳.HasSecondFrame A.hL A.𝔫 ν D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f).base m.C₄₀ t τ₀ ς v₀ A₀ (B (y * Complex.I)) (𝒜 (y * Complex.I)) (E (y * Complex.I)) (y₂ (y * Complex.I)) (h (y * Complex.I)) ∧
-      A.h𝒳.IsNearOneOutside A.hL A.𝔫 ν D.Y₃ D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f) m.Cfl m.Cl e₃ m.C₄₀ (𝔄 (y * Complex.I)) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₃ (h (y * Complex.I)) ∧
+      A.h𝒳.IsNearOneOutside A.hL A.𝔫 ν D.Y₃ D.Y₂ (A.centre.chainOf 𝒳 (v Complex.I).f) m.Cfl m.Cl e₃ (2 * m.cg) (𝔄 (y * Complex.I)) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₃ (h (y * Complex.I)) ∧
       ∀ x ∈ siteNbhd D.Y₁ (9 * (C.L ^ A.𝔫.toBoundaryParams.eMc * C.L ^ n)), x ∈ siteNbhd D.Y₁ᶜ (9 * (C.L ^ A.𝔫.toBoundaryParams.eMc * C.L ^ n)) → ∀ μ, Ad (k₂ (y * Complex.I) x)⁻¹ (((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₁ μ x) = Ad (((v (y * Complex.I)).pieceFrames D (pieceParameterLine s (y * Complex.I))).second.gauge x)⁻¹ (((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₁ μ x)) ∧
     (∀ᶠ x : ℝ in 𝓝 0, Q x ∧ (∀ b ∈ bondsIn 𝔖.X, (J x).config b.1 b.2 ∈ G.carrier ∧ y₂ x b.1 b.2 ∈ G.lie ∧ 𝔄 x b.1 b.2 ∈ G.lie) ∧ ∀ y ∈ 𝔖.Y, k₂ x y ∈ G.carrier) ∧
     -- the same maps at the real centre: the pair of the gauge field with its own current, and vanishing forms (Core, `lem:third-exists`)

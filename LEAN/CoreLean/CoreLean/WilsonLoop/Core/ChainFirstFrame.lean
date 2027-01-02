@@ -448,6 +448,12 @@ theorem IsFirstArgument.norm_firstTransform_sub_one_le (hY : Cubes.IsUnionOfComp
   have h₁ : K * m * (K * m / 2) ≤ 1 * (K * m / 2) := mul_le_mul_of_nonneg_right hKm hq₀
   linarith only [h₁]
 
+/-- **The transformation `h` of the second link away from the components** (Core, `lem:kept-anchors`(ii)): at a point of the determining set of the first link, outside the components, `h = k₃ = g₃⁻¹` is as close to `1` as the source of the first link, with the fields `𝔄` and `H = 𝐇₃`, is small on the block of the point. -/
+def IsNearOneOutside (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (ν : FlowNumbers) (Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx) (Z : ℓ.ChainCentre G) (Cfl Cl e K : ℝ) (𝔄 H : Form1 N C.size) (h : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) : Prop :=
+  ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ ℓ.linkSupport, x ∉ ℓ.treatedRegion 𝒳 → SmallFieldBlocks.bc (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).D'.toDomSeq x = x → ∀ m : ℝ,
+    (∀ w ∈ (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).Y, SmallFieldBlocks.bc (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).D'.toDomSeq w = x → h𝒳.firstBound hL 𝔫 ν Y Z Cfl Cl e 𝔄 H w ≤ m) →
+    K * m ≤ 1 → h x ∈ G.complexified ∧ ‖(h x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ K * m
+
 end Label.AreSmallOld
 
 end CoreLean.WilsonLoop

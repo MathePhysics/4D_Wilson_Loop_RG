@@ -524,9 +524,9 @@ theorem MinimiserConstants.exists_isRealMinimiser_and_isFirstConfigNearBoxes (hr
       ((h𝒳 X hX).isActive.one_le_oldOrder.trans (P.oldOrder_le n)) hD ε hε h16 h5.1.1 h14' R t 𝒵.box
         Zr (𝒵.chainAt (f X)) (by linarith) hZ
           (harg.numbers.bound_mul_radius_reference_le.trans (min_le_left _ _)) χ hχ
-  have hF := H τ₀ ς B 𝔄 A' _ hA₁ (fun X' hX' _ b hb ↦
+  have hF := (H τ₀ ς B 𝔄 A' _ hA₁ (fun X' hX' _ b hb ↦
     Label.AreSmallOld.cutReference_pairArguments hX' hb) m hm₀ hm (by linarith) (by linarith) 7
-      (.inl rfl)
+      (.inl rfl)).1
   -- the first configuration is a real minimiser
   have h₃ : (C.pi n ℓ.ord_le).enlargeSites 1 (ℓ.bodyDomain X 2) = ℓ.bodyDomain X 3 :=
     Label.enlargeSites_bodyDomain (k := 2) (l := 1)

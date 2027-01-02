@@ -76,7 +76,7 @@ structure SecondLink (S : OperationFamily G K T f c ϖ a C n) where
   /-- The second configuration near the old region. -/
   frame : ∀ y ∈ Set.Icc (-1 : ℝ) 1, S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν S.D.Y₂ S.centre.base K.m.C₄₀ S.t₀ S.τ₀ S.ς v₀ A₀ (Bf (y * Complex.I)) (𝒜 (y * Complex.I)) (E (y * Complex.I)) (y₂ (y * Complex.I)) (h (y * Complex.I))
   /-- Outside the components the transformation `h` is close to `1` (Core, `lem:kept-anchors`(ii)). -/
-  near_one : ∀ y ∈ Set.Icc (-1 : ℝ) 1, S.A.h𝒳.IsNearOneOutside S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre K.m.Cfl K.m.Cl S.e₃ K.m.C₄₀ (𝔄 (y * Complex.I)) (S.args (y * Complex.I)).form₃ (h (y * Complex.I))
+  near_one : ∀ y ∈ Set.Icc (-1 : ℝ) 1, S.A.h𝒳.IsNearOneOutside S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre K.m.Cfl K.m.Cl S.e₃ (2 * K.m.cg) (𝔄 (y * Complex.I)) (S.args (y * Complex.I)).form₃ (h (y * Complex.I))
   /-- Near the boundary of `Y₁` the transformation of the second frame is `k₂` where the third field is not zero. -/
   frame_gauge : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ siteNbhd S.D.Y₁ (9 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)), x ∈ siteNbhd S.D.Y₁ᶜ (9 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)) → ∀ μ, Ad (k₂ (y * Complex.I) x)⁻¹ ((S.args (y * Complex.I)).form₁ μ x) = Ad (((S.v (y * Complex.I)).pieceFrames S.D (pieceParameterLine S.s (y * Complex.I))).second.gauge x)⁻¹ ((S.args (y * Complex.I)).form₁ μ x)
   /-- The values at the real centre. -/

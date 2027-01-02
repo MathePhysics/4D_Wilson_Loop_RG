@@ -329,7 +329,8 @@ theorem exists_isSecondConfig_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (hG
             h𝒳.IsFirstOutput hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y Y₂ z Zr Z Wp Cfl Cl
               (6400 * B₈ * (C.M : ℝ) ^ p * ε) K₁ (C₂₄ * (C.M : ℝ) ^ 7 * ε) τ₀ ς B 𝔄 A h₀
                 (y₁ (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜₁ E₁ B 𝔄 A.form₃))
-                (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜₁ E₁ υ₁ g₁ B 𝔄 A.form₃)) ∧
+                (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜₁ E₁ υ₁ g₁ B 𝔄 A.form₃) ∧
+            h𝒳.IsNearOneOutside hL 𝔫 ν Y Y₂ Z Cfl Cl (6400 * B₈ * (C.M : ℝ) ^ p * ε) (2 * |cg|) 𝔄 A.form₃ (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜₁ E₁ υ₁ g₁ B 𝔄 A.form₃)) ∧
           ∀ (τ₀ ς : ℝ) (B : FlowBase N C.toScales) (g₀ : Site C.size → GLN)
             (𝔄 A' y₃ : Form1 N C.size) (k₃ : Site C.size → GLN) (A : ℓ.ChainArguments N),
           y₃ = y₁ (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜₁ E₁ B 𝔄 A.form₃) →
@@ -444,8 +445,8 @@ theorem exists_isSecondConfig_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (hG
     have hτ₀ := hA.nonneg
     have hς₀ : 0 ≤ ς := by linarith
     have hςM : ς ≤ C.M * ς := le_mul_of_one_le_left hς₀ hM
-    exact ⟨hτ₀, hς₀, hςM, by linarith, H₁ τ₀ ς B 𝔄 A' A (hA.mono le_rfl hle₁) hA₂.cutReference_eq m₃
-      hm₀ hm₃ (by linarith) (by linarith)⟩
+    exact ⟨hτ₀, hς₀, hςM, by linarith, fun p hp ↦ (H₁ τ₀ ς B 𝔄 A' A (hA.mono le_rfl hle₁) hA₂.cutReference_eq m₃
+      hm₀ hm₃ (by linarith) (by linarith) p hp).1⟩
   refine ⟨y₁, g₁, 𝒜₁, E₁, υ₁, y₂, g₂, 𝒜₂, E₂, υ₂, h₀, v, A₀, θ, hyg₁, hAE₁, hol₁.mono fun _ _ _ h ↦
     h.mono le_rfl hle₁, hyg₂, hAE₂, hv, hθ, Label.AreSmallOld.isSecondConfigMap h1 hn hYc₂ hY₂ hYY
       hθ hv.gauge_mem hyg₂ hAE₂ hol₁ ?_, fun τ₀ ς B 𝔄 A' A hA hV m hm hm' hle hς ↦
@@ -473,9 +474,9 @@ theorem exists_isSecondConfig_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (hG
   have hF := hF p hp
   obtain ⟨hm, hA'⟩ := H₅ hCL h𝔫.r_eq ht₀ ht.2.1.1 hτ₀ hε.le hδ hZ hA hA₂.unitNorm_form_le
     (ϑ₂ := ϑ₁) (by linarith) hle₂
-  have hF' := H₁ τ₀ (2 * ς) _ _ 0 Z.arguments hA'
+  have hF' := (H₁ τ₀ (2 * ς) _ _ 0 Z.arguments hA'
     (fun X hX hXY b hb ↦ (hZ₂.cutReference_eq X hX hXY b hb).trans ?_) τ₀ hτ₀ hm (by linarith)
-      (by linarith) 7 (.inl rfl)
+      (by linarith) 7 (.inl rfl)).1
   · -- the numbers
     have hcen := H₄ hCL hmT h𝔫.r_eq h1 hn hD hmin ha₀ hBd' hsm₄
       hZ hZ₂ hF' hv hθ hϑ₀ ht₀ hτ₀ htΛ (by linarith) (by linarith) (by linarith)

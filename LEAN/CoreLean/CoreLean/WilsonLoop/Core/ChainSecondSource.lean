@@ -110,9 +110,6 @@ structure IsFirstOutput (Wp : Finset (Site C.size)) (Cfl Cl e K ϑ τ₀ ς : �
     (ℓ.treatedBox P.toOperationParams X), h₀ X y = 1
   isFirstConfig : h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl e B 𝔄 A y₃ k₃
   isFirstFrame : h𝒳.IsFirstFrame hL 𝔫 ν Y (Cubes.shrink 1 Y) Z K τ₀ ς B h₀ y₃ k₃
-  /-- At the points of the determining set outside the components `k₃` is as close to `1` as the source of the link on the block is small (Core, `lem:kept-anchors`(ii)). -/
-  norm_sub_one_le : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y) ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳), bc (𝔖₃).D'.toDomSeq x = x → (∀ X ∈ 𝒳, x ∉ (C.pi n ℓ.ord_le).unionSites X) →
-    ∀ m : ℝ, (∀ w ∈ (𝔖₃).Y, bc (𝔖₃).D'.toDomSeq w = x → h𝒳.firstBound hL 𝔫 ν Y Z Cfl Cl e 𝔄 A.form₃ w ≤ m) → K * m ≤ 1 → k₃ x ∈ G.complexified ∧ ‖(k₃ x : Mat) - 1‖ ≤ K * m
   isFlowBase : (𝔖₃).IsFlowBase 𝔫.cubeTest.hG ν (SupportField.restrict _ Z.base) Zr τ₀ B
   norm_gauge_sub_one_le : ∀ x ∈ (𝔖₃).Y, ‖(B.gauge x : Mat) - 1‖ ≤ K * ς
   areBoxFieldsDefined : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z A.config

@@ -121,6 +121,12 @@ structure IsLinkMaps (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentF
     ∀ m₃, 0 ≤ m₃ → S.A.h𝒳.IsSourceBound S.A.hL S.A.𝔫 K.ν D.Y₃ (S.A.centre.chainOf S.ξ.treated fc) 𝔄 A.form₃ m₃ → τ₀ + m₃ + 32000 * K.B₈ * (C.M : ℝ) ^ 7 * ε ≤ ς → ς ≤ ν.ϑ₁ →
     S.A.h𝒳.IsFirstOutput S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₃ D.Y₂ S.A.centre.box m.Zr (S.A.centre.chainOf S.ξ.treated fc) S.t.1.label.linkSupport K.m.Cfl K.m.Cl (6400 * K.B₈ * (C.M : ℝ) ^ 7 * ε) ν.K₁ (ν.C₂₄ * (C.M : ℝ) ^ 7 * ε) τ₀ ς B₀ 𝔄 A m.h₀
       (m.firstForm B₀ 𝔄 A.form₃) (m.firstGauge D B₀ 𝔄 A.form₃)
+  /-- Outside the components the transformation of the first link is close to `1`, with a constant which does not depend on the block size (Core, `lem:kept-anchors`(ii)). -/
+  firstNear : ∀ (τ₀ ς : ℝ) (B₀ : FlowBase N C.toScales) (𝔄 A' : Form1 N C.size) (A : S.t.1.label.ChainArguments N),
+    S.A.h𝒳.IsFirstArgument S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₃ S.A.centre.box m.Zr (S.A.centre.chainOf S.ξ.treated fc) B.hr K.c₉ K.B₈ (B.Kd.trivialRadius B.Kₘ.a₁v) B.Kd.B₆ ν.C₃ t τ₀ ε ν.ϑ₁ B₀ 𝔄 A' A →
+    (∀ X ∈ S.ξ.treated, X ⊆ D.Y₂ → ∀ b ∈ S.t.1.label.treatedBoxBonds (S.op n) X, A.cutReference n b.1 b.2 = S.t.1.label.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages A.config n) n b.1 b.2) →
+    ∀ m₃, 0 ≤ m₃ → S.A.h𝒳.IsSourceBound S.A.hL S.A.𝔫 K.ν D.Y₃ (S.A.centre.chainOf S.ξ.treated fc) 𝔄 A.form₃ m₃ → τ₀ + m₃ + 32000 * K.B₈ * (C.M : ℝ) ^ 7 * ε ≤ ς → ς ≤ ν.ϑ₁ →
+    S.A.h𝒳.IsNearOneOutside S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) K.m.Cfl K.m.Cl (6400 * K.B₈ * (C.M : ℝ) ^ 7 * ε) (2 * |K.m.cg|) 𝔄 A.form₃ (m.firstGauge D B₀ 𝔄 A.form₃)
   /-- The conclusions of the second link at an argument. -/
   secondOutput : ∀ (τ₀ ς : ℝ) (B₀ : FlowBase N C.toScales) (g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (𝔄 A' : Form1 N C.size) (A : S.t.1.label.ChainArguments N),
     S.A.h𝒳.IsFirstArgument S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₃ S.A.centre.box m.Zr (S.A.centre.chainOf S.ξ.treated fc) B.hr K.c₉ K.B₈ (B.Kd.trivialRadius B.Kₘ.a₁v) B.Kd.B₆ ν.C₃ t τ₀ ε ν.ϑ₁ B₀ 𝔄 A' A →
@@ -220,7 +226,8 @@ theorem OperationConstants.exists_linkMaps [ConnectedSpace G.carrier] (K' : Oper
     hole := h₇
     firstMap := h₃
     secondMap := h₈
-    firstOutput := fun τ₀ ς B₀ 𝔄 A' A h hV m₃ hm₃ hm hς hς' ↦ h₉ τ₀ ς B₀ 𝔄 A' A h hV m₃ hm₃ hm hς hς' 7 (.inl rfl)
+    firstOutput := fun τ₀ ς B₀ 𝔄 A' A h hV m₃ hm₃ hm hς hς' ↦ (h₉ τ₀ ς B₀ 𝔄 A' A h hV m₃ hm₃ hm hς hς' 7 (.inl rfl)).1
+    firstNear := fun τ₀ ς B₀ 𝔄 A' A h hV m₃ hm₃ hm hς hς' ↦ (h₉ τ₀ ς B₀ 𝔄 A' A h hV m₃ hm₃ hm hς hς' 7 (.inl rfl)).2
     secondOutput := fun τ₀ ς B₀ g 𝔄 A' A h h' hς ↦ h₁₀ τ₀ ς B₀ g 𝔄 A' _ _ A rfl rfl h h' hς 7 (.inl rfl) _ _ rfl rfl }⟩
 
 /-- **The maps of the first two links exist for small couplings** (Core, `prop:first-configuration`, `prop:second-configuration`, `prop:membership-operation`): there are numbers, which depend on the constants before the block size `M` only, such that for the numbers `C_bρ_{1,n}` of the gauge field of an argument, and for all centres of the first two links with the constants `t ≤ ϑ₁` and `t_Λ`, the links have maps with the properties of the two propositions. -/
