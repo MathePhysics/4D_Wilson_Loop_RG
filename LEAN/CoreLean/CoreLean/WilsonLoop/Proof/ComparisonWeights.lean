@@ -18,6 +18,8 @@ numerical hypotheses of `uniform_comparison_weights`.
 
 * `IsCouplingSlope G K c gbar`: the properties of the couplings used in the sums.
 * `comparisonWeight Λ t w G i`: the weight `m_i`.
+* `HasSecondComparisonBounds` records the bounds on the weights `u` and the individual errors
+  `zpol` used in the backward sum. `HasForwardComparisonBounds.secondBounds` extracts them.
 * `HasForwardComparisonBounds`: the bounds on the kernel, the coefficients and the individual
   errors of the forward comparison.
 
@@ -27,6 +29,8 @@ numerical hypotheses of `uniform_comparison_weights`.
   `IsCouplingSlope`, with the slope `b_*` of the class of tubes.
 * `IsCouplingSlope.sum_Ioc_le`, `IsCouplingSlope.exists_sum_rpow_le`,
   `IsCouplingSlope.sum_rpow_lt_le`: sums of powers of the couplings.
+* `HasSecondComparisonBounds.sum_lt_le` and `HasSecondComparisonBounds.sum_second_le` bound
+  the contribution below `J` and the sum of the weights from `J` on in `eq:coupling-backward`.
 * `IsCouplingSlope.sum_kernel_mul_comparisonWeight_le`,
   `IsCouplingSlope.sq_mul_sum_comparisonWeight_le`: the forward and the backward sum of the
   weights, with the constants `B_p` and `B_g` of the source.
@@ -125,13 +129,16 @@ theorem sum_Ioc_mul_pow_le (ht : 0 < t) (ht₁ : t < 1) (n K : ℕ) :
 namespace IsCouplingSlope
 
 /-- The positive lower slope in Supplement `lem:young-constants` may be decreased. -/
-theorem mono_slope (h : IsCouplingSlope G K c gbar) {c' : ℝ}
+theorem of_slope_le (h : IsCouplingSlope G K c gbar) {c' : ℝ}
     (hc' : 0 < c') (hle : c' ≤ c) : IsCouplingSlope G K c' gbar :=
   { h with
     slope_pos := hc'
     slope_le := fun i hi ↦
       (mul_le_mul_of_nonneg_right hle (sub_nonneg.mpr (Nat.cast_le.mpr hi))).trans
         (h.slope_le i hi) }
+
+@[deprecated (since := "2027-01-01")]
+alias mono_slope := of_slope_le
 
 /-- `ĝ_i² c (K - i) ≤ 1`. -/
 theorem sq_mul_le_one (h : IsCouplingSlope G K c gbar) {i : ℕ} (hi : i ≤ K) :
@@ -347,6 +354,77 @@ theorem mul_le_comparisonWeight (hΛ : 0 ≤ Λ) (ht : 0 ≤ t) (i : ℕ) :
     G i * w ≤ comparisonWeight Λ t w G i :=
   le_add_of_nonneg_left (by positivity)
 
+/-- The individual bounds for the second family used in Supplement `eq:coupling-backward`.
+They are assumed here (expected from `sec:family-comparison`). The sequence `zpol` is the
+error on the fixed polynomial tests, set to `2 ĝ_j^a` below `J` in the source. -/
+structure HasSecondComparisonBounds (G : ℕ → ℝ) (J K : ℕ) (a Cu Cz : ℝ)
+    (u zpol : ℕ → ℝ) : Prop where
+  /-- The weights of the second family are nonnegative through order `K`. -/
+  second_nonneg : ∀ j ≤ K, 0 ≤ u j
+  /-- The weights are at most `Cu ĝ_j^a` through order `K`. -/
+  second_le : ∀ j ≤ K, u j ≤ Cu * G j ^ a
+  /-- The individual errors below `J` are nonnegative. -/
+  zpol_nonneg : ∀ j < J, 0 ≤ zpol j
+  /-- The individual errors below `J` are at most `Cz ĝ_j^a`. -/
+  zpol_le : ∀ j < J, zpol j ≤ Cz * G j ^ a
+
+namespace HasSecondComparisonBounds
+
+variable {J : ℕ} {a Cu Cz : ℝ} {u z : ℕ → ℝ}
+
+/-- A factor of the second family can be moved into its weights `u_i`: with it, the constant `C_δ`
+of Supplement `eq:affine-two-runs` for the second family does not enter the constant of the first
+one, which `eq:coupling-smallness` makes small. -/
+theorem const_mul (hX : HasSecondComparisonBounds G J K a Cu Cz u z) {C : ℝ} (hC : 0 ≤ C) :
+    HasSecondComparisonBounds G J K a (C * Cu) Cz (fun i ↦ C * u i) z where
+  second_nonneg j hj := mul_nonneg hC (hX.second_nonneg j hj)
+  second_le j hj := (mul_le_mul_of_nonneg_left (hX.second_le j hj) hC).trans_eq (by ring)
+  zpol_nonneg := hX.zpol_nonneg
+  zpol_le := hX.zpol_le
+
+/-- In Supplement `lem:young-constants`, the orders below `J` contribute at most
+`Cu Cz (2 / c)^a w` to the second sum of `eq:coupling-backward`. -/
+theorem sum_lt_le (hX : HasSecondComparisonBounds G J K a Cu Cz u z)
+    (h : IsCouplingSlope G K c gbar) (hJ : 2 * J ≤ K) (ha : 0 ≤ a) (hw : (K : ℝ) ^ (1 - a) ≤ w)
+    (hCu : 0 ≤ Cu) (hCz : 0 ≤ Cz) (n : ℕ) :
+    ∑ j ∈ Ioc n K with j < J, u j * z j ≤ Cu * Cz * (2 / c) ^ a * w := by
+  have hc := h.slope_pos
+  have hJK {j : ℕ} (hj : j ∈ range J) : j < J ∧ j ≤ K := by
+    have := mem_range.1 hj
+    omega
+  calc _ ≤ ∑ j ∈ range J, u j * z j :=
+        sum_le_sum_of_subset_of_nonneg (fun j hj ↦ mem_range.2 (mem_filter.1 hj).2)
+          fun j hj _ ↦ mul_nonneg (hX.second_nonneg j (hJK hj).2) (hX.zpol_nonneg j (hJK hj).1)
+    _ ≤ ∑ j ∈ range J, Cu * Cz * G j ^ (2 * a) := by
+        refine sum_le_sum fun j hj ↦ ?_
+        have hG := h.pos j (hJK hj).2
+        calc _ ≤ Cu * G j ^ a * (Cz * G j ^ a) := mul_le_mul (hX.second_le j (hJK hj).2)
+              (hX.zpol_le j (hJK hj).1) (hX.zpol_nonneg j (hJK hj).1) (by positivity)
+          _ = _ := by rw [two_mul, Real.rpow_add hG]; ring
+    _ ≤ Cu * Cz * ((2 / c) ^ a * (K : ℝ) ^ (1 - a)) := by
+        rw [← mul_sum]
+        gcongr
+        exact h.sum_rpow_lt_le hJ ha
+    _ ≤ Cu * Cz * ((2 / c) ^ a * w) := by gcongr
+    _ = _ := by ring
+
+/-- From order `J` on, the sum of the second-family weights after `n` is bounded by
+`Cu` times a bound for the sum of the powers `ĝ_j^a`, as in Supplement `lem:young-constants`. -/
+theorem sum_second_le (hX : HasSecondComparisonBounds G J K a Cu Cz u z)
+    {B : ℝ} (hCu : 0 ≤ Cu) (hB : ∑ j ∈ range (K + 1), G j ^ a ≤ B) (n : ℕ) :
+    ∑ j ∈ Ioc n K with J ≤ j, u j ≤ Cu * B := by
+  have hjK {j : ℕ} (hj : j ∈ range (K + 1)) : j ≤ K := Nat.le_of_lt_succ (mem_range.1 hj)
+  calc _ ≤ ∑ j ∈ range (K + 1), u j :=
+        sum_le_sum_of_subset_of_nonneg
+          (fun j hj ↦ mem_range.2 (Nat.lt_succ_of_le (mem_Ioc.1 (mem_filter.1 hj).1).2))
+          fun j hj _ ↦ hX.second_nonneg j (hjK hj)
+    _ ≤ ∑ j ∈ range (K + 1), Cu * G j ^ a := sum_le_sum fun j hj ↦ hX.second_le j (hjK hj)
+    _ ≤ Cu * B := by
+        rw [← mul_sum]
+        gcongr
+
+end HasSecondComparisonBounds
+
 /-- The bounds on the sequences of the forward comparison of two runs, in the form used by
 Supplement `lem:young-constants` with the couplings `G i = ĝ_i` and the weights
 `comparisonWeight Λ t w G`.
@@ -381,6 +459,15 @@ namespace HasForwardComparisonBounds
 
 variable {J : ℕ} {a Bp ag Cu Cz Cf Cδ E₀ B : ℝ} {P : ℕ → ℕ → ℝ} {g u zpol f : ℕ → ℝ}
 
+/-- The four individual bounds used in Supplement `eq:coupling-backward` follow from the
+bounds assumed for the forward comparison. -/
+theorem secondBounds (h : HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P g u zpol f) :
+    HasSecondComparisonBounds G J K a Cu Cz u zpol where
+  second_nonneg := h.second_nonneg
+  second_le := h.second_le
+  zpol_nonneg := h.zpol_nonneg
+  zpol_le := h.zpol_le
+
 /-- The hypothesis `hrow` of `uniform_comparison_weights`: the forward and the backward sum of the
 weights, under the smallness condition Supplement `eq:coupling-smallness`. -/
 theorem row_le (hX : HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P g u zpol f)
@@ -406,30 +493,13 @@ theorem row_le (hX : HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P 
           (h.sq_mul_sum_comparisonWeight_le hΛ.le ht ht₁ hw hn) (by positivity)
   linarith [mul_le_mul_of_nonneg_right hsmall (hm _ hn).le]
 
-/-- The second family below `J` contributes `O(K^(1 - a))` to the backward sum, hence `O(w)`. -/
+/-- The part of Supplement `eq:coupling-backward` from the second family below `J` is
+`O(w)` under the forward comparison bounds. -/
 theorem sum_lt_le (hX : HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P g u zpol f)
     (h : IsCouplingSlope G K c gbar) (hJ : 2 * J ≤ K) (ha : 0 ≤ a) (hw : (K : ℝ) ^ (1 - a) ≤ w)
     (hCu : 0 ≤ Cu) (hCz : 0 ≤ Cz) (n : ℕ) :
-    ∑ j ∈ Ioc n K with j < J, u j * zpol j ≤ Cu * Cz * (2 / c) ^ a * w := by
-  have hc := h.slope_pos
-  have hJK {j : ℕ} (hj : j ∈ range J) : j < J ∧ j ≤ K := by
-    have := mem_range.1 hj
-    omega
-  calc _ ≤ ∑ j ∈ range J, u j * zpol j :=
-        sum_le_sum_of_subset_of_nonneg (fun j hj ↦ mem_range.2 (mem_filter.1 hj).2)
-          fun j hj _ ↦ mul_nonneg (hX.second_nonneg j (hJK hj).2) (hX.zpol_nonneg j (hJK hj).1)
-    _ ≤ ∑ j ∈ range J, Cu * Cz * G j ^ (2 * a) := by
-        refine sum_le_sum fun j hj ↦ ?_
-        have hG := h.pos j (hJK hj).2
-        calc _ ≤ Cu * G j ^ a * (Cz * G j ^ a) := mul_le_mul (hX.second_le j (hJK hj).2)
-              (hX.zpol_le j (hJK hj).1) (hX.zpol_nonneg j (hJK hj).1) (by positivity)
-          _ = _ := by rw [two_mul, Real.rpow_add hG]; ring
-    _ ≤ Cu * Cz * ((2 / c) ^ a * (K : ℝ) ^ (1 - a)) := by
-        rw [← mul_sum]
-        gcongr
-        exact h.sum_rpow_lt_le hJ ha
-    _ ≤ Cu * Cz * ((2 / c) ^ a * w) := by gcongr
-    _ = _ := by ring
+    ∑ j ∈ Ioc n K with j < J, u j * zpol j ≤ Cu * Cz * (2 / c) ^ a * w :=
+  hX.secondBounds.sum_lt_le h hJ ha hw hCu hCz n
 
 /-- The hypothesis `hold` of `uniform_comparison_weights`: the contribution of the orders below `J`
 and the additive errors. -/
@@ -460,16 +530,8 @@ theorem old_le (hX : HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P 
 powers `ĝ_j^a` in the proof of Supplement `lem:young-constants`. -/
 theorem sum_second_le (hX : HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P g u zpol f)
     (hCu : 0 ≤ Cu) (hB : ∑ j ∈ range (K + 1), G j ^ a ≤ B) (n : ℕ) :
-    ∑ j ∈ Ioc n K with J ≤ j, u j ≤ Cu * B := by
-  have hjK {j : ℕ} (hj : j ∈ range (K + 1)) : j ≤ K := Nat.le_of_lt_succ (mem_range.1 hj)
-  calc _ ≤ ∑ j ∈ range (K + 1), u j :=
-        sum_le_sum_of_subset_of_nonneg
-          (fun j hj ↦ mem_range.2 (Nat.lt_succ_of_le (mem_Ioc.1 (mem_filter.1 hj).1).2))
-          fun j hj _ ↦ hX.second_nonneg j (hjK hj)
-    _ ≤ ∑ j ∈ range (K + 1), Cu * G j ^ a := sum_le_sum fun j hj ↦ hX.second_le j (hjK hj)
-    _ ≤ Cu * B := by
-        rw [← mul_sum]
-        gcongr
+    ∑ j ∈ Ioc n K with J ≤ j, u j ≤ Cu * B :=
+  hX.secondBounds.sum_second_le hCu hB n
 
 /-- The hypothesis `hlate` of `uniform_comparison_weights`: the contribution of the orders from `J`
 on, per unit of the trial bound. One factor `ĝ_n` gives the small factor `gbar`. -/

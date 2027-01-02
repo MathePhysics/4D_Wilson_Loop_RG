@@ -48,12 +48,6 @@ namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-- The connectedness of the gauge group assumed in a step world, in the form used for
-Supplement `lem:free-field-pairs` and `lem:cell-identity`(iii). -/
-theorem StepWorld.connectedSpace {C : CubeSystem} {Φ : StepFrame C G} (𝒲 : StepWorld Φ) :
-    ConnectedSpace G.carrier :=
-  isConnected_iff_connectedSpace.1 𝒲.connected
-
 namespace ParameterConstants.TubeSetting.HistoryRun
 
 open RetainedSmallField Lattices

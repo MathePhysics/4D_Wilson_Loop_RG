@@ -136,8 +136,8 @@ theorem layerPlaquettesLE_of_isTestedOperationField {S : PC.TubeSetting}
   obtain ⟨i, rfl⟩ := ht
   exact layerPlaquettesLE_of_chainNewMember_fresh hR hop hP hx hn hnum ⟨i, rfl⟩ hy hρ
     hVn.eqOffTreatedBoxes hVn.operationTestsPass (CoreTerm.labelTest_newData_ne_zero hρ
-      (Density.hasAveragedData_term_mulFactor_stepOpt
-        (S.hasAveragedData_historyDensity 𝔇 β x n hn.le) _ _ i)
+      (𝔇.hasAveragedData_term_fresh (f := S.historyForm 𝔇 β x n hn.le) (hk := hn)
+        (S.hasAveragedData_historyDensity 𝔇 β x n hn.le) (historyCoeff β x n) i)
       (S.hasHistorySupport_fresh_historyDensity 𝔇 β x hR hop hx hn hnum i)
       ((Density.hasBoxTests_term_stepOpt _ _ i).mulFactor _) (left_ne_zero_of_mul hy')
       hVn.eqOffTreatedBoxes hVn.componentTest_ne_zero _) hU
@@ -190,8 +190,8 @@ theorem exists_hasWilsonTailTerms {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
   have hbox : ((S.historyFresh 𝔇 β x hn).term i).HasBoxTests 𝔇.c
       (𝔇.op (n + 1)).toOperationParams := (Density.hasBoxTests_term_stepOpt _ _ i).mulFactor _
   have havg : ((S.historyFresh 𝔇 β x hn).term i).HasAveragedData 𝔇.c.cubeTest.hr :=
-    Density.hasAveragedData_term_mulFactor_stepOpt
-      (S.hasAveragedData_historyDensity 𝔇 β x n hn.le) _ _ i
+    𝔇.hasAveragedData_term_fresh (f := S.historyForm 𝔇 β x n hn.le) (hk := hn)
+      (S.hasAveragedData_historyDensity 𝔇 β x n hn.le) (historyCoeff β x n) i
   have hε : 2 * (𝔇.op (n + 1)).aStar ≤ C₀ * (𝔇.op (n + 1)).aStar :=
     mul_le_mul_of_nonneg_right (by linarith) ha.le
   have hsmall := (hN.isChainDataNumbers (n + 1) hn hle hle le_rfl).isSmall
@@ -300,8 +300,8 @@ theorem HasWilsonPartTerms.exists_hasWilsonTailAtComponents_smul
   refine ⟨z, v, W₀, ε, ε', hε, hε', h _ ?_⟩
   obtain ⟨i, rfl⟩ := ht
   exact DensityTerm.ComponentForm.ROperationData.isTestedOperationField_smul rfl hρ hD
-    (Density.hasAveragedData_term_mulFactor_stepOpt
-      (S.hasAveragedData_historyDensity 𝔇 β x n hn.le) _ _ i) hy hb
+    (𝔇.hasAveragedData_term_fresh (f := S.historyForm 𝔇 β x n hn.le) (hk := hn)
+      (S.hasAveragedData_historyDensity 𝔇 β x n hn.le) (historyCoeff β x n) i) hy hb
 
 end Combined
 
@@ -485,11 +485,14 @@ of the block size `M` for these runs, with the rate `δ`.  The runs have numbers
 given constants `c₀ > 0` and `A > 0`, functions of the log radius, where `A` can depend on the
 numbers of `thm:background-field`.
 
+The run data have room in the stages of the operation (`RunFamily.IsWLRun`), which needs `𝔤 ≠ 0`.
+
 The block size of `P` is not among the arguments of `Mmin`, so it can be chosen beyond `Mmin`
 (`ZeroCouplingSetting.eventually_le_blockExp`); `eventually_exists_hasWilsonTailRuns` makes all the
 choices together. -/
 theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGroup N)
-    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (L : ℕ) {c₀ : ℝ → ℝ}
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    [Nontrivial (GaugeGroup.LieSpace G.lieInput_of_compactSpace)] (L : ℕ) {c₀ : ℝ → ℝ}
     {A₀ : ℝ → BackgroundFieldNumbers → ℝ} (hc₀ : ∀ r, G.IsLogRadius r → 0 < c₀ r)
     (hA₀ : ∀ r, G.IsLogRadius r → ∀ Kd, 0 < A₀ r Kd) :
     ∃ (f : (Σ r, MinimiserConstants G r L) → ℕ) (δ : (Σ r, MinimiserConstants G r L) → ℝ)
@@ -519,6 +522,8 @@ theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGr
   obtain ⟨f', hf'⟩ := exists_eventually_of_orbitRegime fun r hr ↦
     MinimiserConstants.eventually_exists_isOperationTestsConstants (L := L) hr
       G.lieInput_of_compactSpace hL
+  obtain ⟨fr, hfr⟩ := exists_eventually_of_orbitRegime fun r hr ↦
+    MinimiserConstants.eventually_hasStageRoomThresholds (L := L) hr G.lieInput_of_compactSpace hL
   -- a bound of `M`, chosen for the numbers of `thm:minimiser`, wherever there is one
   choose Mmin hMmin using fun (σ : Σ r, MinimiserConstants G r L) (hr : G.IsLogRadius σ.1)
       (eMc : ℕ) (b : σ.2.BoxConstants hr G.lieInput_of_compactSpace eMc) ↦
@@ -527,9 +532,9 @@ theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGr
       by_cases h : ∃ m', b.IsWilsonTailThreshold (c₀ σ.1) (A₀ σ.1) (δe σ) m'
       · exact h.imp fun _ h _ ↦ h
       · exact ⟨0, fun h' ↦ (h h').elim⟩
-  refine ⟨fun σ ↦ max (max (f σ) (f' σ)) (fe σ), δe, Mmin, hδe, ?_⟩
-  filter_upwards [hf, hHc, hf'] with P ⟨⟨PN, Kd, Kc, c', a, hN, hCd⟩, ⟨Cu, a₂, ha₂, hCu⟩, hf⟩ hHc
-    hf' eMc he
+  refine ⟨fun σ ↦ max (max (f σ) (f' σ)) (max (fr σ) (fe σ)), δe, Mmin, hδe, ?_⟩
+  filter_upwards [hf, hHc, hf', hfr] with P ⟨⟨PN, Kd, Kc, c', a, hN, hCd⟩, ⟨Cu, a₂, ha₂, hCu⟩, hf⟩
+    hHc hf' hfr eMc he
   have he₁ := (le_max_left _ _).trans ((le_max_left _ _).trans he)
   obtain ⟨hb, hH, hbox⟩ := hf eMc he₁
   refine ⟨hb, fun b ↦ hMmin ⟨P.r, P.K⟩ P.isLogRadius eMc b ?_⟩
@@ -539,11 +544,12 @@ theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGr
     (lt_max_of_lt_left (one_pos.trans_le (hA ⟨P.r, P.isLogRadius⟩)) :
       0 < max (A ⟨P.r, P.isLogRadius⟩) (A₀ P.r Kd))
   have htest := (hf' eMc ((le_max_right _ _).trans ((le_max_left _ _).trans he))).2
+  have hroom := hfr eMc ((le_max_left _ _).trans ((le_max_right _ _).trans he))
   obtain ⟨C₂₄, hC₂₄, C₀, -, hC₀, C₁, hC₁, a₃, ha₃, M₁, H⟩ := Hrun ⟨P.r, P.isLogRadius⟩
-    ((min_le_left _ _).trans (min_le_left _ _)) (le_max_left _ _) P rfl hN hCd hH hbox htest ha₂
-      (hCu eMc he₁) b
+    ((min_le_left _ _).trans (min_le_left _ _)) (le_max_left _ _) P rfl hN hCd hH hbox htest hroom
+      ha₂ (hCu eMc he₁) b
   obtain ⟨a₄, ha₄, M₂, Htail⟩ := Htail ⟨P.r, P.isLogRadius⟩ b (htest b)
-  obtain ⟨a₅, ha₅, hHc⟩ := hHc eMc ((le_max_right _ _).trans he)
+  obtain ⟨a₅, ha₅, hHc⟩ := hHc eMc ((le_max_right _ _).trans ((le_max_right _ _).trans he))
   refine ⟨max M₁ M₂, Kd, Kc, c, a, C₂₄, C₀, C₁, hc, hCd, hC₂₄, hC₀, hC₁, min (min a₃ a₄) a₅,
     by positivity, fun Q hQ hQδ C hC hp hκ hM aStar ha ha' ↦ ?_⟩
   obtain ⟨Hc, -, hHc⟩ := hHc Q hQ hQδ
@@ -598,6 +604,7 @@ theorem ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns (G : GaugeGroup 
           ∀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
             b.HasWilsonTailRuns C Q.O Kd Kc (c₀ P.r) (A₀ P.r Kd) c a C₂₄ C₀ C₁ aStar := by
   classical
+  have := hsimple.nontrivial_lieSpace G.lieInput_of_compactSpace
   obtain ⟨f, δ, Mmin, hδ, H⟩ := exists_eventually_isWilsonTailThreshold G L hc₀ hA₀
   -- numbers of the box, wherever there are some, and the bound of `M` for them
   let B (σ : Σ r, MinimiserConstants G r L) (eMc : ℕ) : ℕ :=

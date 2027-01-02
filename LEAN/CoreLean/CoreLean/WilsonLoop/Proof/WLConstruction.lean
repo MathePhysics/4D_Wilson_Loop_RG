@@ -72,12 +72,14 @@ properties.  The predicate is stated relative to
   `RGConstruction.IsWLConstruction.stepFactor_eq_of_runningCoupling_eq`,
   `RGConstruction.IsWLConstruction.stepFactor_eq_of_constants_eq_of_runningCoupling_eq`: the
   uniqueness which the source implies: the bare coupling determines the running couplings, and
-  these determine the step factors on the loops of the chain.
-* `FlowData.isWLConstruction_rgConstructionOfSteps`: a reduction: the RG construction of step
-  coefficients of a `FlowData` with the coefficients `β_{k+1} + β^c_{k+1}`, whose runs have the
-  exact factorisation of `thm:flat-part`, is a construction of [WL].
-* `RGConstruction.IsWLConstruction.isChainLoopAt`: the loops of the ensembles of [WL] `thm:main`
-  are loops of the chain, so the step factors are the recovered ones on all of them.
+  these determine the step factors on the loops of the chain at a level.
+* `FlowData.isWLConstruction_rgConstructionOfSteps_of_isFlatOnGrid` reduces the construction to
+  the flow and run data and the conditions on the ratios sampled by `eq:recover-step`.
+  `FlowData.isWLConstruction_rgConstructionOfSteps` specialises it to the factorisation on
+  squares of every positive side.
+* `RGConstruction.IsWLConstruction.isLevelChainLoopAt`: the loops of the ensembles of [WL]
+  `thm:main` are loops of the chain at a level, so the step factors are the recovered ones on all
+  of them.
 * `RGConstruction.IsWLConstruction.layerCondition`: the construction forces the layer condition
   `L³ (R₂ + 1) M₁ ≤ M` on the setting `P`, so its settings are those of
   `ZeroCouplingSetting.wlRegime`.
@@ -94,11 +96,12 @@ The run data of the tubes (`ParameterConstants.RunFamily`) and the conditions on
 * **Characterised, not defined.**  The predicate states the identities by which [WL] defines the
   data of the `RGConstruction`: the constants, the stopping index, the flow of the couplings with
   the coefficients `β_{k+1} + β^c_{k+1}`, and the step factors recovered from the run.  The step
-  coefficients `μ`, `ζ` are pinned through the step factors they give on the loops of the chain
-  (`RGConstruction.HasRunRecoveredStepFactorsAt`): the recovery fixes `κ_j(C, χ)` and leaves the
-  gauge freedom `a_{±μ} ↦ a_{±μ} ± 2πik/p`, `ζ_{v,w} ↦ ζ_{v,w} + φ(w) - φ(v)` of the coefficients,
-  which the normalisation does not see.  The bare coupling is one of the solutions of
-  `thm:coupling-flow` ([WL] asserts a solution, not its uniqueness).
+  coefficients `μ`, `ζ` are pinned through the step factors they give on the loops of the chain at
+  the levels (`RGConstruction.HasRunRecoveredStepFactorsAt`): the recovery fixes
+  `κ_j(C, χ)` and leaves the gauge freedom `a_{±μ} ↦ a_{±μ} ± 2πik/p`,
+  `ζ_{v,w} ↦ ζ_{v,w} + φ(w) - φ(v)` of the coefficients, which the normalisation does not see.
+  The bare coupling is one of the solutions of `thm:coupling-flow` ([WL] asserts a solution, not
+  its uniqueness).
 * **What is weaker than [WL], each a debt.**
   * `β^c` is pinned only by `ConstructionConstants.IsCollectedCoeff`: causality, continuity on the
     histories and the bound `C₉ C_δ E^c_0 ĝ^{κ₀-4}`, for constants `T` of the terms which the
@@ -303,8 +306,9 @@ with the tube of the target (`ConstructionConstants.tube`),
   and `x_{k+1} = x_k - β_{k+1}(x) - β^c_{k+1}(x)` for `k < K`, with `β_{k+1}` defined from `P` at
   the thresholds of the tube (`ParameterConstants.flowCoeff`, [WL] `eq:beta-definition`);
 * **the step factors** (`def:step-factor`, `eq:recover-step`): for every loop `C` of the tori of
-  the chain whose chord–arc constant is at most a `Λ_* ≥ 2` with `L ≥ L₀(Λ_*)`, every
-  representation `π` and every level `q ≥ q_♯(c_π, ḡ)`, the factor of every step
+  the chain at a level (`m_𝕋 + q ≥ 1`, `RGConstruction.IsLevelChainLoopAt`) whose
+  chord–arc constant is at most a `Λ_* ≥ 2` with `L ≥ L₀(Λ_*)`, every representation `π` and every
+  level `q ≥ q_♯(c_π, ḡ)`, the factor of every step
   `j + 1 ≤ K - j_q` is the factor recovered from the ratios of the conditional words of the run of
   the target, on the run data `𝔇`, with these coefficients and couplings
   (`RGConstruction.HasRunRecoveredStepFactorsAt`).  Their logarithms summed over the steps are the
@@ -329,7 +333,7 @@ gauge freedom which the step factors do not see (`Proof/RecoveredStepFactor.lean
 the data outside the targets, the steps `k ≤ K`, the characters and the loops of the chain, which
 nothing reads.  What is weaker than [WL], each a debt: `β^c` is pinned only by `IsCollectedCoeff`,
 which `β^c ≡ 0` satisfies (with the property `ZeroCouplingSetting.WLConstruction.HasDensities` of
-`Proof/RunDensities.lean`, `β^c` is a coefficient of second families of the steps of the run), and
+`Proof/RunDensities.lean`, `β^c` is a coefficient of the second families of Core runs), and
 the run data only as far as `IsRunData`, `IsWLRun` and `HasTermBounds` go (see the module
 docstring). -/
 structure IsWLConstruction (PC : ParameterConstants L) (T : TermConstants)
@@ -380,7 +384,8 @@ structure IsWLConstruction (PC : ParameterConstants L) (T : TermConstants)
       rg.invSq K gbar k - PC.flowCoeff P βc (tube hg hle) K k (rg.invSq K gbar)
   /-- The step factors are those recovered from the words of the run of the target, for the
   admissible loops and the levels `q ≥ q_♯(c_π, ḡ)` ([WL] `def:step-factor`,
-  `eq:recover-step`). -/
+  `eq:recover-step`); a level has `m_𝕋 + q ≥ 1` (`def:loop-ensemble`), so nothing is asked at two
+  sites per side (`RGConstruction.IsLevelChainLoopAt`). -/
   hasRunRecoveredStepFactorsAt : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ PC.γ₀)
     (Λstar : ℝ), 2 ≤ Λstar → blockingThreshold Λstar ≤ L →
     ∀ (K q n : ℕ) [NeZero n] (C : Loop n) (π : Irrep G), C.ChordArcLE Λstar →
@@ -471,26 +476,24 @@ theorem runningCoupling_eq_of_runningCoupling_zero_eq {rg' : RGConstruction G L}
 
 /-- **The running couplings determine the step factors**: two constructions of [WL] with the same
 data and the same running couplings of the target `(K, ḡ)` have the same factor of every step
-`j + 1 ≤ K - j_q` on every admissible loop of the tori of the chain with a representation `π` at a
-level `q` beyond the level thresholds `q_♯(c_π, ḡ)` of both ([WL] `eq:recover-step`).  The two
-thresholds agree when the two constructions have the same bound `γ_♯`, which
-`RGConstruction.IsWLConstruction` leaves free. -/
+`j + 1 ≤ K - j_q` on every admissible loop of the tori of the chain at a level
+(`RGConstruction.IsLevelChainLoopAt`) with a representation `π`, for `q` beyond the level
+thresholds `q_♯(c_π, ḡ)` of both ([WL] `eq:recover-step`).  The two thresholds agree when the two
+constructions have the same bound `γ_♯`, which `RGConstruction.IsWLConstruction` leaves free. -/
 theorem stepFactor_eq_of_runningCoupling_eq {rg' : RGConstruction G L}
     (h' : rg'.IsWLConstruction PC T P βc 𝔇) {Λstar : ℝ} (hΛ : 2 ≤ Λstar)
     (hL : blockingThreshold Λstar ≤ L) {K q n : ℕ} [NeZero n] {C : Loop n} {π : Irrep G}
     (hCΛ : C.ChordArcLE Λstar) (hq : rg.constants.qsharp π.repConst gbar ≤ q)
     (hq' : rg'.constants.qsharp π.repConst gbar ≤ q)
     (hrun : rg.runningCoupling K gbar = rg'.runningCoupling K gbar)
-    (hC : rg.IsChainLoopAt (tube hg hle) K q n) {j : ℕ}
+    (hC : rg.IsLevelChainLoopAt (tube hg hle) K q n) {j : ℕ}
     (hj : j < K - rg.stoppingIndex gbar q) :
     rg.stepFactor K q gbar j C π = rg'.stepFactor K q gbar j C π := by
   have hs : rg.stoppingIndex = rg'.stoppingIndex :=
     h.stoppingIndex_eq.trans h'.stoppingIndex_eq.symm
   have hx : rg.invSq K gbar = rg'.invSq K gbar := funext fun k ↦ by rw [invSq, invSq, hrun]
-  have hC' : rg'.IsChainLoopAt (tube hg hle) K q n := by
-    unfold IsChainLoopAt
-    rw [← hs]
-    exact hC
+  have hC' : rg'.IsLevelChainLoopAt (tube hg hle) K q n :=
+    IsChainLoopAt.toLevel (fun i hi ↦ hC.isChainLoopAt i (hs ▸ hi)) hC.two_lt
   refine (h.hasRunRecoveredStepFactorsAt gbar hg hle Λstar hΛ hL K q n C π hCΛ hq hC j hj).trans ?_
   rw [hx]
   exact (h'.hasRunRecoveredStepFactorsAt gbar hg hle Λstar hΛ hL K q n C π hCΛ hq' hC' j
@@ -504,7 +507,7 @@ theorem stepFactor_eq_of_constants_eq_of_runningCoupling_eq {rg' : RGConstructio
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) {K q n : ℕ} [NeZero n] {C : Loop n}
     {π : Irrep G} (hCΛ : C.ChordArcLE Λstar) (hq : rg.constants.qsharp π.repConst gbar ≤ q)
     (hrun : rg.runningCoupling K gbar = rg'.runningCoupling K gbar)
-    (hC : rg.IsChainLoopAt (tube hg hle) K q n) {j : ℕ}
+    (hC : rg.IsLevelChainLoopAt (tube hg hle) K q n) {j : ℕ}
     (hj : j < K - rg.stoppingIndex gbar q) :
     rg.stepFactor K q gbar j C π = rg'.stepFactor K q gbar j C π :=
   h.stepFactor_eq_of_runningCoupling_eq hg hle h' hΛ hL hCΛ hq (hc ▸ hq) hrun hC hj
@@ -529,11 +532,20 @@ theorem exists_isStepSetting (K q mT : ℕ) {j : ℕ} (hj : j < K - rg.stoppingI
 /-- **The loops of the theorem are loops of the chain**: a loop of the lattice of the level `q` of
 the torus of side `2 L^{m_T + q}` (the loops of the ensembles of [WL] `thm:main`), read on the
 lattice of every step `j + 1 ≤ K - j_q`, lies on a torus of the chain
-(`RGConstruction.IsChainLoopAt`, `exists_isStepSetting`).  Hence the step factors of the
-construction are the recovered ones (`IsWLConstruction.hasRunRecoveredStepFactorsAt`) on every loop
-of the ensembles of `thm:main`, without condition. -/
+(`RGConstruction.IsChainLoopAt`, `exists_isStepSetting`).  This holds also at the two sites per
+side of `m_𝕋 + q = 0`, which is not a level; see `isLevelChainLoopAt` for the levels. -/
 theorem isChainLoopAt (K q mT : ℕ) : rg.IsChainLoopAt (tube hg hle) K q (2 * L ^ (mT + q)) :=
   fun _ hj ↦ let ⟨S, hS, _⟩ := h.exists_isStepSetting hg hle K q mT hj; ⟨S, hS⟩
+
+/-- **The loops of the theorem are loops of the chain at a level**: for a level `q` of the torus of
+exponent `m_𝕋` (`m_𝕋 + q ≥ 1`, [WL] `def:loop-ensemble`), the loops of its lattice satisfy
+`RGConstruction.IsLevelChainLoopAt`.  Hence the step factors of the construction are the recovered
+ones (`IsWLConstruction.hasRunRecoveredStepFactorsAt`) on every loop of the ensembles of `thm:main`
+in the range of the recovery. -/
+theorem isLevelChainLoopAt (K : ℕ) {q mT : ℕ} (hmq : 1 ≤ mT + q) :
+    rg.IsLevelChainLoopAt (tube hg hle) K q (2 * L ^ (mT + q)) :=
+  (h.isChainLoopAt hg hle K q mT).toLevel
+    (two_lt_two_mul_pow (Nat.lt_of_succ_lt PC.three_le_L) (Nat.ne_of_gt hmq))
 
 omit hg hle
 
@@ -568,24 +580,20 @@ open ConstructionConstants
 
 variable {L : ℕ} [NeZero L] {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier]
 
-/-- **A reduction: the RG construction of step coefficients of a `FlowData` is a construction of
-[WL]** if the data are those of [WL], for every bound `γ_♯` of the level threshold: the constants
-of `F` are those of `PC`, its coefficients at
-zero coupling are those of the setting `P` (whose block size is that of `PC`), the softness of
-`PC` is `κ_s = β/30`, its coefficients of the flow are `β_{k+1} + β^c_{k+1}` (`flowCoeff`), `β^c`
-and the run data `𝔇` have the properties of the second family and of the run of the construction
-for constants `T` of the terms with `E^c_0 γ^{κ₀ - 4} ≤ E₀` (with one `M_c` and one `O` on all the
-tube settings, which `PreCouplingConstants.eventually_exists_isWLRun` gives), and on the run of
-every target, on
-the run data `𝔇` and on the loops and levels of the range of the recovery, the ratios of the
-conditional words have the exact factorisation with the coefficients of the step coefficients
-`c` ([WL] `thm:flat-part`, `prop:r-flat-part`, `lem:coefficients`).  The window and the flow are
-those of `F` (`FlowData.couplingFlow`), and the recovery is
-`hasRunRecoveredStepFactorsAt_rgConstructionOfSteps`.
-This is the form in which the construction of [WL] is to be exhibited
-(`exists_isWLConstruction_of_window`); the hypotheses `hβ` ([WL] `prop:coefficients` for the
-coefficients of `F`) and `hD` (`thm:flat-part`) are the content. -/
-theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
+/-- **The construction of [WL] from the ratios sampled by `eq:recover-step`**. For any
+supplied stopping coupling bound `γs`, the tests concern loops satisfying the chord-arc bound
+and `IsLevelChainLoopAt` at levels `q ≥ qsharp π.repConst gbar`. For each
+`j < K - stoppingIndex gbar q`, `ChainRun.IsFlatAtStep` asks for square limits only at sides
+`(m + 1) d` with `m` large and `d = L⁴ M R_j`, the logarithm bounds, and the circuit and
+dilation tests with a common remainder `E`.
+
+The matching constants, run data and term bounds of `def:construction` are assumed here, as
+are the properties of the collected coefficients and the identification of the coefficients
+of `F` with `flowCoeff` (expected from `eq:beta-definition` and `prop:coefficients`). The flow
+of `F` supplies `thm:coupling-flow`. The conditions on the word ratios with the coefficients of
+`eq:step-factor` are assumed here (expected from `eq:exact-factorisation`, `thm:flat-part`,
+`prop:r-flat-part`, `prop:torus-consistency` and `lem:coefficients`). -/
+theorem isWLConstruction_rgConstructionOfSteps_of_isFlatOnGrid {PC : ParameterConstants L}
     {P : ZeroCouplingSetting G L} (F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P))
     (hFC : F.toConstructionConstants = PC.toConstructionConstants) (he : P.e = PC.m)
     (hκs : PC.κs = wlCascadeBeta / 30) {T : TermConstants} (hγ : T.Ec PC.γ ≤ T.E₀)
@@ -598,18 +606,11 @@ theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
     (hD : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ PC.γ₀) (Λstar : ℝ), 2 ≤ Λstar →
       blockingThreshold Λstar ≤ L → ∀ (K q n : ℕ) [NeZero n] (C : Loop n) (π : Irrep G),
       C.ChordArcLE Λstar → (F.rgConstructionOfSteps G γs c).constants.qsharp π.repConst gbar ≤ q →
-      (F.rgConstructionOfSteps G γs c).IsChainLoopAt (tube hg hle) K q n →
-      ∀ j < K - (F.rgConstructionOfSteps G γs c).stoppingIndex gbar q, ∃ E : LoopFunctional,
-        ((𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
-          ((F.rgConstructionOfSteps G γs c).invSq K gbar)).wordRatio π j).IsFlatFactorisation L
-          (PC.squareUnit (tube hg hle) K (j + 1)) (L ^ (K - q - j) * n)
-          (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E ∧
-        ((𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
-          ((F.rgConstructionOfSteps G γs c).invSq K gbar)).wordRatio π j).IsFlatOnDilations L
-          (L ^ (K - q - j) * n)
-          (c K gbar (j + 1) π.character).stepMass
-          (c K gbar (j + 1) π.character).stepCorner E
-          (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
+      (F.rgConstructionOfSteps G γs c).IsLevelChainLoopAt (tube hg hle) K q n →
+      ∀ j < K - (F.rgConstructionOfSteps G γs c).stoppingIndex gbar q,
+        (𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
+          ((F.rgConstructionOfSteps G γs c).invSq K gbar)).IsFlatAtStep q j C π
+            (c K gbar (j + 1) π.character)) :
     (F.rgConstructionOfSteps G γs c).IsWLConstruction PC T P βc 𝔇 := by
   obtain ⟨FC, A_eq, β, hsum, hcont, habs⟩ := F
   subst hFC
@@ -648,11 +649,51 @@ theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
     refine hcaus k _ _ fun j hj ↦ ?_
     rw [flowState_apply_of_le _ _ hj, ← F.invSq_eq hg hle, hx gbar hg hle K j (hj.trans hk.le)]
   · have hL2 : (2 : ℝ) ≤ L := le_trans (by norm_num) ((two_pow_le_blockingThreshold Λstar).trans hL)
-    exact F.hasRunRecoveredStepFactorsAt_rgConstructionOfSteps γs c
+    exact F.hasRunRecoveredStepFactorsAt_of_isFlatOnGrid γs c
       (𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
         ((F.rgConstructionOfSteps G γs c).invSq K gbar)) (by exact_mod_cast hL2)
       ((F.rgConstructionOfSteps G γs c).level_le_stoppingIndex gbar q hg hle) C π
       (hD gbar hg hle Λstar hΛ hL K q n C π hCΛ hq)
+
+/-- **The construction of [WL] with factorisation on squares of every positive side**.
+Assume the flow and run data of `isWLConstruction_rgConstructionOfSteps_of_isFlatOnGrid`.
+For any supplied stopping coupling bound `γs`, assume the full square, circuit and dilation
+conditions for loops satisfying the chord-arc bound and `IsLevelChainLoopAt` at
+`q ≥ qsharp π.repConst gbar`, for each `j < K - stoppingIndex gbar q` (expected from
+`eq:exact-factorisation`, `thm:flat-part`, `prop:r-flat-part`, `prop:torus-consistency` and
+`lem:coefficients`). Restricting to the grid of `eq:recover-step` gives `def:construction`. -/
+theorem isWLConstruction_rgConstructionOfSteps {PC : ParameterConstants L}
+    {P : ZeroCouplingSetting G L} (F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P))
+    (hFC : F.toConstructionConstants = PC.toConstructionConstants) (he : P.e = PC.m)
+    (hκs : PC.κs = wlCascadeBeta / 30) {T : TermConstants} (hγ : T.Ec PC.γ ≤ T.E₀)
+    {βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ} {𝔇 : PC.RunFamily G} (hβc : PC.IsCollectedCoeff T βc)
+    (hT : 𝔇.HasTermBounds T) (h𝔇 : 𝔇.IsWLRun P) {eMc : ℕ} {O : OldTestsConstants}
+    (hO : ∀ S : PC.TubeSetting, (𝔇.runData S).HasPreCouplingNumbers P.K eMc O)
+    (hβ : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ PC.γ₀) (K : ℕ),
+      F.β K gbar = PC.flowCoeff P βc (tube hg hle) K) (γs : StoppingCouplingBound)
+    (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
+    (hD : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ PC.γ₀) (Λstar : ℝ), 2 ≤ Λstar →
+      blockingThreshold Λstar ≤ L → ∀ (K q n : ℕ) [NeZero n] (C : Loop n) (π : Irrep G),
+      C.ChordArcLE Λstar → (F.rgConstructionOfSteps G γs c).constants.qsharp π.repConst gbar ≤ q →
+      (F.rgConstructionOfSteps G γs c).IsLevelChainLoopAt (tube hg hle) K q n →
+      ∀ j < K - (F.rgConstructionOfSteps G γs c).stoppingIndex gbar q, ∃ E : LoopFunctional,
+        ((𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
+          ((F.rgConstructionOfSteps G γs c).invSq K gbar)).wordRatio π j).IsFlatFactorisation L
+          (PC.squareUnit (tube hg hle) K (j + 1)) (L ^ (K - q - j) * n)
+          (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E ∧
+        ((𝔇.chainRun (tube hg hle) K (PC.flowCoeff P βc (tube hg hle) K)
+          ((F.rgConstructionOfSteps G γs c).invSq K gbar)).wordRatio π j).IsFlatOnDilations L
+          (L ^ (K - q - j) * n)
+          (c K gbar (j + 1) π.character).stepMass
+          (c K gbar (j + 1) π.character).stepCorner E
+          (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
+    (F.rgConstructionOfSteps G γs c).IsWLConstruction PC T P βc 𝔇 :=
+  F.isWLConstruction_rgConstructionOfSteps_of_isFlatOnGrid hFC he hκs hγ hβc hT h𝔇 hO hβ γs c
+    fun gbar hg hle Λstar hΛ hL K q n _ C π hCΛ hq hC j hj ↦ by
+      have hL2 : (2 : ℝ) ≤ L :=
+        le_trans (by norm_num) ((two_pow_le_blockingThreshold Λstar).trans hL)
+      exact ParameterConstants.ChainRun.isFlatAtStep_of_isFlatFactorisation _ q j C π _
+        (by exact_mod_cast hL2) (hD gbar hg hle Λstar hΛ hL K q n C π hCΛ hq hC j hj)
 
 end FlowData
 

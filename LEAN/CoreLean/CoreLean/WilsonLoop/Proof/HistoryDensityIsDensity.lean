@@ -54,12 +54,11 @@ constants of the construction (`RunData.StepDensityHolds`, `RunData.ROperationDe
 
 ## Implementation notes
 
-* **Conditional on the Core's step.**  The statements take `RunData.StepDensityHolds` (and so,
-  through `exists_couplings_isStepCouplings`, `RunData.IsStepCouplings` at every order) as a
-  hypothesis.  The present step term `CoreTerm.stepTerm` keeps the action of the old term instead of
-  the action `𝒩` of `eq:step-exponent` (ledger #920), so the hypothesis may fail at the orders with
-  step data, and `isDensity_historyDensity` may be vacuous for `n ≥ 1`, until the step term is the
-  Core's.  Neither hypothesis is to be discharged by `sorry`.
+* **Not the densities of [WL] `thm:densities`.**  The hypotheses `RunData.StepDensityHolds`,
+  `RunData.IsStepCouplings` and the property `IsHistoryDensities` are about the run
+  `TubeSetting.historyDensity`, whose terms do not satisfy Core `def:density` at a positive order;
+  the densities of [WL] are those of a Core run (`TubeSetting.IsHistoryCoreRun`,
+  `Proof/HistoryCoreRun.lean`).
 * **The coefficients of the history.**  The history densities are formed with coefficients
   `β₁ + β₂`, `β₁` those of the first family and `β₂` those of the second
   (`ParameterConstants.flowCoeff`: `historyStepBeta + β^c`).  That `β₁` are coefficients with a
@@ -110,10 +109,7 @@ of the run (`RunData.IsStepCouplings`, the conclusion of `RunData.StepDensityHol
 density `𝐑 F_{n+1} T ϱ_n` of the run, with the factor of the coefficient `c_{n+1}` of `D`, is with
 `D` a density of the order `n + 1` whose boundary terms are countable, if the operation holds
 (`RunData.ROperationDensityHolds`, Core `thm:r-operation`).  Where the run has no step data the
-next density has no terms.
-
-The hypothesis `IsStepCouplings` may fail for the present step term where the run has step data
-(ledger #920; see the module docstring). -/
+next density has no terms. -/
 theorem isDensity_next {K : DensityConstructionConstants} {a : AdmissibleConstants}
     {𝒮 : (ℕ → ℝ) → DensitySpaces N C} (hRop : ROperationDensityHolds C G K a 𝒮)
     {P : ParameterSystem} {ĝ : ℕ → ℝ} (h : 𝔇.IsConstructionSetting K a P ĝ) {ℓr : ℝ}
@@ -134,11 +130,10 @@ theorem isDensity_next {K : DensityConstructionConstants} {a : AdmissibleConstan
     have : IsEmpty (𝔇.fresh (𝔇.runForm (Density.initialForm P.coupling) b n hk.le) hk
         (D.couplingDefect n)).Index := by
       rw [fresh, hσ]
-      infer_instance
+      exact ⟨fun i ↦ i.elim⟩
     have : IsEmpty (𝔇.next (𝔇.runForm (Density.initialForm P.coupling) b n hk.le) hk
         (𝔇.runMarks (Density.initialForm P.coupling) b n hk.le) (D.couplingDefect n)).Index := by
-      unfold next
-      infer_instance
+      exact ⟨fun i ↦ this.false i.1.1⟩
     exact ⟨Density.isDensity_of_isEmpty (hs.isRegularUpTo 𝔇), isEmptyElim⟩
   | some σ => exact hRop h hℓ hℓ' hk b hϱ (.refl _) hD hs σ hσ
 
@@ -295,10 +290,7 @@ with a reference length `32 M a_k ≤ ℓ_r ≤ ℓ_𝕋` up to the scale `n`, w
 with the component forms `historyForm` of its terms (`RunData.IsStepCouplings`) and whose
 coefficients at the scale `j + 1` sum to `β_{j+1}(h) + β^c_{j+1}(h)`, for every `j < n`.  Then
 `ϱ^h_n` with `D` is a density of the order `n` with the constants of the run and the spaces `𝒮 ĝ`,
-and its boundary terms are countable.
-
-The hypothesis `IsStepCouplings` may fail for the present step term at the orders with step data
-(ledger #920), so the statement may be vacuous for `n ≥ 1` until the step is the Core's. -/
+and its boundary terms are countable. -/
 theorem isDensity_historyDensity_of_isStepCouplings {K : DensityConstructionConstants}
     {𝒮 : (ℕ → ℝ) → DensitySpaces N S.cubeSystem}
     (hRop : RunData.ROperationDensityHolds S.cubeSystem G K PC.admissibleConstants 𝒮)
@@ -505,7 +497,10 @@ constants of the run data, whose boundary terms are countable.
 
 `isDensity_historyDensity` gives this with second coefficients read off the second families of the
 torus; here they are given, as [WL] defines them in infinite volume before the torus
-(`eq:beta-definition`). -/
+(`eq:beta-definition`).
+
+The run does not have this property at a positive order: for [WL] `thm:densities` use a Core run
+(`IsHistoryCoreRun`, `IsHistoryCoreRun.isDensity`). -/
 structure IsHistoryDensities (𝒮 : DensitySpaces N S.cubeSystem) (K₉ ℓr : ℝ)
     (β₁ βc : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ) (D : DensityCouplings N S.cubeSystem) : Prop where
   /-- The couplings of the shared data are those of the history. -/
@@ -626,8 +621,7 @@ with the constants of the run and the spaces `𝒮 ĝ`, whose boundary terms are
 (`IsHistoryDensities`, with the second coefficients of `D`).
 
 Proved from `exists_couplings_isStepCouplings` and `isDensity_historyDensity_of_isStepCouplings`.
-The hypothesis `StepDensityHolds` may fail for the present step term (ledger #920), so the statement
-may be vacuous until the step is the Core's. -/
+For [WL] `thm:densities` use the Core run of `IsHistoryCoreRun` (see the module docstring). -/
 theorem isDensity_historyDensity {K : DensityConstructionConstants}
     {𝒮 : (ℕ → ℝ) → DensitySpaces N S.cubeSystem}
     (hStep : RunData.StepDensityHolds S.cubeSystem G K PC.admissibleConstants 𝒮)

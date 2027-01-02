@@ -46,6 +46,11 @@ divergence form (Supplement `def:two-run-step`(ii)). -/
 theorem WalkFamilies.Quad.J_eq_retainedTripleSource {S : SeqDom} (Φ : Quad S N) :
     Φ.J = retainedTripleSource Φ.U (Φ.K, Φ.ψ, Φ.p) := rfl
 
+/-- The second entry of a quadruple is `𝐉 = D^*_𝐔K + D_𝐔ψ + p` (Supplement
+`def:two-run-step`(ii)). -/
+theorem WalkFamilies.Quad.J_eq {S : SeqDom} (Φ : Quad S N) :
+    Φ.J = Ds2 (PairConcrete.aC S) Φ.U Φ.K + D0 (PairConcrete.aC S) Φ.U Φ.ψ + Φ.p := rfl
+
 namespace WilsonLoop
 
 variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
@@ -60,6 +65,13 @@ variable (T) in
 `def:two-run-step`(ii), `eq:divergence-source-map`). -/
 theorem quadA_J : T.quadA.J = retainedTripleSource (S := T.A) T.quadA.U
     (T.shift.sourceMap T.quadB.U (T.quadB.K, T.quadB.ψ, T.quadB.p)) := rfl
+
+variable (T) in
+/-- The two-form of run A is the first entry of the image of any source of run B with two-form
+`K` (Supplement `eq:divergence-source-map`): that entry reads only the two-form. -/
+theorem sourceMap_fst_eq_quadA_K (ψ : Form0 N (SequenceAverages.N0 T.shift.fine))
+    (p : Form1 N (SequenceAverages.N0 T.shift.fine)) :
+    (T.shift.sourceMap T.quadB.U (T.quadB.K, ψ, p)).1 = T.quadA.K := rfl
 
 /-- **The term of the data in the residual** (Supplement `eq:parameter-residual`, the first term):
 `‖Q₁H₀^B(s)𝔟 - H₀^A(s)𝔟‖_{1,β} ≤ E ‖𝔟‖_{∞,(-1)}`, if the operators with parameters are `E`-close

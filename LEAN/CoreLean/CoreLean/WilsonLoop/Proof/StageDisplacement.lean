@@ -15,7 +15,9 @@ the radius; on the retained range `ξ_n` is exponentially small in `K`.
 
 ## Main statements
 
-* `le_of_reverse_stage_recursion`: the conditional backward recursion. If the terminal value is at
+* `forall_le_of_conditional_recursion`: a recursion `x_{k+1} ≤ A (x_k + δ)` available only for
+  `x_k ≤ ρ` propagates `x_k ≤ (2 A)^k δ` as long as this stays below `ρ`.
+* `le_of_reverse_stage_recursion`: its backward form. If the terminal value is at
   most `C b`, the errors are at most `b`, and `(2 C)^{N+1} b ≤ r`, then
   `Δ_m ≤ (2 C)^{N-m+1} b ≤ r` for every `m ≤ N`.
 * `pow_le_rpow_mul_log`: at a logarithmic depth `N ≤ A log K`, `x^N ≤ K^{A log x}` for `x ≥ 1`.
@@ -48,6 +50,30 @@ open Filter Topology
 
 namespace CoreLean.WilsonLoop
 
+/-- A recursion that is available only below a threshold, in Supplement
+`sec:composition-comparisons` and `eq:stage-iteration`.
+
+Let `x₀ ≤ δ`, and let `x_{k+1} ≤ A (x_k + δ)` hold at every step `k < m` with `x_k ≤ ρ`. If
+`(2 A)^m δ ≤ ρ`, then `x_k ≤ (2 A)^k δ` for every `k ≤ m`: the bound at `k` lies below `ρ`, which
+makes the step to `k + 1` available. There is thus no first exit from the range `x ≤ ρ`. -/
+theorem forall_le_of_conditional_recursion {x : ℕ → ℝ} {A δ ρ : ℝ} {m : ℕ} (hA : 1 ≤ A)
+    (hδ : 0 ≤ δ) (hρ : (2 * A) ^ m * δ ≤ ρ) (h₀ : x 0 ≤ δ)
+    (hs : ∀ k < m, x k ≤ ρ → x (k + 1) ≤ A * (x k + δ)) :
+    ∀ k ≤ m, x k ≤ (2 * A) ^ k * δ := by
+  have h2A : 1 ≤ 2 * A := by linarith
+  intro k hk
+  induction k with
+  | zero => simpa using h₀
+  | succ k ih =>
+    have hxk := ih (by omega)
+    have hxρ : x k ≤ ρ := hxk.trans <|
+      (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ h2A (by omega)) hδ).trans hρ
+    calc x (k + 1) ≤ A * (x k + δ) := hs k hk hxρ
+      _ ≤ A * ((2 * A) ^ k * δ + (2 * A) ^ k * δ) := by
+          gcongr
+          exact le_mul_of_one_le_left hδ (one_le_pow₀ h2A)
+      _ = (2 * A) ^ (k + 1) * δ := by ring
+
 /-- Supplement `eq:stage-iteration`, the conditional backward recursion.
 
 Let `Δ_m ≤ C (Δ_{m+1} + e_m)` hold at every stage `m < N` whose input `Δ_{m+1}` is within the
@@ -61,22 +87,20 @@ theorem le_of_reverse_stage_recursion {N : ℕ} {Δ e : ℕ → ℝ} {C b r : �
     (hrec : ∀ m < N, Δ (m + 1) ≤ r → Δ m ≤ C * (Δ (m + 1) + e m)) :
     ∀ m ≤ N, Δ m ≤ (2 * C) ^ (N - m + 1) * b ∧ Δ m ≤ r := by
   have h2C : 1 ≤ 2 * C := by linarith
-  have hle : ∀ m ≤ N, (2 * C) ^ (N - m + 1) * b ≤ r := fun m _ ↦
-    (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ h2C (by omega)) hb).trans hr
-  suffices h : ∀ m ≤ N, Δ m ≤ (2 * C) ^ (N - m + 1) * b from
-    fun m hm ↦ ⟨h m hm, (h m hm).trans (hle m hm)⟩
+  have hCb : 0 ≤ C * b := by positivity
+  have hpow (k : ℕ) : (2 * C) ^ k * (C * b) ≤ (2 * C) ^ (k + 1) * b := by
+    rw [pow_succ, mul_assoc, mul_assoc 2]
+    exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+  have hrev := forall_le_of_conditional_recursion (x := fun k ↦ Δ (N - k)) hC hCb
+    ((hpow N).trans hr) hN fun k hk hx ↦ by
+      have hsucc : N - (k + 1) + 1 = N - k := by omega
+      have h := hrec (N - (k + 1)) (by omega) (hsucc ▸ hx)
+      rw [hsucc] at h
+      exact h.trans (by gcongr; exact (he _ (by omega)).trans (le_mul_of_one_le_left hb hC))
   intro m hm
-  induction hm using Nat.decreasingInduction with
-  | self => rw [Nat.sub_self, zero_add, pow_one]; nlinarith
-  | of_succ k hk ih =>
-    have hpow : 1 ≤ (2 * C) ^ (N - k) := one_le_pow₀ h2C
-    have hsucc : N - (k + 1) + 1 = N - k := by omega
-    rw [hsucc] at ih
-    calc Δ k ≤ C * (Δ (k + 1) + e k) := hrec k hk (ih.trans (hsucc ▸ hle (k + 1) hk))
-      _ ≤ C * ((2 * C) ^ (N - k) * b + (2 * C) ^ (N - k) * b) := by
-          gcongr
-          exact (he k hk).trans (le_mul_of_one_le_left hb hpow)
-      _ = (2 * C) ^ (N - k + 1) * b := by ring
+  have h := (hrev (N - m) (Nat.sub_le _ _)).trans (hpow _)
+  simp only [Nat.sub_sub_self hm] at h
+  exact ⟨h, h.trans (le_trans (by gcongr; omega) hr)⟩
 
 /-- A power `x^N` with `x ≥ 1` at a logarithmic depth `N ≤ A log K` is at most the power
 `K^{A log x}`: both are `e^{A log x log K}` at the largest depth. -/

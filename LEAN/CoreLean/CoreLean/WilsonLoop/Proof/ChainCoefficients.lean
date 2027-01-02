@@ -41,7 +41,7 @@ of the covers `L^c 𝕋` of the torus of a tube setting (`TubeSetting.cover`), a
   their coefficients, and is unique.
 * `ParameterConstants.TubeSetting.abs_le_of_isRefCoeff_cover`,
   `ParameterConstants.TubeSetting.abs_le_of_isRefCoeff_cover_of_isPolarisationConstants`: bounds of
-  the coefficients on every cover pass to such a coefficient (the proof of [WL]
+  the coefficients on all sufficiently large covers pass to such a coefficient (the proof of [WL]
   `prop:coefficients`(i)).
 * `ParameterConstants.TubeSetting.HasFirstFamilyCoefficients.tendsto_stepCoeff_cover`,
   `ParameterConstants.TubeSetting.HasFirstFamilyCoefficients.eq_of_cover`: the coefficients of the
@@ -133,18 +133,18 @@ theorem eq_of_isRefCoeff_cover {j : ℕ} (hj : j < S.k)
   Complex.ofReal_injective <| tendsto_nhds_unique (S.tendsto_familyCoeff_cover hj c E h)
     (S.tendsto_familyCoeff_cover hj c E h')
 
-/-- **Bounds of the coefficients on every cover pass to a coefficient of the families of all
-covers** ([WL], the proof of `prop:coefficients`(i): "we bound the two moments on each torus, with
-constants which do not depend on the torus, so that the bound holds in the limit"). -/
+/-- A uniform bound on the moments on all sufficiently large covers passes to the
+coefficient of the families on the chain ([WL] `prop:coefficients`(i)). The reference
+estimate for `b` is still assumed on every cover. -/
 theorem abs_le_of_isRefCoeff_cover {j : ℕ} (hj : j < S.k)
     (c : ∀ n, DensityConstants (S.cover n).cubeSystem G)
     (E : ∀ n, RegularFamily N ((S.cover n).cubeSystem.pi (j + 1) hj)
       ((S.cover n).cubeSystem.cells (j + 1) hj))
     {K₉ Ebound b B : ℝ}
     (h : ∀ n, (c n).IsRefCoeff K₉ ((S.cover n).cubeSystem.size / 2) hj (E n) Ebound b)
-    (hB : ∀ n, ‖(c n).familyCoeff hj (E n)‖ ≤ B) : |b| ≤ B := by
+    (hB : ∀ᶠ n in atTop, ‖(c n).familyCoeff hj (E n)‖ ≤ B) : |b| ≤ B := by
   rw [← Real.norm_eq_abs, ← Complex.norm_real]
-  exact le_of_tendsto' (S.tendsto_familyCoeff_cover hj c E h).norm hB
+  exact le_of_tendsto (S.tendsto_familyCoeff_cover hj c E h).norm hB
 
 /-- **The bound of the coefficients of Core `prop:polarisation`(i) passes to a coefficient of the
 families of all covers** (the proof of [WL] `prop:coefficients`(i)): if `C₉`, `δ₄` are constants of
@@ -168,7 +168,8 @@ theorem abs_le_of_isRefCoeff_cover_of_isPolarisationConstants {j : ℕ} (hj : j 
     {K₉ Ebound b : ℝ} (hE : ∀ n, 𝒦 n (E n) Ebound)
     (h : ∀ n, (c n).IsRefCoeff K₉ ((S.cover n).cubeSystem.size / 2) hj (E n) Ebound b) :
     |b| ≤ C₉ * Ebound * expMoment 4 2 δ₄ :=
-  S.abs_le_of_isRefCoeff_cover hj c E h fun n ↦ (h𝒦 n).norm_torusMoment_le hδ₄ (hE n)
+  S.abs_le_of_isRefCoeff_cover hj c E h
+    (Eventually.of_forall fun n ↦ (h𝒦 n).norm_torusMoment_le hδ₄ (hE n))
 
 /-! ### The first family -/
 

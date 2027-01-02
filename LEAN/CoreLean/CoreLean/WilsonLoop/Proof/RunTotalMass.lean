@@ -167,8 +167,9 @@ theorem totalMass_next_of_eq_zero (ha : a = 0) {σ : ϱ.StepData 𝔇.c hk}
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s) :
     (𝔇.next f hk 𝔥 a).totalMass = ϱ.totalMass := by
   subst ha
-  have e : 𝔇.fresh f hk 0 = ϱ.step σ := by
-    rw [𝔇.fresh_of_stepData_eq_some hσ, Density.mulFactor_zero]
+  have e : (𝔇.fresh f hk 0).totalMass = (ϱ.step σ).totalMass := by
+    rw [𝔇.fresh_zero, hσ]
+    rfl
   rw [𝔇.totalMass_next hpos hD hS h, e, ← Density.toMeasure_apply_univ_eq_totalMass,
     ← Density.toMeasure_apply_univ_eq_totalMass]
   exact hhyp.toMeasure_step_apply_univ hpos
@@ -194,7 +195,8 @@ integrals over the old fields (`hasROperationData_historyDensity`), are terms of
 (`isIntegratedOutSetting_fresh_historyDensity`), and satisfy the hypotheses of `lem:r-integrals`
 (`HasRIntegralsSteps`). -/
 theorem totalMass_historyDensity_of_isFlow [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) (hrun : S.HasRIntegralsSteps 𝔇 β x) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (hflow : ∀ j < n, historyCoeff β x j = 0) :
@@ -211,7 +213,7 @@ theorem totalMass_historyDensity_of_isFlow [ConnectedSpace G.carrier] (hR : S.Is
     rw [S.historyDensity_succ 𝔇 β x n hn, 𝔇.totalMass_next_of_eq_zero (hflow n n.lt_succ_self) hσ
       (S.stepData_hyp_historyDensity 𝔇 β x hR hop hx hreg hn' hnum' σ hσ)
       (S.isPositive_historyDensity 𝔇 β x n hn'.le)
-      (S.hasROperationData_historyDensity 𝔇 β x hR hop hx hreg hn hnum')
+      (S.hasROperationData_historyDensity 𝔇 β x hR hop hroom hx hreg hn)
       (S.isIntegratedOutSetting_fresh_historyDensity 𝔇 β x hR hop hx hn' hnum')
       (hrun n hn' hnum')]
     exact ih hn'.le (fun j hj ↦ hnum j (hj.trans n.lt_succ_self))
@@ -232,15 +234,16 @@ of the order `0`, divided by `κ`.  The numerator is `∫ W ϱ₀ = Z_K(𝒞)`
 `𝔼[W] = Z_K(𝒞) / Z_K` (`expect_eq_numerator_div`). -/
 theorem stoppingValue_eq_expect_div_of_isFlow [ConnectedSpace G.carrier]
     (W : GField G (S.cubeSystem.cellNum 0) → ℂ) (hW : Measurable W) (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) (hrun : S.HasRIntegralsSteps 𝔇 β x) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (hflow : ∀ j < n, historyCoeff β x j = 0) (hWb : ∃ B, ∀ V, ‖W V‖ ≤ B)
     (hWu : ∀ (u : GaugeTransform G.carrier (S.cubeSystem.cellNum 0)) V, W (u • V) = W V)
     (κ : ℂ) :
     S.stoppingValue 𝔇 β x W hW n hn κ = expect G (S.cubeSystem.cellNum 0) (x 0) W / κ := by
-  rw [S.stoppingValue_eq_of_isFlow 𝔇 β x W hW hR hop hx hreg hrun hn hnum hflow hWb hWu κ,
-    S.totalMass_historyDensity_of_isFlow 𝔇 β x hR hop hx hreg hrun hn hnum hflow,
+  rw [S.stoppingValue_eq_of_isFlow 𝔇 β x W hW hR hop hroom hx hreg hrun hn hnum hflow hWb hWu κ,
+    S.totalMass_historyDensity_of_isFlow 𝔇 β x hR hop hroom hx hreg hrun hn hnum hflow,
     Density.totalMass_initial, S.inv_sq_parameterSystem_coupling x (hx.pos (Nat.zero_le _)).le,
     ENNReal.toReal_ofReal (partitionFunction_pos G _).le, expect_eq_numerator_div, div_div]
   -- The index of the term of `ϱ₀` is `PUnit` only up to unfolding `Density.initial`.

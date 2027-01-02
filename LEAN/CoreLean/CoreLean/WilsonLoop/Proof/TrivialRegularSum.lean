@@ -14,8 +14,8 @@ import CoreLean.WilsonLoop.Proof.LayerCountBounds
   counterterm; `TermAction.regularPart_eq_firstRegularPart_add_secondRegularPart`.
 * `DensityCouplings.HasRegularValues.norm_firstRegularPart_le` sums Core `eq:theorem-two`
   over the scales. The only nonempty layer is the last one and the collar is empty.
-* `TermAction.regularSum_ge_of_hasRegularValues` adds the bound for the second family
-  and the uncollected terms.
+* `TermAction.norm_regularPart_add_rPart_le` combines the two families and the uncollected
+  terms. Its lower bound on the real part is `TermAction.regularSum_ge_of_hasRegularValues`.
 
 The subtraction at the trivial pair and the two counterterms are already in
 `TermAction.regularPart` ([WL] `eq:regular-part`). There is no further cost for the action.
@@ -148,16 +148,26 @@ theorem DensityCouplings.HasRegularValues.norm_firstRegularPart_le
   rw [hi]
   exact hb
 
-/-- Add the second family (with its counterterm) and the uncollected terms to the
-first-family estimate on the full torus ([WL] `eq:regular-part`, `eq:trivial-term-lower`). -/
+/-- The norm bound for the regular and uncollected terms on the full torus, used in both
+bounds of [WL] `prop:large-field-weight`. The first family's regular values and the bound
+for the remaining terms are assumed here (expected from Core `eq:theorem-two`). -/
+theorem TermAction.norm_regularPart_add_rPart_le
+    (hv : D.HasRegularValues ℓ a hG E β U)
+    (h : ℓ.NoLargeFields) (hφ : ℓ.AreCutoffs T.cutoff) (hE : 0 ≤ E) (hβ : 0 < β)
+    (hrest : ‖T.secondRegularPart D ℓ a hG U + T.rPart ℓ a hG U‖ ≤ B * (C.cellNum n : ℝ) ^ 4) :
+    ‖T.regularPart D ℓ a hG U + T.rPart ℓ a hG U‖ ≤
+      (E * (1 - (C.L : ℝ) ^ (-β))⁻¹ + B) * (C.cellNum n : ℝ) ^ 4 := by
+  rw [regularPart_eq_firstRegularPart_add_secondRegularPart, add_assoc, add_mul]
+  exact (norm_add_le _ _).trans (add_le_add (hv.norm_firstRegularPart_le h hφ hE hβ) hrest)
+
+/-- The lower bound on the real part of the regular and uncollected terms on the full torus
+in [WL] `eq:trivial-term-lower`. -/
 theorem TermAction.regularSum_ge_of_hasRegularValues (hv : D.HasRegularValues ℓ a hG E β U)
     (h : ℓ.NoLargeFields) (hφ : ℓ.AreCutoffs T.cutoff) (hE : 0 ≤ E) (hβ : 0 < β)
     (hrest : ‖T.secondRegularPart D ℓ a hG U + T.rPart ℓ a hG U‖ ≤ B * (C.cellNum n : ℝ) ^ 4) :
     -((E * (1 - (C.L : ℝ) ^ (-β))⁻¹ + B) * (C.cellNum n : ℝ) ^ 4) ≤
-      (T.regularPart D ℓ a hG U + T.rPart ℓ a hG U).re := by
-  refine neg_le.mp ((neg_le_abs _).trans ((Complex.abs_re_le_norm _).trans ?_))
-  rw [regularPart_eq_firstRegularPart_add_secondRegularPart, add_assoc, add_mul]
-  exact (norm_add_le _ _).trans
-    (add_le_add (hv.norm_firstRegularPart_le h hφ hE hβ) hrest)
+      (T.regularPart D ℓ a hG U + T.rPart ℓ a hG U).re :=
+  neg_le.mp ((neg_le_abs _).trans ((Complex.abs_re_le_norm _).trans
+    (norm_regularPart_add_rPart_le hv h hφ hE hβ hrest)))
 
 end CoreLean.WilsonLoop

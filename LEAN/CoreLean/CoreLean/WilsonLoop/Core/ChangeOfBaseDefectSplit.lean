@@ -52,7 +52,7 @@ theorem SecondEntryForms.IsFormOf.straightLiftT_withConfig_p {h m k j : ℕ} (hj
       straightLiftT W hj ⊤ F.p μ y +
       straightLiftT W hj ⊤ (Ds2 a U F.K - Ds2 a W F.K) μ y +
       straightLiftT W hj ⊤ (D0 a U F.ψ - D0 a W F.ψ) μ y := by
-  have he := straightLiftT_congr_form hj W (g := (F.withConfig a W X J).p)
+  have he := straightLiftT_congr_form hj W (D := ⊤) (g := (F.withConfig a W X J).p)
     (g' := F.p + (Ds2 a U F.K - Ds2 a W F.K) + (D0 a U F.ψ - D0 a W F.ψ)) y
     (fun κ x hx ↦ hF.withConfig_p (hX κ x hx)) μ
   simpa only [map_add, Pi.add_apply] using he

@@ -31,10 +31,11 @@ variable {N : ℕ} {G : GaugeGroup N}
 /-- **The second family of regular terms of a density in the layers of a set** (Core `prop:lower-scale-chain`, "The second family"; `prop:lumped-real`): beyond a block size there are `ᾱ > 0`,
 `τ > 0`, and a number `B` such that for a frame of the construction with the radii `ρ_{1,j} ≤ τ` and `ρ_{0,j} ≥ c_r ĝ_j`, whose reference sequence is the torus up to the scale `n`, and a field `U`
 which is regular inside `Y` with the constant `ᾱ`, the terms of the second family at the scales `j ≤ n` with their base points in the layers of `Y₀`, at a distance of at least `Ma_{n-1}` from the
-complement of `Y`, are together at most `∑_i N_i(Y₀) ∑_{j ≤ i} B ĝ_j^{-2} E^c_j`. -/
-theorem StepFrame.exists_norm_sum_secondFamily_le [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (hsimple : G.IsSimple) (R₀ : SeqDom) (hL : 49 ≤ R₀.L)
-    {P₀ : DerivedConstants hG R₀.L} (hP₀ : P₀.Good) :
-    ∃ m₀ : ℕ, ∀ eM : ℕ, m₀ ≤ eM → ∀ CJ cρ cr : ℝ, 0 < CJ → 0 < cρ → cρ ≤ 1 → 0 < cr → ∃ ᾱ τ B : ℝ, 0 < ᾱ ∧ 0 < τ ∧ 0 ≤ B ∧
+complement of `Y`, are together at most `∑_i N_i(Y₀) ∑_{j ≤ i} B ĝ_j^{-2} E^c_j`.
+The least block size comes before the numbers `P₀` of the spaces of pairs; `ᾱ`, `τ` and `B` come
+after them. -/
+theorem StepFrame.exists_norm_sum_secondFamily_le [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (hsimple : G.IsSimple) (R₀ : SeqDom) (hL : 49 ≤ R₀.L) :
+    ∃ m₀ : ℕ, ∀ {P₀ : DerivedConstants hG R₀.L}, P₀.Good → ∀ eM : ℕ, m₀ ≤ eM → ∀ CJ cρ cr : ℝ, 0 < CJ → 0 < cρ → cρ ≤ 1 → 0 < cr → ∃ ᾱ τ B : ℝ, 0 < ᾱ ∧ 0 < τ ∧ 0 ≤ B ∧
       ∀ C : CubeSystem, C.L = R₀.L → C.eM = eM → ∀ Φ : StepFrame C G, Φ.HasClass → Φ.Q₀.P.SameNumbers P₀ → Φ.Q₀.P.ϱ ≤ Φ.Q₀.layer.ϱb → 2 * (27 + C.L) * C.L ^ Φ.Q₀.mc ≤ C.L ^ C.eM → 27 ≤ Φ.R₁ →
         kappaC + 1 ≤ Φ.c.κ → Φ.ρ.CJ = CJ → Φ.ρ.c = cρ → (∀ i, 0 < Φ.ρ.ρ₀ i) → Monotone Φ.ρ.ρ₀ → ∀ {n : ℕ} (t : CoreTerm C G n), (∀ i ≤ n, Φ.D₀.toSeqDom.Ω i = Set.univ) →
         (∀ i ≤ n, 0 < Φ.ρ.ρ₁ i ∧ Φ.ρ.ρ₁ i ≤ τ ∧ Φ.ρ.ρ₁ i ≤ τ * Φ.c.ᾱ₀ ∧ Φ.ρ.ρ₁ i ≤ Φ.c.ᾱ₁ ∧ Φ.ρ.ρ₀ i ≤ CJ * Φ.c.ᾱ₀ ∧ cr * Φ.s.ĝ i ≤ Φ.ρ.ρ₀ i ∧ 0 < Φ.s.ĝ i ∧ Φ.s.ĝ i ≤ 1 ∧ 0 ≤ Φ.c.Ec i) →
@@ -55,9 +56,10 @@ theorem StepFrame.exists_norm_sum_secondFamily_le [NeZero N] [CompactSpace G.car
   have hSize : 2 ≤ 21 * R₀.L * R₀.L ^ m₁ := by
     have h1 : 1 ≤ R₀.L ^ m₁ := Nat.one_le_pow _ _ (by omega)
     nlinarith only [h1, hL]
-  obtain ⟨cdl, Crm, hcdl, hCrm, Hmem⟩ := exists_quint_mem_derivedOver (N := N) (hG := hG) G.isClosed_mats G.isConnected_carrier h28 hP₀ hSize hBox
   obtain ⟨m₂, Hsum⟩ := _root_.CoreLean.WilsonLoop.exists_norm_sum_secondFamily_le (N := N) hG hsimple hL
-  refine ⟨max m₂ (m₁ + 3), fun eM hm CJ cρ cr hCJ hcρ hcρ1 hcr => ?_⟩
+  refine ⟨max m₂ (m₁ + 3), fun {P₀} hP₀ eM hm CJ cρ cr hCJ hcρ hcρ1 hcr => ?_⟩
+  -- only the numbers of the pairs near the trivial pair read `P₀`, and they enter `τ`
+  obtain ⟨cdl, Crm, hcdl, hCrm, Hmem⟩ := exists_quint_mem_derivedOver (N := N) (hG := hG) G.isClosed_mats G.isConnected_carrier h28 hP₀ hSize hBox
   obtain ⟨hm2, hm1⟩ := max_le_iff.1 hm
   have hM0 : 0 < (R₀.L : ℝ) ^ eM := pow_pos (zero_lt_one.trans_le hLR) _
   obtain ⟨K, hK⟩ : ∃ K, K = 2 ^ 31 * Real.sqrt N * (R₀.L : ℝ) ^ 3 * CJ / (cρ * cr) := ⟨_, rfl⟩

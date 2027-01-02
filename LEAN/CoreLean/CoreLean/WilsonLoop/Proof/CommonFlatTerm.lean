@@ -117,7 +117,7 @@ theorem IsPositiveAtFlatAverages.isCommonFlatTerm [ConnectedSpace G.carrier]
   have hw := DensityTerm.toBlock_blockEquiv_symm (Label.Z_eq_empty_of_eq_top hi) hf
     (Data.averages Z.runData.c.hr (z.term.backgroundField z.y) k)
   exact ⟨_, hy, hw, (z.toBlock_eq_averages_iff hz h1 hk hkz hℓ hy).1 hw,
-    TermField.outerVariables_eq_zero (Z := Z) ⟨k, hk, h1, i, _, hy⟩ _⟩
+    TermField.outerVariables_eq_zero (Z := Z) ⟨k, hk, h1, i, _, hy⟩ hℓ _⟩
 
 /-- **A common flat term exists** ([WL] `lem:background-averages`) at every order `1 ≤ k` of a run
 whose numbers `ε̂_i` satisfy the hypotheses of Core `lem:old-tests`.  The term is that of
@@ -148,7 +148,7 @@ theorem exists_backgroundField_eq (x : ((Z.density n hn).term j).Field)
       ((Z.density k hk).term i).outerVariables y = ((Z.density n hn).term j).outerVariables x := by
   let z : Z.TermField := ⟨n, hn, h1.trans hkn, j, x, hx⟩
   obtain ⟨y, hy, -, hU, ho⟩ := h.exists_field z.toTestedField hkn hj
-  exact ⟨y, hy, hU, ho.trans (z.outerVariables_eq_zero x).symm⟩
+  exact ⟨y, hy, hU, ho.trans (z.outerVariables_eq_zero hj x).symm⟩
 
 /-- **The real configurations of a later flat term are real configurations of the common
 term** ([WL] `def:dressed-loop`(iii), `lem:background-averages`), with their outer variables. -/

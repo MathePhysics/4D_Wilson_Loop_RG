@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.Observable
 public import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 public import CoreLean.WilsonLoop.Proof.TubeSettingCover
-public import CoreLean.WilsonLoop.Proof.FlatSumValue
+public import CoreLean.WilsonLoop.Proof.ContinuousFlatSum
 
 /-!
 # The conditional words of the run and the recovered step factors — [WL] `eq:recover-step`
@@ -42,8 +42,11 @@ for the run of a tube on the tori of the chain `𝔗_∞` and pins the ratios an
   order `j` of these tori, and the ratio `D` of those of the orders `j + 1`
   and `j`.
 * `ParameterConstants.squareUnit`: `d = L⁴ M R_{j-1}`.
+* `ChainRun.IsFlatAtStep`: the grid and dilation tests on the word ratio for one step.
 * `RGConstruction.IsChainLoopAt`: the loops whose torus is a torus of the chain at every step.
-* `RGConstruction.HasRunRecoveredStepFactorsAt`: on the loops of the chain,
+* `RGConstruction.IsLevelChainLoopAt`: those of them on the lattice of a level, which has more than
+  two sites per side.
+* `RGConstruction.HasRunRecoveredStepFactorsAt`: on the loops of the chain at a level,
   `HasRecoveredStepFactorsAt` with the ratios and the units of the run.
 * `ParameterConstants.ChainRun.recoveredStepFactor`: the step factor recovered from the words of
   the run (`eq:recover-step`), which the predicate makes the step factor of the construction
@@ -54,9 +57,6 @@ for the run of a tube on the tori of the chain `𝔗_∞` and pins the ratios an
 * `TubeSetting.conditionalWord_eq_carriedLoop`, `TubeSetting.conditionalWord_eq_divIntegrand`: when
   a single term carries the label of `ℓ₀` and has no integrations, the word is its carried loop
   `N_n / ϱ_n` at the field over `V_n = 1`.
-* `TubeSetting.exists_hasLabelValue_historyDensity_top_pos`: **[WL] `eq:flat-value-ratio`**,
-  `N_n[1](1; ℓ₀)` exists and is positive (at the orders `n ≥ 1` it rests on the open
-  `hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top`).
 * `ChainRun.exists_eq`: runs exist with any coefficients and history, given run data of the tube.
 * `IsStepSetting.cover`, `IsChainTorus.pow_mul`: the covers of a torus of the chain are tori of the
   chain.
@@ -76,12 +76,16 @@ for the run of a tube on the tori of the chain `𝔗_∞` and pins the ratios an
   is the quotient of the sums, not the carried loop of one term.  With a single such term without
   integrations it is that term's carried loop at the reference field
   (`conditionalWord_eq_carriedLoop`), which is [WL]'s reading ("on the trivial term the operation
-  `𝐓_j` holds no integrations").
+  `𝐓_j` holds no integrations").  The operation gives the label of `ℓ₀` also to terms with large
+  fields all of whose components it treats (`Proof/TrivialTermValue.lean`), so the hypothesis of
+  uniqueness fails at the orders at which the operation is active.
+* **The denominator.**  `N_n[1](1; ℓ₀)` exists and is positive if the density of the part has a
+  representative continuous at `V_n = 1` (`HasContinuousFlatSum.exists_hasLabelValue_pos`).
 * **The tori.**  The tori of the chain are those of the tube settings: their lattice of the order
   `j` has `2 L^{m_𝕋 + k - j}` sites per side.  The words of the step `j + 1` are read on the tube
   settings of the order `k = j + 1` (the grids fit), both orders on the same
   setting; on the other sizes the functional is `0`, and `HasRunRecoveredStepFactorsAt` speaks
-  only of the loops on the tori of the chain (`IsChainLoopAt`).
+  only of the loops on the tori of the chain at a level (`IsLevelChainLoopAt`).
 * **What is still free.**  The coefficients `β` and the history `x` of the run are fields of
   `ChainRun`; the construction pins them (`β = historyStepBeta + β^c`, `x` the flow with
   `g_K = ḡ`, [WL] `def:construction`) with the running coupling of the RG construction.
@@ -167,42 +171,6 @@ the values at `V_n = 1` of the parts with the label of `ℓ₀` (`Label.top`) of
 def conditionalWord (n : ℕ) (hn : n ≤ S.k) : ℂ :=
   (S.numeratorDensity 𝔇 β x W hW n hn).labelValue (Label.top S.cubeSystem n hn) 1 /
     (S.historyDensity 𝔇 β x n hn).labelValue (Label.top S.cubeSystem n hn) 1
-
-open scoped ComplexOrder in
-/-- **[WL] `eq:flat-value-ratio`: the part of `ϱ^h_n` with the label of `ℓ₀` has a positive value
-at `V_n = 1`**: its density with respect to the Haar measure at `V_n = 1` exists
-(`Density.HasLabelValue`) and is a positive number, so that the conditional words are quotients by
-it.  At the order `0` the value is `1` (`Density.hasLabelValue_initial`).
-
-The part is carried by the terms with the label of `ℓ₀`, whose block field is a measure-preserving
-coordinate of their fields (`DensityTerm.blockEquiv`), and its density is the sum of their
-integrands on the block fields (`Density.flatSum`).  The value is that at `V_n = 1` of a function
-almost everywhere equal to this sum and continuous there
-(`exists_continuousAt_ae_eq_flatSum_historyDensity`), and it is positive since the terms are
-nonnegative and one of them is continuous and positive at `V_n = 1`
-(`hasLabelValue_historyDensity_top_of_flatSum`).  There may be several such terms: the operation
-gives the label of `ℓ₀` to a term with large fields all of whose components it treats in the first
-class (`Proof/TrivialTermValue.lean`), so the hypothesis of uniqueness of
-`conditionalWord_eq_carriedLoop` fails at the orders at which the operation is active.
-
-The numbers of the operation (`IsOperationNumbers`) are a hypothesis since [WL] `thm:densities`
-forms the densities "on a torus admitting the steps through `k`"; with them no term of a density of
-a history is dropped by the operation (`hasROperationData_historyDensity`), and the step data exist
-at every order (`exists_isConstruction_historyDensity`).  The conditions of `lem:operation-tests`
-and `prop:box-background` on the numbers (`IsTestedOperationNumbers`), which the run data of the
-construction satisfy (`RunFamily.IsWLRun.isTestedOperationNumbers`), are read by the terms all of
-whose components the operation treats.  The group is connected, as in the source
-([WL]: `G` compact, connected and simple), for `one_mem_topReach`. -/
-theorem exists_hasLabelValue_historyDensity_top_pos [ConnectedSpace G.carrier]
-    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    (hreg : S.HasRegularHistories 𝔇) (htest : S.IsTestedOperationNumbers 𝔇) {n : ℕ} (hn : n ≤ S.k)
-    (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
-    ∃ r : ℝ, 0 < r ∧
-      (S.historyDensity 𝔇 β x n hn).HasLabelValue (Label.top S.cubeSystem n hn) 1 r := by
-  obtain ⟨g, hg, hc⟩ :=
-    S.exists_continuousAt_ae_eq_flatSum_historyDensity 𝔇 β x hR hop hx hreg htest hn hnum
-  obtain ⟨hpos, hv⟩ := S.hasLabelValue_historyDensity_top_of_flatSum 𝔇 β x hR hop hx hn hnum hg hc
-  exact ⟨(g 1).re, (Complex.pos_iff.1 hpos).1, by rwa [← Complex.eq_re_of_ofReal_le hpos.le]⟩
 
 variable {S 𝔇 β x W hW} {n : ℕ} {hn : n ≤ S.k} {i₀ : (S.historyDensity 𝔇 β x n hn).Index}
   (e : ((S.historyDensity 𝔇 β x n hn).term i₀).Field ≃ᵐ GField G (S.cubeSystem.cellNum n))
@@ -427,6 +395,35 @@ namespace ParameterConstants.ChainRun
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : ℕ} [NeZero L]
   {PC : ParameterConstants L} {tube : Tube PC.toTubeClass} {K : ℕ}
 
+/-- **The flat tests for step `j + 1` of a run** ([WL] `def:step-factor`, `eq:recover-step`).
+Read the level-`q` loop on the lattice of order `j`, finer by `L^(K - q - j)`. The grid test
+uses square sides `(m + 1) d` for large `m`, with `d = L⁴ M R_j`. The winding circuits and
+the dilations of the refined loop share one remainder `E`. The errors in the square limits
+are separate. For the construction these tests are assumed here (expected from
+`eq:exact-factorisation`, `thm:flat-part`, `prop:r-flat-part`, `prop:torus-consistency`
+and `lem:coefficients`). -/
+def IsFlatAtStep {n : ℕ} [NeZero n] (R : PC.ChainRun G tube K) (q j : ℕ) (C : Loop n) (π : Irrep G)
+    (c : StepCoefficients (Fin 4 × Bool)) : Prop :=
+  ∃ E : LoopFunctional,
+    (R.wordRatio π j).IsFlatOnGrid L (PC.squareUnit tube K (j + 1))
+      (L ^ (K - q - j) * n) c.stepMass c.stepCorner E ∧
+    (R.wordRatio π j).IsFlatOnDilations L (L ^ (K - q - j) * n) c.stepMass c.stepCorner E
+      (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))
+
+/-- For [WL] `eq:recover-step`, restrict the assumed factorisation on squares of every
+positive side to the sampled grid. The circuit and dilation tests keep the same `E`. -/
+theorem isFlatAtStep_of_isFlatFactorisation {n : ℕ} [NeZero n]
+    (R : PC.ChainRun G tube K) (q j : ℕ)
+    (C : Loop n) (π : Irrep G) (c : StepCoefficients (Fin 4 × Bool)) (hL : 2 ≤ L)
+    (h : ∃ E : LoopFunctional,
+      (R.wordRatio π j).IsFlatFactorisation L (PC.squareUnit tube K (j + 1))
+        (L ^ (K - q - j) * n) c.stepMass c.stepCorner E ∧
+      (R.wordRatio π j).IsFlatOnDilations L (L ^ (K - q - j) * n) c.stepMass c.stepCorner E
+        (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
+    R.IsFlatAtStep q j C π c := by
+  obtain ⟨E, hE, hDil⟩ := h
+  exact ⟨E, hE.isFlatOnGrid hL (ParameterConstants.squareUnit_pos _ _ _), hDil⟩
+
 /-- **The step factor recovered from the words of the run** ([WL] `eq:recover-step` and the
 paragraph before it): for a loop `C` read at the level `q` and the step `j + 1`, the factor
 `e^{A(C)} lim_m D(L^m C, L^m T) (e^{A(C)})^{-L^m}` recovered (`LoopFunctional.recoveredStepFactor`)
@@ -434,7 +431,7 @@ from the ratios `D` of the words of the run of the orders `j + 1` and `j` (`word
 loop read on the lattice of the step `j` (`L^{K-q-j}` times finer than that of the level `q`), with
 the squares of the unit `d = L⁴ M R_j` (`ParameterConstants.squareUnit`).  It depends on the loop,
 the representation and the run, and not on a torus or a term.  The step factors of an RG
-construction are these on the loops of the tori of the chain when
+construction are these on the loops of the tori of the chain at a level when
 `RGConstruction.HasRunRecoveredStepFactorsAt` holds
 (`RGConstruction.HasRunRecoveredStepFactorsAt.stepFactor_eq`). -/
 def recoveredStepFactor (R : PC.ChainRun G tube K) (q j : ℕ) {n : ℕ} [NeZero n] (C : Loop n)
@@ -445,6 +442,12 @@ def recoveredStepFactor (R : PC.ChainRun G tube K) (q j : ℕ) {n : ℕ} [NeZero
 end ParameterConstants.ChainRun
 
 /-! ### The step factors recovered from the words of the run -/
+
+/-- The lattice of a level `m_𝕋 + q = n ≥ 1` has more than two sites per side, `2 L^n > 2`
+([WL] `def:loop-ensemble`). -/
+theorem two_lt_two_mul_pow {L n : ℕ} (hL : 1 < L) (hn : n ≠ 0) : 2 < 2 * L ^ n := by
+  have := Nat.one_lt_pow hn hL
+  omega
 
 namespace RGConstruction
 
@@ -457,11 +460,29 @@ the chain whose grids fit through that step (`ParameterConstants.IsChainTorus`).
 def IsChainLoopAt (rg : RGConstruction G L) (tube : Tube PC.toTubeClass) (K q n : ℕ) : Prop :=
   ∀ j < K - rg.stoppingIndex tube.gbar q, PC.IsChainTorus tube K j (L ^ (K - q - j) * n)
 
+/-- **The loops of a level on the tori of the chain** ([WL] `def:loop-ensemble`): the loops of the
+tori of the chain (`IsChainLoopAt`) whose lattice has more than two sites per side.  The lattice of
+`q` on the torus of exponent `m_𝕋` has `2 L^{m_𝕋 + q}` sites per side, so this is the condition
+`m_𝕋 + q ≥ 1` under which `q` is a level of the torus (`two_lt_two_mul_pow`): [WL] has no loops at
+`m_𝕋 + q = 0`, where the period is two. -/
+structure IsLevelChainLoopAt (rg : RGConstruction G L) (tube : Tube PC.toTubeClass) (K q n : ℕ) :
+    Prop where
+  /-- The loops lie on the tori of the chain. -/
+  isChainLoopAt : rg.IsChainLoopAt tube K q n
+  /-- The period is not the two sites of `m_𝕋 + q = 0`. -/
+  two_lt : 2 < n
+
+omit [CompactSpace G.carrier] [NeZero N] [NeZero L] in
+/-- A loop of the tori of the chain with more than two sites per side is one of a level. -/
+theorem IsChainLoopAt.toLevel {rg : RGConstruction G L} {q n : ℕ}
+    (hC : rg.IsChainLoopAt tube K q n) (hn : 2 < n) : rg.IsLevelChainLoopAt tube K q n :=
+  ⟨hC, hn⟩
+
 /-- **The step factors of an RG construction are those recovered from the words of the run**
-([WL] `eq:recover-step` and the paragraph before it): on a loop `C` of the tori of the chain
-(`IsChainLoopAt`), `HasRecoveredStepFactorsAt` at the cutoff `K` and the coupling `ḡ` of the tube,
-with the ratios `D` of the conditional words of the run `R` on the flat trivial label
-(`ParameterConstants.ChainRun.wordRatio`) and the units `d = L⁴ M R_{j-1}`
+([WL] `eq:recover-step` and the paragraph before it): on a loop `C` of the tori of the chain at a
+level (`IsLevelChainLoopAt`), `HasRecoveredStepFactorsAt` at the cutoff `K` and the coupling
+`ḡ` of the tube, with the ratios `D` of the conditional words of the run `R` on the flat trivial
+label (`ParameterConstants.ChainRun.wordRatio`) and the units `d = L⁴ M R_{j-1}`
 (`ParameterConstants.squareUnit`): for every step `j + 1 ≤ K - j_q`, the step factor of the loop
 `C` with the representation `π` at the level `q` is
 `e^{A(C)} lim_m D(L^m C, L^m T) (e^{A(C)})^{-L^m}`.
@@ -469,8 +490,11 @@ with the ratios `D` of the conditional words of the run `R` on the flat trivial 
 **The tori.**  The words are those of the run on the tori of the chain, `0` elsewhere; the
 recovery reads them on the torus of `C` at the step, its covers and its dilations, which are tori
 of the chain with it (`ParameterConstants.IsChainTorus.pow_mul`).  So the predicate speaks of the
-loops on the tori of the chain, the loops of [WL] `thm:main`, and is true by convention on the
-other loops (where the recovered factor of the words `0` would be `0`).
+loops on the tori of the chain at a level, the loops of [WL] `thm:main`, and is true by convention
+on the other loops.  Off the chain the recovered factor of the words `0` would be `0`.  On the
+lattice with two sites per side (`m_𝕋 + q = 0`) [WL] has no loops (`def:loop-ensemble`: a level has
+`m_𝕋 + q ≥ 1`) and claims no recovery; so the condition on the period asks no less than the
+source.
 
 The predicate is not vacuous: it holds for the RG construction of the step coefficients with which
 the ratios of the run factorise (`FlowData.hasRunRecoveredStepFactorsAt_rgConstructionOfSteps`),
@@ -478,25 +502,25 @@ which [WL] asserts for the loops of `thm:main` (`thm:flat-part`, `prop:r-flat-pa
 `lem:coefficients`). -/
 def HasRunRecoveredStepFactorsAt (rg : RGConstruction G L) (R : PC.ChainRun G tube K) (q : ℕ)
     {n : ℕ} [NeZero n] (C : Loop n) (π : Irrep G) : Prop :=
-  rg.IsChainLoopAt tube K q n →
+  rg.IsLevelChainLoopAt tube K q n →
     rg.HasRecoveredStepFactorsAt (fun _ _ π j ↦ R.wordRatio π j)
       (fun _ _ j ↦ PC.squareUnit tube K j) K q tube.gbar C π
 
 /-- **The step factors are those recovered from the words of the run**
 (`ParameterConstants.ChainRun.recoveredStepFactor`) at the steps `j + 1 ≤ K - j_q`, on a loop of
-the tori of the chain: `HasRunRecoveredStepFactorsAt` through `recoveredStepFactor`. -/
+the tori of the chain at a level: `HasRunRecoveredStepFactorsAt` through `recoveredStepFactor`. -/
 theorem hasRunRecoveredStepFactorsAt_iff {rg : RGConstruction G L} {R : PC.ChainRun G tube K}
     {q n : ℕ} [NeZero n] {C : Loop n} {π : Irrep G} :
-    rg.HasRunRecoveredStepFactorsAt R q C π ↔ (rg.IsChainLoopAt tube K q n →
+    rg.HasRunRecoveredStepFactorsAt R q C π ↔ (rg.IsLevelChainLoopAt tube K q n →
       ∀ j < K - rg.stoppingIndex tube.gbar q,
         rg.stepFactor K q tube.gbar j C π = R.recoveredStepFactor q j C π) :=
   Iff.rfl
 
 /-- **The step factors are those recovered from the words of the run** at a step
-`j + 1 ≤ K - j_q`, on a loop of the tori of the chain. -/
+`j + 1 ≤ K - j_q`, on a loop of the tori of the chain at a level. -/
 theorem HasRunRecoveredStepFactorsAt.stepFactor_eq {rg : RGConstruction G L}
     {R : PC.ChainRun G tube K} {q n : ℕ} [NeZero n] {C : Loop n} {π : Irrep G}
-    (h : rg.HasRunRecoveredStepFactorsAt R q C π) (hC : rg.IsChainLoopAt tube K q n) {j : ℕ}
+    (h : rg.HasRunRecoveredStepFactorsAt R q C π) (hC : rg.IsLevelChainLoopAt tube K q n) {j : ℕ}
     (hj : j < K - rg.stoppingIndex tube.gbar q) :
     rg.stepFactor K q tube.gbar j C π = R.recoveredStepFactor q j C π :=
   hasRunRecoveredStepFactorsAt_iff.1 h hC j hj
@@ -509,19 +533,36 @@ variable {c₁ : ℝ} {L : ℕ} [NeZero L] {b : ℕ → ℝ} (F : FlowData c₁ 
   [CompactSpace G.carrier] [NeZero N] {PC : ParameterConstants L} {tube : Tube PC.toTubeClass}
   {K : ℕ} (γs : StoppingCouplingBound)
 
-/-- **Non-vacuity of `HasRunRecoveredStepFactorsAt`** ([WL] `eq:recover-step`): if, for a loop on
-the tori of the chain, at every step `j + 1 ≤ K - j_q` and for a representation `π` the ratios of
-the words of the run have the exact factorisation with the coefficients of the step coefficients
-`c K ḡ (j + 1) χ` on the torus of the step `j` and along the dilations of the loop
-(`LoopFunctional.IsFlatFactorisation`, `LoopFunctional.IsFlatOnDilations`: [WL] `thm:flat-part`,
-`prop:r-flat-part`), the RG construction of these step coefficients has the step factors recovered
-from the run (`FlowData.hasRecoveredStepFactorsAt_rgConstructionOfSteps`). -/
+/-- Recover the step factors from the words of the run ([WL] `eq:recover-step`) on a loop
+satisfying `IsLevelChainLoopAt`. For any supplied stopping coupling bound `γs`, assume
+`q ≤ stoppingIndex tube.gbar q` and, for each
+`j < K - stoppingIndex tube.gbar q`, the sampled square limits, logarithm bounds, circuit
+and dilation tests of `ChainRun.IsFlatAtStep` (expected from `eq:exact-factorisation`,
+`thm:flat-part`, `prop:r-flat-part`, `prop:torus-consistency` and `lem:coefficients`). -/
+theorem hasRunRecoveredStepFactorsAt_of_isFlatOnGrid
+    (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
+    (R : PC.ChainRun G tube K) (hL : 2 ≤ L) {q : ℕ}
+    (hq : q ≤ (F.rgConstructionOfSteps G γs c).stoppingIndex tube.gbar q) {n : ℕ} [NeZero n]
+    (C : Loop n) (π : Irrep G)
+    (hD : (F.rgConstructionOfSteps G γs c).IsLevelChainLoopAt tube K q n →
+      ∀ j < K - (F.rgConstructionOfSteps G γs c).stoppingIndex tube.gbar q,
+        R.IsFlatAtStep q j C π (c K tube.gbar (j + 1) π.character)) :
+    (F.rgConstructionOfSteps G γs c).HasRunRecoveredStepFactorsAt R q C π := fun hC ↦
+  F.hasRecoveredStepFactorsAt_of_isFlatOnGrid G γs c _ _ hL
+    (fun _ _ _ ↦ ParameterConstants.squareUnit_pos _ _ _) hq C π (hD hC)
+
+/-- Recover the step factors from full factorisation ([WL] `eq:recover-step`).
+For any supplied stopping coupling bound `γs`, assume `q ≤ stoppingIndex tube.gbar q`.
+For a loop satisfying `IsLevelChainLoopAt` and each
+`j < K - stoppingIndex tube.gbar q`, assume full factorisation on squares of every positive
+side and the circuit and dilation conditions (expected from `eq:exact-factorisation`,
+`thm:flat-part`, `prop:r-flat-part`, `prop:torus-consistency` and `lem:coefficients`). -/
 theorem hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
     (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
     (R : PC.ChainRun G tube K) (hL : 2 ≤ L) {q : ℕ}
     (hq : q ≤ (F.rgConstructionOfSteps G γs c).stoppingIndex tube.gbar q) {n : ℕ} [NeZero n]
     (C : Loop n) (π : Irrep G)
-    (hD : (F.rgConstructionOfSteps G γs c).IsChainLoopAt tube K q n →
+    (hD : (F.rgConstructionOfSteps G γs c).IsLevelChainLoopAt tube K q n →
       ∀ j < K - (F.rgConstructionOfSteps G γs c).stoppingIndex tube.gbar q, ∃ E : LoopFunctional,
         (R.wordRatio π j).IsFlatFactorisation L (PC.squareUnit tube K (j + 1))
           (L ^ (K - q - j) * n) (c K tube.gbar (j + 1) π.character).stepMass
@@ -530,9 +571,9 @@ theorem hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
           (c K tube.gbar (j + 1) π.character).stepMass
           (c K tube.gbar (j + 1) π.character).stepCorner E
           (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
-    (F.rgConstructionOfSteps G γs c).HasRunRecoveredStepFactorsAt R q C π := fun hC ↦
-  F.hasRecoveredStepFactorsAt_rgConstructionOfSteps G γs c _ _ hL
-    (fun _ _ _ ↦ ParameterConstants.squareUnit_pos _ _ _) hq C π (hD hC)
+    (F.rgConstructionOfSteps G γs c).HasRunRecoveredStepFactorsAt R q C π :=
+  F.hasRunRecoveredStepFactorsAt_of_isFlatOnGrid γs c R hL hq C π fun hC j hj ↦
+    R.isFlatAtStep_of_isFlatFactorisation q j C π _ hL (hD hC j hj)
 
 end FlowData
 

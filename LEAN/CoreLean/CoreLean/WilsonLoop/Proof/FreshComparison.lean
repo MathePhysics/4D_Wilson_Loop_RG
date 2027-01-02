@@ -9,7 +9,6 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
 ## Main statements
 
-* `eventually_logFactor_mul_succ_pow_le` bounds the geometric part of `m_{n+1}` by `w`.
 * `eventually_comparisonWeight_succ_le` bounds `m_{n+1}` by `2w` when `G (n+1) ≤ 1`.
 * `eventually_fresh_error_le` bounds the fresh error `σ_n` of Supplement `eq:fresh-distance`
   with an arbitrarily small coefficient of the bound on the coupling difference.
@@ -17,8 +16,9 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
 ## Implementation notes
 
-The estimates apply for `K ≤ 4 n` and `n < K`. The rate `w` is `S.comparisonRate K` and
-`Λ` is `S.logFactor K`. The coupling threshold precedes the cutoff and the trial bounds.
+The next weight estimate applies for `K ≤ 4 n`. The fresh error and forward sum also
+require `n < K`. The rate `w` is `S.comparisonRate K` and `Λ` is `S.logFactor K`.
+The coupling threshold precedes the cutoff and the trial bounds.
 The condition `R.tube.t ≤ K` holds eventually for each fixed target coupling.
 
 ## References
@@ -39,52 +39,41 @@ variable (S : ComparisonScales)
 
 /-- The geometric part of the next weight of Supplement `eq:comparison-scales` is at most
 `w` on the late orders of `lem:young-constants`. -/
-theorem eventually_logFactor_mul_succ_pow_le {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
+@[deprecated eventually_logFactor_mul_succ_pow_le_comparisonRate +typeChanged
+  (since := "2027-01-01")]
+theorem eventually_logFactor_mul_succ_pow_le {t : ℝ} (ht : 0 ≤ t) (ht' : t < 1) :
     ∀ᶠ K : ℕ in atTop, ∀ n : ℕ, K ≤ 4 * n → n < K →
       S.logFactor K * (n + 2) * t ^ (n + 1) ≤ S.comparisonRate K := by
-  filter_upwards [S.eventually_logFactor_mul_pow_le_comparisonRate ht.le ht' 2 1] with K hK n hn hnK
-  have h := hK (n + 1) (by omega)
-  rw [Real.rpow_one, mul_comm _ (S.logFactor K)] at h
-  have hΛ := S.logFactor_nonneg K
-  have : (n : ℝ) + 2 ≤ 2 * K := by exact_mod_cast (by omega : n + 2 ≤ 2 * K)
-  exact le_trans (by gcongr) h
+  filter_upwards [S.eventually_logFactor_mul_succ_pow_le_comparisonRate ht ht'] with K hK n hn _
+  exact hK n hn
 
 /-- On the late orders of Supplement `lem:young-constants`, the next weight `m_{n+1}` of
 `eq:comparison-scales` is at most `2w` whenever the next coupling is at most one. -/
-theorem eventually_comparisonWeight_succ_le {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
-    ∀ᶠ K : ℕ in atTop, ∀ n : ℕ, K ≤ 4 * n → n < K → ∀ G : ℕ → ℝ, G (n + 1) ≤ 1 →
+theorem eventually_comparisonWeight_succ_le {t : ℝ} (ht : 0 ≤ t) (ht' : t < 1) :
+    ∀ᶠ K : ℕ in atTop, ∀ n : ℕ, K ≤ 4 * n → ∀ G : ℕ → ℝ, G (n + 1) ≤ 1 →
       comparisonWeight (S.logFactor K) t (S.comparisonRate K) G (n + 1) ≤
         2 * S.comparisonRate K := by
-  filter_upwards [S.eventually_logFactor_mul_succ_pow_le ht ht'] with K hK n hn hnK G hG
+  filter_upwards [S.eventually_logFactor_mul_succ_pow_le_comparisonRate ht ht']
+    with K hK n hn G hG
   rw [comparisonWeight, Nat.cast_add, Nat.cast_one, add_assoc, one_add_one_eq_two, two_mul]
-  exact add_le_add (hK n hn hnK) (mul_le_of_le_one_left (S.comparisonRate_nonneg K) hG)
+  exact add_le_add (hK n hn) (mul_le_of_le_one_left (S.comparisonRate_nonneg K) hG)
 
 /-- The geometric part of Supplement `eq:fresh-distance` is at most `w` for large `K`,
 uniformly in tubes with a common upper slope bound in [WL] `eq:tube-couplings`. -/
 private theorem eventually_log_ref_rpow_mul_pow_le {p b t : ℝ}
-    (hp : 0 ≤ p) (hp' : p ≤ S.logPower) (hb : 0 < b) (ht : 0 < t) (ht' : t < 1) :
+    (hp : 0 ≤ p) (ht : 0 ≤ t) (ht' : t < 1) :
     ∀ᶠ K : ℕ in atTop, ∀ {L : ℕ} {P : ParameterConstants L} (R : P.TubeSetting),
       R.K = K → R.tube.t ≤ K → P.bUpp ≤ b → ∀ n : ℕ, K ≤ 4 * n →
       Real.log (R.ref n ^ (-2 : ℤ)) ^ p * t ^ n ≤ S.comparisonRate K := by
-  filter_upwards
-    [S.eventually_logFactor_mul_pow_le_comparisonRate ht.le ht' ((1 + Real.log (2 + b)) ^ p) 0]
-    with K hK L P R hRK hcut hb' n hn
+  have hc : 0 < (1 - t) / 4 := div_pos (sub_pos.mpr ht') (by norm_num)
+  filter_upwards [S.eventually_exp_intervalLength_sub_mul_le_comparisonRate hc 0 p
+    ((3 * (1 + Real.log (2 + b))) ^ p)] with K hK L P R hRK hcut hb n hn
   subst K
-  have h := hK n hn
-  rw [Real.rpow_zero, mul_one] at h
-  have hlogK : (1 : ℝ) ≤ 1 + Real.log (R.K + 2) :=
-    le_add_of_nonneg_right (Real.log_nonneg
-      (le_add_of_nonneg_of_le (Nat.cast_nonneg _) one_le_two))
-  have hlogb := Real.log_nonneg (le_add_of_le_of_nonneg one_le_two hb.le)
-  have hlog : Real.log (R.ref n ^ (-2 : ℤ)) ≤
-      (1 + Real.log (2 + b)) * (1 + Real.log (R.K + 2)) := by
-    have := P.bUpp_pos
-    refine (R.log_ref_le_log_cutoff hcut n).trans ?_
-    gcongr
-  refine le_trans (mul_le_mul_of_nonneg_right ?_ (pow_nonneg ht.le n)) h
-  refine (Real.rpow_le_rpow (zero_le_two.trans (R.two_le_log_ref n)) hlog hp).trans ?_
-  rw [Real.mul_rpow (by positivity) (zero_le_one.trans hlogK)]
-  exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hlogK hp') (by positivity)
+  rw [zero_mul, zero_sub] at hK
+  have hlog := R.log_ref_rpow_le_mul hp hcut hb n
+  have h₀ := Real.rpow_nonneg (zero_le_two.trans (R.two_le_log_ref n)) p
+  exact (mul_le_mul hlog (pow_le_exp_neg_of_le_four_mul ht ht'.le hn)
+    (pow_nonneg ht n) (h₀.trans hlog)).trans hK
 
 /-- In the coupling term of Supplement `eq:fresh-distance`, one power of the coupling
 controls the square root in the assumed backward estimate of `lem:young-constants`.
@@ -118,8 +107,7 @@ private theorem log_ref_rpow_mul_sq_mul_abs_le {K n : ℕ} {G : ℕ → ℝ}
 here (expected from `eq:coupling-backward` and the trial bounds in `lem:young-constants`).
 The coefficient of its prefactor `B` can be made arbitrarily small uniformly in `B`. -/
 theorem eventually_fresh_error_le {p c b t ε : ℝ}
-    (hp : 0 ≤ p) (hp' : p ≤ S.logPower) (hc : 0 < c) (hb : 0 < b)
-    (ht : 0 < t) (ht' : t < 1) (hε : 0 < ε) :
+    (hp : 0 ≤ p) (hc : 0 < c) (ht : 0 < t) (ht' : t < 1) (hε : 0 < ε) :
     ∃ γ : ℝ, 0 < γ ∧ ∀ᶠ K : ℕ in atTop,
       ∀ {L : ℕ} {P : ParameterConstants L} (R : P.TubeSetting),
       R.K = K → R.tube.t ≤ K → R.tube.gbar ≤ γ → c ≤ P.bLow → P.bUpp ≤ b →
@@ -133,17 +121,17 @@ theorem eventually_fresh_error_le {p c b t ε : ℝ}
   obtain ⟨γ, hγ, hsmall⟩ :=
     eventually_nhdsGT_iff_exists_forall_le.mp (hlim.eventually_le_const hε)
   refine ⟨γ, hγ, ?_⟩
-  filter_upwards [S.eventually_log_ref_rpow_mul_pow_le hp hp' hb ht ht',
-    S.eventually_logFactor_mul_succ_pow_le ht ht']
+  filter_upwards [S.eventually_log_ref_rpow_mul_pow_le (b := b) hp ht.le ht',
+    S.eventually_logFactor_mul_succ_pow_le_comparisonRate ht.le ht']
     with K hgeom hnext L P R hRK hcut hg hc' hb' n hn hnK B δ hB hδ
   subst K
-  have hslope := R.isCouplingSlope_ref.mono_slope hc hc'
+  have hslope := R.isCouplingSlope_ref.of_slope_le hc hc'
   have hs := hsmall (R.ref n) (R.ref_pos n) ((R.tube.ref_le_gbar _).trans hg)
   rw [couplingThreshold, one_mul] at hs
   rw [mul_add, add_mul, one_mul]
   exact add_le_add (hgeom R rfl hcut hb' n hn)
     (log_ref_rpow_mul_sq_mul_abs_le hslope hnK.le (zero_le_two.trans (R.two_le_log_ref n))
-      hs (S.comparisonRate_nonneg _) (hnext n hn hnK) hB hδ)
+      hs (S.comparisonRate_nonneg _) (hnext n hn) hB hδ)
 
 /-- The forward sum `T_n e` in Supplement `eq:two-run-density-step` at late orders.
 The trial bound `e_i ≤ U m_i` and the nonnegative row with its weighted sum bound are
@@ -155,12 +143,12 @@ theorem eventually_sum_kernel_mul_le {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
       (∀ i ≤ n, e i ≤ U * comparisonWeight (S.logFactor K) t (S.comparisonRate K) G i) →
       (∀ i ≤ n, 0 ≤ θ i) → (∑ i ∈ range (n + 1), θ i / t ^ (n + 1 - i)) ≤ B →
       ∑ i ∈ range (n + 1), θ i * e i ≤ 2 * B * U * S.comparisonRate K := by
-  filter_upwards [S.eventually_comparisonWeight_succ_le ht ht']
+  filter_upwards [S.eventually_comparisonWeight_succ_le ht.le ht']
     with K hnext c gbar G h n hn hnK e θ U B hU he hθ hB
   have hw := S.comparisonRate_nonneg K
   have hB₀ : 0 ≤ B := le_trans (sum_nonneg fun i hi ↦
     div_nonneg (hθ i (Nat.le_of_lt_succ (mem_range.mp hi))) (pow_nonneg ht.le _)) hB
-  have hm := hnext n hn hnK G ((h.le_bound _ hnK).trans h.bound_le_one)
+  have hm := hnext n hn G ((h.le_bound _ hnK).trans h.bound_le_one)
   have hrow := h.sum_kernel_mul_comparisonWeight_le (S.logFactor_nonneg K) ht ht'.le hw hnK
     hθ hB
   calc

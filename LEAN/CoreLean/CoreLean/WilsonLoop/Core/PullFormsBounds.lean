@@ -179,8 +179,8 @@ theorem torusLiftT_mem_lieC (h : IsRegularAverageSetting G s j X U αr) (hG : G.
     four_mul_hS_add_four_le_nn s.fine A.k.succ_pos
   have hU₅ : EqOnBondsIn (siteBox (up (hS A) A.mT (A.k + 1) 0 y) (5 * (2 * hS A + 1))) U U' :=
     hU.mono fun _ hx ↦ mem_plusCollar_of_dinf_up_le hy' ((mem_siteBox.1 hx).trans (by omega))
-  have hlift := straightLiftT_congr_config (h := hS A) (m := A.mT) (k := A.k + 1) (j := 0) (g := p)
-    (Nat.succ_pos A.k) hn y hU₅ μ
+  have hlift := straightLiftT_congr_config (h := hS A) (m := A.mT) (k := A.k + 1) (j := 0)
+    (D := ⊤) (g := p) (Nat.succ_pos A.k) hn y hU₅ μ
   refine Set.mem_of_eq_of_mem ((s.torusLiftT_apply_cast U p μ y).trans hlift) ?_
   refine straightLiftT_mem_lieC (h := hS A) (m := A.mT) (k := A.k + 1) (j := 0) hG
     (Nat.succ_pos A.k) H.isGField H.nonneg (h.curvature_le hα)

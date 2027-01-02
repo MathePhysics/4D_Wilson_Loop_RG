@@ -180,12 +180,14 @@ theorem exists_eventually_hasChainRegularTerms (hL : 28 ≤ L) (hK : K.IsMinimal
 factor `C₁` is chosen after `C₀` and before `a_⋆`: for `C₁ ≥ C₀` the constants `ε₁ = α₀ = C₀a_⋆` of
 the terms have the bounds of the chain, and `C₁` can be so large that `C₁a_⋆` is a bound `α₁` of the
 third link (`TubeSetting.exists_hasThirdLinkBounds`).  The hypotheses on the setting `P` and on
-`M_c` are given by `ZeroCouplingSetting.exists_eventually_chainRunConstants` and
-`MinimiserConstants.eventually_exists_isOperationTestsConstants`.
+`M_c` are given by `ZeroCouplingSetting.exists_eventually_chainRunConstants`,
+`MinimiserConstants.eventually_exists_isOperationTestsConstants` and
+`MinimiserConstants.eventually_hasStageRoomThresholds`.
 
 The property is stated on the tori which admit the step `k` (`TubeSetting.Admits`), since the run
 data satisfy the hypotheses of the operation there only (`RunFamily.IsWLRun`). -/
 theorem eventually_exists_isWLRun_hasChainRegularTerms [ConnectedSpace G.carrier]
+    [Nontrivial (GaugeGroup.LieSpace G.lieInput_of_compactSpace)]
     (P : ZeroCouplingSetting G L)
     {PN : PropagatorNumbers L P.K.R₂} {Kd : BackgroundFieldNumbers} {Kc : CriticalExpansionNumbers}
     {c₀ A c a : ℝ}
@@ -194,6 +196,7 @@ theorem eventually_exists_isWLRun_hasChainRegularTerms [ConnectedSpace G.carrier
     (hbox : P.K.HasBoxDensityThresholds P.isLogRadius G.lieInput_of_compactSpace eMc)
     (htest : ∀ b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc,
       P.K.HasOperationTestsThresholds P.isLogRadius G.lieInput_of_compactSpace eMc b.c₉)
+    (hroom : P.K.HasStageRoomThresholds P.isLogRadius G.lieInput_of_compactSpace eMc)
     {Cu a₂ : ℝ} (ha₂ : 0 < a₂)
     (hCu : P.K.IsCutConstant P.isLogRadius G.lieInput_of_compactSpace Cu a₂ eMc)
     (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) :
@@ -227,7 +230,7 @@ theorem eventually_exists_isWLRun_hasChainRegularTerms [ConnectedSpace G.carrier
       hN.hasSupportMovedMinimiser hMc b ha₂ hCu hN.isPos
   refine ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, fun C₁ ↦ ?_⟩
   obtain ⟨a₀, ha₀, a₃, Mmin, ha₃, hrun⟩ :=
-    eventually_exists_isWLRun_hasChainNumbers P hN hH hbox htest C₁
+    eventually_exists_isWLRun_hasChainNumbers P hN hH hbox htest hroom C₁
   refine ⟨min (min a₀ (a₃ b)) a₁, lt_min (lt_min ha₀ (ha₃ b)) ha₁, Mmin b, fun Q hQ ↦ ?_⟩
   obtain ⟨ht, hrun⟩ := hrun Q hQ
   refine ⟨ht.of_le (lt_min (lt_min ha₀ (ha₃ b)) ha₁) ((min_le_left _ _).trans (min_le_left _ _)),

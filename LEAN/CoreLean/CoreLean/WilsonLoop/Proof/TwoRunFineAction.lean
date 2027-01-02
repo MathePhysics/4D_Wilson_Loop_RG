@@ -10,13 +10,18 @@ public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
 public import CoreLean.KindsTriple
 public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TwoConstants
+import CoreLean.WilsonLoop.Core.TensorDivergenceNear
 import CoreLean.WilsonLoop.Core.TwoRunCubeWeight
+import CoreLean.WilsonLoop.Core.TwoRunCurlDefect
 import CoreLean.WilsonLoop.Core.TwoRunFirstAverageRegion
 import CoreLean.WilsonLoop.Core.TwoRunGradientBounds
+import CoreLean.WilsonLoop.Core.TwoRunGradientDefectSum
+import CoreLean.WilsonLoop.Core.TwoRunProductDefect
 import CoreLean.WilsonLoop.Core.TwoRunWeightCutoff
 import CoreLean.WilsonLoop.Core.TwoRunResidualTerms
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 import CoreLean.WilsonLoop.Core.TwoRunShiftedConditions
+import CoreLean.WilsonLoop.Core.TwoRunValueDefect
 import CoreLean.WilsonLoop.Proof.TwoRunArtefactBound
 import CoreLean.WilsonLoop.Proof.TwoRunAverageReal
 
@@ -168,6 +173,13 @@ theorem exists_hasGradientBounds (hGc : IsClosed G.mats) (hν : ν.IsLinearising
         (hC (by linarith))
       valueA := fun μ x hx ↦ (H₄ T hT₄ Yc σ s hs him A' hA' h₄ μ x hx).trans (hC (by linarith)) }
 
+theorem HasGradientDefect.mono {T : TwoRunStep hG ν} {Yc : Set (Tor (ellT T.A.L T.A.mT))}
+    {σ : Finset (Tor (ellT T.A.L T.A.mT))} {s : Tor (ellT T.A.L T.A.mT) → ℂ}
+    {A' : Form1 N (SequenceAverages.N0 T.shift.fine)} {δ δ' : ℝ}
+    (h : T.HasGradientDefect Yc σ s A' δ) (hδ : δ ≤ δ') : T.HasGradientDefect Yc σ s A' δ' := by
+  obtain ⟨𝔱, h𝔱, h_eq, h_le⟩ := h
+  exact ⟨𝔱, h𝔱, h_eq, h_le.trans hδ⟩
+
 variable (hG ν) in
 /-- **The difference of the gradients of the two runs is a small source**, Supplement
 `prop:two-run-gradients`, `eq:two-run-gradient-triple`. -/
@@ -178,13 +190,56 @@ theorem exists_hasGradientDefect (hGc : IsClosed G.mats) (hν : ν.IsLinearising
       ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine),
         (∀ μ x, A' μ x ∈ G.lie) → T.normB A' ≤ r →
           T.HasGradientDefect Yc σ s A' (C * T.ε * (T.α + T.γ + T.normB A')) := by
-  -- The defects of the operators bound `e_T(A')` and the difference of the functions `μ₁`, `μ₂`.
-  have _ := @exists_hasCloseOperators
-  -- The representations and the bounds of the sources, near `Z(σ)`.
-  have _ := @HasGradientSources.runA_of_dist
-  have _ := @HasGradientBounds.sourceB
-  have _ := @HasGradientBounds.runA_of_mem_enlargement
-  sorry
+  obtain ⟨D, hD, hclose⟩ := exists_hasCloseOperators hG ν
+  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_curl_defect hG hGc hν hD
+  obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_value_defect hG hGc hν hD
+  obtain ⟨c₃, hc₃, C₃, hC₃, H₃⟩ := exists_isTensorFormNear_productDefect hG hGc hν hD
+  obtain ⟨c₄, hc₄, C₄, hC₄, H₄⟩ := exists_source_of_isTensorFormNear hG ν hGc
+  refine ⟨min (min c₁ c₂) (min (min c₃ c₄) 1), by positivity, C₁ + C₂ + 3 * (C₄ * C₃),
+    by positivity, fun T hT Yc σ s hs him A' hA' hr ↦ ?_⟩
+  simp only [le_min_iff] at hT hr
+  have hα := T.α_nonneg
+  have hγ := T.γ_nonneg
+  have hε := T.ε_pos
+  have hr₀ := T.normB_nonneg A'
+  have hx₀ : 0 < a0 T.A / T.spacing := div_pos (a0_pos T.A) T.spacing_pos
+  have hcl := hclose T Yc σ s hs
+  -- The supported sources for the first entry and for the small part of the value entry.
+  obtain ⟨K, hK, hKn, hKe⟩ := H₁ T (by linarith) Yc σ s hs him hcl A' hA' (by linarith)
+  obtain ⟨p, hp, hpn, hpe⟩ := H₂ T (by linarith) Yc σ s hs him hcl A' hA' (by linarith)
+  have hsum : ((K, 0, p) : Form2 N (SequenceAverages.N0 T.A) × Form0 N (SequenceAverages.N0 T.A) ×
+      Form1 N (SequenceAverages.N0 T.A)) = (K, 0, 0) + (0, 0, p) := by simp
+  have hKp : RetainedTripleSetLieSource (S := T.A) (G := G)
+      (ParameterFamilies.region T.A T.m T.n Yc σ) (K, 0, p) := hsum ▸ hK.add hG hp
+  have hKpn := (retainedTripleSetSourceNorm_add_le (K, 0, 0) (0, 0, p) T.quadA.U
+    (fun _ ↦ zero_le_one) ν.β).trans (add_le_add hKn hpn)
+  rw [← hsum] at hKpn
+  -- The local products have the form `eq:tensor-form`, hence a supported source.
+  obtain ⟨t, ht, htn, hte⟩ := H₄ T (by linarith) Yc σ s hs (T.productDefect Yc σ s A')
+    (B := C₃ * T.normB A' * (T.α + T.normB A'))
+    (η := a0 T.A / T.spacing + T.ε * T.normB A') (by positivity) (by positivity)
+    fun x₀ ⟨q, hq, hd⟩ ↦ by
+      obtain ⟨v, -, h⟩ := H₃ T (by linarith) Yc σ s hs him hcl A' hA' (by linarith) x₀
+        ⟨q, zA_subset_zB hs hq, hd⟩
+      exact ⟨v, h⟩
+  refine (T.hasGradientDefect_of_split K p (T.productDefect Yc σ s A') hKp hKpn
+    (fun μ x hx ↦ ⟨hKe μ x hx, hpe μ x hx⟩) ⟨t, ht, htn, hte⟩).mono ?_
+  -- The sizes: `(a₀/a_n)^{1-β}`, `a₀/a_n` and `ε_n r` are at most `ε_n`.
+  have e₁ : (a0 T.A / T.spacing) ^ (1 - ν.β) ≤ T.ε :=
+    Real.rpow_le_rpow_of_exponent_ge hx₀ ((div_le_one T.spacing_pos).2 T.a0_le_spacing)
+      ν.γu_le_one_sub_β
+  have e₂ : a0 T.A / T.spacing ≤ T.ε := T.a0_div_spacing_le_ε
+  have e₃ : T.ε * T.normB A' ≤ T.ε := mul_le_of_le_one_right hε.le (by linarith)
+  have hB : C₃ * T.normB A' * (T.α + T.normB A') ≤ C₃ * (T.α + T.γ + T.normB A') := by
+    rw [mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ hC₃
+    nlinarith
+  calc _ ≤ C₁ * T.ε * (T.α + T.γ + T.normB A') + C₂ * T.ε * (T.α + T.γ + T.normB A') +
+        C₄ * (C₃ * (T.α + T.γ + T.normB A')) * (3 * T.ε) := by
+        gcongr
+        · linarith
+        · linarith
+    _ = _ := by ring
 
 theorem HasGradientBounds.mono {T : TwoRunStep hG ν} {Yc : Set (Tor (ellT T.A.L T.A.mT))}
     {σ : Finset (Tor (ellT T.A.L T.A.mT))} {s : Tor (ellT T.A.L T.A.mT) → ℂ}
@@ -194,13 +249,6 @@ theorem HasGradientBounds.mono {T : TwoRunStep hG ν} {Yc : Set (Tor (ellT T.A.L
   valueB μ := (h.valueB μ).trans hC
   curlA μ μ' x hx := (h.curlA μ μ' x hx).trans hC
   valueA μ x hx := (h.valueA μ x hx).trans hC
-
-theorem HasGradientDefect.mono {T : TwoRunStep hG ν} {Yc : Set (Tor (ellT T.A.L T.A.mT))}
-    {σ : Finset (Tor (ellT T.A.L T.A.mT))} {s : Tor (ellT T.A.L T.A.mT) → ℂ}
-    {A' : Form1 N (SequenceAverages.N0 T.shift.fine)} {δ δ' : ℝ}
-    (h : T.HasGradientDefect Yc σ s A' δ) (hδ : δ ≤ δ') : T.HasGradientDefect Yc σ s A' δ' := by
-  obtain ⟨𝔱, h𝔱, h_eq, h_le⟩ := h
-  exact ⟨𝔱, h𝔱, h_eq, h_le.trans hδ⟩
 
 variable (hG ν) in
 /-- **Supplement `prop:two-run-gradients`, the gradients of two runs.**  For `α + γ ≤ r_g` and a

@@ -12,6 +12,10 @@ public import CoreLean.WilsonLoop.Proof.GroupTensorMembers
 block of the word expansion, given analyticity along the scaled moves and bounds on the
 single factors. The domain of the moved pairs is a separate step.
 
+`IsArcFamily.norm_coeff_le_of_memberDomain` is the estimate behind it, by the lemma of Schwarz
+and Cauchy's estimate, for an arbitrary function of the localised field. It applies also to the
+difference of two tensors.
+
 ## Implementation notes
 
 We scale on each component of the cubes of the block. Locality makes a parameter
@@ -138,10 +142,45 @@ theorem analyticAt_blockTensor {X : Type*} [NormedAddCommGroup X] [NormedSpace �
       (AnalyticAt.pi fun j ↦ ?_)
   exact h.analyticAt_factorTensor (u := u) (Y := Y) (fun c i ↦ hu c ((γ c).get i)) hY j.1
 
-omit [∀ c, FiniteDimensional ℂ (𝒜 c)] in
+/-- The factor of `P` at the member `groupMember P j` is `j` itself ([WL] `lem:tensor-members`). -/
+theorem inr_groupMember (j : {j : P.1 // ¬j.1.1.isLeft}) :
+    (⟨.inr (groupMember P j).1, inr_mem_familyFactors.2 (groupMember P j).2⟩ :
+      familyFactors ints 𝔅) = j.1.1 :=
+  Subtype.ext (Sum.inr_getRight _ (by simpa using j.2))
+
+section FactorNorms
+
+omit [∀ c, FiniteDimensional ℂ (𝒜 c)]
+
+variable (u : ∀ c, Bond n → 𝒜 c) (Y : ∀ W : 𝔅, ⨂[ℂ] I : ints W, 𝒜 I.1.1)
+
+/-- A free factor of `P` is bounded by its single transport ([WL] `lem:tensor-members`). -/
+theorem norm_factorTensor_le_of_isLeft {R : ℝ}
+    (hu : ∀ (x : Σ c, Fin (γ c).length) (hx : .inl x ∈ familyFactors ints 𝔅),
+      ⟨.inl x, hx⟩ ∈ P.1 → ‖u x.1 ((γ x.1).get x.2)‖ ≤ Real.exp R)
+    (j : {j : P.1 // j.1.1.isLeft}) : ‖h.factorTensor u Y j.1.1‖ ≤ Real.exp R := by
+  rw [h.factorTensor_of_isLeft u Y j.2]
+  refine (projectiveSeminorm_tprod_le _).trans ?_
+  refine (prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) (g := fun _ ↦ Real.exp R) ?_).trans_eq ?_
+  · rintro ⟨i, hi⟩ _
+    rw [← Sum.inl_getLeft _ j.2] at hi
+    have he : Sum.inl (headPlace (𝔅.biUnion ints) i) = j.1.1.1 :=
+      (congrArg Sum.inl (mem_familyFactorPlaces_inl.1 hi)).trans (Sum.inl_getLeft _ j.2)
+    have hx : .inl (headPlace (𝔅.biUnion ints) i) ∈ familyFactors ints 𝔅 := he.symm ▸ j.1.1.2
+    have hj : (⟨_, hx⟩ : familyFactors ints 𝔅) = j.1.1 := Subtype.ext he
+    exact hu _ hx (hj.symm ▸ j.1.2)
+  · rw [prod_const, card_univ, card_familyFactorPlaces_of_isLeft j.2, pow_one]
+
+/-- The remaining factors of `P` have the norms of the insertions of its members
+([WL] `lem:tensor-members`). -/
+theorem norm_factorTensor_eq_groupMember (j : {j : P.1 // ¬j.1.1.isLeft}) :
+    ‖h.factorTensor u Y j.1.1‖ = ‖Y (groupMember P j)‖ := by
+  rw [← inr_groupMember P j]
+  exact h.norm_factorTensor_inr u Y (groupMember P j).2
+
 /-- Separate the free bonds and the touched insertions in the product bound
 ([WL] `lem:tensor-members`). -/
-theorem norm_blockTensor_le (u : ∀ c, Bond n → 𝒜 c) (Y : ∀ W : 𝔅, ⨂[ℂ] I : ints W, 𝒜 I.1.1)
+theorem norm_blockTensor_le
     {R : ℝ} (hu : ∀ (x : Σ c, Fin (γ c).length) (hx : .inl x ∈ familyFactors ints 𝔅),
       ⟨.inl x, hx⟩ ∈ P.1 → ‖u x.1 ((γ x.1).get x.2)‖ ≤ Real.exp R) :
     ‖h.blockTensor P u Y‖ ≤ Real.exp (Fintype.card {j : P.1 // j.1.1.isLeft} * R) *
@@ -149,26 +188,13 @@ theorem norm_blockTensor_le (u : ∀ c, Bond n → 𝒜 c) (Y : ∀ W : 𝔅, �
   refine (projectiveSeminorm_tprod_le (𝕜 := ℂ) (fun j : P.1 ↦ h.factorTensor u Y j.1)).trans ?_
   rw [← Fintype.prod_subtype_mul_prod_subtype (fun j : P.1 ↦ j.1.1.isLeft),
     Real.exp_nat_mul, ← card_univ, ← prod_const]
-  refine mul_le_mul (prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) ?_) (le_of_eq ?_)
+  exact mul_le_mul
+    (prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun j _ ↦
+      h.norm_factorTensor_le_of_isLeft P u Y hu j)
+    (prod_congr rfl fun j _ ↦ h.norm_factorTensor_eq_groupMember P u Y j).le
     (prod_nonneg fun _ _ ↦ norm_nonneg _) (prod_nonneg fun _ _ ↦ (Real.exp_pos _).le)
-  · intro j _
-    rw [h.factorTensor_of_isLeft u Y j.2]
-    refine (projectiveSeminorm_tprod_le _).trans ?_
-    refine (prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) (g := fun _ ↦ Real.exp R) ?_).trans_eq ?_
-    · rintro ⟨i, hi⟩ _
-      rw [← Sum.inl_getLeft _ j.2] at hi
-      have he : Sum.inl (headPlace (𝔅.biUnion ints) i) = j.1.1.1 :=
-        (congrArg Sum.inl (mem_familyFactorPlaces_inl.1 hi)).trans (Sum.inl_getLeft _ j.2)
-      have hx : .inl (headPlace (𝔅.biUnion ints) i) ∈ familyFactors ints 𝔅 := he.symm ▸ j.1.1.2
-      have hj : (⟨_, hx⟩ : familyFactors ints 𝔅) = j.1.1 := Subtype.ext he
-      exact hu _ hx (hj.symm ▸ j.1.2)
-    · rw [prod_const, card_univ, card_familyFactorPlaces_of_isLeft j.2, pow_one]
-  · refine prod_congr rfl fun j _ ↦ ?_
-    have he : (⟨.inr (groupMember P j).1, inr_mem_familyFactors.2 (groupMember P j).2⟩ :
-        familyFactors ints 𝔅) = j.1.1 :=
-      Subtype.ext (Sum.inr_getRight _ (by simpa using j.2))
-    rw [← he]
-    exact h.norm_factorTensor_inr u Y (groupMember P j).2
+
+end FactorNorms
 
 /-- The components over which [WL] `eq:tensor-members` takes the product. -/
 abbrev GroupComponent := ↥((wallGraph (ZMod g.num)).componentsIn (groupCubes P)).parts
@@ -178,6 +204,85 @@ closed discs, while the localisation parameters range over the open polydisc. -/
 def memberDomain (x : GroupComponent P → ℝ) (ρ k : ℝ) :
     Set ((GroupComponent P → ℂ) × (g.Idx → ℂ)) :=
   tensorDisc x ρ ×ˢ openPolydisc (groupCubes P) (Real.exp k)
+
+/-- The point `t = 1`, `s = 0` lies in the domain of [WL] `lem:tensor-members`. -/
+theorem one_zero_mem_memberDomain (x : GroupComponent P → ℝ) (ρ k : ℝ) :
+    ((1, 0) : (GroupComponent P → ℂ) × (g.Idx → ℂ)) ∈ memberDomain P x ρ k :=
+  ⟨one_mem_tensorDisc x ρ, Metric.mem_ball_self (Real.exp_pos k), fun _ _ ↦ rfl⟩
+
+/-- **The lemma of Schwarz and Cauchy's estimate in [WL] `lem:tensor-members`**, for an arbitrary
+function `F` of the localised field `H(s, B t)` in place of the block tensor. If `F` is analytic
+on the domain of the moves and bounded there by `exp ((1 + A) #σ) * K`, its coefficient at
+`t = 1` has the factor `x C / ρ * exp (-(k - 2) #C)` of each component `C`. -/
+theorem norm_coeff_le_of_memberDomain {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [CompleteSpace E] {H : LocalisationField G n m g.Idx}
+    {Δ : Fin 4 → Site n → g.Idx} {Δ' : Fin 4 → Site m → g.Idx}
+    (hH : H.IsLocal (wallGraph (ZMod g.num)) Δ Δ') (F : Form1 N n → E)
+    (B : (GroupComponent P → ℂ) → Form1 N m)
+    {k ρ A K : ℝ} (hk : 1 ≤ k) (hρ : 0 < ρ) {x : GroupComponent P → ℝ}
+    (hscale : ∀ t C, ‖cubeIndicator Δ' (C.1 : Set g.Idx) (B t)‖ = ‖t C‖ * x C)
+    (hB : ∀ t ∈ tensorDisc x ρ, ‖B t‖ < H.fieldRadius)
+    (hF : ∀ z ∈ memberDomain P x ρ k, AnalyticAt ℂ (fun w ↦ F (H w.2 (B w.1))) z)
+    (hK : ∀ z ∈ memberDomain P x ρ k,
+      ‖F (H z.2 (B z.1))‖ ≤ Real.exp ((1 + A) * #(groupCubes P)) * K) :
+    ‖coeff (groupCubes P) (fun s ↦ F (H s (B 1))) 0‖ ≤ Real.exp (A * #(groupCubes P)) *
+      (∏ C, x C / ρ * Real.exp (-(k - 2) * #C.1)) * K := by
+  have hn : ∑ C : GroupComponent P, #C.1 = #(groupCubes P) := by
+    rw [sum_coe_sort, Finpartition.sum_card_parts]
+  have hx (C) : 0 ≤ x C := by
+    simpa using (norm_nonneg _).trans_eq (hscale 1 C)
+  have he : 1 < Real.exp k := Real.one_lt_exp_iff.2 (by linarith)
+  have hK₀ : 0 ≤ K := nonneg_of_mul_nonneg_right
+    ((norm_nonneg _).trans (hK (1, 0) (one_zero_mem_memberDomain P x ρ k))) (Real.exp_pos _)
+  have key := norm_coeff_one_le_prod_div_mul_prod (σ := groupCubes P) (n := fun C ↦ #C.1)
+    (Φ := fun t p ↦ F (H p (B t))) (W := Unit) (U := fun _ ↦ K) (A := A) hn hk hρ hx
+    (fun _ _ _ ↦ K) (fun t ht p hp ↦ ?_) (fun p hp t ht ↦ ?_) (fun t ht C hC ↦ ?_)
+    (fun _ _ _ _ _ ↦ (Real.norm_of_nonneg hK₀).le) (fun t ht p hp ↦ ?_)
+  · simpa using key
+  · exact (hF (t, p) ⟨ht, hp⟩).comp (f := fun q ↦ (t, q)) (analyticAt_const.prod analyticAt_id)
+  · exact ((hF (t, p) ⟨ht, unitBox_subset_openPolydisc he hp⟩).comp (f := fun w ↦ (w, p))
+      (analyticAt_id.prod analyticAt_const)).differentiableAt.differentiableWithinAt
+  · obtain ⟨i, hi⟩ := Finpartition.nonempty_of_mem_parts _ C.2
+    have hiσ : i ∈ groupCubes P := by
+      have hsub : C.1 ⊆ groupCubes P := by
+        simpa using ((wallGraph (ZMod g.num)).componentsIn (groupCubes P)).le C.2
+      exact hsub hi
+    refine ⟨i, hiσ, fun p hp ↦ ?_⟩
+    have hz (μ y) (hy : Δ' μ y ∈ C.1) : B t μ y = 0 := by
+      apply norm_le_zero_iff.mp
+      exact (norm_apply_le_norm_cubeIndicator (Finset.mem_coe.2 hy)).trans_eq
+        ((hscale t C).trans hC)
+    simp only [hH.toFun_update_eq_of_zero (hB t ht) C.2 hz hi hp]
+  · simpa [abs_of_nonneg hK₀] using hK (t, p) ⟨ht, hp⟩
+
+/-- The block tensor is analytic along the scaled moves where the localised field and the
+insertions are ([WL] `lem:tensor-members`). -/
+theorem analyticAt_blockTensor_moveTransportOver {d : κ → ℕ} {H : LocalisationField G n m g.Idx}
+    (hG : G.LieInput) (η : ℂ) (U : GField G n) (a : Form1 N n) (π : ∀ c, UnitaryRep G (d c))
+    (I : Form1 N n → ∀ W : 𝔅, ⨂[ℂ] i : ints W, Matrix (Fin (d i.1.1)) (Fin (d i.1.1)) ℂ)
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] {B : X → Form1 N m}
+    {z : X × (g.Idx → ℂ)} (hW : AnalyticAt ℂ (fun w ↦ H w.2 (B w.1)) z)
+    (hI : ∀ W, AnalyticAt ℂ (fun w ↦ I (H w.2 (B w.1)) W) z) :
+    AnalyticAt ℂ (fun w ↦ h.blockTensor P (H.moveTransportOver hG η U a (B w.1) π w.2)
+      (I (H w.2 (B w.1)))) z := by
+  refine h.analyticAt_blockTensor P (x := z) (𝒜 := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ)
+    (u := fun w ↦ H.moveTransportOver hG η U a (B w.1) π w.2)
+    (Y := fun w ↦ I (H w.2 (B w.1))) (fun c b ↦ ?_) hI
+  exact LocalisationField.analyticAt_moveTransportOver hG η U a π c b hW
+
+/-- The block tensor is analytic in the localisation parameters at a fixed scaling `x`
+([WL] `lem:tensor-members`). -/
+theorem analyticAt_blockTensor_moveTransportOver_right {d : κ → ℕ}
+    {H : LocalisationField G n m g.Idx} (hG : G.LieInput) (η : ℂ) (U : GField G n) (a : Form1 N n)
+    (π : ∀ c, UnitaryRep G (d c))
+    (I : Form1 N n → ∀ W : 𝔅, ⨂[ℂ] i : ints W, Matrix (Fin (d i.1.1)) (Fin (d i.1.1)) ℂ)
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] {B : X → Form1 N m}
+    {x : X} {s : g.Idx → ℂ} (hW : AnalyticAt ℂ (fun w ↦ H w.2 (B w.1)) (x, s))
+    (hI : ∀ W, AnalyticAt ℂ (fun w ↦ I (H w.2 (B w.1)) W) (x, s)) :
+    AnalyticAt ℂ (fun p ↦ h.blockTensor P (H.moveTransportOver hG η U a (B x) π p)
+      (I (H p (B x)))) s :=
+  (h.analyticAt_blockTensor_moveTransportOver P hG η U a π I hW hI).comp (f := fun p ↦ (x, p))
+    (analyticAt_const.prod analyticAt_id)
 
 /-- **[WL] `eq:tensor-members` for the block of the word expansion.** Take
 `B t = B' + ∑ C, (t C - 1) • 1_C B'` and `x C = |B'|_C`. Disjointness gives
@@ -214,45 +319,14 @@ theorem norm_groupTensor_le_prod_members {d : κ → ℕ} {H : LocalisationField
     ‖h.groupTensor g bc dep τ (H.moveTransportOver hG η U a (B 1) π)
       (fun s ↦ I (H s (B 1))) S P‖ ≤ Real.exp (A * #(groupCubes P)) *
         (∏ C, x C / ρ * Real.exp (-(k - 2) * #C.1)) * ∏ j, M (groupMember P j) := by
-  let u := fun t ↦ H.moveTransportOver hG η U a (B t) π
-  let Φ := fun t p ↦ h.blockTensor P (u t p) (I (H p (B t)))
-  have hΦ (t) (ht : t ∈ tensorDisc x ρ) (p)
-      (hp : p ∈ openPolydisc (groupCubes P) (Real.exp k)) :
-      AnalyticAt ℂ (fun z ↦ Φ z.1 z.2) (t, p) := by
-    refine h.analyticAt_blockTensor P (x := (t, p))
-      (𝒜 := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ) (u := fun z ↦ u z.1 z.2)
-      (Y := fun z ↦ I (H z.2 (B z.1))) (fun c b ↦ ?_) (hI (t, p) ⟨ht, hp⟩)
-    exact LocalisationField.analyticAt_moveTransportOver hG η U a π c b (hW (t, p) ⟨ht, hp⟩)
-  have hn : ∑ C : GroupComponent P, #C.1 = #(groupCubes P) := by
-    rw [sum_coe_sort, Finpartition.sum_card_parts]
-  have hx (C) : 0 ≤ x C := by
-    simpa using (norm_nonneg _).trans_eq (hscale 1 C)
-  have he : 1 < Real.exp k := Real.one_lt_exp_iff.2 (by linarith)
   rw [h.groupTensor_eq_coeff P τ]
-  refine norm_coeff_one_le_prod_div_mul_prod (σ := groupCubes P) (n := fun C ↦ #C.1)
-    (Φ := Φ) (U := fun j ↦ M (groupMember P j)) hn hk hρ hx
-    (fun t p j ↦ I (H p (B t)) (groupMember P j)) (fun t ht p hp ↦ ?_)
-    (fun p hp t ht ↦ ?_) (fun t ht C hC ↦ ?_) (fun t ht p hp ↦ hM (t, p) ⟨ht, hp⟩)
-    (fun t ht p hp ↦ ?_)
-  · exact (hΦ t ht p hp).comp (analyticAt_const.prod analyticAt_id)
-  · have hp' := unitBox_subset_openPolydisc he hp
-    exact ((hΦ t ht p hp').comp (f := fun w ↦ (w, p))
-      (analyticAt_id.prod analyticAt_const)).differentiableAt.differentiableWithinAt
-  · obtain ⟨i, hi⟩ := Finpartition.nonempty_of_mem_parts _ C.2
-    have hiσ : i ∈ groupCubes P := by
-      have hsub : C.1 ⊆ groupCubes P := by
-        simpa using ((wallGraph (ZMod g.num)).componentsIn (groupCubes P)).le C.2
-      exact hsub hi
-    refine ⟨i, hiσ, fun p hp ↦ ?_⟩
-    have hz (μ y) (hy : Δ' μ y ∈ C.1) : B t μ y = 0 := by
-      apply norm_le_zero_iff.mp
-      exact (norm_apply_le_norm_cubeIndicator (Finset.mem_coe.2 hy)).trans_eq
-        ((hscale t C).trans hC)
-    unfold Φ u LocalisationField.moveTransportOver
-    simp only [hH.toFun_update_eq_of_zero (hB t ht) C.2 hz hi hp]
-  · exact (h.norm_blockTensor_le P (u t p) _ (hu (t, p) ⟨ht, hp⟩)).trans
-      (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 hcost)
-        (prod_nonneg fun _ _ ↦ norm_nonneg _))
+  refine norm_coeff_le_of_memberDomain P hH (fun w ↦ h.blockTensor P
+    (fun c ↦ (π c).bondTransportC hG U [η • w, η • a]) (I w)) B hk hρ hscale hB
+    (fun z hz ↦ h.analyticAt_blockTensor_moveTransportOver P hG η U a π I (hW z hz) (hI z hz))
+    (fun z hz ↦ (h.norm_blockTensor_le P _ _ (hu z hz)).trans ?_)
+  exact mul_le_mul (Real.exp_le_exp.2 hcost)
+    (prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun j _ ↦ hM z hz j)
+    (prod_nonneg fun _ _ ↦ norm_nonneg _) (Real.exp_pos _).le
 
 end IsArcFamily
 

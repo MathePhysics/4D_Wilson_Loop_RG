@@ -16,8 +16,10 @@ evaluate them belong to their respective production spaces.
 
 * `FullDressedLoopForm.IsFullyDressed.tsum_productionMadeWeight_le_sum` sums the cube bounds
   of `eq:production-clause` over the production steps of all groups of the form.
-* `FullDressedLoopForm.IsFullyDressed.summable_exp_mul_madeSize` retains the interaction
-  weights in the resulting summable bound.
+* `FullDressedLoopForm.IsFullyDressed.summable_interactionSize` gives summability of
+  the factors `e^{θ(W)} S_W`.
+* `FullDressedLoopForm.IsFullyDressed.norm_familyTerm_le_prod_interactionSize` bounds
+  each family term by the product of these factors over its members.
 * `FullDressedLoopForm.IsFullyDressed.exists_summable_familyTerm_bound` gives one summable
   majorant for the family series of `eq:family-sum`, including its leading term.
 
@@ -45,6 +47,33 @@ variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {k : ℕ} {t : CoreTerm C
   {γ : κ → List (Bond C.size)} {π : ∀ i, UnitaryRep G (d i)}
   {Λ : ℝ} {c : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds}
   {a : ℂ} {hG : G.LieInput} {F : FullDressedLoopForm t γ (d := d)}
+
+omit [Fintype κ] in
+/-- The interaction weight times the recorded size in [WL] `def:dressed-loop`(i),(vii),
+extended by zero off the groups of the form. The size is converted by `ENNReal.toReal`,
+which sends infinity to zero. On a flat term `IsFullyDressed.madeSize_ne_top` gives
+finiteness for every group of the form. -/
+noncomputable def interactionSize (F : FullDressedLoopForm t γ (d := d)) :
+    TermGroup C γ t.label.ord_le → ℝ :=
+  F.groups.indicator fun W ↦ Real.exp (F.θ W) * (F.madeSize W).toReal
+
+omit [Fintype κ] in
+/-- On a group of the form, the majorant for [WL] `eq:family-sum` weights the recorded
+size by the interaction factor. -/
+@[simp] theorem interactionSize_of_mem {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.groups) :
+    F.interactionSize W = Real.exp (F.θ W) * (F.madeSize W).toReal :=
+  Set.indicator_of_mem hW _
+
+omit [Fintype κ] in
+/-- Off the groups of the form the majorant for [WL] `eq:family-sum` has zero factor. -/
+@[simp] theorem interactionSize_of_notMem {W : TermGroup C γ t.label.ord_le}
+    (hW : W ∉ F.groups) : F.interactionSize W = 0 :=
+  Set.indicator_of_notMem hW _
+
+omit [Fintype κ] in
+/-- The factors of the product majorant for [WL] `eq:family-sum` are nonnegative. -/
+theorem interactionSize_nonneg (W : TermGroup C γ t.label.ord_le) : 0 ≤ F.interactionSize W :=
+  Set.indicator_nonneg (fun _ _ ↦ mul_nonneg (Real.exp_pos _).le ENNReal.toReal_nonneg) W
 
 omit [Fintype κ] in
 /-- In [WL] `eq:production-clause`, the size and extent cost a factor at least one, and the
@@ -85,46 +114,56 @@ theorem tsum_productionMadeWeight_le_sum (h : F.IsFullyDressed π c bs a hG)
     _ = _ := by
       simp only [Fintype.sum_sigma, sum_const, card_univ, nsmul_eq_mul, cubes]
 
-/-- The sizes recorded at production on a flat term are summable even with the interaction
-weights `e^{θ(W)}` of [WL] `def:dressed-loop`(i), by `eq:production-clause`. -/
-theorem summable_exp_mul_madeSize (h : F.IsFullyDressed π c bs a hG)
-    (hflat : t.label.NoLargeFields) :
-    Summable (F.groups.indicator fun W ↦ Real.exp (F.θ W) * (F.madeSize W).toReal) := by
-  refine ENNReal.summable_of_tsum_ofReal_ne_top (fun W ↦ Set.indicator_nonneg
-    (fun _ _ ↦ mul_nonneg (Real.exp_pos _).le ENNReal.toReal_nonneg) W) ?_
+/-- On a flat term the factors of the majorant for [WL] `eq:family-sum` are summable
+by `eq:production-clause`. -/
+theorem summable_interactionSize (h : F.IsFullyDressed π c bs a hG)
+    (hflat : t.label.NoLargeFields) : Summable F.interactionSize := by
+  refine ENNReal.summable_of_tsum_ofReal_ne_top F.interactionSize_nonneg ?_
   have hfin := ne_top_of_le_ne_top (ENNReal.sum_ne_top.2 fun _ _ ↦
     ENNReal.mul_ne_top (ENNReal.natCast_ne_top _) ENNReal.ofReal_ne_top)
     (h.tsum_productionMadeWeight_le_sum hflat)
   refine ne_top_of_le_ne_top hfin (tsum_le_tsum fun W ↦ ?_)
   by_cases hW : W ∈ F.groups
-  · rw [Set.indicator_of_mem hW, Set.indicator_of_mem hW,
+  · rw [interactionSize_of_mem hW, Set.indicator_of_mem hW,
       ENNReal.ofReal_mul (Real.exp_pos _).le, ENNReal.ofReal_toReal (h.madeSize_ne_top hflat hW)]
     exact F.exp_mul_madeSize_le_productionMadeWeight c W
-  · simp [Set.indicator_of_notMem hW]
+  · simp [hW]
 
-/-- A field-independent majorant for [WL] `eq:family-sum` on a flat term. The insertion bound
-`‖Y_W‖ ≤ S_W` is assumed here at the field of evaluation. For pairs in the production
-spaces, `enorm_insertion_le_madeSize` proves it from [WL] `def:dressed-loop`(vii). On the
-support of a run this membership is expected from `lem:space-inclusion`(i). The product bound from
-`lem:word-norm` and clause (i) includes the empty family and also bounds the zero terms of
-sets which are not families. -/
-theorem exists_summable_familyTerm_bound (h : F.IsFullyDressed π c bs a hG)
+/-- The sizes recorded at production on a flat term are summable even with the interaction
+weights `e^{θ(W)}` of [WL] `def:dressed-loop`(i), by `eq:production-clause`. -/
+theorem summable_exp_mul_madeSize (h : F.IsFullyDressed π c bs a hG)
     (hflat : t.label.NoLargeFields) :
-    ∃ B : Finset (TermGroup C γ t.label.ord_le) → ℝ, Summable B ∧
-      ∀ x : t.Field, (∀ W ∈ F.groups, ‖F.insertionAt a hG x W‖ₑ ≤ F.madeSize W) →
-        ∀ s, ‖F.familyTerm π a hG x s‖ ≤ B s := by
-  refine ⟨fun s ↦ ∏ W ∈ s, F.groups.indicator
-    (fun W ↦ Real.exp (F.θ W) * (F.madeSize W).toReal) W, ?_, ?_⟩
-  · exact summable_finsetProd_of_summable_nonneg (fun W ↦ Set.indicator_nonneg
-      (fun _ _ ↦ mul_nonneg (Real.exp_pos _).le ENNReal.toReal_nonneg) W)
-      (h.summable_exp_mul_madeSize hflat)
-  intro x hx s
+    Summable (F.groups.indicator fun W ↦ Real.exp (F.θ W) * (F.madeSize W).toReal) :=
+  h.summable_interactionSize hflat
+
+/-- The product bound for [WL] `eq:family-sum` from `lem:word-norm` and `def:dressed-loop`(i).
+It includes the empty family and sets that contribute zero. The insertion bound `‖Y_W‖ ≤ S_W`
+is assumed here at the field of evaluation. For pairs in the production spaces it follows
+from clause (vii) by `enorm_insertion_le_madeSize`. For sufficiently small coupling,
+`PreCouplingConstants.eventually_enorm_insertionAt_le_madeSize` proves it on the support
+of the term in a run. -/
+theorem norm_familyTerm_le_prod_interactionSize (h : F.IsFullyDressed π c bs a hG)
+    (hflat : t.label.NoLargeFields) {x : t.Field}
+    (hx : ∀ W ∈ F.groups, ‖F.insertionAt a hG x W‖ₑ ≤ F.madeSize W)
+    (s : Finset (TermGroup C γ t.label.ord_le)) :
+    ‖F.familyTerm π a hG x s‖ ≤ ∏ W ∈ s, F.interactionSize W := by
   refine (F.toDressedLoopForm.norm_familyTerm_le (π := π)
     (fun _ hs ↦ h.isDressed.norm_interaction_le hs.1) a hG x s).trans ?_
   refine prod_le_prod₀ (fun W _ ↦ Set.indicator_nonneg
     (fun _ _ ↦ mul_nonneg (Real.exp_pos _).le (norm_nonneg _)) W) fun W _ ↦ ?_
   refine Set.indicator_le_indicator' fun hW ↦ mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
   simpa only [toReal_eNorm] using ENNReal.toReal_mono (h.madeSize_ne_top hflat hW) (hx W hW)
+
+/-- A single summable majorant for [WL] `eq:family-sum` on a flat term works at every
+field where the insertions are bounded by their recorded sizes. -/
+theorem exists_summable_familyTerm_bound (h : F.IsFullyDressed π c bs a hG)
+    (hflat : t.label.NoLargeFields) :
+    ∃ B : Finset (TermGroup C γ t.label.ord_le) → ℝ, Summable B ∧
+      ∀ x : t.Field, (∀ W ∈ F.groups, ‖F.insertionAt a hG x W‖ₑ ≤ F.madeSize W) →
+        ∀ s, ‖F.familyTerm π a hG x s‖ ≤ B s :=
+  ⟨_, summable_finsetProd_of_summable_nonneg F.interactionSize_nonneg
+    (h.summable_interactionSize hflat),
+    fun _ hx ↦ h.norm_familyTerm_le_prod_interactionSize hflat hx⟩
 
 end IsFullyDressed
 

@@ -164,10 +164,15 @@ theorem norm_covDfw_sub_dfw_le {U : Fin 4 → Λ → GLN} {i : Fin 4}
 
 variable {n : ℕ} [NeZero n]
 
+/-- Projection of a backward step around any site (Core `eq:backward-difference`). -/
+theorem ofs_sub_single_one (y : Site n) (z : Λ) (i : Fin 4) :
+    ofs y (z - e4 i) = ofs y z - unit n i := by
+  rw [eq_sub_iff_add_eq, ← one_smul ℤ (unit n i), ← ofs_add_single, sub_add_cancel]
+
 /-- Projection of a backward step in Supplement `lem:tensor-divergence`. -/
 theorem ofs_sub_e4 (z : Λ) (i : Fin 4) :
-    ofs (0 : Site n) (z - e4 i) = ofs 0 z - unit n i := by
-  rw [eq_sub_iff_add_eq, ← ofs_add_single_one, sub_add_cancel]
+    ofs (0 : Site n) (z - e4 i) = ofs 0 z - unit n i :=
+  ofs_sub_single_one 0 z i
 
 omit [NeZero n] in
 /-- Read Core `def:differences` (i) through a lift respecting the forward bond.

@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpScaleS
 public import CoreLean.WilsonLoop.Proof.FullyDressed
 public import CoreLean.WilsonLoop.Proof.GroupSum
 public import CoreLean.WilsonLoop.Proof.RootedSums
+import CoreLean.WilsonLoop.Proof.CubeSystem
 
 /-!
 # The cross and the wrapping species
@@ -99,8 +100,7 @@ theorem reachIndex_le_card_domain (hX : IsTouchConn W.2.domain)
   · exact mem_biUnion.2 ⟨q.2, mem_filter.2 ⟨mem_univ _, rfl⟩, mem_insert_self ..⟩
   · refine (dinf_le_dinfDiam hx (W.site_mem_unionSites_domain hq)).trans
       ((W.dinfDiam_unionSites_domain_le hX).trans ?_)
-    have hM : 0 < C.M := pow_pos C.L_pos _
-    rw [CubeSystem.pi_side, Nat.mul_div_cancel_left _ hM, ← mul_assoc, mul_comm #W.2.domain]
+    rw [CubeSystem.pi_side, Nat.mul_div_cancel_left _ C.M_pos, ← mul_assoc, mul_comm #W.2.domain]
     exact Nat.mul_le_mul_right _ (Nat.mul_le_mul
       (Nat.le_mul_of_pos_left _ (by norm_num [boxConstant])) (Nat.le_succ _))
 
@@ -114,8 +114,7 @@ theorem cellNum_le_of_not_embeds (hX : IsTouchConn W.2.domain) (hc : ¬W.2.IsCro
   refine ⟨hc, fun m hm ↦ lt_of_le_of_lt ?_ h⟩
   have ht := W.reachIndex_le_card_domain hX hm
   have hn := W.2.domain_nonempty.card_pos
-  have hM : 0 < C.M := pow_pos C.L_pos _
-  have hB : 0 < boxConstant * C.M := Nat.mul_pos (by norm_num [boxConstant]) hM
+  have hB : 0 < boxConstant * C.M := Nat.mul_pos (by norm_num [boxConstant]) C.M_pos
   calc
     _ ≤ 2 * (boxConstant * C.M * (3 * #W.2.domain)) + boxConstant * C.M * #W.2.domain := by
       exact Nat.add_le_add (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by omega)))
@@ -196,7 +195,7 @@ theorem one_le_expDecay_mul_exp_of_isCross {p : (κ × ℕ) ⊕ (C.pi k hk).Idx}
   obtain ⟨m, rfl⟩ := ENat.ne_top_iff_exists.1
     (ne_top_of_le_ne_top (ENat.natCast_ne_top _) hd)
   rw [CubeSystem.pi_side, hp.1] at hd
-  have hM : 0 < C.M := pow_pos C.L_pos _
+  have hM := C.M_pos
   have hL := C.L_pos
   rw [expDecay_natCast, div_mul_eq_mul_div]
   refine W.one_le_exp_mul_exp_of_le_card_domain_mul ha hu (by positivity) one_pos hσ ?_ ?_
@@ -213,7 +212,7 @@ theorem one_le_exp_mul_exp_of_not_embeds {p : (κ × ℕ) ⊕ (C.pi k hk).Idx} {
     1 ≤ Real.exp (-(r * C.cellNum k / C.M)) * Real.exp (a * W.2.size) := by
   have hn := W.cellNum_le_of_not_embeds hX hx he
   rw [hp.1] at hn
-  have hM : 0 < C.M := pow_pos C.L_pos _
+  have hM := C.M_pos
   exact W.one_le_exp_mul_exp_of_le_card_domain_mul ha hu (by positivity)
     (by norm_num [boxConstant]) hσ (by exact_mod_cast hn) hr
 

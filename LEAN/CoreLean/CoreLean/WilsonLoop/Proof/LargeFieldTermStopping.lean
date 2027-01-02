@@ -186,6 +186,14 @@ theorem IsDressedAtStopping.hasLargeFieldTermBounds (h : w.IsDressedAtStopping c
       (c E.repConst).remainderFactor_nonneg
         (mul_nonneg hB₁ (logPowerRate_nonneg _ _ _))) (Nat.cast_nonneg _)))
 
+/-- A construction with the given constants inherits their stage-zero inequalities
+([WL] `app:constants`). -/
+theorem HasConstants.isStageZero {C : PreCouplingConstants L} {eMc : ℕ} {O : OldTestsConstants}
+    {Hc : HistoryPlaquetteConstants} {γ : ℝ} (hw : w.HasConstants C eMc O Hc γ)
+    (hC : C.toConstructionExponents.IsStageZero) : w.PC.toConstructionExponents.IsStageZero := by
+  rw [hw.toPreCouplingConstants_eq]
+  exact hC
+
 end ZeroCouplingSetting.WLConstruction
 
 open scoped NNReal
@@ -199,21 +207,19 @@ theorem ZeroCouplingSetting.exists_forallWLConstructionsBelow_hasLargeFieldTermB
     (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop)
     (hs : NewLoopFor C P eMc O Hc Λstar J I) :
     ∃ Cw : ℝ, 1 ≤ Cw ∧
       P.ForallWLConstructionsBelow T C eMc O Hc
-        (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p)
+        (fun w ↦ (∀ K, J K → ∀ p, I p → w.HasDensities K p.core) ∧
+          ∀ p, I p → w.HasFixedNumbers p)
         (·.HasLargeFieldTermBounds Λstar Cw) := by
   obtain ⟨Cfam, hCfam, γs, hγs⟩ :=
     exists_forallWLConstructionsBelow_isDressedAtStopping_of_step P T C hC eMc O Hc hΛ hL J I hs
-  refine ⟨Cfam + 1, by linarith, γs, hγs.mono fun γ h w hw hwγ hd ↦ ?_⟩
+  refine ⟨Cfam + 1, le_add_of_nonneg_left hCfam, γs, hγs.mono fun _ h w hw hwγ hd ↦ ?_⟩
   obtain ⟨c, hmono, hc, hcf, hA⟩ := h w hw hwγ hd
   rw [← hcf 0 le_rfl]
-  refine hc.hasLargeFieldTermBounds hA ?_ (zero_lt_two.trans_le hΛ) hmono
-  obtain ⟨hγ, hPC⟩ := hw.exists_PC_eq
-  rw [hPC]
-  exact hC
+  exact hc.hasLargeFieldTermBounds hA (hw.isStageZero hC) (zero_lt_two.trans_le hΛ) hmono
 
 /-- **[WL] `lem:term-bound` on the terms with large fields for every construction** with given
 constants of stage 0, a small bound `γ_♯` and a small `γ`, for `Λ_* ≥ 2` and `L ≥ L₀(Λ_*)`: there

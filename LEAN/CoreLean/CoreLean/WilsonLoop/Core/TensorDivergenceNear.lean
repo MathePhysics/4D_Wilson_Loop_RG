@@ -28,6 +28,7 @@ which is small in the norm `‖·‖_{β,1}` on `Y(σ)`.
 * `exists_forms_of_tensorFrames_near`, `exists_source_of_tensorFrames`: the lemma on a
   sequence with one layer, near any set, for a gauge field and for a configuration which lies in `G`
   near the set only.
+* `TwoRunStep.IsTensorFormNear.mono` restricts the ball and enlarges the bounds.
 * `TwoRunStep.exists_source_of_isTensorFormNear` uses frames of radius `7a_n/4` for small `α`.
 * `TwoRunStep.exists_source_of_isTensorFormNear_of_largeRadius` uses frames of radius `13a_n/4`
   for every step.
@@ -261,6 +262,25 @@ structure IsTensorFormNear (T : TwoRunStep hG ν) (g : Form1 N (SequenceAverages
   /-- `(Ad_v g)_μ = ∑_ρ ∂*_ρ Υ_{ρμ} + q_μ` near `x₀`. -/
   eq : ∀ μ x, dist (T.A.ef x) (T.A.ef x₀) ≤ R →
     Ad (v x) (g μ x) = Ds1 (aC T.A) 1 (fun ρ ↦ Υ ρ μ) x + q μ x
+
+/-- Supplement `eq:tensor-form` persists on a smaller ball with larger bounds for the
+gauge, tensor and remainder. -/
+theorem IsTensorFormNear.mono {T : TwoRunStep hG ν} {g : Form1 N (SequenceAverages.N0 T.A)}
+    {v : Site (SequenceAverages.N0 T.A) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    {Υ : Form2 N (SequenceAverages.N0 T.A)} {q : Form1 N (SequenceAverages.N0 T.A)}
+    {x₀ : Site (SequenceAverages.N0 T.A)} {R R' δ δ' B B' η η' : ℝ}
+    (h : T.IsTensorFormNear g v Υ q x₀ R δ B η) (hR : R' ≤ R) (hδ : δ ≤ δ') (hB : B ≤ B')
+    (hη : η ≤ η') (hB₀ : 0 ≤ B) (hη₀ : 0 ≤ η') :
+    T.IsTensorFormNear g v Υ q x₀ R' δ' B' η' where
+  mem := h.mem
+  flat i x hx := (h.flat i x (hx.trans hR)).imp_right fun he ↦ he.trans
+    (mul_le_mul_of_nonneg_right hδ (div_nonneg (a0_pos _).le T.spacing_pos.le))
+  tensor_mem := h.tensor_mem
+  tensor_le i j x := (h.tensor_le i j x).trans (mul_le_mul_of_nonneg_right hB (a0_pos _).le)
+  value_mem i x hx := h.value_mem i x (hx.trans hR)
+  value_le i x hx := (h.value_le i x (hx.trans hR)).trans
+    ((mul_le_mul_of_nonneg_left hη hB₀).trans (mul_le_mul_of_nonneg_right hB hη₀))
+  eq i x hx := h.eq i x (hx.trans hR)
 
 /-- **Tensor forms in one gauge subtract** (Supplement `eq:tensor-form`).  The bounds `η ≤ η'` of
 the two `1`-forms may differ: the first form keeps `η` and the difference has `η'`, both with the

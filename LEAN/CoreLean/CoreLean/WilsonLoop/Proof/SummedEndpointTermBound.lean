@@ -4,12 +4,16 @@ public import CoreLean.WilsonLoop.Proof.InsertionTotalRate
 public import CoreLean.WilsonLoop.Proof.LargeFieldTermBound
 public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesRate
 public import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
+public import CoreLean.WilsonLoop.Proof.SummedReadingShape
 
 /-!
 # Uniform bounds for summed endpoint families at the stopping step
 
 ## Main statements
 
+* `IsSummedShape.norm_div_le_of_regular` bounds the normalised loop in terms of the regular
+  weights evaluated with the outer fields and the pending variables of the history.
+  `IsReadingShape.norm_div_le_of_regular` is the case without bound groups.
 * `IsSummedEndpointFamily.norm_div_le_insertionTotal` keeps the insertion total in the exponent.
 * `exists_norm_div_le_at_stopping` gives [WL] `eq:term-bound` on the support of every term
   of every summed endpoint family. The constants are chosen before the run and the family.
@@ -17,6 +21,9 @@ public import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
   integrated numerator of the carried loop, for arbitrary stopping data.
 
 ## Implementation notes
+
+Groups of the forms may be bound to relic regions ([WL] `sec:old-regions`). At each field of the
+support only the core of the class at the pending values of that field is used.
 
 The class charges attached groups and local scalar terms to the volume read from the label.
 Descent also counts the past of components of the second class, so the same coefficient works
@@ -40,36 +47,72 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : �
   {PC : ParameterConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
   {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants} {Λ : ℝ}
 
-section History
-
-variable (Z : PC.ChainRunSetting G P eMc O Hc) {q : ℕ}
-  (hq : Z.setting.K - q ≤ Z.setting.mT + Z.k)
-  (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G)
-  (n : ℕ) (hn : n ≤ Z.k) (κ₀ : ℂ)
-  (D : Z.setting.StoppingTermsData Z.runData Z.run.β Z.run.x (Z.setting.ensembleObservable hq E)
-    (Z.setting.measurable_ensembleObservable hq E) n hn κ₀)
-
-/-- The terms of the ensemble grouped by label and history ([WL] `lem:old-component`). -/
-abbrev historyStoppingTerms :=
-  Z.setting.historyStoppingTerms Z.runData Z.run.β Z.run.x (Z.setting.ensembleObservable hq E)
-    (Z.setting.measurable_ensembleObservable hq E) n hn κ₀
-    (Z.setting.totalMass_historyDensity_ne_top _ _ _ Z.isRunData Z.isOperationNumbers
-      Z.isHistory hn (fun j hj ↦ Z.isStepNumbers j (hj.trans_le hn)))
-    ⟨1, Z.norm_ensembleLoop_le_one hq E n hn⟩ D
-
-/-- Component histories of the ensemble by descent ([WL] `eq:history-quantities`). -/
-abbrev descentHistory : (Z.historyStoppingTerms hq E n hn κ₀ D).ComponentHistory :=
-  Z.setting.descentHistory Z.runData Z.run.β Z.run.x (Z.setting.ensembleObservable hq E)
-    (Z.setting.measurable_ensembleObservable hq E) n hn κ₀
-    (Z.setting.totalMass_historyDensity_ne_top _ _ _ Z.isRunData Z.isOperationNumbers
-      Z.isHistory hn (fun j hj ↦ Z.isStepNumbers j (hj.trans_le hn)))
-    ⟨1, Z.norm_ensembleLoop_le_one hq E n hn⟩ D
-
-end History
+/-- Normalise the bound of [WL] `lem:term-bound` and count also the past of components
+of the second class in `eq:history-quantities`. -/
+private theorem norm_div_le_of_historyVolume
+    (Z : PC.ChainRunSetting G P eMc O Hc) {n : ℕ} {hn : n ≤ Z.k}
+    (i : (Z.density n hn).Index) {z κ₀ : ℂ} {B₀ B I Cw : ℝ} (hw : 0 ≤ Cw) (hB : B₀ ≤ B)
+    (hz : ‖z‖ ≤ ‖κ₀‖ * Real.exp (B₀ + I) *
+      Real.exp (Cw * ((Z.density n hn).term i).label.historyVolume univ)) :
+    ‖z / κ₀‖ ≤ Real.exp (B + I) *
+      Real.exp (Cw * (Z.setting.descentRegions Z.runData Z.run.β Z.run.x n hn i).historyVolume
+        univ) := by
+  rw [norm_div]
+  refine div_le_of_le_mul₀ (norm_nonneg _) (by positivity) ?_
+  rw [mul_comm _ ‖κ₀‖, ← mul_assoc]
+  refine hz.trans ?_
+  gcongr
+  exact RegionHistory.historyVolume_le_of_dominates
+    (Z.setting.dominates_descentRegions Z.runData Z.run.β Z.run.x n hn i) univ
 
 /-- [WL] `eq:term-bound` with any bounds `B_E` and `I_*` for the constant part and the regular
-sum, assumed here (expected from `cor:remainder-sum` and `eq:insertion-total`). The local terms
-cost one unit of history volume under `eq:attached-condition`. The estimate includes `κ₀ = 0`. -/
+sum, assumed here (expected from `cor:remainder-sum` and `eq:insertion-total`). The regular sum is
+taken at the pending values of the field, which the insertions of bound groups read ([WL]
+`sec:old-regions`). The local terms cost one unit of history volume under
+`eq:attached-condition`. No identity of sums is needed. The estimate includes `κ₀ = 0`. -/
+theorem IsSummedShape.norm_div_le_of_regular
+    {Z : PC.ChainRunSetting G P eMc O Hc} {c : DressedRunConstants Λ PC.A₁ PC.p₀}
+    {q : ℕ} {hq : Z.setting.K - q ≤ Z.setting.mT + Z.k}
+    {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G}
+    {n : ℕ} {hn : n ≤ Z.k} {hG : G.LieInput} {κ₀ : ℂ}
+    {F} {W' : ∀ i, ((Z.density n hn).term i).Field → ℂ}
+    (h : Z.IsSummedShape c hq E hG κ₀ n hn F W')
+    (hA : c.AttachedCondition Z.setting.cubeSystem
+      (Z.setting.runBounds c Z.run.x E n).localBound 1 n)
+    {B I : ℝ} (hB : (Z.setting.runBounds c Z.run.x E n).constBound ≤ B)
+    (i : (Z.density n hn).Index) (y : ((Z.density n hn).term i).Field)
+    (hy : ((Z.density n hn).term i).integrand y ≠ 0)
+    (hI : ∑' W, ((F i).frozen (Z.pendingReading n hn i y)).regularWeight
+      (Z.scales.spacing 0) hG y W ≤ I) :
+    ‖W' i y / κ₀‖ ≤ Real.exp (B + I) *
+      Real.exp ((c.Cfam + 1) *
+        (Z.setting.descentRegions Z.runData Z.run.β Z.run.x n hn i).historyVolume univ) :=
+  norm_div_le_of_historyVolume Z i (add_nonneg c.Cfam_nonneg zero_le_one) hB
+    ((h.isBoundFormOf i).norm_le hA hy hI)
+
+/-- [WL] `eq:term-bound` for a form reading the outer fields with no bound group. Assume
+`eq:attached-condition` and bounds for the constant and the regular sum (expected from
+`cor:remainder-sum` and `eq:insertion-total`). No identity of sums is needed. -/
+theorem IsReadingShape.norm_div_le_of_regular
+    {Z : PC.ChainRunSetting G P eMc O Hc} {c : DressedRunConstants Λ PC.A₁ PC.p₀}
+    {q : ℕ} {hq : Z.setting.K - q ≤ Z.setting.mT + Z.k}
+    {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G}
+    {n : ℕ} {hn : n ≤ Z.k} {hG : G.LieInput} {κ₀ : ℂ}
+    {F} {W' : ∀ i, ((Z.density n hn).term i).Field → ℂ}
+    (h : Z.IsReadingShape c hq E hG κ₀ n hn F W')
+    (hA : c.AttachedCondition Z.setting.cubeSystem
+      (Z.setting.runBounds c Z.run.x E n).localBound 1 n)
+    {B I : ℝ} (hB : (Z.setting.runBounds c Z.run.x E n).constBound ≤ B)
+    (i : (Z.density n hn).Index) (y : ((Z.density n hn).term i).Field)
+    (hy : ((Z.density n hn).term i).integrand y ≠ 0)
+    (hI : ∑' W, (F i).regularWeight (Z.scales.spacing 0) hG y W ≤ I) :
+    ‖W' i y / κ₀‖ ≤ Real.exp (B + I) *
+      Real.exp ((c.Cfam + 1) *
+        (Z.setting.descentRegions Z.runData Z.run.β Z.run.x n hn i).historyVolume univ) :=
+  h.isSummedShape.norm_div_le_of_regular hA hB i y hy
+    (by rwa [FullDressedLoopForm.frozen_toBound])
+
+/-- `IsSummedShape.norm_div_le_of_regular` for a summed family ([WL] `eq:term-bound`). -/
 theorem IsSummedEndpointFamily.norm_div_le_of_regular
     {Z : PC.ChainRunSetting G P eMc O Hc} {c : DressedRunConstants Λ PC.A₁ PC.p₀}
     {q : ℕ} {hq : Z.setting.K - q ≤ Z.setting.mT + Z.k}
@@ -82,20 +125,12 @@ theorem IsSummedEndpointFamily.norm_div_le_of_regular
     {B I : ℝ} (hB : (Z.setting.runBounds c Z.run.x E n).constBound ≤ B)
     (i : (Z.density n hn).Index) (y : ((Z.density n hn).term i).Field)
     (hy : ((Z.density n hn).term i).integrand y ≠ 0)
-    (hI : ∑' W, (F i).regularWeight (Z.scales.spacing 0) hG y W ≤ I) :
+    (hI : ∑' W, ((F i).frozen (Z.pendingReading n hn i y)).regularWeight
+      (Z.scales.spacing 0) hG y W ≤ I) :
     ‖W' i y / κ₀‖ ≤ Real.exp (B + I) *
       Real.exp ((c.Cfam + 1) *
-        (Z.setting.descentRegions Z.runData Z.run.β Z.run.x n hn i).historyVolume univ) := by
-  have hF := h.isEndpointFormOf i
-  rw [hF.value_eq y hy, norm_div]
-  refine div_le_of_le_mul₀ (norm_nonneg _) (by positivity) ?_
-  rw [mul_comm _ ‖κ₀‖, ← mul_assoc]
-  refine (hF.isFullyDressed.isDressed.norm_value_le_of_tsum_regularWeight_le hy κ₀ hI
-    zero_le_one hA).trans ?_
-  have hw : 0 ≤ c.Cfam + 1 := add_nonneg c.Cfam_nonneg zero_le_one
-  gcongr
-  exact RegionHistory.historyVolume_le_of_dominates
-    (Z.setting.dominates_descentRegions Z.runData Z.run.β Z.run.x n hn i) univ
+        (Z.setting.descentRegions Z.runData Z.run.β Z.run.x n hn i).historyVolume univ) :=
+  h.toIsSummedShape.norm_div_le_of_regular hA hB i y hy hI
 
 /-- [WL] `eq:term-bound` with the insertion total of `eq:insertion-total` before estimating its
 rate. The remainder, amplitude and traversal deviation bounds are assumed here (expected from
@@ -134,7 +169,7 @@ theorem IsSummedEndpointFamily.norm_div_le_insertionTotal
       Real.exp ((c.Cfam + 1) *
         (Z.setting.descentRegions Z.runData Z.run.β Z.run.x n hn i).historyVolume univ) := by
   refine h.norm_div_le_of_regular hA hB i y hy ?_
-  have hF := (h.isEndpointFormOf i).isFullyDressed.isDressed
+  have hF := (h.isBoundFormOf i).isBoundDressed
   refine (hF.summable_and_tsum_regular_le_ordinary hΛ hy).2.trans ?_
   simp only [ordinaryInsertionBound_eq]
   exact TubeSetting.sum_traversals_add_sum_crossBound_le_insertionTotal hq hn hnq PC.three_le_L
@@ -182,7 +217,7 @@ theorem exists_norm_div_le_at_stopping :
     Z.setting.tube.gbar_pos Z.setting.gbar_lt_one.le q
   have hnj : n ≤ Z.setting.K - q := hstop.trans_le (Nat.sub_le_sub_left hj _)
   have hpos : 1 ≤ n := (Nat.sub_pos_of_lt hK).trans_eq hstop.symm
-  have hF := (h.isEndpointFormOf i).isFullyDressed.isDressed
+  have hF := (h.isBoundFormOf i).isBoundDressed
   have hreg := (hF.summable_and_tsum_regular_le_ordinary hΛ hy).2
   rw [logPowerRate_eq 2 _ Z.setting.tube.gbar_pos Z.setting.gbar_lt_one.le,
     logPowerRate_eq 2 _ Z.setting.tube.gbar_pos Z.setting.gbar_lt_one.le,

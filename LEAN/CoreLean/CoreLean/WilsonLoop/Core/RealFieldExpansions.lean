@@ -6,9 +6,11 @@ public import CoreLean.WilsonLoop.Core.WalkOperatorsReal
 /-!
 # The real versions of the three families expand the same operators at a real quadruple
 
-Core, `prop:parameter-field`(i) with `lem:real-walk-families`(ii): at a quadruple `Φ = Φ^*` at which the operators `H`, `H₀`, and `G̃` are real, the real versions of their families of walks sum to the same operators, on all data and on all sources in divergence form.
+Core, `prop:parameter-field`(i) with `lem:real-walk-families`(ii): at a quadruple `Φ = Φ^*` at which the operators `H`, `H₀`, and `G̃` are real, the real versions of their families of walks sum to the same operators, on all data and on all sources in divergence form.  The general criteria do not ask the quadruple to be real; `Core/ConjugateExpansions.lean` applies them at the configurations of `thm:walks`.
 
-* `WalkFamilies.realTerm_isWalkExpansion`: the criterion, for an operator with `(𝒦 μ^*)^* = 𝒦 μ`.
+* `WalkFamilies.ExpandOperatorsAt`: three families expand `H`, `H₀`, and `G̃` at a quadruple.
+* `WalkFamilies.realTerm_isWalkExpansion_of_conj`, `.exists_realTerm_isWalkExpansion_comp`: the criteria at a quadruple which need not be real, from the expansions at `Φ` and at `Φ̄`.
+* `WalkFamilies.realTerm_isWalkExpansion`: the criterion at a real quadruple, for an operator with `(𝒦 μ^*)^* = 𝒦 μ`.
 * `WalkFamilies.AreOperatorsReal.expansion_H`, `.expansion_H0`, `.expansion_T`: **the three expansions**.
 -/
 
@@ -38,18 +40,75 @@ theorem star_apply_star_of_real (c₁ : κ₁.ConjStr) (c₂ : κ₂.ConjStr) (L
     (hreal : ∀ f ∈ c₁.lieC, c₁.star f = f → L f ∈ c₂.lieC ∧ c₂.star (L f) = L f) (f : E₁) : c₂.star (L (c₁.star f)) = L f := by
   rw [← hp (c₁.star f), hps, conj_eq_of_real c₁ c₂ L hreal (p f) (hpl f), hp]
 
+/-- **The real version of a family sums to the mean of the two operators** (Core,
+`prop:parameter-field`(i), the end of "Conjugation"): if `K` expands `𝒦` at `Φ` and `𝒦'` at `Φ̄`,
+its real version expands `½(𝒦 + \bar{𝒦'})` at `Φ`. -/
+theorem realTerm_isWalkExpansion_mean (c₁ : κ₁.ConjStr) (c₂ : κ₂.ConjStr) {Φ : Quad S N}
+    {L L' : E₁ →L[ℂ] E₂} (h : IsWalkExpansion K Φ L) (h' : IsWalkExpansion K Φ.conj L') :
+    IsWalkExpansion (realTerm c₁ c₂ K) Φ ((1 / 2 : ℂ) • (L + conjOp c₁ c₂ L')) :=
+  fun f ↦ ((h f).add (c₂.starL.hasSum (h' (c₁.star f)))).const_smul (1 / 2 : ℂ)
+
+/-- **The real version of a family expands the same operator** at a quadruple which need not be real
+(Core, `prop:parameter-field`(i)): `K` expands `𝒦` at `Φ` and `𝒦'` at `Φ̄`, where
+`(𝒦' μ^*)^* = 𝒦 μ`. -/
+theorem realTerm_isWalkExpansion_of_conj (c₁ : κ₁.ConjStr) (c₂ : κ₂.ConjStr) {Φ : Quad S N}
+    {L L' : E₁ →L[ℂ] E₂} (h : IsWalkExpansion K Φ L) (h' : IsWalkExpansion K Φ.conj L')
+    (hL : ∀ f, c₂.star (L' (c₁.star f)) = L f) : IsWalkExpansion (realTerm c₁ c₂ K) Φ L := by
+  have e : (1 / 2 : ℂ) • (L + conjOp c₁ c₂ L') = L := by
+    ext1 f
+    change (1 / 2 : ℂ) • (L f + c₂.star (L' (c₁.star f))) = L f
+    rw [hL]
+    module
+  exact e ▸ realTerm_isWalkExpansion_mean c₁ c₂ h h'
+
 /-- **The real version of a family expands the same operator at a real quadruple** (Core, `lem:real-walk-families`(ii)), for an operator with `(𝒦 μ^*)^* = 𝒦 μ`. -/
 theorem realTerm_isWalkExpansion (c₁ : κ₁.ConjStr) (c₂ : κ₂.ConjStr) {Φ : Quad S N} (hΦ : Φ.conj = Φ) {L : E₁ →L[ℂ] E₂} (hexp : IsWalkExpansion K Φ L) (hL : ∀ f, c₂.star (L (c₁.star f)) = L f) :
-    IsWalkExpansion (realTerm c₁ c₂ K) Φ L := fun f ↦ by
-  have h₂ := c₂.starL.hasSum (hexp (c₁.star f))
-  have h₃ := ((hexp f).add h₂).const_smul (1 / 2 : ℂ)
-  simp only [ObjKind.ConjStr.starL_apply, hL] at h₃
-  have e : (1 / 2 : ℂ) • (L f + L f) = L f := by module
-  rw [e] at h₃
-  refine h₃.congr_fun fun ι ↦ ?_
-  rw [realTerm_apply, hΦ]
+    IsWalkExpansion (realTerm c₁ c₂ K) Φ L :=
+  realTerm_isWalkExpansion_of_conj c₁ c₂ hexp (hΦ.symm ▸ hexp) hL
+
+/-- **The expansion of an operator `𝓗 = T ∘ Inv ∘ p` through an inverse**, as that of
+`H₀ = GQ^*(QGQ^*)⁻¹` in Core `prop:parameter-field`(i): if `T` and `𝓗` at `Φ` are the conjugates of
+`T'` and `𝓗'` at `Φ̄`, and the projection `p` commutes with the adjoint, the real version of the
+family expands `T ∘ Inv''`, with the mean `Inv''` of `Inv` and the conjugate of `Inv'`, and
+`𝓗 = T ∘ Inv'' ∘ p`. -/
+theorem exists_realTerm_isWalkExpansion_comp (c₁ : κ₁.ConjStr) (c₂ : κ₂.ConjStr) {Φ : Quad S N}
+    {T T' : E₁ →L[ℂ] E₂} {Inv Inv' : E₁ →L[ℂ] E₁} {H H' : E₁ → E₂} {p : E₁ → E₁}
+    (hp : ∀ f, p (c₁.star f) = c₁.star (p f)) (hT : ∀ f, c₂.star (T' (c₁.star f)) = T f)
+    (hH : ∀ f, c₂.star (H' (c₁.star f)) = H f)
+    (h : IsWalkExpansion K Φ (T.comp Inv)) (hid : ∀ f, H f = T (Inv (p f)))
+    (h' : IsWalkExpansion K Φ.conj (T'.comp Inv')) (hid' : ∀ f, H' f = T' (Inv' (p f))) :
+    ∃ Inv'' : E₁ →L[ℂ] E₁, IsWalkExpansion (realTerm c₁ c₂ K) Φ (T.comp Inv'') ∧
+      ∀ f, H f = T (Inv'' (p f)) := by
+  have hi (f : E₁) : T (((1 / 2 : ℂ) • (Inv + conjOp c₁ c₁ Inv')) f) =
+      (1 / 2 : ℂ) • (T (Inv f) + c₂.star (T' (Inv' (c₁.star f)))) := by
+    change T ((1 / 2 : ℂ) • (Inv f + c₁.star (Inv' (c₁.star f)))) = _
+    rw [map_smul, map_add, ← hT (c₁.star _), c₁.star_star]
+  refine ⟨(1 / 2 : ℂ) • (Inv + conjOp c₁ c₁ Inv'), fun f ↦ ?_, fun f ↦ ?_⟩
+  · exact (hi f).symm ▸ realTerm_isWalkExpansion_mean c₁ c₂ h h' f
+  · rw [hi, ← hid, ← hp, ← hid', hH]
+    module
 
 end General
+
+/-- **Three families expand the operators `H`, `H₀` and `G̃` of the Core at a quadruple** `Φ` (Core,
+`prop:parameter-field`(i)).  The inverse in the expansion of `H₀ = GQ^*(QGQ^*)⁻¹` is kept, and the
+operators of the walks are identified with those on the Dirichlet domain. -/
+def ExpandOperatorsAt [NeZero N] (hG : G.LieInput) (ΩD : Set (Tor (ellT S.L S.mT)))
+    {IH I₀ IT : Type*} (KH : IH → Quad S N → (LBond S → Mat) →L[ℂ] Forms)
+    (K₀ : I₀ → Quad S N → (LBond S → Mat) →L[ℂ] Forms)
+    (KT : IT → Quad S N → (Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
+      Form1 N (SequenceAverages.N0 S)) →L[ℂ] Forms) (Φ : Quad S N) : Prop :=
+  let DD := S.ef ⁻¹' ΩD
+  let Gv := GsD S hG (fun _ ↦ True) logM Φ.U 1 DD (aC_ne S)
+  IsWalkExpansion KH Φ (LinearMap.toContinuousLinearMap (hpiD hG DD Φ)) ∧
+  hpiD hG DD Φ = dirichletHpi hG ΩD Φ.U Φ.J ∧
+  (∃ Inv : (LBond S → Mat) →L[ℂ] (LBond S → Mat),
+    IsWalkExpansion K₀ Φ ((LinearMap.toContinuousLinearMap Gv).comp
+      ((LinearMap.toContinuousLinearMap (QseqStar S (fun _ ↦ True) logM Φ.U)).comp Inv)) ∧
+    ∀ ν, dirichletH0 hG ΩD Φ.U ν = Gv (QseqStar S (fun _ ↦ True) logM Φ.U (Inv (projD hG S ν)))) ∧
+  IsWalkExpansion KT Φ ((LinearMap.toContinuousLinearMap (gtD hG DD Φ)).comp
+    (LinearMap.toContinuousLinearMap (fSource Φ.U))) ∧
+  gtD hG DD Φ = retainedSecondProjectedGreen hG ΩD Φ.U Φ.J
 
 /-- The real forms are those with values in `𝔤`. -/
 theorem formConj_real_iff (hG : G.LieInput) (β : ℝ) (A : Forms) : (A ∈ (formConj hG S β).lieC ∧ (formConj hG S β).star A = A) ↔ ∀ i x, A i x ∈ G.lie :=
@@ -102,31 +161,17 @@ theorem expansion_H0 (h : AreOperatorsReal hG ΩD Φ.U Φ.J) (hΦ : Φ.conj = Φ
     ∃ Inv' : (LBond S → Mat) →L[ℂ] (LBond S → Mat),
       IsWalkExpansion (realTerm (dataConj hG S) (formConj hG S β) K) Φ ((LinearMap.toContinuousLinearMap (GsD S hG (fun _ ↦ True) logM Φ.U 1 (S.ef ⁻¹' ΩD) (aC_ne S))).comp ((LinearMap.toContinuousLinearMap (QseqStar S (fun _ ↦ True) logM Φ.U)).comp Inv')) ∧
       ∀ ν, dirichletH0 hG ΩD Φ.U ν = GsD S hG (fun _ ↦ True) logM Φ.U 1 (S.ef ⁻¹' ΩD) (aC_ne S) (QseqStar S (fun _ ↦ True) logM Φ.U (Inv' (projD hG S ν))) := by
-  obtain ⟨T, hT⟩ : ∃ T : (LBond S → Mat) →ₗ[ℂ] Forms, T = GsD S hG (fun _ ↦ True) logM Φ.U 1 (S.ef ⁻¹' ΩD) (aC_ne S) ∘ₗ QseqStar S (fun _ ↦ True) logM Φ.U := ⟨_, rfl⟩
-  have hTa (μ : LBond S → Mat) : GsD S hG (fun _ ↦ True) logM Φ.U 1 (S.ef ⁻¹' ΩD) (aC_ne S) (QseqStar S (fun _ ↦ True) logM Φ.U μ) = T μ := by rw [hT]; rfl
-  -- the two maps commute with the adjoint
-  have hTs (μ : LBond S → Mat) : (formConj hG S β).star (T μ) = T ((dataConj hG S).star μ) := by
-    have h₁ := star_of_data (hG := hG) (β := β) (LinearMap.toContinuousLinearMap T) (fun ν hν i x ↦ by rw [LinearMap.coe_toContinuousLinearMap', ← hTa]; exact h.lift ν hν i x)
-      (fun ν ↦ by rw [LinearMap.coe_toContinuousLinearMap', ← hTa, ← hTa]; exact h.lift_projD ν) ((dataConj hG S).star μ)
-    rwa [(dataConj hG S).star_star] at h₁
-  have hH (ν : LBond S → Mat) : (formConj hG S β).star (dirichletH0 hG ΩD Φ.U ((dataConj hG S).star ν)) = dirichletH0 hG ΩD Φ.U ν :=
-    star_of_data (LinearMap.toContinuousLinearMap (dirichletH0 hG ΩD Φ.U)) h.H0
-      (fun ν ↦ by
-        change dirichletH0 hG ΩD Φ.U (projD hG S ν) = dirichletH0 hG ΩD Φ.U ν
-        rw [hid, hid, projD_idem]) ν
-  have hi (μ : LBond S → Mat) : ((1 / 2 : ℂ) • (Inv + conjOp (dataConj hG S) (dataConj hG S) Inv)) μ = (1 / 2 : ℂ) • (Inv μ + (dataConj hG S).star (Inv ((dataConj hG S).star μ))) := rfl
-  refine ⟨(1 / 2 : ℂ) • (Inv + conjOp (dataConj hG S) (dataConj hG S) Inv), fun μ ↦ ?_, fun ν ↦ ?_⟩
-  · have h₁ : HasSum (fun ι ↦ K ι Φ μ) (T (Inv μ)) := (hTa (Inv μ)) ▸ hexp μ
-    have h₂ : HasSum (fun ι ↦ K ι Φ ((dataConj hG S).star μ)) (T (Inv ((dataConj hG S).star μ))) := (hTa (Inv ((dataConj hG S).star μ))) ▸ hexp ((dataConj hG S).star μ)
-    have h₃ := (h₁.add ((formConj hG S β).starL.hasSum h₂)).const_smul (1 / 2 : ℂ)
-    simp only [ObjKind.ConjStr.starL_apply, hTs] at h₃
-    have h₄ : (1 / 2 : ℂ) • (T (Inv μ) + T ((dataConj hG S).star (Inv ((dataConj hG S).star μ)))) = T (((1 / 2 : ℂ) • (Inv + conjOp (dataConj hG S) (dataConj hG S) Inv)) μ) := by
-      rw [hi, map_smul, map_add]
-    rw [h₄, ← hTa] at h₃
-    refine h₃.congr_fun fun ι ↦ ?_
-    rw [realTerm_apply, hΦ]
-  · rw [hTa, hi, map_smul, map_add, ← hTs, ← projD_dataConj, ← hTa, ← hTa, ← hid, ← hid, hH]
-    module
+  -- the lift `GQ^*` and `H₀` commute with the adjoint
+  have hT := star_of_data (hG := hG) (β := β)
+    ((LinearMap.toContinuousLinearMap
+      (GsD S hG (fun _ ↦ True) logM Φ.U 1 (S.ef ⁻¹' ΩD) (aC_ne S))).comp
+      (LinearMap.toContinuousLinearMap (QseqStar S (fun _ ↦ True) logM Φ.U))) h.lift h.lift_projD
+  have hH := star_of_data (hG := hG) (β := β)
+    (LinearMap.toContinuousLinearMap (dirichletH0 hG ΩD Φ.U)) h.H0 fun ν ↦ by
+      change dirichletH0 hG ΩD Φ.U (projD hG S ν) = dirichletH0 hG ΩD Φ.U ν
+      rw [hid, hid, projD_idem]
+  exact exists_realTerm_isWalkExpansion_comp (dataConj hG S) (formConj hG S β) (projD_dataConj hG)
+    hT hH hexp hid (hΦ.symm ▸ hexp) hid
 
 /-- **The real version of the family of `G̃` expands `G̃`** on the sources in divergence form. -/
 theorem expansion_T (h : AreOperatorsReal hG ΩD Φ.U Φ.J) (hΦ : Φ.conj = Φ) {I : Type*} {K : I → Quad S N → (Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)) →L[ℂ] Forms}

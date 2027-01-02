@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.GroupWeight
+public import CoreLean.WilsonLoop.Proof.GroupWeightProduct
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
 
@@ -11,11 +11,16 @@ public import CoreLean.WilsonLoop.Proof.ProductionConstant
 
 `StepGroup.occurringVertices` consists of the vertices occurring in groups of the step.
 The dependent vertices are the left summands, members and old occurrences.
-`StepGroup.RootedTotals` packages the majorant and the two bounds on rooted sums.
+`StepGroup.VertexTotals` packages the majorant and the two bounds on rooted sums for an
+arbitrary activity of the vertices, and `StepGroup.RootedTotals` for the activities of a
+dressed form.
 
 ## Main statements
 
 * `StepGroup.vertexSet_mem_connectedFinsetsMeeting` places each new group in the count.
+* `StepGroup.tsum_groupWeight_le_of_vertexTotals` and `StepGroup.exists_sizeBound_of_vertexTotals`
+  are the count for arbitrary activities, and any products of the groups which sum over the
+  groups with one vertex set to at most the product of the activities.
 * `StepGroup.sizeBound_of_rootedSumLE` supplies the cube estimate for
   `StepGroup.tsum_production_le`, given the rooted totals and group products.
 * `StepGroup.exists_sizeBound_of_rootedSumLE` constructs nonnegative real products
@@ -141,7 +146,107 @@ theorem vertexSet_mem_connectedFinsetsMeeting {Δ} (h : A.IsMadeAt (.inr Δ)) :
   exact ⟨_, mem_image_of_mem _ hu, A.cubeSet_subset_vertexCubes_vertexOf Λ u hx⟩
 
 variable {τ : ℝ} (hΛ : 2 ≤ Λ) (hτ : τ ≤ c.ν / C.M)
-  {X : Type*} {D : Set X}
+
+/-! ### Arbitrary activities -/
+
+section VertexTotals
+
+variable {act : TermConstituent γ t.label.ord_le hk → ℝ≥0∞}
+  {w : TermConstituent γ t.label.ord_le hk → ℝ} {p : StepGroup hk F P → ℝ≥0∞}
+
+variable (hk F P) in
+/-- Bounds on the rooted sums of [WL] `prop:rooted-sums` over the occurring vertices for an
+arbitrary activity `act` of the vertices: a majorant `w` of the vertex weights
+`e^{4 ν s(v)} act(v)` of `eq:vertex-weights`, with the totals `Ef` of the polymer roots and `Eo` of
+the member and occurrence roots. `RootedTotals` is the case of the activities of a dressed form
+(`rootedTotals_iff`). -/
+structure VertexTotals (c : DressedLoopConstants Λ)
+    (act : TermConstituent γ t.label.ord_le hk → ℝ≥0∞)
+    (w : TermConstituent γ t.label.ord_le hk → ℝ) (Ef Eo : ℝ) : Prop where
+  /-- The majorant is nonnegative. -/
+  nonneg : ∀ v ∈ occurringVertices hk F P, 0 ≤ w v
+  /-- It dominates the vertex weights. -/
+  majorant : ∀ v ∈ occurringVertices hk F P,
+    ENNReal.ofReal (Real.exp (4 * c.ν * vertexSize Λ v)) * act v ≤ ENNReal.ofReal (w v)
+  /-- The total of the polymer roots. -/
+  free : RootedSumLE (vertexCubes Λ) (freeVertices hk F P)
+    (rootedWeight (vertexCubes Λ) c.ν w) Ef
+  /-- The total of the member and occurrence roots. -/
+  dependent : RootedSumLE (vertexCubes Λ) (dependentVertices hk F P)
+    (rootedWeight (vertexCubes Λ) c.ν w) Eo
+
+include hF hP hγ hΛ hτ
+
+/-- [WL] `thm:size-bound` for an arbitrary activity `act` of the vertices and arbitrary products
+`p` of the groups. The activities enter only through the rooted totals, and the products only
+through their sums over the groups with one vertex set, as in `lem:group-weight`. The bracket
+has only the two totals of `VertexTotals`. For nonnegative totals it is at most that of
+`eq:size-bound-new` (`le_sizeBoundTotal`). -/
+theorem tsum_groupWeight_le_of_vertexTotals {Ef Eo : ℝ}
+    (hR : VertexTotals hk F P c act w Ef Eo) (hE : Ef + Eo ≤ c.ν / 2)
+    (hp : ∀ A : StepGroup hk F P,
+      ∑' g : {g : StepGroup hk F P // g.vertexSet = A.vertexSet}, p g ≤ ∏ v ∈ A.vertexSet, act v)
+    (Δ : (C.pi (k + 1) hk).Idx) :
+    ∑' A : StepGroup hk F P, {A | A.IsMadeAt (.inr Δ)}.indicator
+        (fun A ↦ A.groupWeight c τ (p A)) A ≤
+      ENNReal.ofReal (Real.exp (2 * c.ν) / c.ν * (Ef + 2 * (Ef + Eo) / c.ν * Eo)) := by
+  refine tsum_indicator_le_of_rootedSumLE _ vertexSet _ Δ
+    (Set.indicator_nonneg hR.nonneg) c.ν_pos hE hR.free.indicator_mul hR.dependent.indicator_mul
+    (fun A ha ↦ A.vertexSet_mem_connectedFinsetsMeeting hF hP hγ ha) ?_
+  intro A _
+  refine (tsum_weight_le hF hP hγ hΛ hτ A.vertexSet (vertexSize Λ) act
+    (fun g : {g : StepGroup hk F P // g.vertexSet = A.vertexSet} ↦ g.1) (fun g ↦ p g.1)
+    (fun g ↦ by simpa only [g.property] using g.1.size_le_sum_vertexSize hF hγ) (hp A)).trans ?_
+  refine mul_le_mul' le_rfl (prod_le_prod fun v hv ↦ ?_)
+  have hv' := A.vertexSet_subset_occurringVertices hv
+  rw [Set.indicator_of_mem hv']
+  exact hR.majorant v hv'
+
+variable {Eα Eβ Eo : ℝ} (hR : VertexTotals hk F P c act w (Eα + Eβ) Eo)
+  (hα : 0 ≤ Eα) (hβ : 0 ≤ Eβ) (hE : Eα + Eβ + Eo ≤ c.ν / 2)
+  (hp : ∀ A : StepGroup hk F P,
+    ∑' g : {g : StepGroup hk F P // g.vertexSet = A.vertexSet}, p g ≤ ∏ v ∈ A.vertexSet, act v)
+
+include hR hα hβ hE hp
+
+/-- The cube inequality of [WL] `eq:size-bound-new` for arbitrary activities, in the form used by
+`tsum_production_le`. The real product `B` need agree with `p` and the transports only on the
+groups made at a cube. -/
+theorem sizeBound_of_vertexTotals {B : StepGroup hk F P → ℝ}
+    (hB : ∀ A Δ, A.IsMadeAt (.inr Δ) → ENNReal.ofReal (B A) = A.groupProduct τ (p A)) :
+    SizeBound c.ν (extentRate c.ν Λ) (sizeBoundTotal c.ν Eα Eβ Eo) B := by
+  intro Δ
+  have h := tsum_groupWeight_le_of_vertexTotals hF hP hγ hΛ hτ hR hE hp Δ
+  refine le_trans (le_of_eq (tsum_congr ?_)) (h.trans ?_)
+  · intro A
+    by_cases ha : A.IsMadeAt (.inr Δ)
+    · rw [Set.indicator_of_mem ha, Set.indicator_of_mem ha, hB A Δ ha,
+        A.weightedSize_groupProduct]
+    rw [Set.indicator_of_notMem ha, Set.indicator_of_notMem ha]
+  · exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
+      (le_sizeBoundTotal c.ν_pos.le hα (add_nonneg hβ (hR.dependent.nonneg Δ)))
+      (div_nonneg (Real.exp_pos _).le c.ν_pos.le))
+
+/-- [WL] `thm:size-bound` for arbitrary activities, with a choice of nonnegative real products.
+The rooted totals ensure that the products of the groups made at a cube are finite. -/
+theorem exists_sizeBound_of_vertexTotals :
+    ∃ B : StepGroup hk F P → ℝ, (∀ A, 0 ≤ B A) ∧
+      (∀ A Δ, A.IsMadeAt (.inr Δ) → ENNReal.ofReal (B A) = A.groupProduct τ (p A)) ∧
+      SizeBound c.ν (extentRate c.ν Λ) (sizeBoundTotal c.ν Eα Eβ Eo) B := by
+  have h := tsum_groupWeight_le_of_vertexTotals hF hP hγ hΛ hτ hR hE hp
+  have hfin (A : StepGroup hk F P) (Δ) (hΔ : A.IsMadeAt (.inr Δ)) :
+      A.groupWeight c τ (p A) ≠ ⊤ := by
+    have hle := (le_tsum _ A).trans (h Δ)
+    rw [Set.indicator_of_mem hΔ] at hle
+    exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top hle
+  obtain ⟨B, hB, hprod⟩ := exists_ofReal_eq_groupProduct hfin
+  exact ⟨B, hB, hprod, sizeBound_of_vertexTotals hF hP hγ hΛ hτ hR hα hβ hE hp hprod⟩
+
+end VertexTotals
+
+/-! ### The activities of a dressed form -/
+
+variable {X : Type*} {D : Set X}
   {φ : X → Multiset (Finset (C.pi (k + 1) hk).Idx) → ℂ}
   {φ₀ : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℂ}
   {φb : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℝ}
@@ -169,6 +274,25 @@ structure RootedTotals (Ef Eo : ℝ) : Prop where
   dependent : RootedSumLE (vertexCubes Λ) (dependentVertices hk F P)
     (rootedWeight (vertexCubes Λ) c.ν w) Eo
 
+/-- The rooted totals of a dressed form are the vertex totals for its own activities, each marked
+polymer charged for the clusters it carries ([WL] `eq:polymer-activity`, `eq:rooted-totals`). -/
+theorem rootedTotals_iff :
+    RootedTotals hk F P c φb R w Ef Eo ↔ VertexTotals hk F P c
+      (vertexActivity F fun M ↦ R M * ∏ Γ ∈ M.clusters, clusterCharge φb Γ) w Ef Eo :=
+  ⟨fun h ↦ ⟨h.nonneg, h.majorant, h.free, h.dependent⟩,
+    fun h ↦ ⟨h.nonneg, h.majorant, h.free, h.dependent⟩⟩
+
+omit [Fintype κ] in
+include hb hH in
+/-- The factor products of the groups with the vertex set of a given group sum to at most the
+product of its activities ([WL] `lem:group-weight`). -/
+theorem tsum_factorProduct_vertexSet_le :
+    ∑' g : {g : StepGroup hk F P // g.vertexSet = A.vertexSet}, g.1.factorProduct D φ φ₀ H ≤
+      ∏ v ∈ A.vertexSet,
+        vertexActivity F (fun M ↦ R M * ∏ Γ ∈ M.clusters, clusterCharge φb Γ) v :=
+  tsum_factorProduct_le D φ φ₀ φb A.vertexSet H R hb fun M h ↦
+    hH M (A.vertexSet_subset_occurringVertices (mem_toRight.1 h))
+
 include hF hP hγ hΛ hτ hb hH in
 /-- [WL] `thm:size-bound` for the actual product of factors on any evaluation set.
 The free total `Ef` counts all polymer roots, and `Eo` counts member and occurrence
@@ -178,17 +302,9 @@ theorem tsum_groupWeight_le_of_rootedSumLE
     (Δ : (C.pi (k + 1) hk).Idx) :
     ∑' A : StepGroup hk F P, {A | A.IsMadeAt (.inr Δ)}.indicator
         (fun A ↦ A.groupWeight c τ (A.factorProduct D φ φ₀ H)) A ≤
-      ENNReal.ofReal (Real.exp (2 * c.ν) / c.ν * (Ef + 2 * (Ef + Eo) / c.ν * Eo)) := by
-  refine tsum_indicator_le_of_rootedSumLE _ vertexSet _ Δ
-    (Set.indicator_nonneg hR.nonneg) c.ν_pos hE hR.free.indicator_mul hR.dependent.indicator_mul
-    (fun A ha ↦ A.vertexSet_mem_connectedFinsetsMeeting hF hP hγ ha) ?_
-  intro A _
-  have hM := fun M h ↦ hH M (A.vertexSet_subset_occurringVertices (mem_toRight.1 h))
-  refine (tsum_weight_vertexSet_le hF hP hγ hΛ hτ D φ φ₀ φb A.vertexSet H R hb hM).trans ?_
-  refine mul_le_mul' le_rfl (prod_le_prod fun v hv ↦ ?_)
-  have hv' := A.vertexSet_subset_occurringVertices hv
-  rw [Set.indicator_of_mem hv']
-  exact hR.majorant v hv'
+      ENNReal.ofReal (Real.exp (2 * c.ν) / c.ν * (Ef + 2 * (Ef + Eo) / c.ν * Eo)) :=
+  tsum_groupWeight_le_of_vertexTotals hF hP hγ hΛ hτ (rootedTotals_iff.1 hR) hE
+    (fun A ↦ A.tsum_factorProduct_vertexSet_le hb hH) Δ
 
 variable {Eα Eβ : ℝ} (hR : RootedTotals hk F P c φb R w (Eα + Eβ) Eo)
   (hα : 0 ≤ Eα) (hβ : 0 ≤ Eβ) (hE : Eα + Eβ + Eo ≤ c.ν / 2)
@@ -200,44 +316,33 @@ include hF hP hγ hΛ hτ hb hH hR hα hβ hE
 `B` need agree with `eq:group-product` only on contributing groups.
 
 Replacing `Eα` by `Eα + E'α` gives the bracket of `eq:collar-count` for `StepGroup`.
-The full `prop:collar-count` still needs the collar occurrences `ξ'`, exterior tensors
-and suprema over outer fields and the collar space. -/
+`DressedLoopForm.IsDressed.exists_rootedTotals_collar` supplies the totals with `E'α`. The collar
+occurrences are not a separate datum of `StepGroup`: for activities extended by zero and the
+reference data of the term without regions they are among the links (`Cubes.extendActivity`). The
+full `prop:collar-count` still needs the exterior tensors, the suprema on the domain of each group
+and the bounds of the marked activities. -/
 theorem sizeBound_of_rootedSumLE
     {B : StepGroup hk F P → ℝ}
     (hB : ∀ A Δ, A.IsMadeAt (.inr Δ) →
       ENNReal.ofReal (B A) = A.groupProduct τ (A.factorProduct D φ φ₀ H)) :
-    SizeBound c.ν (extentRate c.ν Λ) (sizeBoundTotal c.ν Eα Eβ Eo) B := by
-  intro Δ
-  have h := tsum_groupWeight_le_of_rootedSumLE hF hP hγ hΛ hτ hb hH hR hE Δ
-  refine le_trans (le_of_eq (tsum_congr ?_)) (h.trans ?_)
-  · intro A
-    by_cases ha : A.IsMadeAt (.inr Δ)
-    · rw [Set.indicator_of_mem ha, Set.indicator_of_mem ha, hB A Δ ha,
-        A.weightedSize_groupProduct]
-    rw [Set.indicator_of_notMem ha, Set.indicator_of_notMem ha]
-  · exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
-      (le_sizeBoundTotal c.ν_pos.le hα (add_nonneg hβ (hR.dependent.nonneg Δ)))
-      (div_nonneg (Real.exp_pos _).le c.ν_pos.le))
+    SizeBound c.ν (extentRate c.ν Λ) (sizeBoundTotal c.ν Eα Eβ Eo) B :=
+  sizeBound_of_vertexTotals hF hP hγ hΛ hτ (rootedTotals_iff.1 hR) hα hβ hE
+    (fun A ↦ A.tsum_factorProduct_vertexSet_le hb hH) hB
 
 /-- [WL] `thm:size-bound` with a choice of nonnegative real products. The
 rooted estimates themselves ensure finiteness wherever the production estimate
-needs the product. The substitution `Eα ↦ Eα + E'α` gives only the bracket of
-`eq:collar-count` for `StepGroup`. Groups with collar occurrences or exterior tensors
-and the suprema over outer fields and the collar space remain outside this result. -/
+needs the product. The substitution `Eα ↦ Eα + E'α` gives the bracket of `eq:collar-count`
+for `StepGroup`, as in `DressedLoopForm.IsDressed.exists_sizeBound_collar`; the collar occurrences
+are among the links for activities extended by zero (`Cubes.extendActivity`). Groups with exterior
+tensors, suprema on the domain of each group and the bounds of the marked activities remain
+outside this result. -/
 theorem exists_sizeBound_of_rootedSumLE :
     ∃ B : StepGroup hk F P → ℝ, (∀ A, 0 ≤ B A) ∧
       (∀ A Δ, A.IsMadeAt (.inr Δ) →
         ENNReal.ofReal (B A) = A.groupProduct τ (A.factorProduct D φ φ₀ H)) ∧
-      SizeBound c.ν (extentRate c.ν Λ) (sizeBoundTotal c.ν Eα Eβ Eo) B := by
-  have h := tsum_groupWeight_le_of_rootedSumLE hF hP hγ hΛ hτ hb hH hR hE
-  have hfin (A : StepGroup hk F P) (Δ) (hΔ : A.IsMadeAt (.inr Δ)) :
-      A.groupWeight c τ (A.factorProduct D φ φ₀ H) ≠ ⊤ := by
-    have hle := (le_tsum _ A).trans (h Δ)
-    rw [Set.indicator_of_mem hΔ] at hle
-    exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top hle
-  obtain ⟨B, hB, hprod⟩ := exists_ofReal_eq_groupProduct hfin
-  exact ⟨B, hB, hprod,
-    sizeBound_of_rootedSumLE hF hP hγ hΛ hτ hb hH hR hα hβ hE hprod⟩
+      SizeBound c.ν (extentRate c.ν Λ) (sizeBoundTotal c.ν Eα Eβ Eo) B :=
+  exists_sizeBound_of_vertexTotals hF hP hγ hΛ hτ (rootedTotals_iff.1 hR) hα hβ hE
+    fun A ↦ A.tsum_factorProduct_vertexSet_le hb hH
 
 end StepGroup
 

@@ -13,7 +13,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopRun
 A flat term of `ϱ^h_n`, one with the label of `ℓ₀`, has a field over every block field `V_n`
 (`Density.flatField`). Its background `U_n(V_n)` is the minimal configuration of the torus in the
 axial gauge for `V_n`. The reference data of [WL] `lem:flat-values` are those at `V_n = 1`. There
-the background is trivial, and it is continuous in the block field.
+the background is trivial. For a connected gauge group it is continuous there in the block field.
 
 ## Main statements
 
@@ -36,7 +36,7 @@ the background is trivial, and it is continuous in the block field.
 
 ## References
 
-* [WL] `lem:background-averages`, `sec:reference-gas`, `lem:flat-values`.
+* [WL] `sec:reference-gas`, `lem:flat-values`.
 * Core `thm:minimiser`, `thm:background-field`(iii), `lem:axial-representative`, `def:density`.
 -/
 
@@ -112,11 +112,10 @@ end HistoryTests.MinimiserSetting
 
 namespace ParameterConstants.ChainRunSetting
 
-variable {L : ℕ} [ConnectedSpace G.carrier] {PC : ParameterConstants L}
+variable {L : ℕ} {PC : ParameterConstants L}
   {P : ZeroCouplingSetting G L} {eMc : ℕ} {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants}
   {Z : PC.ChainRunSetting G P eMc O Hc} {n : ℕ} {hn : n ≤ Z.k}
 
-omit [ConnectedSpace G.carrier] in
 /-- **The background of a flat term over a block field `V` is that of its label at the data with
 the datum `V` at the order of the term** (Core `def:density`(i)), at the orders `n ≥ 1`: the
 background is axial, and a flat label reads the datum of its order only. -/
@@ -136,7 +135,6 @@ theorem backgroundField_flatField_eq (h1 : 1 ≤ n) (i : (Z.density n hn).FlatIn
   rw [Data.ofLayer_same, hdata]
   exact (Z.density n hn).toBlock_flatField hn _ i V
 
-omit [ConnectedSpace G.carrier] in
 /-- **The background of a flat term of `ϱ₀` is the block field**, read on the fine lattice (Core
 `def:density`(i)). -/
 theorem backgroundField_flatField_zero {h0 : 0 ≤ Z.k} (i : (Z.density 0 h0).FlatIndex h0)
@@ -149,7 +147,6 @@ theorem backgroundField_flatField_zero {h0 : 0 ≤ Z.k} (i : (Z.density 0 h0).Fl
   conv_rhs => rw [← hV]
   exact Density.backgroundField_initialTerm _ _
 
-omit [ConnectedSpace G.carrier] in
 /-- **The background of a flat term over the trivial block field is trivial** ([WL]
 `lem:flat-values`, the reference data at `V_n = 1`; `sec:reference-gas`), at every order `n ≤ k` of
 a chain run. -/
@@ -165,7 +162,8 @@ theorem backgroundField_flatField_one (i : (Z.density n hn).FlatIndex hn) :
 /-- **The background of a flat term is continuous in the block field at the trivial one** (Core
 `thm:background-field`(iii), at the reference data of [WL] `lem:flat-values`), at every order
 `n ≤ k` of a chain run. -/
-theorem continuousAt_backgroundField_flatField (i : (Z.density n hn).FlatIndex hn) :
+theorem continuousAt_backgroundField_flatField [ConnectedSpace G.carrier]
+    (i : (Z.density n hn).FlatIndex hn) :
     ContinuousAt (fun V ↦ ((Z.density n hn).term i).backgroundField
       ((Z.density n hn).flatField hn
         (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V)) 1 := by

@@ -43,10 +43,11 @@ of a construction of [WL], from the property that they are densities
 * **The numbers of the spaces of pairs.**  The regular terms are holomorphic on the spaces
   `𝔘^c_j`, which read the constants of the derived configurations, `β_d`, `B_r` and `M_c`.  They
   are constants of the construction in the Core, so `E₁` may depend on them, and they are fixed
-  before it (`PairSpaceParams.HasNumbers`).  The property `WLConstruction.HasDensities` gives the
-  spaces for each tube setting separately, without a relation between their numbers and without
-  `DerivedConstants.Good`; so the bound with a uniform `E₁` applies to the densities of
-  `HasDensities` only once these numbers are fixed there (ledger #89).
+  before it (`PairSpaceParams.HasNumbers`).  The property `WLConstruction.HasDensities` has these
+  numbers, for a Core run of the history; the bounds here are for the densities of the
+  construction's own run (`TubeSetting.IsHistoryDensities`), which that property does not give.
+  For a Core run use `exists_eventually_hasRegularValues_and_firstRegularCost_of_isHistoryCoreRun`
+  (`Proof/CoreRunRegularValues.lean`).
 
 ## References
 

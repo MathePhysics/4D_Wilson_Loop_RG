@@ -29,15 +29,17 @@ coupling on `L`, `m`, `B_h` in addition. Both are chosen before the run and its 
 fields. The numbers form, the summed system, the values at the trivial pair and the estimate on the
 support are hypotheses on the frame and the last density of the same run.
 
-To apply these theorems to `exists_eventually_hasLargeFieldMassBound_of_hasDensities`:
+To apply these theorems to `exists_eventually_hasHistoryMassBound_of_hasDensities`:
 
 * One still needs `Density.HasNumbersForm` and `StepFrame.HasTrivialPairData` jointly with the
   other hypotheses on one summed run.
 * A term with label `Label.top` on that run must supply both the normalisation and the lower
   bound of [WL] `eq:trivial-term-lower`.
-* The resulting mass bounds transfer to `ParameterConstants.TubeSetting.historyDensity` by
-  `DensityExpansion.HasLargeFieldMassBound.of_sameLabelMasses` if the masses agree at every label.
-  Proving this agreement remains open.  The latter density keeps the first-class choices separate.
+* The bounds transfer to `ParameterConstants.TubeSetting.historyDensity`, which keeps the
+  first-class choices separate, by `DensityExpansion.HasHistoryMassBound.of_sameHistoryMasses`.
+  This uses the volumes by descent of `eq:history-quantities`. Agreement of the masses at each
+  label with its history remains open. For volumes read from the labels alone,
+  `DensityExpansion.HasLargeFieldMassBound.of_sameLabelMasses` needs only equal label masses.
 
 ## References
 

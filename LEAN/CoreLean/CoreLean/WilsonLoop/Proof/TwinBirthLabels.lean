@@ -148,21 +148,26 @@ theorem exists_replaysWith_historyDensity (hR : S.IsRunData 𝔇)
         _ = _ := stepSites_stepOptIndex (𝔤 := 𝔤) (𝔇.stepData f hk) a u
     have hstep : ∃ u', Density.ReplaysWith (birthMap T 𝔇.youngOrders) 𝔇.youngOrders
         (birthExceptions T 𝔇.youngOrders) M u' u := by
-      refine Density.exists_replaysWith_stepOpt
+      obtain ⟨u', hu⟩ := Density.exists_replaysWith_stepOpt
         (Q := fun m ↦ Set.EqOn (markAt m) (markAt T) (Set.Iic i))
-        (ih (Nat.le_of_succ_le hi)) (𝔇.stepData f hk) a u ?_
+        (ih (Nat.le_of_succ_le hi)) (𝔇.stepData f hk) a u
+        (fun _ hj ↦ (markAt_castSucc hcast hj).symm.trans (hp ((Set.mem_Iic.1 hj).trans i.le_succ)))
         (exists_isUnbornRegion_birthMap hR hi hz)
-      intro j hj
-      exact (markAt_castSucc hcast hj).symm.trans (hp ((Set.mem_Iic.1 hj).trans i.le_succ))
+      exact ⟨u', hu.agreeAbove, hu.label_isTrivialBelowAt, hu.marks, hu.marks_isTrivialBelowAt⟩
+    let 𝔫 := 𝔇.c.stageNumbers
+      (S.historyDensity 𝔇 β x i (Nat.le_of_succ_le hk)).couplings.coupling
     by_cases ho : i + 1 ∈ 𝔇.youngOrders
     · have hplain : Density.OperationMarks.historyMark.PlainAt (M u) :=
         Density.plainAt_stepOptIndex Density.StepMarks.historyMark_mem_plain _ _
-      exact Density.exists_replaysWith_rCoreMeanOn_of_oldOrder_lt (𝔇.nextData f hk 𝔤 a)
-        _ _ _ _ _ p hstep hplain (hdata i hi) ho
+      obtain ⟨p', hr⟩ := Density.exists_replaysWith_rCoreMeanOn_of_oldOrder_lt
+        (𝔥 := M) (𝔇.nextData f hk 𝔤 a) 𝔇.hL 𝔫 𝔇.s 𝔇.c 𝔇.c.𝔱 p hstep hplain (hdata i hi) ho
         (fun _ ↦ (RunData.mem_youngOrders.1 ho).trans_le two_le_birthMap)
         (birthMap_of_operationIndex (Density.markedOldComponents_subset u) hplain p.2 hi ho he)
-    exact Density.exists_replaysWith_rCoreMeanOn (𝔇.nextData f hk 𝔤 a) _ _ _ _ _ p hstep
-      (hdata i hi) ho (birthMap_le_of_oldOrder hR ho) (hmarked i hi ho p hp)
+      exact ⟨p', hr.agreeAbove, hr.label_isTrivialBelowAt, hr.marks, hr.marks_isTrivialBelowAt⟩
+    obtain ⟨p', hr⟩ := Density.exists_replaysWith_rCoreMeanOn (𝔥 := M) (𝔇.nextData f hk 𝔤 a)
+      𝔇.hL 𝔫 𝔇.s 𝔇.c 𝔇.c.𝔱 p hstep (hdata i hi) ho (birthMap_le_of_oldOrder hR ho)
+      (hmarked i hi ho p hp)
+    exact ⟨p', hr.agreeAbove, hr.label_isTrivialBelowAt, hr.marks, hr.marks_isTrivialBelowAt⟩
 
 /-- **Compatibility** for [WL] `lem:matched-decomposition`, last sentence.
 A remaining young mark in the window blocks the term. For the twin, the chain

@@ -29,10 +29,12 @@ bounds.
 * `freeField_mem_deepRepOver` is the statement over an arbitrary root of the pointwise class
   `deepRepOver`, which contains `derivedOver` (`derivedOver_subset_deepRepOver`). Over a root at
   complex data a join would move the root as well; the trivial root is fixed along the family.
-* `JoinedToReal`, the condition by which `derivedOver` reads the "Continuation along a formation" of
-  Core `def:other-terms`, is stronger than what the Core states for the pairs of `def:derived-terms`
-  (MathePhysics/4D_Wilson_Loop_RG#114). Membership in `derivedOver` is proved here, so it holds
-  for the larger pointwise class as well.
+* `JoinedToReal` is the join to real pairs by which `derivedOver` reads the "Continuation along a
+  formation" of Core `def:other-terms`. In the maintainers' reading of Core `def:derived-terms`
+  (MathePhysics/4D_Wilson_Loop_RG#114) the join is part of the formation, so that `derivedOver`
+  is the set `𝔓_j(X)` of the Supplement's lemma, and `freeField_mem_derivedOver_trivialRoot` is
+  its conclusion over the trivial pair; membership in the larger pointwise class `deepRepOver`
+  follows.
 
 ## References
 
@@ -211,7 +213,7 @@ theorem IsFreeField.joinedToReal_trivialRoot (hρ : (ρ.const r₀ r₁ c).IsVal
 `1`-form with values in `𝔤^c` on the bonds of `X` and with `a_j‖𝐀‖_∞, a_j²‖∇𝐀‖_∞ ≤ ρ̄₂ = c r̄₀` on
 `X`, and let the pair `q` with the links `e^{ia₀𝐀}` on the bonds of `X` be, over the gauge field
 `1`, a representative of `𝔘^c_j(X; α₀, α₁)`. Then `q` with the gauge field `1` is a pair of
-`𝔓_j(X)` in the reading `derivedOver`, if the trivial pair is a root.
+`𝔓_j(X)` (`derivedOver`), if the trivial pair is a root.
 
 Assumed of the numbers: `α₀ ≤ r̄₀/(2C_J)` (Core `eq:pairs-machinery`), and that the radii
 `ρ.const r₀ r₁ c` are valid (`StepRadii.IsValid`), with the constant `C_α = max(1, r̄₀/r̄₁)`.

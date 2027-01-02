@@ -7,23 +7,21 @@ public import CoreLean.WilsonLoop.Proof.RunDensities
 
 [WL] (the proof of `prop:large-field-weight`, `sec:cauchy-proof`) states its estimates at the
 stopping step `K' = K - j_q` of the run of the target, for every torus size, level, coupling `ḡ`
-and `K > j_q`.  This file names that quantifier and the shared data with which the densities of
-such a run are densities.
+and `K > j_q`.  This file names that quantifier and gives the Core runs of the stopping runs.
 
 ## Main definitions
 
 * `ZeroCouplingSetting.WLConstruction.ForallStoppingRuns`: a property of the densities of the run
   of the target at every stopping step.
-* `ZeroCouplingSetting.WLConstruction.IsRunDensities`: the shared data `D` and spaces `𝒮` with
-  which the densities of a history are densities, with the coefficients of the construction
-  (`TubeSetting.IsHistoryDensities` with the numbers of `HasDensities`).
+* `ZeroCouplingSetting.WLConstruction.IsRunDensities`: `TubeSetting.IsHistoryDensities` with the
+  numbers of the construction.  The densities of [WL] `thm:densities` are those of a Core run
+  (`ZeroCouplingSetting.WLConstruction.IsCoreRun`).
 
 ## Main statements
 
 * `ZeroCouplingSetting.WLConstruction.ForallStoppingRuns.mono`, `.and`, `.of_forall`.
-* `ZeroCouplingSetting.WLConstruction.HasDensities.forallStoppingRuns_exists_isRunDensities`: with
-  the densities of the Core, every stopping run has spaces of the Core and shared data with which
-  its densities are densities.
+* `ZeroCouplingSetting.WLConstruction.HasDensities.forallStoppingRuns_exists_isCoreRun`: with the
+  densities of the Core, every stopping run has a Core run with its joint laws.
 -/
 
 @[expose] public section
@@ -78,8 +76,10 @@ end ForallStoppingRuns
 /-- **The densities of a history of a run are densities with the shared data `D` and the spaces
 `𝒮`, with the numbers of the construction** ([WL] `thm:densities`(ii), `lem:infinite-volume`(i)):
 `TubeSetting.IsHistoryDensities` with the constants `K` of the densities, the reference length of
-half the side, and the coefficients `β_{j+1}(h)` and `β^c_{j+1}(h)` of the construction, as in
-`HasDensities`. -/
+half the side, and the coefficients `β_{j+1}(h)` and `β^c_{j+1}(h)` of the construction.
+
+For the densities of [WL] `thm:densities` use a Core run (`IsCoreRun`, given by `HasDensities`);
+see `TubeSetting.IsHistoryDensities`. -/
 def IsRunDensities (K : DensityConstructionConstants) (S : w.PC.TubeSetting)
     (𝔇 : RunData S.cubeSystem G) (𝒮 : DensitySpaces N S.cubeSystem) (x : ℕ → ℝ)
     (D : DensityCouplings N S.cubeSystem) : Prop :=
@@ -96,26 +96,15 @@ theorem IsRunDensities.isHistoryDensities {K : DensityConstructionConstants}
   h
 
 variable {w} in
-/-- **The densities of every stopping run are densities with spaces of the Core** ([WL]
-`thm:densities`(ii)): the instance of `HasDensities` at the tube settings of the stopping runs,
-which admit the steps, and the histories of the running couplings. -/
-theorem HasDensities.forallStoppingRuns_exists_isRunDensities {K : DensityConstructionConstants}
-    (h : w.HasDensities K) :
-    w.ForallStoppingRuns fun S 𝔇 _ x _ _ ↦
-      ∃ (Pp : PairSpaceParams N S.cubeSystem G)
-        (derivedOver : (j : ℕ) → (hj : j ≤ S.cubeSystem.k) →
-          PairSetsOver N (S.cubeSystem.pi j hj))
-        (relicFamilies : (m : ℕ) → (Y : Finset (Site S.cubeSystem.size)) →
-          Set (PolydiscFamily (PairOn N Y × (Site S.cubeSystem.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) ×
-            (Fin m → Form1 N S.cubeSystem.size)))),
-        Pp.β = wlCascadeBeta ∧ ∃ D : DensityCouplings N S.cubeSystem,
-          w.IsRunDensities K S 𝔇 (DensitySpaces.core Pp S.ref derivedOver relicFamilies) x D := by
+/-- **Every stopping run has a Core run** ([WL] `thm:densities`(ii)): the instance of `HasDensities`
+at the tube settings of the stopping runs, which admit the steps, and the histories of the running
+couplings. -/
+theorem HasDensities.forallStoppingRuns_exists_isCoreRun {K : DensityConstructionConstants}
+    {F : CoreRunNumbers G L} (h : w.HasDensities K F) :
+    w.ForallStoppingRuns fun S _ _ x _ _ ↦ ∃ R : S.HistoryRun G, w.IsCoreRun K F S x R := by
   intro mT q hmq g hg hle _ _ K' hK'
   have hk : K' - w.rg.stoppingIndex g q + w.rg.stoppingIndex g q ≤ K' := by omega
-  obtain ⟨Pp, derivedOver, relicFamilies, hβ, hx⟩ :=
-    h.exists_isHistoryDensities g hg (w.le_γ₀ hle) (w.stoppingTubeSetting hg hle mT q K' hK'.le)
-      rfl (ParameterConstants.admits_levelTubeSetting (w.stoppingIndex_eq ▸ hk) hmq)
-  exact ⟨Pp, derivedOver, relicFamilies, hβ, hx _ (isHistory_levelTubeSetting hk)⟩
+  exact h.exists_isCoreRun_levelTubeSetting hg hle hk hmq
 
 end ZeroCouplingSetting.WLConstruction
 

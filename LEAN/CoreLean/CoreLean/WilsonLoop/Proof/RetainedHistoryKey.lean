@@ -1,8 +1,10 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.ConstructionGenealogy
 public import CoreLean.WilsonLoop.Proof.HistoryKeyedTerms
 public import CoreLean.WilsonLoop.Proof.HistoryMarkReading
 public import CoreLean.WilsonLoop.Proof.RetainedMarks
+import CoreLean.WilsonLoop.Core.UntreatedLineage
 
 /-!
 # The retained marks determine the history by descent
@@ -18,6 +20,8 @@ class: the regions of the history by descent (`CubeSystem.descentSites`).
   answers of the retained marks, at every order.
 * `RunData.stepSites_retainedMarks_all`: at every order the retained marks of a run give the sites
   of the history by descent. Both sets of sites are empty beyond the last step.
+* `StepFrame.Run.descentRegions_Z_eq_stepSites_index`: in a summed run the index gives the
+  regions of the ancestors through the last step.
 * `TubeSetting.historyKeyOf_factorsThrough_retainedKey`: the label and the retained marks of a term
   determine its label with the births and the history volumes of its components.
 
@@ -148,6 +152,41 @@ theorem stepSites_retainedMarks_all (𝔇 : RunData C G) {ϱ₀ : Density C G 0}
   · simp [descentSites, stepSites_eq_empty_of_lt _ hj]
 
 end RunData
+
+/-- In a summed run the step answers of the index recover every region of the history
+by descent ([WL] `eq:history-quantities`), including the predecessors of components
+retained in the second class. -/
+theorem StepFrame.Run.descentRegions_Z_eq_stepSites_index {Φ : StepFrame C G}
+    {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G}
+    {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn) (m : ℕ) (hm : m ≤ n)
+    (i : (𝓡.after m hm).density.Index) (j : ℕ) (hj : j ≤ m) :
+    (𝓡.genealogy.descentRegions (n := m) ⟨hm, i⟩).Z j = stepSites ((𝓡.after m hm).index i) j := by
+  induction m with
+  | zero =>
+    obtain rfl := Nat.le_zero.1 hj
+    exact ((𝓡.genealogy.descentRegions (n := 0) ⟨hm, i⟩).Z_zero).trans stepSites_zero.symm
+  | succ m ih =>
+    have hO := 𝓡.isOperationOf m hm
+    have hS := 𝓡.isStepOf m hm
+    -- The representative of an operation has empty first class, so keeps all step answers.
+    rw [hO.index_eq i, StepFrame.operationIndex_of_first_eq_empty (hO.first_origin i),
+      stepSites_operationIndex]
+    let p := (hO.origin i).1
+    have hidx := hS.exists_index.choose_spec.2.1 p
+    rcases Nat.le_succ_iff.1 hj with hj' | rfl
+    · refine (𝓡.genealogy.descentRegions_Z_succ (n := m) ⟨hm, i⟩ hj').trans ?_
+      refine (ih (Nat.le_of_succ_le hm) (hS.origin p).1 hj').trans ?_
+      rw [hidx]
+      refine (stepSites_castSucc (fun q ↦ ?_) hj').symm
+      exact (𝓡.after m (Nat.le_of_succ_le hm)).indexing.stepIndex_castSucc
+        Density.StepMarks.historyMark (hS.origin p).1 (hS.origin p).2 q
+    · refine (𝓡.genealogy.descentRegions_Z_last (n := m + 1) ⟨hm, i⟩).trans ?_
+      refine (hO.label_Z_last i).trans ?_
+      obtain ⟨_, hl⟩ := hS.exists_label_eq p
+      rw [hidx]
+      refine Eq.trans ?_ (stepSites_index _ _).symm
+      rw [hl, Label.step_Z_succ, Label.StepTermIndex.newΛ_choice]
+      rfl
 
 namespace ParameterConstants.TubeSetting
 

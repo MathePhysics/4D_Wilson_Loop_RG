@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 public import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 public import CoreLean.WilsonLoop.Proof.StepRemainder
+import CoreLean.WilsonLoop.Proof.ChordArcBound
 
 /-!
 # The principal logarithms on winding circuits and squares — [WL] `eq:recover-step`
@@ -19,6 +20,8 @@ smallness conditions.
 
 * `Loop.cornerIsolation_of_no_corner`, `Loop.cornerIsolation_axis`: the corner isolation of a loop
   without corners, in particular of an axis circuit, is one eighth of its length.
+* `Loop.chordArcLE_of_no_corner`, `Loop.chordArcLE_axis`: the chord–arc constant of these loops is
+  at most `2`.
 * `LoopFunctional.norm_circuitValue_lt_of_bound`: a sum of terms `A n e^{-r n / 8}` on the circuits
   of length `n` is at most `Σ 8 A / r`, uniformly in `n`.
 * `LoopFunctional.norm_circuitValue_lt_of_flatRemainder`: the same for the terms of
@@ -33,8 +36,8 @@ the squares and the cubes of the `𝐑`-operation vary with the coupling, is not
 
 ## References
 
-* [WL] `eq:corner-isolation`, `prop:loops-on-torus`, `lem:coefficients`, `eq:flat-remainder`,
-  `eq:r-flat-remainder`, `eq:torus-margin`, `eq:recover-step`.
+* [WL] `eq:corner-isolation`, `lem:chord-arc`, `prop:loops-on-torus`, `lem:coefficients`,
+  `eq:flat-remainder`, `eq:r-flat-remainder`, `eq:torus-margin`, `eq:recover-step`.
 -/
 
 public section
@@ -43,7 +46,7 @@ open Finset
 
 namespace CoreLean.WilsonLoop
 
-/-! ### The corner isolation of a loop without corners -/
+/-! ### The corner isolation and the chord–arc constant of a loop without corners -/
 
 namespace Loop
 
@@ -68,13 +71,15 @@ theorem cornerIsolation_of_no_corner [NeZero n] (C : Loop n) (hno : ¬ ∃ i, C.
     C.perimeter_eq_of_no_corner hno, min_eq_right (by linarith : (n : ℝ) / 8 ≤ n),
     min_eq_right (by linarith)]
 
+/-- The axis circuit of the torus with `n` sites per side has `n` bonds. -/
+theorem perimeter_axis (μ : Fin 4) (n : ℕ) (hn : 3 ≤ n) : (axis μ n hn).perimeter = n := by
+  rw [← length_orients, orients_axis, List.length_replicate]
+
 /-- All bonds of the axis circuit have the orientation `+μ`. -/
 theorem orientAt_axis (μ : Fin 4) (n : ℕ) (hn : 3 ≤ n) (i : ℕ) :
     (axis μ n hn).orientAt i = (μ, true) := by
-  have hP : (axis μ n hn).perimeter = n := by
-    rw [← length_orients, orients_axis, List.length_replicate]
   have hi : i % n < n := Nat.mod_lt _ (by omega)
-  simp [orientAt, hP, orients_axis, List.getD_eq_getElem?_getD, hi]
+  simp [orientAt, perimeter_axis, orients_axis, List.getD_eq_getElem?_getD, hi]
 
 /-- The axis circuit has no corner. -/
 theorem not_exists_isCornerAt_axis (μ : Fin 4) (n : ℕ) (hn : 3 ≤ n) :
@@ -88,6 +93,21 @@ theorem cornerIsolation_axis (μ : Fin 4) (n : ℕ) (hn : 3 ≤ n) :
     (Loop.axis μ n hn).cornerIsolation = (n : ℝ) / 8 :=
   haveI : NeZero n := ⟨by omega⟩
   cornerIsolation_of_no_corner _ (not_exists_isCornerAt_axis μ n hn)
+
+/-- **The chord–arc constant of a loop without corners** is at most `2`: `P(C) = δ(C) = N`
+([WL] `lem:chord-arc`, `prop:loops-on-torus`(ii), (iv) and (v)). -/
+theorem chordArcLE_of_no_corner [NeZero n] (C : Loop n) (hno : ¬ ∃ i, C.IsCornerAt i) :
+    C.ChordArcLE 2 := by
+  have hn : (0 : ℝ) < n := Nat.cast_pos.2 (NeZero.pos n)
+  refine C.chordArcLE_max.mono (max_le le_rfl ?_)
+  rw [separation_eq_of_no_corner hno, C.perimeter_eq_of_no_corner hno, div_le_iff₀ (by positivity)]
+  linarith
+
+/-- **The chord–arc constant of the axis circuit** is at most `2` ([WL] `lem:chord-arc`; the
+straight winding loops of the paragraph before `eq:recover-step`). -/
+theorem chordArcLE_axis (μ : Fin 4) (n : ℕ) (hn : 3 ≤ n) : (axis μ n hn).ChordArcLE 2 :=
+  haveI : NeZero n := ⟨by omega⟩
+  chordArcLE_of_no_corner _ (not_exists_isCornerAt_axis μ n hn)
 
 end Loop
 

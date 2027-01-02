@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Normed.Lp.lpSpace
 public import Mathlib.Analysis.Normed.Module.Seminorm.Norm
 public import Mathlib.Data.Multiset.Fintype
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OneChange
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.MixedCauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 
@@ -16,18 +17,30 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 * `pairNorm 𝕜 R` adds `R` times the norm of the difference to the usual product norm.
 * `lp.pairNorm 𝕜 R e` compares bounded functions on two domains along a map `e : S → T`.
   For nested sets use `Set.inclusion`. The second supremum ranges over all of `T`.
+* `pairSup R s` compares two functions on one set, without a bound, in `ℝ≥0∞`.
 
 ## Main statements
 
 * `ContinuousMultilinearMap.pairNorm_le` and `ContinuousMultilinearMap.lp_pairNorm_le`
-  preserve the operator norm bound. `Multiset.pairNorm_prod_map_le` is the case of a product
-  over a multiset in a normed commutative algebra. `FormalMultilinearSeries.pairNorm_sum_le` gives
-  the series estimate, including the boundary of convergence of the majorant.
+  preserve the operator norm bound. `pairNorm_le_add_mul` and `lp.pairNorm_le_add_mul`
+  bound the norms by bounds on the values and on their difference.
+  `Multiset.pairNorm_prod_map_le` is the case of a product over a multiset in a normed
+  commutative algebra. `FormalMultilinearSeries.pairNorm_sum_le` gives the series estimate,
+  including the boundary of convergence of the majorant.
   `lp.pairNorm_tsum_mul_pow_le` gives the power series estimate for bounded functions.
+* `LinearMap.lp_pairNorm_le₂` and `lp.pairNorm_smul_le` give the two-factor estimate for
+  contractive bilinear maps and scalar multiplication.
+* `lp.pairNorm_sub_smul_add_le` bounds the cost of subtracting matching transports scaled by
+  the two flat values.
+* `ContinuousMultilinearMap.norm_image_sub_le_of_eqOn` bounds the difference of two values when
+  some of the variables agree.
 * `AnalyticOnNhd.pairNorm_mixedFDeriv_le_of_polydisc` and
   `Complex.pairNorm_le_mul_prod_div_of_eq_zero` give the mixed Cauchy and Schwarz
   estimates with one radius per coordinate.
 * `MeasureTheory.pairNorm_integral_le` bounds the pair of integrals by the mass times `𝒩`.
+* `iSup_ofReal_pairNorm_le_pairSup` and `pairSup_le_two_mul_iSup_ofReal_pairNorm` compare
+  `pairSup` with the supremum of the pointwise norm up to a factor of two.
+  `pairSup_le_mul_add_mul` bounds it from estimates of both functions and of their difference.
 
 ## Implementation notes
 
@@ -105,6 +118,73 @@ abbrev pairNorm (R : ℝ≥0) : Seminorm 𝕜 (E × E) :=
 theorem mul_norm_sub_le_pairNorm (x y : E) : R * ‖x - y‖ ≤ pairNorm 𝕜 R (x, y) :=
   mul_norm_sub_le_pairSeminorm R LinearMap.id (x, y)
 
+variable {𝕜} in
+/-- Bounds of both values and of their difference bound the norm `N` of the pair
+([WL] `eq:pair-norm`). -/
+theorem pairNorm_le_add_mul {x y : E} {A B : ℝ} (hx : ‖x‖ ≤ A) (hy : ‖y‖ ≤ A) (h : ‖x - y‖ ≤ B) :
+    pairNorm 𝕜 R (x, y) ≤ A + R * B :=
+  add_le_add (max_le hx hy) (mul_le_mul_of_nonneg_left h R.coe_nonneg)
+
+/-- The norm `𝒩(f, f') = max(sup_s ‖f‖, sup_s ‖f'‖) + R sup_s ‖f - f'‖` of two functions on one set
+([WL] `eq:pair-norm`), in `ℝ≥0∞`. For bounded functions on two domains see `lp.pairNorm`. -/
+def pairSup {D E : Type*} [NormedAddCommGroup E] (R : ℝ≥0) (s : Set D) (f f' : D → E) : ℝ≥0∞ :=
+  (⨆ x ∈ s, max ‖f x‖ₑ ‖f' x‖ₑ) + R * ⨆ x ∈ s, ‖f x - f' x‖ₑ
+
+section PairSup
+
+variable {D D' D'' E : Type*} [NormedAddCommGroup E] {R : ℝ≥0} {s : Set D} {f f' : D → E}
+
+/-- For one function and `R = 0` the norm `𝒩` of [WL] `eq:pair-norm` is the supremum. -/
+@[simp] theorem pairSup_zero_self (s : Set D) (f : D → E) :
+    pairSup 0 s f f = ⨆ x ∈ s, ‖f x‖ₑ := by
+  simp [pairSup]
+
+/-- The pointwise norm in [WL] `eq:pair-norm`, expressed in `ℝ≥0∞` for taking suprema. -/
+private theorem ofReal_pairNorm_apply (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 E]
+    (R : ℝ≥0) (x y : E) :
+    ENNReal.ofReal (pairNorm 𝕜 R (x, y)) = max ‖x‖ₑ ‖y‖ₑ + R * ‖x - y‖ₑ := by
+  rw [pairNorm_apply, ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_max,
+    ENNReal.ofReal_mul R.coe_nonneg, ENNReal.ofReal_coe_nnreal, ofReal_norm, ofReal_norm,
+    ofReal_norm]
+
+/-- The supremum of the norm `N` of the two values at one point is at most the norm `𝒩` of the two
+functions ([WL] `eq:pair-norm`). -/
+theorem iSup_ofReal_pairNorm_le_pairSup (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 E] (R : ℝ≥0)
+    (s : Set D) (f f' : D → E) :
+    ⨆ x ∈ s, ENNReal.ofReal (pairNorm 𝕜 R (f x, f' x)) ≤ pairSup R s f f' := by
+  refine iSup₂_le fun x hx ↦ ?_
+  rw [ofReal_pairNorm_apply]
+  exact add_le_add (le_iSup₂ (f := fun x (_ : x ∈ s) ↦ max ‖f x‖ₑ ‖f' x‖ₑ) x hx)
+    (mul_le_mul' le_rfl (le_iSup₂ (f := fun x (_ : x ∈ s) ↦ ‖f x - f' x‖ₑ) x hx))
+
+/-- On a common set, the norm `𝒩` of [WL] `eq:pair-norm` is at most twice the supremum
+of the pointwise norm `N`. Each of the two summands of `𝒩` is bounded by that supremum. -/
+theorem pairSup_le_two_mul_iSup_ofReal_pairNorm (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 E]
+    (R : ℝ≥0) (s : Set D) (f f' : D → E) :
+    pairSup R s f f' ≤ 2 * ⨆ x ∈ s, ENNReal.ofReal (pairNorm 𝕜 R (f x, f' x)) := by
+  simp only [ofReal_pairNorm_apply, pairSup, two_mul, ENNReal.mul_iSup]
+  exact add_le_add (iSup₂_mono fun _ _ ↦ le_self_add) (iSup₂_mono fun _ _ ↦ le_add_self)
+
+/-- A linear bound of suprema which holds for two functions and for their difference holds for the
+norm `𝒩`, with the same constants ([WL] `lem:pair-norm`(iii)). -/
+theorem pairSup_le_mul_add_mul {t : Set D'} {u : Set D''} {g g' : D' → E} {h h' : D'' → E}
+    {a b : ℝ≥0∞}
+    (h₁ : ⨆ x ∈ s, ‖f x‖ₑ ≤ a * (⨆ x ∈ t, ‖g x‖ₑ) + b * ⨆ x ∈ u, ‖h x‖ₑ)
+    (h₂ : ⨆ x ∈ s, ‖f' x‖ₑ ≤ a * (⨆ x ∈ t, ‖g' x‖ₑ) + b * ⨆ x ∈ u, ‖h' x‖ₑ)
+    (h₃ : ⨆ x ∈ s, ‖f x - f' x‖ₑ ≤
+      a * (⨆ x ∈ t, ‖g x - g' x‖ₑ) + b * ⨆ x ∈ u, ‖h x - h' x‖ₑ) :
+    pairSup R s f f' ≤ a * pairSup R t g g' + b * pairSup R u h h' := by
+  have hmax : ⨆ x ∈ s, max ‖f x‖ₑ ‖f' x‖ₑ ≤ a * (⨆ x ∈ t, max ‖g x‖ₑ ‖g' x‖ₑ) +
+      b * ⨆ x ∈ u, max ‖h x‖ₑ ‖h' x‖ₑ := by
+    refine iSup₂_le fun x hx ↦ max_le ?_ ?_
+    · refine ((le_iSup₂ (f := fun x (_ : x ∈ s) ↦ ‖f x‖ₑ) x hx).trans h₁).trans ?_
+      gcongr <;> exact le_max_left _ _
+    · refine ((le_iSup₂ (f := fun x (_ : x ∈ s) ↦ ‖f' x‖ₑ) x hx).trans h₂).trans ?_
+      gcongr <;> exact le_max_right _ _
+  exact (add_le_add hmax (mul_le_mul' le_rfl h₃)).trans_eq (by unfold pairSup; ring)
+
+end PairSup
+
 /-- Pull back bounded functions along the map of domains in [WL] `lem:pair-norm`. -/
 def lp.funLeftₗ (e : S → T) : lp (fun _ : T ↦ E) ∞ →ₗ[𝕜] lp (fun _ : S ↦ E) ∞ where
   toFun g := ⟨fun s ↦ g (e s), memℓp_infty ⟨‖g‖, forall_mem_range.2 fun s ↦
@@ -136,6 +216,15 @@ abbrev lp.pairNorm (R : ℝ≥0) (e : S → T) :
     (g : lp (fun _ : T ↦ E) ∞) :
     lp.pairNorm 𝕜 R e (f, g) = max ‖f‖ ‖g‖ + R * ⨆ s, ‖f s - g (e s)‖ := rfl
 
+/-- Uniform bounds on the two functions and on their difference at corresponding points bound
+`𝒩` ([WL] `eq:pair-norm`): the two suprema are taken separately. -/
+theorem lp.pairNorm_le_add_mul {e : S → T} {f : lp (fun _ : S ↦ E) ∞}
+    {g : lp (fun _ : T ↦ E) ∞} {α δ : ℝ} (hα : 0 ≤ α) (hδ : 0 ≤ δ) (hf : ∀ s, ‖f s‖ ≤ α)
+    (hg : ∀ t, ‖g t‖ ≤ α) (hfg : ∀ s, ‖f s - g (e s)‖ ≤ δ) :
+    lp.pairNorm 𝕜 R e (f, g) ≤ α + R * δ :=
+  add_le_add (max_le (lp.norm_le_of_forall_le hα hf) (lp.norm_le_of_forall_le hα hg))
+    (mul_le_mul_of_nonneg_left (lp.norm_le_of_forall_le hδ hfg) R.coe_nonneg)
+
 /-- Evaluating both functions at corresponding points costs at most `𝒩`
 ([WL] `eq:pair-norm`, `lem:pair-norm`(i)). -/
 theorem lp.pairNorm_apply_le (e : S → T) (f : lp (fun _ : S ↦ E) ∞)
@@ -146,37 +235,137 @@ theorem lp.pairNorm_apply_le (e : S → T) (f : lp (fun _ : S ↦ E) ∞)
     (mul_le_mul_of_nonneg_left
       (lp.norm_apply_le_norm ENNReal.top_ne_zero (f - lp.funLeftₗ 𝕜 e g) t) R.coe_nonneg)
 
+variable {𝕜} {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+
+/-- The two-factor case of [WL] `lem:pair-norm`(ii) for a contractive bilinear map.
+The two input spaces may live in different universes. -/
+theorem LinearMap.lp_pairNorm_le₂ (B : E →ₗ[𝕜] F →ₗ[𝕜] G)
+    (hB : ∀ x y, ‖B x y‖ ≤ ‖x‖ * ‖y‖) (ρ : ℝ≥0) (e : S → T)
+    (f : lp (fun _ : S ↦ E) ∞) (f' : lp (fun _ : T ↦ E) ∞)
+    (g : lp (fun _ : S ↦ F) ∞) (g' : lp (fun _ : T ↦ F) ∞)
+    {Y : lp (fun _ : S ↦ G) ∞} {Y' : lp (fun _ : T ↦ G) ∞}
+    (h : ∀ s, Y s = B (f s) (g s)) (h' : ∀ t, Y' t = B (f' t) (g' t)) :
+    lp.pairNorm 𝕜 ρ e (Y, Y') ≤ lp.pairNorm 𝕜 ρ e (f, f') * lp.pairNorm 𝕜 ρ e (g, g') := by
+  let d := f - lp.funLeftₗ 𝕜 e f'
+  let d' := g - lp.funLeftₗ 𝕜 e g'
+  have bound {x : E} {y : F} {a b : ℝ} (hx : ‖x‖ ≤ a) (hy : ‖y‖ ≤ b) : ‖B x y‖ ≤ a * b :=
+    (hB x y).trans (mul_le_mul hx hy (norm_nonneg _) ((norm_nonneg _).trans hx))
+  have hf (s) := le_max_of_le_left (c := ‖f'‖) (lp.norm_apply_le_norm ENNReal.top_ne_zero f s)
+  have hg (s) := le_max_of_le_left (c := ‖g'‖) (lp.norm_apply_le_norm ENNReal.top_ne_zero g s)
+  have hf' (t) := le_max_of_le_right (b := ‖f‖) (lp.norm_apply_le_norm ENNReal.top_ne_zero f' t)
+  have hg' (t) := le_max_of_le_right (b := ‖g‖) (lp.norm_apply_le_norm ENNReal.top_ne_zero g' t)
+  have hmax : max ‖Y‖ ‖Y'‖ ≤ max ‖f‖ ‖f'‖ * max ‖g‖ ‖g'‖ :=
+    max_le (lp.norm_le_of_forall_le (by positivity) fun s ↦ by rw [h]; exact bound (hf s) (hg s))
+      (lp.norm_le_of_forall_le (by positivity) fun t ↦ by rw [h']; exact bound (hf' t) (hg' t))
+  have hdiff : ‖Y - lp.funLeftₗ 𝕜 e Y'‖ ≤ ‖d‖ * max ‖g‖ ‖g'‖ + max ‖f‖ ‖f'‖ * ‖d'‖ := by
+    refine lp.norm_le_of_forall_le (by positivity) fun s ↦ ?_
+    have he : Y s - Y' (e s) = B (d s) (g s) + B (f' (e s)) (d' s) := by
+      change _ = B (f s - f' (e s)) (g s) + B (f' (e s)) (g s - g' (e s))
+      rw [h, h', map_sub, LinearMap.sub_apply, map_sub]
+      abel
+    change ‖Y s - Y' (e s)‖ ≤ _
+    rw [he]
+    exact (norm_add_le _ _).trans (add_le_add
+      (bound (lp.norm_apply_le_norm ENNReal.top_ne_zero d s) (hg s))
+      (bound (hf' (e s)) (lp.norm_apply_le_norm ENNReal.top_ne_zero d' s)))
+  refine (add_le_add hmax (mul_le_mul_of_nonneg_left hdiff ρ.coe_nonneg)).trans ?_
+  change _ ≤ (max ‖f‖ ‖f'‖ + ρ * ‖d‖) * (max ‖g‖ ‖g'‖ + ρ * ‖d'‖)
+  linarith only [show 0 ≤ (ρ : ℝ) ^ 2 * ‖d‖ * ‖d'‖ by positivity]
+
+/-- Pointwise scalar multiplication in [WL] `lem:pair-norm`(ii). -/
+theorem lp.pairNorm_smul_le (ρ : ℝ≥0) (e : S → T)
+    (a : lp (fun _ : S ↦ 𝕜) ∞) (a' : lp (fun _ : T ↦ 𝕜) ∞)
+    (f : lp (fun _ : S ↦ E) ∞) (f' : lp (fun _ : T ↦ E) ∞)
+    {Y : lp (fun _ : S ↦ E) ∞} {Y' : lp (fun _ : T ↦ E) ∞}
+    (h : ∀ s, Y s = a s • f s) (h' : ∀ t, Y' t = a' t • f' t) :
+    lp.pairNorm 𝕜 ρ e (Y, Y') ≤ lp.pairNorm 𝕜 ρ e (a, a') * lp.pairNorm 𝕜 ρ e (f, f') :=
+  (LinearMap.lsmul 𝕜 E).lp_pairNorm_le₂ (fun x y ↦ norm_smul_le x y) ρ e a a' f f' h h'
+
+/-- For functions agreeing along the lift, only the scalar difference contributes to the
+difference term of [WL] `eq:pair-norm`. -/
+theorem lp.pairNorm_const_smul_le_of_eq (ρ : ℝ≥0) (e : S → T) (z z' : 𝕜)
+    {U : lp (fun _ : S ↦ E) ∞} {U' : lp (fun _ : T ↦ E) ∞} {c : ℝ}
+    (hU : ‖U‖ ≤ c) (hU' : ‖U'‖ ≤ c) (he : ∀ s, U' (e s) = U s) :
+    lp.pairNorm 𝕜 ρ e (z • U, z' • U') ≤ _root_.pairNorm 𝕜 ρ (z, z') * c := by
+  let a : lp (fun _ : S ↦ 𝕜) ∞ :=
+    ⟨fun _ ↦ z, memℓp_infty ⟨‖z‖, forall_mem_range.2 fun _ ↦ le_rfl⟩⟩
+  let a' : lp (fun _ : T ↦ 𝕜) ∞ :=
+    ⟨fun _ ↦ z', memℓp_infty ⟨‖z'‖, forall_mem_range.2 fun _ ↦ le_rfl⟩⟩
+  refine (lp.pairNorm_smul_le ρ e a a' U U' (fun _ ↦ rfl) (fun _ ↦ rfl)).trans ?_
+  refine mul_le_mul ?_ ?_ (apply_nonneg _ _) (apply_nonneg _ _)
+  · exact add_le_add (max_le_max (lp.norm_le_of_forall_le (norm_nonneg _) fun _ ↦ le_rfl)
+      (lp.norm_le_of_forall_le (norm_nonneg _) fun _ ↦ le_rfl))
+      (mul_le_mul_of_nonneg_left (lp.norm_le_of_forall_le (norm_nonneg _) fun _ ↦ le_rfl) ρ.2)
+  · rw [pairSeminorm_apply, show lp.funLeftₗ 𝕜 e U' = U from lp.ext (funext he),
+      sub_self, norm_zero, mul_zero, add_zero]
+    exact max_le hU hU'
+
 end Norms
+
+section Pair
+
+variable {V S T : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+
+/-- Flat subtraction in [WL] `cor:production-bound` for the pair of `prop:torus-consistency`(iii).
+The two transports agree along the lift. If the flat scalars are the coefficients of a
+common unit-norm transport at matching reference points, `lp.pairNorm_apply_le` there
+gives the scalar bound `hz`. -/
+theorem lp.pairNorm_sub_smul_add_le (ρ : ℝ≥0) (e : S → T)
+    (Y U : lp (fun _ : S ↦ V) ∞) (Y' U' : lp (fun _ : T ↦ V) ∞) {z z' : ℂ} {x : ℝ} (hx : 0 ≤ x)
+    (hU : ‖U‖ ≤ Real.exp x) (hU' : ‖U'‖ ≤ Real.exp x) (he : ∀ s, U' (e s) = U s)
+    (hz : _root_.pairNorm ℂ ρ (z, z') ≤ lp.pairNorm ℂ ρ e (Y, Y')) :
+    lp.pairNorm ℂ ρ e (Y - z • U, Y' - z' • U') + _root_.pairNorm ℂ ρ (z, z') ≤
+      3 * Real.exp x * lp.pairNorm ℂ ρ e (Y, Y') := by
+  have hsmul := lp.pairNorm_const_smul_le_of_eq ρ e z z' hU hU' he
+  have hsub := map_sub_le_add (lp.pairNorm ℂ ρ e) (Y, Y') (z • U, z' • U')
+  have hexp := Real.one_le_exp hx
+  have hnorm : 0 ≤ lp.pairNorm ℂ ρ e (Y, Y') := apply_nonneg _ _
+  rw [Prod.mk_sub_mk] at hsub
+  linarith only [hsub, hsmul, hz, mul_le_mul_of_nonneg_right hz (Real.exp_pos x).le,
+    mul_le_mul_of_nonneg_left hexp hnorm]
+
+end Pair
 
 section Multilinear
 
 variable {ι : Type*}
 
-/-- The constant and linear terms in a product with nonnegative increments are bounded
-by the full product ([WL] `lem:pair-norm`(ii)). The conditional factors match the terms in
-`ContinuousMultilinearMap.norm_image_sub_le'`. -/
-theorem Finset.prod_add_mul_sum_le_prod_add_mul [DecidableEq ι] (s : Finset ι)
-    {a d : ι → ℝ} (ha : ∀ i, 0 ≤ a i) (hd : ∀ i, 0 ≤ d i) {r : ℝ} (hr : 0 ≤ r) :
-    (∏ j ∈ s, a j) + r * (∑ i ∈ s, ∏ j ∈ s, if j = i then d i else a j) ≤
-      ∏ j ∈ s, (a j + r * d j) := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert k s hk ih =>
-    have hprod : (∏ j ∈ s, if j = k then d k else a j) = ∏ j ∈ s, a j :=
-      prod_congr rfl fun j hj ↦ ite_eq_right (ne_of_mem_of_not_mem hj hk)
-    have hsum :
-        (∑ i ∈ s, ∏ j ∈ insert k s, if j = i then d i else a j) =
-          a k * (∑ i ∈ s, ∏ j ∈ s, if j = i then d i else a j) := by
-      rw [mul_sum]
-      refine sum_congr rfl fun i hi ↦ ?_
-      rw [prod_insert hk, ite_eq_right (ne_of_mem_of_not_mem hi hk).symm]
-    rw [prod_insert hk, sum_insert hk, prod_insert hk, ite_eq_left rfl, hprod, hsum,
-      prod_insert hk, add_mul]
-    have hle : (∏ j ∈ s, a j) ≤ ∏ j ∈ s, (a j + r * d j) :=
-      prod_le_prod₀ (fun j _ ↦ ha j) fun j _ ↦ le_add_of_nonneg_right (mul_nonneg hr (hd j))
-    refine le_trans ?_ (add_le_add (mul_le_mul_of_nonneg_left ih (ha k))
-      (mul_le_mul_of_nonneg_left hle (mul_nonneg hr (hd k))))
-    exact le_of_eq (by ring)
+/-- Exchange the variables outside `p` one at a time when those in `p` agree ([WL]
+`lem:pair-norm`(ii)). The variables in `p` contribute their bounds `c`. Each term of the sum has
+the bound `d i` of one difference and the bounds `a j` of the other variables. This sharpens
+`norm_image_sub_le'` for variables known to be equal. -/
+theorem ContinuousMultilinearMap.norm_image_sub_le_of_eqOn {𝕜 : Type*}
+    [NontriviallyNormedField 𝕜] {E : ι → Type*} {F : Type*} [∀ i, SeminormedAddCommGroup (E i)]
+    [∀ i, NormedSpace 𝕜 (E i)] [SeminormedAddCommGroup F] [NormedSpace 𝕜 F] [Fintype ι]
+    (m : ContinuousMultilinearMap 𝕜 E F) (p : ι → Prop) [DecidablePred p] [DecidableEq {i // ¬p i}]
+    {x y : ∀ i, E i} {c : {i // p i} → ℝ} {a d : {i // ¬p i} → ℝ}
+    (hxy : ∀ i : {i // p i}, x i.1 = y i.1) (hc : ∀ i : {i // p i}, ‖x i.1‖ ≤ c i)
+    (hx : ∀ i : {i // ¬p i}, ‖x i.1‖ ≤ a i) (hy : ∀ i : {i // ¬p i}, ‖y i.1‖ ≤ a i)
+    (hd : ∀ i : {i // ¬p i}, ‖x i.1 - y i.1‖ ≤ d i) :
+    ‖m x - m y‖ ≤ ‖m‖ * ((∏ i, c i) * ∑ i, ∏ j, if j = i then d j else a j) := by
+  classical
+  refine (m.norm_image_sub_le' x y).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg m))
+  have hnonneg (i j : ι) : 0 ≤ if j = i then ‖x i - y i‖ else max ‖x j‖ ‖y j‖ := by
+    split_ifs
+    exacts [norm_nonneg _, le_max_of_le_left (norm_nonneg _)]
+  have hzero (i : {i // p i}) :
+      (∏ j, if j = i.1 then ‖x i.1 - y i.1‖ else max ‖x j‖ ‖y j‖) = 0 :=
+    prod_eq_zero (mem_univ i.1) (by simp [hxy i])
+  rw [← Fintype.sum_subtype_add_sum_subtype p, sum_eq_zero fun i _ ↦ hzero i, zero_add, mul_sum]
+  refine sum_le_sum fun i _ ↦ ?_
+  rw [← Fintype.prod_subtype_mul_prod_subtype p]
+  refine mul_le_mul (prod_le_prod₀ (fun j _ ↦ hnonneg _ _) fun j _ ↦ ?_)
+    (prod_le_prod₀ (fun j _ ↦ hnonneg _ _) fun j _ ↦ ?_)
+    (prod_nonneg fun j _ ↦ hnonneg _ _)
+    (prod_nonneg fun j _ ↦ (norm_nonneg _).trans (hc j))
+  · have hj : j.1 ≠ i.1 := fun hj ↦ i.2 (hj ▸ j.2)
+    rw [ite_eq_right hj, ← hxy j, max_self]
+    exact hc j
+  · by_cases hj : j = i
+    · subst hj
+      simpa using hd j
+    · rw [ite_eq_right (Subtype.coe_ne_coe.2 hj), ite_eq_right hj]
+      exact max_le (hx j) (hy j)
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : ι → Type*}
   [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace 𝕜 (E i)]
@@ -193,7 +382,19 @@ private theorem weighted_le_prod [DecidableEq ι] {a d : ι → ℝ} (ha : ∀ i
   refine (add_le_add hu (mul_le_mul_of_nonneg_left hv R.coe_nonneg)).trans ?_
   rw [mul_left_comm (R : ℝ), ← mul_add]
   exact mul_le_mul_of_nonneg_left
-    (Finset.prod_add_mul_sum_le_prod_add_mul _ ha hd R.coe_nonneg) (norm_nonneg _)
+    (Finset.prod_add_mul_sum_le_prod_add_mul _ (fun i _ ↦ ha i) (fun i _ ↦ hd i)
+      R.coe_nonneg) (norm_nonneg _)
+
+/-- The telescoping bound `ContinuousMultilinearMap.norm_image_sub_le'` with bounds `a i` of
+both arguments and `d i` of their difference ([WL] `lem:pair-norm`(ii)). -/
+theorem norm_image_sub_le_of_le [DecidableEq ι] {x y : ∀ i, E i} {a d : ι → ℝ}
+    (hx : ∀ i, ‖x i‖ ≤ a i) (hy : ∀ i, ‖y i‖ ≤ a i) (hxy : ∀ i, ‖x i - y i‖ ≤ d i) :
+    ‖m x - m y‖ ≤ ‖m‖ * ∑ i, ∏ j, if j = i then d i else a j := by
+  refine (m.norm_image_sub_le' x y).trans (mul_le_mul_of_nonneg_left (sum_le_sum fun i _ ↦
+    prod_le_prod₀ (fun j _ ↦ by split <;> positivity) fun j _ ↦ ?_) (norm_nonneg _))
+  split
+  · exact hxy i
+  · exact max_le (hx j) (hy j)
 
 /-- Multilinear maps obey their usual operator norm bound on pairs of values
 ([WL] `lem:pair-norm`(ii), with the factor `‖m‖` retained). -/
@@ -237,13 +438,10 @@ theorem lp_pairNorm_le (e : S → T) (f : ∀ i, lp (fun _ : S ↦ E i) ∞)
     (m.norm_mapBounded_le g fun _ ↦ le_max_right _ _)) ?_
   refine lp.norm_le_of_forall_le (mul_nonneg (norm_nonneg _)
     (sum_nonneg fun i _ ↦ prod_nonneg fun j _ ↦ by split <;> first | exact hd i | exact ha j))
-    fun s ↦ (m.norm_image_sub_le' (fun i ↦ f i s) (fun i ↦ g i (e s))).trans ?_
-  refine mul_le_mul_of_nonneg_left (sum_le_sum fun i _ ↦ prod_le_prod₀
-    (fun j _ ↦ by split <;> positivity) fun j _ ↦ ?_) (norm_nonneg _)
-  split
-  · exact lp.norm_apply_le_norm ENNReal.top_ne_zero (f i - lp.funLeftₗ 𝕜 e (g i)) s
-  · exact max_le_max (lp.norm_apply_le_norm ENNReal.top_ne_zero _ _)
-      (lp.norm_apply_le_norm ENNReal.top_ne_zero _ _)
+    fun s ↦ m.norm_image_sub_le_of_le
+      (fun i ↦ (lp.norm_apply_le_norm ENNReal.top_ne_zero (f i) s).trans (le_max_left _ _))
+      (fun i ↦ (lp.norm_apply_le_norm ENNReal.top_ne_zero (g i) (e s)).trans (le_max_right _ _))
+      fun i ↦ lp.norm_apply_le_norm ENNReal.top_ne_zero (f i - lp.funLeftₗ 𝕜 e (g i)) s
 
 end ContinuousMultilinearMap
 

@@ -21,6 +21,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunFields
   the discrepancy of the quadratic sources and the response to the difference of the data.
 * `TwoRunStep.HasCloseOperators.normA_quadratic_response_sub_le_of_small` recovers the ambient
   discrepancy in the source for small curvature.
+* `TwoRunStep.IsParameter.normA_force_value_le` is (T3) of run A on an ambient one-form.
 * `MultiscaleAverages.piProj_straightLiftT` commutes projection with the transpose lift locally.
   `TwoRunStep.IsParameter.retainedTripleCompress_firstFormLiftT_lieProjection` applies this
   identity on the test bonds of run A.
@@ -140,7 +141,7 @@ theorem piProj_straightLiftT {h m k j : ℕ} (hG : G.LieInput) (hj : j < k)
     ntr_sub, ntr_mul_proj hG hmem, sub_self]
 
 /-- The local commutation identity in the coordinates of run A (Supplement `lem:form-lift`(iv)). -/
-private theorem piProj_firstFormLiftT {h m k : ℕ} (hG : G.LieInput)
+theorem piProj_firstFormLiftT {h m k : ℕ} (hG : G.LieInput)
     {U : Config N (nn h m (k + 1) 0)} (hU : IsGField G U) (y : Site (nn h m (k + 1) 1))
     {ω : ℝ} (hω₀ : 0 ≤ ω) (hω : 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * ω ≤ 1)
     (hP : PlaqBoundHS U (boxR (up h m (k + 1) 0 y) (fun _ ↦ -(5 * ((2 * h + 1 : ℕ) : ℤ)))
@@ -183,13 +184,7 @@ theorem IsParameter.retainedTripleCompress_firstFormLiftT_lieProjection
   have hpow : T.A.L ≤ T.A.L ^ (T.n + 1) := Nat.le_self_pow T.n.succ_ne_zero _
   have hP := T.curvature
   rw [T.shift.curvature_eq] at hP
-  have hω₀ := div_nonneg T.α_nonneg (sq_nonneg ((T.A.L : ℝ) ^ (T.n + 1)))
-  have hω : 4096 * Real.sqrt N * (2 * (hS T.A : ℝ) + 1) ^ 2 *
-      (T.α / ((T.A.L : ℝ) ^ (T.n + 1)) ^ 2) ≤ 1 := by
-    have hL' : (2 * (hS T.A : ℝ) + 1) = T.A.L := by exact_mod_cast hL.symm
-    rw [hL', ← mul_div_assoc, div_le_one (by have := T.A.Lpos; positivity), mul_right_comm]
-    exact (mul_le_of_le_one_left (sq_nonneg _) hα).trans
-      (by exact_mod_cast Nat.pow_le_pow_left hpow 2)
+  obtain ⟨hω₀, hω⟩ := T.plaqThreshold_bounds hα
   rw [piF1_univ_apply]
   refine piProj_firstFormLiftT (h := hS T.A) (m := T.A.mT) (k := T.A.k)
     hG T.gauge y hω₀ hω (hP.mono ?_ le_rfl) F μ
@@ -223,7 +218,7 @@ private theorem HasCloseOperators.normA_green_one_form_sub_le
 
 /-- Run A applied to an ambient one-form. The projection in the Green input costs `√N`
 in the value norm (Core `def:operator-triple`, (T3)). -/
-private theorem IsParameter.normA_force_value_le (hs : T.IsParameter Yc σ s)
+theorem IsParameter.normA_force_value_le (hs : T.IsParameter Yc σ s)
     (F : Form1 N (SequenceAverages.N0 T.A)) :
     T.normA (forceA F).val ≤
       (|ν.Bs| * Real.sqrt N) * landauValueNorm (S := T.A) (fun _ ↦ 1) (-3) F := by

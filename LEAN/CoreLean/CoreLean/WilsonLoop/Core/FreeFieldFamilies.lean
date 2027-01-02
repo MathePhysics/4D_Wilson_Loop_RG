@@ -28,9 +28,9 @@ the kind (iv) is one of the variations by which the families are formed" (Core
   the pairs when `𝐀` and `𝐉''` vary holomorphically on the bonds of `X`.
 * `freeField_family`: **Supplement `lem:free-field-pairs`, in coordinates**: over one pair of the
   kind (i), when `𝐀` and `𝐉''` vary holomorphically on a polydisc within the conditions of the
-  lemma, the pairs form a holomorphic family, every member of which is a pair of `𝔓_j(X)` in the
-  pointwise reading `deepRepOver`, formed as a pair with a free field over the same root, with the
-  same stored point `r.R` (real when the pool of roots provides it).
+  lemma, the pairs form a holomorphic family, every member of which is a pair of the pointwise
+  class `deepRepOver` (which contains `𝔓_j(X)`), formed as a pair with a free field over the
+  same root, with the same stored point `r.R` (real when the pool of roots provides it).
 
 ## Implementation notes
 
@@ -187,7 +187,7 @@ of the kind (i) of `𝔈°_j(X; θρ̄)`, in the setting of `freeField_mem_deepR
 of `X`, the two bounds `eq:free-field-pairs`, and `(e^{ia𝐀}𝐔₀, 𝐉'')` with the real part `U₀` a
 representative of `𝔘^c_j(X; α₀, α₁)` (with a form `A'` chosen at each parameter). Then the pairs
 form a holomorphic family (`freeFieldFamily`, `isHolomorphic_freeFieldFamily`), and at every
-parameter the pair is a pair of `𝔓_j(X)` in the pointwise reading `deepRepOver`, carried by the
+parameter the pair is a pair of the class `deepRepOver` (which contains `𝔓_j(X)`), carried by the
 pair with the free field extended by zero from `X`, which is formed as a pair with a free field
 over the same root `r`, with its stored point `r.R` (`freeField_mem_deepRepOver_deepFormed`). The
 statement records no formation of the pair of the kind (i); along a formation it is

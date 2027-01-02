@@ -328,7 +328,8 @@ theorem label_and_descentSites_eq_of_replaysWith_birthMap
 region has no survivors has a representative with trivial extra step, the same
 label and the same surviving regions through the last order. -/
 theorem exists_isTrivialAtFirstStep_descentSites_eq [ConnectedSpace G.carrier]
-    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)
+    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇)
+    (hreg : S.HasRegularHistories 𝔇)
     (hx : S.tube.IsHistory S.K S.k x)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (t : (S.historyDensity 𝔇 β x n hn).Index)
@@ -339,8 +340,7 @@ theorem exists_isTrivialAtFirstStep_descentSites_eq [ConnectedSpace G.carrier]
       ∀ j ≤ n, descentSites (S.historyMarks 𝔇 β x n hn t') j =
         descentSites (S.historyMarks 𝔇 β x n hn t) j := by
   obtain ⟨t', hr⟩ := exists_replaysWith_historyDensity (β := β) (hn := hn) hR
-    (fun j hj ↦ S.hasROperationData_historyDensity 𝔇 β x hR hop hx hreg (hj.trans hn)
-      fun k hk ↦ hnum k (hk.trans_lt hj))
+    (fun j hj ↦ S.hasROperationData_historyDensity 𝔇 β x hR hop hroom hx hreg (hj.trans hn))
     t (birthMap_compatible hR hop hreg hx hnum t) le_rfl t (fun _ _ ↦ rfl)
   refine ⟨t', isTrivialBelow_two_iff.1 ?_, label_and_descentSites_eq_of_replaysWith_birthMap hr hD⟩
   intro q hq
@@ -351,7 +351,8 @@ theorem exists_isTrivialAtFirstStep_descentSites_eq [ConnectedSpace G.carrier]
 region history, including the extension past the last order ([WL] `eq:young-old`,
 `lem:matched-decomposition`). -/
 theorem exists_isTrivialAtFirstStep_descentRegions_eq_of_isYoung [ConnectedSpace G.carrier]
-    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)
+    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇)
+    (hreg : S.HasRegularHistories 𝔇)
     (hx : S.tube.IsHistory S.K S.k x)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (t : (S.historyDensity 𝔇 β x n hn).Index)
@@ -363,7 +364,7 @@ theorem exists_isTrivialAtFirstStep_descentRegions_eq_of_isYoung [ConnectedSpace
   have hD := hy.Z_one_eq_empty hj hpos
   rw [S.descentRegions_Z 𝔇 β x n hn t hpos] at hD
   obtain ⟨t', ht', he, hd⟩ :=
-    exists_isTrivialAtFirstStep_descentSites_eq hR hop hreg hx hnum t hD
+    exists_isTrivialAtFirstStep_descentSites_eq hR hop hroom hreg hx hnum t hD
   refine ⟨t', ht', he, RegionHistory.ext ?_⟩
   funext i
   rcases le_or_gt i n with hi | hi

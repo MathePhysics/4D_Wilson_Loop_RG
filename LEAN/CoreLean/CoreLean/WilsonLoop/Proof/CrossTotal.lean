@@ -13,17 +13,16 @@ species present at the step `k` satisfy `Σ_W e^{θ(W)} ‖Y_W‖ ≤ A^×(𝒞)
 `eq:cross-total`.  The proof sums the bounds `2^{k-j+1} A^×_j` of `eq:cross-bound` of the groups
 made at the steps `j ≤ k`, and then over the scales with `eq:doubling-sum`.
 
-This file proves the two steps of the lemma for a dressed loop of the class
-(`DressedLoopForm.IsDressed`), whose clause `eq:cross-bound` is stated for the groups of the cross
-species made at each step (`DressedLoopForm.crossGroups`); the lemma itself is stated for the
-bounds of the run (`Proof/CrossTotalRun.lean`).
+This file proves the two steps of the lemma from `DressedLoopForm.IsDressedCore`. Its clause
+`eq:cross-bound` bounds the cross groups made at each step (`DressedLoopForm.crossGroups`).
+The lemma for the bounds of the run is in `Proof/CrossTotalRun.lean`.
 
 ## Main statements
 
-* `DressedLoopForm.IsDressed.summable_and_tsum_cross_le`: `Σ_W e^{θ(W)} ‖Y_W‖ ≤
+* `DressedLoopForm.IsDressedCore.summable_and_tsum_cross_le`: `Σ_W e^{θ(W)} ‖Y_W‖ ≤
   Σ_{1 ≤ j ≤ k} 2^{k-j+1} A^×_j` over the groups of the cross species, the sum converging, with
   the growth factors of the class (`DressedLoopBounds.crossGrowth`) for `2^{k-j+1}`; and
-  `DressedLoopForm.IsDressed.summable_and_tsum_cross_le_of_noLargeFields`: without these factors
+  `DressedLoopForm.IsDressedCore.summable_and_tsum_cross_le_of_noLargeFields`: without these factors
   on the term without large-field regions.
 * `DressedLoopBounds.sum_crossGrowth_mul_crossBound_le`: the sum over the steps,
   `Σ_{j ≤ k} 2^{K'-j+1} A^×_j ≤ A^×(𝒞)`, for bounds `A^×_j` of the form of `eq:cross-bound`.
@@ -41,7 +40,7 @@ bounds of the run (`Proof/CrossTotalRun.lean`).
   `α_j = C_cr 𝔞_j`, `c₁ = ν_×/M`, `α'_j = 𝟏_𝐑(j) C^𝐑_cr 𝔢̄(g_j)`, `c₂ = ν/(2 u_⋆ M)`, and the
   conditions `c₁ x ≥ 1`, `c₂ x ≥ 1` hold for `γ_q` small.
 * [WL] sums `eq:cross-bound` with the weights `e^{θ(W) + λ_k(W) ν σ(W)}`;
-  `DressedLoopForm.IsDressed.summable_and_tsum_cross_le` drops the factor `e^{λ ν σ(W)} ≥ 1`.
+  `DressedLoopForm.IsDressedCore.summable_and_tsum_cross_le` drops the factor `e^{λ ν σ(W)} ≥ 1`.
 
 ## References
 
@@ -144,7 +143,7 @@ theorem SummableCrossWeight.summable_and_tsum_cross_le_sum {y : t.Field}
 namespace HasProductionBounds
 
 omit [Fintype κ] in
-@[inherit_doc SummableCrossWeight.summable_and_tsum_cross_le_sum]
+/-- On the support, the cross sum is bounded by the sum of step bounds ([WL] `lem:cross-total`). -/
 theorem summable_and_tsum_cross_le_sum (h : F.HasProductionBounds c b a hG) {y : t.Field}
     (hy : t.integrand y ≠ 0) {B : ℕ → ℝ}
     (hB : ∀ j ∈ Icc 1 k,
@@ -157,11 +156,11 @@ theorem summable_and_tsum_cross_le_sum (h : F.HasProductionBounds c b a hG) {y :
 
 end HasProductionBounds
 
-namespace IsDressed
+namespace IsDressedCore
 
 /-- The sum of cross weights for a dressed loop from the bounds at each step
 ([WL] `eq:cross-bound`). -/
-theorem summable_and_tsum_cross_le_sum (h : F.IsDressed π c b a hG) {y : t.Field}
+theorem summable_and_tsum_cross_le_sum (h : F.IsDressedCore π c b a hG) {y : t.Field}
     (hy : t.integrand y ≠ 0) {B : ℕ → ℝ}
     (hB : ∀ j ∈ Icc 1 k,
       ∑' W, (F.crossGroups j).indicator (F.crossWeight c a hG y) W ≤ B j) :
@@ -176,7 +175,7 @@ theorem summable_and_tsum_cross_le_sum (h : F.IsDressed π c b a hG) {y : t.Fiel
 support, `Σ_W e^{θ(W)} ‖Y_W‖ ≤ Σ_{1 ≤ j ≤ k} 2^{k-j+1} A^×_j` over the groups of the cross
 species, the sum converging; the factor `2^{k-j+1}` is the growth factor `b.crossGrowth j` of the
 class. -/
-theorem summable_and_tsum_cross_le (h : F.IsDressed π c b a hG) {y : t.Field}
+theorem summable_and_tsum_cross_le (h : F.IsDressedCore π c b a hG) {y : t.Field}
     (hy : t.integrand y ≠ 0) :
     Summable ({W | F.IsCrossSpecies W}.indicator fun W ↦
         Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) ∧
@@ -188,7 +187,7 @@ theorem summable_and_tsum_cross_le (h : F.IsDressed π c b a hG) {y : t.Field}
 /-- **The groups of the cross species on the term without large-field regions** ([WL]
 `eq:cross-bound`, last sentence, `lem:cross-wrapping`): there
 `Σ_W e^{θ(W)} ‖Y_W‖ ≤ Σ_{1 ≤ j ≤ k} A^×_j`, without the factors `2^{k-j+1}`. -/
-theorem summable_and_tsum_cross_le_of_noLargeFields (h : F.IsDressed π c b a hG)
+theorem summable_and_tsum_cross_le_of_noLargeFields (h : F.IsDressedCore π c b a hG)
     (hZ : t.label.NoLargeFields) {y : t.Field} (hy : t.integrand y ≠ 0) :
     Summable ({W | F.IsCrossSpecies W}.indicator fun W ↦
         Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) ∧
@@ -197,6 +196,30 @@ theorem summable_and_tsum_cross_le_of_noLargeFields (h : F.IsDressed π c b a hG
           ∑ j ∈ Icc 1 k, b.crossBound j :=
   h.summable_and_tsum_cross_le_sum hy fun j hj ↦
     h.tsum_crossWeight_le_of_noLargeFields hZ y hy j (mem_Icc.1 hj).2
+
+end IsDressedCore
+
+/-! ### The bounds for the full class of [WL] `def:dressed-loop` -/
+
+namespace IsDressed
+
+variable (h : F.IsDressed π c b a hG)
+include h
+
+/-- [WL] `eq:cross-bound` for the full class, summed over the steps. -/
+theorem summable_and_tsum_cross_le_sum :
+    type_of% (@h.toIsDressedCore.summable_and_tsum_cross_le_sum) :=
+  h.toIsDressedCore.summable_and_tsum_cross_le_sum
+
+/-- [WL] `lem:cross-total` for the full class with the growth factors. -/
+theorem summable_and_tsum_cross_le :
+    type_of% (@h.toIsDressedCore.summable_and_tsum_cross_le) :=
+  h.toIsDressedCore.summable_and_tsum_cross_le
+
+/-- [WL] `eq:cross-bound` for the full class without large fields. -/
+theorem summable_and_tsum_cross_le_of_noLargeFields :
+    type_of% (@h.toIsDressedCore.summable_and_tsum_cross_le_of_noLargeFields) :=
+  h.toIsDressedCore.summable_and_tsum_cross_le_of_noLargeFields
 
 end IsDressed
 

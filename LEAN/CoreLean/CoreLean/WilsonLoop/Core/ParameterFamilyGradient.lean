@@ -19,6 +19,7 @@ entries `K`, `p` of the divergence form `𝖭(A') = D^*_𝐔 K + p` (Supplement
 For the families `E`, a centre, parameters, and a quadruple `Φ = (𝐔, K, ψ, p)`:
 
 * `ParameterFamilies.linearise`: the linearising map `𝖣`.
+* `ParameterFamilies.lineariseCubic` is the cubic remainder `𝖣₃ = 𝖣 - 𝖢⁽²⁾`.
 * `ParameterFamilies.unshift`: `T(A') = A' - H 𝖣(A')`.
 * `ParameterFamilies.movedConfig`: `W = e^{iaT(A')} 𝐔`.
 * `ParameterFamilies.gradientForm`, `ParameterFamilies.gradient`: the gradient `𝖭` of the potential,
@@ -43,6 +44,8 @@ For the families `E`, a centre, parameters, and a quadruple `Φ = (𝐔, K, ψ, 
   the shifted argument `A''`, so the functions are needed at all forms.
 * The maps read a form through its projection to `𝔤ᶜ`, so that their derivatives are those on the
   forms with values in `𝔤ᶜ`, and the transposes have values in `𝔤ᶜ`.
+* `lineariseCubic` is reducible so that rewriting under `fderiv` also works with the explicit
+  difference `𝖣 - 𝖢⁽²⁾`.
 * **Interior bonds.**  `D^*_𝐔 K` at a bond is formed with the plaquettes which contain the bond, so
   the source gives it a meaning at the *interior* bonds of a set, those whose plaquettes lie in the
   set (Core `def:local-divergence-form`; upstream's `IsInteriorBond`).
@@ -102,11 +105,41 @@ theorem linearise_eq_tripleDcan (A' : retainedTripleFineSpace hG (ZSigma E.hD m 
     rfl
   exact key _ _ (funext fun ν ↦ by rw [hP, Submodule.coe_sub])
 
+/-- The linearising map of Core `def:operator-triple` reads the projection to `𝔤ᶜ`. -/
+theorem linearise_lieProjection :
+    E.linearise Yc σ s Φ (retainedLieProjection hG A').val = E.linearise Yc σ s Φ A' := by
+  unfold linearise
+  rw [retainedLieProjection_self]
+
+/-- The cubic remainder `𝖣₃ = 𝖣 - 𝖢⁽²⁾` in Supplement `eq:gradient-representation`.
+Both arguments of the quadratic term are projected to `𝔤ᶜ`. -/
+@[reducible] def lineariseCubic : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ) → Mat :=
+  E.linearise Yc σ s Φ A' - retainedTripleSetQuadratic _ Φ.U
+    (retainedLieProjection hG A').val (retainedLieProjection hG A').val
+
+/-- The projected quadratic term subtracted in Supplement `eq:gradient-representation`. -/
+@[simp]
+theorem lineariseCubic_apply :
+    E.lineariseCubic Yc σ s Φ A' = E.linearise Yc σ s Φ A' -
+      retainedTripleSetQuadratic _ Φ.U (retainedLieProjection hG A').val
+        (retainedLieProjection hG A').val := rfl
+
+/-- The cubic remainder in Supplement `eq:gradient-representation` reads the projection to `𝔤ᶜ`. -/
+theorem lineariseCubic_lieProjection :
+    E.lineariseCubic Yc σ s Φ (retainedLieProjection hG A').val =
+      E.lineariseCubic Yc σ s Φ A' := by
+  rw [lineariseCubic_apply, lineariseCubic_apply, linearise_lieProjection,
+    retainedLieProjection_self]
+
 /-- **`T(A') = A' - H 𝖣(A')`** (Core `def:operator-triple`). -/
 def unshift : Fine := A' - ((E.operators Yc σ s Φ).H (E.linearise Yc σ s Φ A')).val
 
 /-- **`W = e^{iaT(A')} 𝐔`** (Supplement `prop:two-run-gradients`). -/
 def movedConfig : Config N (SequenceAverages.N0 T) := expMul (aC T) (E.unshift Yc σ s Φ A') Φ.U
+
+/-- The moved configuration in Supplement `prop:two-run-gradients` uses the unshifted field. -/
+theorem movedConfig_def :
+    E.movedConfig Yc σ s Φ A' = expMul (aC T) (E.unshift Yc σ s Φ A') Φ.U := rfl
 
 /-- **The gradient `𝖭`** of the potential of the triple, at all bonds (Core
 `def:operator-triple`). -/
@@ -147,9 +180,7 @@ def gradientValue : Fine :=
     Ds2 (aC T) Φ.U (curv (aC T) hG (E.movedConfig Yc σ s Φ A')) - hessOp' (aC T) hG Φ.U A' -
     E.liftTranspose Yc σ s Φ (fderiv ℂ (E.linearise Yc σ s Φ) A')
       (N0 (aC T) hG Φ.U (E.unshift Yc σ s Φ A') + hessOp (aC T) hG Φ.U (E.unshift Yc σ s Φ A')) -
-    E.liftTranspose Yc σ s Φ (fderiv ℂ (fun X ↦ E.linearise Yc σ s Φ X -
-      retainedTripleSetQuadratic _ Φ.U (retainedLieProjection hG X).val
-        (retainedLieProjection hG X).val) A') Φ.J
+    E.liftTranspose Yc σ s Φ (fderiv ℂ (E.lineariseCubic Yc σ s Φ) A') Φ.J
 
 /-- **The source** `(K, 0, p)` of the gradient (Supplement `eq:gradient-representation`). -/
 def gradientSource : Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) × Fine :=

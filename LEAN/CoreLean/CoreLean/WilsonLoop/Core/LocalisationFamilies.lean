@@ -59,20 +59,10 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "lg" => fun A : Matˣ ↦ LogM (A : Mat)
 
 /-- The operators expanded by the three families at a quadruple `Φ` (Core
-`prop:parameter-field`(i)). Keep the inverse in the expansion of `H₀`
-for the identification at parameters one (`paramField_one_eq_critical`). -/
+`prop:parameter-field`(i), `WalkFamilies.ExpandOperatorsAt`). Keep the inverse in the expansion of
+`H₀` for the identification at parameters one (`paramField_one_eq_critical`). -/
 def ParameterFamilies.ExpandsAt (E : ParameterFamilies T hG m n κ) (Φ : Quad T N) : Prop :=
-  let DD := T.ef ⁻¹' E.ΩD
-  let Gv := SFBounds.GsD T hG (fun _ => True) lg Φ.U 1 DD (PairConcrete.aC_ne T)
-  IsWalkExpansion E.KH Φ (LinearMap.toContinuousLinearMap (hpiD hG DD Φ)) ∧
-  hpiD hG DD Φ = dirichletHpi hG E.ΩD Φ.U Φ.J ∧
-  (∃ Inv : (LBond T → Mat) →L[ℂ] (LBond T → Mat),
-    IsWalkExpansion E.K₀ Φ ((LinearMap.toContinuousLinearMap Gv).comp
-      ((LinearMap.toContinuousLinearMap (QseqStar T (fun _ => True) lg Φ.U)).comp Inv)) ∧
-    ∀ ν, dirichletH0 hG E.ΩD Φ.U ν = Gv (QseqStar T (fun _ => True) lg Φ.U (Inv (projD hG T ν)))) ∧
-  IsWalkExpansion E.KT Φ ((LinearMap.toContinuousLinearMap (gtD hG DD Φ)).comp
-    (LinearMap.toContinuousLinearMap (fSource Φ.U))) ∧
-  gtD hG DD Φ = retainedSecondProjectedGreen hG E.ΩD Φ.U Φ.J
+  ExpandOperatorsAt hG E.ΩD E.KH E.K₀ E.KT Φ
 
 /-- **The terms of the three families are real at a real quadruple** (Core `prop:parameter-field`(i)
 with `lem:real-walk-families`(ii)): at a quadruple `Φ = Φ^*` the terms of `H` and `H₀` map the data

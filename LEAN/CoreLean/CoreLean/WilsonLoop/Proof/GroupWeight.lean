@@ -16,9 +16,10 @@ gives the argument of `StepGroup.clusterCharge` in `eq:vertex-constants`.
 
 ## Main statements
 
-`StepGroup.connected_vertexSet` and `StepGroup.tsum_weight_vertexSet_le` give
-connectivity and the bound for a fixed vertex set. `StepGroup.tsum_clusterProduct_le`
-sums the carried decorations over the groups with these vertices.
+`StepGroup.connected_vertexSet` gives the connectivity of a vertex set, and
+`StepGroup.tsum_weight_le` the bound for a fixed vertex set. `StepGroup.tsum_clusterProduct_le`
+sums the carried decorations over the groups with these vertices. The two are combined in
+`StepGroup.tsum_weight_vertexSet_le` (`Proof.GroupWeightProduct`).
 
 ## Implementation notes
 
@@ -703,35 +704,6 @@ with the same multiplicities have already been summed. -/
 def factorProduct : ℝ≥0∞ :=
   (∏ v ∈ A.vertexSet, vertexActivity F (fun M ↦ ⨆ x ∈ D, H M x) v) *
     A.clusterProduct D φ φ₀
-
-include hF hP hγ hΛ hτ in
-/-- [WL] `eq:group-weight` on any evaluation set. Use `eq:polymer-activity` without
-the cluster factors for `R`. The step still needs `ClusterBounds` at `B = φ̄` from Core
-`lem:fluctuation-kp`(iv), the vacuum activity bound and `κ ≥ 2⁹ (2 + 16 log 2)`,
-and `hH` from [WL] `prop:marked-size` and Core `lem:fluctuation-kp`(ii). -/
-theorem tsum_weight_vertexSet_le (hb : ClusterBounds P D φ φ₀ B)
-    (hH : ∀ M ∈ S.toRight, ∀ x ∈ D, H M x ≤ R M) :
-    ∑' g : {g : StepGroup hk' F P // g.vertexSet = S},
-      g.1.groupWeight c τ (g.1.factorProduct D φ φ₀ H) ≤
-      ENNReal.ofReal (Real.exp (2 * c.ν) / c.ν) *
-        ∏ v ∈ S, (ENNReal.ofReal (Real.exp (4 * c.ν * vertexSize Λ v)) *
-          vertexActivity F (fun M ↦ R M * ∏ Γ ∈ M.clusters, clusterCharge B Γ) v) := by
-  refine tsum_weight_le hF hP hγ hΛ hτ S (vertexSize Λ) _
-    (fun g : {g : StepGroup hk' F P // g.vertexSet = S} ↦ g.1)
-    (fun g ↦ g.1.factorProduct D φ φ₀ H) ?_ ?_
-  · intro g
-    simpa only [g.property] using g.1.size_le_sum_vertexSize hF hγ
-  have hS (g : {g : StepGroup hk' F P // g.vertexSet = S}) : g.1.vertexSet = S := g.property
-  simp only [factorProduct, hS]
-  rw [ENNReal.tsum_mul_left]
-  refine (mul_le_mul' le_rfl (tsum_clusterProduct_le (F := F) D φ φ₀ B S hb)).trans ?_
-  rw [prod_sum_eq_prod_toLeft_mul_prod_toRight, prod_sum_eq_prod_toLeft_mul_prod_toRight S
-    (vertexActivity F (fun M ↦ R M * ∏ Γ ∈ M.clusters, clusterCharge B Γ)), mul_assoc]
-  refine mul_le_mul' (le_of_eq (prod_congr rfl ?_)) ?_
-  · rintro (W | o) _
-    all_goals rfl
-  simp only [vertexActivity, prod_mul_distrib]
-  exact mul_le_mul' (prod_le_prod fun M h ↦ iSup₂_le (hH M h)) le_rfl
 
 end StepGroup
 

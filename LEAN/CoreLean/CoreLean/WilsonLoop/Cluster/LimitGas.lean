@@ -21,8 +21,8 @@ consecutive weights are close in the rooted sums, `Σ_{Γ ∋ b} |Φ_m(Γ) - Φ_
 
 * `ClusterGas.limWeight l Φ`: `Φ^∞(Γ) = lim_{a → l} Φ_a(Γ)`.
 * `ClusterGas.RootedCauchy J Φ ε`: `Σ_{Γ : b ∈ J_Γ} |Φ_m(Γ) - Φ_{m+1}(Γ)| ≤ ε_m` for all `m`, `b`,
-  with `Σ ε_m < ∞`: the comparison of the weights on the tori `T_m ⊂ T_{m+1}`, which for the line
-  gases follows from `prop:torus-consistency`(i), `lem:locality`(i) and `eq:cluster-tail`.
+  with `Σ ε_m < ∞`. For the line gases this comparison on `T_m ⊂ T_{m+1}` is assumed here
+  (expected from `prop:torus-consistency`(i), `lem:locality` and `eq:cluster-tail`).
 
 ## Main statements
 
@@ -173,12 +173,11 @@ end Limit
 /-- **Weights at summable rooted distances**: `Σ_{Γ : b ∈ J_Γ} |Φ_m(Γ) - Φ_{m+1}(Γ)| ≤ ε_m` for
 every `m` and every position `b`, the series converging, with `Σ_m ε_m < ∞`.
 
-This is the form in which [WL] compares the weights along the tori `T_m ⊂ T_{m+1}` of `𝔗`. For the
-line and bent-path gases, whose weights on `T_m` are computed in the gas of a square `C_m` growing
-with `m` (`CoreLean.WilsonLoop.TorusGasSequence`), it follows from three results of [WL] together:
-`prop:torus-consistency`(i) (the same square on `T_m` and on `T_{m+1}`), `lem:locality`(i) (the
-weight does not depend on the square, which moves `C_m` to `C_{m+1}` on `T_{m+1}`), and
-`eq:cluster-tail` (the clusters which embed in `T_m` but do not fit in `C_m`, which are large).
+For the line and bent-path gases, [WL] `prop:torus-consistency`(i) compares the same square
+on `T_m` and `T_{m+1}`, and `lem:locality`(i) allows a change of square on `T_{m+1}`. With one
+growing square `C_m` per torus, the bound is uniform in `b : ℤ`, so every short cluster must
+lift into `C_m` wherever it lies, for instance after a period translation (`lem:locality`(ii)).
+Only clusters long compared with `C_m` may lift to `0` and be charged to `eq:cluster-tail`.
 In [WL], `ε_m` is of order `𝔞_{k+1} e^{-c ι_{T_m,k+1}}` and `ι_{T_m,k+1} ≥ L^m ι_{T,k+1}`. -/
 structure RootedCauchy (J : K → Finset ι) (Φ : ℕ → K → E) (ε : ℕ → ℝ) : Prop where
   summable_eps : Summable ε

@@ -48,9 +48,35 @@ variable {Z : PC.ChainRunSetting G P eMc O Hc} {c : DressedRunConstants Λ PC.A�
   {q : ℕ} {hq : Z.setting.K - q ≤ Z.setting.mT + Z.k}
   {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G} {hG : G.LieInput}
   {κ₀ : ℂ} {n : ℕ} {hn : n ≤ Z.k}
-  {F : ∀ i, FullDressedLoopForm ((Z.density n hn).term i) (Z.setting.loopPath hq E)
-    (d := fun j ↦ (E.loops.get j).2.dim)}
+  {F : ∀ i, BoundLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
+    (d := fun j ↦ (E.loops.get j).2.dim) (PendingValue G Z.setting.cubeSystem)}
   {W' : ∀ i, ((Z.density n hn).term i).Field → ℂ}
+
+/-- The retained key determines the history by descent (Supplement
+`def:matched-terms`(iii)). The sums of `prop:ensemble-operation`(ii) therefore pass
+to this history without any assumption on the form of the loop. -/
+theorem isSummedLoop_history_of_retainedKey
+    (h : (Z.density n hn).toDensityExpansion.toTermExpansion.IsSummedLoop
+      (Z.retainedKey n hn) (Z.blockBackground n hn) (Z.ensembleLoop hq E n hn) W') :
+    (Z.density n hn).toDensityExpansion.toTermExpansion.IsSummedLoop
+      ((Z.density n hn).historyKeyOf hn
+        (Z.setting.descentRegions Z.runData Z.run.β Z.run.x n hn))
+      (Z.blockBackground n hn) (Z.ensembleLoop hq E n hn) W' :=
+  h.coarsen (o := id)
+    (Z.setting.historyKeyOf_factorsThrough_retainedKey Z.runData Z.run.β Z.run.x n hn)
+    measurable_id
+
+/-- The integrated version of `isSummedLoop_history_of_retainedKey` for the numerators
+in [WL] `lem:old-component`. -/
+theorem isSummedLoop_history_const_of_retainedKey
+    (h : (Z.density n hn).toDensityExpansion.toTermExpansion.IsSummedLoop
+      (Z.retainedKey n hn) (Z.blockBackground n hn) (Z.ensembleLoop hq E n hn) W') :
+    (Z.density n hn).toDensityExpansion.toTermExpansion.IsSummedLoop
+      ((Z.density n hn).historyKeyOf hn
+        (Z.setting.descentRegions Z.runData Z.run.β Z.run.x n hn))
+      (fun _ _ ↦ ()) (Z.ensembleLoop hq E n hn) W' :=
+  (isSummedLoop_history_of_retainedKey h).coarsen (o := fun _ ↦ ())
+    (fun _ _ hk ↦ hk) measurable_const
 
 /-- **The sums over the terms with one history** (Supplement `S-prop:ensemble-operation`(ii),
 `S-def:matched-terms`(iii), [WL] `eq:history-quantities`): the loop of a summed endpoint family has
@@ -62,9 +88,7 @@ theorem IsSummedEndpointFamily.isSummedLoop_history
       ((Z.density n hn).historyKeyOf hn
         (Z.setting.descentRegions Z.runData Z.run.β Z.run.x n hn))
       (Z.blockBackground n hn) (Z.ensembleLoop hq E n hn) W' :=
-  h.isSummedLoop.coarsen (o := id)
-    (Z.setting.historyKeyOf_factorsThrough_retainedKey Z.runData Z.run.β Z.run.x n hn)
-    measurable_id
+  isSummedLoop_history_of_retainedKey h.isSummedLoop
 
 /-- **The sums of the integrals over the terms with one history** ([WL] `eq:term-integral`,
 `eq:term-expectation`, for the terms grouped as in Supplement `S-def:matched-terms`(iii)):
@@ -77,6 +101,6 @@ theorem IsSummedEndpointFamily.isSummedLoop_history_const
       ((Z.density n hn).historyKeyOf hn
         (Z.setting.descentRegions Z.runData Z.run.β Z.run.x n hn))
       (fun _ _ ↦ ()) (Z.ensembleLoop hq E n hn) W' :=
-  h.isSummedLoop_history.coarsen (o := fun _ ↦ ()) (fun _ _ hk ↦ hk) measurable_const
+  isSummedLoop_history_const_of_retainedKey h.isSummedLoop
 
 end CoreLean.WilsonLoop.ParameterConstants.ChainRunSetting

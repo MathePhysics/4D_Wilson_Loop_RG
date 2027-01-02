@@ -1,6 +1,9 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.ComparisonDecay
 public import CoreLean.WilsonLoop.Proof.ComparisonWeights
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.OneAddLog
+import CoreLean.WilsonLoop.Proof.TubeUpper
 
 /-!
 # Tube logarithms in the comparison of two runs
@@ -15,6 +18,9 @@ and `w = S.comparisonRate R.K`.
 
 * `ParameterConstants.TubeSetting.log_ref_le_log_cutoff` bounds the reference logarithm by
   a multiple of `1 + log (K + 2)`.
+* `ParameterConstants.TubeSetting.log_ref_rpow_le_mul` bounds the logarithmic factor of
+  the geometric error in [WL] `eq:tested-quantities` and Supplement `eq:fresh-distance`.
+  The other factor is bounded by `pow_le_exp_neg_of_le_four_mul` in `ComparisonDecay`.
 * `ParameterConstants.TubeSetting.error_le_comparisonWeight` absorbs the geometric error of
   the first comparison into the next weight.
 * `ParameterConstants.exists_collection_lag_le_log` bounds the lag `n + 1 - j` of orders in
@@ -28,7 +34,8 @@ parameter `R.tube.t = ḡ⁻²`.
 
 ## References
 
-[WL] `def:tube`, `eq:tube-class`, `eq:tube-couplings`. Supplement `eq:fresh-distance`,
+[WL] `def:tube`, `eq:tube-class`, `eq:tube-couplings`, `eq:tested-quantities`.
+Supplement `eq:fresh-distance`,
 `prop:two-run-density-step`, `eq:first-comparison`, `eq:comparison-scales`,
 `lem:young-constants`. Core `lem:collection-depth`.
 -/
@@ -38,14 +45,6 @@ public section
 noncomputable section
 
 namespace CoreLean.WilsonLoop
-
-/-- Separate the two factors of an upper bound inside the logarithm, as used for the cutoff
-in Supplement `lem:young-constants`. -/
-private theorem one_add_log_le_mul {x a b : ℝ} (hx : 0 < x) (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (h : x ≤ a * b) : 1 + Real.log x ≤ (1 + Real.log a) * (1 + Real.log b) := by
-  have hlog := Real.log_le_log hx h
-  rw [Real.log_mul (by positivity) (by positivity)] at hlog
-  linarith only [hlog, mul_nonneg (Real.log_nonneg ha) (Real.log_nonneg hb)]
 
 variable {L : ℕ} {C : ParameterConstants L} (R : C.TubeSetting)
 
@@ -60,12 +59,34 @@ theorem ParameterConstants.TubeSetting.log_ref_le_log_cutoff
   have hK : (1 : ℝ) ≤ R.K + 2 := le_add_of_nonneg_of_le (Nat.cast_nonneg _) one_le_two
   rw [R.ref_zpow]
   refine (le_add_of_nonneg_left zero_le_one).trans
-    (one_add_log_le_mul (R.tube.upper_pos _) hb hK ?_)
-  have hdist : ((R.K - n : ℕ) : ℝ) ≤ R.K := by exact_mod_cast Nat.sub_le R.K n
-  have hslope : R.tube.b' * ((R.K - n : ℕ) : ℝ) ≤ C.bUpp * R.K :=
-    mul_le_mul R.tube.b'_le_bUpp hdist (Nat.cast_nonneg _) C.bUpp_pos.le
-  rw [Tube.upper]
-  linarith only [ht, R.tube.CW_lt_t_div, R.tube.t_pos, hslope, C.bUpp_pos]
+    (Real.one_add_log_le_mul (R.tube.upper_pos _) hb hK ?_)
+  exact (R.tube.upper_le_of_t_le ht R.tube.b'_le_bUpp (Nat.sub_le R.K n)).trans
+    (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right zero_le_two) (zero_le_one.trans hb))
+
+/-- For the reference coupling of [WL] `eq:tube-couplings`, the logarithmic power
+in [WL] `eq:tested-quantities` is bounded by a power of a linear function of the cutoff.
+The bound holds at every order, including orders beyond the cutoff. -/
+theorem ParameterConstants.TubeSetting.log_ref_rpow_le_mul
+    {b p : ℝ} (hp : 0 ≤ p) (ht : R.tube.t ≤ R.K) (hb : C.bUpp ≤ b) (n : ℕ) :
+    Real.log (R.ref n ^ (-2 : ℤ)) ^ p ≤
+      (3 * (1 + Real.log (2 + b))) ^ p * (R.K : ℝ) ^ p := by
+  have hK : (1 : ℝ) ≤ R.K :=
+    Nat.one_le_cast.mpr (Nat.cast_pos.mp (R.tube.t_pos.trans_le ht))
+  have hcut : 1 + Real.log (R.K + 2) ≤ 3 * R.K := by
+    linarith only [hK, Real.log_le_sub_one_of_pos (show 0 < (R.K : ℝ) + 2 by positivity)]
+  have hlog := Real.log_nonneg (le_add_of_le_of_nonneg one_le_two C.bUpp_pos.le)
+  have hslope := Real.log_le_log (add_pos two_pos C.bUpp_pos) (add_le_add_right hb 2)
+  have hb' : 0 ≤ Real.log (2 + b) := hlog.trans hslope
+  rw [← Real.mul_rpow (by positivity) (Nat.cast_nonneg R.K)]
+  refine Real.rpow_le_rpow (zero_le_two.trans (R.two_le_log_ref n)) ?_ hp
+  calc
+    _ ≤ (1 + Real.log (2 + C.bUpp)) * (1 + Real.log (R.K + 2)) :=
+      R.log_ref_le_log_cutoff ht n
+    _ ≤ (1 + Real.log (2 + C.bUpp)) * (3 * R.K) :=
+      mul_le_mul_of_nonneg_left hcut (by positivity)
+    _ ≤ (1 + Real.log (2 + b)) * (3 * R.K) :=
+      mul_le_mul_of_nonneg_right (add_le_add_right hslope 1) (by positivity)
+    _ = _ := by rw [mul_left_comm, mul_assoc]
 
 /-- The factor `ℓ_n^p q^n` in the additive error of Supplement `eq:first-comparison` is
 bounded by a fixed multiple of the next weight from `eq:comparison-scales`. Multiplying by
@@ -122,7 +143,7 @@ theorem ParameterConstants.exists_collection_lag_le_log (P : ParameterConstants 
   have hK : (1 : ℝ) ≤ R.K := Nat.one_le_cast.mpr (Nat.cast_pos.mp (R.tube.t_pos.trans_le ht))
   have hlogK : 1 ≤ 1 + Real.log R.K := le_add_of_nonneg_right (Real.log_nonneg hK)
   have hcut : 1 + Real.log (R.K + 2) ≤ (1 + Real.log 3) * (1 + Real.log R.K) :=
-    one_add_log_le_mul (by positivity) (by norm_num) hK (by linarith)
+    Real.one_add_log_le_mul (by positivity) (by norm_num) hK (by linarith)
   have hnum : Real.log (2 * D ^ 2 * R.ref n ^ (-2 : ℤ)) ≤ M * (1 + Real.log R.K) := by
     rw [Real.log_mul (by positivity) (zpow_pos (R.ref_pos n) _).ne']
     unfold M

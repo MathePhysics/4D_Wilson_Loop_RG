@@ -91,16 +91,44 @@ theorem continuous_value_leading_flatField_zero (Z : PC.ChainRunSetting G P eMc 
   conv_lhs => rw [← hV]
   exact congrArg (κ₀ * GField.leadingWord _ _ ·) (Density.backgroundField_initialTerm _ _).symm
 
-namespace IsSummedEndpointFamily
-
 variable {Λ : ℝ} {Z : PC.ChainRunSetting G P eMc O Hc} {c : DressedRunConstants Λ PC.A₁ PC.p₀}
   {q : ℕ} {hq : Z.setting.K - q ≤ Z.setting.mT + Z.k}
   {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G}
   {hG : G.LieInput} {κ₀ : ℂ} {n : ℕ} {hn : n ≤ Z.k}
   [ConnectedSpace G.carrier]
-  {F : ∀ i, FullDressedLoopForm ((Z.density n hn).term i) (Z.setting.loopPath hq E)
-    (d := fun j ↦ (E.loops.get j).2.dim)}
+  {F : ∀ i, BoundLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
+    (d := fun j ↦ (E.loops.get j).2.dim) (PendingValue G Z.setting.cubeSystem)}
   {W' : ∀ i, ((Z.density n hn).term i).Field → ℂ}
+
+omit [ConnectedSpace G.carrier] in
+/-- The almost-everywhere identity before evaluating [WL] `eq:flat-value-ratio`.
+Only the sums of Supplement `prop:ensemble-operation`(ii) and a common loop value
+on flat terms are needed. -/
+theorem ae_flatNumerator_eq_of_isSummedLoop
+    (h : (Z.density n hn).toDensityExpansion.toTermExpansion.IsSummedLoop
+      (Z.retainedKey n hn) (Z.blockBackground n hn) (Z.ensembleLoop hq E n hn) W')
+    (he : ∀ i j : (Z.density n hn).FlatIndex hn, ∀ V,
+      W' i ((Z.density n hn).flatField hn
+        (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V) =
+      W' j ((Z.density n hn).flatField hn
+        (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) j V))
+    (i : (Z.density n hn).FlatIndex hn) :
+    ∀ᵐ V ∂haarField G (Z.setting.cubeSystem.cellNum n),
+      (Z.density n hn).flatNumerator hn (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn)
+          (Z.ensembleLoop hq E n hn) V =
+        (Z.density n hn).flatSum hn (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) V *
+          W' i ((Z.density n hn).flatField hn
+            (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V) := by
+  have hF := Z.setting.integrable_historyDensity Z.runData Z.run.β Z.run.x Z.isRunData
+    Z.isOperationNumbers Z.isHistory hn fun j hj ↦ Z.isStepNumbers j (hj.trans_le hn)
+  exact (Z.density n hn).ae_flatNumerator_eq_flatSum_mul hn _
+    (Z.setting.isPositive_historyDensity Z.runData Z.run.β Z.run.x n hn) hF
+    (Z.setting.measurable_carriedLoop _ _ _ _ _ n hn)
+    ⟨1, Z.norm_ensembleLoop_le_one hq E n hn⟩ h measurable_fst (fun _ _ ↦ rfl)
+    (s := {κ | κ.1 = Label.top Z.setting.cubeSystem n hn}) (fun _ ↦ Iff.rfl)
+    fun j V _ ↦ he j i V
+
+namespace IsSummedEndpointFamily
 
 omit [ConnectedSpace G.carrier] in
 /-- **The flat numerator is the flat sum times the summed loop** ([WL] `eq:flat-value-ratio`;
@@ -115,59 +143,50 @@ theorem ae_flatNumerator_eq
           (Z.ensembleLoop hq E n hn) V =
         (Z.density n hn).flatSum hn (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) V *
           W' i ((Z.density n hn).flatField hn
-            (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V) := by
-  have hF := Z.setting.integrable_historyDensity Z.runData Z.run.β Z.run.x Z.isRunData
-    Z.isOperationNumbers Z.isHistory hn fun j hj ↦ Z.isStepNumbers j (hj.trans_le hn)
-  exact (Z.density n hn).ae_flatNumerator_eq_flatSum_mul hn _
-    (Z.setting.isPositive_historyDensity Z.runData Z.run.β Z.run.x n hn) hF
-    (Z.setting.measurable_carriedLoop _ _ _ _ _ n hn)
-    ⟨1, Z.norm_ensembleLoop_le_one hq E n hn⟩ h.isSummedLoop measurable_fst (fun _ _ ↦ rfl)
-    (s := {κ | κ.1 = Label.top Z.setting.cubeSystem n hn}) (fun _ ↦ Iff.rfl)
-    fun j V _ ↦ h.eq_on_flat j i V
+            (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V) :=
+  ae_flatNumerator_eq_of_isSummedLoop h.isSummedLoop h.eq_on_flat i
 
 /-- **The conditional word is the value of the dressed form of a supported flat term** ([WL]
 `eq:flat-value-ratio`, `lem:flat-values`; Supplement `prop:ensemble-operation`,
 `prop:flat-values`): for a summed family of an ensemble at the order `n` and a flat term `i` whose
 integrand does not vanish near `V_n = 1`, the word is the value of the form `F i` at the field over
-`V_n = 1`. Such a term exists (`exists_eventually_integrand_ne_zero_flatField`).
+`V_n = 1`. Such a term exists (`exists_eventually_integrand_ne_zero_flatField`). No group of the
+form is bound to a relic region on a flat term, so its value reads no pending variable.
 
 The summed family is assumed here (expected from Supplement `prop:ensemble-operation`). We also
 assume continuity of the value of `F i` at `V_n = 1`. At order zero
-`continuous_value_leading_flatField_zero` proves this for the leading form. At positive orders
-recovery still needs this continuity. Supplement `prop:flat-values` gives symmetries of the flat
-values.
+`continuous_value_leading_flatField_zero` proves this for the leading form. At every order
+`IsSummedEndpointFamily.continuousAt_value_flatField` supplies this continuity for any flat
+index. Supplement `prop:flat-values` gives symmetries of the flat values.
 
-The condition `TubeSetting.IsTestedOperationNumbers` is an extra hypothesis on a
-`ChainRunSetting`. It holds for sufficiently small couplings once the earlier constants and
-thresholds are chosen (`PreCouplingConstants.exists_eventually_isTestedOperationNumbers`).
-On a run family `RunFamily.IsWLRun.isTestedOperationNumbers` supplies it.
-
-The representative of the density, continuous at `V_n = 1`, is that of
-`TubeSetting.exists_continuousAt_ae_eq_flatSum_historyDensity`, whose proof rests on the open
-`hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top`. -/
+The density of the part with the label of `ℓ₀` is assumed to have a representative continuous at
+`V_n = 1` (`TubeSetting.HasContinuousFlatSum`). A run of the Core with the joint laws of the
+history, whose spaces of pairs agree with those of each step (`StepFrame.SeqAgree`), gives it
+(`TubeSetting.HasJointLaws.hasContinuousFlatSum`). -/
 theorem conditionalWord_eq_value
     (h : Z.IsSummedEndpointFamily c hq E hG κ₀ n hn F W')
-    (ht : Z.setting.IsTestedOperationNumbers Z.runData)
+    (hc : Z.setting.HasContinuousFlatSum Z.runData Z.run.β Z.run.x n hn)
     (i : (Z.density n hn).FlatIndex hn)
     (hs : ∀ᶠ V in 𝓝 (1 : GField G (Z.setting.cubeSystem.cellNum n)),
       ((Z.density n hn).term i).integrand ((Z.density n hn).flatField hn
         (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V) ≠ 0)
-    (hv : ContinuousAt (fun V ↦ (F i).value (fun j ↦ E.loops[j].2.toUnitaryRep)
+    (hv : ContinuousAt (fun V ↦
+      (F i).toFullDressedLoopForm.value (fun j ↦ E.loops[j].2.toUnitaryRep)
       (Z.scales.spacing 0) hG κ₀ ((Z.density n hn).flatField hn
         (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V)) 1) :
     Z.setting.conditionalWord Z.runData Z.run.β Z.run.x (Z.setting.ensembleObservable hq E)
       (Z.setting.measurable_ensembleObservable hq E) n hn =
-        (F i).value (fun j ↦ E.loops[j].2.toUnitaryRep) (Z.scales.spacing 0) hG κ₀
+        (F i).toFullDressedLoopForm.value (fun j ↦ E.loops[j].2.toUnitaryRep)
+          (Z.scales.spacing 0) hG κ₀
           ((Z.density n hn).flatField hn
             (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i 1) := by
   have hnum : ∀ j < n, Z.runData.IsStepNumbers (Z.setting.parameterSystem Z.run.x).coupling j :=
     fun j hj ↦ Z.isStepNumbers j (hj.trans_le hn)
-  have hval := hs.mono fun _ hV ↦ ((h.isEndpointFormOf i).value_eq _ hV).symm
-  obtain ⟨g, hg, hc⟩ := Z.setting.exists_continuousAt_ae_eq_flatSum_historyDensity Z.runData
-    Z.run.β Z.run.x Z.isRunData Z.isOperationNumbers Z.isHistory Z.hasRegularHistories ht hn hnum
+  have hval := hs.mono fun _ hV ↦ ((h.isEndpointFormOf_of_flat i).value_eq _ hV).symm
+  obtain ⟨g, hg, hg₁⟩ := hc
   exact (Z.setting.conditionalWord_eq_of_ae_eq_flatSum_mul Z.runData Z.run.β Z.run.x _ _
     Z.isRunData Z.isOperationNumbers Z.isHistory hn hnum
-    ⟨1, fun _ ↦ E.norm_observable_le_one _ _⟩ hg hc (hv.congr hval)
+    ⟨1, fun _ ↦ E.norm_observable_le_one _ _⟩ hg hg₁ (hv.congr hval)
     (h.ae_flatNumerator_eq i)).trans hval.self_of_nhds.symm
 
 end IsSummedEndpointFamily

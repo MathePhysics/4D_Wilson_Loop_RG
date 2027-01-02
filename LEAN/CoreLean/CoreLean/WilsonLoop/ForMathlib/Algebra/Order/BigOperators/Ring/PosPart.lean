@@ -12,6 +12,8 @@ public import Mathlib.Tactic.Abel
 
 * `smul_sub_smul_eq_min_smul_add_posPart` separates the common weight from the two
   positive parts in [WL] `eq:three-piece`.
+* `posPart_mul_sub_mul_le` bounds the positive part of a difference of two products
+  by the two one-sided changes, each weighted by a factor of the first product.
 * `Finset.posPart_prod_sub_prod_le` bounds the positive part by the sum of the absolute
   differences of the factors times the indicator of the support of the first product.
 * `Finset.posPart_mul_prod_sub_mul_prod_le` allows any majorants of these differences and
@@ -36,6 +38,22 @@ theorem smul_sub_smul_eq_min_smul_add_posPart {R E : Type*} [Ring R] [LinearOrde
     rw [inf_eq_sub_posPart_sub, sub_sub_cancel]
   rw [hp, hp b a, min_comm b a, smul_sub, sub_smul, sub_smul]
   abel
+
+/-- A one-sided bound from [WL] `eq:three-piece` for nonnegative factors in a linearly
+ordered ring. The first term keeps `f` on the right and the second keeps `a` on the left,
+as in the separation of [WL] `eq:soft-shell-bound` and Supplement `eq:excess-tests`. -/
+theorem posPart_mul_sub_mul_le {R : Type*} [Ring R] [LinearOrder R] [IsOrderedRing R]
+    {a b f g : R} (ha : 0 ≤ a) (hb : 0 ≤ b) (hf : 0 ≤ f) (hg : 0 ≤ g) :
+    (a * f - b * g)⁺ ≤ (a - b)⁺ * f + a * (f - g)⁺ := by
+  have hshared : min a b * (f - g) ≤ a * (f - g)⁺ :=
+    (mul_le_mul_of_nonneg_left (le_posPart _) (le_min ha hb)).trans
+      (mul_le_mul_of_nonneg_right (min_le_left a b) (posPart_nonneg _))
+  refine sup_le ?_ (add_nonneg (mul_nonneg (posPart_nonneg _) hf)
+    (mul_nonneg ha (posPart_nonneg _)))
+  have h := smul_sub_smul_eq_min_smul_add_posPart a b f g
+  simp only [smul_eq_mul] at h
+  rw [h, add_comm (min a b * (f - g))]
+  exact (sub_le_self _ (mul_nonneg (posPart_nonneg _) hg)).trans (add_le_add le_rfl hshared)
 
 namespace Finset
 

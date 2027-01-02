@@ -31,6 +31,7 @@ public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 import CoreLean.WilsonLoop.Proof.DilatedBackground
 import CoreLean.WilsonLoop.Proof.DressedInsertionFamily
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRegularValues
 import CoreLean.WilsonLoop.Proof.FlatCarriedData
 import CoreLean.WilsonLoop.Proof.FlatCarriedDeviation
 import CoreLean.WilsonLoop.Proof.FlatDeviationSplit
@@ -432,7 +433,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_regular_species : True := by
 
 /-- Clause (vii): `eq:sup-clause` bounds the insertions at the backgrounds of the term. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_background_supremum : True := by
-  have _ := @DressedLoopForm.IsDressed.enorm_insertionAt_le_stepNorm.{0}
+  have _ := @DressedLoopForm.IsDressedCore.enorm_insertionAt_le_stepNorm.{0}
   trivial
 
 /-- Clause (vii). The strong class records `eq:production-clause` and `eq:species-production`
@@ -441,9 +442,10 @@ At step `n` the class of [WL] also bounds the sums with the size read at that st
 theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
   have _ := @DressedLoopForm.HasProductionTheta.θ_eq_of_size_eq.{0}
   have _ := @FullDressedLoopForm.IsFullyDressedAtEndpoint.hasProductionTheta.{0}
-  have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_made_le.{0}
-  have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_cross_made_le.{0}
-  have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.isFullyDressedCore.{0}
+  have _ := @DressedLoopForm.IsDressedCore.tsum_stepNorm_made_le.{0}
+  have _ := @DressedLoopForm.IsDressedCore.tsum_stepNorm_cross_made_le.{0}
+  have _ := @DressedLoopForm.IsDressedCore.tsum_stepNorm_wrapping_made_le.{0}
   -- Choose `S_W` as the larger of the suprema over the space of the step and over
   -- `eq:production-space`, plus `|c_W|`, and `b_W` from it, before the new form is in the class.
   -- The second supremum alone suffices only if the space of the step restricts into
@@ -547,7 +549,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_space_inclusion : True := by
   -- For Schwarz in `prop:new-deviation`, the complex line through the trivial pair
   -- stays in the neighbourhood on the dependence set throughout the open disc.
   have _ := @mem_stepNbhd_expMul_smul_one
-  have _ := @DressedLoopForm.IsDressed.enorm_insertion_le_stepNorm_of_mem_stepNbhd.{0}
+  have _ := @DressedLoopForm.IsDressedCore.enorm_insertion_le_stepNorm_of_mem_stepNbhd.{0}
   have _ := @stepNbhd_runBounds_subset
   have _ := @ConstructionExponents.IsStageZero.q₀_pos
   -- `lem:space-inclusion`(ii), assumed there, carries the comparison of the size on the space of
@@ -758,10 +760,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_groups : True := by
 /-! ## The run and its coefficients -/
 
 /-- [WL] `thm:inductive-step`.
-The terms of the run have no outer variables, so that the real points of a term
-are its backgrounds with the outer variables `0`. -/
+On terms of the run without large fields, the outer variables vanish if the initial
+record is zero. The real points there are backgrounds with outer variables `0`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_outer_variables : True := by
-  have _ := @RunData.outerVariables_run_eq_zero
+  have _ := @RunData.fluct_run_eq_zero_of_label_eq_top
   trivial
 
 /-- For the coupling of the underlying density step, identify the first family's real
@@ -942,6 +944,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   -- `eq:theorem-two` and for the cost; where the integrand does not vanish it is the premise `h₁`
   -- of `hasPointwiseMajorant_of_cellConst` below, at any `β' ∈ (0, β_d]`.
   have _ := @exists_eventually_hasRegularValues_and_firstRegularCost
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_regular_values
   have _ := @CoreTerm.HasFirstRegularCost.norm_le_of_integrand_ne_zero
   -- The three clauses at each scale on the frame of an admissible system: the coefficient
   -- bounded by the cell constant of [WL] `eq:final-scale-constant`, and the pointwise majorant
@@ -964,10 +967,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_history_payment : True := by
   -- Both mass comparisons of [WL] `prop:large-field-weight` on the summed density, with the same
   -- normalisation from the term of the trivial index (`eq:trivial-term-lower`).
   have _ := @HistoryRun.IsWL.exists_hasLargeFieldMassBound
-  -- For `exists_eventually_hasLargeFieldMassBound_of_hasDensities` the proposed transfer
-  -- keeps the summed normalisation and requires equal masses at each label. The refinement
-  -- below assumes a comparison on fibres which is not expected to hold when passing from
-  -- the summed normalisation to that of the pure history.
+  -- `of_sameHistoryMasses` keeps the summed normalisation and uses the volumes by descent
+  -- (`eq:history-quantities`). Equal label masses suffice for the label bound via
+  -- `of_sameLabelMasses`. The refinement below assumes a comparison on fibres which is not
+  -- expected to hold when changing to the normalisation of the pure history.
   have _ := @DensityExpansion.HasHistoryMajorants.of_weighted_refinement
   trivial
 

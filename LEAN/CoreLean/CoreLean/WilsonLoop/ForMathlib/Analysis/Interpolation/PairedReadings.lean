@@ -24,6 +24,7 @@ of the bounded functions.  This is the setting of `eq:interpolation-distance` of
 ## Main statements
 
 * `lp.oscSeminorm_le_iff`, `lp.oscSeminorm_le_two_mul_norm`: `R ≤ 2 M`.
+* `lp.norm_coe_apply_sub_le`, `lp.norm_coe_apply_le_mul_one_add`: an approximant at one test.
 * `pairedDist_le`, `kFunctional_le_rpow_mul_pairedDist`: between the K-functional and the distance.
 * `pairedDist_le_of_comp`: a pull-back of tests which respects the pairs, such as a restriction or
   an unchanged reading, costs nothing.
@@ -120,6 +121,21 @@ noncomputable def pairedDist (V : Submodule 𝕜 (lp (fun _ : P ↦ E) ∞)) (Q 
   interpDist (normSeminorm 𝕜 V) (pairedOsc V Q) θ f
 
 variable {V : Submodule 𝕜 (lp (fun _ : P ↦ E) ∞)} {Q : Set (P × P)} {θ : ℝ}
+
+/-- The values of two readings differ by at most the norm of their difference. -/
+theorem lp.norm_coe_apply_sub_le (g h : V) (p : P) :
+    ‖(g : lp (fun _ : P ↦ E) ∞) p - (h : lp (fun _ : P ↦ E) ∞) p‖ ≤ ‖g - h‖ :=
+  lp.norm_apply_le_norm ENNReal.top_ne_zero ((g - h : V) : lp (fun _ : P ↦ E) ∞) p
+
+/-- An approximant exceeds the bound of the reading by the relative error at most. -/
+theorem lp.norm_coe_apply_le_mul_one_add {g h : V} {m : ℝ} (hm : 0 < m) (hg : ‖g‖ ≤ m) (p : P) :
+    ‖(h : lp (fun _ : P ↦ E) ∞) p‖ ≤ m * (1 + m⁻¹ * ‖g - h‖) := by
+  rw [mul_add, mul_one, mul_inv_cancel_left₀ hm.ne']
+  refine (lp.norm_apply_le_norm ENNReal.top_ne_zero _ p).trans ?_
+  have := norm_le_insert' h g
+  rw [norm_sub_rev] at this
+  change ‖h‖ ≤ _
+  linarith
 
 /-- On `V` the oscillation is that of the bounded function. -/
 @[simp]

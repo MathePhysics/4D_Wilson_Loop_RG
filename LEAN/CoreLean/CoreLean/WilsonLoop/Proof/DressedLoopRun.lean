@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Proof.TorusMargin
 public import CoreLean.WilsonLoop.Core.InitialDensity
 public import CoreLean.WilsonLoop.Core.MovedPairAnalytic
 public import CoreLean.WilsonLoop.Statement
+import CoreLean.WilsonLoop.Proof.ObservableCast
 
 /-!
 # Dressed loops along the run — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -107,8 +108,9 @@ the insertions, the normalisation (the step factors of the construction, the sca
 * **The normalisation** is `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` with the step factors `κ_j` of an RG
   construction (`RGConstruction.stepFactor`, [WL] `def:step-factor`) which are those recovered from
   the words of the run (`RGConstruction.HasRunRecoveredStepFactorsAt`, [WL] `eq:recover-step`) on
-  the loops of the ensemble, which lie on tori of the chain (`RGConstruction.IsChainLoopAt`).  The
-  run is that of a chain run (`ParameterConstants.ChainRun`) on the torus of the setting; the
+  the loops of the ensemble, which lie on tori of the chain at a level
+  (`RGConstruction.IsLevelChainLoopAt`).  The run is that of a chain run
+  (`ParameterConstants.ChainRun`) on the torus of the setting; the
   steps are those up to `K' = K - j_q`, with `j_q = rg.stoppingIndex ḡ q` the stopping index of
   the construction, which for the construction of [WL] is that of its stopping data
   (`IsWLConstruction.stoppingIndex_eq`).
@@ -225,7 +227,7 @@ theorem RGConstruction.ensembleStepFactor_stop {L : ℕ} (rg : RGConstruction G 
 
 /-- **The normalisation of the step `n + 1` with the recovered step factors** ([WL]
 `eq:recover-step`, `sec:normalisation`): if the step factors of `rg` are those recovered from the
-words of the run `R` on the loops of an ensemble on the tori of the chain
+words of the run `R` on the loops of an ensemble on the tori of the chain at a level
 (`HasRunRecoveredStepFactorsAt`), then at a step `n + 1 ≤ K - j_q`,
 `κ^{(n+1)} = κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)` with the recovered factors
 (`ParameterConstants.ChainRun.recoveredStepFactor`). -/
@@ -233,7 +235,7 @@ theorem RGConstruction.ensembleStepFactor_succ_of_hasRunRecoveredStepFactorsAt
     [CompactSpace G.carrier] [NeZero N] {L : ℕ} [NeZero L] {PC : ParameterConstants L}
     {tube : Tube PC.toTubeClass} {K : ℕ} {rg : RGConstruction G L}
     {R : PC.ChainRun G tube K} {q m n : ℕ} [NeZero m] {E : Ensemble m G}
-    (hC : rg.IsChainLoopAt tube K q m)
+    (hC : rg.IsLevelChainLoopAt tube K q m)
     (hκ : ∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt R q p.1 p.2)
     (hn : n < K - rg.stoppingIndex tube.gbar q) :
     rg.ensembleStepFactor K q tube.gbar E (n + 1) =
@@ -446,10 +448,8 @@ def ensembleObservable (V : GField G (S.cubeSystem.cellNum 0)) : ℂ :=
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- The ensemble observable of [WL] `eq:ensemble-observable` is continuous in the fine field. -/
-theorem continuous_ensembleObservable {N L : ℕ} {G : GaugeGroup N} {PC : ParameterConstants L}
-    (S : PC.TubeSetting) {j₀ : ℕ} (hj : j₀ ≤ S.mT + S.k)
-    (E : Ensemble (S.cubeSystem.cellNum j₀) G) : Continuous (S.ensembleObservable hj E) :=
-  (E.continuous_observable _).comp (GField.continuous_cast _)
+theorem continuous_ensembleObservable : Continuous (S.ensembleObservable hj E) :=
+  E.continuous_castObservable _ (S.cellNum_zero_eq_pow_mul hj)
 
 omit [CompactSpace G.carrier] [NeZero N] in
 theorem measurable_ensembleObservable : Measurable (S.ensembleObservable hj E) :=

@@ -3,15 +3,19 @@ module
 public import CoreLean.WilsonLoop.Core.MovedImageCurvature
 public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
 import CoreLean.LAStepTop
+import CoreLean.WilsonLoop.Core.CoarseCorrectionGauge
 import CoreLean.WilsonLoop.Core.CurrentRemainderOn
 import CoreLean.WilsonLoop.Core.CurvatureAtPlaquette
 import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
 import CoreLean.WilsonLoop.Core.DivergenceFormsOfGrid
 import CoreLean.WilsonLoop.Core.DomainCellUnion
+import CoreLean.WilsonLoop.Core.LiftCorrectionGauge
 import CoreLean.WilsonLoop.Core.RegularAverageSecondValues
 import CoreLean.WilsonLoop.Core.SourceMapLocality
 import CoreLean.WilsonLoop.Core.TensorPatchGauge
+import CoreLean.WilsonLoop.Core.TransportPatchCover
+import CoreLean.WilsonLoop.Core.TransportPatchFields
 
 /-!
 # The image of a moved pair
@@ -27,7 +31,9 @@ comparison for `eq:moved-forms`.
 
 ## Main statements
 
-* `exists_transportDefect_frames`: the patch gauges and local products for `p^δ` (open).
+* `exists_transportDefect_frames` assembles the local tensor frames for `p^δ` from a fine-grid
+  cover (`exists_cover_tensorPatch`), the extension of the gauged fields
+  (`exists_near_patch_fields`) and the gauge identities for the lifted and the coarse correction.
 * `exists_pullForms_second_sub_current`: the comparison for one field.
 * `exists_pullForms_second_movedPair_sub`: the comparison for the two endpoints of a move.
 -/
@@ -58,7 +64,7 @@ def imageSize (A : SeqDom) (j : ℕ) (β C r : ℝ) : ℝ :=
   C / (β * (1 - β)) * r ^ 2 * (a0 A / sp A.L A.k j) ^ (1 - β)
 
 variable {s : A.IsLocalShift} {j : ℕ} {X : Set (Tor (ellT A.L A.mT))}
-  {U : Config N (Fine s.fine)}
+  {αr ρ : ℝ} {U : Config N (Fine s.fine)}
 
 attribute [local instance] ChangeOfBase.neZero_hS ChangeOfBase.neZero_mT
 
@@ -168,6 +174,87 @@ theorem second_realPull (s : A.IsLocalShift) (hG : G.LieInput) (U : Config N (Fi
     pullForms_p, Pi.sub_apply, Pi.add_apply, Pi.zero_apply, add_zero, realForms]
   abel
 
+namespace TransportPatch
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+variable {Z : Form1 N (Fine s.fine)} {Y : Finset (Site (Fine A))}
+
+omit [NeZero N] in
+/-- The gauge of Supplement `lem:moved-image` on the `5L + 3` neighbourhood of the block
+centres. The fine-grid cover is `exists_cover_tensorPatch`. -/
+private theorem exists_gauge_transportPatch (hL : 28 ≤ A.L)
+    (h : IsRegularAverageSetting G s j X U αr)
+    {q : (grid[A].cells j h.le_k).Idx} (hq : q ∈ (grid[A].cells j h.le_k).inner (finFine A X)) :
+    ∃ u : Site (Fine s.fine) → G.carrier,
+      ∀ b ∈ bondsIn (siteNbhd
+        (s.blockCentres ((grid[A].cells j h.le_k).tensorPatch (finFine A X) q)) (5 * A.L + 3)),
+        hs ((U.gauge (fun x ↦ u x) b.1 b.2 : Mat) - 1) ≤
+          9 * (A.L : ℝ) ^ (j + 1) * (αr / ((A.L : ℝ) ^ (j + 1)) ^ 2) := by
+  obtain ⟨d, Q, q', hd, hn, hQ, hq', hr, hsub, hfit⟩ :=
+    exists_cover_tensorPatch s hL h.one_le h.le_k hq
+  have hX := (Finset.coe_subset.mpr hfit).trans (plusCollar_subset (s := s) (X := X))
+  have ha := h.nonneg
+  obtain ⟨u, hu⟩ := d.exists_gauge_siteNbhd_unionSites G hn hQ hq' (by omega) hr
+    (U := U) (fun b hb ↦ h.mem_carrier _ _ ⟨hX (mem_bondsIn.1 hb).1, hX (mem_bondsIn.1 hb).2⟩)
+    (h.plaqBoundHS.mono hX le_rfl) (by positivity)
+  refine ⟨u, fun b hb ↦ ?_⟩
+  simpa only [hd, Nat.cast_pow] using hu b (bondsIn_mono (siteNbhd_mono hsub le_rfl) hb)
+
+/-- The local products in Supplement `lem:moved-image` for a field already near the trivial
+one. Transport the tensor and the residual to run A, keeping the global tensor bound and
+the identity `eq:tensor-form` on `Y` with the flat differences of Core `def:differences`. -/
+private theorem exists_transportDefect_tensor_of_near (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (L : ℕ) (hL : 28 ≤ L) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L →
+      ∀ {j : ℕ} {Y : Finset (Site (Fine A))} {V : Config N (Fine s.fine)}
+        {ξ : Form1 N (Fine s.fine)} {r : ℝ}, 0 ≤ r → r ≤ c →
+      IsGField G V → (∀ μ z, ξ μ z ∈ G.lie) →
+      IsNearTrivialOn V ξ (a0 s.fine) (sp A.L A.k j) r
+        (siteNbhd (s.blockCentres Y) (5 * A.L + 1)) →
+      ∃ (T : Form2 N (Fine A)) (p : Form1 N (Fine A)),
+        (∀ σ μ x, T σ μ x ∈ G.lie ∧ sp A.L A.k j ^ 3 * ‖T σ μ x‖ ≤ C * r ^ 2 * a0 A) ∧
+        ∀ x ∈ Y, ∀ μ, p μ x ∈ G.lie ∧
+          sp A.L A.k j ^ 3 * ‖p μ x‖ ≤ C * r ^ 2 * (a0 A / sp A.L A.k j) ∧
+          s.transportDefect hG V ξ μ x = Ds1 (aC A) 1 (fun σ ↦ T σ μ) x + p μ x := by
+  obtain ⟨c, C, hc, hC, H⟩ :=
+    exists_tensor_sub_transportCorrection_five hG hGc ((L - 1) / 2) (by omega)
+  refine ⟨c, C, hc, hC, ?_⟩
+  rintro A s rfl j Y V ξ r hr hrc hV hξ hnear
+  rw [← show hS A = (A.L - 1) / 2 from rfl] at H
+  let e := nn_succ_succ (hS A) A.mT A.k 0
+  let S := {y : Site (nn (hS A) A.mT (A.k + 1) 1) | y.cast e ∈ Y}
+  have hm : ((2 * hS A + 1 : ℕ) : ℝ) * a0 s.fine = a0 A := by
+    rw [← L_eq A, L_mul_a0_fine]
+  have hin (y) (hy : y ∈ S) (z : Site (Fine s.fine))
+      (hz : dinf z (up (hS A) A.mT (A.k + 1) 0 y) ≤ 5 * (2 * hS A + 1) + 1) :
+      z ∈ siteNbhd (s.blockCentres Y) (5 * A.L + 1) := by
+    refine mem_siteNbhd.2 ⟨_, mem_blockCentres.2 ⟨y.cast e, hy, rfl⟩, ?_⟩
+    rwa [s.fineBase_cast, L_eq A]
+  obtain ⟨T, p, hT, hp⟩ := H (m := A.mT) (k := A.k) (A.one_le_mT.trans (Nat.le_add_right _ _))
+    V hV ξ hξ (a0_pos s.fine) (hm.trans_le (a0_le_sp j)) hr hrc S
+    (fun y hy μ z hz ↦ hnear.link_le μ z (hin y hy z hz))
+    (fun y hy μ ν z hz ↦ hnear.plaq_le μ ν z (hin y hy z hz))
+    (fun y hy μ ν z hz ↦ hnear.field_le μ ν z (hin y hy z hz))
+  rw [hm] at hp hT
+  refine ⟨Form2.cast e T, Form1.cast e p, ?_, ?_⟩
+  · intro σ μ x
+    obtain ⟨y, rfl⟩ := Site.cast_surjective e x
+    rw [Form2.cast_apply_cast]
+    exact hT σ μ y
+  intro x hx μ
+  obtain ⟨y, rfl⟩ := Site.cast_surjective e x
+  rw [Form1.cast_apply_cast]
+  refine ⟨(hp y hx μ).1, (hp y hx μ).2.1, ?_⟩
+  have hcast {m n : ℕ} (e : m = n) (a : ℂ) (F : Form2 N m) (w : Site m) :
+      Ds1 a 1 (fun σ ↦ Form2.cast e F σ μ) (w.cast e) = Ds1 a 1 (fun σ ↦ F σ μ) w := by
+    subst e
+    rfl
+  rw [hcast, transportDefect, Pi.sub_apply, Pi.sub_apply, torusLiftT_apply_cast]
+  exact (hp y hx μ).2.2
+
+end TransportPatch
+
 /-- The patch gauges and local products for `p^δ` in Supplement `lem:moved-image`: for every
 cell `q` of side `a_j` in `X`, on the cells of `X` which touch `q`, `p^δ` is in one gauge the sum of
 the flat divergence of a tensor and of a form, both quadratic in `αr + ρ`. The grid and the
@@ -184,12 +271,37 @@ theorem exists_transportDefect_frames (hG : G.LieInput) (hGc : IsClosed G.mats)
         HasTensorFrame (S := grid[A]) G G.lie j (s.twoRunAverage U) (s.transportDefect hG U Z)
           ((grid[A].cells j h.le_k).tensorPatch (finFine A X) q)
           1 (C * (αr + ρ) ^ 2) (a0 A / sp A.L A.k j) := by
-  -- The transpose reads bonds and plaquettes inside the six-block collar. The
-  -- field and gradient bounds must be read on a smaller set so that their cells fit.
-  have _ := @exists_tensor_sub_transportCorrection
-  have _ := @exists_gauge_tensorPatch
-  have _ := @transportCorrection_gauge
-  sorry
+  obtain ⟨c, C, hc, hC, H⟩ := TransportPatch.exists_transportDefect_tensor_of_near hG hGc L hL
+  obtain ⟨d, hd, Hd⟩ := exists_lift_correction_gauge hG L hL
+  obtain ⟨e, he, He⟩ := exists_coarse_correction_gauge hG hGc L hL
+  let B := 9 * Real.sqrt N + 2
+  have hB : 0 < B := by unfold B; positivity
+  refine ⟨min c (min d e) / B, C * B ^ 2, by positivity, by positivity, ?_⟩
+  rintro A s rfl j X U αr ρ h hr Z hZ q hq
+  let Y := (grid[A].cells j h.le_k).tensorPatch (finFine A X) q
+  obtain ⟨u, hu⟩ := TransportPatch.exists_gauge_transportPatch hL h hq
+  obtain ⟨V, ξ, hV, hξ, hU, hX, hnear⟩ :=
+    exists_near_patch_fields hL h hZ (Y := Y)
+      TensorDivergence.tensorPatch_subset u hu
+  have hr₀ := mul_nonneg hB.le (add_nonneg h.nonneg hZ.nonneg)
+  have hr' : B * (αr + ρ) ≤ min c (min d e) := (le_div_iff₀' hB).mp hr
+  obtain ⟨h₁, hde⟩ := le_min_iff.mp hr'
+  obtain ⟨h₂, h₃⟩ := le_min_iff.mp hde
+  obtain ⟨T, p, hT, hp⟩ := H s rfl hr₀ h₁ hV hξ hnear
+  have hLft := Hd s rfl h.one_le h.le_k hr₀ h₂ hV hξ u hU hX hnear
+  obtain ⟨havg, hcorr⟩ := He s rfl h.one_le h.le_k hr₀ h₃ hV hξ u hU hX hnear
+  rw [mul_pow, ← mul_assoc] at hT hp
+  refine ⟨fun x ↦ u (s.fineBase x), T, p, ?_, ?_, ?_⟩
+  · rw [one_mul, ChangeOfBase.grid_spacing_seq, ChangeOfBase.grid_spacing_seq, A.sp_zero]
+    exact havg
+  · rw [ChangeOfBase.grid_spacing_seq, ChangeOfBase.grid_spacing_seq, A.sp_zero]
+    exact hT
+  · intro (x : Site (Fine A)) hx μ
+    rw [ChangeOfBase.grid_spacing_seq]
+    refine ⟨(hp x hx μ).1, (hp x hx μ).2.1, ?_⟩
+    rw [ChangeOfBase.grid_spacing_seq, A.sp_zero]
+    refine Eq.trans ?_ (hp x hx μ).2.2
+    simp only [transportDefect, Pi.sub_apply, Ad_sub, hLft x hx μ, hcorr x hx μ]
 
 /-- Absorb the Schauder constant and the mesh error in the bound of
 Supplement `lem:moved-image`, uniformly in the exponent. -/

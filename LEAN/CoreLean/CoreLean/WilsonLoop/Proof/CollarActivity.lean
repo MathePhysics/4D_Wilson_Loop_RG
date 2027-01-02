@@ -250,9 +250,7 @@ variable {n : ℕ} {g : CubeGrid n} {J U : Type*} [DecidableEq U] (w : MarkedWor
 
 /-- **The factor in [WL] `prop:marked-size`, `prop:collar-size`**, at one evaluation of the
 tensors `X i` of the groups: the projective norm of their tensor product is at most the product of
-the group bounds of `lem:tensor-size` and `lem:tensor-members`. A touched member belongs to one
-group, so it is charged once, and `r ≤ r'` allows the radius of the members in every group as soon
-as one member is touched. -/
+the group bounds of `lem:tensor-size` and `lem:tensor-members` (`MarkedWord.prod_groupBound_le`). -/
 theorem norm_tprodL_le {E : J → Type*} [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace ℂ (E i)]
     {X : ∀ i, E i} {κ₁ r r' : ℝ} {B : U → ℝ} (hr : 0 ≤ r) (hr' : r ≤ r') (hB : ∀ u, 0 ≤ B u)
     (hX : ∀ i ∈ s, ‖X i‖ ≤ (if w.members i = ∅ then r else r') ^ #(w.parts i) *
@@ -260,22 +258,9 @@ theorem norm_tprodL_le {E : J → Type*} [∀ i, NormedAddCommGroup (E i)] [∀ 
     ‖PiTensorProduct.tprodL ℂ fun i : s ↦ X i‖ ≤
       (if w.touched s = ∅ then r else r') ^ w.componentCount s *
         Real.exp (-(κ₁ - 3) * w.cubeCount s) * ∏ u ∈ w.touched s, B u := by
-  have hd : (s : Set J).PairwiseDisjoint w.members := fun _ _ _ _ hij ↦ w.disjoint hij
   refine (PiTensorProduct.projectiveSeminorm_tprod_le (𝕜 := ℂ) (fun i : s ↦ X i)).trans ?_
-  rw [prod_coe_sort s (fun i ↦ ‖X i‖), componentCount, cubeCount, Nat.cast_sum, mul_sum,
-    Real.exp_sum, ← prod_pow_eq_pow_sum, ← prod_mul_distrib, touched, prod_biUnion hd,
-    ← prod_mul_distrib]
-  refine prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun i hi ↦ (hX i hi).trans ?_
-  have hn' := hr.trans hr'
-  have hb := prod_nonneg (s := w.members i) (fun u _ ↦ hB u)
-  have hle : (if w.members i = ∅ then r else r') ≤ if s.biUnion w.members = ∅ then r else r' := by
-    by_cases hs : s.biUnion w.members = ∅
-    · rw [ite_eq_left hs, ite_eq_left (subset_empty.1 (hs ▸ subset_biUnion_of_mem w.members hi))]
-    · rw [ite_eq_right hs]
-      split_ifs
-      exacts [hr', le_rfl]
-  have h0 : 0 ≤ if w.members i = ∅ then r else r' := by split_ifs <;> assumption
-  gcongr
+  rw [prod_coe_sort s (fun i ↦ ‖X i‖)]
+  exact prod_groupBound_le hr hr' hB (fun _ _ ↦ norm_nonneg _) hX
 
 variable [NeZero n] {T F P ι : Type*} {E : J → Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace ℂ (E i)]

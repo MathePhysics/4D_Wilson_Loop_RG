@@ -69,17 +69,30 @@ theorem MarksAgreeShifted.descentSites_succ (hC : C.IsShift C') (h : MarksAgreeS
     rw [h.markAt_succ hC (hj.trans hji) hin']
     exact hf i hji hin'
 
-/-- No history descends from a trivial first step (Supplement `S-def:matched-terms`(i),(iii)). -/
-theorem IsTrivialAtFirstStep.descentSites_one (h : IsTrivialAtFirstStep .trivial 𝔥) :
-    descentSites 𝔥 1 = ∅ := by
+/-- The large fields of each shared step lift under blocking (Supplement
+`S-def:matched-terms`(i), (iii)). -/
+theorem MarksAgreeShifted.stepSites_succ (hC : C.IsShift C') (h : MarksAgreeShifted 𝔥 𝔥')
+    {j : ℕ} (hj : 1 ≤ j) (hjn : j ≤ n) :
+    stepSites 𝔥' (j + 1) = blockPreimage C.L C'.size (stepSites 𝔥 j) := by
+  ext x
+  simp only [mem_stepSites, mem_blockPreimage, h.markAt_succ hC hj hjn]
+
+/-- A trivial first step has no large fields (Supplement `S-def:matched-terms`(i)). -/
+theorem IsTrivialAtFirstStep.stepSites_one (h : IsTrivialAtFirstStep .trivial 𝔥) :
+    stepSites 𝔥 1 = ∅ := by
   refine eq_empty_of_forall_notMem fun x hx ↦ ?_
-  have hs := mem_stepSites.1 (mem_descentSites.1 hx).1
+  have hs := mem_stepSites.1 hx
   have ht : markAt 𝔥 1 x = .trivial := by
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · exact markAt_succ_of_le le_rfl
     rw [markAt_succ_of_lt hn]
     exact h _ rfl
   simp [ht] at hs
+
+/-- No history descends from a trivial first step (Supplement `S-def:matched-terms`(i),(iii)). -/
+theorem IsTrivialAtFirstStep.descentSites_one (h : IsTrivialAtFirstStep .trivial 𝔥) :
+    descentSites 𝔥 1 = ∅ :=
+  subset_empty.1 fun _ hx ↦ h.stepSites_one ▸ (mem_descentSites.1 hx).1
 
 end CubeSystem
 

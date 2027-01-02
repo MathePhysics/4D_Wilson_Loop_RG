@@ -8,7 +8,7 @@ public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.StepPolymerBounds
 public import CoreLean.WilsonLoop.Core.StepRelativeCosts
 public import CoreLean.WilsonLoop.Core.TrivialLabelAction
-public import CoreLean.WilsonLoop.Proof.HistoryVolume
+public import CoreLean.WilsonLoop.Proof.StoppedScale
 
 /-!
 # Changes of domain sums at the trivial pair
@@ -18,7 +18,9 @@ public import CoreLean.WilsonLoop.Proof.HistoryVolume
 * `CubeGrid.norm_sum_domains_meeting_le` bounds a sum supported on domains meeting a union
   of cubes by the number of lattice points in the union.
 * `RegularFamily.norm_sum_sumIn_sub_le` compares a restricted sum with the full sum.
-* `TermAction.norm_sum_rDomains_sub_le` compares the surviving domains at one order.
+* `TermAction.norm_sum_rDomains_sub_le_local` compares sums over the surviving domains
+  using the large-field volume at the source or the collection order.
+* `TermAction.norm_sum_rDomains_sub_le` gives the corresponding history volume bound.
 
 ## Implementation notes
 
@@ -30,7 +32,9 @@ large-field region at the collection order afterwards.
 ## References
 
 [WL] `prop:large-field-weight`, `eq:constant-difference`, `eq:history-quantities`.
-Core `lem:cube-count`, `eq:domain-sum`, `def:collection`, `def:local-density`.
+Core `lem:cube-count`, `eq:domain-sum`, `def:collection`, `eq:collection-depth`,
+`def:local-density`.
+Supplement `prop:two-run-stopping`, `eq:stopped-density`.
 -/
 
 @[expose] public section
@@ -161,10 +165,61 @@ theorem Label.pointCount_Z_le_historyVolume (ℓ : Label C n) (hj : j ≤ n) :
   rw [inter_univ] at h
   exact (Nat.le_mul_of_pos_left _ (pow_pos C.L_pos 4)).trans h
 
+/-- Passing from the local count in Supplement `eq:stopped-density` to the full
+history volume of [WL] `eq:history-quantities`. -/
+theorem Label.collectionVolume_le_historyVolume (ℓ : Label C n) (R : CollectionRadii)
+    (hj : j ≤ n) :
+    ℓ.collectionVolume R j ≤ 81 * C.L ^ (4 * R.depth C j) * ℓ.historyVolume univ := by
+  rcases lt_or_ge n (R.collectScale C j) with hm | hm
+  · rw [ℓ.collectionVolume_of_lt hm, mul_assoc]
+    exact Nat.mul_le_mul_left _ ((ℓ.pointCount_Z_le_historyVolume hj).trans
+      (Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _)))
+  · rw [ℓ.collectionVolume_of_le hm]
+    exact Nat.mul_le_mul (Nat.le_mul_of_pos_left _ (by norm_num : 0 < 81))
+      (ℓ.pointCount_Z_le_historyVolume hm)
+
 namespace TermAction
 
 variable {P P₀ : Type*} {T : TermAction N C P} {T₀ : TermAction N C P₀}
   {ℓ₀ : Label C n} {R : CollectionRadii}
+
+/-- In Supplement `prop:two-run-stopping`, the uncollected domains agree with those
+of the trivial label off the one-layer enlargement of `Z_j` when `n < m_j`, and off
+`Z_{m_j}` otherwise. The latter volume is counted at order `j` using the depth of
+Core `def:collection`, `eq:collection-depth`. -/
+theorem exists_rDomains_agree_off_local
+    (h : T.IsCollection ℓ R) (h₀ : T₀.IsCollection ℓ₀ R)
+    (htop : ℓ₀.NoLargeFields) (hc : ℓ.ConfinedRelics) (i : Fin n) :
+    ∃ U : Finset (Site C.size), (C.pi (i + 1) (ℓ.succ_le_k i)).IsUnion U ∧
+      C.pointCount (i + 1) U ≤ ℓ.collectionVolume R (i + 1) ∧
+      ∀ X ∈ Cubes.domains (C.pi (i + 1) (ℓ.succ_le_k i)).num,
+        Disjoint ((C.pi (i + 1) (ℓ.succ_le_k i)).unionSites X) U →
+          (X ∈ T.rDomains ℓ i ↔ X ∈ T₀.rDomains ℓ₀ i) := by
+  classical
+  have hj := ℓ.succ_le_k i
+  rw [T.rDomains_eq h i, T₀.rDomains_of_noLargeFields htop h₀ i]
+  split_ifs with hm
+  · rw [ℓ.collectionVolume_of_lt hm]
+    refine ⟨ℓ.enlargedZ (i + 1) hj, (CubeGrid.isUnion_unionSites _).of_dvd
+      (C.pi_side_dvd_r hj), hc.pointCount_enlargedZ_le i.isLt (Nat.succ_pos _), ?_⟩
+    intro X hX hd
+    exact iff_of_true (mem_filter.2 ⟨hX, ℓ.subset_innerΛ_of_disjoint hd,
+      Label.not_isCollected_of_lt hm⟩) hX
+  · have hmn := le_of_not_gt hm
+    rw [ℓ.collectionVolume_of_le hmn]
+    have hmk := hmn.trans ℓ.ord_le
+    have hjm := R.self_le_collectScale C (i + 1)
+    have hu := ℓ.isUnion_Z hmn
+    refine ⟨ℓ.Z (R.collectScale C (i + 1)), hu.of_dvd (C.pi_side_dvd_pi_of_le hjm hmk), ?_, ?_⟩
+    · exact (Scales.pointCount_eq_pow_mul_of_isUnion (D := R.depth C (i + 1)) hmk
+        (hu.of_dvd (C.cells_side_dvd_pi hmk))).le
+    · intro X hX hd
+      refine iff_of_false (fun hx ↦ ?_) (notMem_empty _)
+      obtain ⟨x, hxX⟩ := (CubeGrid.unionSites_nonempty (g := C.pi (i + 1) hj)).2
+        (Cubes.mem_domains.1 hX).nonempty
+      exact (mem_filter.1 hx).2.2 ⟨hmn, not_disjoint_iff.2
+        ⟨x, C.unionSites_subset_contractTo hjm hmk X hxX,
+          ℓ.Λ_subset_Ω _ (disjoint_compl_right_iff.1 hd hxX)⟩⟩
 
 /-- Outside a controlled union of cubes the two sets of surviving domains agree.
 For `m_j ≤ n`, a domain surviving collection misses `Ω_{m_j}` even after contraction
@@ -176,51 +231,24 @@ theorem exists_rDomains_agree_off (h : T.IsCollection ℓ R) (h₀ : T₀.IsColl
       ∀ X ∈ Cubes.domains (C.pi (i + 1) (ℓ.succ_le_k i)).num,
         Disjoint ((C.pi (i + 1) (ℓ.succ_le_k i)).unionSites X) U →
           (X ∈ T.rDomains ℓ i ↔ X ∈ T₀.rDomains ℓ₀ i) := by
-  classical
-  have hj := ℓ.succ_le_k i
-  have hL : 0 < C.L ^ (4 * R.depth C (i + 1)) := pow_pos C.L_pos _
-  rw [T.rDomains_eq h i, T₀.rDomains_of_noLargeFields htop h₀ i]
-  by_cases hm : n < R.collectScale C (i + 1)
-  · rw [ite_eq_left hm]
-    refine ⟨ℓ.enlargedZ (i + 1) hj, (CubeGrid.isUnion_unionSites _).of_dvd
-      (C.pi_side_dvd_r hj), ?_, ?_⟩
-    · rw [mul_assoc]
-      exact (hc.pointCount_enlargedZ_le i.isLt (Nat.succ_pos _)).trans
-        (Nat.mul_le_mul_left _ ((ℓ.pointCount_Z_le_historyVolume i.isLt).trans
-          (Nat.le_mul_of_pos_left _ hL)))
-    · intro X hX hd
-      exact iff_of_true (mem_filter.2 ⟨hX, ℓ.subset_innerΛ_of_disjoint hd,
-        Label.not_isCollected_of_lt hm⟩) hX
-  · rw [ite_eq_right hm]
-    have hmn := le_of_not_gt hm
-    have hmk := hmn.trans ℓ.ord_le
-    have hjm := R.self_le_collectScale C (i + 1)
-    have hu := ℓ.isUnion_Z hmn
-    refine ⟨ℓ.Z (R.collectScale C (i + 1)), hu.of_dvd (C.pi_side_dvd_pi_of_le hjm hmk), ?_, ?_⟩
-    · rw [Scales.pointCount_eq_pow_mul_of_isUnion (D := R.depth C (i + 1)) hmk
-        (hu.of_dvd (C.cells_side_dvd_pi hmk))]
-      exact Nat.mul_le_mul (Nat.le_mul_of_pos_left _ (by decide : 0 < 81))
-        (ℓ.pointCount_Z_le_historyVolume hmn)
-    · intro X hX hd
-      refine iff_of_false (fun hx ↦ ?_) (notMem_empty _)
-      obtain ⟨x, hxX⟩ := (CubeGrid.unionSites_nonempty (g := C.pi (i + 1) hj)).2
-        (Cubes.mem_domains.1 hX).nonempty
-      exact (mem_filter.1 hx).2.2 ⟨hmn, not_disjoint_iff.2
-        ⟨x, C.unionSites_subset_contractTo hjm hmk X hxX,
-          ℓ.Λ_subset_Ω _ (disjoint_compl_right_iff.1 hd hxX)⟩⟩
+  obtain ⟨U, hU, hcount, hoff⟩ := exists_rDomains_agree_off_local h h₀ htop hc i
+  exact ⟨U, hU, hcount.trans (ℓ.collectionVolume_le_historyVolume R i.isLt), hoff⟩
 
-/-- The difference of sums over uncollected domains of a single order in
-[WL] `eq:constant-difference`. Both terms use the same summand. -/
-theorem norm_sum_rDomains_sub_le (h : T.IsCollection ℓ R) (h₀ : T₀.IsCollection ℓ₀ R)
+/-- The flat 𝐑-term sums of Core `def:local-density` at one order in Supplement
+`eq:stopped-density`. Both sums use the same function, with exponential decay
+assumed here (expected for the difference of transported flat values from
+Supplement `prop:two-run-stopping`). Only the collection branch costs `L^{4D_j}`. -/
+theorem norm_sum_rDomains_sub_le_local
+    (h : T.IsCollection ℓ R) (h₀ : T₀.IsCollection ℓ₀ R)
     (htop : ℓ₀.NoLargeFields) (hc : ℓ.ConfinedRelics) (i : Fin n)
-    (hκ : kappaC + 1 ≤ κ) (hA : 0 ≤ A) (f : Finset (C.pi (i + 1) (ℓ.succ_le_k i)).Idx → ℂ)
+    (hκ : kappaC + 1 ≤ κ) (hA : 0 ≤ A)
+    (f : Finset (C.pi (i + 1) (ℓ.succ_le_k i)).Idx → ℂ)
     (hf : ∀ X ∈ Cubes.domains (C.pi (i + 1) (ℓ.succ_le_k i)).num,
       ‖f X‖ ≤ A * Real.exp (-κ * (C.pi (i + 1) (ℓ.succ_le_k i)).linSize X)) :
     ‖(∑ X ∈ T.rDomains ℓ i, f X) - ∑ X ∈ T₀.rDomains ℓ₀ i, f X‖ ≤
-      2 ^ 9 * PolymerGrid.D7 * 81 * ((C.L : ℝ) ^ (4 * R.depth C (i + 1)) * A) *
-        ℓ.historyVolume univ := by
+      2 ^ 9 * PolymerGrid.D7 * A * ℓ.collectionVolume R (i + 1) := by
   classical
-  obtain ⟨U, hU, hcount, hoff⟩ := exists_rDomains_agree_off h h₀ htop hc i
+  obtain ⟨U, hU, hcount, hoff⟩ := exists_rDomains_agree_off_local h h₀ htop hc i
   have hj := ℓ.succ_le_k i
   let π := C.pi (i + 1) hj
   let c := C.cells (i + 1) hj
@@ -241,10 +269,27 @@ theorem norm_sum_rDomains_sub_le (h : T.IsCollection ℓ R) (h₀ : T₀.IsColle
     simp only [hoff X hX hd, sub_self]
   · have hD := PolymerGrid.D7_pos
     rw [← Scales.pointCount_of_le hj]
-    refine (mul_le_mul_of_nonneg_left (Nat.cast_le.2 hcount)
-      (by positivity)).trans_eq ?_
-    push_cast
-    ring
+    exact mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hcount) (by positivity)
+
+/-- The difference of sums over uncollected domains of a single order in
+[WL] `eq:constant-difference`. Both terms use the same summand. -/
+theorem norm_sum_rDomains_sub_le (h : T.IsCollection ℓ R) (h₀ : T₀.IsCollection ℓ₀ R)
+    (htop : ℓ₀.NoLargeFields) (hc : ℓ.ConfinedRelics) (i : Fin n)
+    (hκ : kappaC + 1 ≤ κ) (hA : 0 ≤ A) (f : Finset (C.pi (i + 1) (ℓ.succ_le_k i)).Idx → ℂ)
+    (hf : ∀ X ∈ Cubes.domains (C.pi (i + 1) (ℓ.succ_le_k i)).num,
+      ‖f X‖ ≤ A * Real.exp (-κ * (C.pi (i + 1) (ℓ.succ_le_k i)).linSize X)) :
+    ‖(∑ X ∈ T.rDomains ℓ i, f X) - ∑ X ∈ T₀.rDomains ℓ₀ i, f X‖ ≤
+      2 ^ 9 * PolymerGrid.D7 * 81 * ((C.L : ℝ) ^ (4 * R.depth C (i + 1)) * A) *
+        ℓ.historyVolume univ := by
+  have hD := PolymerGrid.D7_pos
+  have hvol := ℓ.collectionVolume_le_historyVolume R i.isLt
+  refine (norm_sum_rDomains_sub_le_local h h₀ htop hc i hκ hA f hf).trans ?_
+  calc
+    _ ≤ 2 ^ 9 * PolymerGrid.D7 * A *
+        (81 * (C.L : ℝ) ^ (4 * R.depth C (i + 1)) * ℓ.historyVolume univ) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      exact_mod_cast hvol
+    _ = _ := by ring
 
 end TermAction
 

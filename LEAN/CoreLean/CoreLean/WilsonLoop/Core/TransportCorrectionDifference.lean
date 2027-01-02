@@ -41,15 +41,17 @@ small form.
 * `norm_transportCoeff_sub_transportCoeff_le`: the coefficients at two bonds of two lattices.
 * `exists_isAverageNearTrivialAt`: near the trivial field on a box, the average and the moved field
   satisfy `IsAverageNearTrivialAt`.
-* `exists_tensor_sub_transportCorrection`: the comparison for one form `ξ`. The difference of two
-  forms in the source follows by subtraction.
+* `exists_tensor_sub_transportCorrection_five` compares the corrections for one form `ξ` using
+  bounds within `5L + 1` fine steps. The difference of two forms follows by subtraction.
+* `exists_tensor_sub_transportCorrection` gives the comparison with the original `6L` bounds.
 
 ## Implementation notes
 
 Both coefficients are `-i [A_ν(z), ·]` up to a second-order error, so that the comparison of
 `lem:two-lattice-products` only needs the two values of the fields. The hypotheses are read within
-`6L` of the centres of the blocks of a set `S`. Outside this window the coefficients and the
-curvature of run B are replaced by zero, which does not change the transposed lift on `S`.
+`5L + 1` of the block centres of a set `S`. The furthest plaquette begins within `9h + 4` fine
+steps, so all four corners lie in this window. Replacing the coefficients and curvature of
+run B by zero outside the window preserves the transposed lift on `S`.
 
 ## References
 
@@ -518,22 +520,32 @@ are read in Supplement `lem:moved-image` (the set `N(q)^+` for `S = S_q`). -/
 def liftWindow (S : Set (Site (nn h m (k + 1) 1))) : Set (Site (nn h m (k + 1) 0)) :=
   {z | ∃ y ∈ S, dinf z (up h m (k + 1) 0 y) ≤ 6 * (2 * h + 1)}
 
+/-- The fine sites needed for the local products of Supplement `lem:moved-image`. -/
+private def productWindow (S : Set (Site (nn h m (k + 1) 1))) : Set (Site (nn h m (k + 1) 0)) :=
+  {z | ∃ y ∈ S, dinf z (up h m (k + 1) 0 y) ≤ 5 * (2 * h + 1) + 1}
+
 section Window
 
 variable {S : Set (Site (nn h m (k + 1) 1))} {y : Site (nn h m (k + 1) 1)}
 
-private theorem mem_liftWindow_of_shift (i : TransverseIndex) (hy : y ∈ S)
+private theorem mem_productWindow_of_shift (i : TransverseIndex) (hy : y ∈ S)
     {x : Site (nn h m (k + 1) 0)}
-    (hx : dinf x (up h m (k + 1) 0 (ofs y i.shift.d)) ≤ 3 * h + 1) : x ∈ liftWindow S :=
+    (hx : dinf x (up h m (k + 1) 0 (ofs y i.shift.d)) ≤ 3 * h + 1) : x ∈ productWindow S :=
   ⟨y, hy, (dinf_up_le_of_shift i hx).trans (by omega)⟩
 
-/-- The plaquettes which begin within `9h + 4` of the centre of the block of a site of `S` lie in
-the window of `S`. -/
-theorem plaqIn_liftWindow (hy : y ∈ S) (μ ν : Fin 4) {z : Site (nn h m (k + 1) 0)}
-    (hz : dinf z (up h m (k + 1) 0 y) ≤ 9 * h + 4) : PlaqIn (liftWindow S) μ ν z :=
+/-- All corners read by the transposed lift in Supplement `lem:moved-image` fit in the
+smaller window since `9h + 6 ≤ 5L + 1`. -/
+private theorem plaqIn_productWindow (hy : y ∈ S) (μ ν : Fin 4) {z : Site (nn h m (k + 1) 0)}
+    (hz : dinf z (up h m (k + 1) 0 y) ≤ 9 * h + 4) : PlaqIn (productWindow S) μ ν z :=
   ⟨⟨y, hy, by omega⟩, ⟨y, hy, (WalkFamilies.dinf_add_succ hz).trans (by omega)⟩,
     ⟨y, hy, (WalkFamilies.dinf_add_succ hz).trans (by omega)⟩,
     ⟨y, hy, (WalkFamilies.dinf_add_succ (WalkFamilies.dinf_add_succ hz)).trans (by omega)⟩⟩
+
+/-- The plaquettes used in Supplement `lem:two-lattice-products` also lie in the full
+six-block window of `S`. -/
+theorem plaqIn_liftWindow (hy : y ∈ S) (μ ν : Fin 4) {z : Site (nn h m (k + 1) 0)}
+    (hz : dinf z (up h m (k + 1) 0 y) ≤ 9 * h + 4) : PlaqIn (liftWindow S) μ ν z :=
+  (plaqIn_productWindow hy μ ν hz).mono fun _ ⟨w, hw, hd⟩ ↦ ⟨w, hw, hd.trans (by omega)⟩
 
 end Window
 
@@ -541,13 +553,13 @@ end Window
 products", with the numbers of that lemma. The coarse data near the trivial field, the comparison of
 the curvatures (`eq:moved-image-two-form`) and that of the transposed lift are hypotheses here;
 `exists_isAverageNearTrivialAt`, `exists_sq_mul_norm_curv_firstMovedField_sub_Q2step_le` and
-`exists_isNearTranspose_straightLiftT_of_plaqBoundHS` prove them. -/
+`exists_isNearTranspose_straightLiftT_of_plaqBoundHS_five` prove them. -/
 private theorem exists_tensor_of_isAverageNearTrivialAt [NeZero N] (hG : G.LieInput)
     (hn : 4 * h + 4 ≤ nn h m (k + 1) 0) {U : Config N (nn h m (k + 1) 0)} (hU : IsGField G U)
     {ξ : Form1 N (nn h m (k + 1) 0)} (hξ : ∀ κ z, ξ κ z ∈ G.lie) {a a₀ t ρ C C₃ K η : ℝ}
     (ha : 0 < a) (ha₀ : a₀ = ((2 * h + 1 : ℕ) : ℝ) * a) (ht : 0 < t) (hρ : 0 ≤ ρ) (hρ₁ : ρ ≤ 1)
     (hC : 0 ≤ C) (hC₃ : 6 * (1 + C) + 1 ≤ C₃) (hη : η = C₃ * (a₀ / t))
-    {S : Set (Site (nn h m (k + 1) 1))} (hX : IsNearTrivialOn U ξ a t ρ (liftWindow S))
+    {S : Set (Site (nn h m (k + 1) 1))} (hX : IsNearTrivialOn U ξ a t ρ (productWindow S))
     (hA : ∀ (i : TransverseIndex), ∀ y ∈ S,
       IsAverageNearTrivialAt G U ξ a t ρ C (ofs y i.shift.d) i.shift.ν i.shift.κ)
     (hF : ∀ (i : TransverseIndex), ∀ y ∈ S,
@@ -583,26 +595,27 @@ private theorem exists_tensor_of_isAverageNearTrivialAt [NeZero N] (hG : G.LieIn
     (Nat.succ_pos k) (isUnitStencil_straightLiftWeight h m (Nat.succ_pos k)) ha₀' (by positivity)
     (by positivity) (by positivity) (by positivity) TransverseIndex.shift (fun _ ↦ S)
     (fun i y ↦ productCoeff a₀ (M₁ U) (firstMovedField U a ξ) i (toRunA y))
-    (fun i ↦ {x | ofs x i.shift.d ∈ liftWindow S}.indicator (productCoeff a U ξ i))
+    (fun i ↦ {x | ofs x i.shift.d ∈ productWindow S}.indicator (productCoeff a U ξ i))
     (fun μ ν y ↦ curv (a₀ : ℂ) hG (expMul (a₀ : ℂ) (firstMovedField U a ξ) (M₁ U)) μ ν
-      (toRunA y)) (interiorPlaq (liftWindow S) W) hU.gauge ?_ ?_ ?_ ?_ ?_ ?_
+      (toRunA y)) (interiorPlaq (productWindow S) W) hU.gauge ?_ ?_ ?_ ?_ ?_ ?_
     (straightLiftT U (Nat.succ_pos k) ⊤) K hT) ?_
   · -- the links of `U`
     intro i y hy κ z hz
-    exact (hX.link_le κ z (mem_liftWindow_of_shift i hy (dinf_le_of_mem_box hn hz.1))).trans_eq hrq
+    have hz' := mem_productWindow_of_shift i hy (dinf_le_of_mem_box hn hz.1)
+    exact (hX.link_le κ z hz').trans_eq hrq
   · -- the curvature of run B
     intro i z
-    by_cases hz : PlaqIn (liftWindow S) i.shift.ν i.shift.κ z
+    by_cases hz : PlaqIn (productWindow S) i.shift.ν i.shift.κ z
     · rw [interiorPlaq_apply_of_plaqIn W hz]
       exact ⟨curv_mem_lie hG a hWG _ _ _, hX.norm_curv_expMul_le hG hU hξ ha ht hρ₁ hz⟩
     · rw [interiorPlaq, Set.indicator_of_notMem
-        (s := {x | PlaqIn (liftWindow S) i.shift.ν i.shift.κ x}) hz, norm_zero]
+        (s := {x | PlaqIn (productWindow S) i.shift.ν i.shift.κ x}) hz, norm_zero]
       exact ⟨G.zero_mem_lie, by positivity⟩
   · -- the curvatures of the two runs
     intro i y hy
     refine ⟨(hA i y hy).curv_mem_lie hG _, ?_⟩
     rw [Q2step_apply_congr U (F' := W) fun w hw ↦ interiorPlaq_apply_of_plaqIn W
-      (plaqIn_liftWindow hy _ _ ((dinf_up_le_of_shift i
+      (plaqIn_productWindow hy _ _ ((dinf_up_le_of_shift i
         (GridMaps.dinf_ofs_self_le _ (by exact_mod_cast hw))).trans (by omega)))]
     exact hF i y hy
   · -- the coefficients of run A
@@ -621,8 +634,8 @@ private theorem exists_tensor_of_isAverageNearTrivialAt [NeZero N] (hG : G.LieIn
     intro i y hy z hz Z _
     have e : ofs (ofs z (-i.shift.d)) i.shift.d = z := by
       rw [ofs_ofs, neg_add_cancel, ofs_zero]
-    have hzX := mem_liftWindow_of_shift i hy (dinf_le_of_mem_box hn hz.1)
-    rw [Set.indicator_of_mem (s := {x | ofs x i.shift.d ∈ liftWindow S})
+    have hzX := mem_productWindow_of_shift i hy (dinf_le_of_mem_box hn hz.1)
+    rw [Set.indicator_of_mem (s := {x | ofs x i.shift.d ∈ productWindow S})
       (by rwa [Set.mem_ofPred_eq, e]), productCoeff, productCoeff, e, ← Site.cast_ofs]
     exact ContinuousLinearMap.le_of_opNorm_le _ ((hA i y hy).norm_transportCoeff_sub_le hX hU hξ ha
       ht hρ hρ₁ hC hC₃ hz.1 hzX) Z
@@ -634,7 +647,7 @@ private theorem exists_tensor_of_isAverageNearTrivialAt [NeZero N] (hG : G.LieIn
     · refine straightLiftT_congr_form (k := k + 1) (j := 0) (Nat.succ_pos k) U y
         (fun κ b hb ↦ ?_) μ
       rw [transportCorrection_eq_localFormProduct]
-      refine (localFormProduct_indicator fun i _ ↦ plaqIn_liftWindow hy _ _ ?_).symm
+      refine (localFormProduct_indicator fun i _ ↦ plaqIn_productWindow hy _ _ ?_).symm
       rw [i.ofs_shift]
       exact WalkFamilies.dinf_sub_succ hb
     · rw [transportCorrection_eq_localFormProduct]
@@ -644,26 +657,26 @@ private theorem exists_tensor_of_isAverageNearTrivialAt [NeZero N] (hG : G.LieIn
 (Supplement `lem:moved-image`, "The local products", for one form `ξ`). There are numbers `c > 0`
 and `C`, which depend on `G` and `L = 2h + 1` only, with the following property. Let `U` be a gauge
 field with values in `G` on `T^{(-1)}`, of the spacing `a`, and `ξ` a `𝔤`-valued form,
-`a₀ = L a ≤ t` and `ϱ ≤ c`. Within `6L` of the centre of the block of each `y ∈ S`, suppose that
-the links of `U` are within `ϱ a/t` of `1`, that its plaquettes are at most `ϱ (a/t)²`, and that
-`t ‖ξ‖ + t² ‖∇_U ξ‖ ≤ ϱ`. Then `𝓛(U)ᵀ q^B - q^A`, with the correction `q^B` of `(U, ξ)` and the
+`a₀ = L a ≤ t` and `ϱ ≤ c`. Within `5L + 1` of the centre of the block of each `y ∈ S`, suppose
+that the links of `U` are within `ϱ a/t` of `1`, that its plaquettes are at most `ϱ (a/t)²`, and
+that `t ‖ξ‖ + t² ‖∇_U ξ‖ ≤ ϱ`. Then `𝓛(U)ᵀ q^B - q^A`, with the correction `q^B` of `(U, ξ)` and the
 correction `q^A` of `(M(U), Y_U(ξ))`, is at the bonds beginning in `S` the flat divergence of a
 tensor of size `C ϱ² a₀ t⁻³` plus a form of size `C ϱ² (a₀/t) t⁻³`, both with values in `𝔤`.
 
 The source has `t = a_j` and bounds `ξ`, the links and the plaquettes by `α₁` and `α_r`; here one
 number `ϱ` bounds them all. -/
-theorem exists_tensor_sub_transportCorrection [NeZero N] (hG : G.LieInput)
+theorem exists_tensor_sub_transportCorrection_five [NeZero N] (hG : G.LieInput)
     (hGc : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k : ℕ}, 1 ≤ m + k →
       ∀ (U : Config N (nn h m (k + 1) 0)), IsGField G U →
       ∀ (ξ : Form1 N (nn h m (k + 1) 0)), (∀ κ z, ξ κ z ∈ G.lie) →
       ∀ {a t ρ : ℝ}, 0 < a → ((2 * h + 1 : ℕ) : ℝ) * a ≤ t → 0 ≤ ρ → ρ ≤ c →
       ∀ S : Set (Site (nn h m (k + 1) 1)),
-      (∀ y ∈ S, ∀ κ z, dinf z (up h m (k + 1) 0 y) ≤ 6 * (2 * h + 1) →
+      (∀ y ∈ S, ∀ κ z, dinf z (up h m (k + 1) 0 y) ≤ 5 * (2 * h + 1) + 1 →
         ‖(U κ z : Mat) - 1‖ ≤ ρ * (a / t)) →
-      (∀ y ∈ S, ∀ κ κ' z, dinf z (up h m (k + 1) 0 y) ≤ 6 * (2 * h + 1) →
+      (∀ y ∈ S, ∀ κ κ' z, dinf z (up h m (k + 1) 0 y) ≤ 5 * (2 * h + 1) + 1 →
         hs (((plaq U κ κ' z : GLN) : Mat) - 1) ≤ ρ * (a / t) ^ 2) →
-      (∀ y ∈ S, ∀ κ κ' z, dinf z (up h m (k + 1) 0 y) ≤ 6 * (2 * h + 1) →
+      (∀ y ∈ S, ∀ κ κ' z, dinf z (up h m (k + 1) 0 y) ≤ 5 * (2 * h + 1) + 1 →
         t * ‖ξ κ z‖ + t ^ 2 * ‖Dfw (a : ℂ) U κ' (ξ κ) z‖ ≤ ρ) →
       ∃ (Υ : Form2 N (nn h m (k + 1) 1)) (p : Form1 N (nn h m (k + 1) 1)),
         (∀ σ μ y, Υ σ μ y ∈ G.lie ∧
@@ -677,7 +690,7 @@ theorem exists_tensor_sub_transportCorrection [NeZero N] (hG : G.LieInput)
   obtain ⟨c₁, C₁, hc₁, hC₁, HF⟩ :=
     exists_sq_mul_norm_curv_firstMovedField_sub_Q2step_le hG hGc h hh
   obtain ⟨c₂, C₂, hc₂, hC₂, HB⟩ := exists_isAverageNearTrivialAt hG hGc h hh
-  obtain ⟨c₃, K, hc₃, hK, HT⟩ := exists_isNearTranspose_straightLiftT_of_plaqBoundHS h G hGc
+  obtain ⟨c₃, K, hc₃, hK, HT⟩ := exists_isNearTranspose_straightLiftT_of_plaqBoundHS_five h G hGc
   set r₀ := Real.sqrt N
   have hr₀ : 1 ≤ r₀ := Real.one_le_sqrt.2 (by exact_mod_cast NeZero.one_le)
   set B := 1 + C₂ with hB
@@ -700,7 +713,7 @@ theorem exists_tensor_sub_transportCorrection [NeZero N] (hG : G.LieInput)
   have ha₀' : 0 < a₀ := by positivity
   set q := a₀ / t with hq
   have hq₀ : 0 ≤ q := by positivity
-  have hXN : IsNearTrivialOn U ξ a t ρ (liftWindow S) :=
+  have hXN : IsNearTrivialOn U ξ a t ρ (productWindow S) :=
     ⟨fun κ z ⟨y, hy, hz⟩ ↦ hU₁ y hy κ z hz, fun κ κ' z ⟨y, hy, hz⟩ ↦ hP y hy κ κ' z hz,
       fun κ κ' z ⟨y, hy, hz⟩ ↦ hX y hy κ κ' z hz⟩
   have hrq : ρ * (a / t) = ρ * q / ((2 * h + 1 : ℕ) : ℝ) := by
@@ -712,8 +725,8 @@ theorem exists_tensor_sub_transportCorrection [NeZero N] (hG : G.LieInput)
         Q2step h m (k + 1) 0 U (curv (a : ℂ) hG (expMul (a : ℂ) ξ U)) i.shift.ν i.shift.κ
           (ofs y i.shift.d)‖ ≤ C₃ * q * (5 * r₀ * ρ / t ^ 2) := by
     have hF := HF hmk U hU ξ hξ ha hat hρ hρ₁ (ofs y i.shift.d) i.shift.ν i.shift.κ
-      (fun κ κ' x hx ↦ hXN.plaq_le κ κ' x (mem_liftWindow_of_shift i hy hx))
-      fun κ κ' x hx ↦ hXN.field_le κ κ' x (mem_liftWindow_of_shift i hy hx)
+      (fun κ κ' x hx ↦ hXN.plaq_le κ κ' x (mem_productWindow_of_shift i hy hx))
+      fun κ κ' x hx ↦ hXN.field_le κ κ' x (mem_productWindow_of_shift i hy hx)
     refine ((le_div_iff₀' (by positivity)).2 hF).trans ?_
     calc C₁ * ρ ^ 2 * q / t ^ 2 ≤ C₃ * (5 * r₀ * ρ) * q / t ^ 2 := by
           have h₁ : ρ ^ 2 ≤ 5 * r₀ * ρ := by nlinarith
@@ -722,11 +735,13 @@ theorem exists_tensor_sub_transportCorrection [NeZero N] (hG : G.LieInput)
       _ = C₃ * q * (5 * r₀ * ρ / t ^ 2) := by ring
   obtain ⟨Υ, p, hΥ, hp⟩ := exists_tensor_of_isAverageNearTrivialAt hG hn hU hξ ha ha₀ ht hρ hρ₄ hC₂
     (by linarith : 6 * (1 + C₂) + 1 ≤ C₃) rfl hXN (fun i y hy ↦ HB hmk U hU ξ hξ ha hat hρ hρ₂
-      (ofs y i.shift.d) i.2.2 (hXN.mono fun x hx ↦ mem_liftWindow_of_shift i hy hx)) hF'
+      (ofs y i.shift.d) i.2.2 (hXN.mono fun x hx ↦ mem_productWindow_of_shift i hy hx)) hF'
     (HT (m := m) (k := k + 1) (j := 0) (Nat.succ_pos k) hn U S (by positivity)
-      (fun y hy ν z hz _ ↦ ⟨hU ν z, (hU₁ y hy ν z (mem_siteBox.1 hz)).trans_eq hrq⟩)
-      (fun y hy κ ν z hz ↦ (hP y hy κ ν z (mem_siteBox.1 (mem_coe.1 hz.1))).trans
-        ((mul_le_of_le_one_right hρ (pow_le_one₀ (by positivity) hq₁)).trans hρ₃)) _ (.inl rfl))
+      (fun y hy ν z hz _ ↦
+        ⟨hU ν z, (hU₁ y hy ν z (Nat.le_succ_of_le (mem_siteBox.1 hz))).trans_eq hrq⟩)
+      (fun y hy κ ν z hz ↦
+        (hP y hy κ ν z (Nat.le_succ_of_le (mem_siteBox.1 (mem_coe.1 hz.1)))).trans
+          ((mul_le_of_le_one_right hρ (pow_le_one₀ (by positivity) hq₁)).trans hρ₃)) _ (.inl rfl))
   refine ⟨Υ, p, fun σ μ y ↦ ⟨(hΥ σ μ y).1, ?_⟩, fun y hy μ ↦ ⟨(hp y hy μ).1, ?_, (hp y hy μ).2.2⟩⟩
   · refine (mul_le_mul_of_nonneg_left (hΥ σ μ y).2 (by positivity)).trans ?_
     calc _ = 120 * r₀ * B * (13 ^ 4 * (2 * ((2 * h + 1 : ℕ) : ℝ) + 1)) * ρ ^ 2 * a₀ := by
@@ -745,6 +760,39 @@ theorem exists_tensor_sub_transportCorrection [NeZero N] (hG : G.LieInput)
           gcongr 120 * r₀ * B * ?_ * ρ ^ 2 * q
           have : 0 ≤ 13 ^ 4 * (2 * ((2 * h + 1 : ℕ) : ℝ) + 1) := by positivity
           linarith
+
+/-- The transport correction estimate for the full `6L` neighbourhood in Supplement
+`lem:two-lattice-products`, as used in `lem:moved-image`. -/
+theorem exists_tensor_sub_transportCorrection [NeZero N] (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k : ℕ}, 1 ≤ m + k →
+      ∀ (U : Config N (nn h m (k + 1) 0)), IsGField G U →
+      ∀ (ξ : Form1 N (nn h m (k + 1) 0)), (∀ κ z, ξ κ z ∈ G.lie) →
+      ∀ {a t ρ : ℝ}, 0 < a → ((2 * h + 1 : ℕ) : ℝ) * a ≤ t → 0 ≤ ρ → ρ ≤ c →
+      ∀ S : Set (Site (nn h m (k + 1) 1)),
+      (∀ y ∈ S, ∀ κ z, dinf z (up h m (k + 1) 0 y) ≤ 6 * (2 * h + 1) →
+        ‖(U κ z : Mat) - 1‖ ≤ ρ * (a / t)) →
+      (∀ y ∈ S, ∀ κ κ' z, dinf z (up h m (k + 1) 0 y) ≤ 6 * (2 * h + 1) →
+        hs (((plaq U κ κ' z : GLN) : Mat) - 1) ≤ ρ * (a / t) ^ 2) →
+      (∀ y ∈ S, ∀ κ κ' z, dinf z (up h m (k + 1) 0 y) ≤ 6 * (2 * h + 1) →
+        t * ‖ξ κ z‖ + t ^ 2 * ‖Dfw (a : ℂ) U κ' (ξ κ) z‖ ≤ ρ) →
+      ∃ (Υ : Form2 N (nn h m (k + 1) 1)) (p : Form1 N (nn h m (k + 1) 1)),
+        (∀ σ μ y, Υ σ μ y ∈ G.lie ∧
+          t ^ 3 * ‖Υ σ μ y‖ ≤ C * ρ ^ 2 * (((2 * h + 1 : ℕ) : ℝ) * a)) ∧
+        ∀ y ∈ S, ∀ μ, p μ y ∈ G.lie ∧
+          t ^ 3 * ‖p μ y‖ ≤ C * ρ ^ 2 * (((2 * h + 1 : ℕ) : ℝ) * a / t) ∧
+          straightLiftT U (Nat.succ_pos k) ⊤ (transportCorrection (a : ℂ) hG U ξ) μ y -
+            transportCorrection ((((2 * h + 1 : ℕ) : ℝ) * a : ℝ) : ℂ) hG (M₁ U)
+              (firstMovedField U a ξ) μ (toRunA y) =
+          (∑ σ, Dbw ((((2 * h + 1 : ℕ) : ℝ) * a : ℝ) : ℂ) 1 σ (Υ σ μ) y) + p μ y := by
+  obtain ⟨c, C, hc, hC, H⟩ := exists_tensor_sub_transportCorrection_five hG hGc h hh
+  refine ⟨c, C, hc, hC, ?_⟩
+  intro m k hmk U hU ξ hξ a t ρ ha hat hρ hρc S hlink hplaq hfield
+  have hle : 5 * (2 * h + 1) + 1 ≤ 6 * (2 * h + 1) := by omega
+  exact H hmk U hU ξ hξ ha hat hρ hρc S
+    (fun y hy κ z hz ↦ hlink y hy κ z (hz.trans hle))
+    (fun y hy κ ν z hz ↦ hplaq y hy κ ν z (hz.trans hle))
+    (fun y hy κ ν z hz ↦ hfield y hy κ ν z (hz.trans hle))
 
 end Coarse
 

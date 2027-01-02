@@ -7,7 +7,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopClass
 
 The groups of the deviation species of a dressed loop satisfy the bound of each insertion by the
 deviation of the background in its comparison region (`eq:per-insertion`) and the tail clause
-(`eq:tail-clause`), which are clauses of `DressedLoopForm.IsDressed`.  [WL] `lem:tail-to-sum`
+(`eq:tail-clause`), which are clauses of `DressedLoopForm.IsDressedCore`.  [WL] `lem:tail-to-sum`
 recovers from them the weighted bound of their sum at a traversal by the deviation `δ*_𝔫(U)`
 (`eq:weighted-deviation-sum`):
 
@@ -20,8 +20,8 @@ recovers from them the weighted bound of their sum at a traversal by the deviati
 * `DressedLoopForm.tsum_deviationGroups_le_of_perInsertion`: **[WL] `lem:tail-to-sum`**, at a
   configuration `U` at which the groups satisfy `eq:per-insertion` and `eq:tail-clause`, with
   the summability of the sum (`summable_deviationGroups_of_perInsertion`).
-* `DressedLoopForm.IsDressed.tsum_deviationGroups_le`: the same at the background of the term,
-  from the clauses of `IsDressed`.
+* `DressedLoopForm.IsDressedCore.tsum_deviationGroups_le`: the same at the background of the term,
+  from the clauses of `IsDressedCore`.
 
 ## Implementation notes
 
@@ -199,7 +199,7 @@ dressed loop with `𝔫` in an interval satisfy
 `Σ_W e^{θ(W) + ν σ(W) + ν_e ext(W)} ‖Y_W(x)‖ ≤ C_χ ρ̃_k δ*_𝔫(U_k)`, with `b.devCoeff = C_χ ρ̃_k`
 and the background `U_k` of the term at `x`, the sum converging.  This is the first term of
 `eq:insertion-bound` with its weights. -/
-theorem IsDressed.tsum_deviationGroups_le (h : F.IsDressed π c b a hG) (hΛ : 0 < Λ)
+theorem IsDressedCore.tsum_deviationGroups_le (h : F.IsDressedCore π c b a hG) (hΛ : 0 < Λ)
     {x : t.Field} (hx : t.integrand x ≠ 0) (𝔫 : κ × ℕ) :
     Summable ((F.deviationGroups 𝔫).indicator
       fun W ↦ Real.exp (F.θ W + W.sizeWeight c.ν Λ) * ‖F.insertionAt a hG x W‖) ∧
@@ -214,6 +214,11 @@ theorem IsDressed.tsum_deviationGroups_le (h : F.IsDressed π c b a hG) (hΛ : 0
       (fun W hW ↦ h.perInsertionCoeff_nonneg W hW.1) (fun W hW ↦ h.comparisonRegion_subset W hW.1)
       (fun W hW ↦ h.perInsertion_le x hx W hW.1) (h.summable_tailCoeff 𝔫)
       (h.tsum_tailCoeff_le 𝔫)⟩
+
+/-- [WL] `lem:tail-to-sum` at the background for the full class. -/
+theorem IsDressed.tsum_deviationGroups_le (h : F.IsDressed π c b a hG) :
+    type_of% (@h.toIsDressedCore.tsum_deviationGroups_le) :=
+  h.toIsDressedCore.tsum_deviationGroups_le
 
 end DressedLoopForm
 

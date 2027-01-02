@@ -68,10 +68,7 @@ theorem ParameterFamilies.exists_constraintTranspose_le_of_isNumbersOf (hν : ν
               retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1) η ∧
           landauValueNorm (S := T) (fun _ ↦ 1) (-3)
               (retainedTripleSetConstraintTranspose (ZSigma E.hD m n Yc σ)
-                (fderiv ℂ (fun Y ↦ E.linearise Yc σ s Φ Y -
-                  retainedTripleSetQuadratic (S := T) (ZSigma E.hD m n Yc σ) Φ.U
-                    (retainedLieProjection (S := T) hG Y).val
-                    (retainedLieProjection (S := T) hG Y).val) X).toLinearMap η) ≤
+                (fderiv ℂ (E.lineariseCubic Yc σ s Φ) X).toLinearMap η) ≤
             C * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X ^ 2 *
               retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1) η) ∧
       ∀ W : Form1 N (SequenceAverages.N0 T),
@@ -155,10 +152,7 @@ theorem ParameterFamilies.exists_liftTranspose_le_layer (hν : ν.IsLinearising 
             retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
               (retainedTripleSetLiftTranspose hG _ (E.operators Yc σ s Φ) W) ∧
         landauValueNorm (S := T) (fun _ ↦ 1) (-3)
-            (E.liftTranspose Yc σ s Φ (fderiv ℂ (fun Y ↦ E.linearise Yc σ s Φ Y -
-              retainedTripleSetQuadratic (S := T) (ZSigma E.hD m n Yc σ) Φ.U
-                (retainedLieProjection (S := T) hG Y).val
-                (retainedLieProjection (S := T) hG Y).val) A') W) ≤
+            (E.liftTranspose Yc σ s Φ (fderiv ℂ (E.lineariseCubic Yc σ s Φ) A') W) ≤
           C * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X ^ 2 *
             retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
               (retainedTripleSetLiftTranspose hG _ (E.operators Yc σ s Φ) W) := by
@@ -169,6 +163,7 @@ theorem ParameterFamilies.exists_liftTranspose_le_layer (hν : ν.IsLinearising 
   obtain ⟨hd, hd₃⟩ := ParameterFamilies.fderiv_linearise_congr (s := s) hE hL
     (fun b ↦ (hb b).analytic_zero.contDiffAt)
     ⟨fun _ _ ↦ rfl, fun _ _ _ _ ↦ ⟨rfl, rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩ hXA
+  change fderiv ℂ (E.lineariseCubic Yc σ s Φ) A' = fderiv ℂ (E.lineariseCubic Yc σ s Φ) X at hd₃
   rw [hd, hd₃]
   simp only [liftTranspose_eq]
   exact (H num hE.three_le hdef htriple).1 X hX hle _
@@ -189,10 +184,7 @@ private theorem ParameterFamilies.exists_liftTranspose_le_of_isNumbersOf
           C * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X *
             landauValueNorm (S := T) (fun _ ↦ 1) (-3) W ∧
         landauValueNorm (S := T) (fun _ ↦ 1) (-3)
-            (E.liftTranspose Yc σ s Φ (fderiv ℂ (fun Y ↦ E.linearise Yc σ s Φ Y -
-              retainedTripleSetQuadratic (S := T) (ZSigma E.hD m n Yc σ) Φ.U
-                (retainedLieProjection (S := T) hG Y).val
-                (retainedLieProjection (S := T) hG Y).val) X) W) ≤
+            (E.liftTranspose Yc σ s Φ (fderiv ℂ (E.lineariseCubic Yc σ s Φ) X) W) ≤
           C * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X ^ 2 *
             landauValueNorm (S := T) (fun _ ↦ 1) (-3) W := by
   obtain ⟨c, hc, C, hC, H⟩ := exists_constraintTranspose_le_of_isNumbersOf hν
@@ -226,11 +218,8 @@ theorem exists_value_liftTranspose_le (hν : ν.IsLinearising hG) :
               (fderiv ℂ (T.famB.linearise Yc σ s T.quadB) A') W) ≤
           C * T.normB A' * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3) W ∧
         landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3)
-            (T.famB.liftTranspose Yc σ s T.quadB (fderiv ℂ (fun X ↦
-              T.famB.linearise Yc σ s T.quadB X -
-                retainedTripleSetQuadratic (S := T.shift.fine) (T.zB Yc σ) T.quadB.U
-                  (retainedLieProjection (S := T.shift.fine) hG X).val
-                  (retainedLieProjection (S := T.shift.fine) hG X).val) A') W) ≤
+            (T.famB.liftTranspose Yc σ s T.quadB
+              (fderiv ℂ (T.famB.lineariseCubic Yc σ s T.quadB) A') W) ≤
           C * T.normB A' ^ 2 * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3) W := by
   obtain ⟨c, hc, C, hC, h⟩ := ParameterFamilies.exists_liftTranspose_le_of_isNumbersOf hν
   refine ⟨c, hc, C, hC, fun T Yc σ s hs A' hA' hle W ↦ ?_⟩
@@ -264,11 +253,8 @@ theorem exists_value_liftTranspose_le_A (hν : ν.IsLinearising hG) :
           C * landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X *
             landauValueNorm (S := T.A) (fun _ ↦ 1) (-3) W ∧
         landauValueNorm (S := T.A) (fun _ ↦ 1) (-3)
-            (T.famA.liftTranspose Yc σ s T.quadA (fderiv ℂ (fun Y ↦
-              T.famA.linearise Yc σ s T.quadA Y -
-                retainedTripleSetQuadratic (S := T.A) (T.zA Yc σ) T.quadA.U
-                  (retainedLieProjection (S := T.A) hG Y).val
-                  (retainedLieProjection (S := T.A) hG Y).val) X) W) ≤
+            (T.famA.liftTranspose Yc σ s T.quadA
+              (fderiv ℂ (T.famA.lineariseCubic Yc σ s T.quadA) X) W) ≤
           C * landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X ^ 2 *
             landauValueNorm (S := T.A) (fun _ ↦ 1) (-3) W := by
   obtain ⟨c, hc, C, hC, h⟩ := ParameterFamilies.exists_liftTranspose_le_of_isNumbersOf hν

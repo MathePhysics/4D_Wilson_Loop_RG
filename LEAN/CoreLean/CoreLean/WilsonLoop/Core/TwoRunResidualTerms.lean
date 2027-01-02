@@ -2,12 +2,15 @@ module
 
 import CoreLean.KindSeminorm
 import CoreLean.RetainedLinearisingPairNorms
+import CoreLean.WilsonLoop.Core.QuadraticTransposeBound
 public import CoreLean.WilsonLoop.Core.TwoRunParameterFieldReal
 public import CoreLean.WilsonLoop.Core.TwoRunFieldA
+import CoreLean.WilsonLoop.Core.TwoRunCurrentPairing
+import CoreLean.WilsonLoop.Core.TwoRunCurrentTranspose
 import CoreLean.WilsonLoop.Core.TwoRunFlatGauge
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
-import CoreLean.WilsonLoop.Core.TwoRunQuadraticPairing
+import CoreLean.WilsonLoop.Core.TwoRunQuadraticDefect
 public import CoreLean.WilsonLoop.Core.TwoRunQuadraticResponse
 public import CoreLean.WilsonLoop.Core.TwoRunResidualBound
 import CoreLean.WilsonLoop.Core.TwoRunResidualData
@@ -21,7 +24,8 @@ import CoreLean.WilsonLoop.Core.TwoRunWeightCutoff
 ## Main statements
 
 * `IsRealData.fixedPoint_add_lift_mem_lie` gives reality at the argument of the gradient.
-* `exists_quadraticResponseCost_le` states the uniform bound on the quadratic terms.
+* `exists_landauValueNorm_quadraticOperator_le` bounds `Δ^{(2)}` of both runs by `C γ`.
+* `exists_quadraticResponseCost_le` proves the uniform bound on the quadratic terms.
 * `exists_landauFieldNorm_shiftedArgument_le` controls the full norm of a retained
   shifted argument, including its first differences.
 * `exists_averagedField_eq_solutionAt_of_quadratic` identifies the averaged field with the
@@ -143,21 +147,6 @@ def quadraticResponseCost (E : ℝ) : ℝ :=
       (ltB (dB (liftB).val) - dA (Q₁ (liftB).val)) +
     T.normA (forceA (dA (Q₁ (liftB).val - (liftA).val))).val
 
-variable (hG) in
-/-- The sum of the three quadratic costs in Supplement `eq:parameter-residual`,
-in the proof of `prop:two-run-parameter-fields`. For any fixed `D ≥ 0`, the radius and
-the bound at operator defect `D ε_n` are uniform in the step and the real data. -/
-theorem exists_quadraticResponseCost_le (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG)
-    {D : ℝ} (hD : 0 ≤ D) :
-    ∃ c > 0, ∃ H, 0 ≤ H ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ c →
-      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
-        (s : Tor (ellT T.A.L T.A.mT) → ℂ) (𝔟 : LBond T.shift.fine → Matrix (Fin N) (Fin N) ℂ),
-      T.IsRealData Yc σ s 𝔟 → T.normData Yc σ 𝔟 ≤ c →
-        T.quadraticResponseCost Yc σ s 𝔟 (D * T.ε) ≤ H * T.ε * (T.α + T.γ + T.normData Yc σ 𝔟) := by
-  -- Compare the two transposes at the lift of the datum by testing on one bond.
-  have _ := @pairForm1_quadratic_defect_eq
-  sorry
-
 /-- The quadratic contribution to Supplement `eq:parameter-residual` vanishes at zero data. -/
 @[simp] theorem quadraticResponseCost_zero (E : ℝ) :
     T.quadraticResponseCost Yc σ s 0 E = 0 := by
@@ -227,6 +216,103 @@ theorem IsRealData.norm_lift₀_le (hb : T.IsRealData Yc σ s 𝔟) :
   exact ⟨hB.trans (mul_le_mul_of_nonneg_right (le_abs_self _) (T.normData_nonneg Yc σ 𝔟)),
     hA.trans (mul_le_mul (le_abs_self _) (hs.layerNorm_rowMap_le 𝔟)
       (retainedTripleSetLayerNorm_nonneg _ _ (fun _ ↦ zero_le_one) _) (abs_nonneg _))⟩
+
+variable (hG) in
+/-- The quadratic operators of both runs in Supplement `eq:parameter-residual`. For small `α`,
+`‖Δ^{(2)}X‖_{∞,(-3)} ≤ C γ ‖X‖_{∞,(-1)}` for every ambient form `X`, uniformly in the step
+and the complex parameters. The linearising numbers are assumed here (expected from
+Supplement `lem:two-run-linearising`). -/
+theorem exists_landauValueNorm_quadraticOperator_le (hGc : IsClosed G.mats)
+    (hν : ν.IsLinearising hG) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
+        (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
+      (∀ X : Form1 N (SequenceAverages.N0 T.shift.fine),
+        landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3)
+            (retainedTripleSetQuadraticOperator (S := T.shift.fine) hG (T.zB Yc σ)
+              T.quadB.U T.quadB.J (T.opsB Yc σ s) X) ≤
+          C * T.γ * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X) ∧
+      ∀ X : Form1 N (SequenceAverages.N0 T.A),
+        landauValueNorm (S := T.A) (fun _ ↦ 1) (-3)
+            (retainedTripleSetQuadraticOperator (S := T.A) hG (T.zA Yc σ)
+              T.quadA.U T.quadA.J (T.opsA Yc σ s) X) ≤
+          C * T.γ * landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X := by
+  obtain ⟨C₁, hC₁, H₁⟩ := ParameterFamilies.exists_retainedTripleSetQuadraticOperator_le hν
+  obtain ⟨c, hc, C₂, hC₂, H₂⟩ := exists_layerOrderThreeNorm_liftTranspose_current_le hG hGc hν
+  refine ⟨c, hc, C₁ * C₂, by positivity, fun T hT Yc σ s hs ↦ ⟨fun X ↦ ?_, fun X ↦ ?_⟩⟩
+  · have hX := landauValueNorm_nonneg (S := T.shift.fine) (fun _ ↦ 1) (fun _ ↦ zero_le_one) (-1) X
+    exact ((H₁ T.numB T.termsB.three_le hs.isDefinedAtB _ _ X).trans
+      (mul_le_mul_of_nonneg_left (H₂ T hT Yc σ s hs).2 (by positivity))).trans_eq (by ring)
+  · have hX := landauValueNorm_nonneg (S := T.A) (fun _ ↦ 1) (fun _ ↦ zero_le_one) (-1) X
+    exact ((H₁ T.numA T.termsA.three_le hs.isDefinedAtA _ _ X).trans
+      (mul_le_mul_of_nonneg_left (H₂ T hT Yc σ s hs).1 (by positivity))).trans_eq (by ring)
+
+/-- The sum of the quadratic costs in Supplement `eq:parameter-residual` at one step. The
+bounds of the two quadratic operators, their comparison at the lift of the datum, and the
+comparison of the lifts are assumed here (expected from the proof of
+`prop:two-run-parameter-fields` and from `lem:two-run-parameter-operators`). -/
+private theorem IsRealData.quadraticResponseCost_le (hb : T.IsRealData Yc σ s 𝔟)
+    {D C C' C₀ : ℝ} (hD : 0 ≤ D) (hC : 0 ≤ C) (hC' : 0 ≤ C')
+    (hB : ∀ X, landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3) (dB X) ≤
+      C * T.γ * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X)
+    (hA : ∀ X, landauValueNorm (S := T.A) (fun _ ↦ 1) (-3) (dA X) ≤
+      C * T.γ * landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X)
+    (hdefect : landauValueNorm (S := T.A) (fun _ ↦ 1) (-3)
+        (ltB (dB (liftB).val) - dA (Q₁ (liftB).val)) ≤
+      C' * T.ε * T.γ * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) (liftB).val)
+    (hlift : T.normA (Q₁ (liftB).val - (liftA).val) ≤ C₀ * T.ε * T.normData Yc σ 𝔟) :
+    T.quadraticResponseCost Yc σ s 𝔟 (D * T.ε) ≤
+      (Real.sqrt N * |ν.Bs| * (D * C + |ν.Bs| * C' + C * C₀)) * T.ε *
+        (T.γ * T.normData Yc σ 𝔟) := by
+  have hγ := T.γ_nonneg
+  have hε := T.ε_pos.le
+  have hv := (T.landauValueNorm_le_normB (liftB).val).trans hb.norm_lift₀_le.1
+  have hfirst := (hB (liftB).val).trans (mul_le_mul_of_nonneg_left hv (by positivity))
+  have hmiddle := hdefect.trans (mul_le_mul_of_nonneg_left hv (by positivity))
+  have hdata := ((le_max_left _ _).trans
+    (retainedTripleResponseNorm_field_le _ _ (fun _ ↦ one_pos) ν.β _)).trans hlift
+  -- (T3) of run A carries the difference of the lifts to the response.
+  have hlast := (hb.isParameter.normA_force_value_le (dA (Q₁ (liftB).val - (liftA).val))).trans
+    (mul_le_mul_of_nonneg_left ((hA _).trans
+      (mul_le_mul_of_nonneg_left hdata (by positivity))) (by positivity))
+  refine (add_le_add (add_le_add
+    (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hfirst (Real.sqrt_nonneg _))
+      (by positivity))
+    (mul_le_mul_of_nonneg_left hmiddle (by positivity))) hlast).trans_eq ?_
+  ring
+
+variable (hG) in
+/-- The sum of the three quadratic costs in Supplement `eq:parameter-residual`,
+in the proof of `prop:two-run-parameter-fields`. For any fixed `D ≥ 0`, the radius and
+the bound at operator defect `D ε_n` are uniform in the step and the real data. The
+linearising numbers are assumed here (expected from Supplement `lem:two-run-linearising`). -/
+theorem exists_quadraticResponseCost_le (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG)
+    {D : ℝ} (hD : 0 ≤ D) :
+    ∃ c > 0, ∃ H, 0 ≤ H ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ c →
+      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
+        (s : Tor (ellT T.A.L T.A.mT) → ℂ) (𝔟 : LBond T.shift.fine → Matrix (Fin N) (Fin N) ℂ),
+      T.IsRealData Yc σ s 𝔟 → T.normData Yc σ 𝔟 ≤ c →
+        T.quadraticResponseCost Yc σ s 𝔟 (D * T.ε) ≤ H * T.ε * (T.α + T.γ + T.normData Yc σ 𝔟) := by
+  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_landauValueNorm_quadraticOperator_le hG hGc hν
+  obtain ⟨c₂, hc₂, J, hJ, H₂⟩ := exists_pair_current_sub_le hG ν hGc
+  obtain ⟨c₃, hc₃, C₃, hC₃, H₃⟩ := exists_quadratic_defect_le_of_pair hG hGc hν hJ
+  obtain ⟨C₄, hC₄, H₄⟩ := exists_normA_lift_sub_le hG ν
+  set K := Real.sqrt N * |ν.Bs| * (D * C₁ + |ν.Bs| * C₃ + C₁ * C₄)
+  have hK : 0 ≤ K := by positivity
+  refine ⟨min 1 (min c₁ (min c₂ c₃)), by positivity, K, hK, fun T hT Yc σ s 𝔟 h𝔟 _ ↦ ?_⟩
+  obtain ⟨hT₀, hT₁, hT₂, hT₃⟩ : _ ∧ _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
+  have hs := h𝔟.isParameter
+  have hα := T.α_nonneg
+  have hε := T.ε_pos.le
+  have hd := T.normData_nonneg Yc σ 𝔟
+  have hαT : T.α ≤ T.α + T.γ := le_add_of_nonneg_right T.γ_nonneg
+  obtain ⟨hB, hA⟩ := H₁ T (hαT.trans hT₁) Yc σ s hs
+  have hlift := (H₄ T Yc σ s hs (rowsOf _ 𝔟)).2
+  rw [T.rowsA_rowsOf Yc σ s hs 𝔟] at hlift
+  refine (h𝔟.quadraticResponseCost_le hD hC₁ hC₃ hB hA
+    (H₃ T (hαT.trans hT₃) Yc σ s hs (H₂ T (hαT.trans hT₂) Yc σ s hs) _) hlift).trans ?_
+  gcongr
+  linarith [T.γ_nonneg, mul_le_of_le_one_left hd (show T.γ ≤ 1 by linarith)]
 
 end Point
 
@@ -403,8 +489,8 @@ theorem exists_real_shiftedPoint (hGc : IsClosed G.mats) (hν : ν.IsLinearising
 /-- Supplement `prop:two-run-parameter-fields`, the fixed point of run A in
 `eq:parameter-residual`. Assumed here are the comparisons of
 `lem:two-run-parameter-operators` and `prop:two-run-gradients` and a uniform bound on
-`quadraticResponseCost` (expected from the comparison of the quadratic operators in
-the proof of `prop:two-run-parameter-fields`). All radii precede the choice of step. -/
+`quadraticResponseCost`, which `exists_quadraticResponseCost_le` proves for linearising
+numbers. All radii precede the choice of step. -/
 theorem exists_averagedField_eq_solutionAt_of_quadratic (hGc : IsClosed G.mats)
     (hν : ν.IsLinearising hG) {D r K : ℝ} (hD : 0 ≤ D) (hr : 0 < r) (hK : 0 ≤ K)
     (hop : ∀ (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A.mT)))

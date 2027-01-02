@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.Normed.Group.InfiniteSum
 
 /-!
-# The difference of two series matched by an injection
+# Differences of series with matched terms
 
 For an injection `m : α → β`, a summable family `f` on `β` splits as its sum along `m` and its sum
 off the range of `m` (`Summable.tsum_comp_add_tsum_compl_range`).  Hence, for absolutely summable
@@ -30,7 +30,7 @@ theorem Summable.tsum_comp_add_tsum_compl_range [AddCommGroup E] [UniformSpace E
   rw [← tsum_range f hm]
   exact (hf.subtype _).tsum_add_tsum_compl (hf.subtype _)
 
-/-- **The difference of two series matched by an injection**: for an injection `m : α → β` and
+/-- **Differences of series with matched terms**: for an injection `m : α → β` and
 absolutely summable families `f` on `β` and `g` on `α`,
 `‖∑ f - ∑ g‖ ≤ ∑_a ‖f (m a) - g a‖ + ∑_{b ∉ range m} ‖f b‖`. -/
 theorem norm_tsum_sub_tsum_le_of_injective [NormedAddCommGroup E] [CompleteSpace E]

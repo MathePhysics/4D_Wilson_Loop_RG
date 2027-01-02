@@ -33,7 +33,8 @@ depends.
 * `CoreLean.WilsonLoop.Loop.orients_square`, `CoreLean.WilsonLoop.Loop.corners_square`: the
   square has `s` bonds of each of its four orientations and four corners which do not depend on
   `s`.
-* `Loop.perimeter_square`, `Loop.cornerIsolation_square` give `4s` and `s/2` on large covers.
+* `Loop.perimeter_square`, `Loop.cornerIsolation_square` give `4s` on every cover
+  and `s/2` when `3s < n`, respectively.
 * `CoreLean.WilsonLoop.Loop.orients_axis`, `CoreLean.WilsonLoop.Loop.corners_axis`: the axis
   loop has `n` bonds of the orientation `+μ` and no corner.
 * `CoreLean.WilsonLoop.Loop.sum_map_orients_eq_sum_count`,
@@ -273,31 +274,62 @@ theorem corners_square (h : μ ≠ ν) {s : ℕ} (hs : 0 < s) (hsn : s < n) :
 /-- The square of side `s` in the comparison before [WL] `eq:recover-step` has `4s` bonds. -/
 theorem perimeter_square (h : μ ≠ ν) {s : ℕ} (hs : 0 < s) (hsn : s < n) :
     (square μ ν h s hs hsn).perimeter = 4 * s := by
-  simp [perimeter, square, squareBonds]
+  simp only [perimeter, square, squareBonds, List.length_append, List.length_map, List.length_range]
   omega
 
-/-- The isolation of a square on a sufficiently large cover is half its side ([WL]
-`eq:corner-isolation`, `eq:torus-lengths`, before `eq:recover-step`). The sufficient condition
-`6s < n` gives small diameter by the half-perimeter bound. Compare the lift with that of
-a refined unit square, so the side need not divide the period. -/
+private theorem liftSite_perimeter_square (h : μ ≠ ν) {s : ℕ} (hs : 0 < s) (hsn : s < n) :
+    (square μ ν h s hs hsn).liftSite (square μ ν h s hs hsn).perimeter =
+      (square μ ν h s hs hsn).liftSite 0 := by
+  funext ρ
+  rw [← sub_eq_zero, liftSite_perimeter_sub, ← sum_orientVec_apply, sum_map_orients_square]
+  simp [orientVec, add_assoc]
+
+private theorem point_sub_mem_Icc_square_one (h : μ ≠ ν) (hn : 1 < n) (t : ℝ) (ρ : Fin 4) :
+    (square μ ν h 1 one_pos hn).point t ρ -
+      ((square μ ν h 1 one_pos hn).liftSite 0 ρ : ℝ) ∈ Set.Icc (0 : ℝ) 1 := by
+  let U := square μ ν h 1 one_pos hn
+  have hP : U.perimeter = 4 := (perimeter_square h one_pos hn).trans (mul_one _)
+  have ho : U.orients = [(μ, true), (ν, true), (μ, false), (ν, false)] := by
+    simp [U, orients_square]
+  have hc := liftSite_perimeter_square h one_pos hn
+  change U.point t ρ - (U.liftSite 0 ρ : ℝ) ∈ _
+  rw [point, ← U.liftSite_mod_perimeter hc, ← U.orientAt_mod_perimeter, hP]
+  have hi : ⌊t⌋₊ % 4 < 4 := Nat.mod_lt _ (by norm_num)
+  generalize ⌊t⌋₊ % 4 = i at hi ⊢
+  have h₀ := Int.fract_nonneg t
+  have h₁ := (Int.fract_lt_one t).le
+  simp only [liftSite, Pi.add_apply, Finset.range_zero, Finset.sum_empty, Pi.zero_apply,
+    add_zero, Int.cast_add, add_assoc, add_sub_cancel_left]
+  interval_cases i <;> by_cases hμ : ρ = μ <;> by_cases hν : ρ = ν <;>
+    simp [Finset.sum_range_succ, orientAt, ho, hP, orientVec, hμ, hν, h, h.symm, h₀, h₁]
+
+/-- The isolation of a square of small diameter is half its side ([WL] `eq:corner-isolation`,
+`eq:torus-lengths`, `prop:loops-on-torus`(vii)). The lift has diameter at most `s` by comparison
+with a refined unit square. The side need not divide the period. -/
 theorem cornerIsolation_square (h : μ ≠ ν) {s : ℕ} (hs : 0 < s) (hsn : s < n)
-    (hwide : 6 * s < n) :
+    (hwide : 3 * s < n) :
     (square μ ν h s hs hsn).cornerIsolation = (s : ℝ) / 2 := by
   let C := square μ ν h s hs hsn
-  let U := square μ ν h 1 one_pos (show 1 < n by omega)
+  have hn : 1 < n := by omega
+  let U := square μ ν h 1 one_pos hn
   have : NeZero n := ⟨by omega⟩
   have : NeZero s := ⟨hs.ne'⟩
   have ho : C.orients = (U.refine s hs).orients := by
     rw [orients_refine]
     simp [C, U, orients_square]
-  have hc : C.liftSite C.perimeter = C.liftSite 0 := by
-    funext ρ
-    rw [← sub_eq_zero, C.liftSite_perimeter_sub, ← sum_orientVec_apply]
-    rw [sum_map_orients_square]
-    simp [orientVec, add_assoc]
-  have hC := C.smallDiameter_of_closed hc (by
-    rw [show C.perimeter = 4 * s from perimeter_square h hs hsn]
-    exact_mod_cast (show 3 * (4 * s) < 2 * n by omega))
+  have hc := liftSite_perimeter_square h hs hsn
+  have hd : C.liftDiam ≤ s := by
+    rw [liftDiam_eq_of_orients_eq ho]
+    refine Metric.diam_le_of_forall_dist_le (Nat.cast_nonneg _) ?_
+    rintro _ ⟨t, ht, rfl⟩ _ ⟨t', ht', rfl⟩
+    rw [U.point_refine_eq s hs ht.1, U.point_refine_eq s hs ht'.1, dist_smul₀, Real.norm_natCast]
+    refine mul_le_of_le_one_right (Nat.cast_nonneg _) ((dist_pi_le_iff zero_le_one).2 fun ρ ↦ ?_)
+    rw [Real.dist_eq, abs_le]
+    have hu := point_sub_mem_Icc_square_one h hn (t / s) ρ
+    have hv := point_sub_mem_Icc_square_one h hn (t' / s) ρ
+    constructor <;> linarith only [hu.1, hu.2, hv.1, hv.2]
+  have hC : C.SmallDiameter := smallDiameter_iff.2 ⟨hc,
+    (mul_le_mul_of_nonneg_left hd (by norm_num : (0 : ℝ) ≤ 3)).trans_lt (by exact_mod_cast hwide)⟩
   have hD := smallDiameter_of_orients_eq ho hC
     (hC.2.trans_le (by exact_mod_cast Nat.le_mul_of_pos_left n hs))
   refine le_antisymm ?_ ?_

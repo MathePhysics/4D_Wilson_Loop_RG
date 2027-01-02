@@ -16,11 +16,13 @@ terms of the number `x^W_K` of `eq:loop-numbers`.
 
 ## Main statements
 
+* `Real.pow_le_exp_neg_mul` bounds `q^n` by `exp (-(1 - q) n)` for every nonnegative `q`.
 * `ComparisonScales.eventually_mul_exp_neg_rpow_le_comparisonRate`: a multiple of `exp (-c K^β)`,
   `β > 0`, is at most `w` for large `K`; `ComparisonScales.eventually_mul_exp_neg_le_comparisonRate`
   is the case `β = α`.
-* `ComparisonScales.eventually_pow_le_comparisonRate`: `r^n ≤ w` for large `K`, uniformly over the
-  lags `n ≥ H/2 - j`.
+* `ComparisonScales.eventually_mul_rpow_mul_pow_le_comparisonRate_of_lag` bounds `B K^p r^n`
+  by `w` for large `K`, uniformly over the lags `n ≥ H/2 - j`.
+* `ComparisonScales.eventually_pow_le_comparisonRate` is the case `B = 1`, `p = 0`.
 * `ComparisonScales.eventually_sum_le_loopNumber`: the sum of the `U_{b,i}` over the orders from a
   young birth to the stopping step is at most `(2 C + 1) x^W_K`.
 
@@ -41,6 +43,14 @@ Supplement (`Continuum Limit Manuscripts/BALABAN_SUPPLEMENT.tex`), `def:close-de
 public section
 
 open Filter Finset
+
+/-- The geometric factor in Supplement `lem:loop-recursion` and `eq:fresh-distance` admits
+an exponential bound even at `q = 0`. Only nonnegativity is needed for the inequality. -/
+theorem Real.pow_le_exp_neg_mul {q : ℝ} (hq : 0 ≤ q) (n : ℕ) :
+    q ^ n ≤ Real.exp (-(1 - q) * n) := by
+  rw [mul_comm, Real.exp_nat_mul]
+  apply pow_le_pow_left₀ hq
+  simpa only [sub_sub_cancel] using Real.one_sub_le_exp_neg (1 - q)
 
 namespace CoreLean.WilsonLoop.ComparisonScales
 
@@ -96,27 +106,47 @@ theorem eventually_mul_exp_neg_le_comparisonRate {c : ℝ} (hc : 0 < c) (B : ℝ
     ∀ᶠ K : ℕ in atTop, B * Real.exp (-c * (K : ℝ) ^ S.α) ≤ S.comparisonRate K :=
   S.eventually_mul_exp_neg_rpow_le_comparisonRate S.α_pos hc B
 
+/-- After a lag `m ≥ H/2 - j`, geometric decay absorbs any fixed power of `K` at the rate
+of Supplement `eq:comparison-scales`. This covers both the initial error of `lem:young-constants`
+and the geometric term of `lem:loop-recursion`. Half the decay absorbs the power and the other
+half gives `w`. -/
+theorem eventually_mul_rpow_mul_pow_le_comparisonRate_of_lag {q : ℝ} (j : ℕ)
+    (hq : 0 ≤ q) (hq' : q < 1) (B p : ℝ) :
+    ∀ᶠ K : ℕ in atTop, ∀ m : ℕ, S.intervalLength K ≤ 2 * (m + j) →
+      B * (K : ℝ) ^ p * q ^ m ≤ S.comparisonRate K := by
+  set a := 1 - q
+  have ha : 0 < a := sub_pos.mpr hq'
+  have hc : 0 < a / 32 := by positivity
+  have hlim := ((tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (p / S.α) _ hc).comp
+    ((tendsto_rpow_atTop S.α_pos).comp tendsto_natCast_atTop_atTop)).const_mul |B|
+  rw [mul_zero] at hlim
+  filter_upwards [hlim.eventually_le_const one_pos,
+    S.eventually_mul_exp_neg_le_comparisonRate hc (Real.exp (a * (j + 1)))] with K hB hw m hm
+  simp only [Function.comp_apply] at hB
+  rw [← Real.rpow_mul K.cast_nonneg, mul_div_cancel₀ _ S.α_pos.ne'] at hB
+  have hlag : (K : ℝ) ^ S.α / 16 ≤ m + (j + 1) := by
+    simpa only [Nat.cast_add, Nat.cast_one] using
+      S.rpow_div_le_of_intervalLength_lt_two_mul (K := K) (n := m + (j + 1)) (by omega)
+  set E := Real.exp (-(a / 32) * (K : ℝ) ^ S.α) with hE
+  have hpow : q ^ m ≤ E * (Real.exp (a * (j + 1)) * E) := by
+    refine (Real.pow_le_exp_neg_mul hq m).trans ?_
+    rw [hE, ← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
+    linarith only [mul_le_mul_of_nonneg_left hlag ha.le]
+  calc _ ≤ |B| * (K : ℝ) ^ p * (E * (Real.exp (a * (j + 1)) * E)) := by
+        gcongr
+        exact le_abs_self B
+    _ ≤ Real.exp (a * (j + 1)) * E := by
+        rw [← mul_assoc, mul_assoc |B|]
+        exact mul_le_of_le_one_left (by positivity) hB
+    _ ≤ S.comparisonRate K := hw
+
 /-- The geometric term of Supplement `lem:loop-recursion` at a young birth: for `0 ≤ r < 1` and a
 fixed `j`, `r^n ≤ w` for large `K`, uniformly over the lags `n ≥ H/2 - j`. In the proof of
 `prop:dressed-loops-two-runs`, `n = i - l ≥ H/2 - j_q`. -/
 theorem eventually_pow_le_comparisonRate {r : ℝ} (j : ℕ) (hr : 0 ≤ r) (hr₁ : r < 1) :
     ∀ᶠ K : ℕ in atTop, ∀ n : ℕ, S.intervalLength K ≤ 2 * (n + j) → r ^ n ≤ S.comparisonRate K := by
-  -- A larger rate `exp (-c)`, positive also when `r = 0`.
-  obtain ⟨c, hc, hrc⟩ : ∃ c : ℝ, 0 < c ∧ r ≤ Real.exp (-c) := by
-    refine ⟨-Real.log ((1 + r) / 2), neg_pos.2 (Real.log_neg (by linarith) (by linarith)), ?_⟩
-    rw [neg_neg, Real.exp_log (by linarith)]
-    linarith
-  filter_upwards [S.eventually_mul_exp_neg_le_comparisonRate (c := c / 16) (by positivity)
-    (Real.exp (c * (j + 1)))] with K hK n hn
-  have hlag : (K : ℝ) ^ S.α / 16 ≤ n + (j + 1) := by
-    have hn' : (S.intervalLength K : ℝ) ≤ 2 * (n + j) := by exact_mod_cast hn
-    linarith [S.lt_intervalLength_add_one K]
-  calc r ^ n ≤ Real.exp (-c) ^ n := by gcongr
-    _ = Real.exp (n * -c) := (Real.exp_nat_mul _ _).symm
-    _ ≤ Real.exp (c * (j + 1) + -(c / 16) * (K : ℝ) ^ S.α) := by
-        refine Real.exp_le_exp.2 ?_
-        linarith [mul_le_mul_of_nonneg_left hlag hc.le]
-    _ ≤ S.comparisonRate K := by rwa [Real.exp_add]
+  simpa only [Real.rpow_zero, one_mul] using
+    S.eventually_mul_rpow_mul_pow_le_comparisonRate_of_lag j hr hr₁ 1 0
 
 /-- **The attached terms at a young birth** (Supplement `prop:dressed-loops-two-runs`, from
 `eq:attached-distance` and `lem:loop-recursion`): if `f i ≤ C (w + r^(i - l))` on `[b, N]`, the sum

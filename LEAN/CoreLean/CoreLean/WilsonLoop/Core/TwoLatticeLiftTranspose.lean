@@ -21,8 +21,9 @@ the weights `straightLiftWeight`. All the hypotheses are on the gauge field near
 * `MultiscaleAverages.exists_straightLiftT_mem_on_box`: `𝓛ᵀ` preserves `𝔤` and `𝔤ᶜ`.
 * `exists_norm_straightLiftT_sub_unitTranspose_le_of_plaqBoundHS`: the comparison with the
   weights for every `r ≥ 0`, without a separate bound on the face blocks.
-* `exists_isNearTranspose_straightLiftT_of_plaqBoundHS`: the comparison and preservation of
-  the Lie spaces on a set of coarse sites.
+* `exists_isNearTranspose_straightLiftT_of_plaqBoundHS_five` proves comparison and preservation
+  of both Lie spaces on a set of coarse sites using the boxes of radius `5L`.
+* `exists_isNearTranspose_straightLiftT_of_plaqBoundHS` gives the result for radius `6L`.
 
 ## Implementation notes
 
@@ -219,6 +220,41 @@ local notation "Ln" => (2 * h + 1 : ℕ)
 local notation "Lr" => ((2 * h + 1 : ℕ) : ℝ)
 local notation "Lc" => ((2 * h + 1 : ℕ) : ℂ)
 
+/-- The transpose estimate of Supplement `lem:two-lattice-products` on the smaller boxes
+of radius `5L` used in `lem:moved-image`. Both Lie algebra membership and the comparison
+with the trivial stencil use only links and plaquettes inside these boxes. -/
+theorem exists_isNearTranspose_straightLiftT_of_plaqBoundHS_five (G : GaugeGroup N)
+    (hGc : IsClosed G.mats) :
+    ∃ c₄ K : ℝ, 0 < c₄ ∧ 0 ≤ K ∧ ∀ {m k j : ℕ} (hj : j < k), 4 * h + 4 ≤ nn h m k j →
+      ∀ (U : Config N (nn h m k j)) (S : Set (Site (nn h m k (j + 1)))) {r : ℝ}, 0 ≤ r →
+      (∀ y ∈ S, ∀ ν z, z ∈ siteBox (up h m k j y) (5 * Ln) →
+        z + unit _ ν ∈ siteBox (up h m k j y) (5 * Ln) →
+        U ν z ∈ G.carrier ∧ ‖(U ν z : Mat) - 1‖ ≤ r / Lr) →
+      (∀ y ∈ S, ∀ ρ ν z, PlaqIn (siteBox (up h m k j y) (5 * Ln)) ρ ν z →
+        hs ((plaq U ρ ν z : Mat) - 1) ≤ c₄) →
+      ∀ V : Submodule ℝ Mat, V = G.lieSubmodule (GaugeGroup.lieInput_of_isClosed hGc) ∨
+        V = (G.lieCSubmodule (GaugeGroup.lieInput_of_isClosed hGc)).restrictScalars ℝ →
+        IsNearTranspose (straightLiftWeight hj) (straightLiftT U hj ⊤) V (fun _ ↦ S) K r := by
+  have hG := GaugeGroup.lieInput_of_isClosed hGc
+  obtain ⟨c, hc, Hmem⟩ := exists_straightLiftT_mem_on_box N h
+  obtain ⟨c', K, hc', hK, Hnear⟩ :=
+    exists_norm_straightLiftT_sub_unitTranspose_le_of_plaqBoundHS N h
+  refine ⟨min c c', K, lt_min hc hc', hK, ?_⟩
+  intro m k j hj hn U S r hr hU hP V hV μ y hy g M hM hgV hgM
+  have hU' (b) (hb : b ∈ bondsIn (siteBox (up h m k j y) (5 * Ln))) :=
+    hU y hy b.1 b.2 (mem_bondsIn.1 hb).1 (mem_bondsIn.1 hb).2
+  have hP₅ : PlaqBoundHS U (siteBox (up h m k j y) (5 * Ln)) (min c c') := hP y hy
+  have hP' {ε : ℝ} (hε : min c c' ≤ ε) : PlaqBoundHS U (siteBox (up h m k j y) (5 * Ln)) ε :=
+    hP₅.mono Set.Subset.rfl hε
+  constructor
+  · have hmem := Hmem hG hj hn y (fun b hb ↦ (hU' b hb).1)
+      (hP' (min_le_left _ _)) (g := g) μ
+    rcases hV with rfl | rfl
+    · exact hmem.1 fun κ b _ ↦ hgV κ b
+    · exact hmem.2 fun κ b _ ↦ hgV κ b
+  · exact Hnear hj hn y hr (fun b hb ↦ (hU' b hb).imp_left (G.unitary _))
+      (hP' (min_le_right _ _)) hM (fun κ x _ ↦ hgM κ x) μ
+
 /-- **The torus lift in Supplement `lem:two-lattice-products`**. Link and plaquette bounds
 within `6L` of each `Ly` for `y ∈ S` suffice for the transpose comparison on `S`, both for
 the real Lie algebra and its complexification. This gives the `IsNearTranspose` hypothesis
@@ -235,27 +271,14 @@ theorem exists_isNearTranspose_straightLiftT_of_plaqBoundHS (G : GaugeGroup N)
       ∀ V : Submodule ℝ Mat, V = G.lieSubmodule (GaugeGroup.lieInput_of_isClosed hGc) ∨
         V = (G.lieCSubmodule (GaugeGroup.lieInput_of_isClosed hGc)).restrictScalars ℝ →
         IsNearTranspose (straightLiftWeight hj) (straightLiftT U hj ⊤) V (fun _ ↦ S) K r := by
-  have hG := GaugeGroup.lieInput_of_isClosed hGc
-  obtain ⟨c, hc, Hmem⟩ := exists_straightLiftT_mem_on_box N h
-  obtain ⟨c', K, hc', hK, Hnear⟩ :=
-    exists_norm_straightLiftT_sub_unitTranspose_le_of_plaqBoundHS N h
-  refine ⟨min c c', K, lt_min hc hc', hK, ?_⟩
-  intro m k j hj hn U S r hr hU hP V hV μ y hy g M hM hgV hgM
-  have hbox : siteBox (up h m k j y) (5 * Ln) ⊆ siteBox (up h m k j y) (6 * Ln) :=
+  obtain ⟨c, K, hc, hK, H⟩ := exists_isNearTranspose_straightLiftT_of_plaqBoundHS_five h G hGc
+  refine ⟨c, K, hc, hK, ?_⟩
+  intro m k j hj hn U S r hr hU hP
+  have hbox (y) : siteBox (up h m k j y) (5 * Ln) ⊆ siteBox (up h m k j y) (6 * Ln) :=
     siteBox_mono _ (by omega)
-  have hU' (b) (hb : b ∈ bondsIn (siteBox (up h m k j y) (5 * Ln))) :=
-    hU y hy b.1 b.2 (hbox (mem_bondsIn.1 hb).1) (hbox (mem_bondsIn.1 hb).2)
-  have hP₆ : PlaqBoundHS U (siteBox (up h m k j y) (6 * Ln)) (min c c') := hP y hy
-  have hP' {ε : ℝ} (hε : min c c' ≤ ε) : PlaqBoundHS U (siteBox (up h m k j y) (5 * Ln)) ε :=
-    hP₆.mono (Finset.coe_subset.2 hbox) hε
-  constructor
-  · have hmem := Hmem hG hj hn y (fun b hb ↦ (hU' b hb).1)
-      (hP' (min_le_left _ _)) (g := g) μ
-    rcases hV with rfl | rfl
-    · exact hmem.1 fun κ b _ ↦ hgV κ b
-    · exact hmem.2 fun κ b _ ↦ hgV κ b
-  · exact Hnear hj hn y hr (fun b hb ↦ (hU' b hb).imp_left (G.unitary _))
-      (hP' (min_le_right _ _)) hM (fun κ x _ ↦ hgM κ x) μ
+  exact H hj hn U S hr
+    (fun y hy ν z hz hz' ↦ hU y hy ν z (hbox y hz) (hbox y hz'))
+    (fun y hy ρ ν z hz ↦ hP y hy ρ ν z (hz.mono (Finset.coe_subset.2 (hbox y))))
 
 /-- The transpose comparison of Supplement `lem:two-lattice-products` with the explicit face
 estimate of `lem:form-lift`(i) within `3L` of the lifted sites of `S`. -/

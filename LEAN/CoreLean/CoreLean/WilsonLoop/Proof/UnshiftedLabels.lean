@@ -210,8 +210,9 @@ and such a term is matched with a term of run A (`TubeSetting.IsShift.exists_are
 Supplement `S-lem:matched-terms` read from run B). -/
 theorem IsShift.exists_agreeShifted_of_mem_labels_succ [ConnectedSpace G.carrier]
     (h : S.IsShift S') (hR : S.IsRunData 𝔇) (hR' : S'.IsRunData 𝔇')
-    (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)
-    (hop' : S'.IsOperationNumbers 𝔇') (hreg' : S'.HasRegularHistories 𝔇')
+    (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)
+    (hop' : S'.IsOperationNumbers 𝔇') (hroom' : S'.IsStageRoomNumbers 𝔇')
+    (hreg' : S'.HasRegularHistories 𝔇')
     (hw : 𝔇.IsShiftWidths 𝔇') (β β' : ℕ → (ℕ → ℝ) → ℝ) {x x' : ℕ → ℝ}
     (hx : S.tube.IsHistory S.K S.k x) (hx' : S'.tube.IsHistory S'.K S'.k x') {n : ℕ}
     (hn : n ≤ S.k) (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -221,12 +222,13 @@ theorem IsShift.exists_agreeShifted_of_mem_labels_succ [ConnectedSpace G.carrier
       ((Nat.succ_le_succ hn).trans_eq h.k_eq.symm)).labels)
     (hZ : ℓ'.Z 1 = ∅) (hrel : ∀ r ∈ ℓ'.relics, 2 ≤ (𝔇'.op r.1).oldOrder r.1) :
     ∃ ℓ ∈ (S.historyDensity 𝔇 β x n hn).labels, ℓ.AgreeShifted ℓ' := by
-  rcases S'.exists_isTrivialAtFirstStep_of_mem_labels hR' hop' hreg' β' hx' _ hnum' hℓ' hZ hrel
+  rcases S'.exists_isTrivialAtFirstStep_of_mem_labels hR' hop' hroom' hreg' β' hx' _ hnum' hℓ' hZ
+    hrel
     with hℓ' | ⟨t', rfl, ht'⟩
   · refine ⟨Label.top _ n hn, Or.inl (Label.noLargeFields_iff_eq_top.2 rfl), ?_⟩
     rw [Label.noLargeFields_iff_eq_top.1 hℓ']
     exact Label.agreeShifted_top
-  · obtain ⟨t, ht⟩ := h.exists_areMatched_of_succ hR hR' hop hreg hw β β' hx hn hnum t' ht'
+  · obtain ⟨t, ht⟩ := h.exists_areMatched_of_succ hR hR' hop hroom hreg hw β β' hx hn hnum t' ht'
     exact ⟨_, Or.inr ⟨t, rfl⟩, ht.agreeShifted⟩
 
 /-- **The labels of run B without large fields at the scale `N + 1` are shifts of labels of run A**
@@ -238,7 +240,9 @@ at the extra step (`Label.Z_mono`), and its relic regions are of the scales `> N
 (`TubeSetting.IsShift.exists_agreeShifted_of_mem_labels_succ`). -/
 theorem IsShift.exists_agreeShifted_of_Z_eq_empty [ConnectedSpace G.carrier] (h : S.IsShift S')
     (hR : S.IsRunData 𝔇) (hR' : S'.IsRunData 𝔇') (hop : S.IsOperationNumbers 𝔇)
+    (hroom : S.IsStageRoomNumbers 𝔇)
     (hreg : S.HasRegularHistories 𝔇) (hop' : S'.IsOperationNumbers 𝔇')
+    (hroom' : S'.IsStageRoomNumbers 𝔇')
     (hreg' : S'.HasRegularHistories 𝔇') (hw : 𝔇.IsShiftWidths 𝔇') (β β' : ℕ → (ℕ → ℝ) → ℝ)
     {x x' : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) (hx' : S'.tube.IsHistory S'.K S'.k x')
     {n : ℕ} (hn : n ≤ S.k) (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -248,7 +252,8 @@ theorem IsShift.exists_agreeShifted_of_Z_eq_empty [ConnectedSpace G.carrier] (h 
       ((Nat.succ_le_succ hn).trans_eq h.k_eq.symm)).labels)
     (hZ : ℓ'.Z (𝔇'.maxDepth (n + 1) + 1) = ∅) :
     ∃ ℓ ∈ (S.historyDensity 𝔇 β x n hn).labels, ℓ.AgreeShifted ℓ' := by
-  refine h.exists_agreeShifted_of_mem_labels_succ hR hR' hop hreg hop' hreg' hw β β' hx hx' hn hnum
+  refine h.exists_agreeShifted_of_mem_labels_succ hR hR' hop hroom hreg hop' hroom' hreg' hw β β' hx
+    hx' hn hnum
     hnum' hℓ'
     (Finset.subset_empty.1 ((ℓ'.Z_mono (Nat.le_add_left 1 _)).trans hZ.subset)) fun r hr ↦ ?_
   have hlt := ℓ'.lt_of_mem_relics_of_Z_eq_empty hZ hr
@@ -365,8 +370,10 @@ theorem hasUnshiftedLabels [ConnectedSpace G.carrier] (w : P.WLConstruction T) (
   intro ℓ' hZ
   obtain ⟨ℓ, hℓ, hagree⟩ := hS.exists_agreeShifted_of_Z_eq_empty (w.runFamily.isRunData SA)
     (w.runFamily.isRunData SB) (isOperationNumbers_levelTubeSetting _ hmq)
+    (w.isWLConstruction.isWLRun.isStageRoomNumbers _)
     (w.isWLConstruction.isWLRun.hasRegularHistories SA)
-    (isOperationNumbers_levelTubeSetting _ hmq) (w.isWLConstruction.isWLRun.hasRegularHistories SB)
+    (isOperationNumbers_levelTubeSetting _ hmq) (w.isWLConstruction.isWLRun.isStageRoomNumbers _)
+    (w.isWLConstruction.isWLRun.hasRegularHistories SB)
     (w.isWLConstruction.isWLRun.isShiftWidths hS hrare) (w.flowCoeff hg hle K)
     (w.flowCoeff hg hle (K + 1)) (isHistory_levelTubeSetting _) (isHistory_levelTubeSetting _)
     le_rfl (isStepNumbers_levelTubeSetting _) (fun j hj ↦ isStepNumbers_levelTubeSetting _ j

@@ -22,6 +22,8 @@ import CoreLean.WilsonLoop.Core.SmallOnTransports
 * `cubeShift_regB_subset`, `cubeShift_regB_subset_tcube`: the blocks over run A's Dirichlet domain
   lie in the domain of run B and in its region of smallness.
 * `exists_isUnit_scalar_of_onLocalCubes`: the scalar operators of both runs are invertible.
+* `exists_trans_mem_of_onLocalCubes`: the one-step transports over the blocks of run A's Dirichlet
+  domain have values in the gauge group.
 * `exists_scalarGalerkinEstimates_of_onLocalCubes`: on local cubes, the two propagator estimates
   imply all hypotheses of the scalar Galerkin estimate.
 
@@ -240,7 +242,7 @@ theorem exists_isUnit_scalar_of_onLocalCubes (hG : G.LieInput) (L : ℕ) (hL : 2
 
 /-- The one-step transports over the blocks of run A's Dirichlet domain have values in `G` on the
 local cubes of Supplement `prop:data-operators`(i) (Core `prop:relative-average`). -/
-private theorem exists_trans_mem_of_onLocalCubes [CompactSpace G.carrier] (hG : G.LieInput)
+theorem exists_trans_mem_of_onLocalCubes [CompactSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ α : ℝ, 0 < α ∧ ∀ (m₀ e₀ d₀ : ℕ) (δ₀ : ℝ),
       OnLocalCubes G L m₀ e₀ d₀ α δ₀ fun {T} _ t U _ ↦

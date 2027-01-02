@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 public import CoreLean.WilsonLoop.Proof.RunOpenClasses
 import CoreLean.WilsonLoop.Proof.CoverFrames
+import CoreLean.WilsonLoop.Proof.FrameChainSetting
 
 /-!
 # The cell identity for the second family of the history runs on the covers
@@ -129,9 +130,8 @@ theorem cellIdentity_infiniteVolume_second
   have hΦ : StepFrame.CoverFrames (C := S.cubeSystem) (fun m ↦ (Rs m).Φ) P₀ βd Br mc α₀ α₁ κ :=
     .ofStepWorlds h𝒲 hP₀ hd hP hn href
   obtain ⟨𝒲⟩ := h𝒲 0
-  have : ConnectedSpace G.carrier := isConnected_iff_connectedSpace.1 𝒲.connected
-  have hL : 49 ≤ S.cubeSystem.L := 𝒲.L49.trans_eq 𝒲.L_eq.symm
-  refine hΦ.cellIdentity_infiniteVolume_of_familiesAgree (E₀ := E₀) 𝒲.simple hL hj
+  have : ConnectedSpace G.carrier := 𝒲.connectedSpace
+  refine hΦ.cellIdentity_infiniteVolume_of_familiesAgree (E₀ := E₀) 𝒲.simple 𝒲.fortyNine_le_L hj
     (fun m ↦ ((Rs m).density n hnk).rTerms)
     (fun m ↦ ((Rs m).density n hnk).density.couplings) hjn
     (fun m ↦ ((Rs m).agree_of_steps (Rs (m + 1)) hnk (hm m) (hop m)).1)

@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.SummationNumbers
 public import CoreLean.WilsonLoop.Core.TwoRunAverages
 public import CoreLean.WilsonLoop.Core.TwoRunSequence
 import CoreLean.WilsonLoop.Core.GridCentresTorus
+import CoreLean.WilsonLoop.Core.LocalShiftUniv
 import CoreLean.WilsonLoop.Core.ScalarDefect
 
 /-!

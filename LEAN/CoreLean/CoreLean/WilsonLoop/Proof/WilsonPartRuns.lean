@@ -132,7 +132,8 @@ namespace PreCouplingConstants
 `exists_eventually_exists_isWLRun_hasChainRealTerms`, for numbers of the chain with a smaller bound
 `c₀` of `B₃a^v_1` and a larger factor `A`, which depend on `G`, `r_G` and `L` as well.  There is no
 hypothesis on the fields but that the integrand of the term `τ_{t,𝒳}` does not vanish. -/
-theorem exists_eventually_exists_isWLRun_hasWilsonPartTerms [ConnectedSpace G.carrier] {r : ℝ}
+theorem exists_eventually_exists_isWLRun_hasWilsonPartTerms [ConnectedSpace G.carrier]
+    [Nontrivial (GaugeGroup.LieSpace G.lieInput_of_compactSpace)] {r : ℝ}
     (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c₀ A : ℝ, 0 < c₀ ∧ 1 ≤ A ∧ ∀ {c₀' A₁ : ℝ}, c₀' ≤ c₀ → A ≤ A₁ →
       ∀ (P : ZeroCouplingSetting G L), P.r = r →
@@ -144,6 +145,7 @@ theorem exists_eventually_exists_isWLRun_hasWilsonPartTerms [ConnectedSpace G.ca
       P.K.HasBoxDensityThresholds P.isLogRadius G.lieInput_of_compactSpace eMc →
       (∀ b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc,
         P.K.HasOperationTestsThresholds P.isLogRadius G.lieInput_of_compactSpace eMc b.c₉) →
+      P.K.HasStageRoomThresholds P.isLogRadius G.lieInput_of_compactSpace eMc →
       ∀ {Cu a₂ : ℝ}, 0 < a₂ →
       P.K.IsCutConstant P.isLogRadius G.lieInput_of_compactSpace Cu a₂ eMc →
       ∀ b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc,
@@ -175,12 +177,12 @@ theorem exists_eventually_exists_isWLRun_hasWilsonPartTerms [ConnectedSpace G.ca
   obtain ⟨c₂, A₂, hc₂, hA₂, Hwilson⟩ :=
     ParameterConstants.TubeSetting.exists_hasWilsonPartTerms (G := G) hr L
   refine ⟨min c₁ c₂, max A₁ A₂, lt_min hc₁ hc₂, le_max_of_le_left hA₁, ?_⟩
-  intro c₀ A hc₀ hA P hP PN Kd Kc c a hN hCd eMc hH hbox htest Cu a₂ ha₂ hCu b
+  intro c₀ A hc₀ hA P hP PN Kd Kc c a hN hCd eMc hH hbox htest hroom Cu a₂ ha₂ hCu b
   have hA₂' : 0 ≤ A₂ := zero_le_one.trans hA₂
   have hA₂'' := (le_max_right A₁ A₂).trans hA
   obtain ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, C₁, hC₁, aCirc, haC, Mmin, H⟩ :=
     Hreal (hc₀.trans (min_le_left _ _)) ((le_max_left _ _).trans hA) P hP hN hCd hH hbox htest
-      ha₂ hCu b
+      hroom ha₂ hCu b
   refine ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, C₁, hC₁, aCirc, haC, Mmin, fun Q hQ ↦
     ⟨(H Q hQ).1, fun C hC hp hκ aStar hM ha ha' ↦ ?_⟩⟩
   filter_upwards [(H Q hQ).2 C hC hp hκ aStar hM ha ha'] with γ h hγ T R

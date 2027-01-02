@@ -16,6 +16,8 @@ the field `𝓗^A` is at most `C (‖𝔟‖_{∞,(-1)} + γ)`, as in run B.
 
 * `TwoRunStep.IsParameter.fine_mem_region_of_dist`: the margin of `Y(σ)` around the enlargement of
   `Z(σ)`.
+* `TwoRunStep.exists_sourceNorm_sourceMap_le_on` bounds the source map of run A on any region whose
+  `5a_n`-neighbourhood in run B lies in `Y`, for small `α`.
 * `TwoRunStep.exists_sourceNorm_sourceMap_le_of_α_le` bounds the source map of run A for small
   `α`, uniformly in the source of run B.
 * `TwoRunStep.exists_normA_force_le`: the bound of the source term of run A.
@@ -108,6 +110,38 @@ end Margin
 /-! ### The source and the source term of run A -/
 
 variable (hG ν) in
+/-- **The source of run A on a region** (Supplement `eq:divergence-source-map`): for `α ≤ c`, the
+norm of `Π𝔰` on `Y_A` is at most `C` times that of `𝔰` on `Y_B ⊆ Y`, if `Y_B` contains the sites of
+run B within `5a_n` of the sites of run A in `Y_A`. The exponents are `β` of run A and `β₀` of
+run B. -/
+theorem exists_sourceNorm_sourceMap_le_on :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+      ∀ (𝔰 : Form2 N (SequenceAverages.N0 T.shift.fine) ×
+          Form0 N (SequenceAverages.N0 T.shift.fine) × Form1 N (SequenceAverages.N0 T.shift.fine))
+        (YA YB : Set (Tor (ellT T.A.L T.A.mT))), YB ⊆ T.Y →
+        (∀ x z, T.A.ef x ∈ YA → dist (T.shift.fine.ef z) (T.A.ef x) ≤ 5 * T.spacing →
+          T.shift.fine.ef z ∈ YB) →
+      retainedTripleSetSourceNorm (S := T.A) YA T.quadA.U (fun _ ↦ 1) ν.β
+          (T.shift.sourceMap T.quadB.U 𝔰) ≤
+        C * retainedTripleSetSourceNorm (S := T.shift.fine) YB T.quadB.U (fun _ ↦ 1) ν.β₀ 𝔰 := by
+  obtain ⟨c, hc, C, hC, H⟩ := IsLocalShift.exists_sourceNorm_sourceMap_le N ν.L
+  refine ⟨c, hc, C, hC, fun T hT 𝔰 YA YB hY h ↦ ?_⟩
+  -- the norms read the sites of the two lattices only
+  set YA' : Set (Tor (ellT T.A.L T.A.mT)) := T.A.ef '' (T.A.ef ⁻¹' YA)
+  set YB' : Set (Tor (ellT T.A.L T.A.mT)) := {z | ∃ x ∈ YA', dist z x ≤ 5 * T.spacing}
+  have hB (z : Site (SequenceAverages.N0 T.shift.fine)) (hz : T.shift.fine.ef z ∈ YB') :
+      T.shift.fine.ef z ∈ YB := by
+    obtain ⟨_, ⟨x, hx, rfl⟩, hd⟩ := hz
+    exact h x z hx hd
+  have key := H T.shift T.L_eq T.E_eq T.n T.n_le (T.Ω_eq _ le_rfl) T.Ω_succ_eq T.quadB.U
+    T.gauge.gauge YA' YB' (fun x hx z hz ↦ ⟨x, hx, hz⟩) T.α T.α_nonneg
+    hT (T.curvature.mono (fun z hz ↦ hY (hB z hz)) le_rfl)
+    ν.β ν.β₀ ν.β_lt_β₀.le ν.β₀_lt_one.le 𝔰
+  refine (retainedTripleSetSourceNorm_mono (S := T.A) (Y₂ := YA') (fun x hx ↦ ⟨x, hx, rfl⟩) _
+    (fun _ ↦ zero_le_one) _ _).trans (key.trans (mul_le_mul_of_nonneg_left ?_ hC))
+  exact retainedTripleSetSourceNorm_mono (S := T.shift.fine) hB _ (fun _ ↦ zero_le_one) _ _
+
+variable (hG ν) in
 /-- **The source of run A** (Supplement `prop:two-run-parameter-fields`,
 `eq:divergence-source-map`): for `α ≤ c`, the norm of `Π𝔰` on the enlargement of `Z(σ)` is at
 most `C` times that of `𝔰` on `Y(σ)`, at the exponents `β` of run A and `β₀` of run B. -/
@@ -121,23 +155,9 @@ theorem exists_sourceNorm_sourceMap_le_of_α_le :
           T.quadA.U (fun _ ↦ 1) ν.β (T.shift.sourceMap T.quadB.U 𝔰) ≤
         C * retainedTripleSetSourceNorm (S := T.shift.fine)
           (ParameterFamilies.region T.A T.m T.n Yc σ) T.quadB.U (fun _ ↦ 1) ν.β₀ 𝔰 := by
-  obtain ⟨c, hc, C, hC, H⟩ := IsLocalShift.exists_sourceNorm_sourceMap_le N ν.L
-  refine ⟨c, hc, C, hC, fun T hT 𝔰 Yc σ s hs ↦ ?_⟩
-  -- the norms read the sites of the two lattices only
-  set YA : Set (Tor (ellT T.A.L T.A.mT)) :=
-    T.A.ef '' (T.A.ef ⁻¹' retainedTripleSetEnlargement (S := T.A) (T.zA Yc σ)) with hYA
-  set YB : Set (Tor (ellT T.A.L T.A.mT)) := {z | ∃ x ∈ YA, dist z x ≤ 5 * T.spacing} with hYB
-  have hB (z : Site (SequenceAverages.N0 T.shift.fine)) (hz : T.shift.fine.ef z ∈ YB) :
-      T.shift.fine.ef z ∈ ParameterFamilies.region T.A T.m T.n Yc σ := by
-    obtain ⟨_, ⟨x, hx, rfl⟩, h⟩ := hz
-    exact hs.fine_mem_region_of_dist hx h
-  have key := H T.shift T.L_eq T.E_eq T.n T.n_le (T.Ω_eq _ le_rfl) T.Ω_succ_eq T.quadB.U
-    T.gauge.gauge YA YB (fun x hx z hz ↦ ⟨x, hx, hz⟩) T.α T.α_nonneg
-    hT (T.curvature.mono (fun z hz ↦ hs.region_subset (hB z hz)) le_rfl)
-    ν.β ν.β₀ ν.β_lt_β₀.le ν.β₀_lt_one.le 𝔰
-  refine (retainedTripleSetSourceNorm_mono (S := T.A) (Y₂ := YA) (fun x hx ↦ ⟨x, hx, rfl⟩) _
-    (fun _ ↦ zero_le_one) _ _).trans (key.trans (mul_le_mul_of_nonneg_left ?_ hC))
-  exact retainedTripleSetSourceNorm_mono (S := T.shift.fine) hB _ (fun _ ↦ zero_le_one) _ _
+  obtain ⟨c, hc, C, hC, H⟩ := exists_sourceNorm_sourceMap_le_on hG ν
+  exact ⟨c, hc, C, hC, fun T hT 𝔰 _ _ _ hs ↦ H T hT 𝔰 _ _ (fun _ hz ↦ hs.region_subset hz)
+    fun _ _ hx hz ↦ hs.fine_mem_region_of_dist hx hz⟩
 
 variable (hG ν) in
 /-- **The source of run A** (Supplement `prop:two-run-parameter-fields`,

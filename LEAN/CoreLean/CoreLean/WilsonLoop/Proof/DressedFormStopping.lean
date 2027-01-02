@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.BoundLoopForm
 public import CoreLean.WilsonLoop.Proof.DressedAtStoppingConstants
 public import CoreLean.WilsonLoop.Proof.InsertionTotalRate
 public import CoreLean.WilsonLoop.Proof.LargeFieldTermBound
@@ -35,6 +36,8 @@ They serve the carried loops of the terms of the run (`Proof/TrivialTermBounds.l
   `ZeroCouplingSetting.WLConstruction.HasCrossRatesAtStopping.exists_norm_familySum_le`,
   `ZeroCouplingSetting.WLConstruction.HasCrossRatesAtStopping.exists_norm_value_le`: the three
   bounds.
+* `ZeroCouplingSetting.WLConstruction.HasCrossRatesAtStopping.exists_norm_le_of_isBoundFormOf`:
+  the last bound for forms whose groups may be bound to relic regions (`sec:old-regions`).
 
 ## References
 
@@ -121,6 +124,53 @@ theorem HasCrossRatesAtStopping.exists_norm_familySum_le (h : w.HasCrossRatesAtS
     (hz.trans (congrArg (K - ·) hidx.symm)) hℓ
     (w.stoppingChainRunSetting hg hle hK.le hmq).isHistory hF
 
+/-- **[WL] `eq:insertion-total` at the stopping step for the ordinary insertion bounds**: for
+constants `c(t)` of the class which are nondecreasing in `t` and have the conditions of
+`lem:cross-total` there is `B ≥ 0` such that at every level `q ≥ q_♯(c_𝒞, ḡ)` and every `K > j_q`,
+at every field of the support of every term of the step `K'`, the right sides of
+`eq:insertion-bound` with the constants of `ℓ₀` and of `eq:cross-bound` add up to at most
+`F_I(c(c_𝒞)) B ḡ² (1 + log ḡ⁻²)^{m'} P_q(𝒞)`. No form enters. -/
+theorem HasCrossRatesAtStopping.exists_sum_ordinaryInsertionBound_le
+    (h : w.HasCrossRatesAtStopping c) (hPC : w.PC.toConstructionExponents.IsStageZero)
+    (hΛ : 0 < Λstar) (hmono : MonotoneOn c (Ici 0)) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ {g : ℝ} (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) {mT q K : ℕ}
+      (hmq : 1 ≤ mT + q) (hK : w.rg.stoppingIndex g q < K) (E : Ensemble (2 * L ^ (mT + q)) G),
+      w.rg.constants.qsharp E.repConst g ≤ q →
+      ∀ z : (w.stoppingChainRunSetting hg hle hK.le hmq).TermField,
+        z.n = K - w.rg.stoppingIndex g q →
+        ∑ 𝔫 ∈ loopTraversals ((w.stoppingTubeSetting hg hle mT q K hK.le).loopPath
+              (sub_level_le_stoppingTubeSetting hg hle hmq hK.le)
+              (w.stoppingEnsemble hg hle hK.le E))
+            ((w.stoppingTubeSetting hg hle mT q K hK.le).cubeSystem.L ^ z.n),
+            ordinaryInsertionBound (c E.repConst).toDressedLoopConstants
+              ((w.stoppingTubeSetting hg hle mT q K hK.le).runBounds (c E.repConst)
+                (w.rg.invSq K g) (w.stoppingEnsemble hg hle hK.le E) z.n) z.term.label
+              ((w.stoppingTubeSetting hg hle mT q K hK.le).loopPath
+                (sub_level_le_stoppingTubeSetting hg hle hmq hK.le)
+                (w.stoppingEnsemble hg hle hK.le E)) (z.term.backgroundField z.y) 𝔫 +
+          ∑ j ∈ Finset.Icc 1 z.n,
+            ((w.stoppingTubeSetting hg hle mT q K hK.le).runBounds (c E.repConst)
+              (w.rg.invSq K g) (w.stoppingEnsemble hg hle hK.le E) z.n).crossGrowth j *
+            ((w.stoppingTubeSetting hg hle mT q K hK.le).runBounds (c E.repConst)
+              (w.rg.invSq K g) (w.stoppingEnsemble hg hle hK.le E) z.n).crossBound j ≤
+        (c E.repConst).insertionFactor * (B * logPowerRate 2 w.PC.insertionExponent g) *
+          E.perimeterSum := by
+  obtain ⟨B, hB, hBI⟩ :=
+    ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le hPC hΛ (c 0)
+      P w.eMc w.O w.Hc
+  refine ⟨B, hB, fun {g} hg hle {mT q K} hmq hK E hq z hz ↦ ?_⟩
+  have hidx := stoppingIndex_stoppingTubeSetting (hg := hg) (hle := hle) (mT := mT) hK.le
+  have hEP : (w.stoppingEnsemble hg hle hK.le E).perimeterSum = E.perimeterSum :=
+    E.perimeterSum_cast _
+  rw [logPowerRate_eq 2 _ hg (ConstructionConstants.lt_one (w.le_γ₀ hle)).le, ← hEP]
+  exact hBI (c E.repConst) (hmono self_mem_Ici E.repConst_nonneg E.repConst_nonneg)
+    (w.stoppingChainRunSetting hg hle hK.le hmq) (q := q)
+    (hidx.trans_lt hK) (hidx.symm ▸ h.one_le_νx hg hle hK E.repConst_nonneg hq)
+    (hidx.symm ▸ h.one_le_ν hg hle hK E.repConst_nonneg hq) z
+    (hz.trans (congrArg (K - ·) hidx.symm))
+    (w.stoppingChainRunSetting hg hle hK.le hmq).isHistory
+    (sub_level_le_stoppingTubeSetting hg hle hmq hK.le)
+
 /-- **[WL] `lem:term-bound` for the value of a form on any term of the stopping step**
 (`eq:term-bound`, with `eq:carry-product` and `eq:attached-condition`): for constants `c(t)` of the
 class which are nondecreasing in `t`, have the conditions of `lem:cross-total` and satisfy
@@ -152,27 +202,52 @@ theorem HasCrossRatesAtStopping.exists_norm_value_le (h : w.HasCrossRatesAtStopp
             (c E.repConst).insertionFactor * (B * logPowerRate 2 w.PC.insertionExponent g) *
               E.perimeterSum) *
           Real.exp (((c 0).Cfam + 1) * z.term.label.historyVolume univ)) := by
-  obtain ⟨B, hB, hBI⟩ :=
-    ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le hPC hΛ (c 0)
-      P w.eMc w.O w.Hc
+  obtain ⟨B, hB, hBI⟩ := h.exists_sum_ordinaryInsertionBound_le hPC hΛ hmono
   refine ⟨B, hB, fun {g} hg hle {mT q K} hmq hK E hq z hz d π F a hG κ₀ hF ↦ ?_⟩
-  have hidx := stoppingIndex_stoppingTubeSetting (hg := hg) (hle := hle) (mT := mT) hK.le
-  have hEP : (w.stoppingEnsemble hg hle hK.le E).perimeterSum = E.perimeterSum :=
-    E.perimeterSum_cast _
   have hc : c 0 ≤ c E.repConst := hmono self_mem_Ici E.repConst_nonneg E.repConst_nonneg
-  have hCfam : (c 0).Cfam = (c E.repConst).Cfam :=
-    congrArg DressedLoopConstants.Cfam hc.toDressedLoopConstants_eq
-  have hR := (hF.summable_and_tsum_regular_le_ordinary hΛ z.integrand_ne_zero).2.trans
-    (hBI (c E.repConst) hc (w.stoppingChainRunSetting hg hle hK.le hmq) (q := q)
-      (hidx.trans_lt hK) (hidx.symm ▸ h.one_le_νx hg hle hK E.repConst_nonneg hq)
-      (hidx.symm ▸ h.one_le_ν hg hle hK E.repConst_nonneg hq) z
-      (hz.trans (congrArg (K - ·) hidx.symm))
-      (w.stoppingChainRunSetting hg hle hK.le hmq).isHistory
-      (sub_level_le_stoppingTubeSetting hg hle hmq hK.le))
-  rw [logPowerRate_eq 2 _ hg (ConstructionConstants.lt_one (w.le_γ₀ hle)).le, ← hEP, hCfam,
-    ← mul_assoc]
-  exact hF.norm_value_le_of_tsum_regularWeight_le z.integrand_ne_zero κ₀ hR zero_le_one
-    (hz ▸ hA hg hle hK E.repConst_nonneg hq)
+  rw [congrArg DressedLoopConstants.Cfam hc.toDressedLoopConstants_eq, ← mul_assoc]
+  exact hF.norm_value_le_of_tsum_regularWeight_le z.integrand_ne_zero κ₀
+    ((hF.summable_and_tsum_regular_le_ordinary hΛ z.integrand_ne_zero).2.trans
+      (hBI hg hle hmq hK E hq z hz)) zero_le_one (hz ▸ hA hg hle hK E.repConst_nonneg hq)
+
+/-- **[WL] `lem:term-bound` at the stopping step for a function with a form whose groups may be
+bound to relic regions** (`sec:old-regions`), with the constants of `exists_norm_value_le`. The
+form is on the term with any recorded outer fields `A`, and reads the values of any measurable
+map `pend`. Only the core of the class at the pending values of the given field is used. -/
+theorem HasCrossRatesAtStopping.exists_norm_le_of_isBoundFormOf (h : w.HasCrossRatesAtStopping c)
+    (hA : w.AttachedConditionAtStopping c) (hPC : w.PC.toConstructionExponents.IsStageZero)
+    (hΛ : 0 < Λstar) (hmono : MonotoneOn c (Ici 0)) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ {g : ℝ} (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) {mT q K : ℕ}
+      (hmq : 1 ≤ mT + q) (hK : w.rg.stoppingIndex g q < K) (E : Ensemble (2 * L ^ (mT + q)) G),
+      w.rg.constants.qsharp E.repConst g ≤ q →
+      ∀ z : (w.stoppingChainRunSetting hg hle hK.le hmq).TermField,
+        z.n = K - w.rg.stoppingIndex g q →
+      ∀ {R : Type*} [MeasurableSpace R] [MeasurableSingletonClass
+          (RelicRegion (w.stoppingChainRunSetting hg hle hK.le hmq).setting.cubeSystem → R)]
+        {A hA'} {d : Fin (w.stoppingEnsemble hg hle hK.le E).loops.length → ℕ}
+        {π : ∀ i, UnitaryRep G (d i)}
+        {F : BoundLoopForm (z.term.withFluct A hA')
+          ((w.stoppingTubeSetting hg hle mT q K hK.le).loopPath
+          (sub_level_le_stoppingTubeSetting hg hle hmq hK.le) (w.stoppingEnsemble hg hle hK.le E))
+          (d := d) R}
+        {pend hp} {a : ℂ} {hG : G.LieInput} {κ₀ : ℂ} {W : z.term.Field → ℂ},
+        F.IsBoundFormOf π pend hp (c E.repConst).toDressedLoopConstants
+          ((w.stoppingTubeSetting hg hle mT q K hK.le).runBounds (c E.repConst) (w.rg.invSq K g)
+            (w.stoppingEnsemble hg hle hK.le E)) a hG κ₀ W →
+        ‖W z.y‖ ≤ ‖κ₀‖ * (Real.exp
+          (((w.stoppingTubeSetting hg hle mT q K hK.le).runBounds (c E.repConst) (w.rg.invSq K g)
+            (w.stoppingEnsemble hg hle hK.le E) z.n).constBound +
+            (c E.repConst).insertionFactor * (B * logPowerRate 2 w.PC.insertionExponent g) *
+              E.perimeterSum) *
+          Real.exp (((c 0).Cfam + 1) * z.term.label.historyVolume univ)) := by
+  obtain ⟨B, hB, hBI⟩ := h.exists_sum_ordinaryInsertionBound_le hPC hΛ hmono
+  refine ⟨B, hB, fun {g} hg hle {mT q K} hmq hK E hq z hz ↦ ?_⟩
+  intro R _ _ A hA' d π F pend hp a hG κ₀ W hF
+  have hc : c 0 ≤ c E.repConst := hmono self_mem_Ici E.repConst_nonneg E.repConst_nonneg
+  rw [congrArg DressedLoopConstants.Cfam hc.toDressedLoopConstants_eq, ← mul_assoc]
+  exact hF.norm_le (x := z.y) (hz ▸ hA hg hle hK E.repConst_nonneg hq) z.integrand_ne_zero
+    ((hF.isBoundDressed.summable_and_tsum_regular_le_ordinary hΛ (x := z.y)
+      z.integrand_ne_zero).2.trans (hBI hg hle hmq hK E hq z hz))
 
 /-! ### The quantities of the stopping step -/
 

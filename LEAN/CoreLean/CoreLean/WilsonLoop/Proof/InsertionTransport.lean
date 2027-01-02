@@ -27,8 +27,9 @@ is counted once.
   the intervals of `W`, the first factor of `eq:group-product`.
 * `InsertionGroup.norm_tprod_transportC_intervals_le_of_intervalMovesLE`: the case of all the
   intervals of `W` with a common bound on the moves.
-* `StepGroup.prodSize_transport_le`: the bound of `cor:production-bound` for one group, the
-  subtracted tensor being that of the transports along its intervals.
+* `StepGroup.prodSize_transport_le_of_intervalMovesLE`: the bound of
+  `cor:production-bound` for one group, the subtracted tensor being that of the transports along
+  its intervals, with a common bound on the moves there.
 
 ## Implementation notes
 
@@ -187,8 +188,36 @@ end InsertionGroup
 /-- **The production bound of one group with the transports along its intervals** ([WL]
 `cor:production-bound`, `S_𝒢 ≤ 3 e^{ν σ(𝒢)} P(𝒢)`): `StepGroup.prodSize_le_of_groupProduct` at the
 rate `τ = a r`, where the subtracted tensor at a point `x` is that of the transports of the
-configuration `e^{iB¹(x)} ⋯ e^{iBᵐ(x)} U(x)`. The insertion `Y` before the subtraction is bounded
-by hypothesis (`eq:group-sup`). -/
+configuration `e^{iB¹(x)} ⋯ e^{iBᵐ(x)} U(x)`.
+
+Two bounds are assumed here at every point of `D`: the one of the insertion `Y` before the
+subtraction (`hY`, expected from `eq:group-sup`), and the one of the moves on the bonds of the
+intervals, with values in `𝔤^c` there (`hm`, expected from `def:dressed-loop`(iii)). Nothing is
+asked of the moves on other bonds. The subtracted number `z` is zero or is bounded by the norm of
+`Y` at a point of `D`, as is the flat value of a split insertion. -/
+theorem StepGroup.prodSize_transport_le_of_intervalMovesLE {C : CubeSystem} {κ : Type*}
+    [DecidableEq κ] [Fintype κ] {γ : κ → List (Bond C.size)} {k : ℕ} {hk : k + 1 ≤ C.k} {N : ℕ}
+    {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ} {F : DressedLoopForm t γ (d := d)}
+    {P : Finset (Finset (C.pi (k + 1) hk).Idx)} (g : StepGroup hk F P)
+    (π : ∀ i, UnitaryRep G (d i)) (hG : G.LieInput) {X : Type*} {D : Set X}
+    {Y : X → ⨂[ℂ] I : g.toInsertionGroup.intervals, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ}
+    (U : X → GField G C.size) (Bs : X → List (Form1 N C.size))
+    {z : ℂ} {a r ν f : ℝ} {p : ℝ≥0∞} (ha : 0 ≤ a) (hr : 0 ≤ r)
+    (hπ : ∀ i, 2 * (π i).repConst ≤ a) (hν : 0 ≤ ν) (har : a * r ≤ ν / C.M) (hf : 0 ≤ f)
+    (hfp : ENNReal.ofReal f = g.groupProduct (a * r) p)
+    (hY : ∀ x ∈ D, ‖Y x‖ₑ ≤ g.groupProduct (a * r) p)
+    (hm : ∀ x ∈ D, g.toInsertionGroup.IntervalMovesLE G (Bs x) (r / C.L ^ (k + 1)))
+    (hz : z = 0 ∨ ∃ x ∈ D, ‖z‖ ≤ ‖Y x‖) :
+    (⨆ x ∈ D, ‖Y x - z • ⨂ₜ[ℂ] I : g.toInsertionGroup.intervals,
+        (π I.1.1).transportC hG (U x) (Bs x) (CyclicArc.elems (γ I.1.1) I.1.2)‖ₑ) + ‖z‖ₑ ≤
+      ENNReal.ofReal (3 * Real.exp (ν * g.toInsertionGroup.size C.M) * f) :=
+  g.prodSize_le_of_groupProduct hν har hf hfp hY
+    (fun x hx ↦ g.toInsertionGroup.norm_tprod_transportC_intervals_le_of_intervalMovesLE
+      hk π hG (U x) (Bs x) ha hr hπ (hm x hx)) hz
+
+/-- The production bound of [WL] `cor:production-bound` with Lie algebra membership and the sum of
+norms given separately: `StepGroup.prodSize_transport_le_of_intervalMovesLE` for moves given by
+these two conditions. -/
 theorem StepGroup.prodSize_transport_le {C : CubeSystem} {κ : Type*} [DecidableEq κ] [Fintype κ]
     {γ : κ → List (Bond C.size)} {k : ℕ} {hk : k + 1 ≤ C.k} {N : ℕ} {G : GaugeGroup N}
     {t : CoreTerm C G k} {d : κ → ℕ} {F : DressedLoopForm t γ (d := d)}
@@ -209,8 +238,7 @@ theorem StepGroup.prodSize_transport_le {C : CubeSystem} {κ : Type*} [Decidable
     (⨆ x ∈ D, ‖Y x - z • ⨂ₜ[ℂ] I : g.toInsertionGroup.intervals,
         (π I.1.1).transportC hG (U x) (Bs x) (CyclicArc.elems (γ I.1.1) I.1.2)‖ₑ) + ‖z‖ₑ ≤
       ENNReal.ofReal (3 * Real.exp (ν * g.toInsertionGroup.size C.M) * f) :=
-  g.prodSize_le_of_groupProduct hν har hf hfp hY
-    (fun x hx ↦ g.toInsertionGroup.norm_tprod_transportC_intervals_le_of_intervalMovesLE
-      hk π hG (U x) (Bs x) ha hr hπ fun I hI b h ↦ ⟨hBs x hx I hI b h, hb x hx I hI b h⟩) hz
+  g.prodSize_transport_le_of_intervalMovesLE π hG U Bs ha hr hπ hν har hf hfp hY
+    (fun x hx I hI b h ↦ ⟨hBs x hx I hI b h, hb x hx I hI b h⟩) hz
 
 end CoreLean.WilsonLoop

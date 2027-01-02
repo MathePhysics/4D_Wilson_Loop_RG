@@ -53,9 +53,9 @@ theorem runWithForms_congr :
       𝔇.runWithForms f₀ a n hn = 𝔇.runWithForms f₀ a' n hn
   | 0, _, _ => rfl
   | n + 1, hn, ha => by
-    simp only [runWithForms]
-    rw [runWithForms_congr (Nat.le_of_succ_le hn) fun i hi ↦ ha i (hi.trans n.lt_succ_self),
-      ha n n.lt_succ_self]
+    have ih := runWithForms_congr (Nat.le_of_succ_le hn) fun i hi ↦ ha i (hi.trans n.lt_succ_self)
+    simp only [runWithForms, recordedRun] at ih ⊢
+    rw [ih, ha n n.lt_succ_self]
 
 /-- **The density of the run of the order `n` reads the coefficients `a_0, …, a_{n−1}` only.** -/
 theorem run_congr {n : ℕ} (hn : n ≤ C.k) (ha : ∀ i < n, a i = a' i) :

@@ -4,6 +4,7 @@ public import CoreLean.DivergenceConversion
 public import CoreLean.WilsonLoop.Core.CubeGridDistance
 public import CoreLean.WilsonLoop.Proof.MemberlessPlaces
 public import CoreLean.WilsonLoop.Proof.TouchWidth
+import CoreLean.WilsonLoop.Proof.CubeSystem
 
 /-!
 # The window of a polymer vertex without members — [WL] `lem:cube-set-sizes`(ii)
@@ -183,7 +184,7 @@ theorem polymerCubeSize_le_of_loopArc_eq_none
     (hv : v.components.sup id ⊆ CubeGrid.refine (C.pi k h) (C.pi (k + 1) hk) v.polymer)
     (hl : v.loopArc = none) :
     v.polymerCubeSize Λ ≤ 81 * v.cubeCount + 4 * Λ * v.cubeCount := by
-  have hM : 0 < C.M := pow_pos C.L_pos _
+  have hM := C.M_pos
   have := Fintype.ofFinite κ
   have hMa : C.M + 2 ≤ C.L ^ 2 * C.M := by
     have h16 : 16 ≤ C.L ^ 2 := by nlinarith

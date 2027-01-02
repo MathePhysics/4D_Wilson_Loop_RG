@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Proof.FullyDressedRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.ChainFlatTerm
 public import CoreLean.WilsonLoop.Proof.RunFlatTerm
+import CoreLean.WilsonLoop.Proof.RecoveryChainTori
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 
 /-!
@@ -106,6 +107,17 @@ theorem IsInductiveStepSetting.lt_sub_stoppingIndex {Z : PC.ChainRunSetting G P 
   rw [← Z.setting_K, ← Z.setting_tube]
   exact Nat.lt_of_succ_le (h.trans hZ.k_le)
 
+omit [NeZero L] in
+/-- In the setting of the inductive step the loops lie on the tori of the chain at a level
+([WL] `def:loop-ensemble`), where the step factors are the recovered ones (`eq:recover-step`). -/
+theorem IsInductiveStepSetting.isLevelChainLoopAt {Z : PC.ChainRunSetting G P eMc O Hc}
+    {Λstar : ℝ} {γs : StoppingCouplingBound} {rg : RGConstruction G L} {q : ℕ}
+    {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G}
+    (hZ : Z.IsInductiveStepSetting Λstar γs rg q E) :
+    rg.IsLevelChainLoopAt Z.tube Z.K q (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) :=
+  hZ.isChainLoopAt.toLevel
+    (Z.setting.isLevelChainLoopAt_cellNum rg hZ.isLevel hZ.stoppingIndex_eq).two_lt
+
 /-- **The normalisation at the step `n + 1`** ([WL] `eq:recover-step`, `sec:normalisation`): in the
 setting of the inductive step, if the step factors of `rg` are those recovered from the run, then at
 every step `n + 1 ≤ k`, `κ^{(n+1)} = κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)` with the recovered factors
@@ -120,8 +132,8 @@ theorem IsInductiveStepSetting.ensembleStepFactor_succ {Z : PC.ChainRunSetting G
       rg.ensembleStepFactor Z.setting.K q Z.setting.tube.gbar E n *
         (E.loops.map fun p ↦ Z.run.recoveredStepFactor q n p.1 p.2).prod := by
   rw [ensembleStepFactor_setting, ensembleStepFactor_setting]
-  exact RGConstruction.ensembleStepFactor_succ_of_hasRunRecoveredStepFactorsAt hZ.isChainLoopAt hκ
-    (hZ.lt_sub_stoppingIndex h)
+  exact RGConstruction.ensembleStepFactor_succ_of_hasRunRecoveredStepFactorsAt
+    hZ.isLevelChainLoopAt hκ (hZ.lt_sub_stoppingIndex h)
 
 omit [NeZero L] in
 /-- In the setting of the inductive step, the run reaches no further than the lattice `𝕋_q` of the

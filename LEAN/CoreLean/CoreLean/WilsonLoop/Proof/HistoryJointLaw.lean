@@ -37,7 +37,14 @@ fields determine the data `V_j` of the label wherever a term has them.
 ## Main statements
 
 * `TermExpansion.sameKeyLaw_iff`: for finitely many terms, equality of laws is equality key by key.
+* `TermExpansion.SameKeyLaw.comp_key_obs`, `TermExpansion.SameKeyLaw.comp_obs`: a measurable map of
+  the observables, which may depend on the key, preserves equal laws.
+* `TermExpansion.SameKeyLaw.of_kernel`: so does a common pullback of the tests.
+* `TermExpansion.SameKeyLaw.of_equiv`: a bijection of the terms keeping the keys, with
+  measure-preserving maps of the fields that carry the observables and loops, preserves the law.
 * `TermExpansion.isSummedLoop_iff_sameKeyLaw`: the relation with `TermExpansion.IsSummedLoop`.
+* `TermExpansion.SameKeyLaw.tsum_mass_eq`: the law of the loop `1` gives the masses selected by any
+  key predicate.
 * `MarkedDensity.SameJointLaw.sameLabelMasses`, `MarkedDensity.not_sameJointLaw_one_zero`: the law
   of the loop `1` gives the label masses, and differs from that of `0`.
 * `CoreTerm.BackgroundHasData.liveData_averages`, `CoreTerm.BackgroundHasData.fieldAverage_eq`:
@@ -157,6 +164,71 @@ theorem trans {V'' : Type*} [MeasurableSpace V''] {𝔈'' : TermExpansion V''} {
     𝔈.SameKeyLaw k obs W 𝔈'' k'' obs'' W'' :=
   fun p h hh ↦ (e p h hh).trans (e' p h hh)
 
+/-- The observables enter the law through their values only. -/
+theorem congr_obs {obs₁ : ∀ i, (𝔈.term i).Field → Ω} {obs₁' : ∀ i, (𝔈'.term i).Field → Ω}
+    (e : 𝔈.SameKeyLaw k obs W 𝔈' k' obs' W') (h : ∀ i y, obs i y = obs₁ i y)
+    (h' : ∀ i y, obs' i y = obs₁' i y) : 𝔈.SameKeyLaw k obs₁ W 𝔈' k' obs₁' W' := by
+  obtain rfl : obs = obs₁ := funext₂ h
+  obtain rfl : obs' = obs₁' := funext₂ h'
+  exact e
+
+/-- Equality of laws is preserved by maps of the observables which depend on the key and are
+measurable at each key. Pulling a test back preserves its bound at each key. -/
+theorem comp_key_obs {Ω' : Type*} [MeasurableSpace Ω'] (f : κ → Ω → Ω')
+    (hf : ∀ j, Measurable (f j)) (e : 𝔈.SameKeyLaw k obs W 𝔈' k' obs' W') :
+    𝔈.SameKeyLaw k (fun i y ↦ f (k i) (obs i y)) W 𝔈' k' (fun i y ↦ f (k' i) (obs' i y)) W' :=
+  fun p h hh ↦ e p (fun j ω ↦ h j (f j ω)) fun j ↦
+    ⟨(hh j).1.comp (hf j), (hh j).2.imp fun _ hB ω ↦ hB (f j ω)⟩
+
+/-- Applying the same measurable map to the observables preserves equality of laws.
+Pulling a test back preserves its bound at each key. This is used for Supplement
+`prop:ensemble-operation`(ii). -/
+theorem comp_obs {Ω' : Type*} [MeasurableSpace Ω'] (f : Ω → Ω') (hf : Measurable f)
+    (e : 𝔈.SameKeyLaw k obs W 𝔈' k' obs' W') :
+    𝔈.SameKeyLaw k (fun i ↦ f ∘ obs i) W 𝔈' k' (fun i ↦ f ∘ obs' i) W' :=
+  e.comp_key_obs (fun _ ↦ f) fun _ ↦ hf
+
+/-- **A common kernel preserves equality of laws** (Core, the proof of `thm:r-operation`(iii),
+(iv), `eq:r-exponentiation`): if the tested integrals of two loops on new expansions are those of
+two loops with the same law on old expansions, against the same pullback `K p h` of the test, then
+the new loops have the same law. -/
+theorem of_kernel {U U' κ₁ Ω₁ : Type*} [MeasurableSpace U] [MeasurableSpace U']
+    [MeasurableSpace Ω₁] {𝔉 : TermExpansion U} {l : 𝔉.Index → κ₁}
+    {o : ∀ i, (𝔉.term i).Field → Ω₁} {X : ∀ i, (𝔉.term i).Field → ℂ}
+    {𝔉' : TermExpansion U'} {l' : 𝔉'.Index → κ₁} {o' : ∀ i, (𝔉'.term i).Field → Ω₁}
+    {X' : ∀ i, (𝔉'.term i).Field → ℂ} (e : 𝔈.SameKeyLaw k obs W 𝔈' k' obs' W')
+    (K : (κ₁ → Prop) → (κ₁ → Ω₁ → ℂ) → κ → Ω → ℂ)
+    (hK : ∀ p h, IsKeyTest h → IsKeyTest (K p h))
+    (hF : ∀ p h, IsKeyTest h →
+      𝔉.keyIntegral l o X p h = 𝔈.keyIntegral k obs W (fun _ ↦ True) (K p h))
+    (hF' : ∀ p h, IsKeyTest h →
+      𝔉'.keyIntegral l' o' X' p h = 𝔈'.keyIntegral k' obs' W' (fun _ ↦ True) (K p h)) :
+    𝔉.SameKeyLaw l o X 𝔉' l' o' X' :=
+  fun p h hh ↦ by rw [hF p h hh, hF' p h hh, e _ _ (hK p h hh)]
+
+/-- **Reindexing preserves the law**: a bijection of the terms which keeps the keys, with maps of
+the fields which carry each weighted measure to that of the matching term and along which the
+observables and the loop pull back, gives equal laws. This is used for Core `thm:r-operation`
+when no component is treated. -/
+theorem of_equiv (e : 𝔈.Index ≃ 𝔈'.Index) (hk : ∀ i, k i = k' (e i))
+    (hobs : ∀ i, Measurable (obs' i)) (hW : ∀ i, Measurable (W' i))
+    (h : ∀ i, ∃ π : (𝔈.term i).Field → (𝔈'.term (e i)).Field,
+      MeasurePreserving π (𝔈.term i).weighted (𝔈'.term (e i)).weighted ∧
+      ∀ y, obs i y = obs' (e i) (π y) ∧ W i y = W' (e i) (π y)) :
+    𝔈.SameKeyLaw k obs W 𝔈' k' obs' W' := by
+  intro p g hg
+  refine Eq.trans ?_ (finsum_comp_equiv (e.subtypeEquiv (p := fun i ↦ p (k i))
+    (q := fun i ↦ p (k' i)) fun i ↦ by rw [hk]))
+  refine finsum_congr fun i ↦ ?_
+  obtain ⟨π, hπ, hπ'⟩ := h i.1
+  have hm : Measurable fun x ↦ g (k' (e i.1)) (obs' (e i.1) x) * W' (e i.1) x :=
+    ((hg _).1.comp (hobs _)).mul (hW _)
+  change _ = ∫ x, g (k' (e i.1)) (obs' (e i.1) x) * W' (e i.1) x ∂(𝔈'.term (e i.1)).weighted
+  rw [← hπ.map_eq, integral_map hπ.measurable.aemeasurable hm.aestronglyMeasurable]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun y ↦ ?_)
+  rw [hk]
+  exact congrArg₂ (g (k' (e i.1)) · * ·) (hπ' y).1 (hπ' y).2
+
 end SameKeyLaw
 
 omit [MeasurableSpace Ω] in
@@ -175,6 +247,23 @@ theorem keyIntegral_one [Finite 𝔈.Index] (hfin : 𝔈.totalMass ≠ ∞) (p :
 end KeyLaw
 
 end TermExpansion
+
+/-- For finite expansions of finite total mass, equality of the laws of the constant
+loop one gives equality of the sums of masses over any set of keys ([WL] `eq:term-integral`).
+The two expansions may have different index and field spaces. -/
+theorem TermExpansion.SameKeyLaw.tsum_mass_eq
+    {V V' κ Ω : Type*} [MeasurableSpace V] [MeasurableSpace V'] [MeasurableSpace Ω]
+    {𝔈 : TermExpansion V} {𝔈' : TermExpansion V'} [Finite 𝔈.Index] [Finite 𝔈'.Index]
+    {k : 𝔈.Index → κ} {k' : 𝔈'.Index → κ}
+    {obs : ∀ i, (𝔈.term i).Field → Ω} {obs' : ∀ i, (𝔈'.term i).Field → Ω}
+    (h : 𝔈.SameKeyLaw k obs (fun _ _ ↦ 1) 𝔈' k' obs' (fun _ _ ↦ 1))
+    (hfin : 𝔈.totalMass ≠ ∞) (hfin' : 𝔈'.totalMass ≠ ∞) (p : κ → Prop) :
+    ∑' i : {i // p (k i)}, 𝔈.mass i.1 = ∑' i : {i // p (k' i)}, 𝔈'.mass i.1 := by
+  have he := h p (fun _ _ ↦ 1) fun _ ↦ ⟨measurable_const, 1, by simp⟩
+  rw [keyIntegral_one hfin, keyIntegral_one hfin', Complex.ofReal_inj] at he
+  refine (ENNReal.toReal_eq_toReal_iff' ?_ ?_).mp he
+  · exact ne_top_of_le_ne_top hfin (tsum_comp_le_tsum_of_injective Subtype.val_injective 𝔈.mass)
+  · exact ne_top_of_le_ne_top hfin' (tsum_comp_le_tsum_of_injective Subtype.val_injective 𝔈'.mass)
 
 /-! ### Densities with marks -/
 
@@ -259,14 +348,8 @@ densities with finitely many terms and finite total mass. -/
 theorem SameJointLaw.sameLabelMasses [Finite s.density.Index] [Finite s'.density.Index]
     (hs : s.density.totalMass ≠ ∞) (hs' : s'.density.totalMass ≠ ∞)
     (e : s.SameJointLaw (fun _ _ ↦ 1) s' fun _ _ ↦ 1) :
-    s.density.toDensityExpansion.SameLabelMasses s'.density.toDensityExpansion := by
-  intro ℓ
-  have h := (keyIntegral_one_label hs ℓ).symm.trans <|
-    (e (·.1 = ℓ) (fun _ _ ↦ 1) fun _ ↦ ⟨measurable_const, 1, by simp⟩).trans
-      (keyIntegral_one_label hs' ℓ)
-  rw [Complex.ofReal_inj] at h
-  exact (ENNReal.toReal_eq_toReal_iff' (DensityExpansion.labelMass_ne_top hs ℓ)
-    (DensityExpansion.labelMass_ne_top hs' ℓ)).1 h
+    s.density.toDensityExpansion.SameLabelMasses s'.density.toDensityExpansion :=
+  fun ℓ ↦ e.tsum_mass_eq hs hs' (·.1 = ℓ)
 
 /-- **The joint law distinguishes the loops `1` and `0`** on a density with finitely many terms and
 finite total mass, if some label has a positive mass. -/
@@ -400,6 +483,15 @@ theorem BackgroundHasData.liveData_averages (h : t.BackgroundHasData hr)
   rw [Data.toBond_apply, Data.averages_apply_of_le hr _ (hj.trans t.label.ord_le)]
   exact (ha.hasAveragedData y).fieldAverage_extend_eq (h y hy) hj
     ((Label.mk_mem_termDataBonds_iff hj).1 hb)
+
+/-- Two terms with one label and one background have the same live data, where neither integrand
+vanishes (Core `def:regular-fields`(ii)). The data on the other bonds may differ. -/
+theorem BackgroundHasData.liveData_congr {t' : CoreTerm C G n} (h : t.BackgroundHasData hr)
+    (ha : t.HasAveragedData hr) (h' : t'.BackgroundHasData hr) (ha' : t'.HasAveragedData hr)
+    {y : t.Field} {y' : t'.Field} (hy : t.integrand y ≠ 0) (hy' : t'.integrand y' ≠ 0)
+    (hl : t.label = t'.label) (e : t.backgroundField y = t'.backgroundField y') :
+    t.label.liveData (t.data y) = t'.label.liveData (t'.data y') := by
+  rw [← h.liveData_averages ha hy, ← h'.liveData_averages ha' hy', e, hl]
 
 /-- **The average of order `n` of the background is the block field** (Core `def:density`(i)),
 where the integrand does not vanish: `Ω_{n+1} = ∅`, so every bond of `T^{(n)}` is in `𝖣`. -/

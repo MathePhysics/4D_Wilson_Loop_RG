@@ -50,11 +50,11 @@ its estimates.  `RGConstruction.IsWLConstruction` states the identities by which
 construction, but it does not determine the coefficients `β^c` of the second family: of them it
 pins the causality, the continuity and the bound `C₉ C_δ E^c_0 ĝ^{κ₀-4}`, which `β^c ≡ 0`
 satisfies (ledger #2114).  What the estimates of [WL] §5–§11 use of `β^c` and of the run beyond
-these identities is that the densities of the run are those of the Core, with the coefficients of
+these identities is that the densities are those of the Core, with the coefficients of
 the construction ([WL] `thm:densities`, `lem:infinite-volume`(i)); this is the property
-`ZeroCouplingSetting.WLConstruction.HasDensities` (`Proof/RunDensities.lean`), which makes `β^c` a
-coefficient of second families of the steps of the run, and so determines it up to the freedom of
-these families within the bounds of their class.  With it, with the conditions of [WL]
+`ZeroCouplingSetting.WLConstruction.HasDensities` (`Proof/RunDensities.lean`): every history has a
+run of Core `thm:inductive` with the joint laws of the construction's run.  It makes `β^c` a
+coefficient of the second families of these Core runs.  With it, with the conditions of [WL]
 `app:conditions` which are explicit in the constants (`WLConstantConditions`,
 `Proof/ConstantConditions.lean`) and with thresholds for the lower bounds by numbers which are not
 yet defined (`WLThresholds`, `Proof/ConstantThresholds.lean`), the two parts are stated apart, in
@@ -71,11 +71,11 @@ the order of [WL] `app:constants`:
   the bounds of [WL] §9–§11 on two runs.  It is proved from its parts: `eq:two-integrals` and
   `prop:large-field-weight` (`Proof/StoppingTermSteps.lean`); `lem:term-bound` with a summed loop in
   the place of the carried loop, from the summed loops of Supplement `S-prop:ensemble-operation`
-  (`ParameterConstants.TubeSetting.exists_summedLoopFor`, `Proof/SummedEndpointFamily.lean`); and
+  (`ParameterConstants.TubeSetting.exists_summedLoopFor`, `Proof/CanonicalLoops.lean`); and
   `lem:matched-decomposition` with the pair bounds of `thm:lf-comparison`, `prop:stopping-shells`
-  and `sec:cauchy-proof` (`Proof/TwoRunTermSteps.lean`).  The pair bounds still rest on the bound of
-  `lem:term-bound` for the carried loop, on the terms keyed by their histories
-  (`exists_eventually_hasHistoryTermBounds_of_hasDensities`).
+  and `sec:cauchy-proof` (`Proof/TwoRunTermSteps.lean`). To remove old components, the pair bounds
+  use the integrated form of `lem:term-bound` for each history, from the same summed families
+  (`exists_eventually_hasHistoryNumeratorBounds_of_hasDensities`).
 
 The same estimates with the bounds of `lem:term-bound` for the carried loop itself are
 `exists_eventually_hasStoppingTermEstimates_of_hasDensities` and
@@ -127,9 +127,11 @@ construction once the objects it speaks of are defined; the Lean which exists fo
      bounds `ClusterGas.norm_lineCoeff_le`, `ClusterGas.norm_meanLineCoeff_le`
      (`lem:coefficients`(i)) and `ClusterGas.norm_cornerCoeff_le` (`lem:coefficients`(ii)); for
      the line and bent-path gases as limits along the tori,
-     `StepReferenceGases.lineCoefficient_spec` and `StepReferenceGases.cornerCoefficient_spec`
-     (`lem:coefficients`(i), (ii)).  Not yet defined: the groups of the step and their values
-     `c_𝒢` at the reference data (`def:groups-of-step`, `def:dressed-loop`(iii)).
+     `StepReferenceGases.lineCoefficient_spec` and
+     `StepReferenceGases.cornerCoefficient_spec_of_rootMatch` (`lem:coefficients`(i), (ii)).
+     For gases agreeing on whole rays, `StepReferenceGases.cornerCoefficient_spec` gives
+     the same corner bound. The groups of the step and their values `c_𝒢` at the reference
+     data (`def:groups-of-step`, `def:dressed-loop`(iii)) remain to be defined.
 2. `thm:densities` (Core `thm:inductive`), through `prop:construction-admissible`: the densities of
    every history are densities of the order `n` of the Core.  Lean: nothing beyond item 1.
 3. `lem:infinite-volume` and `prop:coefficients`: the limits `β`, `β^c` exist and do not depend on
@@ -328,9 +330,9 @@ theorem exists_isWLConstruction_stoppingEstimates_of_window (G : GaugeGroup N)
   obtain ⟨Θ, hΘ⟩ := hest Km hKm
   filter_upwards [hex Θ, hΘ] with P ⟨T, hex⟩ hest
   refine ⟨T, fun CW hCW hwin ↦ ?_⟩
-  obtain ⟨K, p, hp, hK⟩ := hex CW hCW hwin
+  obtain ⟨K, p, cβ, hp, hK⟩ := hex CW hCW hwin
   -- the estimates with the summed loops, below the least of the bounds of `γ_♯`
-  have h := hK.and_of_forall fun C hC eMc O Hc hc ↦ hest T C hC eMc O Hc K hc.1 hc.2 p hp
+  have h := hK.and_of_forall fun C hC eMc O Hc hc ↦ hest T C hC eMc O Hc K hc.1 hc.2 p hp cβ
   exact h.existsWLConstruction.mono fun _ h ↦ ⟨h.2.1, h.2.2.hasTwoRunBounds⟩
 
 /-- **The construction of [WL] and its results** (named after the first of its three conclusions,
@@ -356,7 +358,7 @@ from `P` ([WL] `eq:beta-definition`, `ZeroCouplingSetting.historyStepBeta`); and
 `κ_j(C, χ)` are those recovered from the conditional words of the run ([WL] `eq:recover-step`),
 which determine the coefficients `μ`, `ζ` of the normalisation up to a gauge freedom which the
 normalisation does not see, on every loop of the ensembles of `thm:main`
-(`RGConstruction.IsWLConstruction.isChainLoopAt`).  The bound and the limit are therefore about
+(`RGConstruction.IsWLConstruction.isLevelChainLoopAt`).  The bound and the limit are therefore about
 the normalisation of [WL], not about free coefficients, for which the bound and the limit can be
 trivial (`CoreLean.WilsonLoop.boundOnly_trivial`).  Not yet pinned, each a debt: `β^c`, of which
 only the causality, the continuity and the bound `C₉ C_δ E^c_0 ĝ^{κ₀-4}` are pinned, for

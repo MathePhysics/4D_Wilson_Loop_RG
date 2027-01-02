@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
 public import CoreLean.WilsonLoop.Proof.PlaquetteHistories
+public import CoreLean.WilsonLoop.Proof.StageRoomNumbers
 
 /-!
 # A chain run of the construction on a tube setting, and the fields of the terms of its densities
@@ -80,6 +81,9 @@ a chain run `run` of a tube and a cutoff
 * they have the hypotheses of Core `prop:history-regular`(i) (`TubeSetting.HasRegularHistories`)
   and those of Core `thm:r-operation` (`TubeSetting.IsOperationNumbers`), which
   `RunFamily.IsWLRun` gives on the tori which admit the step;
+* they have the conditions on the numbers with which the stages of the operation have room
+  (`TubeSetting.IsStageRoomNumbers`, Core `sec:constants`), which `RunFamily.IsWLRun` gives on every
+  tube setting;
 * they have the hypotheses of Core `prop:history-regular`(ii) with the numbers `Hc`
   (`TubeSetting.HasPlaquetteHistories`), which the construction records with `M_c` and `O`
   (`ZeroCouplingSetting.WLConstruction.hasPlaquetteHistories`).
@@ -118,6 +122,9 @@ structure ChainRunSetting (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTest
   hasRegularHistories : setting.HasRegularHistories (run.runData ⟨setting, setting_eq⟩)
   /-- The run data have the hypotheses of Core `thm:r-operation` on the numbers. -/
   isOperationNumbers : setting.IsOperationNumbers (run.runData ⟨setting, setting_eq⟩)
+  /-- The run data have the conditions on the numbers with which the stages of the operation have
+  room (Core `sec:constants`, `eq:a-star`). -/
+  isStageRoomNumbers : setting.IsStageRoomNumbers (run.runData ⟨setting, setting_eq⟩)
   /-- Core `prop:history-regular`(ii) holds with the numbers `Hc` at the numbers of the run data,
   and the run data satisfy its hypotheses with `Hc`. -/
   hasPlaquetteHistories : setting.HasPlaquetteHistories (run.runData ⟨setting, setting_eq⟩) Hc

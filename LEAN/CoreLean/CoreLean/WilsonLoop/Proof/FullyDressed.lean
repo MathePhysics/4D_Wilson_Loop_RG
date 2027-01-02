@@ -30,6 +30,8 @@ to the class of [WL] and its base case.
 * `FullDressedLoopForm.productionMadeWeight` multiplies `madeWeight` by `e^{θ(W)}` to give
   `e^{θ(W) + ν σ(W) + ν_e ext(W)} S_W ℓ_W` in both production clauses.
 * `DressedLoopForm.HasProductionTheta`: the choice `θ(W) = ν σ(W)/16` of [WL] `sec:assembly`.
+* `FullDressedLoopForm.IsFullyDressedCore` adds the common conditions on earlier steps and
+  reference values to `DressedLoopForm.IsDressedCore`.
 * `FullDressedLoopForm.IsFullyDressed`: the strong class of [WL] `def:dressed-loop`.
 * `FullDressedLoopForm.IsFullyDressedAtEndpoint`: the strong class with that choice.
 * `FullDressedLoopForm.IsFullyDressedFormOf`: a form in the strong class whose value is a given
@@ -42,8 +44,12 @@ to the class of [WL] and its base case.
 
 ## Main statements
 
+* `TermGroup.productionNbhd_eq_stepNbhd` identifies the production neighbourhood with the
+  step neighbourhood at the order of production ([WL] `eq:production-space`).
 * `FullDressedLoopForm.IsFullyDressed.isDressed`, `IsFullyDressedLoop.isDressedLoop`: the strong
   class lies in the class of [WL].
+* `FullDressedLoopForm.IsFullyDressed.isFullyDressedCore` forgets the gauge and insertion
+  domain conditions and the estimates and holomorphy on the production domains.
 * `FullDressedLoopForm.isFullyDressed_leading`: the base case, the form without groups.
 * `FullDressedLoopForm.RegularPartIn.θ_eq` and `tsum_madeWeight_le`, `tsum_madeWeight_cross_le`,
   `tsum_madeWeight_wrapping_le` transfer the exponent and production bounds from a flat witness.
@@ -148,8 +154,8 @@ end TermGroup
 at radius `𝖺_n` on its dependence set ([WL] `eq:production-space`, `eq:space-of-step`). -/
 theorem TermGroup.productionNbhd_eq_stepNbhd {N : ℕ} {G : GaugeGroup N} {C : CubeSystem}
     {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)} {k n : ℕ} {hk : k ≤ C.k}
-    (W : TermGroup C γ hk) {Λ : ℝ} (b : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBounds)
-    (V : GField G C.size) (hn : (W.1 : ℕ) + 1 = n) :
+    (W : TermGroup C γ hk) {Λ : ℝ} {b : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds}
+    {V : GField G C.size} (hn : (W.1 : ℕ) + 1 = n) :
     W.productionNbhd b bs V =
       stepNbhd G C.toScales b.βd b.cF n (bs n).stepRadius V.toConfig
         (W.2.dependenceSet (8 * C.M)) := by
@@ -166,7 +172,7 @@ theorem TermGroup.mem_productionNbhd_iff {N : ℕ} {G : GaugeGroup N} {C : CubeS
     p ∈ W.productionNbhd b bs V ↔
       p ∈ stepNbhd G C.toScales b.βd b.cF n (bs n).stepRadius V.toConfig
         (W.2.dependenceSet (8 * C.M)) := by
-  rw [W.productionNbhd_eq_stepNbhd b bs V hn]
+  rw [W.productionNbhd_eq_stepNbhd hn]
 
 /-! ### The objects of a dressed loop with the data of the earlier steps -/
 
@@ -276,6 +282,27 @@ section
 variable [Fintype κ]
 
 variable (π) in
+/-- The common clauses of the strong class of [WL] `def:dressed-loop`. These retain the
+inclusions of real configurations, the bounds `eq:production-clause` and
+`eq:species-production` at every step on the term without large fields, and vanishing of
+deviation insertions at the reference data. Gauge invariance of the real configurations and
+conditions on the individual production domains are imposed separately in `IsFullyDressed`. -/
+structure IsFullyDressedCore (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBounds) (a : ℂ)
+    (hG : G.LieInput) : Prop extends F.toDressedLoopForm.IsDressedCore π c (bs k) a hG where
+  realConf_anti : t.label.NoLargeFields → ∀ i j, i ≤ j → j ≤ k → F.realConf j ⊆ F.realConf i
+  realPoints_subset : t.realPoints ⊆ F.realConf k
+  tsum_madeWeight_le : t.label.NoLargeFields → ∀ j (hj : j ≤ k) p,
+    ∑' W, {W | W ∈ F.groups ∧ W.IsMadeAtStep j (hj.trans t.label.ord_le) p}.indicator
+      (F.productionMadeWeight c) W ≤ ENNReal.ofReal (bs j).productionBound
+  tsum_madeWeight_cross_le : t.label.NoLargeFields → ∀ j (hj : j ≤ k) p,
+    ∑' W, {W | F.IsCrossSpecies W ∧ W.IsMadeAtStep j (hj.trans t.label.ord_le) p}.indicator
+      (F.productionMadeWeight c) W ≤ ENNReal.ofReal (bs j).crossProductionBound
+  tsum_madeWeight_wrapping_le : t.label.NoLargeFields → ∀ j (hj : j ≤ k) p,
+    ∑' W, {W | F.IsWrappingSpecies W ∧ W.IsMadeAtStep j (hj.trans t.label.ord_le) p}.indicator
+      (F.productionMadeWeight c) W ≤ ENNReal.ofReal (bs j).wrapProductionBound
+  insertion_trivial : ∀ W, F.IsDeviationSpecies W → F.insertion W PairOn.trivial 0 = 0
+
+variable (π) in
 /-- **The strong class of dressed loops** (the induction statement of [WL] `thm:inductive-step`,
 `cor:dressed-every-step`), for the constants `c`, the bounds `bs j` of the steps `j ≤ k`, the
 spacing `a` of the current: the clauses of [WL] `def:dressed-loop` at the step `k`
@@ -323,6 +350,18 @@ structure IsFullyDressed (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoop
 namespace IsFullyDressed
 
 variable {F} {c : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
+
+/-- In the strong class of [WL] `def:dressed-loop`, retain the common clauses, including
+`eq:production-clause` and `eq:species-production`, independently of the gauge law. -/
+theorem isFullyDressedCore (h : F.IsFullyDressed π c bs a hG) :
+    F.IsFullyDressedCore π c bs a hG where
+  toIsDressedCore := h.toIsDressed.toIsDressedCore
+  realConf_anti := h.realConf_anti
+  realPoints_subset := h.realPoints_subset
+  tsum_madeWeight_le := h.tsum_madeWeight_le
+  tsum_madeWeight_cross_le := h.tsum_madeWeight_cross_le
+  tsum_madeWeight_wrapping_le := h.tsum_madeWeight_wrapping_le
+  insertion_trivial := h.insertion_trivial
 
 /-- **The strong class lies in the class of [WL]** (`def:dressed-loop` at the step `k`, with the
 bounds of the step `k`). -/

@@ -54,20 +54,6 @@ open scoped ENNReal
 
 variable {X ι : Type*} [MeasurableSpace X] {μ : Measure X} [Fintype ι]
 
-/-- `e^{u₀} ∏ (m_i (1 + u_i)) ≤ e ∏ m_i` for `u₀ + ∑ u_i ≤ 1`. -/
-private theorem exp_mul_prod_mul_one_add_le {u₀ : ℝ} {m u : ι → ℝ} (hm : ∀ i, 0 ≤ m i)
-    (hu : ∀ i, 0 ≤ u i) (h1 : u₀ + ∑ i, u i ≤ 1) :
-    Real.exp u₀ * ∏ i, m i * (1 + u i) ≤ Real.exp 1 * ∏ i, m i := by
-  have hm' : 0 ≤ ∏ i, m i := prod_nonneg fun i _ ↦ hm i
-  calc Real.exp u₀ * ∏ i, m i * (1 + u i)
-      = Real.exp u₀ * (∏ i, (1 + u i)) * ∏ i, m i := by rw [prod_mul_distrib]; ring
-    _ ≤ Real.exp u₀ * Real.exp (∑ i, u i) * ∏ i, m i := by
-        gcongr
-        exact Real.prod_one_add_le_exp_sum _ hu
-    _ ≤ Real.exp 1 * ∏ i, m i := by
-        rw [← Real.exp_add]
-        gcongr
-
 /-- Integrability of `e^s ∏ b_i` for bounded insertions and an exponential with a majorant. -/
 private theorem integrable_exp_mul_prod {s : X → ℂ} {b : ι → X → ℂ} {H : X → ℝ} {c : ι → ℝ}
     (hs : AEStronglyMeasurable s μ) (hb : ∀ i, AEStronglyMeasurable (b i) μ)
@@ -126,7 +112,7 @@ theorem norm_integral_exp_mul_prod_sub_le {s₁ s₂ : X → ℂ} {b₁ b₂ : �
         ring
     _ ≤ (L₀ + L₀) * (Real.exp 1 * ∏ i, m i) * (δ + ∑ i, d i) := by
         refine mul_le_mul_of_nonneg_right (mul_le_mul (add_le_add hL₁ hL₂)
-          (exp_mul_prod_mul_one_add_le hm hu h1) (mul_nonneg (Real.exp_pos _).le hc)
+          (Real.exp_mul_prod_mul_one_add_le hm hu h1) (mul_nonneg (Real.exp_pos _).le hc)
           (add_nonneg hL₀ hL₀)) hΔ
     _ = _ := by ring
 
@@ -181,26 +167,12 @@ section Pointwise
 
 variable {Y : Type*} {U : Submodule ℂ (lp (fun _ : Y ↦ ℂ) ∞)}
 
-private theorem norm_apply_sub_apply_le (g h : U) (y : Y) :
-    ‖(g : lp (fun _ : Y ↦ ℂ) ∞) y - (h : lp (fun _ : Y ↦ ℂ) ∞) y‖ ≤ ‖g - h‖ :=
-  lp.norm_apply_le_norm ENNReal.top_ne_zero ((g - h : U) : lp (fun _ : Y ↦ ℂ) ∞) y
-
 /-- The real part of an approximant exceeds that of the reading by the error at most. -/
 private theorem re_apply_le_add (g h : U) (y : Y) : ((h : lp (fun _ : Y ↦ ℂ) ∞) y).re ≤
     ((g : lp (fun _ : Y ↦ ℂ) ∞) y).re + ‖g - h‖ := by
-  have := (Complex.abs_re_le_norm _).trans (norm_apply_sub_apply_le g h y)
+  have := (Complex.abs_re_le_norm _).trans (lp.norm_coe_apply_sub_le g h y)
   rw [Complex.sub_re] at this
   linarith [neg_abs_le (((g : lp (fun _ : Y ↦ ℂ) ∞) y).re - ((h : lp (fun _ : Y ↦ ℂ) ∞) y).re)]
-
-/-- An approximant exceeds the bound of the reading by the relative error at most. -/
-private theorem norm_apply_le_mul_one_add {g h : U} {m : ℝ} (hm : 0 < m) (hg : ‖g‖ ≤ m) (y : Y) :
-    ‖(h : lp (fun _ : Y ↦ ℂ) ∞) y‖ ≤ m * (1 + m⁻¹ * ‖g - h‖) := by
-  rw [mul_add, mul_one, mul_inv_cancel_left₀ hm.ne']
-  refine (lp.norm_apply_le_norm ENNReal.top_ne_zero _ y).trans ?_
-  have := norm_le_insert' h g
-  rw [norm_sub_rev] at this
-  change ‖h‖ ≤ _
-  linarith
 
 end Pointwise
 
@@ -241,8 +213,8 @@ private theorem pairedOsc_integral_le (h1 : ‖S - s‖ + ∑ i, (m i)⁻¹ * �
     (hτ.integrable_comp_of_integrable (hS p')) (hSL p)
     ((hτ.integral_comp_of_aestronglyMeasurable (hS p').aestronglyMeasurable).trans_le (hSL p'))
     hm₀ hu hv (apply_nonneg _ _) h1 (fun x ↦ re_apply_le_add S s _) (fun x ↦ re_apply_le_add S s _)
-    (fun i x ↦ norm_apply_le_mul_one_add (hm i) (hf i) _)
-    (fun i x ↦ norm_apply_le_mul_one_add (hm i) (hf i) _)
+    (fun i x ↦ lp.norm_coe_apply_le_mul_one_add (hm i) (hf i) _)
+    (fun i x ↦ lp.norm_coe_apply_le_mul_one_add (hm i) (hf i) _)
     (fun x ↦ norm_sub_le_pairedOsc (hτQ x) s) fun i x ↦ ?_
   rw [mul_inv_cancel_left₀ (hm i).ne']
   exact norm_sub_le_pairedOsc (hτQ x) (b i)
@@ -269,10 +241,10 @@ private theorem norm_integral_sub_le (h1 : ‖S - s‖ + ∑ i, (m i)⁻¹ * ‖
     (fun x ↦ re_apply_le_add S s _)
     (fun i x ↦ ((lp.norm_apply_le_norm ENNReal.top_ne_zero _ _).trans (hf i)).trans
       (le_mul_of_one_le_right (hm₀ i) (by linarith [hu i])))
-    (fun i x ↦ norm_apply_le_mul_one_add (hm i) (hf i) _)
-    (fun x ↦ norm_apply_sub_apply_le S s _) fun i x ↦ ?_
+    (fun i x ↦ lp.norm_coe_apply_le_mul_one_add (hm i) (hf i) _)
+    (fun x ↦ lp.norm_coe_apply_sub_le S s _) fun i x ↦ ?_
   rw [mul_inv_cancel_left₀ (hm i).ne']
-  exact norm_apply_sub_apply_le (f i) (b i) _
+  exact lp.norm_coe_apply_sub_le (f i) (b i) _
 
 /-- One choice of approximants `s`, `b_i` bounds the K-functional of the integral. -/
 private theorem kFunctional_integral_le_cost (ht : 0 ≤ t) :

@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Proof.TermConstituents
 /-!
 # The compatibility of the groups of the step — [WL] `def:groups-of-step`, `prop:regrouping`
 
-[WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`, `def:groups-of-step`) calls
+[WL] `def:groups-of-step` calls
 two groups of the step `k + 1`, each given with its constituents, links and occurrences,
 *compatible* if their arc sets are disjoint, the domain of every marked polymer of the one is
 compatible with the domain of every constituent of the other, the members of the one are compatible
@@ -49,13 +49,10 @@ admissible together (`TermConstituent.groupsCompatible_iff`).
 
 ## Implementation notes
 
-* **Touching.**  [WL] derives from the compatibility of the domains that no member of the one group
-  is touched by a component of a marked polymer of the other (tie (i)): the component lies in the
-  polymer, which then meets the dependence set of the member in an open set.  Here a component
-  touches a member if it meets the cubes which meet the neighbourhood of radius `1` of its
-  dependence set (`MarkedConstituent.TouchesSites`), a reading which enlarges [WL]'s by one and is
-  not implied by the compatibility of the domains; the condition is therefore one of the clauses of
-  `Separated`.
+* **Touching.** For arbitrary constituents, compatibility of the domains need not exclude
+  touching, so `Separated` tests it explicitly. For a marked polymer of a step group, the polymer
+  covers the enlargement of each component. This absorbs the radius `1` in
+  `MarkedConstituent.TouchesSites`, as in the argument for tie (i) in `prop:regrouping`.
 * **The members across** are related by an arbitrary relation `R`: [WL]'s compatibility as groups of
   the step `k`, or, as for the members of a family, compatibility with disjoint intervals.
 
@@ -170,14 +167,10 @@ def Separated : TermConstituent γ hk hk' → TermConstituent γ hk hk' → Prop
 arc sets (`ArcMergeData.arcSet` for `mergeData`) are disjoint, and the clauses of `Separated` hold
 between every constituent of the one and every constituent of the other, in both orders.
 
-One clause is not among [WL]'s: no component of a marked polymer of the one touches a member of
-the other (`MarkedConstituent.TouchesSites`).  [WL] derives it from the compatibility of the
-domains; with the reading of touching through the neighbourhood of radius `1` of the dependence
-set (ledger row 1234) the derivation fails, so the clause is stated (see the implementation notes
-of the module).  The compatibility is stronger than [WL]'s by exactly that enlargement, and the
-clause is to be absorbed where the groups of the step `k + 1` meet the hard core of the dressed
-loop of that step, or dropped if row 1234 is settled with touching implying incompatible
-domains. -/
+The explicit test that no component of a marked polymer touches a member of the other group
+is needed for arbitrary constituents. For step groups it follows from compatibility of the
+domains by the argument for tie (i) in [WL] `prop:regrouping`
+(`StepGroup.incompatible_iff_source`). -/
 def GroupsCompatible (A B : Set (TermConstituent γ hk hk')) : Prop :=
   Disjoint ((mergeData (hk' := hk') Inc).arcSet A) ((mergeData Inc).arcSet B) ∧
     ∀ a ∈ A, ∀ b ∈ B, Separated Inc R a b ∧ Separated Inc R b a

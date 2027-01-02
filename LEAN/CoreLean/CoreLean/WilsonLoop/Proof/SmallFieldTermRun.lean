@@ -187,7 +187,7 @@ theorem hasTrivialTopTerm_next {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).Comp
   have hS : ∀ i, 𝔇.oldComponents f hk 𝔥 a i ⊆
       ((𝔇.fresh f hk a).term i).label.smallOldComponents (𝔇.op (n + 1)).toOperationParams :=
     Density.markedOldComponents_subset
-  refine h.rCoreMeanOnIndex _ hS _ _ _ _ _ _ fun i _ hi ↦ ?_
+  refine h.rCoreMeanOnIndex (𝔇.nextData f hk 𝔥 a) hS _ _ _ _ _ _ fun i _ hi ↦ ?_
   have := hne i
   exact DensityTerm.ComponentForm.HasROperationData.of_eq_empty _ <|
     Label.eq_empty_of_subset_smallOldComponents_of_eq_top (hS i) hi

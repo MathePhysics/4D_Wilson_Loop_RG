@@ -50,10 +50,10 @@ theorem Label.layer_of_hat_ne_zero {ℓ : Label C n} {j : ℕ} {hj : j ≤ C.k} 
   have h1 := ℓ.isUnion_Ω j hjn _ (hf.mem_Ω_of_dinf_le hR hjn hx (h2.trans (by omega)))
   exact Label.centre_notMem_Ω hlt (h1 (centre_mem_sites _))
 
-/-- **The second family in a set** (Core `prop:lower-scale-chain`, "The second family"). -/
-theorem StepFrame.exists_norm_secondPartIn_le [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (hsimple : G.IsSimple) (R₀ : SeqDom) (hL : 49 ≤ R₀.L)
-    {P₀ : DerivedConstants hG R₀.L} (hP₀ : P₀.Good) :
-    ∃ m₀ : ℕ, ∀ eM : ℕ, m₀ ≤ eM → ∀ CJ cρ cr : ℝ, 0 < CJ → 0 < cρ → cρ ≤ 1 → 0 < cr → ∃ ᾱ τ B : ℝ, 0 < ᾱ ∧ 0 < τ ∧ 0 ≤ B ∧
+/-- **The second family in a set** (Core `prop:lower-scale-chain`, "The second family").
+The least block size comes before the numbers `P₀` of the spaces of pairs. -/
+theorem StepFrame.exists_norm_secondPartIn_le [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (hsimple : G.IsSimple) (R₀ : SeqDom) (hL : 49 ≤ R₀.L) :
+    ∃ m₀ : ℕ, ∀ {P₀ : DerivedConstants hG R₀.L}, P₀.Good → ∀ eM : ℕ, m₀ ≤ eM → ∀ CJ cρ cr : ℝ, 0 < CJ → 0 < cρ → cρ ≤ 1 → 0 < cr → ∃ ᾱ τ B : ℝ, 0 < ᾱ ∧ 0 < τ ∧ 0 ≤ B ∧
       ∀ C : CubeSystem, C.L = R₀.L → C.eM = eM → ∀ Φ : StepFrame C G, Φ.HasClass → Φ.Q₀.P.SameNumbers P₀ → Φ.Q₀.P.ϱ ≤ Φ.Q₀.layer.ϱb → 2 * (27 + C.L) * C.L ^ Φ.Q₀.mc ≤ C.L ^ C.eM → 27 ≤ Φ.R₁ →
         kappaC + 1 ≤ Φ.c.κ → Φ.ρ.CJ = CJ → Φ.ρ.c = cρ → (∀ i, 0 < Φ.ρ.ρ₀ i) → Monotone Φ.ρ.ρ₀ → ∀ {n : ℕ} (t : CoreTerm C G n), (∀ i ≤ n, Φ.D₀.toSeqDom.Ω i = Set.univ) →
         (∀ i ≤ n, 0 < Φ.ρ.ρ₁ i ∧ Φ.ρ.ρ₁ i ≤ τ ∧ Φ.ρ.ρ₁ i ≤ τ * Φ.c.ᾱ₀ ∧ Φ.ρ.ρ₁ i ≤ Φ.c.ᾱ₁ ∧ Φ.ρ.ρ₀ i ≤ CJ * Φ.c.ᾱ₀ ∧ cr * Φ.s.ĝ i ≤ Φ.ρ.ρ₀ i ∧ 0 < Φ.s.ĝ i ∧ Φ.s.ĝ i ≤ 1 ∧ 0 ≤ Φ.c.Ec i) →
@@ -64,9 +64,9 @@ theorem StepFrame.exists_norm_secondPartIn_le [NeZero N] [CompactSpace G.carrier
         ‖TermAction.secondPartIn D t.label (C.spacing 0 : ℂ) Φ.c.hG Y U.toConfig‖ ≤
           ∑ i : Fin n, (∑ j : Fin n with j ≤ i, B * ((Φ.s.ĝ (j + 1) ^ 2)⁻¹ * Φ.c.Ec (j + 1))) * (t.layerCount (i + 1) (t.label.succ_le_k i) Y : ℝ) := by
   classical
-  obtain ⟨m₀, H⟩ := StepFrame.exists_norm_sum_secondFamily_le hG hsimple R₀ hL hP₀
-  refine ⟨m₀, fun eM hm CJ cρ cr hCJ hcρ hcρ1 hcr => ?_⟩
-  obtain ⟨ᾱ, τ, B, hᾱ, hτ, hB, H⟩ := H eM hm CJ cρ cr hCJ hcρ hcρ1 hcr
+  obtain ⟨m₀, H⟩ := StepFrame.exists_norm_sum_secondFamily_le hG hsimple R₀ hL
+  refine ⟨m₀, fun {P₀} hP₀ eM hm CJ cρ cr hCJ hcρ hcρ1 hcr => ?_⟩
+  obtain ⟨ᾱ, τ, B, hᾱ, hτ, hB, H⟩ := H hP₀ eM hm CJ cρ cr hCJ hcρ hcρ1 hcr
   refine ⟨ᾱ, τ, B, hᾱ, hτ, hB, ?_⟩
   intro C hCL hCe Φ hcl hP hϱ hM hR₁ hκ hΦJ hΦc h0 hmono n t hΩ hrad D hE Y U hU hmem
   have h1 := H C hCL hCe Φ hcl hP hϱ hM hR₁ hκ hΦJ hΦc h0 hmono t hΩ hrad D hE (Y₀ := Y) hU

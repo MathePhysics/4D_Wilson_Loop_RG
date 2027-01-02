@@ -108,7 +108,6 @@ theorem IsParameter.boxR_subset_sitesB_of_mem_bondsOf (hs : T.IsParameter Yc σ 
     (hy : y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) ∈ bondsOf (T.sitesA Yc σ) μ) :
     boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ) ⊆
       T.sitesB Yc σ := by
-  have ha := a0_pos T.shift.fine
   have key (w : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1))
       (hw : T.A.ef (w.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)) ∈
         ParameterFamilies.region T.A T.m T.n Yc σ) {z : Site (SequenceAverages.N0 T.shift.fine)}
@@ -116,11 +115,10 @@ theorem IsParameter.boxR_subset_sitesB_of_mem_bondsOf (hs : T.IsParameter Yc σ 
       z ∈ T.sitesB Yc σ := by
     refine ParameterFamilies.cell_ef_subset_region hs.centre
       (fun c hc ↦ (hs.cells hc).1) hw (Metric.mem_closedBall.2 ?_)
-    have h₁ : (Blocks.dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 w) : ℝ) ≤ hS T.A := by
-      exact_mod_cast dinf_le_of_bm hz
-    have h₂ : (T.A.L : ℝ) = 2 * hS T.A + 1 := by exact_mod_cast L_eq T.A
-    rw [T.shift.dist_fine_ef_ef_cast, T.shift.a0_eq_mul_a0_fine, h₂]
-    nlinarith [mul_le_mul_of_nonneg_right h₁ ha.le]
+    rw [le_div_iff₀' (by norm_num : (0 : ℝ) < 2)]
+    simpa only [Nat.cast_ofNat, Nat.cast_one, one_mul] using
+      T.shift.mul_dist_fine_ef_le_of_mul_dinf_up_le (m := 2) (j := 1) (y := w) (z := z)
+        ((Nat.mul_le_mul_left 2 (dinf_le_of_bm hz)).trans (by omega))
   have hn : 4 * hS T.A + 2 ≤ nn (hS T.A) T.A.mT (T.A.k + 1) 0 :=
     four_mul_add_two_le_nn _ _ _ 0 (Nat.succ_pos _)
   intro z hz

@@ -306,11 +306,26 @@ theorem tsum_unsplitWord_eq (a : ℂ) (hG : G.LieInput) (x : t.Field)
 
 variable {Λ : ℝ} {c : DressedLoopConstants Λ} {b : DressedLoopBounds}
 
+omit [Fintype κ] in
+/-- The scalar activity of a made group carried into the reference gas of a trivial term is
+bounded by the subtracted activity there, times any exponential weight `e^r` with `r ≥ 0`
+([WL] `lem:reference-gas-term`: the group has the same activity on the trivial term). -/
+theorem norm_activity_le_of_comap_eq {t₀ : CoreTerm C G k} {F₀ : DressedLoopForm t₀ γ (d := d)}
+    {S : Set F.madeGroups} {i : S ↪ F₀.madeGroups}
+    (hi : F.referenceGas.comap Subtype.val = F₀.referenceGas.comap i) (W : S) {r : ℝ}
+    (hr : 0 ≤ r) :
+    ‖F.referenceGas.activity W‖ ≤ ‖F₀.subtracted (i W)‖ * Real.exp r := by
+  rw [show F.referenceGas.activity W = F₀.subtracted (i W) from
+    congrArg (fun H ↦ HardCoreGas.activity H W) hi]
+  exact le_mul_of_one_le_right (norm_nonneg _) (Real.one_le_exp hr)
+
 /-- [WL] `eq:exact-factorisation` via the trivial term. Only the inputs to
 `lem:root-bound` are needed on that term. The inclusion preserving activities
 and incompatibility on a set containing all active groups is assumed here (expected from
 `lem:reference-gas-term`), as are the smallness condition of `lem:root-bound` and summable
-insertion norms on the given term (expected from `eq:size-bound`). -/
+insertion norms on the given term (expected from `eq:size-bound`). On the support of a given term
+with production bounds the last hypothesis is derived in
+`HasProductionBounds.tsum_unsplitWord_eq_on_support`. -/
 theorem HasRootBoundInputs.tsum_unsplitWord_eq_of_subgas (a : ℂ) (hG : G.LieInput) (x : t.Field)
     {t₀ : CoreTerm C G k} {F₀ : DressedLoopForm t₀ γ (d := d)}
     (h₀ : F₀.HasRootBoundInputs c b) (hZ : t₀.label.NoLargeFields)
@@ -322,15 +337,12 @@ theorem HasRootBoundInputs.tsum_unsplitWord_eq_of_subgas (a : ℂ) (hG : G.LieIn
       F.referenceGas.partitionFunction * (t.leadingWord π γ x + F.familySum π a hG x) := by
   have hk := (h₀.kp_referenceGas hZ hρ).comap (fun _ ↦ by positivity) i.injective
   rw [← hi] at hk
-  have he (W : S) : F.referenceGas.activity W = F₀.subtracted (i W) :=
-    congrArg (fun H ↦ HardCoreGas.activity H W) hi
   have hs := (h₀.summable_subtracted_mul_exp hZ).comp_injective i.injective
   have hc (W : S) : ‖F.referenceGas.activity W‖ ≤
       ‖F₀.subtracted (i W)‖ * Real.exp (1 / 60 + c.ν / 32 * (i W).1.2.size) := by
-    rw [he]
     have := c.ν_pos
     have := (i W).1.2.size_pos
-    exact le_mul_of_one_le_right (norm_nonneg _) (Real.one_le_exp (by positivity))
+    exact F.norm_activity_le_of_comap_eq hi W (by positivity)
   obtain ⟨r, hkr, hsr⟩ := F.referenceGas.exists_kp_of_comap_subtype S hS hc hk
     (hs.congr fun W ↦ by
       dsimp only [Function.comp_apply]
@@ -369,7 +381,8 @@ theorem HasProductionBounds.tsum_unsplitWord_eq_of_noLargeFields {a : ℂ} {hG :
 
 /-- [WL] `eq:exact-factorisation` from a dressed trivial term. The embedding,
 smallness and insertion summability are assumed as in
-`HasRootBoundInputs.tsum_unsplitWord_eq_of_subgas`. -/
+`HasRootBoundInputs.tsum_unsplitWord_eq_of_subgas`. Not to be confused with
+`IsDressed.tsum_unsplitWord_eq_on_support`, where the given term is dressed. -/
 theorem tsum_unsplitWord_eq_of_subgas (a : ℂ) (hG : G.LieInput) (x : t.Field)
     {t₀ : CoreTerm C G k} {F₀ : DressedLoopForm t₀ γ (d := d)}
     (h₀ : F₀.IsDressed π c b a hG) (hZ : t₀.label.NoLargeFields)

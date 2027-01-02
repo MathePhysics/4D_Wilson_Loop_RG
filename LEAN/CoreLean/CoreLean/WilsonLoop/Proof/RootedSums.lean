@@ -519,6 +519,30 @@ theorem stepNorm_ne_top {c : DressedLoopConstants Λ} (hE : F.oldSum c ≠ ⊤)
       extentRate c.ν Λ * W.extent)) ≠ 0 := ENNReal.ofReal_pos.2 (Real.exp_pos _) |>.ne'
   exact fun h' ↦ h (.inl ⟨hexp, h'⟩)
 
+/-- [WL] `eq:old-sum` with an arbitrary weight at each group, as in
+`prop:torus-consistency`(iii). The bound holds at every traversal. -/
+def OldSumLE (c : DressedLoopConstants Λ) (y : TermGroup C γ t.label.ord_le → ℝ≥0∞)
+    (E : ℝ≥0∞) : Prop :=
+  ∀ 𝔫, ∑' W, (F.groupsAt 𝔫).indicator (fun W ↦ ENNReal.ofReal (Real.exp (F.θ W +
+    supSizeRate * c.ν * W.2.size + extentRate c.ν Λ * W.extent)) * y W) W ≤ E
+
+/-- The step norm recovers [WL] `eq:old-sum`. -/
+theorem oldSumLE_stepNorm_iff {c : DressedLoopConstants Λ} {E : ℝ≥0∞} :
+    F.OldSumLE c F.stepNorm E ↔ F.oldSum c ≤ E :=
+  iSup_le_iff.symm
+
+variable {F} in
+/-- Every group contains a traversal, so a finite bound in [WL] `eq:old-sum`
+forces each of its weights to be finite. -/
+theorem OldSumLE.ne_top {c : DressedLoopConstants Λ} {E : ℝ≥0∞}
+    {y : TermGroup C γ t.label.ord_le → ℝ≥0∞} (h : F.OldSumLE c y E) (hE : E ≠ ⊤)
+    {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.groups) : y W ≠ ⊤ := by
+  obtain ⟨𝔫, h𝔫⟩ : (W.2.traversalsAt (C.L ^ k)).Nonempty := W.2.places_nonempty.image _
+  have hfin := ne_top_of_le_ne_top hE ((le_tsum _ W).trans (h 𝔫))
+  rw [Set.indicator_of_mem (show W ∈ F.groupsAt 𝔫 from ⟨hW, h𝔫⟩), Ne,
+    ENNReal.mul_eq_top] at hfin
+  exact fun he ↦ hfin (.inl ⟨(ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne', he⟩)
+
 /-! ### The weights of the member vertices -/
 
 /-- **The weight of a member vertex** `w(W) = act(W) e^{4 ν s(W)}` ([WL] `eq:vertex-weights`),
@@ -543,6 +567,25 @@ namespace IsDressed
 variable [Fintype κ] {F} {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ}
   {hG : G.LieInput}
 
+/-- [WL] `prop:rooted-sums`(i) for a weight bounded as in `eq:old-sum`. -/
+theorem tsum_weight_cubeSet_le (h : F.IsDressed π c b a hG) (hk' : k + 1 ≤ C.k)
+    {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
+    {y : TermGroup C γ t.label.ord_le → ℝ≥0∞} {E : ℝ≥0∞} (hold : F.OldSumLE c y E)
+    (hL : 81 * Λ ≤ C.L) (Δ : (C.pi (k + 1) hk').Idx) :
+    ∑' W, {W | W ∈ F.groups ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
+      (fun W ↦ ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size)) * y W) W ≤
+        ENNReal.ofReal (boxCount c.ν Λ (unitConstant Λ) C.L C.M) * E := by
+  rcases isEmpty_or_nonempty κ with hκ | hκ
+  · simp
+  refine TermGroup.tsum_cubeSet_le hk' hγ hL c.ν_pos (one_le_unitConstant (by linarith [hγ.two_le]))
+    (fun W hW ↦ h.isConnected_domain W hW) (fun W hW ↦ h.geomSize_le W hW) y
+    (fun 𝔫 ↦ (tsum_le_tsum fun W ↦ ?_).trans (hold 𝔫)) Δ
+  refine Set.indicator_le (fun W hW ↦ ?_) W
+  rw [Set.indicator_of_mem (show W ∈ F.groupsAt 𝔫 from hW)]
+  gcongr
+  linarith [h.θ_nonneg W hW.1]
+
 /-- **[WL] `prop:rooted-sums`(i), the old sum**: at a cube `Δ` of `π_{k+1}`,
 `Σ_{W at Δ} ‖Y_W‖_{(k)} e^{(ν/16) σ(W)} ≤ K_box 𝖤_k`, the sum over the groups of the term whose
 cube set contains `Δ`.  The loops are read at the step `k + 1` (`IsStepLoops`, from
@@ -556,21 +599,8 @@ theorem tsum_stepNorm_cubeSet_le (h : F.IsDressed π c b a hG) (hk' : k + 1 ≤ 
     (hL : 81 * Λ ≤ C.L) (Δ : (C.pi (k + 1) hk').Idx) :
     ∑' W, {W | W ∈ F.groups ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
       (fun W ↦ ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size)) * F.stepNorm W) W ≤
-        ENNReal.ofReal (boxCount c.ν Λ (unitConstant Λ) C.L C.M) * F.oldSum c := by
-  -- without loops there are no groups
-  rcases isEmpty_or_nonempty κ with hκ | hκ
-  · simp
-  refine TermGroup.tsum_cubeSet_le hk' hγ hL c.ν_pos (one_le_unitConstant (by linarith [hγ.two_le]))
-    (fun W hW ↦ h.isConnected_domain W hW) (fun W hW ↦ h.geomSize_le W hW) F.stepNorm
-    (fun 𝔫 ↦ le_trans (tsum_le_tsum fun W ↦ ?_) (F.tsum_supWeight_le_oldSum c 𝔫)) Δ
-  by_cases hW : W ∈ F.groupsAt 𝔫
-  · have hW' : W ∈ {W | W ∈ F.groups ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ k)} := hW
-    rw [Set.indicator_of_mem hW', Set.indicator_of_mem hW, supWeight]
-    gcongr
-    linarith [h.θ_nonneg W hW.1]
-  · have hW' : W ∉ {W | W ∈ F.groups ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ k)} := hW
-    rw [Set.indicator_of_notMem hW']
-    exact zero_le
+        ENNReal.ofReal (boxCount c.ν Λ (unitConstant Λ) C.L C.M) * F.oldSum c :=
+  h.tsum_weight_cubeSet_le hk' hγ (F.oldSumLE_stepNorm_iff.mpr le_rfl) hL Δ
 
 /-- **[WL] `prop:rooted-sums`(i), the production**: on the term without large-field regions, at a
 cube `Δ` of `π_{k+1}`, `Σ_{W at Δ} S_W e^{(ν/16) σ(W)} ≤ 2 K_box C_{S'} ρ_k`, the sum over the
@@ -616,6 +646,20 @@ theorem tsum_productionSize_cubeSet_le (h : F.IsDressed π c b a hG)
   · rw [Set.indicator_of_notMem hW]
     exact zero_le
 
+/-- The exponent in [WL] `eq:member-share` fits the cube sum of `prop:rooted-sums`(i),
+independently of the activity at the member. -/
+theorem member_exponent_le (h : F.IsDressed π c b a hG) (hk' : k + 1 ≤ C.k)
+    {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
+    (hν : c.ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hL : 6 * 10 ^ 6 * Λ * unitConstant Λ ≤ C.L) {W}
+    (hW : W ∈ F.groups) :
+    4 * c.ν * W.cubeSize (C.pi (k + 1) hk') (C.L ^ (k + 1)) Λ +
+      2 * (c.ν * #(W.cubeSet (C.pi (k + 1) hk') Λ)) ≤ 1 / 60 + c.ν / 16 * W.2.size := by
+  have := W.2.nonempty_index
+  have hexp := W.four_mul_cubeSize_add_le hk' hγ (h.isConnected_domain W hW)
+    (one_le_unitConstant (by linarith [hγ.two_le])) (h.geomSize_le W hW) c.ν_pos.le hν hL
+  linarith [mul_nonneg c.ν_pos.le W.2.size_nonneg]
+
 /-- **The weight of a member vertex at its cubes** ([WL] `prop:rooted-sums`(ii), its proof):
 `w(W) e^{2 b(W)} ≤ e^{1/60} e^{(ν/16) σ(W)} ‖Y_W‖_{(k)}`, by `eq:member-share`
 (`TermGroup.four_mul_cubeSize_add_le`), under the first two conditions of `eq:count-conditions`,
@@ -629,18 +673,11 @@ theorem memberWeight_mul_le (h : F.IsDressed π c b a hG) (hk' : k + 1 ≤ C.k)
         ENNReal.ofReal (Real.exp (2 * (c.ν * #(W.cubeSet (C.pi (k + 1) hk') Λ)))) ≤
       ENNReal.ofReal (Real.exp (1 / 60)) *
         (ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size)) * F.stepNorm W) := by
-  have := W.2.nonempty_index
-  have hexp := W.four_mul_cubeSize_add_le hk' hγ (h.isConnected_domain W hW)
-    (one_le_unitConstant (by linarith [hγ.two_le])) (h.geomSize_le W hW) c.ν_pos.le hν hL
-  have hσ : c.ν / 32 * W.2.size ≤ c.ν / 16 * W.2.size := by
-    have := c.ν_pos
-    have := W.2.one_le_size
-    gcongr
-    norm_num
   rw [memberWeight, mul_right_comm, ← ENNReal.ofReal_mul (by positivity),
     ← mul_assoc (ENNReal.ofReal _), ← ENNReal.ofReal_mul (by positivity), ← Real.exp_add,
     ← Real.exp_add]
-  exact mul_le_mul_left (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (by linarith))) _
+  exact mul_le_mul_left (ENNReal.ofReal_le_ofReal
+    (Real.exp_le_exp.2 (h.member_exponent_le hk' hγ hν hL hW))) _
 
 /-- **[WL] `prop:rooted-sums`(ii)**: the member vertices at a cube `Δ` of `π_{k+1}` satisfy
 `Σ_{W at Δ} w(W) e^{2 b(W)} ≤ e^{1/60} K_box 𝖤_k`, under the first two conditions of

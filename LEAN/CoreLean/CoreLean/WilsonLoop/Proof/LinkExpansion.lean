@@ -44,7 +44,9 @@ at the configuration and at the reference data.
 * `ClusterIncidence.sum_mul_incSum_eq_tsum`: the inclusion–exclusion
   `Σ_{T ⊆ 𝔐, |T| ≥ 2} (-1)^{|T|} Ψ_≥(T) = Σ_{s(𝒞) ≥ 2} (s(𝒞) - 1) φ(𝒞)`;
   `ClusterIncidence.hasSum_prod_vacuumOccurrenceFactor`: `Σ_𝒪 Π_{𝒞 ∈ 𝒪} v_𝒞 = Q_∘(𝔐)`.
-* `CubeGrid.IsVacuumBounded.hasSum_linkExpansion`: **`eq:link-expansion`** for upstream's `Ψ`, `Q`.
+* `CubeGrid.IsVacuumBounded.hasSum_linkExpansion`: **`eq:link-expansion`** for upstream's `Ψ`, `Q`;
+  `CubeGrid.IsVacuumBounded.hasSum_linkExpansion_pair`: the same with the reference activities on
+  another family of polymers.
 * `CubeGrid.IsVacuumBounded.hasSum_vacuumOccurrences`: **`eq:vacuum-occurrences`** for upstream's
   `Q`.
 
@@ -365,6 +367,26 @@ theorem prod_exp_neg_psi_mul_qm (𝔐 : Finset (Finset g.Idx)) :
     refine sum_congr rfl fun T hT ↦ ?_
     rw [h.psiGe_eq_incSum hP hκ (card_pos.1 (by have := (mem_filter.1 hT).2; omega))]
 
+/-- **[WL] `eq:link-expansion` for two vacuum gases**: the expansion of `Π_M e^{-Ψ(M)} Q(𝔐)` for
+vacuum-bounded activities `H` on a family `P` around vacuum-bounded activities `H₀` on any other
+family `Q`, with the links `λ = (T, 𝒞)` of `𝔐` and the factors
+`u_λ = exp((-1)^{|T|} (φ^T(𝒞) - φ^T_∘(𝒞))) - 1`. The weight of a cluster is `0` for a gas on whose
+family it does not occur, as in `sec:new-region`. -/
+theorem hasSum_linkExpansion_pair {Q : Finset (Finset g.Idx)} (hQ : ∀ Z ∈ Q, Cubes.IsConn Z)
+    {H₀ : Q → ℂ} {κ₀ : ℝ} (h₀ : g.IsVacuumBounded κ₀ H₀) (hκ₀ : kappaVac ≤ κ₀)
+    (𝔐 : Finset (Finset g.Idx)) :
+    HasSum (fun 𝓛 : Finset {l // IsLink Cubes.ClusterNotSim 𝔐 l} ↦
+        (∏ M ∈ 𝔐, Complex.exp (-Psi Q H₀ M)) * Qm Q H₀ 𝔐 *
+          ∏ l ∈ 𝓛, linkFactor (Cubes.clusterWeight P H) (Cubes.clusterWeight Q H₀) l.1)
+      ((∏ M ∈ 𝔐, Complex.exp (-Psi P H M)) * Qm P H 𝔐) := by
+  rw [h.prod_exp_neg_psi_mul_qm hP hκ, h₀.prod_exp_neg_psi_mul_qm hQ hκ₀]
+  convert (hasSum_prod_linkFactor (inc := Cubes.ClusterNotSim) (𝔐 := 𝔐)
+    (φ := Cubes.clusterWeight P H) (φ₀ := Cubes.clusterWeight Q H₀)
+    (fun M _ ↦ h.summable_norm_indicator_clusterNotSim hP hκ M)
+    fun M _ ↦ h₀.summable_norm_indicator_clusterNotSim hQ hκ₀ M).mul_left _ using 1
+  rw [← Complex.exp_add, ← sum_add_distrib]
+  exact congrArg _ (sum_congr rfl fun T _ ↦ by ring)
+
 /-- **[WL] `eq:link-expansion`**: for vacuum-bounded activities `H` at the configuration and `H₀`
 at the reference data (rates `κ, κ₀ ≥ κ_vac`) and any finite family `𝔐` of unions of cubes,
 `Π_M e^{-Ψ(M)} Q(𝔐) = Π_M e^{-Ψ_∘(M)} Q_∘(𝔐) Σ_𝓛 Π_{λ ∈ 𝓛} u_λ`, the sum over the finite sets `𝓛`
@@ -375,14 +397,8 @@ theorem hasSum_linkExpansion {H₀ : P → ℂ} {κ₀ : ℝ} (h₀ : g.IsVacuum
     HasSum (fun 𝓛 : Finset {l // IsLink Cubes.ClusterNotSim 𝔐 l} ↦
         (∏ M ∈ 𝔐, Complex.exp (-Psi P H₀ M)) * Qm P H₀ 𝔐 *
           ∏ l ∈ 𝓛, linkFactor (Cubes.clusterWeight P H) (Cubes.clusterWeight P H₀) l.1)
-      ((∏ M ∈ 𝔐, Complex.exp (-Psi P H M)) * Qm P H 𝔐) := by
-  rw [h.prod_exp_neg_psi_mul_qm hP hκ, h₀.prod_exp_neg_psi_mul_qm hP hκ₀]
-  convert (hasSum_prod_linkFactor (inc := Cubes.ClusterNotSim) (𝔐 := 𝔐)
-    (φ := Cubes.clusterWeight P H) (φ₀ := Cubes.clusterWeight P H₀)
-    (fun M _ ↦ h.summable_norm_indicator_clusterNotSim hP hκ M)
-    fun M _ ↦ h₀.summable_norm_indicator_clusterNotSim hP hκ₀ M).mul_left _ using 1
-  rw [← Complex.exp_add, ← sum_add_distrib]
-  exact congrArg _ (sum_congr rfl fun T _ ↦ by ring)
+      ((∏ M ∈ 𝔐, Complex.exp (-Psi P H M)) * Qm P H 𝔐) :=
+  h.hasSum_linkExpansion_pair hP hκ hP h₀ hκ₀ 𝔐
 
 /-- **[WL] `eq:vacuum-occurrences`**: for vacuum-bounded activities `H₀` at the reference data
 (rate `κ₀ ≥ κ_vac`) and any finite family `𝔐` of unions of cubes, `Q_∘(𝔐) = Σ_𝒪 Π_{𝒞 ∈ 𝒪} v_𝒞`,

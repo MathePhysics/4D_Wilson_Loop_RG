@@ -286,7 +286,8 @@ def stoppingTermsOfRun (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
 `complexIntegral_numeratorDensity`): for a history which is a flow up to the order `n`, under the
 hypotheses of that theorem, the number of the identity is `∫ W_𝒞 ϱ₀ / (∑_ℓ Z_ℓ · κ)`. -/
 theorem stoppingValue_eq_of_isFlow [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) (hrun : S.HasRIntegralsSteps 𝔇 β x) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (hflow : ∀ j < n, historyCoeff β x j = 0) (hWb : ∃ B, ∀ V, ‖W V‖ ≤ B)
@@ -295,7 +296,7 @@ theorem stoppingValue_eq_of_isFlow [ConnectedSpace G.carrier] (hR : S.IsRunData 
     S.stoppingValue 𝔇 β x W hW n hn κ =
       ((Density.initial (S.parameterSystem x).coupling).term PUnit.unit).complexIntegral W /
         ((S.historyDensity 𝔇 β x n hn).totalMass.toReal * κ) := by
-  rw [stoppingValue, S.complexIntegral_numeratorDensity 𝔇 β x W hW hR hop hx hreg hrun hn
+  rw [stoppingValue, S.complexIntegral_numeratorDensity 𝔇 β x W hW hR hop hroom hx hreg hrun hn
     hnum hflow hWb hWu]
 
 end ParameterConstants.TubeSetting

@@ -17,7 +17,7 @@ import CoreLean.WilsonLoop.Core.TwoRunNeighbouringFields
 import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 import CoreLean.WilsonLoop.Core.TwoRunQuadraticPairing
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.ApplyCongr
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Projection
 
 /-!
 # The transposes of the derivatives of the two linearising maps
@@ -95,13 +95,9 @@ theorem fderiv_linearise_apply_eq_zero (hE : E.HasWalkTerms) (hL : 12 ≤ T.L)
 `def:operator-triple`). -/
 theorem fderiv_linearise_apply_lieProjection :
     fderiv ℂ (E.linearise Yc σ s Φ) X (retainedLieProjection hG Z).val =
-      fderiv ℂ (E.linearise Yc σ s Φ) X Z := by
-  refine fderiv_apply_congr_of_line fun τ ↦ ?_
-  have h : retainedLieProjection hG (X + τ • (retainedLieProjection hG Z).val) =
-      retainedLieProjection hG (X + τ • Z) := by
-    rw [map_add, map_add, map_smul, map_smul, retainedLieProjection_self]
-  unfold linearise
-  rw [h]
+      fderiv ℂ (E.linearise Yc σ s Φ) X Z :=
+  fderiv_apply_of_projection (retainedLieProjection (S := T) hG).toLinearMap
+    (retainedLieProjection_self hG) (E.linearise_lieProjection Yc σ s Φ) X Z
 
 end ParameterFamilies
 

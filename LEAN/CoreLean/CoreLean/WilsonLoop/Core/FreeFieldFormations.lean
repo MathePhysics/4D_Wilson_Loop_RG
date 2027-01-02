@@ -33,12 +33,14 @@ a formation", after `def:other-terms`).
 * `IsKindOneFormation.comp`: holomorphic substitutions of the parameters, among them the
   restrictions and the projections of a product, retain the formation.
 * `isKindOneFormation_trivialRoot`: the constant formation at the trivial pair.
+* `IsKindOneFormation.family_move`: the pairs with a free field which varies holomorphically along
+  the formation form a family along it.
 * `IsKindOneFormation.freeField`: **Supplement `lem:free-field-pairs`, along a formation**: over a
   formation of the kind (i), a free field and a second entry which vary holomorphically along the
   same formation domain, real at its real parameters, within the conditions of the lemma at every
-  parameter, give a family along the formation, every member of which is a pair of `𝔓_j(X)` in the
-  pointwise reading `deepRepOver`, formed as a pair with a free field over the root of the
-  formation at that parameter.
+  parameter, give a family along the formation, every member of which is a pair of the pointwise
+  class `deepRepOver` (which contains `𝔓_j(X)`, see `Core/FreeFieldPairs.lean`), formed as a pair
+  with a free field over the root of the formation at that parameter.
 * `IsKindOneFormation.freeField_prod`: the same for a field and a second entry which vary in
   independent parameters, along the product of the two formation domains.
 * `IsKindOneFormation.freeField_approach`: **at a closed radius**: along a given approach of the
@@ -79,9 +81,8 @@ a formation", after `def:other-terms`).
   roots of the source varying with the original minimiser data, nor that their stored points
   `r.R` (the second argument of `DeepFormed`) are real. The intended pool must provide these: for
   the roots of the constructions (`stepRoots`) the stored point is the real point of the critical
-  gauge field (`exists_of_mem_stepRoots`), real by the regularity of the base. The bridge to the
-  source's class of roots, with the simultaneous `G`-transforms, is open, pending
-  MathePhysics/4D_Wilson_Loop_RG#114.
+  gauge field (`exists_of_mem_stepRoots`), real by the regularity of the base. The identification
+  with the source's class of roots, with the simultaneous `G`-transforms, is not proved here.
 
 ## References
 
@@ -119,7 +120,7 @@ parameters. The conditions are those of `freeField_mem_deepRepOver` on the pair 
 imposed at every parameter of the whole family. That the roots are the minimiser roots of the
 source, varying with the original minimiser data, and that their stored points `(r z).R` are real,
 is not part of the predicate: the intended pool provides it (for `stepRoots`, by
-`exists_of_mem_stepRoots`); the bridge to the source's class is open (#114). -/
+`exists_of_mem_stepRoots`); the identification with the source's class is not proved here. -/
 structure IsKindOneFormation (Q : PairSetting hG S) (ρ : StepRadii) (r₀ r₁ c : ℝ)
     (𝓡₀ : Set (Root S N)) (j : ℕ) (Ω : ℕ → Set (Tor (ellT S.L S.mT)))
     (X : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 S)) (F : FormationDomain ι)
@@ -185,6 +186,25 @@ namespace IsKindOneFormation
 
 variable {F : FormationDomain ι} {F' : FormationDomain κ} {r : (ι → ℂ) → Root S N}
 
+/-- **The family of the pairs with a free field along a formation** (Supplement
+`lem:free-field-pairs`, the last clause): over a formation `r` of the kind (i) along `F`, a field
+`𝐀` and a second entry `𝐉''` which vary holomorphically along `F` on the bonds of `X`, with values
+in `𝔤` at its real parameters, give pairs `(e^{ia𝐀}𝐔₀, 𝐉'')` on the bonds of `X` which form a family
+along `F`, holomorphic and real at its real parameters. No bound of the field is asked. -/
+theorem family_move [Finite ι] (h : IsKindOneFormation Q ρ r₀ r₁ c 𝓡₀ j Ω X U F r)
+    {A J : (ι → ℂ) → Form1 N (SequenceAverages.N0 S)}
+    (hAJ : DifferentiableOn ℂ (fun z ↦ (restrictForm S X (A z), restrictForm S X (J z))) F)
+    (hreal : ∀ z ∈ F, star z = z → ∀ b : XBonds S X,
+      A z b.val.1 b.val.2 ∈ G.lie ∧ J z b.val.1 b.val.2 ∈ G.lie) :
+    IsFormationFamily (pairCoords (N := N) S (X := X)) (realPairs S G X) F
+      fun z ↦ restrictPair S X (MovedPlaquette.move (r z).P.Ub (A z) (a0 S)) (J z) := by
+  have := Fintype.ofFinite ι
+  refine ⟨differentiableOn_pairCoords_restrictPair_move (a0 S) h.family.differentiableOn.fst
+    hAJ.fst hAJ.snd, fun z hz hzr ↦ ?_⟩
+  have hU := mem_realPairs.1 (h.family.mem_of_star_eq z hz hzr)
+  exact restrictPair_move_mem_realPairs (a0 S) (fun b ↦ (hU b).1) (fun b ↦ (hreal z hz hzr b).1)
+    fun b ↦ (hreal z hz hzr b).2
+
 /-- **Supplement `lem:free-field-pairs`, along a formation**: over a formation `r` of pairs of the
 kind (i) of `𝔈°_j(X; θρ̄)` along the formation domain `F`, with the gauge field `U`, let the field
 `𝐀` and the second entry `𝐉''` vary holomorphically along `F` on the bonds of `X`, with values in
@@ -194,7 +214,7 @@ pair `(e^{ia𝐀}𝐔₀, 𝐉'')` over the pair of the root, with the real part
 `𝔘^c_j(X; α₀, α₁)` (with a form `A'` chosen at each parameter), for `α₀ ≤ r̄₀/(2C_J)`,
 `α₁ ≤ r̄₁/2`. Then the pairs `(e^{ia𝐀}𝐔₀, 𝐉'')` on the bonds of `X` form a family along the same
 formation domain, holomorphic and real at its real parameters, and at every parameter `z` the pair
-is a pair of `𝔓_j(X)` in the pointwise reading `deepRepOver`, carried by the pair with the free
+is a pair of the class `deepRepOver` (which contains `𝔓_j(X)`), carried by the pair with the free
 field extended by zero from `X`, which is formed as a pair with a free field over the root `r z`,
 with the stored point `(r z).R` of the root restricted to `X` with the second entry zero (a real
 pair when the pool of roots provides it, see `IsKindOneFormation`). -/
@@ -219,27 +239,22 @@ theorem freeField [Finite ι] (h : IsKindOneFormation Q ρ r₀ r₁ c 𝓡₀ j
             ⟨j, Ω, X, MovedPlaquette.move (r z).P.Ub
               (formValue S X (restrictForm S X (A z))) (a0 S), J z, U⟩
             (((r z).R.restrict j Ω X).withSecond 0) := by
-  have := Fintype.ofFinite ι
-  refine ⟨⟨differentiableOn_pairCoords_restrictPair_move (a0 S) h.family.differentiableOn.fst
-    hAJ.fst hAJ.snd, fun z hz hzr ↦ ?_⟩, fun z hz ↦ ?_⟩
-  · have hU := mem_realPairs.1 (h.family.mem_of_star_eq z hz hzr)
-    exact restrictPair_move_mem_realPairs (a0 S) (fun b ↦ (hU b).1) (fun b ↦ (hreal z hz hzr b).1)
-      fun b ↦ (hreal z hz hzr b).2
-  · obtain ⟨A', hA'⟩ := hrep z hz
-    obtain ⟨F₀, hB⟩ := h.base z hz
-    have hU := h.gauge_eq z hz
-    subst hU
-    exact freeField_mem_deepRepOver_deepFormed hρ hα₀ hα₁ hk (h.mem z hz) (h.below z hz)
-      (h.explicit z hz) (h.interior z hz) (h.separated z hz) hB (hAf z hz) (hsup z hz)
-      (hgrad z hz) hA'
+  refine ⟨h.family_move hAJ hreal, fun z hz ↦ ?_⟩
+  obtain ⟨A', hA'⟩ := hrep z hz
+  obtain ⟨F₀, hB⟩ := h.base z hz
+  have hU := h.gauge_eq z hz
+  subst hU
+  exact freeField_mem_deepRepOver_deepFormed hρ hα₀ hα₁ hk (h.mem z hz) (h.below z hz)
+    (h.explicit z hz) (h.interior z hz) (h.separated z hz) hB (hAf z hz) (hsup z hz)
+    (hgrad z hz) hA'
 
 /-- **Supplement `lem:free-field-pairs`, for independent parameters** (Core, "Continuation along a
 formation": "for independent variables take the product with their balls or polydiscs"): over a
 formation `r` of the kind (i) along `F`, a field `𝐀` and a second entry `𝐉''` which vary
 holomorphically along another formation domain `F'`, with values in `𝔤` at its real parameters,
 within the conditions of the lemma at every pair of parameters of `F` and `F'`, give a family along
-the product `F.prod F'`, every member of which is a pair of `𝔓_j(X)` in the pointwise reading
-`deepRepOver`, formed as a pair with a free field over the root at the first block of the
+the product `F.prod F'`, every member of which is a pair of the class `deepRepOver` (which
+contains `𝔓_j(X)`), formed as a pair with a free field over the root at the first block of the
 parameters. -/
 theorem freeField_prod [Finite ι] [Finite κ] (h : IsKindOneFormation Q ρ r₀ r₁ c 𝓡₀ j Ω X U F r)
     (hρ : ρ.IsFreeFieldRadii r₀ r₁) (hα₀ : α₀ ≤ r₀ / (2 * ρ.CJ)) (hα₁ : α₁ ≤ r₁ / 2)
@@ -285,10 +300,11 @@ pairs of the roots on the bonds of `X` tend to the pair of the root `r z₀` of 
 their values at `z₀` along `l`; and let the approach run through the parameters at which the two
 bounds `eq:free-field-pairs` are strict. Then the pairs `(e^{ia𝐀}𝐔₀, 𝐉'')` form the family of
 `IsKindOneFormation.freeField`; eventually along `l` the parameter lies in `F`, the bounds are
-strict, and the pair is a pair of `𝔓_j(X)` in the pointwise reading `deepRepOver`, formed as a pair
-with a free field over the root `r z`; and the pairs approach the pair with the free field over the
-limits at `z₀` along `l`. Nothing is claimed of the pair at `z₀` beyond this limit. The formation
-may be that of an enlarged parent, before the restriction to the domain where the bounds hold. -/
+strict, and the pair is a pair of the class `deepRepOver` (which contains `𝔓_j(X)`), formed as a
+pair with a free field over the root `r z`; and the pairs approach the pair with the free field
+over the limits at `z₀` along `l`. Nothing is claimed of the pair at `z₀` beyond this limit. The
+formation may be that of an enlarged parent, before the restriction to the domain where the bounds
+hold. -/
 theorem freeField_approach [Finite ι] (h : IsKindOneFormation Q ρ r₀ r₁ c 𝓡₀ j Ω X U F r)
     (hρ : ρ.IsFreeFieldRadii r₀ r₁) (hα₀ : α₀ ≤ r₀ / (2 * ρ.CJ)) (hα₁ : α₁ ≤ r₁ / 2)
     (hk : j ≤ S.k) {A J : (ι → ℂ) → Form1 N (SequenceAverages.N0 S)}

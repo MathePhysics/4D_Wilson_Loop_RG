@@ -20,9 +20,9 @@ measure-preserving coordinate of its fields (`DensityTerm.blockEquiv`), so that 
 part is the value at the trivial field of one representative of their sum continuous there
 (`Density.hasLabelValue_flatSum`), and it is positive if one of the terms is continuous and positive
 there (`Density.flatSum_representative_pos`).  This file proves that one of these terms in the
-densities of a history, the term of the trivial term, is continuous and positive there.  That each
-of them has a representative continuous there, from which that of the sum is produced
-(`Density.exists_continuousAt_ae_eq_flatSum`), is `Proof/TrivialTermRepresentatives.lean`.
+densities of a history, the term of the trivial term, is continuous and positive there.  That
+the sum has a representative continuous there is the condition `TubeSetting.HasContinuousFlatSum`
+(`Proof/ContinuousFlatSum.lean`).
 
 ## Main definitions
 

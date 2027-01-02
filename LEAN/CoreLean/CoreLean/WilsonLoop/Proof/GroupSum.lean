@@ -14,8 +14,8 @@ step `K'`, and the groups of the cross species contribute at most `A^×(𝒞)`";
 without large-field regions there are no attached groups, and the exponent of the term is its
 constant, so that `eq:family-sum` gives both assertions of the lemma on `ℓ₀`.
 
-This file proves these steps for a dressed loop of the class (`DressedLoopForm.IsDressed`), with
-the sums of the clauses: the right sides `insertionBound` of `eq:insertion-bound` at the
+This file proves these steps from `DressedLoopForm.IsDressedCore` by summing the
+right sides `insertionBound` of `eq:insertion-bound` at the
 traversals of the step, and the bounds `A^×_j` of `eq:cross-bound`.
 
 ## Main definitions
@@ -26,16 +26,16 @@ traversals of the step, and the bounds `A^×_j` of `eq:cross-bound`.
 
 ## Main statements
 
-* `DressedLoopForm.IsDressed.summable_and_tsum_regular_le_add_of_not_isCross_le`: a bound of the
+* `DressedLoopForm.IsDressedCore.summable_and_tsum_regular_le_add_of_not_isCross_le`: a bound of the
   regular groups which are not cross groups gives one of all the regular groups, adding the cross
   species.
-* `DressedLoopForm.IsDressed.summable_and_tsum_regular_le`: on every term of the class, the
+* `DressedLoopForm.IsDressedCore.summable_and_tsum_regular_le`: on every term of the class, the
   regular groups satisfy `Σ_W e^{θ(W)} ‖Y_W‖ ≤ Σ_𝔫 (eq:insertion-bound at 𝔫) +
   Σ_{j ≤ k} 2^{k-j+1} A^×_j`, the sum converging (the factors `2^{k-j+1}` are the growth factors
   `DressedLoopBounds.crossGrowth` of the class).
-* `DressedLoopForm.IsDressed.summable_and_tsum_groups_le_of_noLargeFields`: on the term without
+* `DressedLoopForm.IsDressedCore.summable_and_tsum_groups_le_of_noLargeFields`: on the term without
   large-field regions all the groups do, without the factors `2^{k-j+1}`.
-* `DressedLoopForm.IsDressed.norm_familySum_le_of_noLargeFields`: the class-level form of
+* `DressedLoopForm.IsDressedCore.norm_familySum_le_of_noLargeFields`: the class-level form of
   **[WL] `lem:term-bound` on `ℓ₀`** (before `eq:insertion-total`), for a dressed loop of the
   class: `|Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ e^I - 1`, with
   `I = Σ_𝔫 (eq:insertion-bound at 𝔫) + Σ_{j ≤ k} A^×_j`.
@@ -48,7 +48,7 @@ traversals of the step, and the bounds `A^×_j` of `eq:cross-bound`.
 * The bound of the normalised loop on `ℓ₀`, `|Ŵ_{ℓ₀}| ≤ e^{B + I}`, follows from the bound of the
   sum over the nonempty families, the constant and the leading words
   (`StoppingTerms.TrivialTermBound.norm_dressedLoop_le`); the bound of the dressed loop of the
-  class on every term is `DressedLoopForm.IsDressed.norm_value_le_of_tsum_regularWeight_le`
+  class on every term is `DressedLoopForm.IsDressedCore.norm_value_le_of_tsum_regularWeight_le`
   (`Proof/LargeFieldTermBound.lean`).
 
 ## References
@@ -228,7 +228,7 @@ theorem SummableInsertionWeight.summable_and_tsum_regular_le_add {y : t.Field}
 
 namespace HasProductionBounds
 
-@[inherit_doc SummableInsertionWeight.summable_and_tsum_not_isCross_le]
+/-- On the support, traversal sums bound the non-cross regular groups ([WL] `lem:term-bound`). -/
 theorem summable_and_tsum_not_isCross_le (h : F.HasProductionBounds c b a hG) {y : t.Field}
     (hy : t.integrand y ≠ 0) :
     Summable ({W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross}.indicator fun W ↦
@@ -239,7 +239,7 @@ theorem summable_and_tsum_not_isCross_le (h : F.HasProductionBounds c b a hG) {y
   (h.summable_insertionWeight y hy).summable_and_tsum_not_isCross_le
 
 omit [Fintype κ] in
-@[inherit_doc SummableCrossWeight.summable_and_tsum_regular_le_add_of_not_isCross_le]
+/-- On the support, add the cross sum to a given non-cross bound ([WL] `lem:term-bound`). -/
 theorem summable_and_tsum_regular_le_add_of_not_isCross_le (h : F.HasProductionBounds c b a hG)
     {y : t.Field} (hy : t.integrand y ≠ 0) {R : ℝ}
     (hs : Summable ({W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross}.indicator fun W ↦
@@ -252,7 +252,7 @@ theorem summable_and_tsum_regular_le_add_of_not_isCross_le (h : F.HasProductionB
               (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W :=
   (h.summable_crossWeight y hy).summable_and_tsum_regular_le_add_of_not_isCross_le hs hR
 
-@[inherit_doc SummableInsertionWeight.summable_and_tsum_regular_le_add]
+/-- On the support, traversal and cross sums bound all regular groups ([WL] `lem:term-bound`). -/
 theorem summable_and_tsum_regular_le_add (h : F.HasProductionBounds c b a hG) {y : t.Field}
     (hy : t.integrand y ≠ 0) :
     Summable (F.regularWeight a hG y) ∧
@@ -265,10 +265,10 @@ theorem summable_and_tsum_regular_le_add (h : F.HasProductionBounds c b a hG) {y
 
 end HasProductionBounds
 
-namespace IsDressed
+namespace IsDressedCore
 
 /-- Non-cross regular groups of a dressed loop ([WL] `lem:term-bound`). -/
-theorem summable_and_tsum_not_isCross_le (h : F.IsDressed π c b a hG) {y : t.Field}
+theorem summable_and_tsum_not_isCross_le (h : F.IsDressedCore π c b a hG) {y : t.Field}
     (hy : t.integrand y ≠ 0) :
     Summable ({W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross}.indicator fun W ↦
         Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) ∧
@@ -278,7 +278,7 @@ theorem summable_and_tsum_not_isCross_le (h : F.IsDressed π c b a hG) {y : t.Fi
   h.toHasProductionBounds.summable_and_tsum_not_isCross_le hy
 
 /-- Adding the cross species in a dressed loop ([WL] `lem:term-bound`). -/
-theorem summable_and_tsum_regular_le_add_of_not_isCross_le (h : F.IsDressed π c b a hG)
+theorem summable_and_tsum_regular_le_add_of_not_isCross_le (h : F.IsDressedCore π c b a hG)
     {y : t.Field} (hy : t.integrand y ≠ 0) {R : ℝ}
     (hs : Summable ({W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross}.indicator fun W ↦
         Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖))
@@ -291,7 +291,7 @@ theorem summable_and_tsum_regular_le_add_of_not_isCross_le (h : F.IsDressed π c
   h.toHasProductionBounds.summable_and_tsum_regular_le_add_of_not_isCross_le hy hs hR
 
 /-- Sum over regular groups of a dressed loop ([WL] `lem:term-bound`). -/
-theorem summable_and_tsum_regular_le_add (h : F.IsDressed π c b a hG) {y : t.Field}
+theorem summable_and_tsum_regular_le_add (h : F.IsDressedCore π c b a hG) {y : t.Field}
     (hy : t.integrand y ≠ 0) :
     Summable (F.regularWeight a hG y) ∧
       ∑' W, F.regularWeight a hG y W ≤
@@ -306,7 +306,7 @@ theorem summable_and_tsum_regular_le_add (h : F.IsDressed π c b a hG) {y : t.Fi
 right sides of `eq:insertion-bound` at the traversals of the step, at the background of the term,
 plus `Σ_{1 ≤ j ≤ k} 2^{k-j+1} A^×_j`, with the growth factors `b.crossGrowth j` of the class for
 `2^{k-j+1}`. -/
-theorem summable_and_tsum_regular_le (h : F.IsDressed π c b a hG) {y : t.Field}
+theorem summable_and_tsum_regular_le (h : F.IsDressedCore π c b a hG) {y : t.Field}
     (hy : t.integrand y ≠ 0) :
     Summable (F.regularWeight a hG y) ∧
       ∑' W, F.regularWeight a hG y W ≤
@@ -323,7 +323,7 @@ theorem summable_and_tsum_regular_le (h : F.IsDressed π c b a hG) {y : t.Field}
 "The term `ℓ₀`": "there are no attached groups"): at a field of the support, the sum of
 `e^{θ(W)} ‖Y_W‖` over the groups of the term converges and is at most the sum of the right sides
 of `eq:insertion-bound` at the traversals of the step plus `Σ_{1 ≤ j ≤ k} A^×_j`. -/
-theorem summable_and_tsum_groups_le_of_noLargeFields (h : F.IsDressed π c b a hG)
+theorem summable_and_tsum_groups_le_of_noLargeFields (h : F.IsDressedCore π c b a hG)
     (hZ : t.label.NoLargeFields) {y : t.Field} (hy : t.integrand y ≠ 0) :
     Summable (F.groups.indicator fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) ∧
       ∑' W, F.groups.indicator (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W ≤
@@ -340,13 +340,52 @@ theorem summable_and_tsum_groups_le_of_noLargeFields (h : F.IsDressed π c b a h
 on the term without large-field regions: at a field of the support,
 `|Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ e^I - 1`, with `I` the sum of the right sides of
 `eq:insertion-bound` at the traversals of the step plus `Σ_{1 ≤ j ≤ k} A^×_j`. -/
-theorem norm_familySum_le_of_noLargeFields (h : F.IsDressed π c b a hG)
+theorem norm_familySum_le_of_noLargeFields (h : F.IsDressedCore π c b a hG)
     (hZ : t.label.NoLargeFields) {y : t.Field} (hy : t.integrand y ≠ 0) :
     ‖F.familySum π a hG y‖ ≤ Real.exp (∑ 𝔫 ∈ loopTraversals γ (C.L ^ k),
         insertionBound c b t.label γ (t.backgroundField y) 𝔫 +
       ∑ j ∈ Icc 1 k, b.crossBound j) - 1 :=
   have hs := h.summable_and_tsum_groups_le_of_noLargeFields hZ hy
   (h.norm_familySum_le hs.1).trans (sub_le_sub_right (Real.exp_le_exp.2 hs.2) 1)
+
+end IsDressedCore
+
+/-! ### The bounds for the full class of [WL] `def:dressed-loop` -/
+
+namespace IsDressed
+
+variable (h : F.IsDressed π c b a hG)
+include h
+
+/-- [WL] `lem:term-bound` for non-cross regular groups of the full class. -/
+theorem summable_and_tsum_not_isCross_le :
+    type_of% (@h.toIsDressedCore.summable_and_tsum_not_isCross_le) :=
+  h.toIsDressedCore.summable_and_tsum_not_isCross_le
+
+/-- [WL] `lem:term-bound` for the full class, adding the cross groups. -/
+theorem summable_and_tsum_regular_le_add_of_not_isCross_le :
+    type_of% (@h.toIsDressedCore.summable_and_tsum_regular_le_add_of_not_isCross_le) :=
+  h.toIsDressedCore.summable_and_tsum_regular_le_add_of_not_isCross_le
+
+/-- [WL] `lem:term-bound` for the full class, summing regular groups. -/
+theorem summable_and_tsum_regular_le_add :
+    type_of% (@h.toIsDressedCore.summable_and_tsum_regular_le_add) :=
+  h.toIsDressedCore.summable_and_tsum_regular_le_add
+
+/-- [WL] `lem:term-bound` with `eq:insertion-bound` and `eq:cross-bound` for the full class. -/
+theorem summable_and_tsum_regular_le :
+    type_of% (@h.toIsDressedCore.summable_and_tsum_regular_le) :=
+  h.toIsDressedCore.summable_and_tsum_regular_le
+
+/-- [WL] `lem:term-bound` for all groups of the full class without large fields. -/
+theorem summable_and_tsum_groups_le_of_noLargeFields :
+    type_of% (@h.toIsDressedCore.summable_and_tsum_groups_le_of_noLargeFields) :=
+  h.toIsDressedCore.summable_and_tsum_groups_le_of_noLargeFields
+
+/-- [WL] `eq:family-sum` for the full class without large fields, omitting the leading word. -/
+theorem norm_familySum_le_of_noLargeFields :
+    type_of% (@h.toIsDressedCore.norm_familySum_le_of_noLargeFields) :=
+  h.toIsDressedCore.norm_familySum_le_of_noLargeFields
 
 end IsDressed
 

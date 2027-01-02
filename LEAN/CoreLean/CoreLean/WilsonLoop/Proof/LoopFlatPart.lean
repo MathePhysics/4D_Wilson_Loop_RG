@@ -18,13 +18,15 @@ corners of the loop.
   without corners.
 * `StepReferenceGases.norm_sum_loop_density_sub_logStepFactor_numTraversals_le`: the same for a loop
   at level `q`, read at the step `j` of the run at the cutoff `K`.
+* `StepReferenceGases.norm_sum_loop_density_sub_logStepFactor_numTraversals_le_of_period_dvd`: the
+  same when the period divides the refinement `L^{K-q-j}` of the loops (`lem:period-points`).
 
 ## Implementation notes
 
 The density of a loop is a function of the indices `0, …, P - 1` of its traversals. The place `b`
 of the segment from the corner `i` to the corner `j` of the lift is the traversal `i + b` modulo
 `P`. The local comparisons of `eq:density-comparison` and the divisibility of the segments by the
-period (`lem:period-points`) are assumed.
+period (`lem:period-points`, whose arithmetic is in `PeriodPoints.lean`) are assumed.
 
 ## References
 
@@ -187,6 +189,39 @@ theorem norm_sum_loop_density_sub_logStepFactor_numTraversals_le [NeZero n] {L K
     rw [Nat.mul_zero] at this
     rw [this]
     exact hline (fun h ↦ hno ((C.exists_isCornerAt_refine_iff r hr).2 h)) b hb
+
+/-- **The flat part of a loop at a step, with the period dividing the refinement** ([WL]
+`thm:flat-part`, `lem:period-points`): `norm_sum_loop_density_sub_logStepFactor_numTraversals_le`
+with the divisibility of the segments `L^{K-q-j} ℓ` by the period replaced by the divisibility of
+the refinement `L^{K-q-j}` of the loops at level `q`, the form in which `lem:period-points` gives
+it (`StoppingData.pow_dvd_pow_sub_of_le_sq_mul_cubeSize`, for a period which is a power of `L` at
+most `L² M R^{[K-j]}`). Assumed here: that divisibility, and the other hypotheses of
+`norm_sum_loop_density_sub_logStepFactor_numTraversals_le`. -/
+theorem norm_sum_loop_density_sub_logStepFactor_numTraversals_le_of_period_dvd [NeZero n]
+    {L K q j : ℕ} (hL : 0 < L) (hj : j ≤ K - q) (C : Loop n) (α : ℕ → ℂ)
+    (hperiod : S.period ∣ L ^ (K - q - j))
+    (hper : ∀ v ∈ C.orients, Function.Periodic (S.line v).limitGas.density (S.period : ℤ))
+    {B y δ : ℝ} (hy₀ : 0 ≤ y) (hy : y < 1)
+    (hexc : ∀ p ∈ C.corners, ∀ b, ‖S.cornerExcess p.1 p.2 b‖ ≤ B * y ^ b.natAbs)
+    (hout : ∀ i i', C.IsSegment i i' → ∀ b < (L ^ (K - q - j) * (i' - i) + 1) / 2,
+      ‖α ((L ^ (K - q - j) * i + b) % (L ^ (K - q - j) * C.perimeter)) -
+        (S.bent (C.orientAt (i - 1)) (C.orientAt i)).limitGas.density b‖ ≤ δ)
+    (hin : ∀ i i', C.IsSegment i i' → ∀ b, (L ^ (K - q - j) * (i' - i) + 1) / 2 ≤ b →
+      b < L ^ (K - q - j) * (i' - i) →
+      ‖α ((L ^ (K - q - j) * i + b) % (L ^ (K - q - j) * C.perimeter)) -
+        (S.bent (C.orientAt i) (C.orientAt i')).limitGas.density
+          (b - (L ^ (K - q - j) * (i' - i) : ℕ))‖ ≤ δ)
+    (hline : (¬ ∃ i, C.IsCornerAt i) → ∀ b < L ^ (K - q - j) * C.perimeter,
+      ‖α b - (S.line (C.orientAt 0)).limitGas.density b‖ ≤ δ) :
+    ‖∑ b ∈ range (L ^ (K - q - j) * C.perimeter), α b -
+        (StepCoefficients.ofGases S (none : Option
+          (StepReferenceGases.{u} (Fin 4 × Bool) I I'))).logStepFactor
+            (C.numTraversals L K q j) C.corners‖ ≤
+      (L ^ (K - q - j) * C.perimeter : ℕ) * δ +
+        C.corners.length *
+          (2 * B * y ^ ((L ^ (K - q - j) * C.shortestSegment + 1) / 2) / (1 - y)) :=
+  S.norm_sum_loop_density_sub_logStepFactor_numTraversals_le hL hj C α
+    (fun l _ ↦ hperiod.mul_right l) hper hy₀ hy hexc hout hin hline
 
 end StepReferenceGases
 

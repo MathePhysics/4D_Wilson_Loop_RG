@@ -17,14 +17,15 @@ namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 /-- [WL] `lem:root-bound`, `eq:network-diameter`, `eq:cluster-tail`.
 The size of a cluster bounds the diameter of its network, so that the weight `a°(Γ)` pays for the
 clusters of large diameter: those of `eq:cluster-tail`, and those which do not embed in the torus
-in `prop:torus-consistency`. A second use is `lem:coefficients`(ii), where the bound enters as the
-hypothesis `ClusterGas.CrossingCost` on the line and bent-path gases.
+in `prop:torus-consistency`. In `lem:coefficients`(ii) the bound enters as the hypotheses `hD`
+and `hD'` of `TorusGasSequence.nonempty_rootMatch_limitGas`, with network diameter as the size.
+Only the argument assuming agreement on whole rays uses `ClusterGas.CrossingCost`.
 
 For the groups of a dressed form and the union of their domains `X_W` the bound is proved, with
-the geometric count `#_j(X_W) + n_j(W)/M` as the size. Separate inputs remain: the network `N(W)`
-of a group, with its merged clusters, and its inclusion in `X_W`; for the form of the step `k + 1`,
-the clauses `isConnected_domain` and `domains_meet` of `DressedLoopForm.IsDressed`; and
-`ClusterGas.CrossingCost` for the gases of `lem:coefficients`(ii). -/
+the geometric count `#_j(X_W) + n_j(W)/M` as the size. We still need the inclusion in `X_W`
+of the network `N(W)` of a group with its merged clusters, the clauses `isConnected_domain`
+and `domains_meet` of `DressedLoopForm.IsDressed` for the step `k + 1`, and the bounds `hD`
+and `hD'` for the line and bent-path gases of `lem:coefficients`(ii). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_cluster_diameter : True := by
   have _ := @HardCoreGas.IsCluster.dinfDiam_biUnion_le.{0}
   have _ := @HardCoreGas.IsCluster.dinfDiam_le_mul_sum.{0}

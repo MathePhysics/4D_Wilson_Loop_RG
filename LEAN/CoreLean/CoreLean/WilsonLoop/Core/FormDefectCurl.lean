@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
-public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
+public import CoreLean.WilsonLoop.Lattice.Form1CutOff
 public import CoreLean.WilsonLoop.Lattice.PlaqIn
 
 /-!
@@ -81,13 +81,18 @@ theorem pair2_interiorPlaq [NeZero n] (b : ℂ) (D : Set (Site n)) (X Y : Form2 
   simp only [pair2, pair0, interiorPlaq, Set.indicator_apply, mul_ite, ite_mul,
     mul_zero, zero_mul]
 
+/-- The cut to any set of bonds is symmetric (Supplement `prop:form-defect`). -/
+theorem pairForm1_cutOff [NeZero n] (a : ℂ) (P : Fin 4 → Site n → Prop)
+    (X Y : Form1 N n) :
+    pairForm1 a (Form1.cutOff P X) Y = pairForm1 a X (Form1.cutOff P Y) := by
+  classical
+  simp only [pairForm1_apply', wpair_apply, Form1.cutOff, mul_ite, ite_mul, mul_zero, zero_mul]
+
 /-- The cut to the bonds of `D` is symmetric (Supplement `prop:form-defect`). -/
 theorem pairForm1_restrict [NeZero n] (b : ℂ) (D : Set (Site n)) (X Y : Form1 N n) :
     pairForm1 b (Form1.restrictOn (· ∈ D) X) Y =
       pairForm1 b X (Form1.restrictOn (· ∈ D) Y) := by
-  classical
-  simp only [pairForm1_apply', wpair_apply, Form1.restrictOn_apply, Set.indicator_apply,
-    mul_ite, ite_mul, mul_zero, zero_mul]
+  rw [Form1.restrictOn_eq_cutOff, Form1.restrictOn_eq_cutOff, pairForm1_cutOff]
 
 variable {h m k j : ℕ} (hj : j < k) (a : ℂ) (U : Config N (nn h m k j))
   (W : Config N (nn h m k (j + 1))) (D : Set (Site (nn h m k (j + 1))))
