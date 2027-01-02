@@ -886,6 +886,7 @@ public import CoreLean.WilsonLoop.Core.ComparisonAverages
 public import CoreLean.WilsonLoop.Core.ComparisonBounds
 public import CoreLean.WilsonLoop.Core.ComparisonField
 public import CoreLean.WilsonLoop.Core.ComparisonForm
+public import CoreLean.WilsonLoop.Core.ComparisonInterpolation
 public import CoreLean.WilsonLoop.Core.ComparisonLinear
 public import CoreLean.WilsonLoop.Core.ComparisonMap
 public import CoreLean.WilsonLoop.Core.ComparisonModulus
@@ -1395,6 +1396,7 @@ public import CoreLean.WilsonLoop.Core.ExplicitPairRep
 public import CoreLean.WilsonLoop.Core.ExplicitRepresentative
 public import CoreLean.WilsonLoop.Core.ExplicitRestrict
 public import CoreLean.WilsonLoop.Core.ExplicitStep
+public import CoreLean.WilsonLoop.Core.ExplicitTwistForm
 public import CoreLean.WilsonLoop.Core.ExponentIntegral
 public import CoreLean.WilsonLoop.Core.ExponentParts
 public import CoreLean.WilsonLoop.Core.ExponentSplitting
@@ -1863,6 +1865,7 @@ public import CoreLean.WilsonLoop.Core.InterpolatedGaugeFamily
 public import CoreLean.WilsonLoop.Core.InterpolatedGaugeMoves
 public import CoreLean.WilsonLoop.Core.InterpolatedOperators
 public import CoreLean.WilsonLoop.Core.InterpolatedPotentials
+public import CoreLean.WilsonLoop.Core.InterpolationSchwarz
 public import CoreLean.WilsonLoop.Core.InvariantCore
 public import CoreLean.WilsonLoop.Core.InvariantFamily
 public import CoreLean.WilsonLoop.Core.InvariantGaugeTransform
