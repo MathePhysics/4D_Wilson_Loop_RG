@@ -71,9 +71,10 @@ variable (𝔇 : RunData C G)
 theorem isSpaced_label_next {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k}
     {𝔥 : ϱ.TermMarks hk.le} (h : ∀ i, (ϱ.term i).label.IsSpaced) (a : ℝ)
     (p : (𝔇.next f hk 𝔥 a).Index) : ((𝔇.next f hk 𝔥 a).term p).label.IsSpaced :=
-  have h' : ∀ i, (((ϱ.stepOpt (𝔇.stepData f hk)).mulFactor a).term i).label.IsSpaced :=
+  have h' : ∀ i, ((𝔇.fresh f hk a).term i).label.IsSpaced :=
     Density.isSpaced_label_stepOpt h (𝔇.stepData f hk)
-  Density.isSpaced_label_rCoreMeanOn _ _ h' 𝔇.hL _ 𝔇.s 𝔇.c.𝔱 p
+  Density.isSpaced_label_rCoreMeanOn (c := 𝔇.c) (𝔇.nextData f hk 𝔥 a)
+    (𝔇.oldComponents f hk 𝔥 a) h' 𝔇.hL (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c.𝔱 p
 
 /-- **The labels of the terms of the densities of a run are spaced** if those of `ϱ₀` are. -/
 theorem isSpaced_label_run {ϱ₀ : Density C G 0} (f₀ : ∀ i, (ϱ₀.term i).ComponentForm)

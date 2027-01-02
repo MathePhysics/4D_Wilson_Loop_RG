@@ -126,9 +126,10 @@ theorem isShellDist_form :
   rw [s.formShell_eq, s.formShell_eq]
   exact hd.crossing _ _
 
-/-- [WL] `lem:shell-reduction`, last assertion. The finer weight outside A
-can only increase the length of each path. -/
-theorem formDist_le (w v : I) : s.formDist w v ≤ s.fine.dF w v := by
+/-- The finer weight outside A can only increase the length of each path of the torus
+([WL] `lem:shell-reduction`). -/
+theorem dd_le_fine_dd (w v : Tor (ellT S.L S.mT)) :
+    S.toContSeq.dd w v ≤ s.fine.toContSeq.dd w v := by
   have hw (x : Tor (ellT S.L S.mT)) :
       S.toContSeq.D.weight x ≤ s.fine.toContSeq.D.weight x := by
     by_cases hx : x ∈ s.E
@@ -144,6 +145,10 @@ theorem formDist_le (w v : I) : s.formDist w v ≤ s.fine.dF w v := by
   refine ENNReal.toReal_mono (wdist_ne_top _ _ _) (iInf_mono fun p ↦ ?_)
   exact MeasureTheory.lintegral_mono fun t ↦
     mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal (hw _)) (by positivity)
+
+/-- [WL] `lem:shell-reduction`, last assertion, between determining points of B. -/
+theorem formDist_le (w v : I) : s.formDist w v ≤ s.fine.dF w v :=
+  s.dd_le_fine_dd _ _
 
 /-- The finer-lattice sum, also for a centre in shell `-1` (Supplement
 `lem:shell-composition`). -/
@@ -165,6 +170,25 @@ theorem sum_formDist_le {r : ℝ} (hr : 0 < r) (hr' : r ≤ 1)
     rw [s.fine_Γ_succ] at hΓ
     exact Or.inl (S.mem_BF.mpr ⟨j, Nat.le_of_succ_le_succ hj, hΓ.1⟩)
 
+/-- Each determining point of A is one of B, also outside the cut ([WL] `eq:shared-shells`). -/
+theorem exists_fine_index {y : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) :
+    ∃ w : I, s.fine.ef w = S.ef y := by
+  obtain ⟨j, hj, hΓ⟩ := S.mem_BF.mp ((S.mem_detB_iff y).mp hy)
+  have hm : S.ef y ∈ s.fine.toContSeq.BF := by
+    by_cases he : S.ef y ∈ s.E
+    · exact s.fine.mem_BF.mpr ⟨j + 1, Nat.succ_le_succ hj, (s.fine_Γ_succ _).symm ▸ ⟨hΓ, he⟩⟩
+    have hj₀ : j = 0 := by
+      by_contra h
+      exact he (s.sub (S.Ω_anti (Nat.one_le_iff_ne_zero.2 h) hΓ.1.1))
+    have ht : S.ef y ∈ s.fine.TL 1 := by
+      rw [s.fine_TL_succ, ← hj₀]
+      exact hΓ.1.2
+    refine s.fine.mem_BF.mpr ⟨0, Nat.zero_le _, ⟨trivial, ?_⟩, he⟩
+    exact lat_subset (sp_sub (L := s.fine.L) (k := s.fine.k) 1 1 le_rfl) ht
+  rw [← s.fine.image_detB] at hm
+  obtain ⟨w, hw, hw'⟩ := Finset.mem_image.mp hm
+  exact ⟨⟨w, hw⟩, hw'⟩
+
 /-- A retained coarse block has a fine centre with the same position, shifted shell
 and spacing in Supplement `def:two-local-sequences`. -/
 theorem exists_fine_center (y : BD S s.dir) :
@@ -173,14 +197,10 @@ theorem exists_fine_center (y : BD S s.dir) :
   obtain ⟨hy, hD⟩ := (mem_BD S).mp y.2
   have he : S.ef y ∈ s.E := hD y (by
     simpa only [(mem_detB_iff_bc_eq _ _).mp hy] using mem_blk_bc S y)
-  obtain ⟨j, hj, hΓ⟩ := S.mem_BF.mp ((S.mem_detB_iff y).mp hy)
-  have hm : S.ef y ∈ s.fine.toContSeq.BF :=
-    s.fine.mem_BF.mpr ⟨j + 1, Nat.succ_le_succ hj, (s.fine_Γ_succ _).symm ▸ ⟨hΓ, he⟩⟩
-  rw [← s.fine.image_detB] at hm
-  obtain ⟨w, hw, hw'⟩ := Finset.mem_image.mp hm
+  obtain ⟨w, hw'⟩ := s.exists_fine_index hy
   have hj' : s.fine.toDomSeq.sc w = S.toDomSeq.sc y + 1 := by
     rw [s.fine.sc_eq, S.sc_eq, hw', s.fine_scale _ he]
-  refine ⟨⟨w, hw⟩, hw', ?_, ?_⟩
+  refine ⟨w, hw', ?_, ?_⟩
   · simp [formShell, hj']
   · exact (congrArg (sp S.L (S.k + 1)) hj').trans (S.sp_shift _)
 
@@ -543,6 +563,30 @@ theorem OnLocalCubes.mono {L m e d m' e' d' : ℕ} {α α' δ : ℝ} {P}
   intro S hSL s e₁ m₁ b hme heM j hj hj₀ c U hm₁ he₁ hd₁ ht hw hl hu hv
   exact h S hSL s e₁ m₁ b hme heM j hj hj₀ c U (hm.trans hm₁) (he.trans he₁)
     (hd.trans hd₁) ht hw hl (hu.le_params hα le_rfl) (hv.le_params hα le_rfl)
+
+omit [NeZero N] in
+/-- A uniform assertion on the cubes of Supplement `def:two-local-sequences` implies each of its
+consequences on the same cubes. -/
+theorem OnLocalCubes.imp {L m e d : ℕ} {α δ : ℝ} {P Q} (h : OnLocalCubes G L m e d α δ P)
+    (hPQ : ∀ {T : SeqDom} (b : ℕ) (t : T.IsLocalShift)
+      (U : Config N (SequenceAverages.N0 t.fine)) (D : Set (Site (SequenceAverages.N0 t.fine))),
+      P b t U D → Q b t U D) :
+    OnLocalCubes G L m e d α δ Q := by
+  intro S hSL s e₁ m₁ b hme heM j hj hj₀ c U hm he hd ht hw hl hu hv
+  exact hPQ _ _ _ _ (h S hSL s e₁ m₁ b hme heM j hj hj₀ c U hm he hd ht hw hl hu hv)
+
+omit [NeZero N] in
+/-- Two uniform assertions on the cubes of Supplement `def:two-local-sequences` hold together under
+the larger size thresholds and the smaller field bound. -/
+theorem OnLocalCubes.and {L m e d m' e' d' : ℕ} {α α' δ : ℝ} {P Q}
+    (h : OnLocalCubes G L m e d α δ P) (h' : OnLocalCubes G L m' e' d' α' δ Q) :
+    OnLocalCubes G L (max m m') (max e e') (max d d') (min α α') δ
+      fun b t U D ↦ P b t U D ∧ Q b t U D := by
+  intro S hSL s e₁ m₁ b hme heM j hj hj₀ c U hm he hd ht hw hl hu hv
+  exact ⟨h.mono (le_max_left _ _) (le_max_left _ _) (le_max_left _ _) (min_le_left _ _)
+      S hSL s e₁ m₁ b hme heM j hj hj₀ c U hm he hd ht hw hl hu hv,
+    h'.mono (le_max_right _ _) (le_max_right _ _) (le_max_right _ _) (min_le_right _ _)
+      S hSL s e₁ m₁ b hme heM j hj hj₀ c U hm he hd ht hw hl hu hv⟩
 
 end WilsonLoop
 

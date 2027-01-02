@@ -49,8 +49,8 @@ as the flow of `β_{k+1} + β^c_{k+1}` from the bare coupling ending at `ḡ`, w
 are histories of the tube, with `β_{k+1}` defined from the setting (`eq:beta-definition`,
 `ZeroCouplingSetting.historyStepBeta`); and the step factors `κ_j(C, χ)`, as those recovered from
 the conditional words of the run (`eq:recover-step`) on every loop of the ensembles of `thm:main`
-(`RGConstruction.IsWLConstruction.isChainLoopAt`), which determine `μ`, `ζ` up to a gauge freedom
-which the normalisation does not see.  The bare coupling is one of the solutions of
+(`RGConstruction.IsWLConstruction.isLevelChainLoopAt`), which determine `μ`, `ζ` up to a gauge
+freedom which the normalisation does not see.  The bare coupling is one of the solutions of
 `thm:coupling-flow`, of which [WL] asserts existence, not uniqueness.  Still free, each a debt:
 the coefficients `β^c` of the second family, pinned only by their causality, continuity and the
 bound `C₉ C_δ E^c_0 ĝ^{κ₀-4}`, for constants `T` of the terms (`TermConstants`, [WL]

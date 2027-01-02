@@ -35,6 +35,8 @@ run is constructed.
   `HasStepWorldToriWith.exists_isHistoryFrames` is the version with a property of the frames.
 * `ParameterConstants.TubeSetting.IsHistoryFrames.hasMinimalOrbit`: `thm:minimiser` holds at the
   numbers of any such frames, if there is a step.
+* `ParameterConstants.TubeSetting.IsHistoryFrames.seqAgree`: the spaces of pairs of the frames do
+  not depend on the reference sequence.
 * `exists_isHistoryFrames_tori`: the constants of the Core exist in the order of
   `exists_stepWorld_tori_uniform`, for constants of the construction chosen before `γ`; the frames
   have the numbers of `thm:minimiser` and the block size `M_c` which are fixed with `L` and `G`, and
@@ -197,6 +199,19 @@ theorem IsHistoryFrames.hasMinimalOrbit [ConnectedSpace G.carrier] {S : PC.TubeS
   obtain ⟨K, hK⟩ := hΦ.exists_stepConsts
   obtain ⟨-, 𝒲, -, -⟩ := hK 0 hk m h
   exact 𝒲.setting.isMinimalOrbit
+
+/-- **The spaces of pairs of the frames of a history do not depend on the reference sequence** (Core
+`def:pair-space`, `thm:step-density`): those of each frame agree with those over the reference
+sequence of every step. This is the clause `IsHistoryCoreRun.seqAgree` of a run on such a frame. -/
+theorem IsHistoryFrames.seqAgree [ConnectedSpace G.carrier] {S : PC.TubeSetting}
+    {x : ℕ → ℝ} {κ κ₀ E₀c cθ ch b s₀ : ℝ}
+    {𝓕 : ∀ m h, RelicClasses N (S.cubeSystem.onTorus m h)} {op : ℕ → ROperationParams}
+    {Φ : ∀ m (h : S.cubeSystem.mT ≤ m), StepFrame (S.cubeSystem.onTorus m h) G}
+    (hΦ : S.IsHistoryFrames x κ κ₀ E₀c cθ ch b 𝓕 op s₀ Φ) (m : ℕ) (h : S.cubeSystem.mT ≤ m)
+    (j : ℕ) (hj : j < S.k) :
+    (Φ m h).SeqAgree ((Φ m h).atStep (C := S.cubeSystem.onTorus m h) hj).D₀ := by
+  obtain ⟨_, hK⟩ := hΦ.exists_stepConsts
+  exact (hK j hj m h).1
 
 end ParameterConstants.TubeSetting
 

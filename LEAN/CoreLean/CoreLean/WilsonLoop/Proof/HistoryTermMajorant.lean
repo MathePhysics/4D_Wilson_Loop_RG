@@ -153,21 +153,36 @@ theorem mass_le_prod_componentMass (hL : 28 ≤ C.L) (hf : f.StateLocal) {D : �
   · simp [ExpansionTerm.coe_posPart, hx]
   · exact h x hx
 
+/-- For a unit weight, retain the test in the positive part bound of [WL]
+`eq:term-majorant`. In Core `eq:density` the upper bound on the exponent is needed
+only on the history at points where the test is nonzero. -/
+theorem IsDensityTerm.posPart_le_test_mul_exp {N n : ℕ} [NeZero N] {C : CubeSystem}
+    {G : GaugeGroup N} [CompactSpace G.carrier] {t : CoreTerm C G n} {c : DensityConstants C G}
+    {D : DensityCouplings N C} {S : DensitySpaces N C} (ht : t.IsDensityTerm c D S)
+    (hw : t.weight = 1) (x : t.Field) {A : ℝ}
+    (hA : x ∈ t.history → t.testFunction c x ≠ 0 → (t.exponent c D x).re ≤ A) :
+    (t.posPart x : ℝ≥0∞) ≤ ENNReal.ofReal (t.testFunction c x * Real.exp A) := by
+  rw [ExpansionTerm.coe_posPart]
+  apply ENNReal.ofReal_le_ofReal
+  have hχ := t.testFunction_nonneg c x
+  by_cases hx : x ∈ t.history
+  · refine (Complex.re_le_norm _).trans ?_
+    rw [ht.integrand_eq_of_mem hx, hw, Pi.one_apply, NNReal.coe_one, one_mul,
+      norm_coreIntegrand, abs_of_nonneg hχ]
+    by_cases hzero : t.testFunction c x = 0
+    · rw [hzero, zero_mul, zero_mul]
+    exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (hA hx hzero)) hχ
+  · rw [ht.integrand_eq_zero_of_notMem hx, Complex.zero_re]
+    exact mul_nonneg hχ (Real.exp_pos _).le
+
 variable {t} in
 /-- Dropping the test function in Core `eq:density` gives an upper bound on the positive part
 for unit weight, without assuming positivity of the term ([WL] `eq:term-majorant`). -/
 theorem IsDensityTerm.posPart_le_exp {D : DensityCouplings N C} (ht : t.IsDensityTerm c D Sp)
     (hw : t.weight = 1) (x : t.Field) :
-    (t.posPart x : ℝ≥0∞) ≤ ENNReal.ofReal (Real.exp (t.exponent c D x).re) := by
-  rw [ExpansionTerm.coe_posPart]
-  apply ENNReal.ofReal_le_ofReal
-  by_cases hx : x ∈ t.history
-  · refine (Complex.re_le_norm _).trans ?_
-    rw [ht.integrand_eq_of_mem hx, hw, Pi.one_apply, NNReal.coe_one, one_mul,
-      norm_coreIntegrand, abs_of_nonneg (t.testFunction_nonneg c x)]
-    exact mul_le_of_le_one_left (Real.exp_pos _).le (t.testFunction_mem_Icc c x).2
-  · rw [ht.integrand_eq_zero_of_notMem hx, Complex.zero_re]
-    exact (Real.exp_pos _).le
+    (t.posPart x : ℝ≥0∞) ≤ ENNReal.ofReal (Real.exp (t.exponent c D x).re) :=
+  (ht.posPart_le_test_mul_exp hw x fun _ _ ↦ le_rfl).trans (ENNReal.ofReal_le_ofReal
+    (mul_le_of_le_one_left (Real.exp_pos _).le (t.testFunction_mem_Icc c x).2))
 
 end CoreTerm
 

@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.ComparisonDecay
 public import CoreLean.WilsonLoop.Proof.Tube
+import CoreLean.WilsonLoop.Proof.TubeUpper
 import CoreLean.WilsonLoop.Proof.TwoRunTerms
 
 /-!
@@ -44,34 +45,26 @@ private theorem eventually_stopped_coupling_le {t : ℝ} (ht : 0 ≤ t) (ht' : t
     ∀ᶠ K : ℕ in atTop, ∀ l : ℕ, l + S.intervalLength K = K →
       S.logFactor K * (l + 2) * t ^ (l + 1) + ((K : ℝ) - l) * S.comparisonRate K ≤
         (1 + S.intervalLength K) * S.comparisonRate K := by
-  filter_upwards [S.eventually_logFactor_mul_pow_le ht ht' 3 1, eventually_ge_atTop 1]
-    with K hK hK₁ l hl
+  filter_upwards [S.eventually_logFactor_mul_succ_pow_le_comparisonRate ht ht'] with K hK l hl
   have hH := S.eight_mul_intervalLength_le K
-  have hgeom := hK (l + 1) (by omega)
-  rw [Real.rpow_one, mul_comm _ (S.logFactor K)] at hgeom
-  have hΛ := S.logFactor_nonneg K
-  have hl' : (l : ℝ) + 2 ≤ 3 * K := by exact_mod_cast (by omega : l + 2 ≤ 3 * K)
+  have hgeom := hK l (by omega)
   have hdist : (K : ℝ) - l = S.intervalLength K := by
     rw [sub_eq_iff_eq_add', ← Nat.cast_add, hl]
   rw [hdist, add_mul, one_mul]
-  exact add_le_add (le_trans (by gcongr) hgeom) le_rfl
+  exact add_le_add hgeom le_rfl
 
 /-- For the action difference in Supplement `prop:two-run-stopping`, the tube bound of
 [WL] `eq:tube-couplings` absorbs the inverse square at any order into the exponential decay. -/
-private theorem eventually_history_mul_exp_le {c b : ℝ} (hc : 0 < c) (hb : 0 ≤ b) :
+private theorem eventually_history_mul_exp_le {c b : ℝ} (hc : 0 < c) :
     ∀ᶠ K : ℕ in atTop, ∀ {𝔠 : TubeClass} (R : Tube 𝔠) {x : ℕ → ℝ},
       R.t ≤ K → R.b' ≤ b → R.IsHistory K K x →
       ∀ l ≤ K, |x l| * Real.exp (-c * K) ≤ S.comparisonRate K := by
-  filter_upwards [S.eventually_exp_intervalLength_sub_mul_le hc 0 1 (2 + b)]
+  filter_upwards [S.eventually_exp_intervalLength_sub_mul_le_comparisonRate hc 0 1 (2 + b)]
     with K hK 𝔠 R x ht hb' hx l hl
   rw [Real.rpow_one, zero_mul, zero_sub, ← neg_mul] at hK
-  have hslope : R.b' * ((K - l : ℕ) : ℝ) ≤ b * K :=
-    mul_le_mul hb' (Nat.cast_le.mpr (Nat.sub_le K l)) (Nat.cast_nonneg _) hb
   have hupper : |x l| ≤ (2 + b) * K := by
     rw [abs_of_pos (hx.pos hl)]
-    refine (hx.le_upper l hl).trans ?_
-    rw [Tube.upper]
-    linarith only [ht, R.CW_lt_t_div, R.t_pos, hslope]
+    exact (hx.le_upper l hl).trans (R.upper_le_of_t_le ht hb' (Nat.sub_le K l))
   exact (mul_le_mul_of_nonneg_right hupper (Real.exp_pos _).le).trans hK
 
 /-- The action contribution to Supplement `eq:stopped-density` at `l = K - H`.
@@ -81,7 +74,7 @@ The bound on the difference of inverse squares is assumed here (expected from [W
 estimate in the proof of `prop:two-run-stopping` and from `prop:two-minima`, respectively).
 The threshold precedes the choice of tube, history, actions and nonnegative volume `V`. -/
 theorem eventually_abs_action_sub_le {c t b : ℝ}
-    (hc : 0 < c) (ht : 0 ≤ t) (ht' : t < 1) (hb : 0 ≤ b) :
+    (hc : 0 < c) (ht : 0 ≤ t) (ht' : t < 1) :
     ∀ᶠ K : ℕ in atTop, ∀ {𝔠 : TubeClass} (R : Tube 𝔠) {x : ℕ → ℝ},
       R.t ≤ K → R.b' ≤ b → R.IsHistory K K x →
       ∀ l : ℕ, l + S.intervalLength K = K →
@@ -91,7 +84,8 @@ theorem eventually_abs_action_sub_le {c t b : ℝ}
       |A'| ≤ C * V → |A' - A| ≤ C * Real.exp (-c * K) * V →
       |y * A' - x l * A| ≤
         (1 + B) * C * V * ((1 + S.intervalLength K) * S.comparisonRate K) := by
-  filter_upwards [S.eventually_stopped_coupling_le ht ht', S.eventually_history_mul_exp_le hc hb]
+  filter_upwards [S.eventually_stopped_coupling_le ht ht',
+    S.eventually_history_mul_exp_le (b := b) hc]
     with K hcoupling hhistory 𝔠 R x hcut hslope hx l hl A A' y B C V hB hC hV hδ hA' hdiff
   set r := (1 + S.intervalLength K) * S.comparisonRate K
   have hw : S.comparisonRate K ≤ r :=

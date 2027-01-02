@@ -17,29 +17,30 @@ with large-field regions in three parts:
 * the local scalar terms cost at most `C_□ Λ_* M R_n τ̂_n²` per block, with `C_□` a fixed
   multiple of `C_lt`. By `eq:attached-condition` they add at most `Σ_X P(X)` to the exponent.
 
-This file proves these steps for a dressed loop of the class (`DressedLoopForm.IsDressed`), whose
-clauses contain `eq:carry-product` and the cost of the local terms per cube of side `M R_n`.
+These estimates use only `DressedLoopForm.IsDressedCore`. The bound `eq:carry-product` and the
+cost of the local terms per cube of side `M R_n` are assumed there. Insertion covariance and
+the gauge conditions on the insertion domains are unnecessary.
 
 ## Main statements
 
 * `DressedLoopForm.norm_familyTerm_le_mul_attachedFamilyWeight`: the term of a family is at most
   the product of the weights of its regular members and the weight of its attached part.
-* `DressedLoopForm.IsDressed.ordinaryInsertionWeight_le`: at a traversal, the regular groups which
-  are not cross groups satisfy `eq:insertion-bound` with the constants of `ℓ₀`
+* `DressedLoopForm.IsDressedCore.ordinaryInsertionWeight_le`: at a traversal, the ordinary
+  groups satisfy `eq:insertion-bound` with the constants of `ℓ₀`
   (`prop:old-regions`(ii)), from `lem:tail-to-sum` and the clause of the wrapping species.
-* `DressedLoopForm.IsDressed.summable_and_tsum_regular_le_ordinary`: the regular sum is bounded as
-  on `ℓ₀`.
-* `DressedLoopForm.IsDressed.norm_leadingWord_add_familySum_le_exp_mul_exp`: **the sum over the
+* `DressedLoopForm.IsDressedCore.summable_and_tsum_regular_le_ordinary`: the regular sum
+  is bounded as on `ℓ₀`.
+* `DressedLoopForm.IsDressedCore.norm_leadingWord_add_familySum_le_exp_mul_exp`: **the sum over the
   families is at most the product of the two sums**,
   `≤ exp (Σ_{W regular} e^{θ(W)} ‖Y_W‖) · e^{C_fam V}`.
-* `DressedLoopForm.IsDressed.re_exponent_le`: the real part of the exponent `𝓔_k` is at most
+* `DressedLoopForm.IsDressedCore.re_exponent_le`: the real part of the exponent `𝓔_k` is at most
   `Σ_{j ≤ k} ε_j + Σ_{1 ≤ n ≤ k} C_□ Λ_* M R_n τ̂_n² #_n(Z_n)`, and
-  `DressedLoopForm.IsDressed.re_exponent_le_add_mul_historyVolume`: at most
+  `DressedLoopForm.IsDressedCore.re_exponent_le_add_mul_historyVolume`: at most
   `Σ_{j ≤ k} ε_j + w V` under the condition `C_□ Λ_* M R_n τ̂_n² ≤ w L⁴ (M R_n)⁴` of
   `eq:attached-condition` (`DressedLoopConstants.AttachedCondition`, with `w = 1` in [WL]).
-* `DressedLoopForm.IsDressed.norm_value_le_of_tsum_regularWeight_le`: **the class-level form of
-  [WL] `eq:term-bound`**, `|𝒲_k| ≤ |κ| e^{Σ_j ε_j + R} e^{(C_fam + w) V}`, for a bound `R` of the
-  regular groups, with `e^{(C_fam + w) V} = ∏_{X ∈ Z(ℓ)} e^{(C_fam + w) P(X)}`.
+* `DressedLoopForm.IsDressedCore.norm_value_le_of_tsum_regularWeight_le`: **the class-level form of
+  [WL] `eq:term-bound`**, `|𝒲_k| ≤ |κ| e^{Σ_j ε_j + R} e^{(C_fam + η) V}`, for a bound `R` of the
+  regular groups, with `e^{(C_fam + η) V} = ∏_{X ∈ Z(ℓ)} e^{(C_fam + η) P(X)}`.
 
 ## Implementation notes
 
@@ -110,18 +111,18 @@ theorem norm_familyTerm_le_mul_attachedFamilyWeight
     exact mul_nonneg (prod_nonneg fun W _ ↦ regularWeight_nonneg x W)
       (F.attachedFamilyWeight_nonneg a hG x _)
 
-namespace IsDressed
-
 variable {c : DressedLoopConstants Λ} {b : DressedLoopBounds}
+
+namespace IsDressedCore
 
 /-- **The ordinary groups with the constants of `ℓ₀`** ([WL] `prop:old-regions`(ii), with
 `eq:insertion-bound`): at a field of the support and a traversal `𝔫` of the step, the part of
 `ν^{(k)}_𝔫` over the regular groups which are not cross groups is at most the deviation and the
 wrapping terms of `eq:insertion-bound`, without the terms of the large-field regions.  The groups
 are of the deviation or of the wrapping species, whose sums are bounded by these two terms
-(`lem:tail-to-sum`, `IsDressed.tsum_deviationGroups_le`, and the clause of the wrapping
+(`lem:tail-to-sum`, `IsDressedCore.tsum_deviationGroups_le`, and the clause of the wrapping
 species). -/
-theorem ordinaryInsertionWeight_le (h : F.IsDressed π c b a hG) (hΛ : 0 < Λ)
+theorem ordinaryInsertionWeight_le (h : F.IsDressedCore π c b a hG) (hΛ : 0 < Λ)
     (hx : t.integrand x ≠ 0) (𝔫 : κ × ℕ) :
     F.ordinaryInsertionWeight a hG x 𝔫 ≤
       ordinaryInsertionBound c b t.label γ (t.backgroundField x) 𝔫 := by
@@ -162,7 +163,7 @@ other terms": "the regular sum is bounded as on `ℓ₀` by `prop:old-regions`(i
 support, `Σ_{W regular} e^{θ(W)} ‖Y_W‖` converges and is at most the sum over the traversals of the
 step of the right sides of `eq:insertion-bound` with the constants of `ℓ₀`, plus
 `Σ_{1 ≤ j ≤ k} 2^{k-j+1} A^×_j`. -/
-theorem summable_and_tsum_regular_le_ordinary (h : F.IsDressed π c b a hG) (hΛ : 0 < Λ)
+theorem summable_and_tsum_regular_le_ordinary (h : F.IsDressedCore π c b a hG) (hΛ : 0 < Λ)
     (hx : t.integrand x ≠ 0) :
     Summable (F.regularWeight a hG x) ∧ ∑' W, F.regularWeight a hG x W ≤
       ∑ 𝔫 ∈ loopTraversals γ (C.L ^ k),
@@ -187,7 +188,7 @@ theorem summable_and_tsum_regular_le_ordinary (h : F.IsDressed π c b a hG) (hΛ
 `lem:term-bound`, "The other terms", with `eq:family-sum` and `eq:carry-product`): at a field of
 the support, `|Π_i f^{(i)}_k + Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ exp (Σ_{W regular} e^{θ(W)} ‖Y_W‖) ·
 e^{C_fam V}`, with the total history volume `V` of the label. -/
-theorem norm_leadingWord_add_familySum_le_exp_mul_exp (h : F.IsDressed π c b a hG)
+theorem norm_leadingWord_add_familySum_le_exp_mul_exp (h : F.IsDressedCore π c b a hG)
     (hx : t.integrand x ≠ 0) :
     ‖t.leadingWord π γ x + F.familySum π a hG x‖ ≤
       Real.exp (∑' W, F.regularWeight a hG x W) *
@@ -207,7 +208,7 @@ theorem norm_leadingWord_add_familySum_le_exp_mul_exp (h : F.IsDressed π c b a 
 `M R_n τ̂_n²` is `Cblock = C_□ Λ_*` when the input bound is `τ̂_n²`. For the run,
 `b.localBound n = C_lt τ̂_n²` already includes `C_lt`, so `c.Cblock * b.localBound n`
 accounts for `C_□ Λ_* τ̂_n²` (see `DressedLoopConstants.Cblock`). -/
-theorem re_exponent_le (h : F.IsDressed π c b a hG) :
+theorem re_exponent_le (h : F.IsDressedCore π c b a hG) :
     F.exponent.re ≤ b.constBound + ∑ j : Fin k, c.Cblock * (C.M * C.R (j + 1)) *
       b.localBound (j + 1 : ℕ) * C.rCubeCount (j + 1) (t.label.Z (j + 1)) := by
   refine (Complex.re_le_norm _).trans ((norm_add_le _ _).trans (add_le_add h.norm_constant_le
@@ -219,7 +220,7 @@ theorem re_exponent_le (h : F.IsDressed π c b a hG) :
 `w = 1`): `Re 𝓔_k ≤ Σ_{j ≤ k} ε_j + w V`, each cube of side `M R_n` containing `(M R_n)⁴` points
 of the scale `n`, which the total history volume `V` weights by `L⁴`
 (`Label.attachedExponent_le_mul_historyVolume`). -/
-theorem re_exponent_le_add_mul_historyVolume (h : F.IsDressed π c b a hG) {w : ℝ} (hw : 0 ≤ w)
+theorem re_exponent_le_add_mul_historyVolume (h : F.IsDressedCore π c b a hG) {w : ℝ} (hw : 0 ≤ w)
     (hcond : c.AttachedCondition C b.localBound w k) :
     F.exponent.re ≤ b.constBound + w * t.label.historyVolume univ := by
   have e : ∑ j : Fin k, c.Cblock * (C.M * C.R (j + 1)) * b.localBound (j + 1 : ℕ) *
@@ -235,33 +236,76 @@ theorem re_exponent_le_add_mul_historyVolume (h : F.IsDressed π c b a hG) {w : 
       gcongr
       exact Label.attachedExponent_le_mul_historyVolume hw hcond univ
 
-/-- **The class-level form of [WL] `eq:term-bound`** on a term with large fields, for a bound `R`
-of the regular groups: at a field of the support, if `Σ_{W regular} e^{θ(W)} ‖Y_W‖ ≤ R` and
-`C_□ Λ_* M R_n τ̂_n² ≤ w L⁴ (M R_n)⁴` at the steps `n ≤ k` (`eq:attached-condition`), then
+/-- **The class-level form of [WL] `eq:term-bound`** on any term. At a field of the support,
+assume `Σ_{W regular} e^{θ(W)} ‖Y_W‖ ≤ R` and, for `η ≥ 0`, the condition
+`C_□ Λ_* M R_n τ̂_n² ≤ η L⁴ (M R_n)⁴` at the steps `n ≤ k` (`eq:attached-condition`). Then
 
-`|𝒲_k| ≤ |κ| e^{Σ_{j ≤ k} ε_j + R} e^{(C_fam + w) V}`,
+`|𝒲_k| ≤ |κ| e^{Σ_{j ≤ k} ε_j + R} e^{(C_fam + η) V}`,
 
 with the total history volume `V`, the sum of the history volumes `P(X)` of the components `X` of
 the region of large fields at the step, so that the last factor is
-`∏_{X ∈ Z(ℓ)} e^{(C_fam + w) P(X)}`.
-[WL] has `w = 1`, so that `C_fam + w = C_w` (`eq:attached-weight`), and bounds the regular groups
-"as on `ℓ₀`" (`prop:old-regions`(ii), `IsDressed.summable_and_tsum_regular_le_ordinary`). -/
-theorem norm_value_le_of_tsum_regularWeight_le (h : F.IsDressed π c b a hG)
-    (hx : t.integrand x ≠ 0) (κ₀ : ℂ) {R : ℝ} (hR : ∑' W, F.regularWeight a hG x W ≤ R) {w : ℝ}
-    (hw : 0 ≤ w) (hcond : c.AttachedCondition C b.localBound w k) :
+`∏_{X ∈ Z(ℓ)} e^{(C_fam + η) P(X)}`.
+[WL] has `η = 1`, so that `C_fam + η = C_w` (`eq:attached-weight`), and bounds the regular groups
+"as on `ℓ₀`" (`prop:old-regions`(ii), `IsDressedCore.summable_and_tsum_regular_le_ordinary`). -/
+theorem norm_value_le_of_tsum_regularWeight_le (h : F.IsDressedCore π c b a hG)
+    {x : t.Field} (hx : t.integrand x ≠ 0) (κ₀ : ℂ) {R η : ℝ}
+    (hR : ∑' W, F.regularWeight a hG x W ≤ R) (hη : 0 ≤ η)
+    (hA : c.AttachedCondition C b.localBound η k) :
     ‖F.value π a hG κ₀ x‖ ≤ ‖κ₀‖ * Real.exp (b.constBound + R) *
-      Real.exp ((c.Cfam + w) * t.label.historyVolume univ) := by
+      Real.exp ((c.Cfam + η) * t.label.historyVolume univ) := by
   rw [value, norm_mul, norm_mul, Complex.norm_exp]
   calc ‖κ₀‖ * Real.exp F.exponent.re * ‖t.leadingWord π γ x + F.familySum π a hG x‖
-      ≤ ‖κ₀‖ * Real.exp (b.constBound + w * t.label.historyVolume univ) *
+      ≤ ‖κ₀‖ * Real.exp (b.constBound + η * t.label.historyVolume univ) *
           (Real.exp R * Real.exp (c.Cfam * t.label.historyVolume univ)) := by
         gcongr
-        · exact h.re_exponent_le_add_mul_historyVolume hw hcond
+        · exact h.re_exponent_le_add_mul_historyVolume hη hA
         · exact (h.norm_leadingWord_add_familySum_le_exp_mul_exp hx).trans (by gcongr)
     _ = _ := by
         simp only [mul_assoc, ← Real.exp_add]
         congr 2
         ring
+
+end IsDressedCore
+
+/-! ### The bounds for the full class of [WL] `def:dressed-loop` -/
+
+namespace IsDressed
+
+variable (h : F.IsDressed π c b a hG)
+include h
+
+/-- [WL] `prop:old-regions`(ii) for ordinary insertions of the full class. -/
+theorem ordinaryInsertionWeight_le :
+    type_of% (@h.toIsDressedCore.ordinaryInsertionWeight_le (x := x)) :=
+  h.toIsDressedCore.ordinaryInsertionWeight_le
+
+/-- [WL] `lem:term-bound` for the full class with the ordinary insertion bounds. -/
+theorem summable_and_tsum_regular_le_ordinary :
+    type_of% (@h.toIsDressedCore.summable_and_tsum_regular_le_ordinary (x := x)) :=
+  h.toIsDressedCore.summable_and_tsum_regular_le_ordinary
+
+/-- [WL] `eq:family-sum` and `eq:carry-product` for the full class. -/
+theorem norm_leadingWord_add_familySum_le_exp_mul_exp :
+    type_of% (@h.toIsDressedCore.norm_leadingWord_add_familySum_le_exp_mul_exp (x := x)) :=
+  h.toIsDressedCore.norm_leadingWord_add_familySum_le_exp_mul_exp
+
+/-- [WL] `eq:scalar-bounds` for the real part of the exponent in the full class. -/
+theorem re_exponent_le :
+    type_of% (@h.toIsDressedCore.re_exponent_le) :=
+  h.toIsDressedCore.re_exponent_le
+
+/-- [WL] `eq:attached-condition` and the history volume bound for the full class. -/
+theorem re_exponent_le_add_mul_historyVolume :
+    type_of% (@h.toIsDressedCore.re_exponent_le_add_mul_historyVolume) :=
+  h.toIsDressedCore.re_exponent_le_add_mul_historyVolume
+
+/-- [WL] `eq:term-bound` for the full class with regular sum at most `R`. -/
+theorem norm_value_le_of_tsum_regularWeight_le
+    (hx : t.integrand x ≠ 0) (κ₀ : ℂ) {R : ℝ} (hR : ∑' W, F.regularWeight a hG x W ≤ R) {w : ℝ}
+    (hw : 0 ≤ w) (hcond : c.AttachedCondition C b.localBound w k) :
+    ‖F.value π a hG κ₀ x‖ ≤ ‖κ₀‖ * Real.exp (b.constBound + R) *
+      Real.exp ((c.Cfam + w) * t.label.historyVolume univ) :=
+  h.toIsDressedCore.norm_value_le_of_tsum_regularWeight_le hx κ₀ hR hw hcond
 
 end IsDressed
 

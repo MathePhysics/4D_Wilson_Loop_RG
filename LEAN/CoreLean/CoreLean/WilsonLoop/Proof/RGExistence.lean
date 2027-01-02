@@ -1,12 +1,15 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepBetaSetting
+public import CoreLean.WilsonLoop.Proof.ComparableCoefficients
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.ConstantThresholds
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.CoreRun
 public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
+import CoreLean.WilsonLoop.Proof.CornerMatch
+import CoreLean.WilsonLoop.Proof.FlatSumJointLaw
 import CoreLean.WilsonLoop.Proof.FlatSumWord
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
 public import CoreLean.WilsonLoop.Proof.HistoryStepWorlds
@@ -16,9 +19,12 @@ public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.HistoryCoeffContinuity
 public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
 import CoreLean.WilsonLoop.Proof.HistoryRunMass
+import CoreLean.WilsonLoop.Proof.InactiveOperationLaw
 public import CoreLean.WilsonLoop.Proof.RunDensities
+import CoreLean.WilsonLoop.Proof.StepFactorRecoveryInputs
+import CoreLean.WilsonLoop.Proof.StepRegionLaw
+import CoreLean.WilsonLoop.Proof.StepSettingIndependence
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
-public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
 
 /-!
 # The existence of the construction of [WL], with the densities of the Core
@@ -93,26 +99,43 @@ threshold (Core `def:step-regions`(vi)) such that, for every threshold `Θ` on t
 (`TermConstants`, [WL] `app:constants`, stage 4) such that for every `C_W ≥ 0` of the one-loop
 window of the coefficients at zero coupling of `P` there are constants `K` of the construction (the
 rate `κ`, the number `b̄`, the number `C_* M⁶ C₉` of the coefficients with a reference length, the
-numbers of the collection), a constant `a_⋆ > 0` of the operations (Core `eq:a-star`) and one
-choice of `C` with this `C_W` and the stage 0 inequalities, of `M_c`, `O`, the numbers `Hc` of Core
+numbers of the collection), a constant `a_⋆ > 0` of the operations (Core `eq:a-star`), the
+numbers `s`, `M₀ > 0` of the box (Core `sec:constants`), the factors `f_R`, `f`, `c` of the radii,
+the numbers `p.core` for Core `thm:inductive` and one choice of `C` with this `C_W` and the
+stage 0 inequalities, of `M_c`, `O`, the numbers `Hc` of Core
 `prop:history-regular`(ii) and of a bound `γ_♯⁰`, which with `T` and `K` satisfy the conditions of
 [WL] `app:conditions` (`WLConstantConditions`) and are beyond the threshold of `P`
 (`WLThresholds.Admits`), and with which, for every bound `γ_♯ ≤ γ_♯⁰` and every small `γ > 0`,
 there is a construction of [WL] with these constants and the bound `γ_♯` (coefficients `β^c` of the
 second family, run data `𝔇` of the tubes and an RG construction of [WL] with these data,
 `RGConstruction.IsWLConstruction`, `ZeroCouplingSetting.ExistsWLConstructionBelow`) whose densities
-are those of the Core at `K` (`ZeroCouplingSetting.WLConstruction.HasDensities`): on every torus
-which admits the steps the densities of the histories of the tube of a target are densities, and
-the coefficients `β_{k+1}`, `β^c_{k+1}` of the construction are coefficients of their families with
-the reference length of half the side.  The run data of these constructions have the numbers `K_m`
-and `a_⋆` (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`).
+are those of the Core at `K` and `p.core` (`ZeroCouplingSetting.WLConstruction.HasDensities`): on
+every torus which admits the steps every history of the tube of a target has a run of Core
+`thm:inductive` with these numbers and the laws, with the pending family, of the construction's run,
+and the
+coefficients `β_{k+1}`, `β^c_{k+1}` of the construction are coefficients of its families with the
+reference length of half the side.  The run data of these constructions have the numbers `K_m`,
+`a_⋆`, `s`, `M₀`, `f_R` and the collection, rotation and boundary radii at the reference couplings
+on every tube setting (`ZeroCouplingSetting.WLConstruction.HasFixedRunNumbers`,
+[WL] `lem:shared-parameters`, Core `lem:collection-depth`, `thm:step-density`).
+
+The coefficients `β^c` of these constructions at adjacent cutoffs are close, with constants `cβ`
+chosen with `K` and `p`, before `γ_♯` and `γ`
+(`ZeroCouplingSetting.WLConstruction.HasComparableCoefficients`; Supplement `eq:affine-two-runs`,
+`lem:young-constants`). The estimates on two runs assume this clause of the construction. The source
+proves it, in the induction which compares the two runs (Supplement `prop:two-run-step`), for the
+families which the Core determines; the densities and the fixed numbers alone do not give it
+(`exists_alternate`). So this clause waits for the same interfaces as the two-run induction (issue
+#112, items 1–3: one construction witness, one step constant with prescribed `β` and `β^c`, the
+operation along the run). With the densities and the fixed numbers it is the premise
+`ZeroCouplingSetting.WLConstruction.HasTwoRunPremise` of the estimates on two runs.
 
 The Core's `K_m` is the least number with the lower bounds of its estimates, and it depends on `L`
 and `G` only.  A larger one serves as well: it makes `c_f` (Core `eq:step-component-factor`) and `γ`
 smaller.  Here `K_m` comes before `Θ`, so that the threshold of an estimate may depend on it, and
-`K₀` is the bound of the estimates (`ForallFixedNumbersBeyond`).  The constant `a_⋆` is existential
-beside `K`, before the other constants and `γ`; the sources choose it after the block size (Core
-`sec:labels`).
+`K₀` is the bound of the estimates (`ForallFixedNumbersBeyond`).  The remaining fixed numbers
+are existential beside `K`, jointly with the subsequent choice of constants and before `γ`.
+The sources choose `a_⋆`, `s` and `M₀` after the block size (Core `sec:labels`).
 
 It is the first of the three statements of the RG induction (`Proof/RGInduction.lean`); the
 estimates of [WL] §5–§11 are the other two, for every construction with the densities of the Core.
@@ -154,7 +177,8 @@ are `β_{k+1} + β^c_{k+1}` ([WL] `prop:coefficients` for them: continuity on th
 `|β_{k+1} + β^c_{k+1} - b_{k+1}| ≤ δ'`), run data of the construction
 (`PreCouplingConstants.eventually_exists_isWLRun`, for every small `γ` and the constants chosen
 before it by `ZeroCouplingSetting.eventually_exists_fitsStepConstants`, which have to satisfy
-`0 < p₀` and `Mmin b ≤ L ^ m` as well; their numbers `M_c` and `Q.O` on all the tube settings,
+`0 < p₀`, `Mmin b ≤ L ^ m`, the thresholds of the stage room (`HasStageRoomThresholds`, from
+`MinimiserConstants.eventually_hasStageRoomThresholds`) and `𝔤 ≠ 0` (`IsSimple.nontrivial_lieSpace`) as well; their numbers `M_c` and `Q.O` on all the tube settings,
 chosen before `γ`, are those of `ExistsWLConstructionBelow`, with the rate of `Q.O` at most the
 rate `δ₂` of `thm:background-field`, which is chosen after the numbers of `thm:minimiser` of `P`
 (`ZeroCouplingSetting.exists_eventually_of_orbitRegime_exists_mem`); the numbers `Hc`
@@ -162,22 +186,45 @@ of `prop:history-regular`(ii) are chosen after them, `P` being in `wlRegime` and
 the run data have the hypotheses of the part (ii) for small `γ`,
 `PreCouplingConstants.eventually_hasPlaquetteHistories`), and step coefficients with which the
 ratios of the words of the runs factorise ([WL] `thm:flat-part`, `prop:r-flat-part`,
-`lem:coefficients`).  The densities are those of Core `thm:inductive`
-(`ParameterConstants.TubeSetting.isDensity_historyDensity`), with the second coefficients of
+`lem:coefficients`).  The densities are those of a run of Core `thm:inductive`
+(`ParameterConstants.TubeSetting.IsHistoryCoreRun.isDensity`), with the second coefficients of
 [WL] `eq:beta-definition` in the place of those read off the families of one torus.
 
-**The statement is about the run as Lean defines it, and may fail for the present step term.**
-`HasDensities` says that the densities of the run (`TubeSetting.historyDensity`) are densities of
-the Core with the data of their terms.  The new term of a step (`CoreTerm.stepTerm`) has the
-Core's measure, but it takes its action, its fluctuation variable and its pending data from the
-old term at the base point, where Core `lem:step-term` has the action `𝒩` of `eq:step-exponent`,
-the outer variable and the boundary field (ledger #920, #1986); the step on a density is a
-proposition which may fail for it (`RunData.StepDensityHolds`).  Until the step term is the
-Core's, this statement may fail for the present definitions.  The other two statements of the RG
-induction assume the densities.  Whether the present step term affects their estimates beyond
-what `HasDensities` states is open: the labelled terms of the run read the pending data and the
-carried loops of the step term as well
-(`ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates`). -/
+**What the densities need.**  For every history the densities are those of a Core run with the
+numbers `p.core` and the joint laws of the construction's run (`TubeSetting.historyDensity`), which
+is used for its measures only.  A proof needs
+* the run of Core `thm:inductive` at `p.core`, for every history and every torus which admits the
+  steps, with step constants uniform in both;
+* the agreement of the couplings, and of the regular families and coefficients at the lower scales,
+  of the densities of two successive orders
+  (`ParameterConstants.TubeSetting.IsHistoryCoreRun.couplings_eqUpTo`; Core
+  `thm:step-density`(ii)), which `StepFrame.IsStepOf` does not record;
+* the numbers form of the density of every order
+  (`ParameterConstants.TubeSetting.IsHistoryCoreRun.hasNumbersForm`; Core `lem:numbers-form`),
+  which `StepFrame.Run` does not record.  The run is to be the one which the Core constructs, with
+  its choice of the constants of the terms: a run with the same densities can have other constants.
+  At order zero it is proved (`HistoryRun.hasNumbersForm_zero`);
+* the agreement of the spaces of pairs of the frame with those over the reference sequence of each
+  step (`ParameterConstants.TubeSetting.IsHistoryCoreRun.seqAgree`; Core `def:pair-space`), which
+  the frames of Core `thm:step-density` have
+  (`ParameterConstants.TubeSetting.IsHistoryFrames.seqAgree`);
+* the first two collection radii of the frame, `α₀ / f` and `α₁ / f`, at every scale up to the last
+  (`ParameterConstants.TubeSetting.IsHistoryCoreRun.collectionRadii_eq`; Core
+  `lem:collection-depth`).  The frames of the Core have them by their construction, but the
+  statements about these frames give it only below the last scale, with a number `f` which may
+  depend on the step (`RegionNums.IsGood.coll₀`, `RegionNums.IsGood.coll₁`; issue #112);
+* the radii of the pairs of the constructions
+  (`ParameterConstants.TubeSetting.IsHistoryCoreRun.hasOperationRadii`; Core
+  `def:evaluation-pairs`, `thm:step-density`), which the frames of `exists_stepWorld_tori_radii`
+  have.  The numbers `p.core.radii` of both are chosen before `γ`;
+* the equality of the laws of the two runs, with the pending family, at positive order, which is
+  assumed in the field `ParameterConstants.TubeSetting.IsHistoryCoreRun.hasPendingLaws` (expected
+  from Core `thm:step-density`, `thm:r-operation`(i), (v), `eq:r-exponentiation`; issue #112, items
+  8 and 9).  At order zero it is proved (`HistoryRun.IsWL.hasPendingLaws_of_k_eq_zero`).  At
+  positive order `HistoryRun.IsWL.hasRetainedLaws` proves the weaker equality without the pending
+  family, if the run has the identities of the step and of the operation for functions of the
+  retained state (`HistoryRun.HasRetainedIdentities`) and the operation drops no term of the
+  history. -/
 theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -187,12 +234,13 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
       ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
         (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
           2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-        ∃ (K : DensityConstructionConstants) (p : FixedNumbers), p.Km = Km ∧
+        ∃ (K : DensityConstructionConstants) (p : FixedNumbers G L)
+          (cβ : CoefficientComparisonConstants T), p.Km = Km ∧
           P.ExistsWLConstructionBelow T CW (fun C eMc O _ ↦
               WLConstantConditions T C eMc O K ∧ (Θ ⟨P.r, P.K⟩).Admits C eMc O K)
-            fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p := by
-  -- For the formulation on Core runs, use the frame numbers and the reference coefficients
-  -- below. Replacing the concrete run in HasDensities still requires the construction on covers.
+            (·.HasTwoRunPremise K p cβ) := by
+  -- The Core run of a history has the frame numbers and the reference coefficients below. The
+  -- runs on all covers of a torus are still to be constructed.
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isAdmissible
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.le_refLength_mul
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isRefCoeff
@@ -206,6 +254,9 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- `c_h` and `γ₅` are uniform in the tube and the history; the step constants and the other
   -- numbers of the frames are chosen after the history (`MathePhysics/4D_Wilson_Loop_RG#95`).
   have _ := @exists_isHistoryFrames_tori
+  -- Frames of a step with the radii at numbers chosen before `γ` (Core `def:evaluation-pairs`,
+  -- `thm:step-density`), as the clause `hasOperationRadii` asks.
+  have _ := @exists_stepWorld_tori_radii
   have _ := @ParameterConstants.TubeSetting.IsHistoryFrames.hasMinimalOrbit
   -- For [WL] `eq:two-integrals`, supply Core `lem:r-integrals` on the fresh densities
   -- of this run and use the flow equations for its own coefficients.
@@ -241,9 +292,14 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- size `M_c` of the first of these results is chosen beyond it.
   have _ := ZeroCouplingSetting.exists_eventually_runConstants G L
   have _ := @PreCouplingConstants.eventually_exists_isWLRun
-  -- Its run data have the numbers `K_m` and `a_⋆` fixed before `γ` (Core `def:step-regions`(vi),
-  -- `eq:a-star`), if the numbers of the runs are chosen with this `K_m`.
+  have _ := @MinimiserConstants.eventually_hasStageRoomThresholds
+  -- Its run data have the numbers `K_m`, `a_⋆`, `s` and `M₀` fixed before `γ` (Core
+  -- `def:step-regions`(vi), `eq:a-star`, `sec:constants`), if the numbers of the runs are chosen
+  -- with this `K_m`: `s` and `M₀` are those of one choice of the numbers of the box.
   have _ := @RunData.HasRunNumbers.hasFixedNumbers
+  -- Choose `p.runNumbers` for the upper history on each tube setting (Core `lem:collection-depth`,
+  -- `thm:step-density`). The frames of other histories retain their own coupling-dependent radii.
+  have _ := @RunData.HasRunNumbers.hasFixedRadii
   -- The numbers `Hc` of `prop:history-regular`(ii) are chosen after `M_c` and `O`, before `γ`, for
   -- `P.K` in the orbit regime and `M_c` large, and the run data have the hypotheses of the part
   -- (ii) with them for small `γ` (`WLConstruction.hasPlaquetteHistories`), from the choice of `δ₂`.
@@ -294,21 +350,21 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- first summand below, the continuity of the sums of the moments on the covers on the histories
   -- longer by one entry (Core `prop:coupling-continuity`) and their uniform convergence
   -- (`lem:infinite-volume`(iii)); these two are to come from the runs on the covers.
-  have _ := @ParameterConstants.TubeSetting.continuousOn_secondCoeff_of_cover
-  have _ := @ParameterConstants.TubeSetting.continuousOn_histories_of_norm_sub_le_refBound_cover
+  have _ := @ParameterConstants.TubeSetting.continuousOn_secondCoeff_of_cover_of_lt
+  have _ :=
+    @ParameterConstants.TubeSetting.continuousOn_histories_of_norm_sub_le_refBound_cover_of_lt
   -- The first summand of `FlowData.continuousOn_β` in [WL] `prop:coefficients`(ii) is defined
   -- by `eq:beta-definition`, with `eq:beta-split` as its decomposition. Stage 0 gives `1/2 < p₀`.
   have _ := ((ZeroCouplingSetting.eventually_continuousOn_historyStepBeta hsimple).filter_mono
     (ZeroCouplingSetting.wlRegime_le_regime G L)).mono
       fun _ hβ (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero) ↦
         hβ C (lt_trans (by norm_num : (1 : ℝ) / 2 < 37 / 2) hC.thirtySeven_div_two_lt_p₀)
-  -- The densities `ϱ^h_n` of the histories are densities (Core `thm:inductive`, [WL]
-  -- `thm:densities`), from the step (`thm:step-density`) and the `𝐑`-operation
-  -- (`thm:r-operation`), both propositions on the constants of the construction, still to be
-  -- proved for the Core's step (ledger #920), for run data in the setting of the
-  -- construction and coefficients `β_{j+1}(h)` which are coefficients of the first families of the
-  -- steps ([WL] `prop:coefficients`); the second coefficients are read off the second families.
-  have _ := @ParameterConstants.TubeSetting.isDensity_historyDensity
+  -- The densities of the Core run of a history are densities at every order (Core `thm:inductive`,
+  -- [WL] `thm:densities`), from the step (`thm:step-density`) and the `𝐑`-operation
+  -- (`thm:r-operation`), for run data in the setting of the construction and coefficients
+  -- `β_{j+1}(h)` which are coefficients of the first families of the steps
+  -- ([WL] `prop:coefficients`).
+  have _ := @ParameterConstants.TubeSetting.IsHistoryCoreRun.isDensity
   have _ := @ParameterConstants.TubeSetting.IsRunData.isConstructionSetting
   have _ := @ParameterConstants.RunFamily.HasTermBounds.isConstructionConstants
   have _ := @ZeroCouplingSetting.exists_hasFirstFamilyCoefficients_historyStepBeta
@@ -363,12 +419,18 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @StepFrame.IsCoefficient.exists_isPolarisationCoeff
   have _ := @StepWorld.familyCoeff_eq_ofReal_natCast_mul_re_polBeta
   have _ := @StepFrame.isCoefficient_mul_of_isRefCoefficient
-  -- The property of the densities is the conclusion of Core `thm:inductive` for the histories
-  -- (`isDensity_historyDensity`), with the second coefficients those of the construction; on the
-  -- covers of a torus it makes them the limits of the coefficients of the second families.
-  have _ := @ParameterConstants.TubeSetting.isHistoryDensities_of_k_eq_zero
-  have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.congr
-  have _ := @ParameterConstants.TubeSetting.tendsto_familyCoeff_Ec_cover
+  -- A completed induction with the prescribed coefficients is the run which `HasDensities` asks
+  -- for, given the laws with the pending family; at order zero these are proved. The flow has the
+  -- sum of the two coefficients, and on the covers of a torus the second coefficients are the
+  -- limits of those of the second families.
+  have _ := @ParameterConstants.TubeSetting.isHistoryCoreRun_ofRun
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.hasPendingLaws_of_k_eq_zero
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.hasJointLaws_of_k_eq_zero
+  -- The numbers form of its densities (Core `lem:numbers-form`) starts at the bare density.
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.hasNumbersForm_zero
+  have _ := @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isCoreRun_cover
+  have _ := @ZeroCouplingSetting.WLConstruction.HasDensities.tendsto_familyCoeff_βc
+  have _ := @ZeroCouplingSetting.WLConstruction.flowCoeff_eq_add
   -- A smaller bound `γ_♯` gives a larger level threshold, so the recovery of the step factors is
   -- asked at fewer levels: the construction exists for every bound below one.
   have _ := @ConstructionConstants.antitone_qsharp_toParameters
@@ -405,15 +467,20 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- holds for the step coefficients with which the word ratios have the exact factorisation
   -- (eq:exact-factorisation, thm:flat-part, prop:r-flat-part), and the recovery itself is proved.
   have _ := @FlowData.hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
-  -- The words are quotients by the positive value N_n[1](1; ℓ₀) (eq:flat-value-ratio), which the
-  -- runs of the construction have at every history: they carry the conditions with which the terms
-  -- with the label of ℓ₀ have densities continuous at the trivial field (S-prop:flat-values).
+  -- Proved inputs towards eq:recover-step (a field of `IsWLConstruction`, still open for the run).
+  have _ := @ParameterConstants.TubeSetting.stepFactorRecoveryInputs
+  -- The words are quotients by the positive value N_n[1](1; ℓ₀) (eq:flat-value-ratio). A run of
+  -- the construction has it at a history with a run of the Core: by their joint laws, and as
+  -- the spaces of pairs of the run agree with those of each step, the density of the part with
+  -- the label of ℓ₀ is continuous at the trivial field (S-prop:flat-values).
   have _ := fun (PC : ParameterConstants L) (𝔇 : PC.RunFamily G) (P : ZeroCouplingSetting G L)
-      (H : 𝔇.IsWLRun P) (S : PC.TubeSetting) (hS : S.Admits) (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ)
-      (hx : S.tube.IsHistory S.K S.k x) (n : ℕ) (hn : n ≤ S.k) ↦
-    S.exists_hasLabelValue_historyDensity_top_pos (𝔇.runData S) β x (𝔇.isRunData S)
-      (H.isOperationNumbers S hS) hx (H.hasRegularHistories S) (H.isTestedOperationNumbers S) hn
-      fun j hj ↦ H.isStepNumbers S x hx j (hj.trans_le hn)
+      (H : 𝔇.IsWLRun P) (S : PC.TubeSetting) (hS : S.Admits) (K : DensityConstructionConstants)
+      (F : CoreRunNumbers G L) (β₁ βc : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ)
+      (hx : S.tube.IsHistory S.K S.k x) (R : S.HistoryRun G)
+      (h : S.IsHistoryCoreRun (𝔇.runData S) K F β₁ βc x R) (n : ℕ) (hn : n ≤ S.k) ↦
+    have hnum := fun j (hj : j < n) ↦ H.isStepNumbers S x hx j (hj.trans_le hn)
+    (h.hasContinuousFlatSum (𝔇.isRunData S) (H.isOperationNumbers S hS) hx hn
+      hnum).exists_hasLabelValue_pos (𝔇.isRunData S) (H.isOperationNumbers S hS) hx hnum
   -- Several terms may carry the label of ℓ₀, so the word is the quotient of two sums of flat terms;
   -- it is `v 1` when the flat numerator is the flat sum times `v` (eq:flat-value-ratio).
   have _ := @ParameterConstants.TubeSetting.conditionalWord_eq_of_ae_eq_flatSum_mul
@@ -428,11 +495,12 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @RGConstruction.norm_coefficients_m_le
   have _ := @RGConstruction.norm_coefficients_z_le
   have _ := @StepReferenceGases.lineCoefficient_spec.{0, 0, 0, 0}
-  have _ := @StepReferenceGases.cornerCoefficient_spec.{0, 0, 0, 0}
-  -- lem:locality(i) on each torus gives the hypotheses `hIn`, `hOut` of `cornerCoefficient_spec`
-  -- through `agreeOn_limitGas`; the condition of Kotecký and Preiss on each torus gives the root
-  -- bounds through `rootBounded_of_KP`.
-  have _ := @TorusGasSequence.agreeOn_limitGas.{0, 0, 0, 0, 0}
+  have _ := @StepReferenceGases.cornerCoefficient_spec_of_rootMatch.{0, 0, 0, 0}
+  -- lem:locality(i) on each torus, for the clusters with a short network, and eq:network-diameter
+  -- for the others are to give the matches `hIn`, `hOut` of `cornerCoefficient_spec_of_rootMatch`
+  -- through `nonempty_rootMatch_limitGas`; the condition of Kotecký and Preiss on each torus gives
+  -- the root bounds through `rootBounded_of_KP`.
+  have _ := @TorusGasSequence.nonempty_rootMatch_limitGas.{0, 0, 0, 0, 0, 0}
   have _ := @TorusGasSequence.rootBounded_of_KP.{0, 0, 0}
   have _ := @TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le.{0, 0, 0}
   have _ := @TorusGasSequence.TorusConsistent.summable_and_tsum_rootNorm_sub_le.{0, 0, 0}
@@ -453,6 +521,30 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @ZeroCouplingSetting.eventually_tendsto_stepMoment
   -- the numbers of the steps of a run can satisfy the Core's hypotheses
   have _ := @RunData.exists_isStepNumbers
+  -- For [WL] `thm:densities`, compare each region of Core `lem:step-term` at the same
+  -- step setting before summing over the marks of `lem:step-gluing`. With the label's
+  -- cut-off, the measures still agree after the factor of `thm:step-density`.
+  have _ := @CoreTerm.integral_stepNewTerm
+  have _ := @CoreTerm.label_stepNewTerm_eq
+  have _ := @CoreTerm.blockBackground_stepNewTerm_eq
+  have _ := @RegionPolymers.weighted_newTerm_eq
+  -- For [WL] `thm:densities`, compare the raw and Core laws at fixed marks of `lem:step-gluing`
+  -- before `thm:r-operation`. The auxiliary choices in `lem:step-term` may differ between runs.
+  have _ := @CoreTerm.stepTermIntegrand_eq_of_ε_le
+  have _ := @CoreTerm.stepTermIntegrand_eq_of_order_zero
+  have _ := @CoreTerm.stepTermIntegrand_eq_of_oldTests
+  have _ := @CoreTerm.stepTermIntegrand_eq_of_oldTests_of_ε_le
+  have _ := @CoreTerm.stepTermIntegrand_eq_of_oldTests_of_order_zero
+  have _ := @CoreTerm.newStepTerm_eq_of_historyNumbers_eq
+  have _ := @CoreTerm.map_blockBackground_stepTerm_eq_of_largeComponents_eq_empty
+  -- For [WL] `thm:densities`, compare the keys and joint laws after the fresh step.
+  -- Through order three Core `thm:r-operation` admits the unchanged integrand.
+  have _ := @OperationParams.not_isActive_of_le_three
+  have _ := @MarkedDensity.sameJointLaw_cutOuter
+  have _ := @ParameterConstants.TubeSetting.sameJointLaw_markedHistory_succ_of_not_isActive
+  have _ := @StepFrame.IsOperationOf.exists_equiv_key_of_not_isActive
+  have _ := @StepFrame.IsOperationOf.complexIntegral_eq_of_not_isActive
+  have _ := @StepFrame.Run.exists_isOperationOf_sameJointLaw_of_not_isActive
   -- The results on the terms of the densities, the `𝐑`-operation, the components and the chain
   -- (Core `sec:step-density`, `sec:r-operation`) which no stated step uses yet are recorded in
   -- `Proof/CoreAttachments.lean`.
@@ -488,7 +580,7 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
     exists_isWLConstruction_hasDensities_of_window G hsimple Λstar L hΛ hOdd hL 0
   filter_upwards [hKm fun _ ↦ default] with P ⟨T, h⟩
   refine ⟨T, fun CW hCW hwin ↦ ?_⟩
-  obtain ⟨K, _, -, hK⟩ := h CW hCW hwin
+  obtain ⟨K, _, _, -, hK⟩ := h CW hCW hwin
   exact hK.existsWLConstruction.mono fun _ _ ↦ trivial
 
 /-- **The construction of [WL] exists** (`def:construction`): for a simple group, every

@@ -8,6 +8,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityOfReal
 
 /-!
 # Comparing box actions and changing the coupling
@@ -288,10 +289,9 @@ private theorem integral_bounds_of_smul_bounds {u : ℝ} {w : E → ℝ} {ν : M
     (hU.comp_smul hs).mono' (hw.smul hf).aestronglyMeasurable
       (.of_forall fun x ↦ (hn x).trans_le (h x).2)
   subst ν
-  have hfin : ∀ᵐ x ∂μ, ENNReal.ofReal (w x) < ⊤ := .of_forall fun _ ↦ ENNReal.ofReal_lt_top
-  rw [hscale A, hscale U, integral_withDensity_eq_integral_toReal_smul hw.ennreal_ofReal hfin,
-    integral_withDensity_eq_integral_toReal_smul hw.ennreal_ofReal hfin]
-  simp_rw [fun x ↦ ENNReal.toReal_ofReal (hw₀ x), smul_eq_mul]
+  have hw' : 0 ≤ᵐ[μ] w := .of_forall hw₀
+  rw [hscale A, hscale U, integral_withDensity_ofReal_eq_integral_smul hw' hw.aemeasurable,
+    integral_withDensity_ofReal_eq_integral_smul hw' hw.aemeasurable]
   constructor
   · exact (integral_mono (hA.comp_smul hs) hi.re (fun x ↦ (h x).1)).trans_eq (integral_re hi)
   · exact integral_mono_of_nonneg (.of_forall fun x ↦ mul_nonneg (hw₀ x) (norm_nonneg _))

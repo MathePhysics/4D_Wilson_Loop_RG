@@ -15,6 +15,10 @@ the sum over the young pairs uses (`StoppingTerms.Matching.YoungPairEstimateWith
 `ComparisonScales.cauchyRate` of [WL] `eq:cauchy-sequence` times the history factor
 `e^{(C_w + 1) P}`, since `1 + P ≤ e^P`.
 
+## Main definitions
+
+* `ComparisonScales.stoppedDensityRate` is the rate in Supplement `eq:stopped-density`.
+
 ## Main statements
 
 * `StoppingTerms.ComponentHistory.one_add_totalVolume_mul_historyWeight_le`:
@@ -22,6 +26,8 @@ the sum over the young pairs uses (`StoppingTerms.Matching.YoungPairEstimateWith
 * `ComparisonScales.densityRate_le_cauchyRate`, `ComparisonScales.wordRate_le_cauchyRate`,
   `ComparisonScales.excessRate_le_cauchyRate`: each of the three rates is at most the sequence of
   [WL] `eq:cauchy-sequence`.
+* `ComparisonScales.tendsto_comparisonRate`: the rate `w` of Supplement `eq:comparison-scales` tends
+  to zero.
 * `StoppingTerms.Matching.youngPairEstimateWith_of_rates`: the estimates of the young pairs at the
   rate of `eq:cauchy-sequence`, from the three estimates.
 
@@ -45,7 +51,9 @@ excess is the subject of [WL] `prop:stopping-shells`.
 
 noncomputable section
 
-open Finset
+open Filter Finset
+
+open scoped Topology
 
 namespace CoreLean.WilsonLoop
 
@@ -54,6 +62,12 @@ namespace CoreLean.WilsonLoop
 namespace ComparisonScales
 
 variable (S : ComparisonScales)
+
+/-- The rate `e^{-cH} + H^{2 - a_*} + (1 + H) w` of Supplement `eq:stopped-density` and [WL]
+`eq:lf-comparison`, at the cutoff `K`. -/
+def stoppedDensityRate (c : ℝ) (K : ℕ) : ℝ :=
+  Real.exp (-(c * S.intervalLength K)) + (S.intervalLength K : ℝ) ^ (2 - S.aStar) +
+    (1 + S.intervalLength K) * S.comparisonRate K
 
 /-- `(1 + H) w ≤ x^W_K`: the square `(1 + H)² w` is one of the terms of Supplement
 `eq:loop-numbers`. -/
@@ -70,6 +84,11 @@ theorem comparisonRate_le_loopNumber (K : ℕ) : S.comparisonRate K ≤ S.loopNu
   (le_mul_of_one_le_left (S.comparisonRate_nonneg K) (by simp)).trans
     (S.one_add_intervalLength_mul_comparisonRate_le_loopNumber K)
 
+/-- `w → 0` for the rate `w = Λ K^{1 - a_*}` (Supplement `eq:comparison-scales`). -/
+theorem tendsto_comparisonRate : Tendsto S.comparisonRate atTop (𝓝 0) :=
+  squeeze_zero S.comparisonRate_nonneg S.comparisonRate_le_loopNumber
+    S.summable_loopNumber.tendsto_atTop_zero
+
 /-- The rate `x^W_K + ρ^K` of the words (Supplement `prop:dressed-loops-two-runs`, with a geometric
 term for `λ_K`) is at most the sequence of [WL] `eq:cauchy-sequence`. -/
 theorem wordRate_le_cauchyRate (c ρ : ℝ) (K : ℕ) :
@@ -85,11 +104,10 @@ include hρ
 /-- The rate `e^{-cH} + H^{2 - a_*} + (1 + H) w` of the densities ([WL] `eq:lf-comparison`,
 Supplement `prop:two-run-stopping`) is at most the sequence of [WL] `eq:cauchy-sequence`. -/
 theorem densityRate_le_cauchyRate :
-    Real.exp (-(c * S.intervalLength K)) + (S.intervalLength K : ℝ) ^ (2 - S.aStar) +
-      (1 + S.intervalLength K) * S.comparisonRate K ≤ S.cauchyRate c ρ K := by
+    S.stoppedDensityRate c K ≤ S.cauchyRate c ρ K := by
   have := S.one_add_intervalLength_mul_comparisonRate_le_loopNumber K
   have := pow_nonneg hρ K
-  unfold cauchyRate
+  unfold stoppedDensityRate cauchyRate
   linarith
 
 /-- The rate `e^{-cH} + w` of the summed excesses ([WL] `thm:lf-comparison`) is at most the sequence
@@ -150,9 +168,7 @@ theorem youngPairEstimateWith_of_rates (M : A.Matching B)
     (hp : ∀ ℓ ∈ H.youngSet (S.youngDepth K),
       ∃ p : A.PairPresentation B ℓ (M ℓ), p.Estimate (D ℓ) (β ℓ) (d ℓ) (σ ℓ))
     (hD : ∀ ℓ ∈ H.youngSet (S.youngDepth K),
-      D ℓ ≤ C * (N + H.totalVolume ℓ) * (Real.exp (-(c * S.intervalLength K)) +
-        (S.intervalLength K : ℝ) ^ (2 - S.aStar) +
-        (1 + S.intervalLength K) * S.comparisonRate K))
+      D ℓ ≤ C * (N + H.totalVolume ℓ) * S.stoppedDensityRate c K)
     (hβ : ∀ ℓ ∈ H.youngSet (S.youngDepth K), β ℓ ≤ b * H.historyWeight Cw ℓ)
     (hd : ∀ ℓ ∈ H.youngSet (S.youngDepth K),
       d ℓ ≤ C * (1 + H.totalVolume ℓ) * H.historyWeight Cw ℓ * (S.loopNumber K + ρ ^ K))

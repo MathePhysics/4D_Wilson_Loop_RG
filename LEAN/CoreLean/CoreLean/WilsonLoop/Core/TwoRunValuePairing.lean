@@ -145,7 +145,7 @@ private theorem exists_norm_Ad_straightLift_sub_le (N h : ℕ) [NeZero N] :
   rw [show AdF1 (v ∘ up h m k j) A = Y from funext fun _ ↦ funext fun _ ↦ Ad_inv_Ad _ _]
     at hcov
   rw [hloc, hcov, AdF1, ← Ad_mul, show u z * v z = 1 from mul_inv_cancel _, Ad_one]
-  have hL := (H hj hn (.of_one hpair.gauge hpair.near) (hac.trans (min_le_left _ _))).2
+  have hL := (H (D := ⊤) hj hn (.of_one hpair.gauge hpair.near) (hac.trans (min_le_left _ _))).2
   refine norm_straightLift_sub_const hj hn hK ha hb hL z A Z hZ (fun l y hy ↦ ?_) i
   simpa only [A, AdF1, Y, ite_eq_left (show dinf z (up h m k j y) ≤ R from hy),
     Function.comp_apply] using hX l y hy

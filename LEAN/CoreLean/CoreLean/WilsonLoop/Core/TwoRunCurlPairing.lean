@@ -214,10 +214,9 @@ local notation "box" => fun (i j : Fin 4) (y : Site Coarse) ↦
 private theorem dist_le_of_mem_plaqBox {i j : Fin 4} {y : Site Coarse} {z : Site Fine}
     (hz : z ∈ box i j y) :
     dist (T.shift.fine.ef z) (T.A.ef (y.cast toA)) ≤ 2 * a0 T.A := by
-  have hd := dinf_le_of_mem_plaqBox_up hz
-  have hL := L_eq T.A
-  rw [T.shift.dist_fine_ef_ef_cast, T.shift.a0_eq_mul_a0_fine, ← mul_assoc]
-  exact mul_le_mul_of_nonneg_right (by exact_mod_cast hd.trans (by omega)) (a0_pos _).le
+  simpa only [Nat.cast_ofNat] using
+    T.shift.dist_fine_ef_le_of_dinf_up_le (j := 2)
+      ((dinf_le_of_mem_plaqBox_up hz).trans (by omega))
 
 /-- Outside the comparison region both the coarse curl and all the fine curls
 in its box vanish (Supplement `prop:two-run-gradients`). -/

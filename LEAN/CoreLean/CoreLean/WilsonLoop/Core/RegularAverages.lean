@@ -255,6 +255,17 @@ theorem isU_trans_of_plaqBoundHS {n : ℕ} [NeZero n] {G : GaugeGroup N} [Compac
   push_cast
   nlinarith [(Nat.cast_nonneg h : (0 : ℝ) ≤ h)]
 
+/-- The average of a `0`-form at one site is at most the supremum of the form over the block, if the
+mean transports of the block are unitary (Core `eq:block-average`). -/
+theorem norm_QpStep_le_of_isU_trans {U : Config N Fine} {y : Site Coarse}
+    (hU : ∀ x : Pts h, IsU (trans U (up h m k j y) h x)) {ψ : Form0 N Fine} {M : ℝ}
+    (hψ : ∀ x : Pts h, ‖ψ (ofs (up h m k j y) (offP h x))‖ ≤ M) :
+    ‖QpStep h m k j U ψ y‖ ≤ M := by
+  rw [QpStep_apply, blockAvg]
+  refine norm_mean_pts_le fun x ↦ ?_
+  rw [SupportCont.opNorm_Ad_unitary (hU x)]
+  exact hψ x
+
 /-- **The average of a `0`-form at one site** is at most the supremum of the form over the block,
 if the plaquettes of the block are small (Core `eq:block-average`). -/
 theorem norm_QpStep_le {G : GaugeGroup N} [CompactSpace G.carrier] {U : Config N Fine}
@@ -263,11 +274,8 @@ theorem norm_QpStep_le {G : GaugeGroup N} [CompactSpace G.carrier] {U : Config N
     (hr : G.IsLogRadius r)
     (hω : Real.sqrt N * (4 * (2 * h + 1 : ℕ) ^ 2 * ω) ≤ GaugeGroup.meanRadiusOf r)
     {ψ : Form0 N Fine} {M : ℝ} (hψ : ∀ x : Pts h, ‖ψ (ofs (up h m k j y) (offP h x))‖ ≤ M) :
-    ‖QpStep h m k j U ψ y‖ ≤ M := by
-  rw [QpStep_apply, blockAvg]
-  refine norm_mean_pts_le fun x ↦ ?_
-  rw [SupportCont.opNorm_Ad_unitary (isU_trans_of_plaqBoundHS hU hP hω₀ hG hr hω x)]
-  exact hψ x
+    ‖QpStep h m k j U ψ y‖ ≤ M :=
+  norm_QpStep_le_of_isU_trans (isU_trans_of_plaqBoundHS hU hP hω₀ hG hr hω) hψ
 
 /-- The corners of the plaquettes which the average of a `2`-form reads at a coarse site lie within
 `5L` of the centre of its block (Supplement, `eq:two-form-average`). -/

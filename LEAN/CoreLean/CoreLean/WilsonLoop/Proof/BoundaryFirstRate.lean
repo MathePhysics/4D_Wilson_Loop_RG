@@ -36,7 +36,7 @@ open Filter Finset
 
 /-- In the first family of Supplement `lem:young-constants`, the exterior exponential
 absorbs the volume factor even for `θ ≤ 1/4`. -/
-private theorem boundary_first_ratio_le {L θ : ℝ} (hL : 1 < L) (hθ : θ ≤ 1 / 4) :
+theorem boundary_first_ratio_le {L θ : ℝ} (hL : 1 < L) (hθ : θ ≤ 1 / 4) :
     L ^ 4 * Real.exp (-(1 - θ) * (6 * (1 + Real.log L))) ≤ Real.exp (-9 / 2) := by
   have hlog := Real.log_pos hL
   have hvol : L ^ 4 = Real.exp ((4 : ℕ) * Real.log L) := by

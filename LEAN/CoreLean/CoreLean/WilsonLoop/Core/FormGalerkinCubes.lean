@@ -2,12 +2,19 @@ module
 
 public import CoreLean.WilsonLoop.Core.FormDefectCubes
 public import CoreLean.WilsonLoop.Core.FormSourceMap
+import CoreLean.WilsonLoop.Core.DivergenceDefect
+import CoreLean.WilsonLoop.Core.FormLiftMaps
+import CoreLean.WilsonLoop.Core.FormLiftRow
+import CoreLean.WilsonLoop.Core.FormShellNorm
+import CoreLean.WilsonLoop.Core.LocalCubeWide
 
 /-!
 # The one-form Galerkin estimate on local cubes
 
 ## Main statements
 
+* `exists_formGalerkin_estimates` proves the propagator part of the estimate on
+  enlargements `b ≤ 4`.
 * `exists_formGalerkin_inputs` combines the defect and propagator estimates at
   common thresholds for `exists_formGalerkin_bound` on enlargements `b ≤ 4`.
 * `exists_formGalerkin_inputs_of_estimates` and `exists_formGalerkin_bound_of_inputs`
@@ -17,7 +24,7 @@ public import CoreLean.WilsonLoop.Core.FormSourceMap
 ## Implementation notes and references
 
 Supplement `prop:form-galerkin`, `lem:form-lift` and [WL] `lem:shell-reduction`.
-The propagator estimates are assumed in `exists_formGalerkin_estimates`.
+The estimates of each run alone are `exists_hasFormRunBounds` and `exists_localFormNorm_GsD_le`.
 -/
 
 public section
@@ -35,18 +42,79 @@ namespace WilsonLoop
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-- The propagator part of Supplement `prop:form-galerkin`, with the local form
-norm and the map of the three sources fixed. Assumed here: the face bound, the
-preservation of the constraints and the tails of the lift (expected from Supplement
-`lem:form-lift`(i)–(iii)), and the invertibility and decay bounds of the
-one-form propagators `GsD` of both local sequences (expected from Core
-`thm:propagators`(i), (iv), (v), (viii)). -/
+norm and the map of the three sources fixed: the face bound and the preservation of the
+constraints (Supplement `lem:form-lift`(i), (ii)), the invertibility of both gauge-fixed
+operators and the local shell norm of run B's propagator `GsD` (Core `thm:propagators`(i),
+(iv), (v), (viii)), and the lifted row of run A's. The last follows from the bounds of run A
+for sources in divergence form and the dual form of `lem:form-lift`(iii). The thresholds and the
+largest rate precede the Hölder exponent. -/
 theorem exists_formGalerkin_estimates (hG : G.LieInput) (L : ℕ) (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α δ₁ : ℝ), 0 < α ∧ δ₁ ∈ Set.Ioc (0 : ℝ) 1 ∧
     ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∃ K : ℝ, 0 < K ∧ ∀ δ ∈ Set.Ioc (0 : ℝ) δ₁,
       OnLocalCubes G L m₀ e₀ d₀ α δ fun b t U D ↦ b ≤ 4 →
         t.HasFormGalerkinEstimates hG U D δ K (localFormNorm t.fine U β)
           (t.formSourceMapₗ U) := by
-  sorry
+  obtain ⟨m₁, a₁, r₁, ha₁, hr₁, hshell⟩ := exists_localFormNorm_GsD_le hG L hodd hL
+  obtain ⟨m₂, a₂, r₂, C₂, ha₂, hr₂, hC₂, hrun⟩ := exists_hasFormRunBounds hG L hodd hL
+  obtain ⟨a₃, C₃, ha₃, hC₃, hlift⟩ :=
+    SeqDom.IsLocalShift.exists_formLift_bound (N := N) ((L - 1) / 2)
+  obtain ⟨a₄, ha₄, hface⟩ :=
+    SeqDom.IsLocalShift.exists_norm_faceN_sub_le_of_isSmallNearCut (N := N) ((L - 1) / 2)
+  obtain ⟨a₅, ha₅, hmaps⟩ := exists_formLift_mapsTo hG L
+  let α := min (min a₁ a₂) (min (min a₃ a₄) a₅)
+  have hα₁ : α ≤ a₁ := (min_le_left _ _).trans (min_le_left _ _)
+  have hα₂ : α ≤ a₂ := (min_le_left _ _).trans (min_le_right _ _)
+  have hα₃ : α ≤ a₃ := (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hα₄ : α ≤ a₄ := (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hα₅ : α ≤ a₅ := (min_le_right _ _).trans (min_le_right _ _)
+  refine ⟨max m₁ m₂ + 1, 2, 0, α, min 1 (min r₁ r₂), by positivity,
+    ⟨by positivity, min_le_left _ _⟩, fun β hβ ↦ ?_⟩
+  obtain ⟨C₁, hC₁, hshell⟩ := hshell β hβ
+  refine ⟨C₁ + C₃ * C₂, by positivity, fun δ hδ ↦ ?_⟩
+  have hδ₁ : δ ≤ 1 := hδ.2.trans (min_le_left _ _)
+  have hδr₁ : δ ≤ r₁ := hδ.2.trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hδr₂ : δ ≤ r₂ := hδ.2.trans ((min_le_right _ _).trans (min_le_right _ _))
+  intro S hSL s e m b hme heM j hj hj₀ c U hm he hd hT hw hlog hU hV hb
+  have hm₁ : m₁ ≤ m := by omega
+  have hm₂ : m₂ ≤ m := by omega
+  have cubes {P} {m' e' : ℕ} (hm' : m' ≤ m) (he' : e' ≤ e) (H : OnLocalCubes G L m' e' 0 α δ P) :=
+    H S hSL s e m b hme heM j hj hj₀ c U hm' he' hd hT hw hlog hU hV
+  obtain ⟨⟨Ω, hD, hB⟩, hE, hA⟩ :=
+    cubes (Nat.zero_le _) he (onLocalCubes_isSmallNear G L (by omega) α δ)
+  obtain ⟨-, j', hcut, hsc⟩ :=
+    cubes (by omega) (Nat.zero_le _) (onLocalCubes_isSmallNearCut G L α δ) hb
+  obtain ⟨havg, hmap⟩ :=
+    cubes (Nat.zero_le _) (Nat.zero_le _) ((hmaps 0 0 0 δ).mono le_rfl le_rfl le_rfl hα₅)
+  have hh : SequenceAverages.hS (cubeSpec S e m b hme heM j hj c).toSeqDom = (L - 1) / 2 := by
+    subst hSL
+    rfl
+  have hrunA := hrun _ (by exact hSL) (by exact hm₂) _ _ (hA.mono hα₂)
+  rw [hE] at hrunA
+  have hrunB := hrun _ (by exact hSL) (by exact hm₂) _ _ (hB.mono hα₂)
+  rw [← hD] at hrunB
+  have hC : 0 ≤ C₃ * C₂ := by positivity
+  have hℓ (v) : 0 < (s.cubeShift b hme heM hj c hj₀).formSpacing v := SeqDom.sp_pos S.Lpos _
+  exact
+    { unitA := hrunA.unit
+      unitB := hrunB.unit
+      average := havg
+      lift := hmap
+      face := fun ν z hz ↦ hface _ hh _ G j' U (hcut.mono hα₄) ν z hz.1
+      local_bound := fun w g hg v ↦ by
+        have h₁ := hshell _ (by exact hSL) (by exact hm₁) Ω U (hB.mono hα₁) w g hg v
+        rw [← hD] at h₁
+        refine h₁.trans ?_
+        have hd := (s.cubeShift b hme heM hj c hj₀).fine.dF_nonneg v w
+        have := (hℓ v).le
+        change C₁ * ‖g‖ * (s.cubeShift b hme heM hj c hj₀).formSpacing v * _ ≤ _
+        gcongr
+        linarith
+      lift_bound := (hlift _ hh (s.cubeShift b hme heM hj c hj₀) G hG j' U (hcut.mono hα₃) hsc
+        r₂ C₂ δ hC₂.le ⟨hδ.1.le, hδ₁⟩ hδr₂ hrunA).mono fun y w ↦
+          mul_le_mul_of_nonneg_right (by linarith) (Finset.sum_nonneg fun v _ ↦ by
+            have := hℓ y
+            have := hℓ w
+            positivity) }
 
 omit [CompactSpace G.carrier] in
 /-- Assemble the inputs of Supplement `prop:form-galerkin` on any common range of
@@ -93,7 +161,7 @@ theorem exists_formGalerkin_inputs_of_estimates (hG : G.LieInput) (L : ℕ)
 /-- Combine the two uniform estimates for Supplement `prop:form-galerkin`
 at unit penalty on the enlargements `b ≤ 4` of Core `def:walk-cubes`(ii).
 The thresholds and rate are chosen before the exponent.
-The propagator part is assumed in `exists_formGalerkin_estimates`. The defect
+The propagator part is `exists_formGalerkin_estimates`. The defect
 sources come from `exists_formDefect_sources_for_galerkin`. -/
 theorem exists_formGalerkin_inputs (hG : G.LieInput) (L : ℕ) (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ), 0 < α ∧ δ₀ ∈ Set.Ioc (0 : ℝ) 1 ∧

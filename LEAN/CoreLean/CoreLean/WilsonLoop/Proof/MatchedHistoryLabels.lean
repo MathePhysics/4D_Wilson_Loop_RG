@@ -156,6 +156,8 @@ theorem RunData.exists_areMatched_next_isTrivialAtFirstStep
   obtain ⟨⟨i, hi⟩, p⟩ := t
   obtain ⟨i', hm, ht⟩ := Density.exists_areMatched_stepOpt_isTrivialAtFirstStep hC h
     (𝔇.stepData f hk) hσ' a a' i
+  have hm : AreMatched (𝔇.freshMarks f hk 𝔥 a) (𝔇'.freshMarks f' hk' 𝔥' a') i i' :=
+    ⟨hm.agreeShifted, hm.Z_one, hm.marks⟩
   have hLR := C.lt_L_mul_R_of_le_L 𝔇.hL (n + 1)
   suffices ∃ p', AreMatched (𝔇.nextMarks f hk 𝔥 a) (𝔇'.nextMarks f' hk' 𝔥' a')
       ⟨⟨i, hi⟩, p⟩ ⟨⟨i', hJ' i'⟩, p'⟩ by
@@ -169,8 +171,10 @@ theorem RunData.exists_areMatched_next_isTrivialAtFirstStep
     exact ⟨p', hp', Finset.subset_empty.1 ((Label.rLabel_Z_subset p'.2.choice
       (hC.lt_L_mul_R_succ hLR) 1).trans hm.Z_one.subset), hmk⟩
   obtain ⟨hS, hS'⟩ := hm.markedOldComponents_eq_empty hP' ha
-  exact ⟨(fun _ ↦ 1, default), hm.rCoreMeanOn_of_eq_empty (𝔇.nextData f hk 𝔥 a)
-    (𝔇'.nextData f' hk' 𝔥' a') _ _ _ _ _ _ _ _ _ _ hS hS' hi _ p _⟩
+  have he := hm.rCoreMeanOn_of_eq_empty (𝔇.nextData f hk 𝔥 a) (𝔇'.nextData f' hk' 𝔥' a')
+    𝔇.hL 𝔇'.hL (𝔇.c.stageNumbers ϱ.couplings.coupling) (𝔇'.c.stageNumbers ϱ'.couplings.coupling)
+    𝔇.s 𝔇'.s 𝔇.c 𝔇'.c 𝔇.c.𝔱 𝔇'.c.𝔱 hS hS' hi (hJ' i') p (fun _ ↦ 1, default)
+  exact ⟨(fun _ ↦ 1, default), he.agreeShifted, he.Z_one, he.marks⟩
 
 namespace ParameterConstants
 
@@ -250,7 +254,8 @@ Use the term of small fields at order one, then repeat the step and operation at
 shared scale. In particular the extra step is trivial even before later treatments. -/
 theorem IsShift.exists_areMatched_isTrivialAtFirstStep [ConnectedSpace G.carrier]
     (h : S.IsShift S') (hR : S.IsRunData 𝔇)
-    (hR' : S'.IsRunData 𝔇') (hop' : S'.IsOperationNumbers 𝔇') (hreg' : S'.HasRegularHistories 𝔇')
+    (hR' : S'.IsRunData 𝔇') (hop' : S'.IsOperationNumbers 𝔇') (hroom' : S'.IsStageRoomNumbers 𝔇')
+    (hreg' : S'.HasRegularHistories 𝔇')
     (hw : 𝔇.IsShiftWidths 𝔇') (β β' : ℕ → (ℕ → ℝ) → ℝ) {x x' : ℕ → ℝ}
     (hx' : S'.tube.IsHistory S'.K S'.k x') :
     ∀ {n : ℕ} (hn : n ≤ S.k), (∀ j < n + 1, 𝔇'.IsStepNumbers (S'.parameterSystem x').coupling j) →
@@ -272,15 +277,15 @@ theorem IsShift.exists_areMatched_isTrivialAtFirstStep [ConnectedSpace G.carrier
       (f := S.historyForm 𝔇 β x n _) (a := historyCoeff β x n) h.cubeSystem
       (ih (Nat.le_of_succ_le hn) fun j hj ↦ hnum' j (by omega))
       (Option.isSome_iff_exists.2 ⟨σ, hσ⟩)
-      (S'.hasROperationData_historyDensity 𝔇' β' x' hR' hop' hx' hreg' hk'
-        fun j hj ↦ hnum' j (by omega))
+      (S'.hasROperationData_historyDensity 𝔇' β' x' hR' hop' hroom' hx' hreg' hk')
       (fun ha ↦ h.toOperationParams_succ hR hR' hw hn ha)
       (fun ha ha' ↦ h.oldOrder_succ_eq_one hR hR' ha ha') t
 
 /-- The label and shared marks of the matched term at every order
 (Supplement `S-lem:matched-terms`), forgetting the extra-step marks. -/
 theorem IsShift.exists_areMatched [ConnectedSpace G.carrier] (h : S.IsShift S') (hR : S.IsRunData 𝔇)
-    (hR' : S'.IsRunData 𝔇') (hop' : S'.IsOperationNumbers 𝔇') (hreg' : S'.HasRegularHistories 𝔇')
+    (hR' : S'.IsRunData 𝔇') (hop' : S'.IsOperationNumbers 𝔇') (hroom' : S'.IsStageRoomNumbers 𝔇')
+    (hreg' : S'.HasRegularHistories 𝔇')
     (hw : 𝔇.IsShiftWidths 𝔇') (β β' : ℕ → (ℕ → ℝ) → ℝ) {x x' : ℕ → ℝ}
     (hx' : S'.tube.IsHistory S'.K S'.k x') :
     ∀ {n : ℕ} (hn : n ≤ S.k), (∀ j < n + 1, 𝔇'.IsStepNumbers (S'.parameterSystem x').coupling j) →
@@ -290,7 +295,7 @@ theorem IsShift.exists_areMatched [ConnectedSpace G.carrier] (h : S.IsShift S') 
           (S'.historyMarks 𝔇' β' x' (n + 1) _) t t' := by
   intro n hn hnum' t
   obtain ⟨t', hm, -⟩ :=
-    h.exists_areMatched_isTrivialAtFirstStep hR hR' hop' hreg' hw β β' hx' hn hnum' t
+    h.exists_areMatched_isTrivialAtFirstStep hR hR' hop' hroom' hreg' hw β β' hx' hn hnum' t
   exact ⟨t', hm⟩
 
 /-- **Supplement `S-lem:matched-terms` for the labels, at every order** (with [WL]
@@ -309,7 +314,8 @@ existence of its step data or of its integrals: a term of run A is formed by ste
 which run B, with its data, can repeat at the shared scales. -/
 theorem IsShift.exists_agreeShifted_of_mem_labels [ConnectedSpace G.carrier]
     (h : S.IsShift S') (hR : S.IsRunData 𝔇) (hR' : S'.IsRunData 𝔇')
-    (hop' : S'.IsOperationNumbers 𝔇') (hreg' : S'.HasRegularHistories 𝔇')
+    (hop' : S'.IsOperationNumbers 𝔇') (hroom' : S'.IsStageRoomNumbers 𝔇')
+    (hreg' : S'.HasRegularHistories 𝔇')
     (hw : 𝔇.IsShiftWidths 𝔇') (β β' : ℕ → (ℕ → ℝ) → ℝ) {x x' : ℕ → ℝ}
     (hx' : S'.tube.IsHistory S'.K S'.k x') {n : ℕ} (hn : n ≤ S.k)
     (hnum' : ∀ j < n + 1, 𝔇'.IsStepNumbers (S'.parameterSystem x').coupling j)
@@ -322,7 +328,7 @@ theorem IsShift.exists_agreeShifted_of_mem_labels [ConnectedSpace G.carrier]
       Or.inl (Label.noLargeFields_iff_eq_top.2 rfl), ?_, Label.top_Z (by omega)⟩
     rw [Label.noLargeFields_iff_eq_top.1 hℓ]
     exact Label.agreeShifted_top
-  · obtain ⟨t', ht'⟩ := h.exists_areMatched hR hR' hop' hreg' hw β β' hx' hn hnum' t
+  · obtain ⟨t', ht'⟩ := h.exists_areMatched hR hR' hop' hroom' hreg' hw β β' hx' hn hnum' t
     exact ⟨_, Or.inr ⟨t', rfl⟩, ht'.agreeShifted, ht'.Z_one⟩
 
 end TubeSetting
@@ -401,6 +407,7 @@ theorem hasShiftedLabels [ConnectedSpace G.carrier] (w : P.WLConstruction T) (Λ
   intro ℓ
   obtain ⟨ℓB, hℓB, hagree, hZ⟩ := hS.exists_agreeShifted_of_mem_labels (w.runFamily.isRunData SA)
     (w.runFamily.isRunData SB) (isOperationNumbers_levelTubeSetting _ hmq)
+    (w.isWLConstruction.isWLRun.isStageRoomNumbers _)
     (w.isWLConstruction.isWLRun.hasRegularHistories SB)
     (w.isWLConstruction.isWLRun.isShiftWidths hS hrare) (w.flowCoeff hg hle K)
     (w.flowCoeff hg hle (K + 1)) (isHistory_levelTubeSetting _) le_rfl

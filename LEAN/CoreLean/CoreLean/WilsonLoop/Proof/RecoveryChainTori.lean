@@ -17,6 +17,8 @@ conditional words of the run.
   setting for each step up to the stopping step of that level.
 * `ParameterConstants.TubeSetting.isChainLoopAt_cellNum` puts loops of that period on the
   chain for any RG construction with the same stopping index, even outside the levels.
+* `ParameterConstants.TubeSetting.isLevelChainLoopAt_cellNum` is the form at a level, which
+  `eq:recover-step` reads.
 
 ## Implementation notes
 
@@ -112,6 +114,18 @@ theorem isChainLoopAt_cellNum
   rw [he] at hj
   obtain ⟨T, hT, _⟩ := S.exists_isStepSetting_cellNum (q := q) (j := j) (by omega)
   exact ⟨T, hT⟩
+
+/-- At a level `q` of the torus, the lattice at order `K - q` lies on the chain at every step and
+has more than two sites per side, when the stopping indices agree at `q`: its loops are those on
+which the recovery of [WL] `eq:recover-step` is asked for (`def:loop-ensemble`). -/
+theorem isLevelChainLoopAt_cellNum
+    {N L : ℕ} {G : GaugeGroup N} {PC : ParameterConstants L}
+    (S : PC.TubeSetting) (rg : RGConstruction G L) {q : ℕ} (hq : S.IsLevel q)
+    (he : rg.stoppingIndex S.tube.gbar q =
+      (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q) :
+    rg.IsLevelChainLoopAt S.tube S.K q (S.cubeSystem.cellNum (S.K - q)) :=
+  (S.isChainLoopAt_cellNum rg he).toLevel <|
+    two_lt_two_mul_pow S.cubeSystem.one_lt_L (Nat.sub_ne_zero_of_lt (S.isLevel_iff.1 hq))
 
 end TubeSetting
 

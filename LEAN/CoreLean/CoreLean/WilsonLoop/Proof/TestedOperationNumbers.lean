@@ -96,6 +96,17 @@ theorem _root_.CoreLean.WilsonLoop.RunData.IsTestedBoxNumbers.isBoxSmall {a : Ad
   pow_sixteen_mul_ε_le := (congrArg _ (hR.toReal_ε n)).symm.trans_le h.box_smallness_one
   pow_five_mul_R_mul_ε_le := (congrArg _ (hR.toReal_ε n)).symm.trans_le h.box_smallness_two
 
+variable {S 𝔇} in
+/-- **The numbers of the stages of run data of a tube are those of the parameters of `x`** at every
+order (Core, `def:parameters`). -/
+theorem IsRunData.hasSystemNumbers_stageNumbers (hR : S.IsRunData 𝔇) (x : ℕ → ℝ) (n : ℕ) :
+    StageNumbers.HasSystemNumbers (S := S.parameterSystem x)
+      (𝔇.c.stageNumbers (S.parameterSystem x).coupling) n where
+  κs_eq := hR.κs_eq
+  g_eq _ _ := rfl
+  ε_eq i _ := hR.ε_eq i
+  ϑ_eq i _ := hR.ϑ_eq i
+
 /-- **The conditions on the numbers of the run of a tube with which the sharp tests of the operation
 equal one, and the configurations of the boxes are defined, where the other tests do not vanish**
 (Core, `lem:operation-tests`, `prop:preparatory`, `prop:box-background`, `eq:relic-data-room`):
@@ -154,10 +165,7 @@ theorem operationFactorsEqOne {n : ℕ} {ℓ : Label S.cubeSystem n}
   exact H (S.parameterSystem x) S.ref (S.isAdmissible_parameterSystem hx) rfl
     ((S.tube.ref_le_gamma _).trans hγ) 𝔇.hL _ hnum.minimiserSetting hnum.usesMeanTransports n ℓ
     (𝔇.op n) X hX
-    { κs_eq := hR.κs_eq
-      g_eq := fun _ _ ↦ rfl
-      ε_eq := fun i _ ↦ hR.ε_eq i
-      ϑ_eq := fun i _ ↦ hR.ϑ_eq i } hβ
+    (hR.hasSystemNumbers_stageNumbers x n) hβ
     (hβ ▸ hR.κs_eq.symm.trans_le h.κs_le) rfl (hR.depth_eq _) (fun i _ ↦ congrFun (hR.δ'_eq _) i)
     R V B A' hV
 

@@ -139,7 +139,8 @@ theorem exists_termField_backgroundField_eq (h : z.toTestedField.HasBackgroundAv
       w.term.backgroundField w.y = z.term.backgroundField z.y ∧
       w.term.outerVariables w.y = z.term.outerVariables z.y := by
   obtain ⟨w, hn, hℓ, hw⟩ := h.exists_termField h1 hi
-  refine ⟨w, hn, hℓ, ?_, (w.outerVariables_eq_zero _).trans (z.outerVariables_eq_zero _).symm⟩
+  refine ⟨w, hn, hℓ, ?_,
+    (w.outerVariables_eq_zero hℓ _).trans (z.outerVariables_eq_zero hZ _).symm⟩
   rw [w.backgroundField_eq]
   exact z.backgroundField_averages_eq hZ (hn.trans_le hi) hℓ (w.toTestedField.data_self.trans hw)
 

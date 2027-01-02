@@ -225,7 +225,8 @@ theorem stoppingValue_eq_renormExpect [ConnectedSpace G.carrier] {mT q K : ℕ} 
   rw [stoppingValue, S.stoppingValue_eq_expect_div_of_isFlow (w.runFamily.runData S)
     (w.flowCoeff hg hle K) (w.rg.invSq K gbar) (w.stoppingObservable hg hle hK E)
     (measurable_stoppingObservable hK E) (w.runFamily.isRunData S)
-    (isOperationNumbers_levelTubeSetting _ hmq) (isHistory_levelTubeSetting _)
+    (isOperationNumbers_levelTubeSetting _ hmq) (w.isWLConstruction.isWLRun.isStageRoomNumbers _)
+    (isHistory_levelTubeSetting _)
     (w.isWLConstruction.isWLRun.hasRegularHistories S) hrun le_rfl
     (isStepNumbers_levelTubeSetting _)
     (fun _ hj ↦ historyCoeff_flowCoeff_eq_zero (hj.trans_le (Nat.sub_le K _)))

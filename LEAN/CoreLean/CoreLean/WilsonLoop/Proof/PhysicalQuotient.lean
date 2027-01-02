@@ -51,6 +51,12 @@ and `eq:constant-swap` turn these into `|W_{K+1} - W_K| ≤ C' a_K`, and the seq
   (`add_smul_inv_smul_sub_inv_smul`, `norm_inv_smul_sub_inv_smul_le_of_le`, in
   `ForMathlib/Analysis/Normed/Module/InvSMul.lean`).
 * `CoreLean.WilsonLoop.PhysicalQuotient.of_norm_le`: the converse, a presentation with one term.
+* `CoreLean.WilsonLoop.ComparisonScales.youngDepth_eq` gives the depth `m = ⌊H / 2⌋` of
+  `eq:young-old`.
+* `CoreLean.WilsonLoop.ComparisonScales.rpow_div_le_of_intervalLength_lt_two_mul` gives
+  `K^α / 16 ≤ n` for `H < 2n`. In particular,
+  `CoreLean.WilsonLoop.ComparisonScales.rpow_div_le_intervalLength` gives
+  `K^α / 16 ≤ H` when `H > 0`.
 * `CoreLean.WilsonLoop.ComparisonScales.summable_cauchyRate`: the sequence of
   `eq:cauchy-sequence` is summable (with `summable_one_add_log_rpow_mul_rpow`, in
   `ForMathlib/Analysis/PSeries.lean`).
@@ -250,6 +256,9 @@ The same cutoff enters `w` in `S-eq:comparison-scales`. The stopping step `K' = 
 enters the birth threshold `K' - m`. -/
 def youngDepth (K : ℕ) : ℕ := S.intervalLength K / 2
 
+/-- The young birth cutoff uses half the retained interval in [WL] `eq:young-old`. -/
+theorem youngDepth_eq (K : ℕ) : S.youngDepth K = S.intervalLength K / 2 := rfl
+
 /-- The logarithmic factor `Λ = (1 + log (K + 2))^c` (Supplement `S-eq:comparison-scales`). -/
 def logFactor (K : ℕ) : ℝ := (1 + Real.log (K + 2)) ^ S.logPower
 
@@ -328,6 +337,18 @@ theorem lt_intervalLength_add_one (K : ℕ) : (K : ℝ) ^ S.α / 8 < S.intervalL
 theorem intervalLength_le (K : ℕ) : (S.intervalLength K : ℝ) ≤ (K : ℝ) ^ S.α / 8 :=
   Nat.floor_le (by positivity)
 
+/-- An integer above half the interval length in Supplement `def:close-densities`
+also bounds `K^α / 16`, including when the interval is empty. -/
+theorem rpow_div_le_of_intervalLength_lt_two_mul {K n : ℕ} (h : S.intervalLength K < 2 * n) :
+    (K : ℝ) ^ S.α / 16 ≤ n := by
+  have h' : (S.intervalLength K : ℝ) + 1 ≤ 2 * n := by exact_mod_cast Nat.succ_le_of_lt h
+  linarith only [h', S.lt_intervalLength_add_one K]
+
+/-- Once positive, the length in Supplement `def:close-densities` is at least `K^α / 16`. -/
+theorem rpow_div_le_intervalLength {K : ℕ} (h : 0 < S.intervalLength K) :
+    (K : ℝ) ^ S.α / 16 ≤ S.intervalLength K :=
+  S.rpow_div_le_of_intervalLength_lt_two_mul (lt_two_mul_self h)
+
 /-- `∑_K e^{-cH} < ∞` for `c > 0`. -/
 theorem summable_exp_neg_mul_intervalLength {c : ℝ} (hc : 0 < c) :
     Summable fun K ↦ Real.exp (-(c * S.intervalLength K)) := by
@@ -371,12 +392,9 @@ theorem summable_intervalLength_rpow :
   rcases Nat.eq_zero_or_pos (S.intervalLength K) with h0 | hpos
   · rw [h0, Nat.cast_zero, Real.zero_rpow (by linarith)]
     positivity
-  have hH : (K : ℝ) ^ S.α / 16 ≤ S.intervalLength K := by
-    have := S.lt_intervalLength_add_one K
-    have : (1 : ℝ) ≤ S.intervalLength K := by exact_mod_cast hpos
-    linarith
   calc (S.intervalLength K : ℝ) ^ (2 - S.aStar) ≤ ((K : ℝ) ^ S.α / 16) ^ (2 - S.aStar) :=
-        Real.rpow_le_rpow_of_nonpos (by positivity) hH (by linarith)
+        Real.rpow_le_rpow_of_nonpos (by positivity) (S.rpow_div_le_intervalLength hpos)
+          (by linarith)
     _ = 16 ^ (S.aStar - 2) * (K : ℝ) ^ (S.α * (2 - S.aStar)) := by
         rw [Real.div_rpow (by positivity) (by norm_num), ← Real.rpow_mul hK0.le, div_eq_mul_inv,
           ← Real.rpow_neg (by norm_num), neg_sub, mul_comm]

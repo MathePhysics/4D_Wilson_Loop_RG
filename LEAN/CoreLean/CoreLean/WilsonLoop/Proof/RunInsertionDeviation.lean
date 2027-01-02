@@ -19,7 +19,7 @@ are those of the run, and are not hypotheses.
 ## Main statements
 
 * `ParameterConstants.ChainRunSetting.TermField.outerVariables_eq_zero`: the terms of the densities
-  of a run have no outer variables.
+  of a run without large fields have no outer variables.
 * `ParameterConstants.ChainRunSetting.TermField.weighted_insertionAt_le`: the weighted estimate
   for a group made at the step of the term, with a bound `B` of its insertion on the domain of its
   production.
@@ -67,11 +67,12 @@ variable {N L : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
   {P : ZeroCouplingSetting G L} {PC : ParameterConstants L} {eMc : ℕ} {O : OldTestsConstants}
   {Hc : HistoryPlaquetteConstants} {Z : PC.ChainRunSetting G P eMc O Hc} (z : Z.TermField)
 
-/-- **The terms of the densities of a run have no outer variables**
+/-- **A flat term of the run has no outer variables** ([WL] `sec:collar-groups`)
 (`RunData.outerVariables_run_eq_zero`, from the term of `ϱ₀`). -/
-theorem outerVariables_eq_zero (x : z.term.Field) : z.term.outerVariables x = 0 :=
+theorem outerVariables_eq_zero (hZ : z.term.label.NoLargeFields) (x : z.term.Field) :
+    z.term.outerVariables x = 0 :=
   Z.runData.outerVariables_run_eq_zero _ (fun _ ↦ Density.outerVariables_initialTerm _) _
-    z.n z.n_le z.i x
+    z.n z.n_le z.i hZ x
 
 variable [ConnectedSpace G.carrier] {κ : Type*} [DecidableEq κ] [Finite κ] {d : κ → ℕ}
   {γ : κ → List (Bond Z.setting.cubeSystem.size)} {Λ : ℝ} (π : ∀ i, UnitaryRep G (d i))
@@ -135,7 +136,7 @@ theorem weighted_insertionAt_le (B : ℝ) (hB₀ : 0 ≤ B)
   have hl : l = Z.setting.cubeSystem.cellNum z.n :=
     Nat.eq_of_mul_eq_mul_left (Nat.pow_pos (by omega : 0 < L)) <| h.trans
       (Z.setting.cubeSystem.L_pow_mul_cellNum (z.n_le.trans (Nat.le_add_left _ _))).symm
-  have hout := z.outerVariables_eq_zero z.y
+  have hout := z.outerVariables_eq_zero hZ z.y
   have hbg := hreal (z.term.mem_realPoints_of_integrand_ne_zero z.integrand_ne_zero)
   rw [hout] at hbg
   have hUD : PairOn.ofCurrent (Z.scales.spacing 0) Z.runData.c.hG

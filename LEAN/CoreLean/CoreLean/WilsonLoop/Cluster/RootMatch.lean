@@ -21,6 +21,8 @@ positions is enough, with a summable discrepancy of the weights.
   least `R`.
 * `ClusterGas.RootMatch.symm`, `ClusterGas.RootMatch.ofWeightEq`, `ClusterGas.RootMatch.refl`: the
   inverse match, a match with equal weights, and the match of a gas with itself.
+* `ClusterGas.AgreeOn.nonempty_rootMatch`: gases which agree on a set of positions match at every
+  root, if the clusters with a position outside the set are costly.
 
 ## Main statements
 
@@ -30,6 +32,8 @@ positions is enough, with a summable discrepancy of the weights.
   paired clusters and the two tails.
 * `ClusterGas.RootMatch.norm_density_sub_le`: `|a(b) - a'(b')| ≤ δ + e^{-R} (C + C')`, the generic
   form of `eq:density-comparison`.
+* `ClusterGas.exists_tendsto_density_of_rootMatch` gives convergence along consecutive matches
+  with summable errors and tails.
 
 ## References
 
@@ -46,6 +50,8 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 namespace ClusterGas
+
+section
 
 variable {K K' ι ι' E : Type*} [NormedAddCommGroup E]
 
@@ -204,6 +210,62 @@ theorem norm_density_sub_le [CompleteSpace E] (h : g.RootMatch g' b b' D D' R δ
     (hg'.tsum_compl_rootNorm_le h.cost_right)
 
 end RootMatch
+
+/-- **Gases which agree on a set of positions match at every root**: if the clusters of `g` and `g'`
+within `A` correspond with the same positions and weights, and the clusters at `b` with a position
+outside `A` cost at least `R`, then the two gases match at `b` with the error `0`. -/
+theorem AgreeOn.nonempty_rootMatch {g : ClusterGas K ι E} {g' : ClusterGas K' ι E} {A : Set ι}
+    (h : g.AgreeOn g' A) {D : K → ℝ} {D' : K' → ℝ} {R : ℝ} (b : ι)
+    (hD : ∀ Γ, b ∈ g.positions Γ → ¬ (↑(g.positions Γ) ⊆ A) → R ≤ D Γ)
+    (hD' : ∀ Γ, b ∈ g'.positions Γ → ¬ (↑(g'.positions Γ) ⊆ A) → R ≤ D' Γ) :
+    Nonempty (g.RootMatch g' b b D D' R 0) := by
+  obtain ⟨e, he⟩ := h
+  have he' (y) : g.positions (e.symm y) = g'.positions y := by simpa using (he (e.symm y)).1.symm
+  let e' : {Γ | b ∈ g.positions Γ ∧ ↑(g.positions Γ) ⊆ A} ≃
+      {Γ | b ∈ g'.positions Γ ∧ ↑(g'.positions Γ) ⊆ A} :=
+    { toFun Γ := ⟨e ⟨Γ, ⟨b, Γ.2.1⟩, Γ.2.2⟩, by rw [(he _).1]; exact Γ.2.1, (e _).2.2⟩
+      invFun Γ := ⟨e.symm ⟨Γ, ⟨b, Γ.2.1⟩, Γ.2.2⟩, by rw [he']; exact Γ.2.1, (e.symm _).2.2⟩
+      left_inv Γ := Subtype.ext <|
+        congrArg (Subtype.val : g.clustersWithin A → K) (e.symm_apply_apply _)
+      right_inv Γ := Subtype.ext <|
+        congrArg (Subtype.val : g'.clustersWithin A → K') (e.apply_symm_apply _) }
+  exact ⟨.ofWeightEq e' (fun _ hΓ => hΓ.1) (fun _ hΓ => hΓ.1)
+    (fun Γ => congrArg card (he ⟨Γ, ⟨b, Γ.2.1⟩, Γ.2.2⟩).1.symm)
+    (fun Γ => (he ⟨Γ, ⟨b, Γ.2.1⟩, Γ.2.2⟩).2.symm)
+    (fun Γ hΓ hb _ => hD Γ hb fun hA => hΓ ⟨hb, hA⟩)
+    (fun Γ hΓ hb _ => hD' Γ hb fun hA => hΓ ⟨hb, hA⟩)⟩
+
+end
+
+open Filter
+open scoped Topology
+
+/-- **The density at a root converges along consecutive matches** ([WL] `eq:allocation` along the
+covers of `prop:torus-consistency`(ii)): let the gases `g n` have root bounds `C n` with nonnegative
+costs, and let the clusters of `g n` at `b n` match those of `g (n + 1)` at `b (n + 1)` up to
+clusters of cost at least `r n`, with an error `δ n` of the weights, all for large `n`. If
+`δ n + e^{-r n} (C n + C (n + 1))`, the bound of `eq:density-comparison`, is summable, then the
+densities at `b n` converge. The root bounds, matches and summability are assumed here
+(expected from `eq:root-bound`, `prop:torus-consistency`(i) and the growth in `eq:torus-margin`). -/
+theorem exists_tendsto_density_of_rootMatch
+    {K ι : ℕ → Type*} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    (g : ∀ n, ClusterGas (K n) (ι n) E) (b : ∀ n, ι n)
+    {D : ∀ n, K n → ℝ} {C r δ : ℕ → ℝ}
+    (hD : ∀ᶠ n in atTop, 0 ≤ D n)
+    (hg : ∀ᶠ n in atTop, (g n).RootBounded (D n) (C n))
+    (hm : ∀ᶠ n in atTop, Nonempty ((g n).RootMatch (g (n + 1)) (b n) (b (n + 1))
+      (D n) (D (n + 1)) (r n) (δ n)))
+    (hs : Summable fun n ↦ δ n + Real.exp (-r n) * (C n + C (n + 1))) :
+    ∃ z, Tendsto (fun n ↦ (g n).density (b n)) atTop (𝓝 z) := by
+  have hdist : ∀ᶠ n in atTop, ‖dist ((g n).density (b n)) ((g (n + 1)).density (b (n + 1)))‖ ≤
+      δ n + Real.exp (-r n) * (C n + C (n + 1)) := by
+    have hshift := tendsto_add_atTop_nat 1
+    filter_upwards [hD, hshift.eventually hD, hg, hshift.eventually hg, hm]
+      with n hDn hDn' hgn hgn' ⟨h⟩
+    rw [Real.norm_of_nonneg dist_nonneg, dist_eq_norm]
+    exact h.norm_density_sub_le hDn hDn' hgn hgn'
+  exact cauchySeq_tendsto_of_complete <| cauchySeq_of_summable_dist <|
+    hs.of_norm_bounded_eventually_nat hdist
 
 end ClusterGas
 

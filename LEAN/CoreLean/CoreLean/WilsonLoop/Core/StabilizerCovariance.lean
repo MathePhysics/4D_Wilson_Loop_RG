@@ -36,6 +36,7 @@ transformation with values in `G`, connected or not, where the averages are cova
   under the same hypotheses.
 * `SFCov.Gp_gauge_loc_of_mem_carrier`, `SFBounds.GsD_gauge_loc_of_mem_carrier`: the covariance of
   `G'` and `G` for `u` with values in `G`, where the bound on `Ad_u` is automatic.
+* `support_AdF0_subset`, `norm_AdF0_le`: the support and the bound of a transformed source.
 
 ## Implementation notes
 
@@ -64,6 +65,20 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "logM" => fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)
+
+/-! ### Sources under a gauge transformation -/
+
+/-- A gauge transformation does not enlarge the support of a function. -/
+theorem support_AdF0_subset {n : ℕ} (u : Site n → GLN) (f : Form0 N n) :
+    Function.support (AdF0 u f) ⊆ Function.support f :=
+  Function.support_subset_iff'.2 fun x hx ↦ by simp [AdF0, Function.notMem_support.1 hx, Ad]
+
+/-- A gauge transformation with values in `G` preserves pointwise bounds
+(Core `thm:propagators`(iii)). -/
+theorem norm_AdF0_le {n : ℕ} {G : GaugeGroup N} {u : Site n → GLN}
+    (hu : ∀ x, u x ∈ G.carrier) {f : Form0 N n} {M : ℝ} (hf : ∀ x, ‖f x‖ ≤ M) (x : Site n) :
+    ‖AdF0 u f x‖ ≤ M :=
+  (GaugeGroup.opNorm_Ad (hu x) (f x)).le.trans (hf x)
 
 namespace SFBounds
 

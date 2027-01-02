@@ -84,6 +84,20 @@ theorem Label.markedOldComponents_congr_isRemaining {A : Type} {a₀ : A} {ℓ :
     forall_congr' fun hq ↦ ?_
   rw [h hX.isActive q hq]
 
+open Classical in
+/-- **The mark of a part of the operation after the sum over the first class** (Core, the proof of
+`thm:r-operation`(iii), (iv), `lem:operation-gluing` with `𝒳₁ = ∅`), for a term with the label `ℓ`
+and the marks `𝔥`: the trivial mark in the components of the first class, and elsewhere the mark of
+the operation, with the orientation of the components of the second class only.  It reads nothing of
+the term but its label and its marks. -/
+def Label.retainedMark (ℓ : Label C n)
+    (𝔥 : C.HistorySlot n hn → Density.HistoryMark) {P : OperationParams}
+    {S : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (p : ℓ.Orientations S × ℓ.SmallOldChoice P S)
+    (q : C.HistorySlot n hn) : Density.HistoryMark :=
+  if ∃ X ∈ p.2.choice.first, q.sites ⊆ (C.pi n hn).unionSites X then .trivial
+  else ℓ.operationIndex Density.OperationMarks.historyMark 𝔥
+    (fun X ↦ if X.1 ∈ p.2.choice.treated \ p.2.choice.first then p.1 X else 1, p.2) q
+
 namespace Density
 
 /-- The trivial mark is not that of a remaining component. -/
@@ -91,20 +105,14 @@ theorem OperationMarks.not_isRemaining_trivial {A : Type} {a₀ : A} (m : Operat
     ¬m.IsRemaining a₀ :=
   not_isRemaining_of_mem_plain m.trivial_mem
 
-open Classical in
-/-- **The mark of a part of the operation after the sum over the first class** (Core, the proof of
-`thm:r-operation`(iii), (iv), `lem:operation-gluing` with `𝒳₁ = ∅`), for a term with the marks
-`m i`: the trivial mark in the components of the first class, and elsewhere the mark of the
-operation, with the orientation of the components of the second class only.  The marks of different
-terms may be equal. -/
+/-- **The marks of the parts of the operation on a density** (`Label.retainedMark`), for terms with
+the marks `m i`.  The marks of different terms may be equal. -/
 def retainedMark (ϱ : Density C G n) (hn : n ≤ C.k) (m : ϱ.TermMarks hn) (P : ROperationParams)
     (S : ϱ.ComponentSets) (i : ϱ.Index)
     (p : (ϱ.term i).label.Orientations (S i) ×
       (ϱ.term i).label.SmallOldChoice P.toOperationParams (S i))
     (q : C.HistorySlot n hn) : HistoryMark :=
-  if ∃ X ∈ p.2.choice.first, q.sites ⊆ (C.pi n hn).unionSites X then .trivial
-  else (ϱ.term i).label.operationIndex OperationMarks.historyMark (m i)
-    (fun X ↦ if X.1 ∈ p.2.choice.treated \ p.2.choice.first then p.1 X else 1, p.2) q
+  (ϱ.term i).label.retainedMark (m i) p q
 
 variable {ϱ : Density C G n} {m m' : ϱ.TermMarks hn} {P : ROperationParams}
   {S : ϱ.ComponentSets} {i : ϱ.Index}
@@ -329,7 +337,7 @@ theorem isRemaining_nextRetainedMarks_iff
     Density.OperationMarks.historyMark.IsRemaining (𝔇.nextRetainedMarks f hk raw kept a j q) ↔
       Density.OperationMarks.historyMark.IsRemaining (𝔇.nextMarks f hk raw a j q) := by
   obtain ⟨i, r, ρ⟩ := j
-  rw [nextRetainedMarks_mk, nextMarks_mk]
+  erw [nextRetainedMarks_mk, nextMarks_mk]
   exact Density.isRemaining_retainedMark_iff
     (Density.plainAt_stepOptIndex Density.StepMarks.historyMark_mem_plain _ _)
     (Density.plainAt_stepOptIndex Density.StepMarks.historyMark_mem_plain _ _)

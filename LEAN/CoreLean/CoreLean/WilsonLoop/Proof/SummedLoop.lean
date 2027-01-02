@@ -31,6 +31,8 @@ positive densities `D₀`, `D₁`, one key and the field as observable, the loop
 * `TermExpansion.IsSummedLoop.div_const`: both loops may be divided by a constant.
 * `TermExpansion.integral_regroupInsertion`: the integral of a bounded insertion against a regrouped
   term is the finite sum of its integrals against the terms of the group.
+* `TermExpansion.IsSummedLoop.integral_regroupInsertion_eq` identifies the two loop integrals
+  on each regrouped term by testing the relation with the constant one.
 * `TermExpansion.IsSummedLoop.mass_smul_expect_eq`,
   `TermExpansion.IsSummedLoop.weight_smul_expect_eq`: `W` and `W'` have the same numerators
   `Z_j ⟨·⟩_j` and the same weighted term expectations `w_j ⟨·⟩_j` in the
@@ -49,7 +51,7 @@ positive densities `D₀`, `D₁`, one key and the field as observable, the loop
 ## References
 
 * Supplement `S-prop:ensemble-operation`; Core `eq:r-exponentiation`.
-* [WL] `eq:term-integral`, `eq:term-expectation`.
+* [WL] `eq:term-integral`, `eq:term-expectation`, `eq:numerator-terms`.
 -/
 
 @[expose] public section
@@ -174,6 +176,19 @@ theorem integral_regroupInsertion [Finite 𝔈.Index] {E : Type*} [NormedAddComm
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
+/-- For [WL] `eq:numerator-terms`, replacing a bounded measurable loop by a summed loop
+preserves its integral on every regrouped term, including terms of mass zero. -/
+theorem IsSummedLoop.integral_regroupInsertion_eq {k : 𝔈.Index → κ}
+    {obs : ∀ i, (𝔈.term i).Field → Ω} {W W' : ∀ i, (𝔈.term i).Field → ℂ}
+    [Finite 𝔈.Index] (hfin : 𝔈.totalMass ≠ ∞)
+    (hW : ∀ i, Measurable (W i)) (hb : ∃ B, ∀ i y, ‖W i y‖ ≤ B)
+    (h : 𝔈.IsSummedLoop k obs W W') (j : κ) :
+    ∫ p, 𝔈.regroupInsertion k W' j p ∂((𝔈.regroup k).term j).weighted =
+      ∫ p, 𝔈.regroupInsertion k W j p ∂((𝔈.regroup k).term j).weighted := by
+  rw [integral_regroupInsertion hfin k h.measurable h.exists_norm_le,
+    integral_regroupInsertion hfin k hW hb]
+  simpa only [one_mul] using h.integral_eq j (fun _ ↦ 1) measurable_const ⟨1, by simp⟩
+
 /-- **The numerators of the regrouped terms do not see the replacement of the loop**
 ([WL] `eq:term-expectation`): if `W'` has the sums of `W` over the fibres of `k`, then
 `Z_j ⟨W'⟩_j = Z_j ⟨W⟩_j` for every term `j` of the expansion regrouped along `k`, for `W` measurable
@@ -189,11 +204,9 @@ theorem IsSummedLoop.mass_smul_expect_eq {k : 𝔈.Index → κ} {obs : ∀ i, (
         ((𝔈.regroup k).term j).expect (𝔈.regroupInsertion k W j) := by
   have hm : ((𝔈.regroup k).term j).mass ≠ ∞ :=
     (𝔈.regroup k).mass_ne_top (by rwa [totalMass_regroup]) j
-  refine (ExpansionTerm.mass_toReal_smul_expect _ hm _).trans
-    (Eq.trans ?_ (ExpansionTerm.mass_toReal_smul_expect _ hm _).symm)
-  rw [integral_regroupInsertion hfin k h.measurable h.exists_norm_le,
-    integral_regroupInsertion hfin k hW hb]
-  simpa only [one_mul] using h.integral_eq j (fun _ ↦ 1) measurable_const ⟨1, by simp⟩
+  exact (ExpansionTerm.mass_toReal_smul_expect _ hm _).trans
+    ((h.integral_regroupInsertion_eq hfin hW hb j).trans
+      (ExpansionTerm.mass_toReal_smul_expect _ hm _).symm)
 
 /-- **The weighted expectations of the regrouped terms do not see the replacement of the loop**
 ([WL] `eq:term-expectation`): if `W'` has the sums of `W` over the fibres of `k`, then

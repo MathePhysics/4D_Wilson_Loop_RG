@@ -18,7 +18,7 @@ the lift at `1`, and it is Lipschitz in the gauge field. The same holds for its 
 
 ## Main statements
 
-* `exists_nearPair_straightLift`: the torus lifts at two gauge fields near `1`.
+* `exists_nearPair_straightLift`: the lifts at two gauge fields near `1`, with any cut.
 * `straightLift_apply_eq_zero`: the lift has a finite range.
 * `exists_norm_straightLiftT_sub_le`: the transposes at two gauge fields near `1`.
 * `straightLiftT_one_const`: at the trivial configuration the weights of the transpose sum to `1`.
@@ -249,6 +249,15 @@ theorem nearPair_crossMask (hj : j < k) (hε : 0 ≤ ε) :
     exact Form1.norm_cutOff_le (norm_nonneg B) fun ν z _ ↦ Form1.norm_apply_le B ν z)
     zero_le_one hε
 
+omit [NeZero N] in
+/-- The cut to the bonds of a set is bounded by `1` (Supplement `lem:form-lift`(ii)). -/
+theorem nearPair_restrictOn {n : ℕ} [NeZero n] (D : Site n → Prop) (hε : 0 ≤ ε) :
+    NearPair (Form1.restrictOn (N := N) D).toLinearMap (Form1.restrictOn D).toLinearMap 1 ε :=
+  .refl (fun B ↦ by
+    rw [one_mul, ContinuousLinearMap.coe_coe, Form1.restrictOn_eq_cutOff]
+    exact Form1.norm_cutOff_le (norm_nonneg B) fun ν z _ ↦ Form1.norm_apply_le B ν z)
+    zero_le_one hε
+
 /-- The linear averages at two gauge fields near `1` (Core `prop:relative-average`(vii)). -/
 theorem exists_nearPair_Qstep (N h : ℕ) [NeZero N] :
     ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ {m k j : ℕ}, 4 * h + 4 ≤ nn h m k j →
@@ -315,12 +324,20 @@ theorem faceInvForm_apply (V : Config N Fine) (hj : j < k) (Z : Form1 N Coarse) 
     (y : Site Coarse) : faceInvForm V hj Z μ y = faceInv V μ y hj (Z μ y) := rfl
 
 omit [NeZero N] in
+/-- The lift `𝒯 - 1_F 𝒯 N⁻¹ χ (Q₁ 𝒯 - 1)` with the cut `χ` to the bonds of `D`, as a composition
+(Supplement `lem:form-lift`(ii)). -/
+theorem straightLift_eq_comp (V : Config N Fine) (hj : j < k) (D : Site Coarse → Prop) :
+    straightLift V hj D = straightStepT V - crossMask hj ∘ₗ straightStepT V ∘ₗ
+      faceInvForm V hj ∘ₗ (Form1.restrictOn D).toLinearMap ∘ₗ
+        (Qstep h m k j V ∘ₗ straightStepT V - LinearMap.id) := rfl
+
+omit [NeZero N] in
 /-- The torus lift `𝒯 - 1_F 𝒯 N⁻¹ (Q₁ 𝒯 - 1)` of Supplement `lem:form-lift`(iv). -/
 theorem straightLift_top (V : Config N Fine) (hj : j < k) :
     straightLift V hj ⊤ = straightStepT V - crossMask hj ∘ₗ straightStepT V ∘ₗ
       faceInvForm V hj ∘ₗ (Qstep h m k j V ∘ₗ straightStepT V - LinearMap.id) := by
   refine LinearMap.ext fun X ↦ ?_
-  simp only [straightLift, LinearMap.sub_apply, LinearMap.comp_apply, faceInvForm,
+  simp only [straightLift_eq_comp, LinearMap.sub_apply, LinearMap.comp_apply,
     ContinuousLinearMap.coe_coe, Form1.restrictOn_top]
   rfl
 
@@ -414,20 +431,22 @@ theorem exists_nearPair_faceInvForm (N h : ℕ) [NeZero N] :
       exact le_add_of_nonneg_left (by positivity)
 
 /-- **The lifts at two gauge fields near `1`** (Supplement `lem:change-of-base`(iii), the
-operators): the torus lift is bounded and Lipschitz in the gauge field, and its face blocks
-satisfy `‖L N_c - 1‖ ≤ 1/8`. -/
+operators): the lift, with the cut to the bonds of any set `D`, is bounded and Lipschitz in the
+gauge field, and its face blocks satisfy `‖L N_c - 1‖ ≤ 1/8`. -/
 theorem exists_nearPair_straightLift (N h : ℕ) [NeZero N] :
     ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ {m k j : ℕ} (hj : j < k), 4 * h + 4 ≤ nn h m k j →
       ∀ {W W' : Config N (nn h m k j)} {a ε : ℝ}, IsNearOnePair W W' a ε → a ≤ c →
+      ∀ {D : Site (nn h m k (j + 1)) → Prop},
       (∀ μ y, ‖((2 * h + 1 : ℕ) : ℂ) • faceN W μ y hj - 1‖ ≤ 1 / 8) ∧
-      NearPair (straightLift W hj ⊤) (straightLift W' hj ⊤) K ε := by
+      NearPair (straightLift W hj D) (straightLift W' hj D) K ε := by
   obtain ⟨c, Q, hc, hQ, H⟩ := exists_nearPair_Qstep N h
   obtain ⟨c', I, hc', hI, H'⟩ := exists_nearPair_faceInvForm N h
   have hL := Lr_pos h
   have hD : 0 ≤ 2 * (Q * (8 * Lr h)) + 1 := by positivity
-  refine ⟨min c c', 8 * Lr h + 2 * (1 * (2 * (8 * Lr h * (2 * (I * (2 * (Q * (8 * Lr h)) + 1)))))),
+  refine ⟨min c c', 8 * Lr h +
+    2 * (1 * (2 * (8 * Lr h * (2 * (I * (2 * (1 * (2 * (Q * (8 * Lr h)) + 1)))))))),
     lt_min hc hc', by positivity, ?_⟩
-  intro m k j hj hn W W' a ε hWW ha
+  intro m k j hj hn W W' a ε hWW ha D
   have hε := hWW.nonneg'
   obtain ⟨hblock, hinv⟩ := H' hj hn hWW (ha.trans (min_le_right _ _))
   refine ⟨hblock, ?_⟩
@@ -435,8 +454,9 @@ theorem exists_nearPair_straightLift (N h : ℕ) [NeZero N] :
   have hid : NearPair (LinearMap.id : Form1 N (nn h m k (j + 1)) →ₗ[ℂ] _) LinearMap.id 1 ε :=
     .refl (fun X ↦ (one_mul ‖X‖).ge) zero_le_one hε
   have hdefect := ((H hn hWW (ha.trans (min_le_left _ _))).comp hT (by positivity) hQ hε).sub hid
-  have hmid := hT.comp (hinv.comp hdefect hD hI hε) (by positivity) (by positivity) hε
-  rw [straightLift_top, straightLift_top]
+  have hcut := (nearPair_restrictOn D hε).comp hdefect hD zero_le_one hε
+  have hmid := hT.comp (hinv.comp hcut (by positivity) hI hε) (by positivity) (by positivity) hε
+  rw [straightLift_eq_comp, straightLift_eq_comp]
   exact hT.sub ((nearPair_crossMask hj hε).comp hmid (by positivity) zero_le_one hε)
 
 /-! ### The range of the lift -/
@@ -467,14 +487,15 @@ theorem dinf_le_of_inBoxB_up {κ : Fin 4} {y : Site Coarse} {s : Site Fine}
 
 omit [NeZero N] in
 /-- **The range of the lift** (Supplement `lem:form-lift`(ii), (iv)): its value at a fine bond
-reads the coarse bonds within the distance `9h + 3` only. -/
-theorem straightLift_apply_eq_zero (V : Config N Fine) (hj : j < k) {X : Form1 N Coarse}
-    {μ : Fin 4} {s : Site Fine} (hX : ∀ ν y, dinf s (up h m k j y) ≤ 9 * h + 3 → X ν y = 0) :
-    straightLift V hj ⊤ X μ s = 0 := by
+reads the coarse bonds within the distance `9h + 3` only, for every cut `D`. -/
+theorem straightLift_apply_eq_zero (V : Config N Fine) (hj : j < k) {D : Site Coarse → Prop}
+    {X : Form1 N Coarse} {μ : Fin 4} {s : Site Fine}
+    (hX : ∀ ν y, dinf s (up h m k j y) ≤ 9 * h + 3 → X ν y = 0) :
+    straightLift V hj D X μ s = 0 := by
   have h₁ : straightStepT V X μ s = 0 := straightStepT_apply_eq_zero V hj fun y hy ↦
     hX μ y ((dinf_le_of_inBoxB_up hy.1).trans (by omega))
-  rw [straightLift_top, LinearMap.sub_apply, Pi.sub_apply, Pi.sub_apply, h₁, zero_sub, neg_eq_zero,
-    LinearMap.comp_apply, crossMask_apply]
+  rw [straightLift_eq_comp, LinearMap.sub_apply, Pi.sub_apply, Pi.sub_apply, h₁, zero_sub,
+    neg_eq_zero, LinearMap.comp_apply, crossMask_apply]
   by_cases hs : CrossesBlock hj μ s
   swap
   · exact Form1.cutOff_apply_of_notMem hs
@@ -490,8 +511,11 @@ theorem straightLift_apply_eq_zero (V : Config N Fine) (hj : j < k) {X : Form1 N
         have h₅ := dinf_le_of_inBoxB_up hz'.1
         rw [dinf_comm] at h₄
         omega)
-  change faceInv V μ y hj (Qstep h m k j V (straightStepT V X) μ y - X μ y) = 0
-  rw [hQ, hX μ y (hy'.trans (by omega)), sub_zero, map_zero]
+  change faceInv V μ y hj (Form1.restrictOn D (Qstep h m k j V (straightStepT V X) - X) μ y) = 0
+  by_cases hb : (μ, y) ∈ Form1.bondsIn D
+  · rw [Form1.restrictOn_apply_of_mem _ hb, Pi.sub_apply, Pi.sub_apply, hQ,
+      hX μ y (hy'.trans (by omega)), sub_zero, map_zero]
+  · rw [Form1.restrictOn_apply_of_notMem _ hb, map_zero]
 
 /-! ### The transpose -/
 
@@ -536,22 +560,23 @@ theorem norm_stepTranspose_apply_le {μ : Fin 4} {s : Site n} {S : Finset (Site 
 end Transpose
 
 /-- **The transposed lifts at two gauge fields near `1`** (Supplement `lem:change-of-base`(iii),
-the operators): the value at a coarse bond is bounded by the supremum of the form within the
-distance `9h + 3 < 5L`, and it is Lipschitz in the gauge field. -/
+the operators), for every cut `D`: the value at a coarse bond is bounded by the supremum of the
+form within the distance `9h + 3 < 5L`, and it is Lipschitz in the gauge field. -/
 theorem exists_norm_straightLiftT_sub_le (N h : ℕ) [NeZero N] :
     ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ {m k j : ℕ} (hj : j < k), 4 * h + 4 ≤ nn h m k j →
       ∀ {W W' : Config N (nn h m k j)} {a ε : ℝ}, IsNearOnePair W W' a ε → a ≤ c →
-      ∀ (μ : Fin 4) (y : Site (nn h m k (j + 1))) {g : Form1 N (nn h m k j)} {M : ℝ}, 0 ≤ M →
+      ∀ {D : Site (nn h m k (j + 1)) → Prop} (μ : Fin 4) (y : Site (nn h m k (j + 1)))
+        {g : Form1 N (nn h m k j)} {M : ℝ}, 0 ≤ M →
       (∀ κ b, dinf b (up h m k j y) ≤ 9 * h + 3 → ‖g κ b‖ ≤ M) →
-      ‖straightLiftT W hj ⊤ g μ y‖ ≤ K * M ∧
-      ‖straightLiftT W hj ⊤ g μ y - straightLiftT W' hj ⊤ g μ y‖ ≤ K * ε * M := by
+      ‖straightLiftT W hj D g μ y‖ ≤ K * M ∧
+      ‖straightLiftT W hj D g μ y - straightLiftT W' hj D g μ y‖ ≤ K * ε * M := by
   classical
   obtain ⟨c, K, hc, hK, H⟩ := exists_nearPair_straightLift N h
   have hL := Lr_pos h
   refine ⟨c, N * (4 * (9 ^ 4 * K)), hc, by positivity, ?_⟩
-  intro m k j hj hn W W' a ε hWW ha μ y g M hM hg
+  intro m k j hj hn W W' a ε hWW ha D μ y g M hM hg
   have hε := hWW.nonneg'
-  have hLW := (H hj hn hWW ha).2
+  have hLW := (H hj hn hWW ha (D := D)).2
   set S := WilsonLoop.Cubes.enlargeIter (9 * h + 3) {up h m k j y}
   have hS {b : Site (nn h m k j)} : b ∈ S ↔ dinf b (up h m k j y) ≤ 9 * h + 3 := by
     rw [WilsonLoop.Cubes.mem_enlargeIter]
@@ -564,7 +589,7 @@ theorem exists_norm_straightLiftT_sub_le (N h : ℕ) [NeZero N] :
         exact Nat.pow_le_pow_left (by omega) _)
     exact_mod_cast h₁
   have hzero (U : Config N (nn h m k j)) (X : Matrix (Fin N) (Fin N) ℂ) (κ) (b) (hb : b ∉ S) :
-      straightLift U hj ⊤ (single1 μ y X) κ b = 0 :=
+      straightLift U hj D (single1 μ y X) κ b = 0 :=
     straightLift_apply_eq_zero U hj fun ν z hz ↦ by
       rw [single1_apply]
       refine ite_eq_right ?_
@@ -584,7 +609,7 @@ theorem exists_norm_straightLiftT_sub_le (N h : ℕ) [NeZero N] :
     rw [hr] at h₁
     exact h₁.trans (hfin hK)
   · have h₁ := norm_stepTranspose_apply_le (r := (((2 * h + 1 : ℕ) : ℂ))⁻¹)
-      (T := straightLift W hj ⊤ - straightLift W' hj ⊤) (by positivity : 0 ≤ K * ε)
+      (T := straightLift W hj D - straightLift W' hj D) (by positivity : 0 ≤ K * ε)
       (fun X κ b ↦ (Form1.norm_apply_le _ κ b).trans ((hLW.sub_le _).trans
         (mul_le_mul_of_nonneg_left (hsingle X) (by positivity))))
       (fun X κ b hb ↦ by

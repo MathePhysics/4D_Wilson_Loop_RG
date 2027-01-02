@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.PhiBox
+public import CoreLean.WilsonLoop.Core.SourceMapBounds
 public import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.ArtefactIncrementBound
 import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
@@ -145,18 +146,6 @@ theorem card_cubeZeta_support_le (S : SeqDom) (m n : ℕ) {q : ℕ} (k : Fin 4 �
   simp
 
 end StepCubes
-
-open Lattices SequenceAverages MultiscaleAverages in
-/-- In Supplement `def:two-run-step`, a box of radius `jL` fine steps about a site of run A
-has radius at most `j a₀` in the torus. This holds for any local shift. -/
-theorem Lattices.SeqDom.IsLocalShift.dist_fine_ef_le_of_dinf_up_le
-    {A : SeqDom} (sh : A.IsLocalShift) {j : ℕ} {y : Site (nn (hS A) A.mT (A.k + 1) 1)}
-    {z : Site (SequenceAverages.N0 sh.fine)}
-    (hz : Blocks.dinf z (up (hS A) A.mT (A.k + 1) 0 y) ≤ j * (2 * hS A + 1)) :
-    dist (sh.fine.ef z) (A.ef (y.cast (nn_succ_succ (hS A) A.mT A.k 0))) ≤ j * a0 A := by
-  rw [sh.dist_fine_ef_ef_cast, sh.a0_eq_mul_a0_fine, ← mul_assoc]
-  rw [← L_eq A] at hz
-  exact mul_le_mul_of_nonneg_right (by exact_mod_cast hz) (a0_pos sh.fine).le
 
 namespace WilsonLoop.TwoRunStep
 

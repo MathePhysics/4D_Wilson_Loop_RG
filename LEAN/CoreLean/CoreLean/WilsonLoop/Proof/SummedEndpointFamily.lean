@@ -1,10 +1,12 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.BoundLoopForm
 public import CoreLean.WilsonLoop.Proof.EndpointInduction
 public import CoreLean.WilsonLoop.Proof.FlatSum
 public import CoreLean.WilsonLoop.Proof.HistoryJointLaw
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 public import CoreLean.WilsonLoop.Proof.RetainedMarks
+public import CoreLean.WilsonLoop.Proof.RunPendingReading
 public import CoreLean.WilsonLoop.Proof.SummedLoop
 
 /-!
@@ -18,7 +20,8 @@ keeps one term for every history (`ParameterConstants.ChainRunSetting.density`).
 the class of [WL] `def:dressed-loop` for such a family of terms. The terms, their measures and their
 weights stay as they are; the carried loop `W` is replaced by a loop `W'` which has the sums of `W`
 over the terms with the same label and the same retained marks (`TermExpansion.IsSummedLoop`), and
-the dressed forms represent `W'`.
+the dressed forms represent `W'`. The groups of a form may be bound to relic regions, and then
+read the pending variables of the term ([WL] `sec:old-regions`).
 
 ## Main definitions
 
@@ -26,20 +29,21 @@ the dressed forms represent `W'`.
 * `ChainRunSetting.blockBackground`: the block field and the background of a term, on which the
   sums are tested.
 * `ChainRunSetting.ensembleLoop`: the loop of the ensemble carried to a term.
-* `ChainRunSetting.IsSummedEndpointFamily`: dressed forms of a loop with the sums of the carried
-  loop, with one value on all flat terms.
+* `ChainRunSetting.IsSummedShape`: dressed forms of a loop, with one value on all flat terms.
+* `ChainRunSetting.IsSummedEndpointFamily`: such forms of a loop with the sums of the carried loop.
 * `TubeSetting.SummedLoopFor`: such families exist at every step of the runs at small coupling.
 
 ## Main statements
 
+* `ChainRunSetting.IsSummedShape.of_isEndpointFormOf`: forms in the full class, with no bound
+  group, have this shape.
+* `ChainRunSetting.IsSummedShape.isEndpointFormOf_of_flat`: on a flat term no group is bound.
 * `ChainRunSetting.IsSummedEndpointFamily.of_isEndpointForm`: endpoint forms of the carried loop
   itself are such a family if the loop has one value on the flat terms.
 * `ChainRunSetting.isSummedEndpointFamily_zero`: the family at the step `0`.
 * `ChainRunSetting.IsSummedEndpointFamily.sameKeyLaw`: the joint law of the loop of a family with
   the key, the block field and the background is that of the carried loop.
 * `ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_label`: the sums over each label.
-* `TubeSetting.exists_summedLoopFor`: [WL] `thm:inductive-step` and `cor:dressed-every-step` for
-  the summed loops, at every step of the run. Its proof is open.
 
 ## Implementation notes
 
@@ -49,9 +53,11 @@ the dressed forms represent `W'`.
 * The common value on the flat terms (`IsSummedEndpointFamily.eq_on_flat`) is a clause of its own.
   The sums over a key determine only an average of the loops of the flat terms, and the value
   identity of a form holds only on the support of its term.
-* The existence is stated along the run and not as a step from `n` to `n + 1`: the sums tested on
-  the block field and the background at the step `n` are not claimed to determine those at the step
-  `n + 1`, since the next kernels may read more of a term.
+* On terms with a component of the second class the class of `def:dressed-loop` without pending
+  variables is too strong: it asks for covariance under every gauge transformation, and a bound
+  insertion has it only for those fixing the anchors (Supplement `prop:operation-groups`(v)).
+* `SummedLoopFor` asks for families along the run. The reduction of
+  `TubeSetting.exists_summedLoopFor` to one dressed loop at each order is in `CanonicalLoops`.
 
 ## References
 
@@ -133,32 +139,43 @@ theorem norm_ensembleLoop_le_one (i : (Z.density n hn).Index)
 
 /-! ### The class -/
 
-/-- **Dressed forms of the summed loop** ([WL] `def:dressed-loop` with the choice of `sec:assembly`,
-for the dressed ensemble `Ξ^𝒞 / Ξ` of Supplement `S-prop:ensemble-operation`(ii)): the loop `W'` has
-the sums of the carried loop over the terms with one key, and `F i` is an endpoint form of `W' i`
-with the normalisation `κ₀`. Nothing is asked of the carried loop of a single term. -/
-structure IsSummedEndpointFamily
-    (F : ∀ i, FullDressedLoopForm ((Z.density n hn).term i) (Z.setting.loopPath hq E)
-      (d := fun j ↦ E.loops[j].2.dim))
+/-- **The shape of a summed loop** ([WL] `def:dressed-loop`, `sec:old-regions`, `sec:assembly`).
+The forms are evaluated on the terms with the outer fields, at the pending values of the field.
+Regular groups occur in a term without large fields, and the loop has one value on flat terms. -/
+structure IsSummedShape
+    (F : ∀ i, BoundLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
+      (d := fun j ↦ E.loops[j].2.dim) (PendingValue G Z.setting.cubeSystem))
     (W' : ∀ i, ((Z.density n hn).term i).Field → ℂ) : Prop where
-  /-- The loop `W'` has the sums of the carried loop over the terms with one key, tested on the
-  block field and the background. -/
-  isSummedLoop : (Z.density n hn).toDensityExpansion.toTermExpansion.IsSummedLoop
-    (Z.retainedKey n hn) (Z.blockBackground n hn) (Z.ensembleLoop hq E n hn) W'
-  /-- The form of each term is in the strong class at the endpoint, and its value is `W'` on the
-  support of the term. -/
-  isEndpointFormOf : ∀ i, (F i).IsEndpointFormOf (fun j ↦ E.loops[j].2.toUnitaryRep)
+  /-- The form, at the pending values of the field, represents the loop wherever the
+  integrand is nonzero. -/
+  isBoundFormOf : ∀ i, (F i).IsBoundFormOf (fun j ↦ E.loops[j].2.toUnitaryRep)
+    (Z.pendingReading n hn i) (Z.measurable_pendingReading n hn i)
     c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀ (W' i)
   /-- [WL] `prop:old-regions`(ii): the regular groups of each form are groups of the form of a term
   without large-field regions, with the same data. -/
   exists_regularPartIn : ∀ i, ∃ p, ((Z.density n hn).term p).label.NoLargeFields ∧
-    (F i).RegularPartIn (F p)
-  /-- On all flat terms `W'` is one function of the block field. It is intended as the quotient of
-  [WL] `eq:flat-value-ratio` before the evaluation at `1`. -/
+    (F i).RegularPartIn (F p).toFullDressedLoopForm
+  /-- On all flat terms `W'` is one function of the block field, even off the supports. It is
+  intended as the quotient of [WL] `eq:flat-value-ratio` before the evaluation at `1`. -/
   eq_on_flat : ∀ i j : (Z.density n hn).FlatIndex hn, ∀ V,
     W' i ((Z.density n hn).flatField hn (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V)
       = W' j ((Z.density n hn).flatField hn
         (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) j V)
+
+/-- **Dressed forms of the summed loop** ([WL] `def:dressed-loop` with the choice of `sec:assembly`,
+for the dressed ensemble `Ξ^𝒞 / Ξ` of Supplement `S-prop:ensemble-operation`(ii)): the loop `W'` has
+the sums of the carried loop over the terms with one key, and `F i` is a form of `W' i` with the
+normalisation `κ₀`, whose groups may be bound to relic regions. Nothing is asked of the carried
+loop of a single term. -/
+structure IsSummedEndpointFamily
+    (F : ∀ i, BoundLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
+      (d := fun j ↦ E.loops[j].2.dim) (PendingValue G Z.setting.cubeSystem))
+    (W' : ∀ i, ((Z.density n hn).term i).Field → ℂ) : Prop
+    extends Z.IsSummedShape c hq E hG κ₀ n hn F W' where
+  /-- The loop `W'` has the sums of the carried loop over the terms with one key, tested on the
+  block field and the background. -/
+  isSummedLoop : (Z.density n hn).toDensityExpansion.toTermExpansion.IsSummedLoop
+    (Z.retainedKey n hn) (Z.blockBackground n hn) (Z.ensembleLoop hq E n hn) W'
 
 end Family
 
@@ -166,13 +183,92 @@ variable {Z : PC.ChainRunSetting G P eMc O Hc} {c : DressedRunConstants Λ PC.A�
   {q : ℕ} {hq : Z.setting.K - q ≤ Z.setting.mT + Z.k}
   {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G} {hG : G.LieInput}
   {κ₀ : ℂ} {n : ℕ} {hn : n ≤ Z.k}
-  {F : ∀ i, FullDressedLoopForm ((Z.density n hn).term i) (Z.setting.loopPath hq E)
-    (d := fun j ↦ E.loops[j].2.dim)}
+  {F : ∀ i, BoundLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
+    (d := fun j ↦ E.loops[j].2.dim) (PendingValue G Z.setting.cubeSystem)}
+  {W' : ∀ i, ((Z.density n hn).term i).Field → ℂ}
+
+/-- An endpoint form on a term, for [WL] `def:dressed-loop`, is one on the term with the outer
+fields, which the run stores (`readingTerm_eq`). -/
+theorem isEndpointFormOf_onTerm_readingTerm {i : (Z.density n hn).Index}
+    {F : FullDressedLoopForm ((Z.density n hn).term i) (Z.setting.loopPath hq E)
+      (d := fun j ↦ E.loops[j].2.dim)} {W : ((Z.density n hn).term i).Field → ℂ}
+    (h : F.IsEndpointFormOf (fun j ↦ E.loops[j].2.toUnitaryRep) c.toDressedLoopConstants
+      (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀ W) :
+    (F.onTerm (Z.readingTerm n hn i)).IsEndpointFormOf (fun j ↦ E.loops[j].2.toUnitaryRep)
+      c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀ W := by
+  have key : ∀ (A : ((Z.density n hn).term i).Field → ScaleForms N Z.setting.cubeSystem.size)
+      (hA : Measurable A), A = ((Z.density n hn).term i).fluct →
+      (F.onTerm (((Z.density n hn).term i).withFluct A hA)).IsEndpointFormOf
+        (fun j ↦ E.loops[j].2.toUnitaryRep) c.toDressedLoopConstants
+        (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀ W := by
+    rintro A hA rfl
+    exact h
+  exact key _ _ (Z.outerReading_eq_fluct n hn i)
+
+/-- Forms in the full class of [WL] `def:dressed-loop` on the original terms have the shape of
+a summed loop, with no group bound to a relic region. -/
+theorem IsSummedShape.of_isEndpointFormOf
+    {F : ∀ i, FullDressedLoopForm ((Z.density n hn).term i) (Z.setting.loopPath hq E)
+      (d := fun j ↦ E.loops[j].2.dim)}
+    (hF : ∀ i, (F i).IsEndpointFormOf (fun j ↦ E.loops[j].2.toUnitaryRep)
+      c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀ (W' i))
+    (hr : ∀ i, ∃ p, ((Z.density n hn).term p).label.NoLargeFields ∧ (F i).RegularPartIn (F p))
+    (hflat : ∀ i j : (Z.density n hn).FlatIndex hn, ∀ V,
+      W' i ((Z.density n hn).flatField hn
+          (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V) =
+        W' j ((Z.density n hn).flatField hn
+          (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) j V)) :
+    Z.IsSummedShape c hq E hG κ₀ n hn
+      (fun i ↦ ((F i).onTerm (Z.readingTerm n hn i)).toBound _) W' where
+  isBoundFormOf i := (isEndpointFormOf_onTerm_readingTerm (hF i)).isBoundFormOf _ _
+  exists_regularPartIn i := (hr i).imp fun _ ⟨hp, hR⟩ ↦
+    ⟨hp, hR.regularGroups_subset, hR.insertion_eq, hR.subtracted_eq, hR.perInsertionCoeff_eq,
+      hR.madeSize_eq⟩
+  eq_on_flat := hflat
+
+/-- On a term without large fields a form with bound groups of [WL] `sec:old-regions` has none, and
+read on the original term it is an endpoint form of the same function. -/
+theorem isEndpointFormOf_onTerm_of_isBoundFormOf {i : (Z.density n hn).Index}
+    (hi : ((Z.density n hn).term i).label.NoLargeFields)
+    {F : BoundLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
+      (d := fun j ↦ E.loops[j].2.dim) (PendingValue G Z.setting.cubeSystem)}
+    {W : ((Z.density n hn).term i).Field → ℂ}
+    (h : F.IsBoundFormOf (fun j ↦ E.loops[j].2.toUnitaryRep) (Z.pendingReading n hn i)
+      (Z.measurable_pendingReading n hn i) c.toDressedLoopConstants
+      (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀ W) :
+    (F.toFullDressedLoopForm.onTerm ((Z.density n hn).term i)).IsEndpointFormOf
+      (fun j ↦ E.loops[j].2.toUnitaryRep) c.toDressedLoopConstants
+      (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀ W :=
+  haveI : Nonempty (Z.readingTerm n hn i).Field :=
+    ⟨(Z.density n hn).flatField hn (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn)
+      ⟨i, Label.noLargeFields_iff_eq_top.1 hi⟩ 1⟩
+  (h.isEndpointFormOf hi).onTerm_of_eq_fluct (Z.outerReading_eq_fluct n hn i)
+
+/-- On a flat term no group is bound, and the underlying form is an endpoint form of the
+loop on the term with the outer fields ([WL] `def:dressed-loop`, `sec:old-regions`). -/
+theorem IsSummedShape.isEndpointFormOf_of_flat (h : Z.IsSummedShape c hq E hG κ₀ n hn F W')
+    (i : (Z.density n hn).FlatIndex hn) :
+    (F i).toFullDressedLoopForm.IsEndpointFormOf (fun j ↦ E.loops[j].2.toUnitaryRep)
+      c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀
+      (W' i) :=
+  haveI : Nonempty (Z.readingTerm n hn i).Field :=
+    ⟨(Z.density n hn).flatField hn (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i 1⟩
+  (h.isBoundFormOf i).isEndpointFormOf (Label.noLargeFields_iff_eq_top.2 i.2)
+
+/-- On a flat term the underlying form of [WL] `def:dressed-loop` also represents the loop
+on the original term. -/
+theorem IsSummedShape.isEndpointFormOf_onTerm_of_flat (h : Z.IsSummedShape c hq E hG κ₀ n hn F W')
+    (i : (Z.density n hn).FlatIndex hn) :
+    ((F i).toFullDressedLoopForm.onTerm ((Z.density n hn).term i)).IsEndpointFormOf
+      (fun j ↦ E.loops[j].2.toUnitaryRep) c.toDressedLoopConstants
+      (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀ (W' i) :=
+  isEndpointFormOf_onTerm_of_isBoundFormOf (Label.noLargeFields_iff_eq_top.2 i.2)
+    (h.isBoundFormOf i)
 
 /-- **The loop `W'` of a summed family has the law of the carried loop**, jointly with the key, the
 block field and the background (Supplement `S-prop:ensemble-operation`(ii)): the integrals agree for
 every predicate of the key and every test (`TermExpansion.isSummedLoop_iff_sameKeyLaw`). -/
-theorem IsSummedEndpointFamily.sameKeyLaw {W' : ∀ i, ((Z.density n hn).term i).Field → ℂ}
+theorem IsSummedEndpointFamily.sameKeyLaw
     (h : Z.IsSummedEndpointFamily c hq E hG κ₀ n hn F W') :
     (Z.density n hn).toDensityExpansion.toTermExpansion.SameKeyLaw
       (Z.retainedKey n hn) (fun i ↦ ((Z.density n hn).term i).blockBackground) W'
@@ -185,6 +281,8 @@ theorem IsSummedEndpointFamily.sameKeyLaw {W' : ∀ i, ((Z.density n hn).term i)
 value on the flat terms and each form has its regular groups in the form of a term without
 large-field regions: then no sum is needed. -/
 theorem IsSummedEndpointFamily.of_isEndpointForm
+    {F : ∀ i, FullDressedLoopForm ((Z.density n hn).term i) (Z.setting.loopPath hq E)
+      (d := fun j ↦ E.loops[j].2.dim)}
     (hF : ∀ i, Z.IsEndpointForm c hq E hG κ₀ n hn i (F i))
     (hr : ∀ i, ∃ p, ((Z.density n hn).term p).label.NoLargeFields ∧ (F i).RegularPartIn (F p))
     (hflat : ∀ i j : (Z.density n hn).FlatIndex hn, ∀ V,
@@ -192,17 +290,15 @@ theorem IsSummedEndpointFamily.of_isEndpointForm
           (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V) =
         Z.ensembleLoop hq E n hn j ((Z.density n hn).flatField hn
           (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) j V)) :
-    Z.IsSummedEndpointFamily c hq E hG κ₀ n hn F (Z.ensembleLoop hq E n hn) where
+    Z.IsSummedEndpointFamily c hq E hG κ₀ n hn
+      (fun i ↦ ((F i).onTerm (Z.readingTerm n hn i)).toBound _) (Z.ensembleLoop hq E n hn) where
+  toIsSummedShape := .of_isEndpointFormOf hF hr hflat
   isSummedLoop := .refl (Z.setting.measurable_carriedLoop _ _ _ _ _ n hn)
     ⟨1, Z.norm_ensembleLoop_le_one hq E n hn⟩
-  isEndpointFormOf := hF
-  exists_regularPartIn := hr
-  eq_on_flat := hflat
 
 /-- **The summed loop has the sums of the carried loop over each label** (the terms of [WL]
 `eq:term-integral`). -/
 theorem IsSummedEndpointFamily.isSummedLoop_label
-    {W' : ∀ i, ((Z.density n hn).term i).Field → ℂ}
     (h : Z.IsSummedEndpointFamily c hq E hG κ₀ n hn F W') :
     (Z.density n hn).toDensityExpansion.toTermExpansion.IsSummedLoop
       (DensityExpansion.labelOf _) (fun _ _ ↦ ()) (Z.ensembleLoop hq E n hn) W' :=
@@ -210,18 +306,26 @@ theorem IsSummedEndpointFamily.isSummedLoop_label
     measurable_const
 
 variable (Z c hq E hG) in
+/-- At the order `0` the form without groups is an endpoint form of the observable of the
+ensemble ([WL], the remark after `def:dressed-loop`). -/
+theorem isEndpointForm_leading_zero [NeZero L] (rg : RGConstruction G L) (h : 0 ≤ Z.k)
+    (i : (Z.density 0 h).Index) :
+    Z.IsEndpointForm c hq E hG (rg.ensembleStepFactor Z.setting.K q Z.gbar E 0) 0 h i
+      (.leading _ _) :=
+  ⟨Z.setting.isEnsembleFullyDressedAt_leading rg Z.run Z.setting_eq c q hq E hG h i,
+    fun _ hW ↦ (Set.notMem_empty _ hW).elim⟩
+
+variable (Z c hq E hG) in
 /-- **The summed family at the step `0`** ([WL], the remark after `def:dressed-loop`): `ϱ₀` has one
 term, so the summed loop is the observable of the ensemble, and its form is the form without
 groups. -/
 theorem isSummedEndpointFamily_zero [NeZero L] (rg : RGConstruction G L) (h : 0 ≤ Z.k) :
     Z.IsSummedEndpointFamily c hq E hG (rg.ensembleStepFactor Z.setting.K q Z.gbar E 0) 0 h
-      (fun _ ↦ .leading _ _) (Z.ensembleLoop hq E 0 h) := by
+      (fun _ ↦ (FullDressedLoopForm.leading _ _).toBound _) (Z.ensembleLoop hq E 0 h) := by
   have : Subsingleton (Z.density 0 h).Index := inferInstanceAs (Subsingleton PUnit)
-  refine .of_isEndpointForm (fun i ↦ ?_)
+  refine .of_isEndpointForm (Z.isEndpointForm_leading_zero c hq E hG rg h)
     (fun i ↦ ⟨i, Label.noLargeFields_iff_Z_eq_empty.2 (Label.Z_zero _), .refl _⟩) fun i j V ↦ ?_
-  · exact ⟨Z.setting.isEnsembleFullyDressedAt_leading rg Z.run Z.setting_eq c q hq E hG h i,
-      fun _ hW ↦ (Set.notMem_empty _ hW).elim⟩
-  · rw [Subsingleton.elim i j]
+  rw [Subsingleton.elim i j]
 
 end ChainRunSetting
 
@@ -234,44 +338,25 @@ variable [NeZero L]
 /-- **The summed loops are dressed at every step** ([WL] `thm:inductive-step`,
 `cor:dressed-every-step`, for the summed loops): there are constants of the class, nondecreasing in
 `c_𝒞`, and a bound on the coupling of the stopping scale, such that for all small `γ`, for every
-chain run whose densities have the constants `J` and whose numbers `K_m`, `a_⋆` are those of `I`
-(`RunData.HasFixedNumbers`), every level, every ensemble and every RG
-construction in the setting of the inductive step with the step factors recovered from the run,
-there is at every step `n ≤ k` a summed family (`ChainRunSetting.IsSummedEndpointFamily`) with the
-normalisation of the construction. The constants and the bound are chosen before `γ`; the forms and
-the loop `W'` depend on the run, the ensemble and the step. Compare `NewLoopFor`, which asks for a
-form of the carried loop of each single term. -/
+chain run with the data of a construction at the constants in `J` and the fixed numbers in `I`, on
+all the tori which the recovery of the step factors reads (`ChainRunSetting.HasDataOnTori`), every
+level, every ensemble and every RG construction in the setting of the inductive step with the step
+factors recovered from the run, there is at every step `n ≤ k` a summed family
+(`ChainRunSetting.IsSummedEndpointFamily`) with the normalisation of the construction. The constants
+and the bound are chosen before `γ`; the forms and the loop `W'` depend on the run, the ensemble and
+the step. Compare `NewLoopFor`, which asks for a form of the carried loop of each single term. -/
 def SummedLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop) : Prop :=
   ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
     ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
       (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc),
-      (∀ K, J K → Z.HasStepDensities K) → (∀ p, I p → Z.runData.HasFixedNumbers p) →
-      ∀ (q : ℕ)
+      (∀ K, J K → ∀ p, I p → Z.HasDataOnTori K p) → ∀ (q : ℕ)
       (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (rg : RGConstruction G L)
       (hZ : Z.IsInductiveStepSetting Λ γs rg q E),
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
       ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.k), ∃ F W', Z.IsSummedEndpointFamily (c E.repConst)
         hZ.isLevel.le E hG (rg.ensembleStepFactor Z.setting.K q Z.gbar E n) n hn F W'
-
-/-- **The summed loops of the construction are dressed at every step** ([WL] `thm:inductive-step`,
-`cor:dressed-every-step`, Supplement `S-prop:ensemble-operation`), for all constants of the
-construction beyond a threshold and the runs with its densities and with given numbers `K_m`, large,
-and `a_⋆ > 0` (Core `def:step-regions`(vi), `eq:a-star`). The threshold may depend on `K_m`, and the
-constants of the class on both (`ForallFixedNumbersBeyond`, which compares the order with that of
-the sources). At the step `0` it is
-`ChainRunSetting.isSummedEndpointFamily_zero`.
-
-The proof is open. It is the induction of [WL] `sec:assembly` for the loops `Ξ^𝒞 / Ξ`, and it needs
-an invariant which is stronger than the class: the kernels of the step `n + 1` may read more of a
-term of `ϱ^h_n` than its key, its block field and its background, so equal sums at the step `n`
-against these alone are not claimed to give equal sums at the step `n + 1`. -/
-theorem exists_summedLoopFor [ConnectedSpace G.carrier]
-    (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
-    ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦
-      C.toConstructionExponents.IsStageZero ∧ SummedLoopFor C P e O H Λ (· = K) (· = p) := by
-  sorry
 
 end TubeSetting
 

@@ -20,6 +20,7 @@ of `log z_j` alone is the last scalar cost before `eq:gauge-exp-change`.
 
 ## Main statements
 
+* `gaugeNormalisation_of_nonpos` gives zero for nonpositive thresholds.
 * `CoreLean.WilsonLoop.abs_log_gaugeNormalisation_sub_le`:
   `|log z(g', ε) - log z(g, ε)| ≤ ε²/2 |g'^{-2} - g^{-2}|`.
 * `CoreLean.WilsonLoop.TransportRule.abs_gaugeFixingWeight_sub_le`: the two weights differ by at
@@ -63,13 +64,28 @@ theorem one_sub_re_ntr_le_of_mem_gaugeBall {G : GaugeGroup N} {ε : ℝ} {v : G.
   rw [plaquette_norm (NeZero.pos N) _ (G.unitary _ v.2)]
   linarith only [pow_le_pow_left₀ (hs_nonneg _) h 2]
 
+omit [NeZero N] in
+/-- For `ε ≤ 0` the neighbourhood `{‖v - id‖ < ε}` in Core `def:gauge-fixing` is empty,
+so `z(g, ε) = 0`. -/
+theorem gaugeNormalisation_of_nonpos (G : GaugeGroup N) [CompactSpace G.carrier]
+    (g : ℝ) {ε : ℝ} (hε : ε ≤ 0) :
+    gaugeNormalisation G g ε = 0 := by
+  have hball : gaugeBall G ε = ∅ := Set.eq_empty_of_forall_notMem fun v hv ↦
+    (norm_nonneg _).not_gt ((mem_gaugeBall.1 hv).trans_le hε)
+  rw [gaugeNormalisation_eq_integral, hball]
+  simp
+
 /-- **The change of `log z(g, ε)` with the coupling** (Supplement, before `eq:gauge-exp-change`:
 "the change of `log z_j` costs `C ε_j² |δ_j|`"):
-`|log z(g', ε) - log z(g, ε)| ≤ ε²/2 |g'^{-2} - g^{-2}|`. -/
+`|log z(g', ε) - log z(g, ε)| ≤ ε²/2 |g'^{-2} - g^{-2}|` for all real thresholds. -/
 theorem abs_log_gaugeNormalisation_sub_le (G : GaugeGroup N) [CompactSpace G.carrier]
-    (g g' ε : ℝ) (hε : 0 < ε) :
+    (g g' ε : ℝ) :
     |Real.log (gaugeNormalisation G g' ε) - Real.log (gaugeNormalisation G g ε)| ≤
       ε ^ 2 / 2 * |1 / g' ^ 2 - 1 / g ^ 2| := by
+  rcases le_or_gt ε 0 with hε | hε
+  · rw [gaugeNormalisation_of_nonpos G _ hε, gaugeNormalisation_of_nonpos G _ hε,
+      sub_self, abs_zero]
+    positivity
   have hball := measurableSet_gaugeBall G ε
   have : NeZero ((haar G).restrict (gaugeBall G ε)) :=
     ⟨fun h ↦ ((isOpen_gaugeBall G ε).measure_pos (haar G) ⟨1, one_mem_gaugeBall G hε⟩).ne'
@@ -139,7 +155,7 @@ theorem abs_gaugeFixingWeight_sub_le (j : ℕ) (hj : j + 1 ≤ S.k)
       m * (ε ^ 2 / 2 * |1 / g' ^ 2 - 1 / g ^ 2|) := by
     rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg _ : (0 : ℝ) ≤ m)]
     gcongr
-    exact abs_log_gaugeNormalisation_sub_le G g g' ε hε
+    exact abs_log_gaugeNormalisation_sub_le G g g' ε
   have hG : |(1 / g' ^ 2 - 1 / g ^ 2) * F| ≤ |1 / g' ^ 2 - 1 / g ^ 2| * (m * (ε ^ 2 / 2)) := by
     rw [abs_mul, abs_of_nonneg hF₀]
     gcongr

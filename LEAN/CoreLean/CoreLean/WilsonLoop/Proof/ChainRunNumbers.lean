@@ -214,11 +214,13 @@ theorem eventually_hasChainNumbers (hK : K.IsMinimalOrbit hrG hG)
 Core, `prop:chain-real`, `prop:chain-regular`, `sec:constants`): `eventually_exists_isWLRun`, for a
 setting `P` whose numbers `P.K` are numbers of the chain
 (`ZeroCouplingSetting.exists_eventually_chainRunConstants` gives `hH` and `hbox`, and
-`MinimiserConstants.eventually_exists_isOperationTestsConstants` gives `htest`).  For every factor
+`MinimiserConstants.eventually_exists_isOperationTestsConstants` gives `htest`,
+`MinimiserConstants.eventually_hasStageRoomThresholds` gives `hroom`).  For every factor
 `C₀` there is a threshold of `a_⋆` such that for all small `γ` the run data moreover have the
 numbers of the chain on every tube setting (`TubeSetting.HasChainNumbers`), at every step of every
 history: `2a_⋆ ≤ c`, `δ'_j ≤ c`, and the bounds of (H1) and (H3) for `ε₁, α₀, α₁ ≤ C₀a_⋆`. -/
 theorem eventually_exists_isWLRun_hasChainNumbers [ConnectedSpace G.carrier]
+    [Nontrivial (GaugeGroup.LieSpace G.lieInput_of_compactSpace)]
     (P : ZeroCouplingSetting G L)
     {PN : PropagatorNumbers L P.K.R₂} {Kd : BackgroundFieldNumbers} {Kc : CriticalExpansionNumbers}
     {c₀ A c a : ℝ}
@@ -226,7 +228,8 @@ theorem eventually_exists_isWLRun_hasChainNumbers [ConnectedSpace G.carrier]
     {eMc : ℕ} (hH : P.K.HasHistoryRegularConstants P.isLogRadius G.lieInput_of_compactSpace eMc)
     (hbox : P.K.HasBoxDensityThresholds P.isLogRadius G.lieInput_of_compactSpace eMc)
     (htest : ∀ b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc,
-      P.K.HasOperationTestsThresholds P.isLogRadius G.lieInput_of_compactSpace eMc b.c₉) (C₀ : ℝ) :
+      P.K.HasOperationTestsThresholds P.isLogRadius G.lieInput_of_compactSpace eMc b.c₉)
+    (hroom : P.K.HasStageRoomThresholds P.isLogRadius G.lieInput_of_compactSpace eMc) (C₀ : ℝ) :
     ∃ aCirc > 0, ∃ (a₁ : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc → ℝ)
       (Mmin : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc → ℕ), (∀ b, 0 < a₁ b) ∧
       ∀ Q, P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q →
@@ -244,7 +247,7 @@ theorem eventually_exists_isWLRun_hasChainNumbers [ConnectedSpace G.carrier]
                       (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ∧
                     (𝔇.runData S).s = b.smallness ((L ^ C.m : ℕ) : ℝ) ∧
                     S.HasChainNumbers (𝔇.runData S) Kd Kc c₀ A c a C₀ := by
-  obtain ⟨a₀, ha₀, a₂, Mmin, ha₂, hrun⟩ := eventually_exists_isWLRun P hH hbox htest
+  obtain ⟨a₀, ha₀, a₂, Mmin, ha₂, hrun⟩ := eventually_exists_isWLRun P hH hbox htest hroom
   obtain ⟨a₁, ha₁, hchain⟩ := eventually_hasChainNumbers P.isMinimalOrbit hN eMc C₀
   refine ⟨min a₀ a₁, lt_min ha₀ ha₁, a₂, Mmin, ha₂, fun Q hQ ↦ ?_⟩
   obtain ⟨ht, hrun⟩ := hrun Q hQ

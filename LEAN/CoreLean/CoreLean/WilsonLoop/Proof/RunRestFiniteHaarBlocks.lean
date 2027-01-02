@@ -45,6 +45,17 @@ namespace RunData
 
 variable (𝔇 : RunData C G) {n : ℕ}
 
+omit [NeZero N] in
+/-- Recording the fields of Core `lem:step-term` preserves the Haar coordinates and
+the finite measure of the rests on the support in `lem:stage-coordinates`. -/
+private theorem hasRestFiniteComponentHaarBlocks_withFluct {t : CoreTerm C G n}
+    {f : t.ComponentForm} {A : t.Field → ScaleForms N C.size}
+    (h : f.HasRestFiniteComponentHaarBlocks) (hA : Measurable A) :
+    HasRestFiniteComponentHaarBlocks (t := t.withFluct A hA) f := by
+  intro X
+  obtain ⟨B, hB, hfin⟩ := h X
+  exact ⟨⟨B.factor, B.data_eq⟩, hB, hfin⟩
+
 /-- **The terms of `F T ϱ` have blocks in local form with rests of finite measure on the support of
 the integrand** if those of `ϱ` have them in the forms `f`, these have local states, and the
 coupling `g_n` of `ϱ` is positive (Core, `def:step-operation`, `lem:step-term`;
@@ -55,11 +66,13 @@ theorem hasRestFiniteComponentHaarBlocks_freshForm {ϱ : Density C G n}
     (hc : ∀ i, (f i).ComponentLocal) (hg : 0 < ϱ.couplings.coupling n)
     (hf : ∀ i, (f i).HasRestFiniteComponentHaarBlocks) (hk : n < C.k) (a : ℝ)
     (i : (𝔇.fresh f hk a).Index) : (𝔇.freshForm f hk a i).HasRestFiniteComponentHaarBlocks :=
-  Density.hasRestFiniteComponentHaarBlocks_stepOptComponentForm a _
-    (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hs i)
-    (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hc i)
-    (fun _ hσ i ↦ (𝔇.isConstruction_of_mem_stepData hσ).2.2.coupling_eq i ▸ hg)
-    (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hf i) i
+  hasRestFiniteComponentHaarBlocks_withFluct
+    (Density.hasRestFiniteComponentHaarBlocks_stepOptComponentForm a (𝔇.stepData f hk)
+      (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hs i)
+      (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hc i)
+      (fun _ hσ i ↦ (𝔇.isConstruction_of_mem_stepData hσ).2.2.coupling_eq i ▸ hg)
+      (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hf i) i)
+    (Density.measurable_stepOptFluct (𝔇.stepData f hk) i)
 
 /-- **The terms of `𝐑 F T ϱ` have blocks in local form with rests of finite measure on the support
 of the integrand** if those of `ϱ` have them, have local states, and `g_n > 0` (Core,
@@ -71,8 +84,12 @@ theorem hasRestFiniteComponentHaarBlocks_nextForm {ϱ : Density C G n}
     (hf : ∀ i, (f i).HasRestFiniteComponentHaarBlocks) (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le)
     (a : ℝ) (p : (𝔇.next f hk 𝔥 a).Index) :
     (𝔇.nextForm f hk 𝔥 a p).HasRestFiniteComponentHaarBlocks :=
-  Density.hasRestFiniteComponentHaarBlocks_rCoreMeanFormOn (D := 𝔇.nextData f hk 𝔥 a)
-    (fun i ↦ 𝔇.hasRestFiniteComponentHaarBlocks_freshForm hs hc hg hf hk a i.1) p
+  hasRestFiniteComponentHaarBlocks_withFluct
+    (Density.hasRestFiniteComponentHaarBlocks_rCoreMeanFormOn (D := 𝔇.nextData f hk 𝔥 a)
+      (hL := 𝔇.hL) (𝔫 := 𝔇.c.stageNumbers ϱ.couplings.coupling) (s := 𝔇.s)
+      (c := 𝔇.c) (𝔱 := 𝔇.c.𝔱)
+      (fun i ↦ 𝔇.hasRestFiniteComponentHaarBlocks_freshForm hs hc hg hf hk a i.1) p)
+    ((Label.measurable_outerFluct _).comp (CoreTerm.measurable_fluct _))
 
 variable {ϱ₀ : Density C G 0} {f₀ : ∀ i, (ϱ₀.term i).ComponentForm}
 

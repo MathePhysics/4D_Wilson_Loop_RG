@@ -265,7 +265,7 @@ theorem eq_of_nextParent_eq {p p' : (𝔇.next f hk 𝔥 a).Index}
   obtain ⟨⟨j, hJ⟩, r, ρ⟩ := p
   obtain ⟨⟨j', hJ'⟩, r', ρ'⟩ := p'
   obtain rfl : j = j' := hj
-  have hS : 𝔇.oldComponents f hk 𝔥 a j = ∅ :=
+  have hS : 𝔇.recordedOldComponents f hk 𝔥 a j = ∅ :=
     Label.eq_empty_of_subset_smallOldComponents_of_eq_top (Density.markedOldComponents_subset j)
       (Label.noLargeFields_iff_eq_top.1 h)
   have hr : r = r' := funext fun X ↦ absurd X.2 (by simp [hS])

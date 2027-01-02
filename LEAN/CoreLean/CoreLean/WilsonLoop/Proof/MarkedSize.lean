@@ -11,6 +11,8 @@ import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 
 * `MarkedWord.TensorEstimates` collects the pointwise inputs from `lem:tensor-size`,
   `lem:tensor-members` and `lem:tensor-parity` at one evaluation point.
+* `MarkedWord.PairTensorEstimates` adds the common value and difference bounds for the two
+  tori in the proof of `prop:torus-consistency`(iii).
 * `MarkedWord.markedAmplitude` separates the single component without members.
 
 ## Main statements
@@ -284,6 +286,33 @@ structure TensorEstimates (K : FluctuationGeometry T ι J g.Idx)
       ‖oddPart (fun A ↦ PiTensorProduct.tprodL ℂ fun i : s ↦ D.marked i l A) A‖ ≤
         (r + e) * Real.exp (-(κ₁ - 3) * w.cubeCount s)
 
+open scoped NNReal in
+/-- Tensor inputs for the proof of [WL] `prop:torus-consistency`(iii). In addition to
+`TensorEstimates` on the first torus, we assume uniform bounds for both group tensors and
+their difference below the cutoff, with a joint budget as in `lem:tensor-size`,
+`lem:tensor-members` and `lem:pair-norm`(ii)–(iii). In applications take `B W` to be a bound
+on the pair norm `𝒩` of the member `W` and its partner (`eq:pair-norm`). No field requires
+this interpretation of `B`. The difference bound is required on all of `𝓛`, even when
+`eq:pair-norm` compares only the lifted arguments. -/
+structure PairTensorEstimates (K : FluctuationGeometry T ι J g.Idx)
+    (D : FluctuationData T F P ι J E) (Y : (i : J) → P → (T → F) → E i)
+    (ν : Seminorm ℝ F) (𝓛 : Set P) (t κ₁ r r' e : ℝ) (B : U → ℝ)
+    (R : ℝ≥0) (a d : J → ℝ) : Prop extends w.TensorEstimates s K D ν 𝓛 t κ₁ r r' e B where
+  /-- Nonnegative common bounds for the two values. -/
+  value_nonneg : ∀ i, 0 ≤ a i
+  /-- Nonnegative bounds for the differences. -/
+  diff_nonneg : ∀ i, 0 ≤ d i
+  /-- All three estimates use the same parameters and the marked bonds of the group. -/
+  bounds : ∀ i ∈ s, ∀ l ∈ 𝓛, ∀ A : T → F, (∀ b ∈ D.markedBonds i, ν (A b) < t) →
+    ‖D.marked i l A‖ ≤ a i ∧ ‖Y i l A‖ ≤ a i ∧ ‖D.marked i l A - Y i l A‖ ≤ d i
+  /-- The group bound controls the sum of the value and the weighted difference bounds. -/
+  budget : ∀ i ∈ s, a i + R * d i ≤ (if w.members i = ∅ then r else r') ^ #(w.parts i) *
+    Real.exp (-(κ₁ - 3) * #(w.cubes i)) * ∏ u ∈ w.members i, B u
+  /-- We assume the zero choice for every group without members, even in a mixed word.
+  This choice is expected from equality of the local functions without insertion arguments
+  in the proof of [WL] `prop:torus-consistency`(iii). -/
+  diff_eq_zero : ∀ i ∈ s, w.members i = ∅ → d i = 0
+
 variable {w s} {κ₁ r r' e t : ℝ} {B : U → ℝ}
 
 omit [MeasurableSpace F] [NormedAddCommGroup P] [NormedSpace ℂ P]
@@ -294,26 +323,11 @@ theorem TensorEstimates.norm_prod_le (h : w.TensorEstimates s K D ν 𝓛 t κ�
     ‖PiTensorProduct.tprodL ℂ fun i : s ↦ D.marked i l A‖ ≤
       (if w.touched s = ∅ then r else r') ^ w.componentCount s *
         Real.exp (-(κ₁ - 3) * w.cubeCount s) * ∏ u ∈ w.touched s, B u := by
-  have hd : (s : Set J).PairwiseDisjoint w.members := fun _ _ _ _ hij ↦ w.disjoint hij
   refine (PiTensorProduct.projectiveSeminorm_tprod_le (𝕜 := ℂ)
     (fun i : s ↦ D.marked i l A)).trans ?_
-  rw [prod_coe_sort s (fun i ↦ ‖D.marked i l A‖), componentCount, cubeCount, Nat.cast_sum,
-    mul_sum, Real.exp_sum, ← prod_pow_eq_pow_sum, ← prod_mul_distrib,
-    touched, prod_biUnion hd, ← prod_mul_distrib]
-  refine prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun i hi ↦
-    (h.group i hi l hl A (hA ⟨i, hi⟩)).trans ?_
-  have hn := h.nonneg
-  have hn' := hn.trans h.le
-  have hb := prod_nonneg (s := w.members i) (fun u _ ↦ h.member_nonneg u)
-  by_cases he : w.members i = ∅
-  · rw [ite_eq_left he]
-    gcongr
-    split
-    · exact le_rfl
-    · exact h.le
-  · have hu : s.biUnion w.members ≠ ∅ := nonempty_iff_ne_empty.mp
-      ((nonempty_iff_ne_empty.mpr he).mono (subset_biUnion_of_mem w.members hi))
-    rw [ite_eq_right he, ite_eq_right hu]
+  rw [prod_coe_sort s (fun i ↦ ‖D.marked i l A‖)]
+  exact prod_groupBound_le h.nonneg h.le h.member_nonneg (fun _ _ ↦ norm_nonneg _)
+    fun i hi ↦ h.group i hi l hl A (hA ⟨i, hi⟩)
 
 variable [FiniteDimensional ℝ F] [BorelSpace F] [DecidableEq T] [Fintype ι] [Fintype J]
   [∀ i, FiniteDimensional ℂ (E i)] [∀ i, BorelSpace (E i)]

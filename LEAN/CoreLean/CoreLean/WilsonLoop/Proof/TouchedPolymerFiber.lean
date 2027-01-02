@@ -33,6 +33,7 @@ This allows a disconnected polymer. The product over touched members may be empt
 public section
 
 open Finset Real
+open scoped ENNReal
 
 namespace CoreLean.WilsonLoop
 
@@ -83,7 +84,7 @@ theorem polymerFiber_of_touched_eq {hk : k + 1 ≤ C.k}
 after `eq:root-reduction`). For any finite family of occurring vertices with these coordinates,
 each component of `M` contributes one factor `L⁴ exp (-κ') exp (-(r - 3) #Q)`. The prefactor
 `exp (198 ν) ϖ` and the product over the members of `T` occur once for the whole family. -/
-theorem sum_polymerMajorant_mul_le_of_touched_eq (hk : k + 1 ≤ C.k)
+theorem sum_polymerMajorant_mul_weight_le_of_touched_eq (hk : k + 1 ≤ C.k)
     {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
     (F : DressedLoopForm t γ (d := d)) (P : Finset (Finset (C.pi (k + 1) hk).Idx))
     (B : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℝ) (ν r u κ' ϖ : ℝ)
@@ -93,13 +94,14 @@ theorem sum_polymerMajorant_mul_le_of_touched_eq (hk : k + 1 ≤ C.k)
     (hϖ : 0 ≤ ϖ) (hκ : (C.L : ℝ) ^ 4 * exp (-κ') ≤ 1)
     (hu : (6 * exp 1 + 1) * u + 1 / 800 ≤ 1)
     (hB : ∀ M, Cubes.WeightedClusterBound M B (u * #M))
+    (y : TermGroup C γ t.label.ord_le → ℝ≥0∞)
     (hs : ∀ v ∈ s, .inr v ∈ occurringVertices hk F P ∧ v.polymer = M ∧ v.touched = T) :
     (∑ v ∈ s, Cubes.polymerMajorant B 0 ν ϖ r u κ' v.polymer (v.components.sup id)
-        v.clusters ∅ * ∏ W ∈ v.touched, (F.stepNorm W).toReal *
+        v.clusters ∅ * ∏ W ∈ v.touched, (y W).toReal *
           exp (1 / 60 + ν / 64 + 3 / 64 * ν * W.2.size)) ≤
       exp (198 * ν) * ϖ *
         ((∏ Q ∈ Cubes.components M, ((C.L : ℝ) ^ 4 * exp (-κ')) * exp (-(r - 3) * #Q)) *
-          ∏ W ∈ T, (F.stepNorm W).toReal * exp (1 / 60 + ν / 64 + 3 / 64 * ν * W.2.size)) := by
+          ∏ W ∈ T, (y W).toReal * exp (1 / 60 + ν / 64 + 3 / 64 * ν * W.2.size)) := by
   have hside : (C.pi (k + 1) hk).side = C.L * (C.pi k t.label.ord_le).side := by
     rw [C.pi_side, C.pi_side, pow_succ, ← mul_assoc, mul_comm _ C.L]
   have hit (v) (hv : v ∈ s) (Q) (hQ : Q ∈ Cubes.components M) :
@@ -117,6 +119,27 @@ theorem sum_polymerMajorant_mul_le_of_touched_eq (hk : k + 1 ≤ C.k)
   rw [sum_mul]
   refine sum_congr rfl fun v hv ↦ ?_
   rw [(hs v hv).2.1, (hs v hv).2.2]
+
+/-- [WL] `prop:rooted-sums`(v) with the step norms as member weights. -/
+theorem sum_polymerMajorant_mul_le_of_touched_eq (hk : k + 1 ≤ C.k)
+    {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
+    (F : DressedLoopForm t γ (d := d)) (P : Finset (Finset (C.pi (k + 1) hk).Idx))
+    (B : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℝ) (ν r u κ' ϖ : ℝ)
+    (M : Finset (C.pi (k + 1) hk).Idx) (T : Finset (TermGroup C γ t.label.ord_le))
+    (s : Finset (MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk)
+      (TermGroup C γ t.label.ord_le)))
+    (hϖ : 0 ≤ ϖ) (hκ : (C.L : ℝ) ^ 4 * exp (-κ') ≤ 1)
+    (hu : (6 * exp 1 + 1) * u + 1 / 800 ≤ 1)
+    (hB : ∀ M, Cubes.WeightedClusterBound M B (u * #M))
+    (hs : ∀ v ∈ s, .inr v ∈ occurringVertices hk F P ∧ v.polymer = M ∧ v.touched = T) :
+    (∑ v ∈ s, Cubes.polymerMajorant B 0 ν ϖ r u κ' v.polymer (v.components.sup id)
+        v.clusters ∅ * ∏ W ∈ v.touched, (F.stepNorm W).toReal *
+          exp (1 / 60 + ν / 64 + 3 / 64 * ν * W.2.size)) ≤
+      exp (198 * ν) * ϖ *
+        ((∏ Q ∈ Cubes.components M, ((C.L : ℝ) ^ 4 * exp (-κ')) * exp (-(r - 3) * #Q)) *
+          ∏ W ∈ T, (F.stepNorm W).toReal * exp (1 / 60 + ν / 64 + 3 / 64 * ν * W.2.size)) :=
+  sum_polymerMajorant_mul_weight_le_of_touched_eq hk F P B ν r u κ' ϖ M T s hϖ hκ hu hB
+    F.stepNorm hs
 
 end StepGroup
 

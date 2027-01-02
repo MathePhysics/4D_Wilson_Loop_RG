@@ -141,6 +141,12 @@ theorem WeightedClusterBound.add (h : WeightedClusterBound M B A)
   simp only [Pi.add_apply, add_mul, sum_add_distrib]
   exact add_le_add (h.sum_le t ht) (h₀.sum_le t ht)
 
+/-- The bound of a weighted cluster sum may be raised, as for the doubled cost of
+[WL] `eq:vacuum-factor-pair`. -/
+theorem WeightedClusterBound.mono (h : WeightedClusterBound M B A) (hA : A ≤ A₀) :
+    WeightedClusterBound M B A₀ :=
+  ⟨h.nonneg, fun t ht ↦ (h.sum_le t ht).trans hA⟩
+
 /-- [WL] `prop:rooted-sums`(iv). Both arguments of the charge are at most
 `2 exp(d) B` and have exponential at most `e` on the selected clusters. -/
 theorem WeightedClusterBound.sum_weightedCharge_le (h : WeightedClusterBound M B A)

@@ -1,6 +1,10 @@
 module
 
 public import CoreLean.WilsonLoop.Core.FormDefect
+public import CoreLean.WilsonLoop.Core.TwoFormAverageMap
+import CoreLean.WilsonLoop.Core.AxialSmallnessBetweenOp
+import CoreLean.WilsonLoop.Core.DivergenceDefect
+import CoreLean.WilsonLoop.GaugeGroup.AdUnitary
 
 /-!
 # The three sources of the one-form Galerkin error
@@ -8,6 +12,9 @@ public import CoreLean.WilsonLoop.Core.FormDefect
 ## Main definitions and statements
 
 * `gradUT` is the transpose of the full covariant gradient.
+* `D0_eq_gradUT` represents the gradient of a function by a shifted diagonal tensor.
+* `gradUT_gauge`, `norm_gradUT_apply_le` and `norm_gradUT_sub_gradUT_apply_le` give covariance,
+  a pointwise bound and a bound on the change with the field.
 * `formSourceMapₗ` acts on a site field with entries `s₂`, `s₁`, `ℓ s₀`.
 * `HasFormDefectSources.hasCompressedFormSources` gives the compressed pairing
   and the weighted bound for that map.
@@ -24,12 +31,13 @@ block in its norm. Its inverse occurs only in the pairing.
 noncomputable section
 
 open scoped Matrix.Norms.L2Operator
+open Finset
 
 namespace CoreLean
 
 open Lattices SequenceAverages SequenceOperators MultiscaleAverages ConcretePairing
   PairConcrete SFBounds SmallFieldBlocks SmallFieldDecay RetainedSmallField
-  WalkLocal WilsonLoop Real Transports
+  WalkLocal WilsonLoop Real Transports LatticePaths
 
 variable {N : ℕ}
 
@@ -52,7 +60,79 @@ theorem pairForm1_gradUT (F : Form1 N n) (t : Form2 N n) :
   rw [pair0_sum_right]
   exact Finset.sum_congr rfl fun μ _ ↦ pair0_Dfw a U μ (F ν) (t μ ν)
 
+/-- Covariance of the transpose of the full gradient (Core `lem:covariance`(ii)). -/
+theorem gradUT_gauge (u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) (t : Form2 N n) :
+    gradUT a (U.gauge u) (AdF2 u t) = AdF1 u (gradUT a U t) :=
+  funext fun ν ↦ Ds1_gauge a U u fun μ ↦ t μ ν
+
 end Transports
+
+/-- Covariance of `gradUT` (Core `lem:covariance`(ii)), also available in `Transports`. -/
+theorem gradUT_gauge {n : ℕ} [NeZero n] (a : ℂ) (U : Config N n)
+    (u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) (t : Form2 N n) :
+    gradUT a (U.gauge u) (AdF2 u t) = AdF1 u (gradUT a U t) :=
+  Transports.gradUT_gauge a U u t
+
+/-- The transpose of the full gradient at a bond uses the links entering its initial site
+(Core `def:differences`, `eq:backward-difference`). -/
+theorem gradUT_apply {n : ℕ} [NeZero n] (a : ℂ) (U : Config N n) (t : Form2 N n) (ν : Fin 4)
+    (x : Site n) : gradUT a U t ν x =
+      ∑ μ, a⁻¹ • (Ad (U μ (x - unit _ μ))⁻¹ (t μ ν (x - unit _ μ)) - t μ ν x) := by
+  simp only [gradUT, Ds1L_apply, Ds1, Dbw, Config.val, Bool.false_eq_true, ite_false]
+
+/-- The gradient of a function is `∇ᵀ` applied to a diagonal tensor shifted by one bond
+(the divergence source in Supplement `prop:form-galerkin`). -/
+theorem D0_eq_gradUT {n : ℕ} [NeZero n] (a : ℂ) (U : Config N n) (w : Form0 N n) :
+    D0 a U w = gradUT a U
+      (fun μ ν x ↦ if μ = ν then -Ad (U μ x) (w (x + unit _ μ)) else 0) := by
+  funext ν x
+  rw [gradUT_apply, sum_eq_single_of_mem ν (mem_univ ν)]
+  · simp only [D0, Dfw, ite_true, sub_add_cancel, Ad_neg, Ad_inv_Ad, neg_sub_neg]
+  · intro μ _ hμ
+    simp [hμ, Ad]
+
+/-- The transpose of the gradient in the coordinates of a torus of equal size
+(Supplement `lem:form-lift`(iii)). -/
+theorem castₗ_gradUT {n n' : ℕ} [NeZero n] [NeZero n'] (e : n = n') (a : ℂ) (U : Config N n)
+    (t : Form2 N n) :
+    Form1.castₗ e (gradUT a U t) = gradUT a (U.cast e) (Form2.castₗ e t) := by
+  subst e
+  rfl
+
+/-- Pointwise bound for `∇ᵀt` when the links entering the initial site of the bond are unitary
+(Supplement `lem:form-lift`(iii)). -/
+theorem norm_gradUT_apply_le {n : ℕ} [NeZero n] {a : ℂ} {U : Config N n} {t : Form2 N n}
+    {ν : Fin 4} {x : Site n} {M : ℝ} (hU : ∀ μ, IsU (U μ (x - unit _ μ)))
+    (h : ∀ μ, ‖t μ ν x‖ ≤ M) (h' : ∀ μ, ‖t μ ν (x - unit _ μ)‖ ≤ M) :
+    ‖gradUT a U t ν x‖ ≤ 8 * ‖a‖⁻¹ * M :=
+  norm_Ds1_le_of_incident (g := fun μ ↦ t μ ν) a hU h h'
+
+/-- Change in `∇ᵀt` when the links entering the initial site of the bond are unitary and change
+by at most `ε` (Supplement `lem:form-lift`(iii)). -/
+theorem norm_gradUT_sub_gradUT_apply_le {n : ℕ} [NeZero n] {a : ℂ} {U U' : Config N n}
+    {t : Form2 N n} {ν : Fin 4} {x : Site n} {M ε : ℝ} (hU : ∀ μ, IsU (U μ (x - unit _ μ)))
+    (hU' : ∀ μ, IsU (U' μ (x - unit _ μ)))
+    (hε : ∀ μ, ‖(U μ (x - unit _ μ) : Matrix (Fin N) (Fin N) ℂ) - U' μ (x - unit _ μ)‖ ≤ ε)
+    (h : ∀ μ, ‖t μ ν (x - unit _ μ)‖ ≤ M) :
+    ‖gradUT a U t ν x - gradUT a U' t ν x‖ ≤ 8 * ‖a‖⁻¹ * ε * M := by
+  rw [gradUT_apply, gradUT_apply, ← sum_sub_distrib]
+  refine (norm_sum_le_of_le univ (n := fun _ ↦ ‖a‖⁻¹ * (2 * ε * M)) fun μ _ ↦ ?_).trans_eq ?_
+  · rw [← smul_sub, sub_sub_sub_cancel_right, norm_smul, norm_inv]
+    refine mul_le_mul_of_nonneg_left ((norm_Ad_sub_Ad_le (hU μ).inv (hU' μ).inv _).trans ?_)
+      (by positivity)
+    rw [norm_inv_sub_inv_of_isU (hU μ) (hU' μ)]
+    have := (norm_nonneg _).trans (hε μ)
+    gcongr
+    exacts [hε μ, h μ]
+  · simp
+    ring
+
+/-- The size of the transpose of the gradient at the trivial configuration
+(Supplement `lem:form-lift`(iii)). -/
+theorem norm_gradUT_one_apply_le {n : ℕ} [NeZero n] {a : ℂ} {t : Form2 N n} {ν : Fin 4}
+    {x : Site n} {M : ℝ} (h : ∀ μ, ‖t μ ν x‖ ≤ M) (h' : ∀ μ, ‖t μ ν (x - unit _ μ)‖ ≤ M) :
+    ‖gradUT a 1 t ν x‖ ≤ 8 * ‖a‖⁻¹ * M :=
+  norm_gradUT_apply_le (fun _ ↦ IsU.one) h h'
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Src" => Mat × (Fin 4 → Fin 4 → Mat) × (Fin 4 → Mat)

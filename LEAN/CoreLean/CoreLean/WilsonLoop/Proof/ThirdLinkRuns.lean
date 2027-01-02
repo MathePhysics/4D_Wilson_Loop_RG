@@ -192,7 +192,8 @@ the integrand of the term `τ_{t,𝒳}` does not vanish.
 
 The property is stated on the tori which admit the step `k` (`TubeSetting.Admits`), since the run
 data satisfy the hypotheses of the operation there only (`RunFamily.IsWLRun`). -/
-theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.carrier] {r : ℝ}
+theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.carrier]
+    [Nontrivial (GaugeGroup.LieSpace G.lieInput_of_compactSpace)] {r : ℝ}
     (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c₀ A : ℝ, 0 < c₀ ∧ 1 ≤ A ∧ ∀ {c₀' A₁ : ℝ}, c₀' ≤ c₀ → A ≤ A₁ →
       ∀ (P : ZeroCouplingSetting G L), P.r = r →
@@ -204,6 +205,7 @@ theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.car
       P.K.HasBoxDensityThresholds P.isLogRadius G.lieInput_of_compactSpace eMc →
       (∀ b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc,
         P.K.HasOperationTestsThresholds P.isLogRadius G.lieInput_of_compactSpace eMc b.c₉) →
+      P.K.HasStageRoomThresholds P.isLogRadius G.lieInput_of_compactSpace eMc →
       ∀ {Cu a₂ : ℝ}, 0 < a₂ →
       P.K.IsCutConstant P.isLogRadius G.lieInput_of_compactSpace Cu a₂ eMc →
       ∀ b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc,
@@ -235,9 +237,9 @@ theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.car
   obtain ⟨c₂, A', hc₂, hA', Hthird⟩ :=
     ParameterConstants.TubeSetting.exists_hasThirdLinkBounds (G := G) hr L
   refine ⟨min c₁ c₂, A, lt_min hc₁ hc₂, hA, ?_⟩
-  intro c₀' A₁ hc₀' hA₁ P hP PN Kd Kc c a hN _hCd eMc hH hbox htest Cu a₂ ha₂ hCu b
+  intro c₀' A₁ hc₀' hA₁ P hP PN Kd Kc c a hN _hCd eMc hH hbox htest hroom Cu a₂ ha₂ hCu b
   obtain ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, H⟩ :=
-    eventually_exists_isWLRun_hasChainRegularTerms P hN hH hbox htest ha₂ hCu b
+    eventually_exists_isWLRun_hasChainRegularTerms P hN hH hbox htest hroom ha₂ hCu b
   obtain ⟨C₁, hC₁, hC₁'⟩ : ∃ C₁ ≥ C₀, A' * ((1 + Kd.B₆) * ((P.K.B₃ + 1) * C₀ + 1)) ≤ C₁ :=
     ⟨_, le_max_left _ _, le_max_right _ _⟩
   obtain ⟨aCirc, haC, Mmin, H⟩ := H C₁

@@ -120,6 +120,35 @@ def touched [DecidableEq U] : Finset U := s.biUnion w.members
 
 variable {w s} {T ι : Type*} {K : FluctuationGeometry T ι 𝔊 g.Idx}
 
+omit [NeZero n] in
+/-- **The product of the group bounds** in [WL] `prop:marked-size` and `prop:collar-size`:
+numbers `X i` below the group bounds of `lem:tensor-size` and `lem:tensor-members` have a
+product at most the bound of the word. A touched member belongs to one group, so it is charged
+once, and `r ≤ r'` allows the radius of the members in every group as soon as one member is
+touched. -/
+theorem prod_groupBound_le [DecidableEq U] {X : 𝔊 → ℝ} {κ₁ r r' : ℝ} {B : U → ℝ} (hr : 0 ≤ r)
+    (hr' : r ≤ r') (hB : ∀ u, 0 ≤ B u) (h0 : ∀ i ∈ s, 0 ≤ X i)
+    (hX : ∀ i ∈ s, X i ≤ (if w.members i = ∅ then r else r') ^ #(w.parts i) *
+      Real.exp (-(κ₁ - 3) * #(w.cubes i)) * ∏ u ∈ w.members i, B u) :
+    ∏ i ∈ s, X i ≤
+      (if w.touched s = ∅ then r else r') ^ w.componentCount s *
+        Real.exp (-(κ₁ - 3) * w.cubeCount s) * ∏ u ∈ w.touched s, B u := by
+  have hd : (s : Set 𝔊).PairwiseDisjoint w.members := fun _ _ _ _ hij ↦ w.disjoint hij
+  rw [componentCount, cubeCount, Nat.cast_sum, mul_sum, Real.exp_sum, ← prod_pow_eq_pow_sum,
+    ← prod_mul_distrib, touched, prod_biUnion hd, ← prod_mul_distrib]
+  refine prod_le_prod₀ h0 fun i hi ↦ (hX i hi).trans ?_
+  have hb := prod_nonneg (s := w.members i) (fun u _ ↦ hB u)
+  have hle : (if w.members i = ∅ then r else r') ≤ if s.biUnion w.members = ∅ then r else r' := by
+    by_cases hs : s.biUnion w.members = ∅
+    · rw [ite_eq_left hs, ite_eq_left (subset_empty.1 (hs ▸ subset_biUnion_of_mem w.members hi))]
+    · rw [ite_eq_right hs]
+      split_ifs
+      exacts [hr', le_rfl]
+  have h0 : 0 ≤ if w.members i = ∅ then r else r' := by
+    split_ifs
+    exacts [hr, hr.trans hr']
+  gcongr
+
 /-- The supports `D_G` are nonempty. -/
 theorem support_nonempty (w : MarkedWord g 𝔊 U) (i : 𝔊) : (w.support i).Nonempty := by
   obtain ⟨Y, hY⟩ := w.nonempty i

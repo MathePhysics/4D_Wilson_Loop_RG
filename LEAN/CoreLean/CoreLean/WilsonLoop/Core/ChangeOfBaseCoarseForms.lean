@@ -21,7 +21,10 @@ replaced by the values of the fine forms `K` and `ψ` at the lift of `y`, in a l
   and of the plain difference in a gauge.
 * `MultiscaleAverages.norm_Ad_Q2step_sub_le`: the average `Q^{(2)}(V)F` in the gauge is near the
   value of `F` at a site `o`, if the components of `F` oscillate little about `o`.
-* `MultiscaleAverages.exists_norm_Ad_QpStep_sub_le`: the same for the block average `Q'(V)f`.
+* `MultiscaleAverages.exists_norm_Ad_QpStep_sub_le_of_subset`: the block average `Q'(V)f` in the
+  gauge is near a matrix `Z`, if the values of `f` on the block are.
+* `MultiscaleAverages.exists_norm_Ad_QpStep_sub_le`: the same on a ball, near the value of `f` at
+  a site.
 * `ChangeOfBase.exists_norm_based_sub_le`: `K₂` at `y - e_ν` and `ψ₂` at `y + e_μ` are within
   `C (a₀ / a_j)^β γ a_j⁻²` of `K` and `ψ` at the lift of `y`.
 
@@ -62,12 +65,12 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 if the link in the gauge `u` is within `b` of `1`, and the value of `Ad_u f` at the end of the bond
 is at most `P` and within `e` of that at its start, the covariant difference of `f` is at most
 `2 b P + e`. -/
-theorem WilsonLoop.norm_Ad_link_sub_le_of_gauge {n : ℕ} {V : Config N n} (hV : V.IsGaugeField)
-    {u : Site n → GLN} (hu : ∀ x, IsU (u x)) {f : Form0 N n} {κ : Fin 4} {x : Site n}
+theorem WilsonLoop.norm_Ad_link_sub_le_of_gauge {n : ℕ} {V : Config N n} {u : Site n → GLN}
+    (hu : ∀ x, IsU (u x)) {f : Form0 N n} {κ : Fin 4} {x : Site n} (hV : IsU (V κ x))
     {b P e : ℝ} (hb : ‖(V.gauge u κ x : Mat) - 1‖ ≤ b) (hP : ‖AdF0 u f (x + unit n κ)‖ ≤ P)
     (he : ‖AdF0 u f (x + unit n κ) - AdF0 u f x‖ ≤ e) :
     ‖Ad (V κ x) (f (x + unit n κ)) - f x‖ ≤ 2 * b * P + e := by
-  have hU : IsU (V.gauge u κ x) := ((hu x).mul (hV κ x)).mul (hu _).inv
+  have hU : IsU (V.gauge u κ x) := ((hu x).mul hV).mul (hu _).inv
   have h₁ : Ad (u x) (Ad (V κ x) (f (x + unit n κ))) =
       Ad (V.gauge u κ x) (AdF0 u f (x + unit n κ)) := (Ad_gauge _ _ _ _).symm
   rw [← SupportCont.opNorm_Ad_unitary (hu x), Ad_sub, h₁]
@@ -109,8 +112,8 @@ theorem norm_Ad_Q2step_sub_le (hn : 4 * h + 4 ≤ nn h m k j) {V : Config N (nn 
   have hstep (κ : Fin 4) (x : Site (nn h m k j)) (hx : dinf x z₀ ≤ 3 * h + 1)
       (hx' : dinf (x + unit _ κ) z₀ ≤ 3 * h + 1) :
       ‖Ad (V κ x) (F μ ν (x + unit _ κ)) - F μ ν x‖ ≤ 2 * b * P + 2 * e := by
-    refine norm_Ad_link_sub_le_of_gauge hV hu (hb (κ, x) (mem_bondsIn.2 ⟨hball hx, hball hx'⟩))
-      (hP _ (hball hx')) ?_
+    refine norm_Ad_link_sub_le_of_gauge hu (hV κ x)
+      (hb (κ, x) (mem_bondsIn.2 ⟨hball hx, hball hx'⟩)) (hP _ (hball hx')) ?_
     refine (norm_sub_le_norm_sub_add_norm_sub _ (AdF2 u F μ ν o) _).trans ?_
     rw [two_mul, norm_sub_rev (AdF2 u F μ ν o)]
     exact add_le_add (he _ (hball hx')) (he _ (hball hx))
@@ -120,6 +123,70 @@ theorem norm_Ad_Q2step_sub_le (hn : 4 * h + 4 ≤ nn h m k j) {V : Config N (nn 
   rw [uG_base V hn, Ad_one, ← SupportCont.opNorm_Ad_unitary (hu z₀), Ad_sub] at h₁
   exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans
     (add_le_add h₁ (he z₀ (hball (by simp))))
+
+/-- **The block average against a fixed matrix, in a gauge** (Supplement
+`lem:change-of-base`(iii), Core `eq:block-average` and `prop:relative-average`(vii)): in a region
+which contains the block of `z`, let the links in the gauge `u` be within `b ≤ c` of `1`. On the
+block, let the `0`-form `f` in this gauge be at most `P` and within `e` of a matrix `Z`. Then
+`Q'(V)f` at `z`, in the gauge, is within `C b P + e` of `Z`. -/
+theorem exists_norm_Ad_QpStep_sub_le_of_subset (N h : ℕ) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, 4 * h + 2 ≤ nn h m k j →
+      ∀ {V : Config N (nn h m k j)}, V.IsGaugeField →
+      ∀ {u : Site (nn h m k j) → (Matrix (Fin N) (Fin N) ℂ)ˣ}, (∀ x, IsU (u x)) →
+      ∀ (f : Form0 N (nn h m k j)) {z : Site (nn h m k (j + 1))} {X : Finset (Site (nn h m k j))},
+      RegB (up h m k j z) h ⊆ X →
+      ∀ {b P e : ℝ} {Z : Matrix (Fin N) (Fin N) ℂ}, 0 ≤ b → b ≤ c →
+      (∀ i ∈ bondsIn X, ‖(V.gauge u i.1 i.2 : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ b) →
+      (∀ x ∈ RegB (up h m k j z) h, ‖AdF0 u f x‖ ≤ P) →
+      (∀ x ∈ RegB (up h m k j z) h, ‖AdF0 u f x - Z‖ ≤ e) →
+      ‖Ad (u (up h m k j z)) (QpStep h m k j V f z) - Z‖ ≤ C * b * P + e := by
+  classical
+  obtain rfl | hN := Nat.eq_zero_or_pos N
+  · refine ⟨1, 0, one_pos, le_rfl, ?_⟩
+    intro m k j _ V _ u _ f z X _ b P e Z _ _ _ _ he
+    rw [Subsingleton.elim (_ - _ : Matrix (Fin 0) (Fin 0) ℂ) 0, norm_zero, zero_mul, zero_mul,
+      zero_add]
+    exact (norm_nonneg _).trans (he _ ⟨0, AxialReference.inM_zero _, (ofs_zero _).symm⟩)
+  have : NeZero N := ⟨hN.ne'⟩
+  obtain ⟨c, C, hc, hC, H⟩ := exists_norm_blockAvg_sub_blockAvg_one_le N h
+  obtain ⟨d, hd, Hω⟩ := exists_axialGauge_threshold N h one_pos
+  refine ⟨min c (d / 4), C, by positivity, hC, ?_⟩
+  intro m k j hn V hV u hu f z X hX b P e Z hb₀ hbd hb hP he
+  obtain ⟨hbc, hbd⟩ := le_min_iff.1 hbd
+  set z₀ := up h m k j z
+  have hP₀ : 0 ≤ P := (norm_nonneg _).trans
+    (hP z₀ ⟨0, AxialReference.inM_zero _, (ofs_zero _).symm⟩)
+  -- the configuration and the form in the gauge, trivial off the region and off the block
+  have hVu (i : Fin 4 × Site (nn h m k j)) : IsU (V.gauge u i.1 i.2) :=
+    ((hu _).mul (hV i.1 i.2)).mul (hu _).inv
+  have hpl : PlaqBoundHS V X (4 * b) :=
+    ChangeOfBase.plaqBoundHS_of_norm_gauge_sub_one_le hu fun i x hx hx' ↦
+      ⟨hVu (i, x), hb (i, x) (mem_bondsIn.2 ⟨hx, hx'⟩)⟩
+  have hω := (Hω (4 * b) (by positivity) (by linarith)).2
+  have hW := (IsNearOnePair.restrictOn (W := V.gauge u) (W' := V.gauge u) hb₀ le_rfl
+    fun i hi ↦ ⟨hVu i, hVu i, hb i hi, hb i hi, by rw [sub_self, norm_zero]⟩).near
+  let g : Form0 N (nn h m k j) := fun x ↦ if x ∈ RegB z₀ h then AdF0 u f x else 0
+  have hg (x : Site (nn h m k j)) : ‖g x‖ ≤ P := by
+    dsimp only [g]
+    split_ifs with hx
+    · exact hP x hx
+    · rwa [norm_zero]
+  have hgauge : blockAvg ((V.gauge u).restrictOn X) g z₀ h =
+      Ad (u z₀) (QpStep h m k j V f z) :=
+    blockAvg_eq_of_gauge hn hV hu hω hpl
+      (fun κ x hx hx' ↦ ((V.gauge u).eqOnBondsIn_restrictOn _ (κ, x)
+        (mem_bondsIn.2 ⟨hx, hx'⟩)).symm) hX fun x hx ↦ ite_eq_left hx
+  -- the mean of the values at the trivial configuration
+  have hmean : ‖blockAvg 1 g z₀ h - Z‖ ≤ e := by
+    rw [← QpStep_apply, QpStep_one_apply, ← Nat.cast_pow]
+    refine norm_inv_smul_sum_sub_le (by positivity) (by rw [card_univ, BlockPaths.card_pts])
+      fun x _ ↦ ?_
+    have hx : ofs z₀ (offP h x) ∈ RegB z₀ h := ⟨offP h x, offP_inM h x, rfl⟩
+    rw [show g (ofs z₀ (offP h x)) = _ from ite_eq_left hx]
+    exact he _ hx
+  rw [← hgauge]
+  exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans
+    (add_le_add (H hbc hP₀ hW hg z₀) hmean)
 
 /-- **The block average against a value at a site, in a gauge** (Supplement
 `lem:change-of-base`(iii), Core `eq:block-average` and `prop:relative-average`(vii)): on a ball
@@ -138,60 +205,17 @@ theorem exists_norm_Ad_QpStep_sub_le (N h : ℕ) :
       (∀ x ∈ siteBox o r, ‖AdF0 u f x‖ ≤ P) →
       (∀ x ∈ siteBox o r, ‖AdF0 u f x - AdF0 u f o‖ ≤ e) →
       ‖Ad (u (up h m k j z)) (QpStep h m k j V f z) - AdF0 u f o‖ ≤ C * b * P + e := by
-  classical
-  obtain rfl | hN := Nat.eq_zero_or_pos N
-  · refine ⟨1, 0, one_pos, le_rfl, ?_⟩
-    intro m k j _ V _ u _ f z o r _ b P e _ _ _ he
-    rw [Subsingleton.elim (_ - _ : Matrix (Fin 0) (Fin 0) ℂ) 0, norm_zero, zero_mul, zero_mul,
-      zero_add]
-    exact (norm_nonneg _).trans (he o (self_mem_siteBox o r))
-  have : NeZero N := ⟨hN.ne'⟩
-  obtain ⟨c, C, hc, hC, H⟩ := exists_norm_blockAvg_sub_blockAvg_one_le N h
-  obtain ⟨d, hd, Hω⟩ := exists_axialGauge_threshold N h one_pos
-  refine ⟨min c (d / 4), C, by positivity, hC, ?_⟩
+  obtain ⟨c, C, hc, hC, H⟩ := exists_norm_Ad_QpStep_sub_le_of_subset N h
+  refine ⟨c, C, hc, hC, ?_⟩
   intro m k j hn V hV u hu f z o r hr b P e hbd hb hP he
-  obtain ⟨hbc, hbd⟩ := le_min_iff.1 hbd
-  set z₀ := up h m k j z
-  have hball {x} (hx : dinf x z₀ ≤ 3 * h + 1) : x ∈ siteBox o r :=
-    mem_siteBox.2 ((dinf_triangle x z₀ o).trans (by omega))
-  have hbox {x} (hx : x ∈ boxR z₀ (loD h) (hiD h 0 0)) : x ∈ siteBox o r :=
-    mem_siteBox_of_mem_boxR (by omega) hr hx
-  have hb₀ : 0 ≤ b := (norm_nonneg _).trans (hb (0, z₀) (mem_bondsIn.2
-    ⟨hball (by simp), hball ((dinf_add_unit z₀ 0).trans (by omega))⟩))
-  have hP₀ : 0 ≤ P := (norm_nonneg _).trans (hP z₀ (hball (by simp)))
-  -- the configuration and the form in the gauge, trivial off the ball
-  have hVu (i : Fin 4 × Site (nn h m k j)) : IsU (V.gauge u i.1 i.2) :=
-    ((hu _).mul (hV i.1 i.2)).mul (hu _).inv
-  have hpl : PlaqBoundHS V (boxR z₀ (loD h) (hiD h 0 0)) (4 * b) :=
-    ChangeOfBase.plaqBoundHS_of_norm_gauge_sub_one_le hu fun i x hx hx' ↦
-      ⟨hVu (i, x), hb (i, x) (mem_bondsIn.2 ⟨hbox hx, hbox hx'⟩)⟩
-  have hω := (Hω (4 * b) (by positivity) (by linarith)).2
-  have hW := (IsNearOnePair.restrictOn (W := V.gauge u) (W' := V.gauge u) hb₀ le_rfl
-    fun i hi ↦ ⟨hVu i, hVu i, hb i hi, hb i hi, by rw [sub_self, norm_zero]⟩).near
-  let g : Form0 N (nn h m k j) := fun x ↦ if x ∈ siteBox o r then AdF0 u f x else 0
-  have hg (x : Site (nn h m k j)) : ‖g x‖ ≤ P := by
-    dsimp only [g]
-    split_ifs with hx
-    · exact hP x hx
-    · rwa [norm_zero]
-  have hblock := regB_subset_boxR (h := h) z₀ 0
-  have hgauge : blockAvg ((V.gauge u).restrictOn (siteBox o r)) g z₀ h =
-      Ad (u z₀) (QpStep h m k j V f z) :=
-    blockAvg_eq_of_gauge (by omega) hV hu hω hpl
-      (fun κ x hx hx' ↦ ((V.gauge u).eqOnBondsIn_restrictOn _ (κ, x)
-        (mem_bondsIn.2 ⟨hbox hx, hbox hx'⟩)).symm) hblock
-      fun x hx ↦ ite_eq_left (hbox (hblock hx))
-  -- the mean of the values at the trivial configuration
-  have hmean : ‖blockAvg 1 g z₀ h - AdF0 u f o‖ ≤ e := by
-    rw [← QpStep_apply, QpStep_one_apply, ← Nat.cast_pow]
-    refine norm_inv_smul_sum_sub_le (by positivity) (by rw [card_univ, BlockPaths.card_pts])
-      fun x _ ↦ ?_
-    have hx := hbox (hblock ⟨offP h x, offP_inM h x, rfl⟩)
-    rw [show g (ofs z₀ (offP h x)) = _ from ite_eq_left hx]
-    exact he _ hx
-  rw [← hgauge]
-  exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans
-    (add_le_add (H hbc hP₀ hW hg z₀) hmean)
+  have hball {x} (hx : dinf x (up h m k j z) ≤ 3 * h + 1) : x ∈ siteBox o r :=
+    mem_siteBox.2 ((dinf_triangle x (up h m k j z) o).trans (by omega))
+  have hblock : RegB (up h m k j z) h ⊆ siteBox o r := fun x hx ↦
+    mem_siteBox_of_mem_boxR (by omega) hr (regB_subset_boxR (h := h) _ 0 hx)
+  have hb₀ : 0 ≤ b := (norm_nonneg _).trans (hb (0, up h m k j z) (mem_bondsIn.2
+    ⟨hball (by simp), hball ((dinf_add_unit _ 0).trans (by omega))⟩))
+  exact H (by omega) hV hu f hblock hb₀ hbd hb (fun x hx ↦ hP x (hblock hx))
+    fun x hx ↦ he x (hblock hx)
 
 end MultiscaleAverages
 

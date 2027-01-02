@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.ChainRunData
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
@@ -347,14 +348,18 @@ namespace ParameterConstants.ChainRunSetting
 variable {L : ℕ} {P : ZeroCouplingSetting G L} {eMc : ℕ}
   {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants}
 
-/-- The density constants on the run and the history densities at its actual coefficients
-([WL] `thm:densities`, `eq:beta-definition`). In particular the term rate is `K.κ`. -/
+/-- The density constants on the run and a run of Core `thm:inductive` for its history at its
+actual coefficients ([WL] `thm:densities`, `eq:beta-definition`), with the joint laws of the
+densities of the run (`TubeSetting.IsHistoryCoreRun`). In particular the term rate is `K.κ`. The
+numbers `F` of the Core run are fixed before `γ` ([WL] `app:constants`, Core `sec:constants`), so
+the constants of an estimate for all the runs with this property may depend on them. -/
 def HasStepDensities {PC : ParameterConstants L} (Z : PC.ChainRunSetting G P eMc O Hc)
-    (K : DensityConstructionConstants) : Prop :=
+    (K : DensityConstructionConstants) (F : CoreRunNumbers G L) : Prop :=
   (∀ S, (Z.run.runData S).c.IsConstructionConstants K S.1.ref) ∧
-  ∃ 𝒮 D βc, Z.run.β = P.historyStepBeta (PC.tubeThreshold Z.tube Z.K) + βc ∧
-    Z.setting.IsHistoryDensities Z.runData 𝒮 K.refCoeff (Z.setting.cubeSystem.size / 2)
-      (P.historyStepBeta (PC.tubeThreshold Z.tube Z.K)) βc Z.run.x D
+  ∃ (βc : ℕ → (ℕ → ℝ) → ℝ) (R : Z.setting.HistoryRun G),
+    Z.run.β = P.historyStepBeta (PC.tubeThreshold Z.tube Z.K) + βc ∧
+    Z.setting.IsHistoryCoreRun Z.runData K F (P.historyStepBeta (PC.tubeThreshold Z.tube Z.K)) βc
+      Z.run.x R
 
 end ParameterConstants.ChainRunSetting
 
@@ -363,27 +368,27 @@ namespace ParameterConstants.TubeSetting
 variable {L : ℕ} [NeZero L] {Λ ν : ℝ}
 
 /-- [WL] `thm:inductive-step` at a fixed family. A single stopping bound works for all the
-runs with the densities `J` and the numbers `K_m`, `a_⋆` of `I` (`RunData.HasFixedNumbers`), at all
+runs with the data of a construction at the constants in `J` and the fixed numbers in `I`, on all
+the tori which the recovery of the step factors reads (`ChainRunSetting.HasDataOnTori`), at all
 their steps. -/
 def InductiveStepAt (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop)
     (c : ℝ → DressedRunConstants Λ C.A₁ C.p₀)
     (Φ : InductiveStepProperty C P eMc O Hc Λ) : Prop :=
   ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
     (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc),
-    (∀ K, J K → Z.HasStepDensities K) →
-    (∀ p, I p → Z.runData.HasFixedNumbers p) → ∀ (q : ℕ)
+    (∀ K, J K → ∀ p, I p → Z.HasDataOnTori K p) → ∀ (q : ℕ)
     (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
     (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λ γs (c E.repConst) q E n h), Φ D
 
 /-- The conclusion of [WL] `thm:inductive-step` with the flat witnesses of `prop:old-regions`.
-Use `J = (· = K)` for the construction with densities at `K` and `I = (· = p)` for the
-numbers `p` of its run data, which [WL] `app:constants` fixes before the family. Taking `J` and `I`
-constantly false puts no restriction on the run. -/
+Use `J = (· = K)` and `I = (· = p)` for the construction with densities at `K` and `p.core` and
+with the numbers `p` of its run data, which [WL] `app:constants` fixes before the family. Taking
+`J` or `I` constantly false puts no restriction on the run. -/
 def NewLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop) : Prop :=
   ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
     InductiveStepAt C P eMc O Hc Λ J I c fun D ↦ ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F
 
@@ -452,8 +457,8 @@ function of the term rate before the construction threshold. The block condition
 chosen localisation data and the word rate of the counts. Every run supplies `e + 2 ≤ C.m`.
 Positivity of `C_ρ` at zero gives a common positive lower bound for `prop:rooted-sums`.
 The factor `K_m` of the second threshold is large, as in `ForallFixedNumbersBeyond`. The
-construction threshold may depend on it, and the class on `K_m` and the constant `a_⋆` of the
-operations. The word rate depends on neither. -/
+construction threshold may depend on it, and the class on all the fixed numbers, including
+those of Core `thm:inductive`. The word rate depends on none of them. -/
 def HasInductiveStepChoices (G : GaugeGroup N) [CompactSpace G.carrier] (Λ ν : ℝ)
     (L : ℕ) [NeZero L] : Prop :=
   0 < ν ∧ ν ≤ 1 / (1.2 * 10 ^ 6 * Λ) ∧ ∃ f : ℝ → ℝ, ∃ K₀ : ℝ≥0, ∀ Km : ℝ≥0, K₀ ≤ Km →
@@ -462,9 +467,10 @@ def HasInductiveStepChoices (G : GaugeGroup N) [CompactSpace G.carrier] (Λ ν :
       1 ≤ f K.κ ∧ 2 ^ 10 * K.κ ≤ f K.κ ∧ CountConditions ν Λ L K.κ (f K.κ) ∧
       ∃ LP : LocalisationNumbers G P.r L, LP.Holds P.isLogRadius G.lieInput_of_compactSpace ∧
         (e + 2 ≤ C.m → (LP.data P.K e).IsBlockSize (f K.κ) (L ^ C.m)) ∧
-        ∀ p : FixedNumbers, p.Km = Km → ∃ T : InductiveThresholds Λ ν, 0 < T.amplitudeAt .rho 0 ∧
-          InductiveStepAt C P e O H Λ (· = K) (· = p) (inductiveFamily C T)
-            (RegroupingCases C P e O H Λ)
+        ∀ p : FixedNumbers G L, p.Km = Km →
+          ∃ T : InductiveThresholds Λ ν, 0 < T.amplitudeAt .rho 0 ∧
+            InductiveStepAt C P e O H Λ (· = K) (· = p) (inductiveFamily C T)
+              (RegroupingCases C P e O H Λ)
 
 /-- Complete the regrouped forms and their flat witnesses at the selected constants
 ([WL] `sec:assembly`, `prop:old-regions`). The regular part is unchanged by completion. -/
@@ -478,8 +484,8 @@ theorem newLoopFor_of_choices (hj : HasInductiveStepChoices G Λ ν L) :
   have hL : (0 : ℝ) < L := Nat.cast_pos.mpr (NeZero.pos L)
   have hM : (0 : ℝ) < (L ^ C.m : ℕ) := Nat.cast_pos.mpr (pow_pos (NeZero.pos L) _)
   refine ⟨hC, inductiveFamily C T, (T.monotone_toConstants C.β₀ hM hL).monotoneOn _, γs, ?_⟩
-  filter_upwards [hs] with γ h hγ Z hZ hI q E n hn D
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := h hγ Z hZ hI q E n hn D
+  filter_upwards [hs] with γ h hγ Z hZ q E n hn D
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := h hγ Z hZ q E n hn D
   by_cases hp : D.newTerm.label.NoLargeFields
   · obtain ⟨F, hF, hflat⟩ := (em D.IsRStep).elim (h₂ · hp) (h₁ · hp)
     obtain ⟨a, e, hnew⟩ := D.exists_newForm_of_isRegroupedForm hF hflat

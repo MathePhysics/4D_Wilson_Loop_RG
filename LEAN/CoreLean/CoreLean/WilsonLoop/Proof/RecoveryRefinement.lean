@@ -24,6 +24,7 @@ bonds and corners do not determine the observable.
   finer is the square of side `r s`.
 * `CoreLean.WilsonLoop.Loop.refine_axis`: the axis circuit read on the lattice `r` times finer is
   the axis circuit of that lattice.
+* `CoreLean.WilsonLoop.Loop.cast_refine_square`: the same for a lattice of a given size.
 * `CoreLean.WilsonLoop.Loop.cast_refine_refine`, `CoreLean.WilsonLoop.Loop.refine_refine_cast`: a
   loop refined `s` and then `r` times is the loop refined `r s` times.
 * `CoreLean.WilsonLoop.Loop.cast_refine_refine_comm`: two refinements commute.
@@ -126,6 +127,33 @@ theorem bonds_cast {n' : ℕ} (h : n = n') (C : Loop n) :
   subst h
   simp
 
+/-- The square along an equality of sizes is the square. -/
+@[simp]
+theorem cast_square {n' : ℕ} (e : n = n') (μ ν : Fin 4) (h : μ ≠ ν) {s : ℕ} (hs : 0 < s)
+    (hsn : s < n) : (square μ ν h s hs hsn).cast e = square μ ν h s hs (e ▸ hsn) := by
+  subst e
+  rfl
+
+/-- The axis circuit along an equality of sizes is the axis circuit. -/
+@[simp]
+theorem cast_axis {n' : ℕ} (e : n = n') (μ : Fin 4) (hn : 3 ≤ n) :
+    (axis μ n hn).cast e = axis μ n' (e ▸ hn) := by
+  subst e
+  rfl
+
+/-- **A square whose side is a multiple of `r` is a refinement**, on a lattice of a given size: for
+`r s = t` and `r n = N`, the square of side `t` on the torus with `N` sites per side is the square
+of side `s` on the torus with `n` sites per side, read on the lattice `r` times finer.  For
+[WL] `eq:recover-step` this applies to the squares of side `(m + 1) d` on the cover with `L^c p`
+sites per side, with `r = d`, as soon as `d` divides `L^c p`. -/
+theorem cast_refine_square [NeZero n] (μ ν : Fin 4) (h : μ ≠ ν) {s : ℕ} (hs : 0 < s) (hsn : s < n)
+    {r t N : ℕ} (hr : 0 < r) (ht : r * s = t) (hN : r * n = N) :
+    ((square μ ν h s hs hsn).refine r hr).cast hN =
+      square μ ν h t (ht ▸ Nat.mul_pos hr hs)
+        (ht ▸ hN ▸ Nat.mul_lt_mul_of_pos_left hsn hr) := by
+  subst ht hN
+  rw [cast_rfl, refine_square]
+
 /-- The bonds of a loop read on a finer lattice. -/
 theorem bonds_refine [NeZero n] (C : Loop n) {r : ℕ} (hr : 0 < r) :
     (C.refine r hr).bonds = refinePath r C.bonds :=
@@ -144,7 +172,7 @@ theorem cast_refine_refine [NeZero n] (C : Loop n) {r s t N : ℕ} [NeZero (s * 
     exact map_cast_refinePath_refinePath hrs h h' C.bonds
 
 /-- **A loop refined `s` and then `r` times is the loop refined `r s` times**, along
-`r (s n) = (r s) n` ([WL] `eq:lengths-at-step`). -/
+`r (s n) = (r s) n` ([WL] `def:loop-ensemble`, `eq:lengths-at-step`). -/
 theorem refine_refine_cast [NeZero n] (C : Loop n) {r s : ℕ} [NeZero (s * n)] (hr : 0 < r)
     (hs : 0 < s) :
     ((C.refine s hs).refine r hr).cast (Nat.mul_assoc r s n).symm =

@@ -15,6 +15,7 @@ public import CoreLean.WilsonLoop.Core.SpacingsWeightedDistance
 public import CoreLean.WilsonLoop.Core.SubActionMoments
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
+import CoreLean.WilsonLoop.Proof.CubeSystem
 
 /-!
 # The energy of an affine field in a cell is exponentially small — Core `lem:cell-energy`
@@ -317,7 +318,7 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
       _ = 32 * C.M * C.L ^ C.k := mul_comm _ _
       _ ≤ C.size := h1
       _ = _ := hsize.symm
-  have hMpos : 0 < C.M := pow_pos C.L_pos _
+  have hMpos := C.M_pos
   obtain ⟨D, hD, hD', hDm⟩ : ∃ D : ℕ, (D + 2) * (C.pi (j + 1) hj).side ≤ C.size / 4 ∧
       2 * (2 * ((D + 2) * (C.pi (j + 1) hj).side) + 1) < C.size ∧
       (m : ℝ) / (4 * M) - 4 ≤ D := by

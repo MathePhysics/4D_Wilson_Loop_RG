@@ -78,10 +78,11 @@ theorem IsNearOnePair.restrictOn {n : ℕ} [NeZero n] {X : Finset (Site n)} {W W
 /-- **The transposed lifts at two gauge fields near `1` around one site** (Supplement
 `lem:change-of-base`(iii), the operators in the local gauge): `exists_norm_straightLiftT_sub_le`,
 with the hypotheses on the gauge fields only on the bonds within `5L` of the first end of the
-coarse bond. -/
+coarse bond, for every cut `D`. -/
 theorem exists_norm_straightLiftT_sub_le_on_box (N h : ℕ) [NeZero N] :
     ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ {m k j : ℕ} (hj : j < k), 4 * h + 4 ≤ nn h m k j →
-      ∀ {W W' : Config N (nn h m k j)} (y : Site (nn h m k (j + 1))) {a ε : ℝ},
+      ∀ {D : Site (nn h m k (j + 1)) → Prop} {W W' : Config N (nn h m k j)}
+        (y : Site (nn h m k (j + 1))) {a ε : ℝ},
       0 ≤ a → a ≤ c → 0 ≤ ε →
       (∀ b ∈ bondsIn (siteBox (up h m k j y) (5 * (2 * h + 1))),
         IsU (W b.1 b.2) ∧ IsU (W' b.1 b.2) ∧
@@ -90,11 +91,11 @@ theorem exists_norm_straightLiftT_sub_le_on_box (N h : ℕ) [NeZero N] :
         ‖(W b.1 b.2 : Matrix (Fin N) (Fin N) ℂ) - W' b.1 b.2‖ ≤ ε) →
       ∀ {g : Form1 N (nn h m k j)} {M : ℝ}, 0 ≤ M →
       (∀ κ x, dinf x (up h m k j y) ≤ 9 * h + 3 → ‖g κ x‖ ≤ M) →
-      ∀ μ, ‖straightLiftT W hj ⊤ g μ y‖ ≤ K * M ∧
-        ‖straightLiftT W hj ⊤ g μ y - straightLiftT W' hj ⊤ g μ y‖ ≤ K * ε * M := by
+      ∀ μ, ‖straightLiftT W hj D g μ y‖ ≤ K * M ∧
+        ‖straightLiftT W hj D g μ y - straightLiftT W' hj D g μ y‖ ≤ K * ε * M := by
   obtain ⟨c, K, hc, hK, H⟩ := exists_norm_straightLiftT_sub_le N h
   refine ⟨c, K, hc, hK, ?_⟩
-  intro m k j hj hn W W' y a ε ha hac hε hW g M hM hg μ
+  intro m k j hj hn D W W' y a ε ha hac hε hW g M hM hg μ
   rw [← straightLiftT_congr_config hj hn y (W.eqOnBondsIn_restrictOn _) μ,
     ← straightLiftT_congr_config hj hn y (W'.eqOnBondsIn_restrictOn _) μ]
   exact H hj hn (.restrictOn ha hε hW) hac μ y hM hg
@@ -122,17 +123,18 @@ theorem exists_norm_straightLiftT_sub_const_le_on_box (N h : ℕ) [NeZero N] :
   exact H hj hn hpair.gauge hpair.near hac μ y hη hZ hg
 
 /-- The transposed lift on a single bond commutes with a change of gauge when the transformed
-links are small on its box (Supplement `lem:form-lift`(iv), `lem:change-of-base`(iii)). -/
+links are small on its box, for every cut `D` (Supplement `lem:form-lift`(ii), (iv),
+`lem:change-of-base`(iii)). -/
 theorem straightLiftT_gauge_of_near [NeZero N] {h m k j : ℕ} (hj : j < k)
-    (hn : 4 * h + 4 ≤ nn h m k j) {W : Config N (nn h m k j)}
+    (hn : 4 * h + 4 ≤ nn h m k j) {D : Site (nn h m k (j + 1)) → Prop} {W : Config N (nn h m k j)}
     {u : Site (nn h m k j) → GLN} (hu : ∀ x, IsU (u x))
     (y : Site (nn h m k (j + 1))) {a : ℝ} (ha : 0 ≤ a)
     (hs : 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * (4 * a) ≤ 1)
     (hW : ∀ b ∈ bondsIn (siteBox (up h m k j y) (5 * (2 * h + 1))),
       IsU (W.gauge u b.1 b.2) ∧ ‖(W.gauge u b.1 b.2 : Mat) - 1‖ ≤ a)
     (g : Form1 N (nn h m k j)) (μ : Fin 4) :
-    straightLiftT (W.gauge u) hj ⊤ (AdF1 u g) μ y =
-      Ad (u (up h m k j y)) (straightLiftT W hj ⊤ g μ y) := by
+    straightLiftT (W.gauge u) hj D (AdF1 u g) μ y =
+      Ad (u (up h m k j y)) (straightLiftT W hj D g μ y) := by
   let X := siteBox (up h m k j y) (5 * (2 * h + 1))
   let V := (W.gauge u).restrictOn X
   have hpair : IsNearOnePair V V a 0 :=
@@ -153,9 +155,9 @@ theorem straightLiftT_gauge_of_near [NeZero N] {h m k j : ℕ} (hj : j < k)
       ((W.gauge u).eqOnBondsIn_restrictOn X b hb)
   rw [← straightLiftT_congr_config hj hn y ((W.gauge u).eqOnBondsIn_restrictOn X) μ,
     ← straightLiftT_congr_config hj hn y he μ]
-  have hcov := stepTranspose_gauge (((2 * h + 1 : ℕ) : ℂ)⁻¹) (straightLift V hj ⊤)
-    (straightLift (V.gauge v) hj ⊤) (v ∘ up h m k j) v
-    (straightLift_gauge V hj ⊤ v hn (fun z ↦ (hu z).inv) fun _ _ _ ↦
+  have hcov := stepTranspose_gauge (((2 * h + 1 : ℕ) : ℂ)⁻¹) (straightLift V hj D)
+    (straightLift (V.gauge v) hj D) (v ∘ up h m k j) v
+    (straightLift_gauge V hj D v hn (fun z ↦ (hu z).inv) fun _ _ _ ↦
       ⟨goodAt_of_plaqBoundHS hpair.gauge (hp _) hs,
         goodAt_of_plaqBoundHS hpair.gauge (hp _) hs,
         loopsGood_of_plaqBoundHS hpair.gauge (hp _) (by linarith)⟩) (AdF1 u g)

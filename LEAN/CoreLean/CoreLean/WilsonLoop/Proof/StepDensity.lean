@@ -58,11 +58,10 @@ construction (`RunData`): they are interfaces to the Core's sections "The Step o
 
 ## Implementation notes
 
-* **Propositions, not theorems.**  The step statement may fail for the present definition of the
-  new terms of a step (`CoreTerm.stepTerm` keeps the action of the old term; ledger #920), so
-  neither statement is asserted, and neither is to be discharged by `sorry`.
-  They are the statements for the Core's step and operation, to be proved for the constants of the
-  construction once these are the Core's.
+* **Propositions, not theorems.**  Neither statement is asserted: the densities of [WL]
+  `thm:densities` are those of a Core run (`TubeSetting.IsHistoryCoreRun`,
+  `Proof/HistoryCoreRun.lean`), not of `RunData.run`, whose terms do not satisfy Core `def:density`
+  at a positive order.
 * **The constants which the statements fix.**  Every constant of the construction which the
   statements read is either in `DensityConstructionConstants` (chosen before the torus and the
   system) or pinned in `RunData.IsConstructionSetting` to the Core's value or condition: the
@@ -761,8 +760,8 @@ of `c_{n+1} = g_n⁻² − g_{n+1}⁻² − β_{n+1} − β^c_{n+1}` is a densit
 same constants, whose boundary terms are countable.
 
 The number `b̄` is a constant of the construction (`K.bBar`), chosen before the system of
-parameters, the torus and the densities.  This is a proposition, not a theorem: it may fail for the
-present step term (ledger #920; see the module docstring).
+parameters, the torus and the densities.  This is a proposition, not a theorem (see the module
+docstring).
 
 **The radii** (`thm:step-density`: "take `θ_i = c_θ g_{i−1} / ε_{i−1}` and
 `𝔡_i = c_h g_{i−1}² / ε_{i−1}` in `def:density`(v)"; (iii): the boundary terms at scale `n + 1`
@@ -782,9 +781,8 @@ constants `K` with which the construction is shown to exist.
 proposition ranges may have weights which read the inner field `V_n`, and for those the new term
 of the step (`CoreTerm.stepTerm`, whose weight is the tests of the step and which keeps the old
 weight inside the inner integral) cannot satisfy `IsDensityTerm.integrand_eq`, whatever its
-exponent.  So the proposition is false for a reason independent of ledger #920, until a locality
-predicate on the weight (under which it is the Core's product over the components) restricts the
-densities. -/
+exponent.  So the proposition is false for this reason too, until a locality predicate on the weight
+(under which it is the Core's product over the components) restricts the densities. -/
 def StepDensityHolds (K : DensityConstructionConstants) (a : AdmissibleConstants)
     (𝒮 : (ℕ → ℝ) → DensitySpaces N C) : Prop :=
   ∀ ⦃𝔇 : RunData C G⦄ ⦃P : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, 𝔇.IsConstructionSetting K a P ĝ →

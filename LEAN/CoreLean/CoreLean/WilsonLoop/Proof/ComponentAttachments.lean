@@ -13,6 +13,8 @@ public import CoreLean.WilsonLoop.Core.StageVolume
 public import CoreLean.WilsonLoop.Core.StepNumbersAdmissible
 public import CoreLean.WilsonLoop.Core.TreatedMass
 public import CoreLean.WilsonLoop.Core.WilsonLastStage
+public import CoreLean.WilsonLoop.Proof.BoxEntryTests
+public import CoreLean.WilsonLoop.Proof.ComponentNearOne
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -743,6 +745,15 @@ theorem componentAttachments : True := by
   have _ := @ComponentRotation.component_rotation
   have _ := @ComponentRotation.anchorBound_product
   have _ := @ComponentRotation.isRotation_component
+  -- prop:box-background(i): a field which passes the test of a small and old component passes the
+  -- tests of its box, for the last stage in
+  -- `ParameterConstants.TubeSetting.exists_isStageChainRoom_historyDensity`.
+  have _ := @MinimiserConstants.eventually_exists_isBoxEntryConstants
+  -- lem:stage-coordinates, lem:step-term: a step keeps the property that the measures of the
+  -- components charge the fields near 1, and at the order 0 there are no components; for the room
+  -- of the stages along a history (`exists_isStageChainRoom_historyDensity`)
+  have _ := @RunData.chargesNearOne_freshForm
+  have _ := @DensityTerm.ComponentForm.chargesNearOne_of_ord_eq_zero
   trivial
 
 end CoreLean.WilsonLoop

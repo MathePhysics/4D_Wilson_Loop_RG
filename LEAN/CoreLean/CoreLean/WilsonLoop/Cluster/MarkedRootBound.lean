@@ -17,6 +17,8 @@ the activities so changed, and remove the multiplier once.
 
 * `HardCoreGas.norm_indicator_clusterWeight_le`: the weight of a cluster with a marked polymer is at
   most `t⁻¹` times its weight for the activities `w`, in norm.
+* `HardCoreGas.rootBounded_indicator_of_norm_le_mul`: a family of weights which is dominated on a
+  set of clusters by a multiple of the weights of a positive gas satisfies the root bound.
 * `HardCoreGas.rootBounded_marked_of_KP`: the root bound `t⁻¹ C` for the clusters with a
   marked polymer, where `C` bounds the rooted sums of the majorant.
 
@@ -58,6 +60,37 @@ theorem norm_indicator_clusterWeight_le (G : HardCoreGas Q) (M : Set Q) {t : ℝ
   · rw [Set.indicator_of_notMem (by exact hΓ), norm_zero]
     positivity
 
+/-- **The root bound from a positive majorant gas** ([WL] `lem:root-bound`, `eq:kp-condition`). Let
+`‖Φ(Γ)‖` be at most `δ` times the weight of `Γ` for the activities `w ≥ 0`, in norm, for the
+clusters `Γ` of a set `S`. Assume the condition of Kotecký and Preiss for `w e^d` and `a`, and the
+bound `C` for the sums of `w e^{a + d}` over the polymers at a position. Then the weights `Φ` on
+`S`, set to zero elsewhere, satisfy the root bound `δ C` with the exponential weight `e^{d(Γ)}`. -/
+theorem rootBounded_indicator_of_norm_le_mul [DecidableEq ι] {E : Type*} [NormedAddCommGroup E]
+    (G : HardCoreGas Q) (J : Q → Finset ι) (S : Set (Multiset Q)) {Φ : Multiset Q → E}
+    {δ C : ℝ} (hδ : 0 ≤ δ) {w a d : Q → ℝ} (hw : ∀ q, 0 ≤ w q)
+    (hΦ : ∀ Γ ∈ S, ‖Φ Γ‖ ≤ δ * ‖(G.withActivity fun q ↦ (w q : ℂ)).clusterWeight Γ‖)
+    (hKP : G.KP (fun q ↦ w q * Real.exp (d q)) a)
+    (hs : ∀ b, Summable fun q : {q | b ∈ J q} ↦ w q * Real.exp (a q + d q))
+    (hb : ∀ b, ∑' q : {q | b ∈ J q}, w q * Real.exp (a q + d q) ≤ C) :
+    (ClusterGas.mk (G.toClusterGas J).positions (S.indicator Φ)).RootBounded
+      (fun Γ ↦ (Γ.map d).sum) (δ * C) := by
+  intro b
+  let W := G.withActivity fun q ↦ (w q : ℂ)
+  have hW : ∀ q, ‖W.activity q‖ ≤ w q := fun q ↦ by
+    rw [withActivity_activity, Complex.norm_real, Real.norm_of_nonneg (hw q)]
+  have hWKP : W.KP (fun q ↦ w q * Real.exp (d q)) a := (G.kp_withActivity _).2 hKP
+  have hle : ∀ Γ, ‖S.indicator Φ Γ‖ ≤ δ * ‖W.clusterWeight Γ‖ := fun Γ ↦ by
+    by_cases hΓ : Γ ∈ S
+    · rw [Set.indicator_of_mem hΓ]
+      exact hΦ Γ hΓ
+    · rw [Set.indicator_of_notMem hΓ, norm_zero]
+      positivity
+  obtain ⟨hsum, htsum⟩ := ClusterGas.summable_and_tsum_rootNorm_mul_le_of_norm_le_mul
+    (G.toClusterGas J).positions (fun Γ ↦ Real.exp (Γ.map d).sum) (fun _ ↦ (Real.exp_pos _).le)
+    (fun Γ _ ↦ hle Γ) (W.summable_rootNorm_mul_exp_toClusterGas hW hWKP (hs b))
+  refine ⟨hsum, htsum.trans (mul_le_mul_of_nonneg_left ?_ hδ)⟩
+  exact (W.tsum_rootNorm_mul_exp_toClusterGas_le hW hWKP (hs b)).trans (hb b)
+
 /-- **The root bound for the clusters with a marked polymer** ([WL] `eq:operation-root`, in the
 proof of `prop:r-flat-part`). For `t > 0`, let `w` bound the activities and also `t` times the
 activities of the polymers in `M`. Assume the condition of Kotecký and Preiss for `w e^d` and `a`
@@ -83,19 +116,10 @@ theorem rootBounded_marked_of_KP [DecidableEq ι] (G : HardCoreGas Q) (J : Q →
     (ClusterGas.mk (G.toClusterGas J).positions
       ({Γ : Multiset Q | ∃ q ∈ Γ, q ∈ M}.indicator G.clusterWeight)).RootBounded
         (fun Γ ↦ (Γ.map d).sum) (t⁻¹ * C) := by
-  intro b
-  let W := G.withActivity fun q ↦ (w q : ℂ)
-  have hW : ∀ q, ‖W.activity q‖ ≤ w q := fun q ↦ by
-    rw [withActivity_activity, Complex.norm_real,
-      Real.norm_of_nonneg ((norm_nonneg _).trans (hc q))]
-  have hWKP : W.KP (fun q ↦ w q * Real.exp (d q)) a := (G.kp_withActivity _).2 hKP
-  obtain ⟨hsum, hle⟩ := ClusterGas.summable_and_tsum_rootNorm_mul_le_of_norm_le_mul
-    (G.toClusterGas J).positions (Ψ := W.clusterWeight) (fun Γ ↦ Real.exp (Γ.map d).sum)
-    (fun _ ↦ (Real.exp_pos _).le)
-    (fun Γ _ ↦ G.norm_indicator_clusterWeight_le M ht (fun q _ ↦ hc q) fun q _ ↦ hm q)
-    (W.summable_rootNorm_mul_exp_toClusterGas hW hWKP (hs b))
-  refine ⟨hsum, hle.trans (mul_le_mul_of_nonneg_left ?_ (inv_nonneg.2 ht.le))⟩
-  exact (W.tsum_rootNorm_mul_exp_toClusterGas_le hW hWKP (hs b)).trans (hb b)
+  refine G.rootBounded_indicator_of_norm_le_mul J _ (inv_nonneg.2 ht.le)
+    (fun q ↦ (norm_nonneg _).trans (hc q)) (fun Γ hΓ ↦ ?_) hKP hs hb
+  rw [← Set.indicator_of_mem hΓ G.clusterWeight]
+  exact G.norm_indicator_clusterWeight_le M ht (fun q _ ↦ hc q) fun q _ ↦ hm q
 
 end HardCoreGas
 

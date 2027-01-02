@@ -11,8 +11,11 @@ public import CoreLean.WilsonLoop.Proof.DressedLoop
 * `DressedLoopForm.IsFamily.continuousAt_word` gives continuity of the word of a fixed
   family at a parameter where the background field and the insertions of its members
   are continuous.
-* `DressedLoopForm.continuousAt_familyTerm` includes the interaction and the extension
-  by zero to arbitrary finite sets of groups in [WL] `eq:dressed-loop`.
+* `DressedLoopForm.continuousAt_familyTerm_of_mem` includes the interaction and the
+  extension by zero in [WL] `eq:dressed-loop`. Only insertions indexed by the given
+  finite set need to be continuous.
+* `DressedLoopForm.continuousAt_familyTerm` applies to every finite set when the
+  insertions of all groups of the form are continuous.
 
 ## Implementation notes
 
@@ -22,9 +25,9 @@ the holonomy of the varying background. On the intervals, a fixed linear isometr
 places each insertion into the splitting. This also works for a group with intervals
 on several loops.
 
-The parameter space can be arbitrary. No topology on `CoreTerm.Field` is needed.
-At the reference data of `lem:flat-values`, these statements concern individual
-summands. Passing to the sum requires a separate argument.
+These statements hold at any point of any parameter space, without a topology on
+`CoreTerm.Field`. They are intended for use at the reference data in `lem:flat-values`.
+Passing from individual summands to the sum requires a separate argument.
 
 ## References
 
@@ -84,10 +87,23 @@ theorem DressedLoopForm.IsFamily.continuousAt_word
   · refine continuousAt_pi.2 fun W ↦ ?_
     exact (hs.isArcFamily.intervalInsertion ℂ _ W.2).continuous.continuousAt.comp' (hY W W.2)
 
-/-- Each summand in [WL] `eq:dressed-loop` is continuous at a parameter where the
-background and the insertions of all groups of the form are continuous. The interaction
-in `sec:dressed-loops` (d) is fixed. The empty family contributes the product of the
-leading words, and a set that fails the family condition contributes zero. -/
+/-- The summand indexed by `s` in [WL] `eq:dressed-loop` is continuous at any parameter
+where the background and the insertions of the members of `s` are continuous. The
+interaction in `sec:dressed-loops` (d) is fixed. A set that fails the family condition
+contributes zero. -/
+theorem DressedLoopForm.continuousAt_familyTerm_of_mem
+    (F : DressedLoopForm t γ (d := d)) (π : ∀ i, UnitaryRep G (d i))
+    (hU : ContinuousAt (fun y ↦ t.backgroundField (x y)) p)
+    {s : Finset (TermGroup C γ t.label.ord_le)}
+    (hY : ∀ W ∈ s, ContinuousAt (fun y ↦ F.insertionAt a hG (x y) W) p) :
+    ContinuousAt (fun y ↦ F.familyTerm π a hG (x y) s) p := by
+  by_cases hs : F.IsFamily s
+  · simp only [DressedLoopForm.familyTerm, dite_eq_left hs]
+    exact continuousAt_const.mul (hs.continuousAt_word π hU hY)
+  · simp only [DressedLoopForm.familyTerm, dite_eq_right hs, continuousAt_const]
+
+/-- Every summand of [WL] `eq:dressed-loop` is continuous at any parameter where the
+background and the insertions of all groups of the form are continuous. -/
 theorem DressedLoopForm.continuousAt_familyTerm
     (F : DressedLoopForm t γ (d := d)) (π : ∀ i, UnitaryRep G (d i))
     (hU : ContinuousAt (fun y ↦ t.backgroundField (x y)) p)
@@ -95,9 +111,7 @@ theorem DressedLoopForm.continuousAt_familyTerm
     (s : Finset (TermGroup C γ t.label.ord_le)) :
     ContinuousAt (fun y ↦ F.familyTerm π a hG (x y) s) p := by
   by_cases hs : F.IsFamily s
-  · simp only [DressedLoopForm.familyTerm, dite_eq_left hs]
-    exact continuousAt_const.mul (hs.continuousAt_word π hU fun W hW ↦ hY W (hs.1 hW))
-  · simp only [DressedLoopForm.familyTerm, dite_eq_right hs]
-    exact continuousAt_const
+  · exact F.continuousAt_familyTerm_of_mem π hU fun W hW ↦ hY W (hs.1 hW)
+  · simp only [DressedLoopForm.familyTerm, dite_eq_right hs, continuousAt_const]
 
 end CoreLean.WilsonLoop

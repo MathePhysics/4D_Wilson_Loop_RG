@@ -49,6 +49,17 @@ namespace RunData
 
 variable (𝔇 : RunData C G) {n : ℕ}
 
+omit [NeZero N] in
+/-- Recording the fields of Core `lem:step-term` preserves the Haar coordinates and
+their locality on the layer bonds of `lem:stage-coordinates`. -/
+private theorem hasLocalComponentHaarBlocks_withFluct {t : CoreTerm C G n}
+    {f : t.ComponentForm} {A : t.Field → ScaleForms N C.size}
+    (h : f.HasLocalComponentHaarBlocks) (hA : Measurable A) :
+    HasLocalComponentHaarBlocks (t := t.withFluct A hA) f := by
+  intro X
+  obtain ⟨B, hB⟩ := h X
+  exact ⟨⟨B.factor, B.data_eq⟩, hB⟩
+
 /-- **The terms of `F T ϱ` have blocks in local form** if those of `ϱ` have them in the forms `f`
 and these have local states (Core, `def:step-operation`, `lem:stage-coordinates`;
 `Density.hasLocalComponentHaarBlocks_stepOptComponentForm`). -/
@@ -56,26 +67,26 @@ theorem hasLocalComponentHaarBlocks_freshForm {ϱ : Density C G n}
     {f : ∀ i, (ϱ.term i).ComponentForm} (hs : ∀ i, (f i).StateLocal)
     (hc : ∀ i, (f i).ComponentLocal) (hf : ∀ i, (f i).HasLocalComponentHaarBlocks) (hk : n < C.k)
     (a : ℝ) (i : (𝔇.fresh f hk a).Index) : (𝔇.freshForm f hk a i).HasLocalComponentHaarBlocks :=
-  Density.hasLocalComponentHaarBlocks_stepOptComponentForm a _
-    (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hs i)
-    (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hc i)
-    (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hf i) i
+  hasLocalComponentHaarBlocks_withFluct
+    (Density.hasLocalComponentHaarBlocks_stepOptComponentForm a (𝔇.stepData f hk)
+      (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hs i)
+      (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hc i)
+      (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hf i) i)
+    (Density.measurable_stepOptFluct (𝔇.stepData f hk) i)
 
 /-- The state of the terms of `F T ϱ` is local on the fibres (Core, `def:density`(iv)) if that of
 the terms of `ϱ` is, in the forms `f`. -/
 theorem stateLocal_freshForm {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm}
     (hs : ∀ i, (f i).StateLocal) (hk : n < C.k) (a : ℝ) (i : (𝔇.fresh f hk a).Index) :
     (𝔇.freshForm f hk a i).StateLocal :=
-  Density.stateLocal_stepOptComponentForm a _
-    (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hs i) i
+  𝔇.stateLocal_recordedFreshForm hs hk a i
 
 /-- **The state of the terms of `F T ϱ` is local component by component** (Core,
 `def:density`(iv)) if those of the terms of `ϱ` are, in the forms `f`. -/
 theorem componentLocal_freshForm {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm}
     (hc : ∀ i, (f i).ComponentLocal) (hk : n < C.k) (a : ℝ) (i : (𝔇.fresh f hk a).Index) :
     (𝔇.freshForm f hk a i).ComponentLocal :=
-  Density.componentLocal_stepOptComponentForm a _
-    (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hc i) i
+  𝔇.componentLocal_recordedFreshForm hc hk a i
 
 /-- **The terms of `𝐑 F T ϱ` have blocks in local form** if those of `ϱ` have them and have local
 states (Core, `def:r-operation`, `thm:r-operation`(v);
@@ -85,8 +96,12 @@ theorem hasLocalComponentHaarBlocks_nextForm {ϱ : Density C G n}
     (hc : ∀ i, (f i).ComponentLocal) (hf : ∀ i, (f i).HasLocalComponentHaarBlocks) (hk : n < C.k)
     (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) (p : (𝔇.next f hk 𝔥 a).Index) :
     (𝔇.nextForm f hk 𝔥 a p).HasLocalComponentHaarBlocks :=
-  Density.hasLocalComponentHaarBlocks_rCoreMeanFormOn (D := 𝔇.nextData f hk 𝔥 a)
-    (fun i ↦ 𝔇.hasLocalComponentHaarBlocks_freshForm hs hc hf hk a i.1) p
+  hasLocalComponentHaarBlocks_withFluct
+    (Density.hasLocalComponentHaarBlocks_rCoreMeanFormOn (D := 𝔇.nextData f hk 𝔥 a)
+      (hL := 𝔇.hL) (𝔫 := 𝔇.c.stageNumbers ϱ.couplings.coupling) (s := 𝔇.s)
+      (c := 𝔇.c) (𝔱 := 𝔇.c.𝔱)
+      (fun i ↦ 𝔇.hasLocalComponentHaarBlocks_freshForm hs hc hf hk a i.1) p)
+    ((Label.measurable_outerFluct _).comp (CoreTerm.measurable_fluct _))
 
 /-- **The terms of a run have blocks in local form** (Core, `def:density`(iv),
 `def:step-operation`, `def:r-operation`, `lem:stage-coordinates`), in the forms which the run

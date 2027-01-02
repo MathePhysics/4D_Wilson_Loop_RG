@@ -34,9 +34,9 @@ satisfy the clauses.
   group made at the step `k` at a traversal of the step or a cube of `π_k`, the size
   `S_W = ‖Y_W‖_{(k)} + |c_W|` at the production and `e^{θ + ν σ + ν_e ext} S_W ℓ_W`
   ([WL] (vii)).
-* `DressedLoopForm.IsDressed`: the clauses of `def:dressed-loop` which are formalised, with the
-  constants `DressedLoopConstants` and the bounds at the step `DressedLoopBounds` of
-  `Proof/DressedLoopBounds.lean`.
+* `DressedLoopForm.IsDressedCore` collects the common clauses of `def:dressed-loop` for the
+  constants and bounds of `Proof/DressedLoopBounds.lean`. `DressedLoopForm.IsDressed` adds the
+  insertion domain conditions and `eq:covariance-law` for all gauge transformations.
 * `CoreLean.WilsonLoop.IsDressedLoop`: a function on the fields of a term is a dressed loop of
   the step `k`: it is the value of a form with the clauses on the support of the term.
 * `DressedLoopForm.leading`: the form without groups.
@@ -45,17 +45,14 @@ satisfy the clauses.
 
 * `TermGroup.exists_stepReachIndex_le`: **[WL] `prop:carried-real`(ii)**, the reach of a group
   decreases from a step to the next.
-* `DressedLoopForm.IsDressed.norm_interaction_le`: **[WL] `def:dressed-loop`(i)**,
-  `|Q_k(𝔅)| ≤ Π_{W ∈ 𝔅} e^{θ(W)}`, from the bound of the clusters incompatible with each member.
-* `DressedLoopForm.IsDressed.enorm_insertionAt_le_stepNorm`: the supremum over the space of the
-  step bounds the insertions at the backgrounds;
-  `DressedLoopForm.IsDressed.enorm_insertion_le_stepNorm_of_mem_stepNbhd`: and on the sets
-  `𝒮_k(U)` about the real configurations of the step.
-* `DressedLoopForm.IsDressed.tsum_stepNorm_made_le`,
-  `DressedLoopForm.IsDressed.tsum_stepNorm_cross_made_le`,
-  `DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le`: `eq:production-clause` and
-  `eq:species-production` read with `ℓ_W ≥ 1` and `S_W ≥ ‖Y_W‖_{(k)}`, the form in which the proofs
-  of `prop:carried-real` and `lem:cross-wrapping` use them.
+* `DressedLoopForm.IsDressedCore.norm_interaction_le` bounds `|Q_k(𝔅)|` by `Π_{W ∈ 𝔅} e^{θ(W)}`
+  from the incompatible cluster sums in [WL] `def:dressed-loop`(i).
+* In `DressedLoopForm.IsDressedCore`, `enorm_insertionAt_le_stepNorm` and
+  `enorm_insertion_le_stepNorm_of_mem_stepNbhd` bound insertions at the backgrounds and on
+  `𝒮_k(U)` by the supremum over the space of the step. The bounds `tsum_stepNorm_made_le`,
+  `tsum_stepNorm_cross_made_le` and `tsum_stepNorm_wrapping_made_le` use `ℓ_W ≥ 1` and
+  `S_W ≥ ‖Y_W‖_{(k)}` in `eq:production-clause` and `eq:species-production`, as in
+  `prop:carried-real` and `lem:cross-wrapping`.
 
 ## Implementation notes
 
@@ -106,11 +103,10 @@ satisfy the clauses.
   still parameters, ledger #89), so that `lem:space-inclusion`(ii) cannot yet be stated, the
   holomorphy of (iii) on it and on the sets `𝒮_n(U)`, and `eq:insertion-bound` there; the
   definition of the numbers `c_W` by the small-field map of the step (`sec:small-field-map`); and
-  the torus consistency (vi).  The
-  class formalised here is therefore larger than [WL]'s; its clauses bound the size of the dressed
-  loop on every term (`Proof/LargeFieldTermBound.lean`), but not the inputs which the inductive
-  step reads.  Clause (v) (uniformity) is the order
-  of the quantifiers in the statements which use the class (`Proof/DressedLoopRun.lean`).
+  the torus consistency (vi). The clauses bound the size of the dressed loop on every term
+  (`Proof/LargeFieldTermBound.lean`). The induction reads further inputs, and the gauge law for
+  groups bound to components of the second class is stronger here (`sec:old-regions`). Clause (v)
+  (uniformity) is the order of quantifiers in the statements of `Proof/DressedLoopRun.lean`.
 * **Sizes.**  The size `σ(W)` of a group is data of the group (`TaggedGroup.size`, `σ(W) ≥ 1`),
   fixed at the step at which it is made, and the clauses weight the groups with it.  The bound
   `#_j(X_W) + n_j(W)/M ≤ u_⋆ σ(W)` of (vii) is the clause `geomSize_le`, with [WL]'s unit constant
@@ -468,9 +464,8 @@ theorem tsum_stepNorm_le_tsum_productionWeight {Λ : ℝ} (c : DressedLoopConsta
 variable [Fintype κ]
 
 variable (π) in
-/-- **The clauses of [WL] `def:dressed-loop` which are formalised**, for the constants `c`, the
-numbers `b` of the bounds at the step and the spacing `a` of the current (see the module docstring
-for the clauses not yet formalised):
+/-- The common clauses of [WL] `def:dressed-loop` for the constants `c`, the bounds `b` at the
+step and the current spacing `a`. `IsDressed` adds the insertion domains and `eq:covariance-law`.
 
 * the sum over the families converges absolutely at the fields of the support of the term;
 * (i) the weights satisfy `0 ≤ θ(W) ≤ ν σ(W)/16`, and `Σ_{Γ ≁ W} |φ_k(Γ)| ≤ θ(W)` for every group
@@ -501,9 +496,6 @@ for the clauses not yet formalised):
   of attached groups, including the empty one, converging, with the total history volume
   `V = P(𝕋) = Σ_{n ≤ k} L⁴ |Z_n|_n` of the label (`Label.historyVolume`), which is the sum of the
   history volumes of the components of `Z_k` (`Label.sum_historyVolume_largeComponents`);
-* (iii) the domains `𝒟_W` are gauge invariant, contain the pairs of the backgrounds of the term at
-  the fields of its support and the reference pair, and the insertions are covariant on them
-  (`eq:covariance-law`, with the outer variables rotated by the adjoint action);
 * (iv) `eq:scalar-bounds`: `|E_const,k| ≤ Σ_{j ≤ k} ε_j` (`b.constBound`); the local terms of the
   step `j + 1` converge absolutely, there are none on the term without large-field regions, and
   at every traversal `𝔫` of the step those whose index has a member with `𝔫` in an interval sum
@@ -529,7 +521,7 @@ for the clauses not yet formalised):
   `k` at it is at most `2 C_{S'} ρ_k` (`b.productionBound`), over those of the cross species at most
   `2 C_{S'} ρ_k e^{-ν_× d_k/M}` (`b.crossProductionBound`), and over those of the wrapping species
   at most `2 C_{S'} ρ_k e^{-c_att N^{(k)}_min/M}` (`b.wrapProductionBound`). -/
-structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : ℂ)
+structure IsDressedCore (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : ℂ)
     (hG : G.LieInput) : Prop where
   summable_familyTerm : ∀ x, t.integrand x ≠ 0 → Summable fun 𝔅 ↦ ‖F.familyTerm π a hG x 𝔅‖
   θ_nonneg : ∀ W ∈ F.groups, 0 ≤ F.θ W
@@ -578,14 +570,6 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
       b.crossGrowth j * b.crossBound j
   tsum_crossWeight_le_of_noLargeFields : t.label.NoLargeFields → ∀ x, t.integrand x ≠ 0 →
     ∀ j ≤ k, ∑' W, (F.crossGroups j).indicator (F.crossWeight c a hG x) W ≤ b.crossBound j
-  isGaugeInvariant_domain : ∀ W ∈ F.groups, PairOn.IsGaugeInvariant G (F.domain W)
-  ofCurrent_mem_domain : ∀ W ∈ F.groups, ∀ x, t.integrand x ≠ 0 →
-    PairOn.ofCurrent a hG _ (t.backgroundConfig x) ∈ F.domain W
-  trivial_mem_domain : ∀ W ∈ F.groups, PairOn.trivial ∈ F.domain W
-  insertion_gauge : ∀ W ∈ F.groups, ∀ (v : GaugeTransform G.carrier C.size) q o, q ∈ F.domain W →
-    F.insertion W (GaugeTransform.map G.carrier.subtype v • q)
-        (C.adLatticeForms (fun y ↦ (v y : (Matrix (Fin N) (Fin N) ℂ)ˣ)) o) =
-      insertionConj ℂ γ (v.repUnits fun c ↦ (π c).toGL) W.2.intervals (F.insertion W q o)
   norm_constant_le : ‖F.constant‖ ≤ b.constBound
   summable_localTerm : ∀ j, Summable fun X ↦ ‖F.localTerm j X‖
   localTerm_eq_zero : t.label.NoLargeFields → ∀ j X, F.localTerm j X = 0
@@ -630,20 +614,37 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
     ∑' W, {W | F.IsWrappingSpecies W ∧ W.IsMadeAt p}.indicator (F.productionWeight c) W ≤
       ENNReal.ofReal b.wrapProductionBound
 
-namespace IsDressed
+variable (π) in
+/-- The formalised clauses of [WL] `def:dressed-loop`. In addition to `IsDressedCore`, the
+insertion domains are gauge invariant and contain the background pairs on the support and the
+reference pair. We require `eq:covariance-law` for every gauge transformation, with the outer
+variables rotated by the adjoint action. For groups bound to components of the second class,
+`sec:old-regions` only requires transformations equal to one at their anchors. -/
+structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : ℂ)
+    (hG : G.LieInput) : Prop extends F.IsDressedCore π c b a hG where
+  isGaugeInvariant_domain : ∀ W ∈ F.groups, PairOn.IsGaugeInvariant G (F.domain W)
+  ofCurrent_mem_domain : ∀ W ∈ F.groups, ∀ x, t.integrand x ≠ 0 →
+    PairOn.ofCurrent a hG _ (t.backgroundConfig x) ∈ F.domain W
+  trivial_mem_domain : ∀ W ∈ F.groups, PairOn.trivial ∈ F.domain W
+  insertion_gauge : ∀ W ∈ F.groups, ∀ (v : GaugeTransform G.carrier C.size) q o, q ∈ F.domain W →
+    F.insertion W (GaugeTransform.map G.carrier.subtype v • q)
+        (C.adLatticeForms (fun y ↦ (v y : (Matrix (Fin N) (Fin N) ℂ)ˣ)) o) =
+      insertionConj ℂ γ (v.repUnits fun c ↦ (π c).toGL) W.2.intervals (F.insertion W q o)
 
 variable {F} {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
 
-/-- **No atoms without large-field regions**: the atoms are attached, and there are no attached
-groups on the term without large-field regions. -/
-theorem atoms_eq_empty (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeFields) (m : ℕ) :
+namespace IsDressedCore
+
+/-- **No atoms without large-field regions** ([WL] `def:dressed-loop`(ii)).
+Atoms are attached and there are no attached groups on the term without large-field regions. -/
+theorem atoms_eq_empty (h : F.IsDressedCore π c b a hG) (hZ : t.label.NoLargeFields) (m : ℕ) :
     F.atoms m = ∅ :=
   Set.subset_empty_iff.1 ((h.atoms_subset_attached m).trans (h.attached_eq_empty hZ).le)
 
-/-- **The supremum over the space of the step bounds the insertion at the background**: the pair
-of the background of the term at a field of its support, with its outer variables, is a point of
-the space of the step. -/
-theorem enorm_insertionAt_le_stepNorm (h : F.IsDressed π c b a hG) {x : t.Field}
+/-- **The supremum over the space of the step bounds the insertion at the background**
+([WL] `def:dressed-loop`(vii)). The pair of the background of the term at a field of its support,
+with its outer variables, is a point of the space of the step. -/
+theorem enorm_insertionAt_le_stepNorm (h : F.IsDressedCore π c b a hG) {x : t.Field}
     (hx : t.integrand x ≠ 0) (W : TermGroup C γ t.label.ord_le) :
     ‖F.insertionAt a hG x W‖ₑ ≤ F.stepNorm W := by
   have := le_iSup₂ (f := fun p (_ : p ∈ F.stepSpace) ↦
@@ -653,7 +654,7 @@ theorem enorm_insertionAt_le_stepNorm (h : F.IsDressed π c b a hG) {x : t.Field
 /-- **The supremum over the space of the step bounds the supremum over the sets `𝒮_k(U)`** ([WL]
 `def:dressed-loop`(iii): "The space of the step `k` contains the sets `𝒮_k(U)`"), the sets on which
 the estimates of Schwarz are made (`sec:new-deviation`, `sec:carried-complex`). -/
-theorem insertionSup_stepNbhdPoints_le_stepNorm (h : F.IsDressed π c b a hG)
+theorem insertionSup_stepNbhdPoints_le_stepNorm (h : F.IsDressedCore π c b a hG)
     (W : TermGroup C γ t.label.ord_le) :
     F.insertionSup (t.stepNbhdPoints c.βd c.cF b.stepRadius) W ≤ F.stepNorm W :=
   F.insertionSup_mono h.stepNbhdPoints_subset_stepSpace W
@@ -661,7 +662,7 @@ theorem insertionSup_stepNbhdPoints_le_stepNorm (h : F.IsDressed π c b a hG)
 /-- **The insertions on the sets `𝒮_k(U)` are bounded by `‖Y_W‖_{(k)}`**: at a pair `q` of
 `𝒮_k(U)` about a real configuration `(U, o)` of the step, with the outer variables `o`,
 `‖Y_W(q|_{X^+_W}, o)‖ ≤ ‖Y_W‖_{(k)}` ([WL] `sec:carried-complex`(a), `sec:new-deviation`). -/
-theorem enorm_insertion_le_stepNorm_of_mem_stepNbhd (h : F.IsDressed π c b a hG)
+theorem enorm_insertion_le_stepNorm_of_mem_stepNbhd (h : F.IsDressedCore π c b a hG)
     {V : GField G C.size} {o : (j : ℕ) → Form1 N (C.cellNum j)} (hV : (V, o) ∈ t.realPoints)
     {q : PairOn N (univ : Finset (Site C.size))}
     (hq : q ∈ stepNbhd G C.toScales c.βd c.cF k b.stepRadius V.toConfig univ)
@@ -675,7 +676,7 @@ theorem enorm_insertion_le_stepNorm_of_mem_stepNbhd (h : F.IsDressed π c b a hG
 with `ℓ_W ≥ 1` and `S_W ≥ ‖Y_W‖_{(k)}` as in the proof of `prop:carried-real`): on the term without
 large-field regions, at a traversal of the step `k` or a cube of `π_k`,
 `Σ_{W at p} e^{θ(W) + ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)} ≤ 2 C_{S'} ρ_k`. -/
-theorem tsum_stepNorm_made_le (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeFields) (p) :
+theorem tsum_stepNorm_made_le (h : F.IsDressedCore π c b a hG) (hZ : t.label.NoLargeFields) (p) :
     ∑' W, {W | W ∈ F.groups ∧ W.IsMadeAt p}.indicator
       (fun W ↦ ENNReal.ofReal (Real.exp (F.θ W + W.sizeWeight c.ν Λ)) * F.stepNorm W) W ≤
         ENNReal.ofReal b.productionBound :=
@@ -684,7 +685,7 @@ theorem tsum_stepNorm_made_le (h : F.IsDressed π c b a hG) (hZ : t.label.NoLarg
 /-- **The weighted suprema of the cross species made at the step** ([WL] `eq:species-production`,
 read as in the proof of `lem:cross-wrapping`(ii)): on the term without large-field regions,
 `Σ_{W at p} e^{θ(W) + ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)} ≤ 2 C_{S'} ρ_k e^{-ν_× d_k/M}`. -/
-theorem tsum_stepNorm_cross_made_le (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeFields)
+theorem tsum_stepNorm_cross_made_le (h : F.IsDressedCore π c b a hG) (hZ : t.label.NoLargeFields)
     (p) :
     ∑' W, {W | F.IsCrossSpecies W ∧ W.IsMadeAt p}.indicator
       (fun W ↦ ENNReal.ofReal (Real.exp (F.θ W + W.sizeWeight c.ν Λ)) * F.stepNorm W) W ≤
@@ -695,7 +696,7 @@ theorem tsum_stepNorm_cross_made_le (h : F.IsDressed π c b a hG) (hZ : t.label.
 `eq:species-production`, read as in the proof of `lem:cross-wrapping`(ii)): on the term without
 large-field regions,
 `Σ_{W at p} e^{θ(W) + ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)} ≤ 2 C_{S'} ρ_k e^{-c_att N^{(k)}_min/M}`. -/
-theorem tsum_stepNorm_wrapping_made_le (h : F.IsDressed π c b a hG)
+theorem tsum_stepNorm_wrapping_made_le (h : F.IsDressedCore π c b a hG)
     (hZ : t.label.NoLargeFields) (p) :
     ∑' W, {W | F.IsWrappingSpecies W ∧ W.IsMadeAt p}.indicator
       (fun W ↦ ENNReal.ofReal (Real.exp (F.θ W + W.sizeWeight c.ν Λ)) * F.stepNorm W) W ≤
@@ -705,7 +706,7 @@ theorem tsum_stepNorm_wrapping_made_le (h : F.IsDressed π c b a hG)
 /-- **The numbers of the clusters incompatible with a set of groups** are bounded by the sum of the
 weights of the groups ([WL] `def:dressed-loop`(i)): a cluster incompatible with a member of `𝔅` is
 incompatible with one of them, and the clusters incompatible with `W` carry at most `θ(W)`. -/
-theorem tsum_incompatible_family_le (h : F.IsDressed π c b a hG)
+theorem tsum_incompatible_family_le (h : F.IsDressedCore π c b a hG)
     {𝔅 : Finset (TermGroup C γ t.label.ord_le)} (h𝔅 : (𝔅 : Set _) ⊆ F.groups) :
     ∑' Γ, {Γ : Multiset _ | ∃ q ∈ Γ, ∃ W ∈ 𝔅, F.Incompatible q W}.indicator
       (fun Γ ↦ ‖F.clusterNumber Γ‖) Γ ≤ ∑ W ∈ 𝔅, F.θ W := by
@@ -735,7 +736,7 @@ theorem tsum_incompatible_family_le (h : F.IsDressed π c b a hG)
 
 /-- **The bound of the interactions** ([WL] `def:dressed-loop`(i)):
 `|Q_k(𝔅)| ≤ Π_{W ∈ 𝔅} e^{θ(W)}` for a set of groups of the term. -/
-theorem norm_interaction_le (h : F.IsDressed π c b a hG)
+theorem norm_interaction_le (h : F.IsDressedCore π c b a hG)
     {𝔅 : Finset (TermGroup C γ t.label.ord_le)} (h𝔅 : (𝔅 : Set _) ⊆ F.groups) :
     ‖F.interaction 𝔅‖ ≤ ∏ W ∈ 𝔅, Real.exp (F.θ W) := by
   rw [interaction, Complex.norm_exp, ← Real.exp_sum]
@@ -743,6 +744,107 @@ theorem norm_interaction_le (h : F.IsDressed π c b a hG)
   refine (norm_tsum_le_tsum_norm ?_).trans ?_
   · simpa only [norm_indicator_eq_indicator_norm] using h.summable_clusterNumber.indicator _
   · simpa only [norm_indicator_eq_indicator_norm] using h.tsum_incompatible_family_le h𝔅
+
+end IsDressedCore
+
+namespace IsDressed
+
+/- Lean reserves inherited field names. Export the specialisations so that qualified
+applications such as `IsDressed.θ_le h` still work as well as `h.θ_le`. -/
+namespace Projections
+variable (self : F.IsDressed π c b a hG)
+include self
+
+theorem summable_familyTerm : type_of% self.summable_familyTerm := self.summable_familyTerm
+theorem θ_nonneg : type_of% self.θ_nonneg := self.θ_nonneg
+theorem θ_le : type_of% self.θ_le := self.θ_le
+theorem summable_clusterNumber : type_of% self.summable_clusterNumber := self.summable_clusterNumber
+theorem tsum_incompatible_le : type_of% self.tsum_incompatible_le := self.tsum_incompatible_le
+theorem summable_insertionWeight : type_of% self.summable_insertionWeight :=
+  self.summable_insertionWeight
+theorem insertionWeight_le : type_of% self.insertionWeight_le := self.insertionWeight_le
+theorem attached_eq_empty : type_of% self.attached_eq_empty := self.attached_eq_empty
+theorem atoms_subset_attached : type_of% self.atoms_subset_attached := self.atoms_subset_attached
+theorem made_le_of_mem_atoms : type_of% self.made_le_of_mem_atoms := self.made_le_of_mem_atoms
+theorem eq_of_mem_atoms : type_of% self.eq_of_mem_atoms := self.eq_of_mem_atoms
+theorem summable_attachedFamilyWeight : type_of% self.summable_attachedFamilyWeight :=
+  self.summable_attachedFamilyWeight
+theorem tsum_attachedFamilyWeight_le : type_of% self.tsum_attachedFamilyWeight_le :=
+  self.tsum_attachedFamilyWeight_le
+theorem perInsertionCoeff_nonneg : type_of% self.perInsertionCoeff_nonneg :=
+  self.perInsertionCoeff_nonneg
+theorem comparisonRegion_subset : type_of% self.comparisonRegion_subset :=
+  self.comparisonRegion_subset
+theorem perInsertion_le : type_of% self.perInsertion_le := self.perInsertion_le
+theorem summable_tailCoeff : type_of% self.summable_tailCoeff := self.summable_tailCoeff
+theorem tsum_tailCoeff_le : type_of% self.tsum_tailCoeff_le := self.tsum_tailCoeff_le
+theorem summable_wrappingWeight : type_of% self.summable_wrappingWeight :=
+  self.summable_wrappingWeight
+theorem tsum_wrappingWeight_le : type_of% self.tsum_wrappingWeight_le := self.tsum_wrappingWeight_le
+theorem summable_crossWeight : type_of% self.summable_crossWeight := self.summable_crossWeight
+theorem tsum_crossWeight_le : type_of% self.tsum_crossWeight_le := self.tsum_crossWeight_le
+theorem tsum_crossWeight_le_of_noLargeFields : type_of% self.tsum_crossWeight_le_of_noLargeFields :=
+  self.tsum_crossWeight_le_of_noLargeFields
+theorem norm_constant_le : type_of% self.norm_constant_le := self.norm_constant_le
+theorem summable_localTerm : type_of% self.summable_localTerm := self.summable_localTerm
+theorem localTerm_eq_zero : type_of% self.localTerm_eq_zero := self.localTerm_eq_zero
+theorem tsum_localTerm_le : type_of% self.tsum_localTerm_le := self.tsum_localTerm_le
+theorem tsum_localTerm_le_rCubeCount : type_of% self.tsum_localTerm_le_rCubeCount :=
+  self.tsum_localTerm_le_rCubeCount
+theorem isConnected_domain : type_of% self.isConnected_domain := self.isConnected_domain
+theorem geomSize_le : type_of% self.geomSize_le := self.geomSize_le
+theorem domains_meet : type_of% self.domains_meet := self.domains_meet
+theorem ofCurrent_mem_stepSpace : type_of% self.ofCurrent_mem_stepSpace :=
+  self.ofCurrent_mem_stepSpace
+theorem reference_mem_stepSpace : type_of% self.reference_mem_stepSpace :=
+  self.reference_mem_stepSpace
+theorem stepNbhdPoints_subset_stepSpace : type_of% self.stepNbhdPoints_subset_stepSpace :=
+  self.stepNbhdPoints_subset_stepSpace
+theorem tsum_stepNorm_le : type_of% self.tsum_stepNorm_le := self.tsum_stepNorm_le
+theorem tsum_productionWeight_le : type_of% self.tsum_productionWeight_le :=
+  self.tsum_productionWeight_le
+theorem tsum_productionWeight_cross_le : type_of% self.tsum_productionWeight_cross_le :=
+  self.tsum_productionWeight_cross_le
+theorem tsum_productionWeight_wrapping_le : type_of% self.tsum_productionWeight_wrapping_le :=
+  self.tsum_productionWeight_wrapping_le
+
+end Projections
+export Projections (summable_familyTerm θ_nonneg θ_le summable_clusterNumber tsum_incompatible_le
+  summable_insertionWeight insertionWeight_le attached_eq_empty atoms_subset_attached
+  made_le_of_mem_atoms eq_of_mem_atoms summable_attachedFamilyWeight tsum_attachedFamilyWeight_le
+  perInsertionCoeff_nonneg comparisonRegion_subset perInsertion_le summable_tailCoeff
+  tsum_tailCoeff_le summable_wrappingWeight tsum_wrappingWeight_le summable_crossWeight
+  tsum_crossWeight_le tsum_crossWeight_le_of_noLargeFields norm_constant_le summable_localTerm
+  localTerm_eq_zero tsum_localTerm_le tsum_localTerm_le_rCubeCount isConnected_domain geomSize_le
+  domains_meet ofCurrent_mem_stepSpace reference_mem_stepSpace stepNbhdPoints_subset_stepSpace
+  tsum_stepNorm_le tsum_productionWeight_le tsum_productionWeight_cross_le
+  tsum_productionWeight_wrapping_le)
+
+variable (h : F.IsDressed π c b a hG)
+include h
+
+theorem atoms_eq_empty : type_of% (@h.toIsDressedCore.atoms_eq_empty) :=
+  h.toIsDressedCore.atoms_eq_empty
+theorem enorm_insertionAt_le_stepNorm :
+    type_of% (@h.toIsDressedCore.enorm_insertionAt_le_stepNorm) :=
+  h.toIsDressedCore.enorm_insertionAt_le_stepNorm
+theorem insertionSup_stepNbhdPoints_le_stepNorm :
+    type_of% (@h.toIsDressedCore.insertionSup_stepNbhdPoints_le_stepNorm) :=
+  h.toIsDressedCore.insertionSup_stepNbhdPoints_le_stepNorm
+theorem enorm_insertion_le_stepNorm_of_mem_stepNbhd :
+    type_of% (@h.toIsDressedCore.enorm_insertion_le_stepNorm_of_mem_stepNbhd) :=
+  h.toIsDressedCore.enorm_insertion_le_stepNorm_of_mem_stepNbhd
+theorem tsum_stepNorm_made_le : type_of% (@h.toIsDressedCore.tsum_stepNorm_made_le) :=
+  h.toIsDressedCore.tsum_stepNorm_made_le
+theorem tsum_stepNorm_cross_made_le : type_of% (@h.toIsDressedCore.tsum_stepNorm_cross_made_le) :=
+  h.toIsDressedCore.tsum_stepNorm_cross_made_le
+theorem tsum_stepNorm_wrapping_made_le :
+    type_of% (@h.toIsDressedCore.tsum_stepNorm_wrapping_made_le) :=
+  h.toIsDressedCore.tsum_stepNorm_wrapping_made_le
+theorem tsum_incompatible_family_le : type_of% (@h.toIsDressedCore.tsum_incompatible_family_le) :=
+  h.toIsDressedCore.tsum_incompatible_family_le
+theorem norm_interaction_le : type_of% (@h.toIsDressedCore.norm_interaction_le) :=
+  h.toIsDressedCore.norm_interaction_le
 
 end IsDressed
 

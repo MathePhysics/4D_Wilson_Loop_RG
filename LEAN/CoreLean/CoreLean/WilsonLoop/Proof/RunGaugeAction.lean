@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.DensityGaugeAction
 public import CoreLean.WilsonLoop.Core.DensityIntegrable
 public import CoreLean.WilsonLoop.Proof.OperationData
+public import CoreLean.WilsonLoop.Proof.RecordedGaugeAction
 public import CoreLean.WilsonLoop.Proof.RunLabels
 public import CoreLean.WilsonLoop.Proof.RunOuterVariables
 
@@ -14,8 +15,8 @@ proof of Core `lem:step-term` (`Continuum Limit Drafts/BALABAN_CORE.tex`, "The i
 step") use the gauge invariance of the integrand of every term of the construction, and of its
 product with the carried loop.  This file proves it along a run, by induction on the order: the term
 of `ϱ₀` and the loop are gauge invariant, and the step with the factor of the history and the
-operation `𝐑` keep the property (`Core/DensityGaugeAction.lean`).  For the step this rests on the
-statement `Density.exists_isRunInvariant_stepComponentForm` (`sorry`).
+operation `𝐑` keep the property (`Core/DensityGaugeAction.lean`).  The outer fields transform by
+the adjoint action on the surviving bonds (Core `thm:r-operation`(v)).
 
 ## Main statements
 
@@ -56,7 +57,7 @@ variable (𝔇 : RunData C G)
 variable {𝔇} in
 /-- **`𝐑 F T` keeps the gauge invariance of the terms** (Core, `lem:step-term`, `thm:r-operation`;
 [WL] `prop:step-identity`, `eq:carried-step`), with the factors which one step carries, for a
-positive density with spaced labels, local states, no outer variables and bounded factors `W`, whose
+positive density with spaced labels, local states and bounded factors `W`, whose
 step data carry bounded factors (`Density.StepData.FactorHyp`), such that the terms of `F T ϱ` are
 terms of a fresh density (`Density.IsIntegratedOutSetting`). -/
 theorem exists_isRunInvariant_nextForm {n : ℕ} {ϱ : Density C G n}
@@ -64,28 +65,13 @@ theorem exists_isRunInvariant_nextForm {n : ℕ} {ϱ : Density C G n}
     {W : ∀ i, (ϱ.term i).Field → ℂ}
     (hf : ∀ i, ∃ b : (f i).GaugeAction, b.IsRunInvariant (W i)) (hW : ∀ i, Measurable (W i))
     {B : ℝ} (hB : ∀ i x, ‖W i x‖ ≤ B) (hl : ∀ i, (f i).StateLocal)
-    (h₀ : ∀ i x, (ϱ.term i).outerVariables x = 0)
     (hℓ : ∀ i, (ϱ.term i).label.IsSpaced) (hpos : ϱ.toDensityExpansion.IsPositive)
     (hσ : ∀ σ ∈ 𝔇.stepData f hk, σ.FactorHyp)
     (hS : 𝔇.c.historyTests.MinimiserSetting 𝔇.c.minimiser 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc) {a : ℝ}
     (hT : (𝔇.fresh f hk a).IsIntegratedOutSetting (𝔇.op (n + 1)) (𝔇.oldComponents f hk 𝔥 a)
       (𝔇.c.stageNumbers ϱ.couplings.coupling) 𝔇.s 𝔇.c) (p : (𝔇.next f hk 𝔥 a).Index) :
-    ∃ b : (𝔇.nextForm f hk 𝔥 a p).GaugeAction, b.IsRunInvariant (𝔇.nextFactor f W hk 𝔥 a p) := by
-  obtain ⟨_, hb⟩ := Density.exists_isRunInvariant_stepOptComponentForm hf hW hl
-    (fun i ↦ (hℓ i).separated) hS a hσ
-    (fun _ hτ ↦ 𝔇.componentForm_eq_of_mem_stepData hτ) p.1.1
-  have hTp := hT p.1.1 p.2.1
-  exact Density.exists_isRunInvariant_rCoreMeanFormOn p hb
-    (Density.measurable_stepOptFactor W _ p.1.1)
-    (Density.stateLocal_stepOptComponentForm a (𝔇.stepData f hk)
-      (fun _ hτ i ↦ 𝔇.componentForm_eq_of_mem_stepData hτ i ▸ hl i) p.1.1)
-    (Density.isSpaced_label_stepOpt hℓ _ p.1.1)
-    (fun y j _ μ z _ ↦ by rw [𝔇.outerVariables_fresh_eq_zero (f := f) h₀ a p.1.1]; rfl) hS
-    (Density.isConstruction_constructionROperationData _ _ _ _ _ _ p.1) hTp
-    (𝔇.isPositive_fresh hpos hk a p.1.1)
-    (hTp.integrable.mul_bdd
-      (Density.measurable_stepOptFactor W _ p.1.1).aestronglyMeasurable
-      (.of_forall (Density.norm_stepOptFactor_le W hσ hpos hB p.1.1)))
+    ∃ b : (𝔇.nextForm f hk 𝔥 a p).GaugeAction, b.IsRunInvariant (𝔇.nextFactor f W hk 𝔥 a p) :=
+  exists_isRunInvariant_recordedNext hf hW hB hl hℓ hpos hσ hS hT p
 
 variable {ϱ₀ : Density C G 0} (f₀ : ∀ i, (ϱ₀.term i).ComponentForm) (a : ℕ → ℝ)
 
@@ -109,13 +95,12 @@ theorem norm_carriedFactor_le (h₀ : ϱ₀.toDensityExpansion.IsPositive)
 variable {f₀} in
 /-- **The terms of a run are invariant under the gauge transformations of their labels** (Core,
 `lem:step-term`, `thm:inductive`; [WL] `prop:step-identity`), with the carried factor, if those of
-`ϱ₀` are with a bounded factor `W₀`, for a positive `ϱ₀` with spaced labels, local states and no
-outer variables, as long as the step data carry bounded factors, in the setting of `thm:minimiser`,
+`ϱ₀` are with a bounded factor `W₀`, for a positive `ϱ₀` with spaced labels and local states,
+as long as the step data carry bounded factors, in the setting of `thm:minimiser`,
 and the terms of the densities `F T ϱ_j` are terms of fresh densities. -/
 theorem exists_isRunInvariant_run {W₀ : ∀ i, (ϱ₀.term i).Field → ℂ} (hW₀ : ∀ i, Measurable (W₀ i))
     (hf : ∀ i, ∃ b : (f₀ i).GaugeAction, b.IsRunInvariant (W₀ i)) {B : ℝ}
     (hB : ∀ i x, ‖W₀ i x‖ ≤ B) (hl : ∀ i, (f₀ i).StateLocal)
-    (h₀ : ∀ i x, (ϱ₀.term i).outerVariables x = 0)
     (hℓ : ∀ i, (ϱ₀.term i).label.IsSpaced) (hpos : ϱ₀.toDensityExpansion.IsPositive) :
     ∀ (n : ℕ) (h : n ≤ C.k),
       (∀ j (hj : j < n), ∀ σ ∈ 𝔇.stepData (𝔇.runForm f₀ a j (hj.le.trans h)) (hj.trans_le h),
@@ -130,12 +115,12 @@ theorem exists_isRunInvariant_run {W₀ : ∀ i, (ϱ₀.term i).Field → ℂ} (
   | 0, _, _, _, _ => hf
   | n + 1, _, hσ, hS, hT =>
     exists_isRunInvariant_nextForm
-      (exists_isRunInvariant_run hW₀ hf hB hl h₀ hℓ hpos n _
+      (exists_isRunInvariant_run hW₀ hf hB hl hℓ hpos n _
         (fun j hj ↦ hσ j (hj.trans n.lt_succ_self)) (fun j hj ↦ hS j (hj.trans n.lt_succ_self))
         fun j hj ↦ hT j (hj.trans n.lt_succ_self))
       (𝔇.carriedFactor f₀ a W₀ hW₀ n _).2
       (𝔇.norm_carriedFactor_le a hpos hW₀ hB n _ fun j hj ↦ hσ j (hj.trans n.lt_succ_self))
-      (𝔇.stateLocal_runForm f₀ a hl n _) (𝔇.outerVariables_run_eq_zero f₀ h₀ a n _)
+      (𝔇.stateLocal_runForm f₀ a hl n _)
       (𝔇.isSpaced_label_run f₀ hℓ a n _) (𝔇.isPositive_run f₀ a hpos n _)
       (hσ n n.lt_succ_self) (hS n n.lt_succ_self) (hT n n.lt_succ_self)
 

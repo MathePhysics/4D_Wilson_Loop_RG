@@ -33,7 +33,8 @@ summand is `μ i`, and gives the integrals against it as sums over the summands.
   `MeasureTheory.Measure.integrable_sigma_iff`: a.e. strong measurability and integrability on a
   disjoint union.
 * `MeasureTheory.Measure.hasSum_integral_sigma`: the integral of an integrable function is the sum
-  of its integrals over the summands.
+  of its integrals over the summands. For a finite index, `Measure.integrable_sigma_of_finite`
+  and `Measure.integral_sigma_fintype` give the corresponding finite sum formulas.
 
 ## References
 
@@ -248,6 +249,33 @@ theorem hasSum_integral_sigma {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   have h := hasSum_integral_measure (μ := fun i ↦ (μ i).map (Sigma.mk i)) hf
   simp only [(measurableEmbedding_sigmaMk _).integral_map] at h
   exact h
+
+section
+
+variable {E : Type*} [NormedAddCommGroup E] {f : (Σ i, X i) → E}
+
+/-- On a finite disjoint union, integrability on each summand suffices. -/
+theorem integrable_sigma_of_finite [Finite ι]
+    (h : ∀ i, Integrable (fun x ↦ f ⟨i, x⟩) (μ i)) :
+    Integrable f (sigma μ) :=
+  (integrable_sigma_iff μ).2 ⟨h, .of_finite⟩
+
+/-- The integral over a finite disjoint union is the sum of the integrals. -/
+theorem integral_sigma_fintype [Fintype ι] [NormedSpace ℝ E]
+    (h : Integrable f (sigma μ)) :
+    ∫ p, f p ∂sigma μ = ∑ i, ∫ x, f ⟨i, x⟩ ∂μ i :=
+  (hasSum_integral_sigma μ h).unique (hasSum_fintype _)
+
+/-- Identify a finite sum with an integral on a disjoint union by computing each
+summand as an integral on its own space. -/
+theorem sum_eq_integral_sigma [Fintype ι] [NormedSpace ℝ E] {v : ι → E}
+    (h : ∀ i, Integrable (fun x ↦ f ⟨i, x⟩) (μ i))
+    (hv : ∀ i, v i = ∫ x, f ⟨i, x⟩ ∂μ i) :
+    ∑ i, v i = ∫ p, f p ∂sigma μ := by
+  rw [integral_sigma_fintype μ (integrable_sigma_of_finite μ h)]
+  exact Finset.sum_congr rfl fun i _ ↦ hv i
+
+end
 
 end Measure
 

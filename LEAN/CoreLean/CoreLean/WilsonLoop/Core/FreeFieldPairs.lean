@@ -10,17 +10,19 @@ public import CoreLean.WilsonLoop.Core.TrivialPairMembership
 Supplement `lem:free-field-pairs`: a pair `(e^{ia𝐀}𝐔₀, 𝐉'')` over a pair `(𝐔₀, 𝐉₀)` of the kind (i)
 of `𝔈°_j(X; θρ̄)` with the gauge field `U₀`, whose field has `a_j‖𝐀‖_∞, a_j²‖∇_{U₀}𝐀‖_∞ ≤ ρ̄₂` and
 which with the real part `U₀` is a representative of `𝔘^c_j(X; α₀, α₁)`, is a pair with a free field
-(Core `def:evaluation-pairs`(iv)) of `𝔈°_j(X; θρ̄)`, hence a pair of `𝔓_j(X)` in the pointwise
-reading `deepRepOver`, for `α₀, α₁` as in Core `eq:pairs-machinery`. The family clause of the lemma
-is in `Core/FreeFieldFamilies.lean` (coordinates) and `Core/FreeFieldFormations.lean` (along a
-formation).
+(Core `def:evaluation-pairs`(iv)) of `𝔈°_j(X; θρ̄)`, hence a pair of the pointwise class
+`deepRepOver`, which contains `𝔓_j(X)`, for `α₀, α₁` as in Core `eq:pairs-machinery`. The
+membership in `𝔓_j(X)` itself (`derivedOver`) is proved over the trivial pair, in
+`Core/NearPairJoin.lean`. The family clause of the lemma is in `Core/FreeFieldFamilies.lean`
+(coordinates) and `Core/FreeFieldFormations.lean` (along a formation).
 
 ## Main definitions
 
 * `StepRadii.IsFreeFieldRadii`: the conditions on the numbers which the lemma uses.
-* `deepRepOver`: the pointwise reading of the set `𝔓_m(X̂)` of Core `def:derived-terms`: the
-  pairs which a pair of `𝔈°_m(X̂; ρ̄)` (`IsDeepPair`, with some forms) carries and which with its
-  gauge field as the real part are representatives of `𝔘^c_m(X̂; α₀, α₁)`.
+* `deepRepOver`: a pointwise class containing the set `𝔓_m(X̂)` of Core `def:derived-terms`
+  (`derivedOver`): the pairs which a pair of `𝔈°_m(X̂; ρ̄)` (`IsDeepPair`, with some forms)
+  carries and which with its gauge field as the real part are representatives of
+  `𝔘^c_m(X̂; α₀, α₁)`.
 
 ## Main statements
 
@@ -31,10 +33,10 @@ formation).
   representative (the verification of (E1), (E3), (E4) in the proof of the Supplement).
 * `freeField_isDeepPair`: the pair, with the forms of its representative and the form of the base
   of the pair of the kind (i), belongs to `𝔈°_j(X; ρ̄)` (`IsDeepPair`).
-* `freeField_mem_deepRepOver`: **Supplement `lem:free-field-pairs`**, the membership in
-  `deepRepOver`; `freeField_mem_deepRepOver_deepFormed`: with the formation of the pair which
-  carries it.
-* `derivedOver_subset_deepRepOver`: the joined class `derivedOver` lies in `deepRepOver`.
+* `freeField_mem_deepRepOver`: **Supplement `lem:free-field-pairs`**, the membership in the
+  larger class `deepRepOver`; `freeField_mem_deepRepOver_deepFormed`: with the formation of the
+  pair which carries it.
+* `derivedOver_subset_deepRepOver`: the set `𝔓_m(X̂)` (`derivedOver`) lies in `deepRepOver`.
 
 ## Implementation notes
 
@@ -43,7 +45,7 @@ formation).
   results hold relative to that pool, which they do not identify with the trivial or indicated
   minimiser roots of the source, and the stored point `r.R` of the root, the second argument of
   `DeepFormed`, is real only when the pool provides it (for `stepRoots`, by
-  `exists_of_mem_stepRoots` and the regularity of the base); the bridge is open (#114). The pair
+  `exists_of_mem_stepRoots` and the regularity of the base); this is not proved here. The pair
   comes with the explicit conditions with the radii `θρ̄` (`PairSize.strict`), on an interior
   separated domain (the torus setting of the proof makes every domain interior; here interiority
   is a hypothesis), and with the form of its base and the regularity of its gauge field in the
@@ -60,17 +62,20 @@ formation).
   proof uses, implied by the validity with every `Cα` (`StepRadii.IsValid.isFreeFieldRadii`), and so
   by that of `ρ.const r₀ r₁ c`, whose constant is `max 1 (r₀ / r₁)`.
 * The scale `j` is at most the depth `S.k` of the sequence, as in the Supplement (`j ≤ n + 1`).
-* The two Lean readings of `𝔓_m(X̂)`. The pairs of `𝔈°` of the Core come with their formation:
-  a holomorphic family on a connected open set meeting the real points, with the real gauge field
-  fixed, its limits at a closed radius, and the conditions of `def:other-terms` on the whole
-  formation ("Continuation along a formation"). `IsDeepPair` and `DeepFormed` record the
-  formation pointwise, so `deepRepOver` is the pointwise reading of the source's set; the
-  joined class `derivedOver` asks instead that the pair be joined to real pairs by a segment of
-  analytic witnesses (`JoinedToReal`). Neither is shown to be the source's set: the bridge is
-  open, pending MathePhysics/4D_Wilson_Loop_RG#114. What is proved is the inclusion
-  `derivedOver ⊆ deepRepOver` (`derivedOver_subset_deepRepOver`), so terms on `deepRepOver`
-  restrict to `derivedOver`. The membership of the free-field pairs in `derivedOver` needs a join
-  of their family, which for a root at complex data would move the root as well.
+* The set `𝔓_m(X̂)` and the class `deepRepOver`. The pairs of `𝔈°` of the Core come with their
+  formation: a holomorphic family on a connected open set meeting the real points, with the real
+  gauge field fixed, its limits at a closed radius, and the conditions of `def:other-terms` on the
+  whole formation ("Continuation along a formation"). In the maintainers' reading of Core
+  `def:derived-terms` (MathePhysics/4D_Wilson_Loop_RG#114) the join to a real pair is part of
+  the formation (`lem:real-point`; the proof of Supplement `lem:free-field-pairs` builds the
+  formation and its limit), so the set `𝔓_m(X̂)` is `derivedOver`, which asks that the pair be
+  joined to real pairs by a segment of analytic witnesses (`JoinedToReal`). `IsDeepPair` and
+  `DeepFormed` record the formation pointwise, so `deepRepOver` is a larger class:
+  `derivedOver ⊆ deepRepOver` (`derivedOver_subset_deepRepOver`), terms on `deepRepOver` restrict
+  to `derivedOver`, and the membership in `deepRepOver` proved here is weaker than the lemma. The
+  membership of the free-field pairs in `derivedOver` needs a join of their family, which for a
+  root at complex data would move the root as well; over the trivial pair it is
+  `freeField_mem_derivedOver_trivialRoot` (`Core/NearPairJoin.lean`).
 
 ## References
 
@@ -398,11 +403,11 @@ theorem freeField_isDeepPair (hρ : ρ.IsFreeFieldRadii r₀ r₁)
 
 end FreeField
 
-/-! ### The pointwise reading of the set `𝔓_m(X̂)` -/
+/-! ### A pointwise class containing the set `𝔓_m(X̂)` -/
 
 variable {Q : PairSetting hG S} {ρ : StepRadii} {r₀ r₁ c α₀ α₁ : ℝ} {𝓡 𝓡₀ : Set (Root S N)}
 
-/-- **The pointwise reading of the set `𝔓_m(X̂)` of Core `def:derived-terms`**: the pairs on the
+/-- **A pointwise class containing the set `𝔓_m(X̂)` of Core `def:derived-terms`**: the pairs on the
 bonds of `X̂` which a pair of `𝔈°_m(X̂; ρ̄)` (`IsDeepPair`, with some forms) carries, with its
 gauge field, and which with this gauge field as the real part are representatives of
 `𝔘^c_m(X̂; α₀, α₁)`. As in `derivedOver`, the pairs are given with their gauge fields; the
@@ -412,10 +417,10 @@ every bond.
 
 The membership in `𝔈°` is pointwise here: `IsDeepPair` and `DeepFormed` give the formation of the
 one pair, not the holomorphic family of formations, with its limits at a closed radius, which the
-Core's pairs carry ("Continuation along a formation"). So this set is not shown to be the
-source's `𝔓_m(X̂)`: the bridge is open, pending MathePhysics/4D_Wilson_Loop_RG#114. Lean's
-`derivedOver` asks instead a join to real pairs by analytic witnesses; it lies in this set
-(`derivedOver_subset_deepRepOver`). -/
+Core's pairs carry ("Continuation along a formation"), and no join to real pairs. The set
+`𝔓_m(X̂)` is `derivedOver`, whose pairs are joined to real pairs by analytic witnesses within
+`𝔈°` (the join is part of the formation, MathePhysics/4D_Wilson_Loop_RG#114); it lies in this
+larger class (`derivedOver_subset_deepRepOver`). -/
 def deepRepOver (Q : PairSetting hG S) (ρ : StepRadii) (r₀ r₁ c : ℝ) (𝓡 𝓡₀ : Set (Root S N))
     (m : ℕ) (α₀ α₁ : ℝ) (X : Set (Tor (ellT S.L S.mT))) :
     Set (RetainedSmallField.PairOn (N := N) S X × SupportedConfig S (fineSet S X) N) :=
@@ -425,7 +430,7 @@ def deepRepOver (Q : PairSetting hG S) (ρ : StepRadii) (r₀ r₁ c : ℝ) (�
       p.1.2 b = P.J b.val.1 b.val.2) ∧
     p.2 = restrictSupport S (fineSet S X) P.U ∧ ∃ A', PairSpaceRep Q m X α₀ α₁ α₀ p.1 p.2 A'}
 
-/-- **The joined pairs lie in the pointwise class**: `derivedOver` lies in `deepRepOver`, by
+/-- **The set `𝔓_m(X̂)` lies in the pointwise class**: `derivedOver` lies in `deepRepOver`, by
 `JoinedToReal.mem`. So the terms on `deepRepOver` restrict to terms on `derivedOver`
 (`TermsOn.mono`). -/
 theorem derivedOver_subset_deepRepOver {m : ℕ} (X : Set (Tor (ellT S.L S.mT))) :
@@ -479,10 +484,10 @@ theorem freeField_isFreeField_extend {j : ℕ} {X : Set (Tor (ellT S.L S.mT))}
 
 /-- **Supplement `lem:free-field-pairs`, with the formation of the carrying pair**: in the setting
 of `freeField_isDeepPair`, with a field `𝐀` given on the bonds of `X` (with values in `𝔤^c` there),
-the pair `(e^{ia𝐀}𝐔₀, 𝐉'')` on the bonds of `X`, with the gauge field `U₀`, is a pair of `𝔓_j(X)` in
-the pointwise reading `deepRepOver`, and the pair of `𝔈°_j(X; ρ̄)` which carries it, the pair with
-the free field extended by zero from `X`, is formed as a pair with a free field over the root `r`,
-with the stored point `r.R` of the root restricted to `X`, with the second entry zero
+the pair `(e^{ia𝐀}𝐔₀, 𝐉'')` on the bonds of `X`, with the gauge field `U₀`, is a pair of the class
+`deepRepOver` (which contains `𝔓_j(X)`), and the pair of `𝔈°_j(X; ρ̄)` which carries it, the pair
+with the free field extended by zero from `X`, is formed as a pair with a free field over the root
+`r`, with the stored point `r.R` of the root restricted to `X`, with the second entry zero
 (`freeField_isDeepPair`, `freeField_deepFormed`); that point is real when the pool `𝓡₀` provides
 it. -/
 theorem freeField_mem_deepRepOver_deepFormed {r : Root S N} {j : ℕ}
@@ -519,10 +524,13 @@ theorem freeField_mem_deepRepOver_deepFormed {r : Root S N} {j : ℕ}
 
 /-- **Supplement `lem:free-field-pairs`**: in the setting of `freeField_isDeepPair`, with a
 field `𝐀` given on the bonds of `X` (with values in `𝔤^c` there), the pair `(e^{ia𝐀}𝐔₀, 𝐉'')` on
-the bonds of `X`, with the gauge field `U₀`, is a pair of `𝔓_j(X)` in the pointwise reading
-`deepRepOver`. The pair of `𝔈°_j(X; ρ̄)` which carries it is the pair with the free field extended
-by zero from `X` (`freeField_mem_deepRepOver_deepFormed`). The family clauses of the lemma are
-`freeField_family` (coordinates) and `IsKindOneFormation.freeField` (along a formation). -/
+the bonds of `X`, with the gauge field `U₀`, is a pair of the class `deepRepOver`, which contains
+`𝔓_j(X)` (`derivedOver_subset_deepRepOver`); this membership is weaker than the lemma, whose
+conclusion is the membership in `𝔓_j(X)` (`derivedOver`), proved over the trivial pair by
+`freeField_mem_derivedOver_trivialRoot`. The pair of `𝔈°_j(X; ρ̄)` which carries it is the pair
+with the free field extended by zero from `X` (`freeField_mem_deepRepOver_deepFormed`). The family
+clauses of the lemma are `freeField_family` (coordinates) and `IsKindOneFormation.freeField`
+(along a formation). -/
 theorem freeField_mem_deepRepOver {r : Root S N} {j : ℕ} {Ω : ℕ → Set (Tor (ellT S.L S.mT))}
     {X : Set (Tor (ellT S.L S.mT))} {Af J'' : Form1 N (SequenceAverages.N0 S)}
     {A' : XBonds S X → Matrix (Fin N) (Fin N) ℂ} (hρ : ρ.IsFreeFieldRadii r₀ r₁)

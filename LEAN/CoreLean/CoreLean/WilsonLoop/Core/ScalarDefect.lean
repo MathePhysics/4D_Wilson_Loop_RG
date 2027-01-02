@@ -898,14 +898,4 @@ theorem exists_scalarDefect_sources [NeZero N] (G : GaugeGroup N) (L : ℕ) :
 
 end Sources
 
-/-- The global example of Supplement `def:equal-data` has an empty extra shell. -/
-theorem Lattices.SeqDom.exists_isLocalShift_univ (S : SeqDom) :
-    ∃ s : S.IsLocalShift, s.E = Set.univ := by
-  refine ⟨⟨Set.univ, Set.subset_univ _, ?_, ?_⟩, rfl⟩
-  · refine ⟨_, Set.Subset.rfl, (Set.univ_subset_iff.mp ?_).symm⟩
-    intro z _
-    obtain ⟨y, hy, hz⟩ := cells_cover (sM_pos (S := S) 0) z
-    exact Set.mem_iUnion₂.mpr ⟨y, hy, hz⟩
-  · simp
-
 end CoreLean

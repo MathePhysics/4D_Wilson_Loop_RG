@@ -54,16 +54,25 @@ theorem historyKeyOf_counts (t : ρ.Index) {X : Finset (C.pi n hn).Idx}
     (ρ.historyKeyOf hn R t).1.counts X = (R t).counts ((C.pi n hn).unionSites X) :=
   ρ.historyKey_counts hn (ρ.labelOf t) (R t) hX
 
-/-- The label and the counts on its components determine a realised history key
-([WL] `eq:history-quantities`). Off those components both counts are zero. -/
-theorem historyKeys_ext {a b : ρ.historyKeys hn R} (hl : a.1.label.1 = b.1.label.1)
-    (hc : ∀ X ∈ a.1.label.1.largeComponents, a.1.counts X = b.1.counts X) : a = b := by
-  refine Subtype.ext (HistoryKey.ext (Subtype.ext hl) ?_)
-  funext X
-  by_cases hX : X ∈ a.1.label.1.largeComponents
+/-- A key whose counts vanish outside the components is determined by its label and the birth and
+volume on each component ([WL] `eq:young-old`, `eq:history-quantities`). -/
+theorem HistoryKey.ext_of_counts_eq_zero {a b : ρ.HistoryKey hn} (hl : a.label.1 = b.label.1)
+    (hc : ∀ X ∈ a.label.1.largeComponents, a.counts X = b.counts X)
+    (ha : ∀ X ∉ a.label.1.largeComponents, a.counts X = ⟨0, 0⟩)
+    (hb : ∀ X ∉ b.label.1.largeComponents, b.counts X = ⟨0, 0⟩) : a = b := by
+  refine HistoryKey.ext (Subtype.ext hl) (funext fun X ↦ ?_)
+  by_cases hX : X ∈ a.label.1.largeComponents
   · exact hc X hX
-  · exact (ρ.counts_eq_zero_of_notMem hn R a hX).trans
-      (ρ.counts_eq_zero_of_notMem hn R b (hl ▸ hX)).symm
+  · exact (ha X hX).trans (hb X (hl ▸ hX)).symm
+
+/-- For [WL] `lem:matched-decomposition`, a realised key is determined by its label and the
+birth and volume on each component ([WL] `eq:young-old`, `eq:history-quantities`).
+Both counts vanish outside the components. -/
+theorem historyKeys_ext {a b : ρ.historyKeys hn R} (hl : a.1.label.1 = b.1.label.1)
+    (hc : ∀ X ∈ a.1.label.1.largeComponents, a.1.counts X = b.1.counts X) : a = b :=
+  Subtype.ext <| HistoryKey.ext_of_counts_eq_zero hl hc
+    (fun _ ↦ ρ.historyKeys_counts_eq_zero_of_notMem hn R a)
+    fun _ ↦ ρ.historyKeys_counts_eq_zero_of_notMem hn R b
 
 /-- Agreement of keys for [WL] `lem:matched-decomposition`. At a shared scale the
 lift of each component has the same birth (one order higher) and the same volume
@@ -82,27 +91,39 @@ namespace HistoryKey.AgreeShifted
 
 variable {a a' : ρ.historyKeys hn R} {b b' : ρ'.historyKeys hn' R'}
 
-/-- The components lift under blocking, so a key has at most one image
-([WL] `lem:matched-decomposition`). -/
-theorem right_unique (hC : C.IsShift C') (h : a.1.AgreeShifted b.1)
-    (h' : a.1.AgreeShifted b'.1) : b = b' := by
+/-- The components lift under blocking, so a key of any histories has at most one image whose counts
+vanish outside the components ([WL] `lem:matched-decomposition`). -/
+theorem right_unique_of_counts_eq_zero (hC : C.IsShift C') {a : ρ.HistoryKey hn}
+    {b b' : ρ'.HistoryKey hn'} (h : a.AgreeShifted b) (h' : a.AgreeShifted b')
+    (h₀ : ∀ Y ∉ b.label.1.largeComponents, b.counts Y = ⟨0, 0⟩)
+    (h₀' : ∀ Y ∉ b'.label.1.largeComponents, b'.counts Y = ⟨0, 0⟩) : b = b' := by
   have hl := h.label.right_unique h'.label h.Z_one h'.Z_one
-  refine historyKeys_ext hl fun Y hY ↦ ?_
-  have hY' : Y ∈ b'.1.label.1.largeComponents := hl ▸ hY
+  refine ext_of_counts_eq_zero hl (fun Y hY ↦ ?_) h₀ h₀'
+  have hY' : Y ∈ b'.label.1.largeComponents := hl ▸ hY
   have hm := hY
   rw [h.label.largeComponents_eq_map_of_Z_one hC h.Z_one] at hm
   obtain ⟨X, hX, rfl⟩ := Finset.mem_map.1 hm
   have he := (hC.isLift_pi hn hn').unionSites_map X
   exact (h.counts X hX _ hY he).trans (h'.counts X hX _ hY' he).symm
 
-/-- Each lifted count determines the original one, giving injectivity on keys
+/-- The components lift under blocking, so a key has at most one image
 ([WL] `lem:matched-decomposition`). -/
-theorem left_unique (hC : C.IsShift C') (h : a.1.AgreeShifted b.1)
-    (h' : a'.1.AgreeShifted b.1) : a = a' := by
+theorem right_unique (hC : C.IsShift C') (h : a.1.AgreeShifted b.1)
+    (h' : a.1.AgreeShifted b'.1) : b = b' :=
+  Subtype.ext <| h.right_unique_of_counts_eq_zero hC h'
+    (fun _ ↦ ρ'.historyKeys_counts_eq_zero_of_notMem hn' R' b)
+    fun _ ↦ ρ'.historyKeys_counts_eq_zero_of_notMem hn' R' b'
+
+/-- Each lifted count determines the original one, so two keys of any histories with the same image
+are equal, if their counts vanish outside the components ([WL] `lem:matched-decomposition`). -/
+theorem left_unique_of_counts_eq_zero (hC : C.IsShift C') {a a' : ρ.HistoryKey hn}
+    {b : ρ'.HistoryKey hn'} (h : a.AgreeShifted b) (h' : a'.AgreeShifted b)
+    (h₀ : ∀ X ∉ a.label.1.largeComponents, a.counts X = ⟨0, 0⟩)
+    (h₀' : ∀ X ∉ a'.label.1.largeComponents, a'.counts X = ⟨0, 0⟩) : a = a' := by
   have hl := h.label.left_unique hC h'.label
-  refine historyKeys_ext hl fun X hX ↦ ?_
-  have hX' : X ∈ a'.1.label.1.largeComponents := hl ▸ hX
-  have hY : (hC.isLift_pi hn hn').cubeEquiv.finsetCongr X ∈ b.1.label.1.largeComponents := by
+  refine ext_of_counts_eq_zero hl (fun X hX ↦ ?_) h₀ h₀'
+  have hX' : X ∈ a'.label.1.largeComponents := hl ▸ hX
+  have hY : (hC.isLift_pi hn hn').cubeEquiv.finsetCongr X ∈ b.label.1.largeComponents := by
     rw [h.label.largeComponents_eq_map_of_Z_one hC h.Z_one]
     exact Finset.mem_map.2 ⟨X, hX, rfl⟩
   have he := (hC.isLift_pi hn hn').unionSites_map X
@@ -110,15 +131,33 @@ theorem left_unique (hC : C.IsShift C') (h : a.1.AgreeShifted b.1)
   obtain ⟨hb, hv⟩ := HistoryCounts.mk.inj eq
   exact HistoryCounts.ext (Nat.succ.inj hb) hv
 
+/-- Each lifted count determines the original one, giving injectivity on keys
+([WL] `lem:matched-decomposition`). -/
+theorem left_unique (hC : C.IsShift C') (h : a.1.AgreeShifted b.1)
+    (h' : a'.1.AgreeShifted b.1) : a = a' :=
+  Subtype.ext <| h.left_unique_of_counts_eq_zero hC h'
+    (fun _ ↦ ρ.historyKeys_counts_eq_zero_of_notMem hn R a)
+    fun _ ↦ ρ.historyKeys_counts_eq_zero_of_notMem hn R a'
+
+/-- Labels and histories which agree at the shared scales have keys which agree
+([WL] `eq:history-quantities`, Supplement `S-def:matched-terms`(iii)). -/
+theorem historyKey (hC : C.IsShift C') {ℓ : ρ.labels} {ℓ' : ρ'.labels} {r : RegionHistory C n}
+    {r' : RegionHistory C' (n + 1)} (hl : ℓ.1.AgreeShifted ℓ'.1) (h₁ : ℓ'.1.Z 1 = ∅)
+    (hr : r.AgreeShifted r') :
+    (ρ.historyKey hn ℓ r).AgreeShifted (ρ'.historyKey hn' ℓ' r') := by
+  refine ⟨hl, h₁, fun X hX Y hY he ↦ ?_⟩
+  have hne := CubeGrid.unionSites_nonempty.2 (Label.nonempty_of_mem_largeComponents hX)
+  rw [ρ.historyKey_counts hn ℓ r hX, ρ'.historyKey_counts hn' ℓ' r' hY, he]
+  exact HistoryCounts.ext (hr.birthScale_blockPreimage hC hne)
+    (hr.historyVolume_blockPreimage hC _)
+
 /-- The all-small-field keys correspond even when adjoined separately
 ([WL] `lem:matched-decomposition`). -/
 theorem trivialHistoryKey :
     (ρ.trivialHistoryKey hn R).1.AgreeShifted (ρ'.trivialHistoryKey hn' R').1 := by
   refine ⟨Label.agreeShifted_top, Label.top_Z (Nat.succ_pos n), ?_⟩
   intro X hX
-  rw [Density.trivialHistoryKey_label, Density.trivialTerm, DensityExpansion.coe_trivialTerm,
-    Label.largeComponents_top] at hX
-  exact absurd hX (Finset.notMem_empty _)
+  simp at hX
 
 end HistoryKey.AgreeShifted
 
@@ -146,16 +185,9 @@ theorem IsShift.agreeShifted_historyKeyOf (h : S.IsShift S')
     (hm : Density.AreMatched (S.historyMarks 𝔇 β x n hn)
       (S'.historyMarks 𝔇' β' x' (n + 1) hn') t t')
     (ht : CubeSystem.IsTrivialAtFirstStep .trivial (S'.historyMarks 𝔇' β' x' (n + 1) hn' t')) :
-    (keyA t).1.AgreeShifted (keyB t').1 := by
-  have hd : (RA t).AgreeShifted (RB t') :=
-    hm.marks.agreeShifted_descentRegions h.cubeSystem ht
-  refine ⟨hm.agreeShifted, hm.Z_one, ?_⟩
-  intro X hX Y hY he
-  have hne := CubeGrid.unionSites_nonempty.2 (Label.nonempty_of_mem_largeComponents hX)
-  rw [Density.historyKeyOf_counts (ρ := ρA) t hX,
-    Density.historyKeyOf_counts (ρ := ρB) t' hY, he]
-  exact HistoryCounts.ext (hd.birthScale_blockPreimage h.cubeSystem hne)
-    (hd.historyVolume_blockPreimage h.cubeSystem _)
+    (keyA t).1.AgreeShifted (keyB t').1 :=
+  .historyKey h.cubeSystem hm.agreeShifted hm.Z_one
+    (hm.marks.agreeShifted_descentRegions h.cubeSystem ht)
 
 /-- Youth of the recorded counts is youth of the actual descent regions
 ([WL] `eq:young-old`). -/
@@ -174,14 +206,15 @@ variable [ConnectedSpace G.carrier]
 (Supplement `S-lem:matched-terms`). -/
 theorem IsShift.exists_agreeShifted_historyKey (h : S.IsShift S')
     (hR : S.IsRunData 𝔇) (hR' : S'.IsRunData 𝔇')
-    (hop' : S'.IsOperationNumbers 𝔇') (hreg' : S'.HasRegularHistories 𝔇')
+    (hop' : S'.IsOperationNumbers 𝔇') (hroom' : S'.IsStageRoomNumbers 𝔇')
+    (hreg' : S'.HasRegularHistories 𝔇')
     (hw : 𝔇.IsShiftWidths 𝔇') (hx' : S'.tube.IsHistory S'.K S'.k x')
     (hnum' : ∀ j < n + 1, 𝔇'.IsStepNumbers (S'.parameterSystem x').coupling j)
     (a : (ρA).historyKeys hn RA) :
     ∃ b : (ρB).historyKeys hn' RB, a.1.AgreeShifted b.1 := by
   rcases a with ⟨a, rfl | ⟨t, rfl⟩⟩
   · exact ⟨(ρB).trivialHistoryKey hn' RB, Density.HistoryKey.AgreeShifted.trivialHistoryKey⟩
-  obtain ⟨t', hm, ht⟩ := h.exists_areMatched_isTrivialAtFirstStep hR hR' hop' hreg' hw
+  obtain ⟨t', hm, ht⟩ := h.exists_areMatched_isTrivialAtFirstStep hR hR' hop' hroom' hreg' hw
     β β' (x := x) hx' hn hnum' t
   exact ⟨keyB t', h.agreeShifted_historyKeyOf hm ht⟩
 
@@ -189,8 +222,9 @@ theorem IsShift.exists_agreeShifted_historyKey (h : S.IsShift S')
 gives a trivial first step with the original key ([WL] `cor:unmatched-old`). -/
 theorem IsShift.exists_agreeShifted_historyKey_of_isYoung (h : S.IsShift S')
     (hR : S.IsRunData 𝔇) (hR' : S'.IsRunData 𝔇')
-    (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)
-    (hop' : S'.IsOperationNumbers 𝔇') (hreg' : S'.HasRegularHistories 𝔇')
+    (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)
+    (hop' : S'.IsOperationNumbers 𝔇') (hroom' : S'.IsStageRoomNumbers 𝔇')
+    (hreg' : S'.HasRegularHistories 𝔇')
     (hw : 𝔇.IsShiftWidths 𝔇') (hx : S.tube.IsHistory S.K S.k x)
     (hx' : S'.tube.IsHistory S'.K S'.k x')
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -202,8 +236,8 @@ theorem IsShift.exists_agreeShifted_historyKey_of_isYoung (h : S.IsShift S')
   · exact ⟨(ρA).trivialHistoryKey hn RA, Density.HistoryKey.AgreeShifted.trivialHistoryKey⟩
   have hy' : (RB t').IsYoung 2 := isYoung_descentRegions_of_historyKeyOf hy
   obtain ⟨u, hu, hl, hd⟩ := exists_isTrivialAtFirstStep_descentRegions_eq_of_isYoung
-    hR' hop' hreg' hx' hnum' t' (Nat.succ_pos n) le_rfl hy'
-  obtain ⟨t, hm⟩ := h.exists_areMatched_of_succ hR hR' hop hreg hw β β' hx hn hnum u hu
+    hR' hop' hroom' hreg' hx' hnum' t' (Nat.succ_pos n) le_rfl hy'
+  obtain ⟨t, hm⟩ := h.exists_areMatched_of_succ hR hR' hop hroom hreg hw β β' hx hn hnum u hu
   have he : keyB u = keyB t' :=
     Subtype.ext (congrArg₂ (Density.historyKey _ hn') (Subtype.ext hl) hd)
   refine ⟨keyA t, ?_⟩
@@ -237,8 +271,9 @@ at depth `m < n` ([WL] `eq:young-old`). The propositional equality `e : r = n + 
 transports the stopping terms and histories of run B from order `r` to order `n + 1`. -/
 theorem IsShift.exists_historyMatching (h : S.IsShift S') (e : r = n + 1)
     (hR : S.IsRunData 𝔇) (hR' : S'.IsRunData 𝔇')
-    (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)
-    (hop' : S'.IsOperationNumbers 𝔇') (hreg' : S'.HasRegularHistories 𝔇')
+    (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)
+    (hop' : S'.IsOperationNumbers 𝔇') (hroom' : S'.IsStageRoomNumbers 𝔇')
+    (hreg' : S'.HasRegularHistories 𝔇')
     (hw : 𝔇.IsShiftWidths 𝔇') (hx : S.tube.IsHistory S.K S.k x)
     (hx' : S'.tube.IsHistory S'.K S'.k x')
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -250,7 +285,7 @@ theorem IsShift.exists_historyMatching (h : S.IsShift S') (e : r = n + 1)
       ∀ m : ℕ, m + 1 ≤ n → ∀ b ∈ ((HB).castStep e).youngSet m, b ∈ Set.range M' := by
   subst r
   choose f hmatch using h.exists_agreeShifted_historyKey (β := β) (β' := β')
-    (x := x) (hn := hn) (hn' := hr) hR hR' hop' hreg' hw hx' hnum'
+    (x := x) (hn := hn) (hn' := hr) hR hR' hop' hroom' hreg' hw hx' hnum'
   refine ⟨{
     toFun := f
     injective' := fun a b e ↦ (hmatch a).left_unique h.cubeSystem (e.symm ▸ hmatch b)
@@ -271,7 +306,7 @@ theorem IsShift.exists_historyMatching (h : S.IsShift S') (e : r = n + 1)
       (hmatch a).Z_one (M.Z_one_eq_empty a.1.label))
   · intro m hm b hbYoung
     obtain ⟨a, ha⟩ := h.exists_agreeShifted_historyKey_of_isYoung (β := β) (β' := β')
-      (hn := hn) (hn' := hr) hR hR' hop hreg hop' hreg' hw hx hx' hnum hnum' b
+      (hn := hn) (hn' := hr) hR hR' hop hroom hreg hop' hroom' hreg' hw hx hx' hnum hnum' b
       (fun Y hY ↦ (show 2 ≤ n + 1 - m by omega).trans (hbYoung.1 ⟨Y, hY⟩))
     exact ⟨a, (hmatch a).right_unique h.cubeSystem ha⟩
 
@@ -301,8 +336,10 @@ theorem hasHistoryMatching [ConnectedSpace G.carrier] (w : P.WLConstruction T) (
   have hrare := CubeSystem.noConsecutiveRareFrom_zero_two SA.cubeSystem hwidth
   exact hS.exists_historyMatching (Nat.sub_add_comm (m := 1) hK.le)
     (w.runFamily.isRunData SA) (w.runFamily.isRunData SB)
-    (isOperationNumbers_levelTubeSetting _ hmq) (w.isWLConstruction.isWLRun.hasRegularHistories SA)
-    (isOperationNumbers_levelTubeSetting _ hmq) (w.isWLConstruction.isWLRun.hasRegularHistories SB)
+    (isOperationNumbers_levelTubeSetting _ hmq) (w.isWLConstruction.isWLRun.isStageRoomNumbers _)
+    (w.isWLConstruction.isWLRun.hasRegularHistories SA)
+    (isOperationNumbers_levelTubeSetting _ hmq) (w.isWLConstruction.isWLRun.isStageRoomNumbers _)
+    (w.isWLConstruction.isWLRun.hasRegularHistories SB)
     (w.isWLConstruction.isWLRun.isShiftWidths hS hrare)
     (isHistory_levelTubeSetting _) (isHistory_levelTubeSetting _)
     (isStepNumbers_levelTubeSetting _) (isStepNumbers_levelTubeSetting _) M

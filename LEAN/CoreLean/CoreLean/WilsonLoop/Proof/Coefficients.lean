@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Cluster.ClusterGas
+public import CoreLean.WilsonLoop.Cluster.RootMatch
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Periodic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 
@@ -35,9 +35,11 @@ This file defines them for arbitrary cluster gases on `ℤ` and proves the bound
 * `ClusterGas.summable_norm_cornerExcess`, `ClusterGas.norm_cornerCoeff_le`: exponential decay of
   `a_{v,w} - k_{v,w}` gives the absolute convergence of `ζ` and `|ζ| ≤ C(1 + y)/(1 - y)`
   (`lem:coefficients`(ii), `eq:corner-coefficient-bound`).
-* `ClusterGas.norm_cornerExcess_le`: `|a_{v,w}(b) - k_{v,w}(b)| ≤ 2C e^{-c|b|}` if the bent path
-  agrees with its rays on the two half-lines and the three gases have the root bound `C` with
-  weights under which crossing the corner costs `c|b|` (`lem:coefficients`(ii)).
+* `ClusterGas.norm_cornerExcess_le_of_rootMatch`: `|a_{v,w}(b) - k_{v,w}(b)| ≤ 2C e^{-c|b|}` if the
+  three gases have the root bound `C` and the bent path matches the line of each ray at its
+  traversals `b`, up to clusters of cost at least `c|b|` (`lem:coefficients`(ii)).
+* `ClusterGas.norm_cornerExcess_le`: the same bound if the bent path agrees with its rays on the
+  two half-lines and crossing the corner costs `c|b|`.
 
 ## References
 
@@ -134,9 +136,9 @@ theorem norm_cornerCoeff_le (gB : ClusterGas K ℤ E) (gIn : ClusterGas K₁ ℤ
 
 /-! ### The decay of the excess of the bent path -/
 
-/-- **Clusters which cross the corner are costly** (the generic form of [WL]
-`eq:network-diameter` as the proof of `lem:coefficients`(ii) uses it): the weight `D` is
-nonnegative, and a cluster with positions `b' < 0 ≤ b` has `c|b| ≤ D(Γ)` and `c|b'| ≤ D(Γ)`.
+/-- **Clusters which cross the corner are costly**. This consequence of [WL]
+`eq:network-diameter` is used for gases which agree on the rays. The weight `D` is nonnegative,
+and a cluster with positions `b' < 0 ≤ b` has `c|b| ≤ D(Γ)` and `c|b'| ≤ D(Γ)`.
 
 In [WL] `D = a°` and `c = 2c^T_E`: the network of such a cluster, on the bent path or on a line,
 contains the sites of the traversals `b` and `b'`, at distance at least `max(|b|, |b'|)` from
@@ -146,41 +148,72 @@ structure CrossingCost (g : ClusterGas K ℤ E) (D : K → ℝ) (c : ℝ) : Prop
   le (Γ : K) {b b' : ℤ} : b ∈ g.positions Γ → b' ∈ g.positions Γ → b' < 0 → 0 ≤ b →
     c * b.natAbs ≤ D Γ ∧ c * b'.natAbs ≤ D Γ
 
-/-- **The excess of the bent path decays exponentially** ([WL] `lem:coefficients`(ii)): if the
-clusters of the bent path within the incoming ray `{b < 0}` are those of the incoming line, and
-those within the outgoing ray `{b ≥ 0}` those of the outgoing line, with the same weights
-(`lem:locality`(i)), and the three gases have the root bound `C` with weights `D`
+omit [NormedSpace ℝ E] in
+/-- Gases which agree on the incoming ray `{b < 0}` match at every `b < 0`, up to clusters of cost
+`c|b|`, if the clusters which cross the corner cost `c|b|` in both. -/
+lemma AgreeOn.nonempty_rootMatch_of_neg {g : ClusterGas K ℤ E} {g' : ClusterGas K₁ ℤ E}
+    {D : K → ℝ} {D' : K₁ → ℝ} {c : ℝ} (h : g.AgreeOn g' (Set.Iio 0)) (hc : g.CrossingCost D c)
+    (hc' : g'.CrossingCost D' c) {b : ℤ} (hb : b < 0) :
+    Nonempty (g.RootMatch g' b b D D' (c * b.natAbs) 0) := by
+  refine h.nonempty_rootMatch b (fun Γ hΓ hS => ?_) (fun Γ hΓ hS => ?_) <;>
+    obtain ⟨b', hb', hb'S⟩ := Set.not_subset.1 hS
+  · exact (hc.le Γ hb' hΓ hb (not_lt.1 hb'S)).2
+  · exact (hc'.le Γ hb' hΓ hb (not_lt.1 hb'S)).2
+
+omit [NormedSpace ℝ E] in
+/-- Gases which agree on the outgoing ray `{b ≥ 0}` match at every `b ≥ 0`, up to clusters of cost
+`c|b|`, if the clusters which cross the corner cost `c|b|` in both. -/
+lemma AgreeOn.nonempty_rootMatch_of_nonneg {g : ClusterGas K ℤ E} {g' : ClusterGas K₁ ℤ E}
+    {D : K → ℝ} {D' : K₁ → ℝ} {c : ℝ} (h : g.AgreeOn g' (Set.Ici 0)) (hc : g.CrossingCost D c)
+    (hc' : g'.CrossingCost D' c) {b : ℤ} (hb : 0 ≤ b) :
+    Nonempty (g.RootMatch g' b b D D' (c * b.natAbs) 0) := by
+  refine h.nonempty_rootMatch b (fun Γ hΓ hS => ?_) (fun Γ hΓ hS => ?_) <;>
+    obtain ⟨b', hb', hb'S⟩ := Set.not_subset.1 hS
+  · exact (hc.le Γ hΓ hb' (not_le.1 hb'S) hb).1
+  · exact (hc'.le Γ hΓ hb' (not_le.1 hb'S) hb).1
+
+/-- **The excess of the bent path decays exponentially, from matches at the roots** ([WL]
+`lem:coefficients`(ii)): let the bent path match the incoming line at every `b < 0` and the
+outgoing line at every `b ≥ 0`, with equal weights, up to clusters of cost at least `c|b|` (assumed
+here; expected from `lem:locality`(i) for the clusters whose network has diameter less than `|b|`,
+and from `eq:network-diameter` for the others). Under the root bound `C` with nonnegative costs in
+the three gases (`eq:root-bound`), `|a_{v,w}(b) - k_{v,w}(b)| ≤ 2C e^{-c|b|}`. -/
+theorem norm_cornerExcess_le_of_rootMatch [CompleteSpace E] {gB : ClusterGas K ℤ E}
+    {gIn : ClusterGas K₁ ℤ E} {gOut : ClusterGas K₂ ℤ E} {DB : K → ℝ} {D₁ : K₁ → ℝ}
+    {D₂ : K₂ → ℝ} {c C : ℝ} (h0B : 0 ≤ DB) (h0₁ : 0 ≤ D₁) (h0₂ : 0 ≤ D₂)
+    (hB : gB.RootBounded DB C) (h₁ : gIn.RootBounded D₁ C) (h₂ : gOut.RootBounded D₂ C)
+    (hIn : ∀ b < 0, Nonempty (gB.RootMatch gIn b b DB D₁ (c * b.natAbs) 0))
+    (hOut : ∀ b, 0 ≤ b → Nonempty (gB.RootMatch gOut b b DB D₂ (c * b.natAbs) 0)) (b : ℤ) :
+    ‖cornerExcess gB gIn gOut b‖ ≤ 2 * C * Real.exp (-c) ^ b.natAbs := by
+  have hfin : 0 + Real.exp (-(c * b.natAbs)) * (C + C) = 2 * C * Real.exp (-c) ^ b.natAbs := by
+    rw [← Real.exp_nat_mul]; ring_nf
+  rw [cornerExcess]
+  split_ifs with hb
+  · obtain ⟨m⟩ := hIn b hb
+    exact (m.norm_density_sub_le h0B h0₁ hB h₁).trans_eq hfin
+  · obtain ⟨m⟩ := hOut b (not_lt.1 hb)
+    exact (m.norm_density_sub_le h0B h0₂ hB h₂).trans_eq hfin
+
+/-- **The excess of the bent path decays exponentially, for gases which agree on the rays** ([WL]
+`lem:coefficients`(ii)): if the clusters of the bent path within the incoming ray `{b < 0}` are
+those of the incoming line, and those within the outgoing ray `{b ≥ 0}` those of the outgoing line,
+with the same weights, and the three gases have the root bound `C` with weights `D`
 (`eq:root-bound`) under which the clusters which cross the corner cost `c|b|`
-(`eq:network-diameter`), then `|a_{v,w}(b) - k_{v,w}(b)| ≤ 2C e^{-c|b|}`. -/
+(`eq:network-diameter`), then `|a_{v,w}(b) - k_{v,w}(b)| ≤ 2C e^{-c|b|}`.
+
+The agreement of all clusters within a ray is stronger than `lem:locality`(i), which concerns the
+clusters with a short network; `ClusterGas.norm_cornerExcess_le_of_rootMatch` asks only for
+those. -/
 theorem norm_cornerExcess_le [CompleteSpace E] {gB : ClusterGas K ℤ E}
     {gIn : ClusterGas K₁ ℤ E} {gOut : ClusterGas K₂ ℤ E} {DB : K → ℝ} {D₁ : K₁ → ℝ}
     {D₂ : K₂ → ℝ} {c C : ℝ} (hIn : gB.AgreeOn gIn (Set.Iio 0))
     (hOut : gB.AgreeOn gOut (Set.Ici 0)) (hB : gB.RootBounded DB C)
     (h₁ : gIn.RootBounded D₁ C) (h₂ : gOut.RootBounded D₂ C) (hcB : gB.CrossingCost DB c)
     (hc₁ : gIn.CrossingCost D₁ c) (hc₂ : gOut.CrossingCost D₂ c) (b : ℤ) :
-    ‖cornerExcess gB gIn gOut b‖ ≤ 2 * C * Real.exp (-c) ^ b.natAbs := by
-  have hexp : Real.exp (-(c * b.natAbs)) = Real.exp (-c) ^ b.natAbs := by
-    rw [← Real.exp_nat_mul]; ring_nf
-  have hfin : ∀ x y : ℝ, x ≤ C → y ≤ C →
-      Real.exp (-(c * b.natAbs)) * (x + y) ≤ 2 * C * Real.exp (-c) ^ b.natAbs := fun x y hx hy => by
-    rw [hexp, mul_comm, two_mul]
-    exact mul_le_mul_of_nonneg_right (add_le_add hx hy) (pow_nonneg (Real.exp_pos _).le _)
-  rw [cornerExcess]
-  split_ifs with hb
-  · refine (norm_density_sub_le_of_agreeOn hIn DB D₁ (fun Γ hbΓ hS => ?_) (fun Γ hbΓ hS => ?_)
-      (hB.summable_rootNorm hcB.nonneg b) (h₁.summable_rootNorm hc₁.nonneg b) (hB.summable b)
-      (h₁.summable b)).trans (hfin _ _ (hB.tsum_le b) (h₁.tsum_le b))
-    · obtain ⟨b', hb', hb'S⟩ := Set.not_subset.1 hS
-      exact (hcB.le Γ hb' hbΓ hb (not_lt.1 hb'S)).2
-    · obtain ⟨b', hb', hb'S⟩ := Set.not_subset.1 hS
-      exact (hc₁.le Γ hb' hbΓ hb (not_lt.1 hb'S)).2
-  · refine (norm_density_sub_le_of_agreeOn hOut DB D₂ (fun Γ hbΓ hS => ?_) (fun Γ hbΓ hS => ?_)
-      (hB.summable_rootNorm hcB.nonneg b) (h₂.summable_rootNorm hc₂.nonneg b) (hB.summable b)
-      (h₂.summable b)).trans (hfin _ _ (hB.tsum_le b) (h₂.tsum_le b))
-    · obtain ⟨b', hb', hb'S⟩ := Set.not_subset.1 hS
-      exact (hcB.le Γ hbΓ hb' (not_le.1 hb'S) (not_lt.1 hb)).1
-    · obtain ⟨b', hb', hb'S⟩ := Set.not_subset.1 hS
-      exact (hc₂.le Γ hbΓ hb' (not_le.1 hb'S) (not_lt.1 hb)).1
+    ‖cornerExcess gB gIn gOut b‖ ≤ 2 * C * Real.exp (-c) ^ b.natAbs :=
+  norm_cornerExcess_le_of_rootMatch hcB.nonneg hc₁.nonneg hc₂.nonneg hB h₁ h₂
+    (fun _ hb => hIn.nonempty_rootMatch_of_neg hcB hc₁ hb)
+    (fun _ hb => hOut.nonempty_rootMatch_of_nonneg hcB hc₂ hb) b
 
 end ClusterGas
 

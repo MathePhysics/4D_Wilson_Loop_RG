@@ -97,6 +97,7 @@ namespace CoreLean.WilsonLoop
 consecutive bonds of a loop).  An arc of length `len < P` is determined by its positions; an arc
 of the full length `P` carries its start as extra data (the position from which the insertion on
 a whole loop is read). -/
+@[ext]
 structure CyclicArc (P : ℕ) where
   /-- The first position. -/
   start : Fin P

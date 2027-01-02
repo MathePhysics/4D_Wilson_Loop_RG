@@ -229,6 +229,12 @@ def HasSignedNumbers (i₀ : ϱ.Index) : Prop :=
     (ϱ.tildeConst c.hG i - ϱ.tildeConst c.hG i₀).re =
       (ϱ.term i).signedNumbersSum c g op γr
 
+/-- The initial density has the numbers form (Core `lem:numbers-form`, the start of the induction):
+it has one term, and there are no pairs of an order and a cube. -/
+theorem hasNumbersForm_initial (g₀ : ℕ → ℝ) :
+    (initial (C := C) (G := G) g₀).HasNumbersForm c g op γr :=
+  ⟨_, fun i ↦ by rw [Finset.univ_eq_empty, Finset.sum_empty, add_zero, Subsingleton.elim i default]⟩
+
 variable {ϱ c g op γr}
 
 /-- Core `lem:numbers-form` with the actual numbers gives the filtered identity used in

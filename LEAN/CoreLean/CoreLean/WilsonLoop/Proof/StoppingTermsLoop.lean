@@ -168,10 +168,14 @@ def Matching.replaceLoop (M : A.Matching B) : (A.replaceLoop RA).Matching (B.rep
   Z_one_eq_empty' := M.Z_one_eq_empty
 
 variable {A B} in
+/-- Replacing the loops preserves the matching map of [WL] `lem:matched-decomposition`.
+Deliberately omitted from `@[simp]` because `expansion_replaceLoop` rewrites the index types
+first, so this lemma fails `simpNF`. -/
 theorem Matching.coe_replaceLoop (M : A.Matching B) : ⇑(M.replaceLoop RA RB) = ⇑M :=
   rfl
 
 variable {A B} in
+/-- Replacing the loops preserves coverage at each depth in [WL] `lem:matched-decomposition`. -/
 @[simp]
 theorem Matching.covers_replaceLoop_iff (M : A.Matching B) {e : ℕ} :
     (M.replaceLoop RA RB).Covers e ↔ M.Covers e :=

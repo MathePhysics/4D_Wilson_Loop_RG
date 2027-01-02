@@ -211,6 +211,11 @@ namespace StepWorld
 
 variable {C : CubeSystem} {Φ : StepFrame C G}
 
+/-- The gauge group of a step world is connected ([WL] `sec:lattice-theory`),
+in the form used by the first and second families in `lem:infinite-volume`. -/
+theorem connectedSpace (𝒲 : StepWorld Φ) : ConnectedSpace G.carrier :=
+  isConnected_iff_connectedSpace.1 𝒲.connected
+
 /-- The blocking factor of a frame with a `StepWorld` is at least `49` (Core `lem:activity-sum`). -/
 theorem fortyNine_le_L (𝒲 : StepWorld Φ) : 49 ≤ C.L := 𝒲.L_eq ▸ 𝒲.L49
 

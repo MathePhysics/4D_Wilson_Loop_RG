@@ -25,6 +25,9 @@ and reads `cor:dressed-every-step` on it.
 * `ZeroCouplingSetting.WLConstruction.isFlow_levelChainRunSetting`,
   `ZeroCouplingSetting.WLConstruction.isLevel_levelChainRunSetting`: the run is along a flow, and
   `q` is a level of its torus for `m_T + q ≥ 1`.
+* `ZeroCouplingSetting.WLConstruction.hasDataOnTori_levelChainRunSetting`: the run of every target
+  of a construction with the densities of the Core and the fixed numbers has the data on all the
+  tori which the recovery of the step factors reads, the premise of the statements along a run.
 * `ZeroCouplingSetting.WLConstruction.exists_isEnsembleDressedAt_levelChainRunSetting`: **[WL]
   `cor:dressed-every-step` for the construction**: for the constants `C`, `M_c`, `O` and `Hc` chosen
   before `γ`, for all small `γ`, on the run of every target of a construction with the constants
@@ -81,6 +84,7 @@ def levelChainRunSetting (K q mT k : ℕ) (hk : k + w.rg.stoppingIndex gbar q �
   hasPreCouplingNumbers := w.hasPreCouplingNumbers _
   hasRegularHistories := w.isWLConstruction.isWLRun.hasRegularHistories _
   isOperationNumbers := isOperationNumbers_levelTubeSetting hk hmq
+  isStageRoomNumbers := w.isWLConstruction.isWLRun.isStageRoomNumbers _
   hasPlaquetteHistories := w.hasPlaquetteHistories _
 
 variable {w hg hle} {K q mT k : ℕ} {hk : k + w.rg.stoppingIndex gbar q ≤ K} {hmq : 1 ≤ mT + q}
@@ -125,23 +129,56 @@ theorem levelChainRunSetting_k_le_sub_stoppingIndex :
   change k ≤ K - w.rg.stoppingIndex gbar q
   omega
 
-/-- [WL] `thm:densities` and `eq:beta-definition` for the actual history of the level run. -/
+/-- [WL] `thm:densities` and `eq:beta-definition` for the actual history of the level run: its
+Core run is that of `HasDensities`, with the same numbers `F`. -/
 theorem HasDensities.hasStepDensities
     {T : TermConstants} {w : P.WLConstruction T} {K : DensityConstructionConstants}
-    (h : w.HasDensities K) {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ w.rg.constants.γ₀)
+    {F : CoreRunNumbers G L} (h : w.HasDensities K F) {gbar : ℝ} (hg : 0 < gbar)
+    (hle : gbar ≤ w.rg.constants.γ₀)
     {k' q mT k : ℕ} (hk : k + w.rg.stoppingIndex gbar q ≤ k') (hmq : 1 ≤ mT + q) :
-    (w.levelChainRunSetting hg hle k' q mT k hk hmq).HasStepDensities K := by
-  obtain ⟨S, D, hd⟩ := h.exists_isHistoryDensities_levelTubeSetting hg hle hk hmq
-  exact ⟨fun s ↦ h.isConstructionConstants s.1, S, D, w.βc k' gbar, rfl, hd⟩
+    (w.levelChainRunSetting hg hle k' q mT k hk hmq).HasStepDensities K F := by
+  obtain ⟨R, hR⟩ := h.exists_isCoreRun_levelTubeSetting hg hle hk hmq
+  exact ⟨fun s ↦ h.isConstructionConstants s.1, w.βc k' gbar, R, rfl, hR⟩
 
-/-- The level run of a construction with the numbers `K_m`, `a_⋆` has these numbers
-([WL] `app:constants`). -/
+/-- The level run of a construction with the numbers `K_m`, `a_⋆`, `s`, `M₀` has these
+numbers ([WL] `app:constants`). -/
 theorem HasFixedNumbers.runData_levelChainRunSetting {T : TermConstants} {w : P.WLConstruction T}
-    {p : FixedNumbers} (h : w.HasFixedNumbers p) {gbar : ℝ} (hg : 0 < gbar)
+    {p : FixedNumbers G L} (h : w.HasFixedNumbers p) {gbar : ℝ} (hg : 0 < gbar)
     (hle : gbar ≤ w.rg.constants.γ₀) {k' q mT k : ℕ} (hk : k + w.rg.stoppingIndex gbar q ≤ k')
     (hmq : 1 ≤ mT + q) :
     (w.levelChainRunSetting hg hle k' q mT k hk hmq).runData.HasFixedNumbers p :=
   h _
+
+/-- **A construction has the data on all the tori of the run of every target** ([WL]
+`def:construction`, `thm:densities`, `lem:infinite-volume`): if it has the densities of the Core at
+the constants `K` and the numbers `p.core` (`HasDensities`) and the fixed numbers `p`
+(`HasFixedNumbers`), then the run of the target `(K', ḡ)` at a level `q` has `HasDataOnTori`. The
+run data of a construction are one family on all tube settings, and the history of the running
+couplings is a history of the tube up to every order `≤ K'`. -/
+theorem hasDataOnTori_levelChainRunSetting {K : DensityConstructionConstants}
+    {p : FixedNumbers G L} (hd : w.HasDensities K p.core) (hp : w.HasFixedNumbers p) {gbar : ℝ}
+    (hg : 0 < gbar) (hle : gbar ≤ w.rg.constants.γ₀) {K' q mT k : ℕ}
+    (hk : k + w.rg.stoppingIndex gbar q ≤ K') (hmq : 1 ≤ mT + q) :
+    (w.levelChainRunSetting hg hle K' q mT k hk hmq).HasDataOnTori K p := by
+  rintro ⟨tS, KS, kS, mS, hkS, hmS, hfits⟩ ⟨ht, hKS⟩ - hA
+  obtain rfl : tS = ConstructionConstants.tube hg (w.le_γ₀ hle) := ht
+  obtain rfl : KS = K' := hKS
+  set S : w.PC.TubeSetting := ⟨_, KS, kS, mS, hkS, hmS, hfits⟩
+  have hx : S.tube.IsHistory S.K S.k (w.rg.invSq KS gbar) :=
+    (w.isWLConstruction.isHistory gbar hg (w.le_γ₀ hle) KS).mono hkS
+  have hW := w.isWLConstruction.isWLRun
+  obtain ⟨R, hR⟩ := hd.exists_isCoreRun gbar hg (w.le_γ₀ hle) S rfl hA _ hx
+  exact {
+    isStepNumbers := hW.isStepNumbers S _ hx
+    hasPreCouplingNumbers := w.hasPreCouplingNumbers S
+    hasRegularHistories := hW.hasRegularHistories S
+    isOperationNumbers := hW.isOperationNumbers S hA
+    isStageRoomNumbers := hW.isStageRoomNumbers S
+    hasPlaquetteHistories := w.hasPlaquetteHistories S
+    hasFixedNumbers := hp S
+    hasFreshWidths := hW.width_eq S
+    isConstructionConstants := hd.isConstructionConstants S
+    exists_isHistoryCoreRun := ⟨w.βc KS gbar, R, rfl, hR⟩ }
 
 /-- Dressed ensembles on levels of every construction supplying the specified densities and numbers
 ([WL] `cor:dressed-every-step`). The bounds at the stopping step use the general form for any
@@ -151,7 +188,7 @@ def DressedAtLevelsFor (P : ZeroCouplingSetting G L)
     (C : PreCouplingConstants L)
     (eMc : ℕ) (O : OldTestsConstants)
     (Hc : HistoryPlaquetteConstants) (Λstar : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop) : Prop :=
     ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
       MonotoneOn c (Set.Ici 0) ∧
       ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (T : TermConstants)
@@ -164,8 +201,8 @@ def DressedAtLevelsFor (P : ZeroCouplingSetting G L)
           S.HasPlaquetteHistories (𝔇.runData S) Hc) {gbar : ℝ} (hg : 0 < gbar)
         (hle : gbar ≤ rg.constants.γ₀) (K q mT k : ℕ) (hk : k + rg.stoppingIndex gbar q ≤ K)
         (hmq : 1 ≤ mT + q),
-      (∀ B, J B → (⟨_, βc, 𝔇, rg, h, γs', hγs', eMc, O, hO, Hc, hHc⟩ :
-        P.WLConstruction T).HasDensities B) →
+      (∀ B, J B → ∀ p, I p → (⟨_, βc, 𝔇, rg, h, γs', hγs', eMc, O, hO, Hc, hHc⟩ :
+        P.WLConstruction T).HasDensities B p.core) →
       (∀ p, I p → (⟨_, βc, 𝔇, rg, h, γs', hγs', eMc, O, hO, Hc, hHc⟩ :
         P.WLConstruction T).HasFixedNumbers p) →
       let Z := (⟨_, βc, 𝔇, rg, h, γs', hγs', eMc, O, hO, Hc, hHc⟩ :
@@ -184,7 +221,7 @@ theorem exists_isEnsembleDressedAt_levelChainRunSetting_of_step
     (C : PreCouplingConstants L)
     (eMc : ℕ) (O : OldTestsConstants)
     (Hc : HistoryPlaquetteConstants) (Λstar : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop)
     (hs : NewLoopFor C P eMc O Hc Λstar J I) :
     DressedAtLevelsFor P C eMc O Hc Λstar J I := by
   obtain ⟨γs, c, hmono, hc⟩ :=
@@ -193,8 +230,8 @@ theorem exists_isEnsembleDressedAt_levelChainRunSetting_of_step
   filter_upwards [hc] with γ hc hγ T βc 𝔇 rg h γs' hγs' hO hHc gbar hg hle K q mT k hk hmq
   intro hd hI Z E hE hγq hloop hκ hG n hn
   let w : P.WLConstruction T := ⟨_, βc, 𝔇, rg, h, γs', hγs', eMc, O, hO, Hc, hHc⟩
-  exact hc hγ rg Z (fun B hB ↦ (hd B hB).hasStepDensities hg hle hk hmq)
-    (fun p hp ↦ (hI p hp).runData_levelChainRunSetting hg hle hk hmq) q E
+  exact hc hγ rg Z
+    (fun B hB p hp ↦ hasDataOnTori_levelChainRunSetting (hd B hB p hp) (hI p hp) hg hle hk hmq) q E
     ⟨isFlow_levelChainRunSetting, isLevel_levelChainRunSetting,
     stoppingIndex_levelChainRunSetting (w := w) (hg := hg) (hle := hle) (hk := hk) (hmq := hmq),
     levelChainRunSetting_k_le_sub_stoppingIndex, hE, hγq, hloop⟩ hκ hG n hn

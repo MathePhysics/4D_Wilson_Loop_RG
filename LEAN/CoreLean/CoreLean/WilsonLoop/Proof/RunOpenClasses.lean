@@ -28,7 +28,8 @@ The gauge fields are kept in the inclusions. The cell identity asks for pairs ov
 `1`, which an inclusion of the pairs alone does not give.
 
 The pairs of Core `def:derived-terms` are those of `derivedOver`, which asks for a join to a real
-pair. The proofs use only `HasClass.derivedOver_subset`.
+pair: the join is part of the formation of the pairs of the constructions (Core `lem:real-point`;
+MathePhysics/4D_Wilson_Loop_RG#114). The proofs use only `HasClass.derivedOver_subset`.
 
 ## References
 

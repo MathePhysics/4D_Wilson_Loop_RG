@@ -2,6 +2,12 @@ module
 
 public import CoreLean.WilsonLoop.Core.BaseSmooth
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupNetwork
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlowData
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollectedCoeff
+import CoreLean.WilsonLoop.Proof.HistoryCoreRun
+import CoreLean.WilsonLoop.Proof.HistoryStepWorlds
+import CoreLean.WilsonLoop.Proof.RelicDensityOpen
 public import CoreLean.WilsonLoop.Proof.StoppingAttachments
 
 /-!
@@ -21,7 +27,8 @@ densities, `CoreLean.WilsonLoop.exists_isWLConstruction_hasDensities_of_window`
 The results on the chain at a pair and on the components are in a second list,
 `CoreLean.WilsonLoop.componentAttachments` (`Proof/ComponentAttachments.lean`), which this one
 cites.  It also cites the proved results of [WL] at the stopping step which the current route
-does not use, `CoreLean.WilsonLoop.stoppingAttachments` (`Proof/StoppingAttachments.lean`).
+does not use, `CoreLean.WilsonLoop.stoppingAttachments` (`Proof/StoppingAttachments.lean`),
+and the network diameter estimate for the corner coefficient in [WL] `lem:coefficients`(ii).
 
 A result leaves the list when a cited result or a stated step uses it.  The theorem itself says
 nothing.
@@ -34,6 +41,19 @@ namespace CoreLean.WilsonLoop
 /-- **Bookkeeping**: the proof cites the results built for the RG induction which no stated step
 uses yet.  See the module docstring. -/
 theorem coreAttachments : True := by
+  -- [WL] `thm:densities`: select a Core run for the history, and compare the joint laws
+  -- of its measures with those of the concrete run, starting at the bare density.
+  have _ := @ZeroCouplingSetting.WLConstruction.IsCoreRun
+  have _ := @ParameterConstants.TubeSetting.isHistoryCoreRun_ofRun
+  -- Its clause on the spaces of pairs (Core `def:pair-space`) holds for the frames of a history.
+  have _ := @ParameterConstants.TubeSetting.IsHistoryFrames.seqAgree
+  have _ := @ParameterConstants.TubeSetting.IsMatchedRun.hasJointLaws
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.hasJointLaws_of_k_eq_zero
+  have _ := @ParameterConstants.TubeSetting.IsHistoryCoreRun.isDensity
+  have _ := @ParameterConstants.TubeSetting.IsHistoryCoreRun.hasHistory
+  have _ := @ParameterConstants.TubeSetting.IsHistoryCoreRun.coeff_eq
+  have _ := @ParameterConstants.TubeSetting.IsHistoryCoreRun.density_β_succ
+  have _ := @ParameterConstants.TubeSetting.IsHistoryCoreRun.op_eq
   have _ := @IsBaseRep.isSmoothPair_cellBox -- lem:base-smooth for prop:lower-scale-chain
   -- iterating the step needs the terms of `𝐑 F T ϱ` carried by their history sets (`StepTermHyp`),
   -- from those of `T ϱ` and the tests of `lem:box-tests` which the step leaves in them
@@ -55,6 +75,7 @@ theorem coreAttachments : True := by
   -- and the proofs of the estimates use the identities: the coupling flow, the flow from the bare
   -- coupling, the recovery.
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
+  have _ := ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop_inputs_flow_data
   have _ := @RGConstruction.IsWLConstruction.couplingFlow
   have _ := @RGConstruction.IsWLConstruction.exists_eq_rgConstruction
   have _ := @RGConstruction.IsWLConstruction.invSq_zero_mem_flowSolutions
@@ -77,8 +98,9 @@ theorem coreAttachments : True := by
   -- the layer condition is the one the constants of the densities need of a setting
   have _ := @ZeroCouplingSetting.LayerCondition.exists_eMc
   -- the step factors are the recovered ones on every loop of the ensembles of thm:main: these
-  -- loops are loops of the chain (def:stopping-index, lem:tube-cubes(ii))
-  have _ := @RGConstruction.IsWLConstruction.isChainLoopAt
+  -- loops are loops of the chain at a level (def:loop-ensemble, def:stopping-index,
+  -- lem:tube-cubes(ii))
+  have _ := @RGConstruction.IsWLConstruction.isLevelChainLoopAt
   -- the coefficient `β^c` of the second family (ledger #2114): [WL] `eq:beta-definition` defines it
   -- as the limit of `β(𝐄^{(k+1)}_{c,m})` (`RegularFamily.torusMoment`) of the second family of the
   -- step (`CubeSystem.secondFamily`, Core `eq:collected-step`), whose collected part is the
@@ -94,6 +116,7 @@ theorem coreAttachments : True := by
   have _ := @RegularFamily.norm_torusMoment_le.{0}
   have _ := @TermConstants.HasPolarisationDecay.hasKernelDecay.{0}
   have _ := @TermConstants.HasPolarisationDecay.norm_torusMoment_le.{0}
+  have _ := @ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop_inputs_collected_coeff
   have _ := @RegularFamily.minimalCoeff_eq_torusMoment_torusBackground
   -- the sets `𝔓` at which those constants are asked are formed from the pairs of the
   -- constructions of Core `def:evaluation-pairs`, which satisfy its explicit conditions (E1)–(E4)
@@ -593,6 +616,13 @@ theorem coreAttachments : True := by
   have _ := componentAttachments
   -- the results of [WL] at the stopping step off the current route
   have _ := stoppingAttachments
+  -- lem:r-term: the density of a relic region is positive near a field on the slice; for the rests
+  -- at which every stage holds with room (`TubeSetting.exists_isStageChainRoom_historyDensity`)
+  have _ :=
+    @ParameterConstants.TubeSetting.IsTestedOperationNumbers.exists_isOpen_relicDensity_ne_zero
+  -- [WL] `eq:network-diameter` for the costs in `TorusGasSequence.nonempty_rootMatch_limitGas`
+  have _ :=
+    @ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop_inputs_step_group_network
   trivial
 
 end CoreLean.WilsonLoop

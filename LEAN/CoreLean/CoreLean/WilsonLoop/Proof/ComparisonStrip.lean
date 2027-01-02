@@ -112,13 +112,11 @@ theorem eventually_log_mul_intervalLength_rpow_le {u : ℝ}
   have hq : S.α * (-u) < 1 - S.aStar := by linarith
   filter_upwards [S.eventually_log_mul_rpow_le_comparisonRate hq (|B| * 16 ^ u) p,
     S.tendsto_intervalLength.eventually_ge_atTop 1, eventually_gt_atTop 0] with K hw hH hK
-  have hfloor : (K : ℝ) ^ S.α / 16 ≤ S.intervalLength K := by
-    have hH' : (1 : ℝ) ≤ S.intervalLength K := by exact_mod_cast hH
-    linarith [S.lt_intervalLength_add_one K]
   have hpower : (S.intervalLength K : ℝ) ^ (-u) ≤ 16 ^ u * (K : ℝ) ^ (S.α * (-u)) := by
     calc
       _ ≤ ((K : ℝ) ^ S.α / 16) ^ (-u) :=
-        Real.rpow_le_rpow_of_nonpos (by positivity) hfloor (neg_nonpos.mpr hu₀.le)
+        Real.rpow_le_rpow_of_nonpos (by positivity) (S.rpow_div_le_intervalLength hH)
+          (neg_nonpos.mpr hu₀.le)
       _ = _ := by
         rw [Real.div_rpow (by positivity) (by norm_num), ← Real.rpow_mul K.cast_nonneg,
           div_eq_mul_inv, ← Real.rpow_neg (by norm_num), neg_neg, mul_comm]

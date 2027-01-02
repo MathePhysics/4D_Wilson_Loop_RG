@@ -218,9 +218,7 @@ theorem IsSmallArgumentAt.norm_gradientValue_add_transposes_le
       (E.liftTranspose Yc σ s Φ (fderiv ℂ (E.linearise Yc σ s Φ) A')
           (CoreLean.N0 (aC T) hG Φ.U (E.unshift Yc σ s Φ A') +
             hessOp (aC T) hG Φ.U (E.unshift Yc σ s Φ A')) μ x +
-        E.liftTranspose Yc σ s Φ (fderiv ℂ (fun X ↦ E.linearise Yc σ s Φ X -
-          retainedTripleSetQuadratic (S := T) (ZSigma E.hD m n Yc σ) Φ.U
-            (retainedLieProjection hG X).val (retainedLieProjection hG X).val) A') Φ.J μ x)‖ ≤
+        E.liftTranspose Yc σ s Φ (fderiv ℂ (E.lineariseCubic Yc σ s Φ) A') Φ.J μ x)‖ ≤
       (54 * √N + 3 * √N ^ 3) * e := by
   classical
   have he := h.nonneg

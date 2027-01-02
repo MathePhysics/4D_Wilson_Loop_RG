@@ -44,7 +44,9 @@ and the plaquettes of the backgrounds in the layers are at most `K_b ε̄_j` (Co
   needed: for `E = 0` the action of `φ_j` outside `(Λ_j^{∼-1})^∼` is not paid.
 * **The shared data.**  The families and the coefficients `β_j` are those of the shared data `D`
   with which the densities of the history are densities
-  (`ParameterConstants.TubeSetting.IsHistoryDensities`), and not those which the terms carry.
+  (`ParameterConstants.TubeSetting.IsHistoryDensities`), and not those which the terms carry.  For a
+  Core run use `exists_eventually_hasRegularValues_and_firstRegularCost_of_isHistoryCoreRun`
+  (`Proof/CoreRunRegularValues.lean`).
 
 ## References
 

@@ -62,6 +62,8 @@ estimates of a construction of [WL] with the labelled terms of its run
 * `StoppingTerms.le_norm_value_trivialTerm`: **[WL] `eq:trivial-term-from-below`**.
 * `StoppingTerms.norm_le`: **[WL] `thm:uniform-bound`** for the terms, and
   `StoppingTerms.eq_numerator_div`: `W = N / Z` (`sec:large-field-comparison`).
+* `StoppingTerms.termNumerator_eq_integral` expresses each numerator as the integral of the
+  normalised dressed loop, including terms of zero mass ([WL] `eq:numerator-terms`).
 * `StoppingTerms.NumeratorBoundWith.summable_norm_termNumerator` gives absolute summability
   of the numerators from the integrated bound and [WL] `prop:large-field-weight` for `C_w ≤ B_h`.
 
@@ -559,6 +561,15 @@ variable (T)
 
 /-- The numerator `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of a term. -/
 abbrev termNumerator (ℓ : T.expansion.Index) : ℂ := (T.mass ℓ : ℂ) * T.value ℓ
+
+/-- Each numerator in [WL] `thm:stopping-identity` is the integral of the normalised
+dressed loop against its own term measure (`eq:term-integral`, `eq:term-expectation`).
+Both sides vanish for a term of mass zero, as in `eq:numerator-terms`. -/
+theorem termNumerator_eq_integral {n : ℕ} (T : StoppingTerms W L n) (k : T.expansion.Index) :
+    T.termNumerator k = ∫ x, T.dressedLoop k x ∂(T.expansion.term k).weighted := by
+  simpa only [termNumerator, mass, value, Complex.real_smul] using
+    (T.expansion.term k).mass_toReal_smul_expect
+      (T.expansion.mass_ne_top T.totalMass_ne_top k) (T.dressedLoop k)
 
 /-- **The bound of the integrated numerators**: `|Z_ℓ ⟨Ŵ_ℓ⟩_ℓ| ≤ Z_ℓ e^B ∏_X e^{C_w P(X)}` for every
 term, with `C_w ≥ 0`.  The pointwise bound [WL] `eq:term-bound` implies it.  Together with

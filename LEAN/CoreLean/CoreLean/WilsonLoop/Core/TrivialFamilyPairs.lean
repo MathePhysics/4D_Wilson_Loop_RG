@@ -9,9 +9,10 @@ public import CoreLean.WilsonLoop.Core.TrivialPairMembership
 
 Supplement, the paragraph after `lem:free-field-pairs`: by `lem:free-field-pairs` with the trivial
 pair as `(𝐔₀, 𝐉₀)`, the pairs `q_ϑ` and the pull-backs `P(q_ϑ, 𝔰_ϑ)` of a family over the trivial
-gauge field with the fixed radii are pairs of the sets `𝔓_j(X)` of their runs, here in the
-pointwise reading `deepRepOver` (whose bridge to the source's set is open, pending
-MathePhysics/4D_Wilson_Loop_RG#114).
+gauge field with the fixed radii are pairs of the sets `𝔓_j(X)` of their runs. Here the
+membership is in the pointwise class `deepRepOver`, which contains `𝔓_j(X)` (`derivedOver`, the
+set of Core `def:derived-terms` in the maintainers' reading, MathePhysics/4D_Wilson_Loop_RG#114)
+and is weaker than the Supplement's statement.
 
 ## Main statements
 
@@ -22,8 +23,8 @@ MathePhysics/4D_Wilson_Loop_RG#114).
   `P(q_ϑ, 𝔰_ϑ)` is a pair of run A in `deepRepOver`, over the trivial root of run A, at the index
   `j` of run A.
 
-The joined point `q_i` (Lean's class `derivedOver`) is `IsTrivialFamily.point_mem_derivedOver`, in
-`Core/TrivialFamilyJoin.lean`.
+The membership of the point `q_i` in `𝔓_j(X)` (`derivedOver`) is
+`IsTrivialFamily.point_mem_derivedOver`, in `Core/TrivialFamilyJoin.lean`.
 
 ## Implementation notes
 

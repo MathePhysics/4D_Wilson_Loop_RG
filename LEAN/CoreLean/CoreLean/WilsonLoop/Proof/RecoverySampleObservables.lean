@@ -36,26 +36,6 @@ namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 
 variable {N L : ℕ} {G : GaugeGroup N} {PC : ParameterConstants L}
 
-/-- A family of loops `F n`, one on each lattice whose size satisfies `P`: if the loop `C` of the
-order `i`, read on the lattice `L^{i-j}` times finer, is the member of the family there, then the
-member on the lattice of the order `j` has the observable of `C`. -/
-private theorem loopObservable_of_refine_eq (S : PC.TubeSetting) (π : Irrep G) {i j : ℕ}
-    (hi : i ≤ S.mT + S.k) (hj : j ≤ i) {P : ℕ → Prop} (F : ∀ n, P n → Loop n)
-    (C : Loop (S.cubeSystem.cellNum i)) (hP : P (L ^ (i - j) * S.cubeSystem.cellNum i))
-    (hF : C.refine (L ^ (i - j)) (pow_pos S.cubeSystem.L_pos _) = F _ hP) :
-    ∃ h' : P (S.cubeSystem.cellNum j),
-      S.loopObservable π (hj.trans hi) (F _ h') =
-        S.ensembleObservable hi (Ensemble.singleLoop C π) := by
-  have : NeZero L := ⟨S.cubeSystem.L_pos.ne'⟩
-  have e : L ^ (i - j) * S.cubeSystem.cellNum i = S.cubeSystem.cellNum j := by
-    rw [S.cellNum_eq_cellNum_mul_pow hj hi, mul_comm]
-  have cast_eq {n : ℕ} (e : L ^ (i - j) * S.cubeSystem.cellNum i = n) (h' : P n) :
-      (F _ hP).cast e = F n h' := by
-    subst e
-    rw [Loop.cast_rfl]
-  have h' : P (S.cubeSystem.cellNum j) := e ▸ hP
-  exact ⟨h', by rw [← cast_eq e h', ← hF, S.loopObservable_refine π hi hj C e]⟩
-
 /-- **The axis circuit of the order `j ≤ i` has the observable of the axis circuit of the order
 `i`** ([WL] `eq:ensemble-observable` for one loop, read on the two lattices as in
 `eq:lengths-at-step`).  These are the straight winding loops of [WL] `eq:recover-step`; the lattice
@@ -64,8 +44,12 @@ theorem loopObservable_axis (S : PC.TubeSetting) (π : Irrep G) (μ : Fin 4) {i 
     (hi : i ≤ S.mT + S.k) (hj : j ≤ i) (h : 3 ≤ S.cubeSystem.cellNum i) :
     ∃ h' : 3 ≤ S.cubeSystem.cellNum j,
       S.loopObservable π (hj.trans hi) (Loop.axis μ _ h') =
-        S.ensembleObservable hi (Ensemble.singleLoop (Loop.axis μ _ h) π) :=
-  S.loopObservable_of_refine_eq π hi hj (Loop.axis μ) _ _ (Loop.refine_axis μ h _)
+        S.ensembleObservable hi (Ensemble.singleLoop (Loop.axis μ _ h) π) := by
+  have : NeZero L := ⟨S.cubeSystem.L_pos.ne'⟩
+  have e := (S.cellNum_eq_cellNum_mul_pow hj hi).trans (mul_comm ..)
+  have hobs := S.loopObservable_refine π hi hj (Loop.axis μ _ h) e.symm
+  rw [Loop.refine_axis, Loop.cast_axis] at hobs
+  exact ⟨_, hobs⟩
 
 /-- **The square of side `L^{i-j} s` of the order `j ≤ i` has the observable of the square of side
 `s` of the order `i`** ([WL] `eq:ensemble-observable` for one loop, `eq:lengths-at-step`).  In
@@ -77,9 +61,10 @@ theorem loopObservable_square (S : PC.TubeSetting) (π : Irrep G) (μ ν : Fin 4
     ∃ (hp : 0 < L ^ (i - j) * s) (ht : L ^ (i - j) * s < S.cubeSystem.cellNum j),
       S.loopObservable π (hj.trans hi) (Loop.square μ ν h _ hp ht) =
         S.ensembleObservable hi (Ensemble.singleLoop (Loop.square μ ν h s hs hsn) π) := by
-  have hr : 0 < L ^ (i - j) := pow_pos S.cubeSystem.L_pos _
-  exact ⟨Nat.mul_pos hr hs, S.loopObservable_of_refine_eq π hi hj
-    (fun _ ht ↦ Loop.square μ ν h _ (Nat.mul_pos hr hs) ht) _ _
-    (Loop.refine_square μ ν h hs hsn hr)⟩
+  have : NeZero L := ⟨S.cubeSystem.L_pos.ne'⟩
+  have e := (S.cellNum_eq_cellNum_mul_pow hj hi).trans (mul_comm ..)
+  have hobs := S.loopObservable_refine π hi hj (Loop.square μ ν h s hs hsn) e.symm
+  rw [Loop.refine_square, Loop.cast_square] at hobs
+  exact ⟨_, _, hobs⟩
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

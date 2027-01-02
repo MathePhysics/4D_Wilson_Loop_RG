@@ -98,6 +98,23 @@ theorem dist_fine_ef_ef_cast (x : Site Fine) (y : Site Coarse) :
       Blocks.dinf x (up (hS A) A.mT (A.k + 1) 0 y) * a0 sh.fine := by
   rw [sh.dist_fine_ef_ef, fineBase_cast]
 
+/-- A box of radius `jL/m` in fine steps has radius at most `j a₀/m` on the torus
+(Supplement `def:two-run-step`, for `m > 0`). Clearing denominators also handles half cells. -/
+theorem mul_dist_fine_ef_le_of_mul_dinf_up_le {m j : ℕ} {y : Site Coarse} {z : Site Fine}
+    (hz : m * Blocks.dinf z (up (hS A) A.mT (A.k + 1) 0 y) ≤ j * (2 * hS A + 1)) :
+    m * dist (sh.fine.ef z) (A.ef (y.cast toA)) ≤ j * a0 A := by
+  rw [sh.dist_fine_ef_ef_cast, sh.a0_eq_mul_a0_fine, ← mul_assoc, ← mul_assoc]
+  rw [← L_eq A] at hz
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast hz) (a0_pos sh.fine).le
+
+/-- In Supplement `def:two-run-step`, a box of radius `jL` fine steps about a site of run A
+has radius at most `j a₀` in the torus. This holds for any local shift. -/
+theorem dist_fine_ef_le_of_dinf_up_le {j : ℕ} {y : Site Coarse} {z : Site Fine}
+    (hz : Blocks.dinf z (up (hS A) A.mT (A.k + 1) 0 y) ≤ j * (2 * hS A + 1)) :
+    dist (sh.fine.ef z) (A.ef (y.cast toA)) ≤ j * a0 A := by
+  simpa only [Nat.cast_one, one_mul] using
+    sh.mul_dist_fine_ef_le_of_mul_dinf_up_le (m := 1) ((one_mul _).trans_le hz)
+
 /-- A site of run B within `5L^{n+1}` steps from a site of `Y_A` lies in `Y_B`. -/
 theorem ef_mem_of_dinf_up_le (hY : ∀ x ∈ YA, ∀ z, dist z x ≤ 5 * sp A.L A.k n → z ∈ YB)
     {y : Site Coarse} (hy : A.ef (y.cast toA) ∈ YA) {x : Site Fine}

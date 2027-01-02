@@ -73,8 +73,9 @@ whose word ratios factorise with them (`FlowData.hasRecoveredStepFactorsAt_rgCon
 * `LoopFunctional.IsFlatFactorisation.isFlatOnGrid`: the factorisation on the squares of all sides
   gives that on the sampled squares; the recovery from it is
   `LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq`.
-* `FlowData.hasRecoveredStepFactorsAt_rgConstructionOfSteps`: the step coefficients are recovered
-  from words which factorise with them.
+* `FlowData.hasRecoveredStepFactorsAt_of_isFlatOnGrid` recovers the step factors from sampled
+  squares, circuits and dilations. `FlowData.hasRecoveredStepFactorsAt_rgConstructionOfSteps`
+  is the special case of factorisation on squares of all sides.
 * `LoopFunctional.isFlatFactorisation_flat`, `LoopFunctional.isFlatOnDilations_flat`: the
   predicates are not vacuous.
 
@@ -246,6 +247,19 @@ theorem flatExponent_refine (a : Fin 4 × Bool → ℂ) (ζ : Fin 4 × Bool → 
       r * (C.orients.map a).sum + (C.corners.map fun c ↦ ζ c.1 c.2).sum := by
   rw [flatExponent, Loop.sum_map_orients_refine, Loop.corners_refine, nsmul_eq_mul]
 
+/-- **The factorisation on the circuits of the dilated tori** ([WL] `eq:exact-factorisation`,
+`thm:flat-part`, and the paragraph before `eq:recover-step`): the two conditions on the straight
+winding loops which the recovery of `e^{p a_{+μ}}` uses, with the coefficients `a` per traversal
+and `ζ` per corner and the remainders `E`.  They do not involve the unit of the squares.  Both are
+assumed here and shared by `IsFlatFactorisation` and `IsFlatOnGrid`. -/
+structure IsFlatOnCircuits (a : Fin 4 × Bool → ℂ) (ζ : Fin 4 × Bool → Fin 4 × Bool → ℂ)
+    (E : LoopFunctional) : Prop where
+  /-- `D = exp (A + E)` on the circuits of the dilated tori. -/
+  eq_exp_axis : ∀ (μ : Fin 4) (m : ℕ) (h : 3 ≤ L ^ m * p), D (L ^ m * p) (Loop.axis μ _ h) =
+    Complex.exp (flatExponent a ζ (Loop.axis μ _ h) + E (L ^ m * p) (Loop.axis μ _ h))
+  /-- The remainders of the circuits are below `π / (L + 1)`. -/
+  norm_circuitValue_lt : ∀ μ m, ‖E.circuitValue L p μ m‖ < Real.pi / (L + 1)
+
 /-- **The exact factorisation of the word ratios on the squares and circuits of a torus** ([WL]
 `eq:exact-factorisation`, `thm:flat-part`, `prop:r-flat-part`, `lem:coefficients`, and the
 paragraph before `eq:recover-step`), with the properties of the remainders which the recovery uses,
@@ -271,15 +285,12 @@ from `thm:flat-part`, `prop:r-flat-part`, `prop:torus-consistency`(ii) and `lem:
 coupling).  The factorisation along the dilations of a loop is
 `LoopFunctional.IsFlatOnDilations`. -/
 structure IsFlatFactorisation (a : Fin 4 × Bool → ℂ) (ζ : Fin 4 × Bool → Fin 4 × Bool → ℂ)
-    (E : LoopFunctional) : Prop where
+    (E : LoopFunctional) : Prop extends D.IsFlatOnCircuits L p a ζ E where
   /-- `D = exp (A + B + E)` on the squares of the large covers. -/
   eventually_eq_exp_square : ∀ (μ ν : Fin 4) (h : μ ≠ ν) (s : ℕ) (hs : 0 < s),
     ∀ᶠ c in atTop, ∀ hsn : s < L ^ c * p, D (L ^ c * p) (Loop.square μ ν h s hs hsn) =
       Complex.exp (flatExponent a ζ (Loop.square μ ν h s hs hsn) +
         E (L ^ c * p) (Loop.square μ ν h s hs hsn))
-  /-- `D = exp (A + E)` on the circuits of the dilated tori. -/
-  eq_exp_axis : ∀ (μ : Fin 4) (m : ℕ) (h : 3 ≤ L ^ m * p), D (L ^ m * p) (Loop.axis μ _ h) =
-    Complex.exp (flatExponent a ζ (Loop.axis μ _ h) + E (L ^ m * p) (Loop.axis μ _ h))
   /-- The remainders of the squares tend to a limit with the clearance (`prop:torus-consistency`
   (ii), `eq:torus-limit`), which tends to `0` with the side (`eq:flat-remainder`).  An assumed
   hypothesis, to be discharged for the words of the construction. -/
@@ -288,21 +299,6 @@ structure IsFlatFactorisation (a : Fin 4 × Bool → ℂ) (ζ : Fin 4 × Bool �
       Tendsto e atTop (𝓝 0)
   /-- The exponent of the square ratios is below `π` in modulus of its imaginary part. -/
   abs_im_lt : ∀ μ ν : Fin 4, μ ≠ ν → |((d : ℂ) * (axisSum a μ + axisSum a ν)).im| < Real.pi
-  /-- The remainders of the circuits are below `π / (L + 1)`. -/
-  norm_circuitValue_lt : ∀ μ m, ‖E.circuitValue L p μ m‖ < Real.pi / (L + 1)
-
-/-- **The factorisation on the circuits of the dilated tori** ([WL] `eq:exact-factorisation`,
-`thm:flat-part`, and the paragraph before `eq:recover-step`): the two conditions on the straight
-winding loops which the recovery of `e^{p a_{+μ}}` uses, with the coefficients `a` per traversal
-and `ζ` per corner and the remainders `E`.  They do not involve the unit of the squares.  Both are
-assumed, as in `LoopFunctional.IsFlatFactorisation`, of which they are two fields. -/
-structure IsFlatOnCircuits (a : Fin 4 × Bool → ℂ) (ζ : Fin 4 × Bool → Fin 4 × Bool → ℂ)
-    (E : LoopFunctional) : Prop where
-  /-- `D = exp (A + E)` on the circuits of the dilated tori. -/
-  eq_exp_axis : ∀ (μ : Fin 4) (m : ℕ) (h : 3 ≤ L ^ m * p), D (L ^ m * p) (Loop.axis μ _ h) =
-    Complex.exp (flatExponent a ζ (Loop.axis μ _ h) + E (L ^ m * p) (Loop.axis μ _ h))
-  /-- The remainders of the circuits are below `π / (L + 1)`. -/
-  norm_circuitValue_lt : ∀ μ m, ‖E.circuitValue L p μ m‖ < Real.pi / (L + 1)
 
 /-- **The factorisation on the squares which the recovery samples** ([WL], the paragraph before
 `eq:recover-step`): the recovery compares "squares of sides `(m+1)d` and `md` on a common large
@@ -322,19 +318,14 @@ follows from the factorisation on the squares of all positive sides
 for the words of the construction from `thm:flat-part`, `prop:r-flat-part`,
 `prop:torus-consistency`(ii) and `lem:coefficients`. -/
 structure IsFlatOnGrid (a : Fin 4 × Bool → ℂ) (ζ : Fin 4 × Bool → Fin 4 × Bool → ℂ)
-    (E : LoopFunctional) : Prop where
+    (E : LoopFunctional) : Prop extends D.IsFlatOnCircuits L p a ζ E where
   /-- The values on the squares of sides `(m + 1) d`, `m` large, converge along the covers to
   `exp ((m + 1) d (S_μ + S_ν) + B + e m)`, with errors `e m` which tend to `0`. -/
   square : ∀ μ ν : Fin 4, μ ≠ ν → ∃ e : ℕ → ℂ, Tendsto e atTop (𝓝 0) ∧
     ∀ᶠ m : ℕ in atTop, Tendsto (fun c : ℕ ↦ D.squareValue μ ν ((m + 1) * d) (L ^ c * p)) atTop
       (𝓝 (Complex.exp (↑((m + 1) * d) * (axisSum a μ + axisSum a ν) + squareCorner ζ μ ν + e m)))
-  /-- `D = exp (A + E)` on the circuits of the dilated tori. -/
-  eq_exp_axis : ∀ (μ : Fin 4) (m : ℕ) (h : 3 ≤ L ^ m * p), D (L ^ m * p) (Loop.axis μ _ h) =
-    Complex.exp (flatExponent a ζ (Loop.axis μ _ h) + E (L ^ m * p) (Loop.axis μ _ h))
   /-- The exponent of the square ratios is below `π` in modulus of its imaginary part. -/
   abs_im_lt : ∀ μ ν : Fin 4, μ ≠ ν → |((d : ℂ) * (axisSum a μ + axisSum a ν)).im| < Real.pi
-  /-- The remainders of the circuits are below `π / (L + 1)`. -/
-  norm_circuitValue_lt : ∀ μ m, ‖E.circuitValue L p μ m‖ < Real.pi / (L + 1)
 
 /-- **The exact factorisation along the dilations of a loop** ([WL] `eq:exact-factorisation`,
 `thm:flat-part`, `prop:r-flat-part`; the paragraph before `eq:recover-step`: "Dilation of both loop
@@ -464,13 +455,28 @@ end IsFlatOnCircuits
 
 namespace IsFlatOnGrid
 
+-- Keep the qualified projection names as well as the inherited field notation.
+@[inherit_doc IsFlatOnCircuits.eq_exp_axis]
+theorem Projections.eq_exp_axis (self : D.IsFlatOnGrid L d p a ζ E) :
+    type_of% self.toIsFlatOnCircuits.eq_exp_axis := self.toIsFlatOnCircuits.eq_exp_axis
+
+@[inherit_doc IsFlatOnCircuits.norm_circuitValue_lt]
+theorem Projections.norm_circuitValue_lt (self : D.IsFlatOnGrid L d p a ζ E) :
+    type_of% self.toIsFlatOnCircuits.norm_circuitValue_lt :=
+  self.toIsFlatOnCircuits.norm_circuitValue_lt
+
+export Projections (eq_exp_axis norm_circuitValue_lt)
+
+attribute [deprecated IsFlatOnCircuits.eq_exp_axis +typeChanged (since := "2027-01-01")]
+  Projections.eq_exp_axis
+attribute [deprecated IsFlatOnCircuits.norm_circuitValue_lt +typeChanged (since := "2027-01-01")]
+  Projections.norm_circuitValue_lt
+
 variable (h : D.IsFlatOnGrid L d p a ζ E)
 include h
 
 /-- The conditions on the circuits among those on the grid. -/
-theorem isFlatOnCircuits : D.IsFlatOnCircuits L p a ζ E where
-  eq_exp_axis := h.eq_exp_axis
-  norm_circuitValue_lt := h.norm_circuitValue_lt
+theorem isFlatOnCircuits : D.IsFlatOnCircuits L p a ζ E := h.toIsFlatOnCircuits
 
 /-- **[WL], the square ratios**: the limit of the square ratios, first as the clearance and then as
 `m` tends to infinity, is `exp (d (S_μ + S_ν))`.  For `m` large the squares of sides `(m + 2) d` and
@@ -562,6 +568,23 @@ end IsFlatOnGrid
 
 namespace IsFlatFactorisation
 
+-- Keep the qualified projection names as well as the inherited field notation.
+@[inherit_doc IsFlatOnCircuits.eq_exp_axis]
+theorem Projections.eq_exp_axis (self : D.IsFlatFactorisation L d p a ζ E) :
+    type_of% self.toIsFlatOnCircuits.eq_exp_axis := self.toIsFlatOnCircuits.eq_exp_axis
+
+@[inherit_doc IsFlatOnCircuits.norm_circuitValue_lt]
+theorem Projections.norm_circuitValue_lt (self : D.IsFlatFactorisation L d p a ζ E) :
+    type_of% self.toIsFlatOnCircuits.norm_circuitValue_lt :=
+  self.toIsFlatOnCircuits.norm_circuitValue_lt
+
+export Projections (eq_exp_axis norm_circuitValue_lt)
+
+attribute [deprecated IsFlatOnCircuits.eq_exp_axis +typeChanged (since := "2027-01-01")]
+  Projections.eq_exp_axis
+attribute [deprecated IsFlatOnCircuits.norm_circuitValue_lt +typeChanged (since := "2027-01-01")]
+  Projections.norm_circuitValue_lt
+
 variable (h : D.IsFlatFactorisation L d p a ζ E)
 include h
 
@@ -598,14 +621,11 @@ theorem isFlatOnGrid [NeZero p] (hL : 2 ≤ L) (hd : 0 < d) : D.IsFlatOnGrid L d
     · exact (Nat.le_succ m).trans (Nat.le_mul_of_pos_right _ hd)
     · have hs : 0 < (m + 1) * d := by positivity
       exact h.tendsto_squareValue hμν hL hs (he _ hs)
-  eq_exp_axis := h.eq_exp_axis
+  toIsFlatOnCircuits := h.toIsFlatOnCircuits
   abs_im_lt := h.abs_im_lt
-  norm_circuitValue_lt := h.norm_circuitValue_lt
 
 /-- The conditions on the circuits among those of the factorisation. -/
-theorem isFlatOnCircuits : D.IsFlatOnCircuits L p a ζ E where
-  eq_exp_axis := h.eq_exp_axis
-  norm_circuitValue_lt := h.norm_circuitValue_lt
+theorem isFlatOnCircuits : D.IsFlatOnCircuits L p a ζ E := h.toIsFlatOnCircuits
 
 /-- **The limit of the square ratios along the covers**: for fixed `m`, as the clearance tends to
 infinity, the square ratio tends to `exp (d (S_μ + S_ν) + e((m+2)d) - e((m+1)d))`, with the limits
@@ -747,7 +767,37 @@ namespace FlowData
 variable {c₁ : ℝ} {L : ℕ} [NeZero L] {b : ℕ → ℝ} (F : FlowData c₁ L b) {N : ℕ} (G : GaugeGroup N)
   (γs : StoppingCouplingBound)
 
-/-- **The step coefficients are recovered from word ratios which factorise with them** ([WL]
+/-- **Recovery of the step factors on the grid** ([WL] `def:step-factor`, `eq:recover-step`).
+Assume `2 ≤ L`, `hq : q ≤ j_q` and `hd : ∀ K ḡ j, 0 < d K ḡ j`. At each step before stopping
+we assume the circuit identity and `‖E_m‖ < π/(L+1)`, the limits on squares of sides `(m+1)d`
+for large `m`, the bound `|Im d(S_μ+S_ν)| < π` for distinct axes and the factorisation along
+dilations of the refined loop. For the conditional words these conditions are expected from
+`eq:exact-factorisation`, `thm:flat-part`, `prop:r-flat-part`, `prop:torus-consistency` and
+`lem:coefficients`. -/
+theorem hasRecoveredStepFactorsAt_of_isFlatOnGrid
+    (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
+    (D : ℕ → ℝ → Irrep G → ℕ → LoopFunctional) (d : ℕ → ℝ → ℕ → ℕ) (hL : 2 ≤ L)
+    (hd : ∀ K gbar j, 0 < d K gbar j) {K q : ℕ} {gbar : ℝ}
+    (hq : q ≤ (F.rgConstructionOfSteps G γs c).stoppingIndex gbar q) {n : ℕ} [NeZero n] (C : Loop n)
+    (π : Irrep G) (hD : ∀ j < K - (F.rgConstructionOfSteps G γs c).stoppingIndex gbar q,
+      ∃ E : LoopFunctional,
+        (D K gbar π j).IsFlatOnGrid L (d K gbar (j + 1)) (L ^ (K - q - j) * n)
+          (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E ∧
+        (D K gbar π j).IsFlatOnDilations L (L ^ (K - q - j) * n)
+          (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E
+          (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
+    (F.rgConstructionOfSteps G γs c).HasRecoveredStepFactorsAt D d K q gbar C π := by
+  intro j hj
+  have hjq : j < K - q := hj.trans_le (by omega)
+  have hp : 3 ≤ L ^ (K - q - j) * n := by
+    have h₁ : L ≤ L ^ (K - q - j) := Nat.le_self_pow (by omega) L
+    nlinarith [C.two_le_size]
+  obtain ⟨E, hE, hC⟩ := hD j hj
+  rw [hE.recoveredStepFactor_eq hp hL (hd _ _ _) hC,
+    RGConstruction.stepFactor_eq_exp_flatExponent _ hjq.le,
+    rgConstructionOfSteps_stepMass, rgConstructionOfSteps_stepCorner]
+
+/-- **The step factors are recovered from word ratios which factorise on all square sides** ([WL]
 `eq:recover-step`): if, at every step `j + 1` with `1 ≤ j + 1 ≤ K - j_q` and for a
 representation `π`, the ratios of the words of the orders `j + 1` and `j` have the exact
 factorisation with the coefficients per traversal and per corner of the step coefficients
@@ -774,15 +824,10 @@ theorem hasRecoveredStepFactorsAt_rgConstructionOfSteps
           (c K gbar (j + 1) π.character).stepMass (c K gbar (j + 1) π.character).stepCorner E
           (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
     (F.rgConstructionOfSteps G γs c).HasRecoveredStepFactorsAt D d K q gbar C π := by
+  refine F.hasRecoveredStepFactorsAt_of_isFlatOnGrid G γs c D d hL hd hq C π ?_
   intro j hj
-  have hjq : j < K - q := hj.trans_le (by omega)
-  have hp : 3 ≤ L ^ (K - q - j) * n := by
-    have h₁ : L ≤ L ^ (K - q - j) := Nat.le_self_pow (by omega) L
-    nlinarith [C.two_le_size]
   obtain ⟨E, hE, hC⟩ := hD j hj
-  rw [hE.recoveredStepFactor_eq hp hL (hd _ _ _) hC,
-    RGConstruction.stepFactor_eq_exp_flatExponent _ hjq.le,
-    rgConstructionOfSteps_stepMass, rgConstructionOfSteps_stepCorner]
+  exact ⟨E, hE.isFlatOnGrid hL (hd _ _ _), hC⟩
 
 end FlowData
 

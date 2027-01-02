@@ -15,9 +15,9 @@ public import CoreLean.WilsonLoop.Proof.SquareRemainder
 ## Implementation notes
 
 Measure the side `(m + 1) d` and the initial period `p` in units of the preceding step.
-On sufficiently large covers the perimeter is four times the side and the corner isolation
-is half the side. At the new step both lengths are divided by `L`, and there are still four
-corners. The margin on the cover is `L ^ c * p / (4 * L)`. Only the terms involving this margin
+On every cover the perimeter is four times the side. When the period exceeds three times
+the side, the corner isolation is half the side. At the new step both lengths are divided by `L`
+and there are still four corners. Only the terms involving the margin `L ^ c * p / (4 * L)`
 have to vanish in `c`.
 
 ## References
@@ -74,8 +74,10 @@ private theorem square_side_bound {L d : ℕ} {A H M u w r : ℝ}
   ring
 
 /-- The sum of the bounds in [WL] `eq:flat-remainder` and `eq:r-flat-remainder` on a loop
-read in units of the preceding step. The margin at the new step is `n / (4 L)`
-(`eq:torus-margin`), and `M` includes the factor `Rⱼ`. Take `H = 0` outside an `𝐑`-step. -/
+read in units of step `j - 1`. The margin at step `j` is `n / (4 L)` (`eq:torus-margin`).
+The coefficients are `A = C^𝒦_E 𝔞_j`, `B = 3 C̄_Z 𝔞_j` and `H = C^R_E M R_j ē(g_j)`
+(with `H = 0` outside an `𝐑`-step). The parameter `M` represents the product `M R_j` of
+the source, and the decay constants are `u = c^T_E`, `v = c^Z` and `w = c^R_E`. -/
 @[expose] noncomputable def Loop.flatRemainderBound {n : ℕ} (C : Loop n) (L : ℕ)
     (A B H M u v w : ℝ) : ℝ :=
   A * (C.perimeter + (C.corners.length : ℝ)) * Real.exp (-(2 * u * C.cornerIsolation)) +
@@ -87,14 +89,14 @@ read in units of the preceding step. The margin at the new step is `n / (4 L)`
 /-- On large covers the bound before [WL] `eq:recover-step` depends only on the side and
 the period. The isolation is half the side by `eq:corner-isolation`. -/
 theorem Loop.flatRemainderBound_square {μ ν : Fin 4} (h : μ ≠ ν) {s n : ℕ}
-    (hs : 0 < s) (hsn : s < n) (hwide : 6 * s < n) (L : ℕ) (A B H M u v w : ℝ) :
+    (hs : 0 < s) (hsn : s < n) (hwide : 3 * s < n) (L : ℕ) (A B H M u v w : ℝ) :
     (square μ ν h s hs hsn).flatRemainderBound L A B H M u v w =
       A * (4 * (s : ℝ) + 4) * Real.exp (-(u * s)) +
       B * (4 * (s : ℝ)) * Real.exp (-(v * (n / (4 * (L : ℝ))))) +
       H * ((4 * (s : ℝ) / L + 4) * Real.exp (-(w * s / (2 * L * M))) +
         4 * (s : ℝ) / L * Real.exp (-(w * (n / (4 * (L : ℝ))) / M))) := by
   rw [flatRemainderBound, perimeter_square, corners_square, cornerIsolation_square h hs hsn hwide]
-  norm_num
+  simp only [List.length_cons, List.length_nil, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_succ]
   ring_nf
 
 /-- The numerical estimate for the squares before [WL] `eq:recover-step`. Only the side
@@ -134,6 +136,7 @@ private theorem exists_square_remainder_bound_of_le
 /-- Numerical version of the square estimate before [WL] `eq:recover-step`, retaining the
 original arguments for callers with nonnegative amplitudes. The combined bound is assumed
 here (expected from `eq:flat-remainder` and `eq:r-flat-remainder`). -/
+@[deprecated "Use `WilsonLoop.exists_square_remainder_bound`." (since := "2027-01-01")]
 theorem LoopFunctional.exists_square_remainder_bound
     {L d p : ℕ} (hL : 2 ≤ L) (hd : 0 < d) (hp : 0 < p)
     {A B H M u v w : ℝ} (_hA : 0 ≤ A) (_hB : 0 ≤ B) (_hH : 0 ≤ H)
@@ -167,8 +170,8 @@ theorem exists_square_remainder_bound
         ∀ᶠ c in atTop, ‖E m c‖ ≤ (U * (m : ℝ) + V) * Real.exp (-(r * m)) + t c := by
   apply exists_square_remainder_bound_of_le hL hd hp (A := A) (B := B) (H := H) hM hu hv hw E
   filter_upwards [hb] with m hm
-  filter_upwards [hm, eventually_ge_atTop (6 * ((m + 1) * d))] with c hc hmc
-  have hwide : 6 * ((m + 1) * d) < L ^ c * p :=
+  filter_upwards [hm, eventually_ge_atTop (3 * ((m + 1) * d))] with c hc hmc
+  have hwide : 3 * ((m + 1) * d) < L ^ c * p :=
     (hmc.trans_lt (Nat.lt_pow_self hL)).trans_le (Nat.le_mul_of_pos_right _ hp)
   specialize hc (by omega)
   rw [Loop.flatRemainderBound_square _ _ _ hwide] at hc

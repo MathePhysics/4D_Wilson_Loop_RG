@@ -156,7 +156,9 @@ def termFactor (s : Finset (TermConstituent γ hk hk')) : K :=
 
 /-- Numerical factor of a set of constituents for the vacuum activities `H` at the
 configuration and `R` at the reference data ([WL] `eq:pre-grouping`, `def:groups-of-step`).
-This is for terms without collar occurrences or exterior tensors (`sec:new-region`). -/
+This is for terms without exterior tensors (`sec:new-region`). There are no separate factors of the
+collar occurrences: for reference data of the term without large-field regions they are among the
+links (`Cubes.extendActivity`). -/
 def numericalFactor {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
     (F : DressedLoopForm t γ (d := d)) {P : Finset (Finset (C.pi (k + 1) hk').Idx)}
     (H R : P → ℂ) (s : Finset (TermConstituent γ t.label.ord_le hk')) : ℂ :=

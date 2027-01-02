@@ -25,9 +25,8 @@ trivial field, the word is `v 1`.
 * The sums run over every index with the label of `ℓ₀`, whatever fresh term, choice of components or
   orientation it records, each with its own weight.  No uniqueness of the index is assumed, in
   contrast to `TubeSetting.conditionalWord_eq_carriedLoop`.
-* The representatives are hypotheses.  For the flat sum
-  `TubeSetting.exists_continuousAt_ae_eq_flatSum_historyDensity` gives one.  The factor `v` need not
-  be the carried loop of any single term.
+* The representatives are hypotheses.  For the flat sum `TubeSetting.HasContinuousFlatSum` gives
+  one.  The factor `v` need not be the carried loop of any single term.
 
 ## References
 

@@ -18,6 +18,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
 public import CoreLean.WilsonLoop.Proof.RunRestFiniteHaarBlocks
 public import CoreLean.WilsonLoop.Proof.RunLabels
+public import CoreLean.WilsonLoop.Proof.StageChainRoomHistory
 
 /-!
 # The integrals over the old fields along the run of a history — `thm:r-operation`(i), (v)
@@ -47,12 +48,9 @@ new terms needs.
   `exists_nonempty_interior_stageChainDomain_historyDensity`: at almost every field at which the
   test function of the component does not vanish, the rests at which the domain has interior
   points are not null.  That is reduced, through the points at which every stage holds with room
-  (`MinimiserConstants.IsStageNumbers.mem_interior_stageChainDomain`, whose analytic inputs are
-  open in `Core/StageChainInterior.lean`), to the debt (`sorry`)
-  `exists_isStageChainRoom_historyDensity`: such points exist at a non-null set of rests.  This
-  is the only open leaf of the file: the bound
-  `ROperationData.lintegral_relicDensity_relicBlock_le_one` behind the rests of the block is
-  proved;
+  (`MinimiserConstants.IsStageNumbers.mem_interior_stageChainDomain`), to
+  `exists_isStageChainRoom_historyDensity` (`Proof/StageChainRoomHistory.lean`): such points exist
+  at a non-null set of rests, for the numbers `IsStageRoomNumbers`;
   `ParameterConstants.TubeSetting.hasROperationData_historyDensity`: so the step
   `RunData.next` drops no term of the densities of a history.
 
@@ -242,86 +240,6 @@ theorem mem_image_stageChain_historyDensity (hop : S.IsOperationNumbers 𝔇)
       Label.IsSmallOld.stageDeviationTest_ne_zero_of_operationGaugeProduct_ne_zero hprod hm⟩
 
 /-- **At almost every field off the box at which the test function of the component does not
-vanish, the rests at which every stage holds with room at some point of the level `n + 1` are not
-null** (Core, `lem:old-tests`, `prop:preparatory`, `lem:stage-coordinates`, `def:step-operation`):
-for some measurable set `R₀` of rests of finite measure, at almost every field `W` on the bonds of
-`X` off its box which some field `V_{n+1}` of the torus at which the test function `χ_{n+1}(X)` of
-`X` does not vanish extends, the rests `r ∈ R₀` such that, at an old field `y` with the Haar field
-`W_near` near `X` and the rest `r`, there are variables `o` of the level `n + 1` other than the
-field on the slab at which (with `W_slab` on the slab) every stage of the operation holds with room
-along the chain at the data of the label (`Label.IsSmallOld.IsStageChainRoom`: the data `V^{(m+1)}`
-regular on `X` with a constant below `2 a_⋆` and `a^v_1`, `χ^{(m+1)}_X ≠ 0`,
-`g_j ‖B_j‖_∞ < a_8`), are not null.
-
-The expected proof: `V_{n+1}` is regular on `X` (`HistoryTests.plaqDev_le_of_regionTest_ne_zero`),
-and `X` is a union of cubes of `𝗌_{n+1}` (the relic regions of the labels of a run are confined,
-`Label.ConfinedRelics`, and `(C.s _).side ∣ (C.r _).side`, `CubeSystem.s_side_dvd_r`), so that
-the test of `X` bounds the plaquettes of `V_{n+1}` near the boundary of `X` too.  Take for `o` the
-averages of the minimiser of the data with `V_{n+1}` on the slab and the coordinates `B_j = 0`:
-then the data `V^{(m)}` are averages of `U^{(m+1)}` and every test of the stages is satisfied with
-room (`lem:old-tests`, `prop:preparatory`; the thresholds `(1 + κ_c)^{N-m}` of the cascade and the
-regularity `2 (1 + κ_s) ε_{n+1} < 2 a_⋆`), for the rests near the trivial ones in the balls
-`g_j ‖A'(b)‖ ≤ a_8/2` of the outer variables (`def:step-operation`), the expected `R₀`.  The step
-which uses `lem:old-tests` (Core, `sec:step`) is cited, not proved here.
-
-Tentative: the clause `mass_ne_zero` which this serves is not stated in the Core
-(`Core/ComponentIntegral.lean`, implementation notes); the reduction to the stages with room and to
-the test function of `X` is ours.  `sorry`, a debt. -/
-theorem exists_isStageChainRoom_historyDensity (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
-    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
-    (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n)).Index)
-    (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n)).term i).label.largeComponents)
-    (hS : X.1 ∈ S.historyOldComponents 𝔇 β x n hn i)
-    (hXo : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n)).term i).label.IsSmallOld
-      (𝔇.op (n + 1)).toOperationParams X)
-    (B : (𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n) i).HaarBlock X
-      (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n)).term i).label.stageHaarIndex (𝔇.op (n + 1)).toOperationParams X)
-      (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n)).term i).label.stageHaarBond (𝔇.op (n + 1)).toOperationParams X))
-    (hB : B.IsLocalOn (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n)).term i).label.componentLayerBonds X)) {c : ℝ}
-    (hc : 𝔇.c.minimiser.IsStageConstant 𝔇.c.hr 𝔇.c.hG c)
-    (hN : 𝔇.c.minimiser.IsStageNumbers 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc c
-      (𝔇.c.stageNumbers (S.parameterSystem x).coupling) (𝔇.op (n + 1)) (n + 1))
-    (hℓ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n)).term i).label.IsolatedRelics) :
-    ∃ R₀ : Set B.factor.Rest, MeasurableSet R₀ ∧ B.factor.restMeasure R₀ < ⊤ ∧
-      ∀ᵐ W ∂(Measure.pi fun _ : ((𝔇.fresh (S.historyForm 𝔇 β x n
-          (Nat.le_of_succ_le hn)) hn (historyCoeff β x n)).term i).label.offBoxBonds
-            (𝔇.op (n + 1)) X ↦ haar G),
-        ∀ V : GField G (S.cubeSystem.cellNum (n + 1)),
-          GField.restrict (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-            (historyCoeff β x n)).term i).label.offBoxBonds (𝔇.op (n + 1)) X) V = W →
-          (𝔇.c.stageNumbers (S.parameterSystem x).coupling).toHistoryTests.regionTest (n + 1)
-              (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-                (historyCoeff β x n)).term i).label.ord_le)
-              ((S.cubeSystem.pi (n + 1) ((𝔇.fresh (S.historyForm 𝔇 β x n
-                (Nat.le_of_succ_le hn)) hn (historyCoeff β x n)).term i).label.ord_le).unionSites
-                  X) V ≠ 0 →
-            B.factor.restMeasure {r | r ∈ R₀ ∧
-              ∃ y : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-                  (historyCoeff β x n)).term i).Field,
-                B.localParam (𝔇.op (n + 1)) y = ((((𝔇.fresh (S.historyForm 𝔇 β x n
-                  (Nat.le_of_succ_le hn)) hn (historyCoeff β x n)).term i).label.offBoxEquiv
-                    (𝔇.op (n + 1)) X G W).2, r) ∧
-                ∃ o, hXo.IsStageChainRoom 𝔇.hL (𝔇.c.stageNumbers (S.parameterSystem x).coupling)
-                  (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-                    (historyCoeff β x n)).term i).data y)
-                  ((hXo.stageSlabEquiv
-                    (𝔇.c.stageNumbers (S.parameterSystem x).coupling).cubeTest.hG hℓ).symm
-                    ((((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-                      (historyCoeff β x n)).term i).label.offBoxEquiv (𝔇.op (n + 1)) X G W).1,
-                      o))} ≠ 0 := by
-  sorry
-
-/-- **At almost every field off the box at which the test function of the component does not
 vanish, the rests at which the domain of the composite of the stages has interior points are not
 null** (Core, `lem:stage-coordinates`, `prop:preparatory`, `lem:old-tests`; the analytic content of
 `def:density`(iv) for the operation, `exists_measure_stageChainDomain_ne_zero_historyDensity`): for
@@ -352,9 +270,9 @@ test function of `X` (in place of that of the new label,
 `exists_measure_stageChainDomain_ne_zero_historyDensity`) is ours. -/
 theorem exists_nonempty_interior_stageChainDomain_historyDensity [ConnectedSpace G.carrier]
     (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
-    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).Index)
     (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
@@ -368,9 +286,7 @@ theorem exists_nonempty_interior_stageChainDomain_historyDensity [ConnectedSpace
       (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).term i).label.stageHaarIndex (𝔇.op (n + 1)).toOperationParams X)
       (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n)).term i).label.stageHaarBond (𝔇.op (n + 1)).toOperationParams X))
-    (hB : B.IsLocalOn (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n)).term i).label.componentLayerBonds X)) {c : ℝ}
+      (historyCoeff β x n)).term i).label.stageHaarBond (𝔇.op (n + 1)).toOperationParams X)) {c : ℝ}
     (hc : 𝔇.c.minimiser.IsStageConstant 𝔇.c.hr 𝔇.c.hG c)
     (hN : 𝔇.c.minimiser.IsStageNumbers 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc c
       (𝔇.c.stageNumbers (S.parameterSystem x).coupling) (𝔇.op (n + 1)) (n + 1))
@@ -403,8 +319,8 @@ theorem exists_nonempty_interior_stageChainDomain_historyDensity [ConnectedSpace
                   hXo.stageChainDomain 𝔇.hL (𝔇.c.stageNumbers (S.parameterSystem x).coupling)
                     (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
                       (historyCoeff β x n)).term i).data y)}).Nonempty} ≠ 0 := by
-  obtain ⟨R₀, hR₀, hfin, h⟩ := S.exists_isStageChainRoom_historyDensity 𝔇 β x hR hop hx hreg hn
-    hnum i X hS hXo B hB hc hN hℓ
+  obtain ⟨R₀, hR₀, hfin, h⟩ := S.exists_isStageChainRoom_historyDensity 𝔇 β x hroom hR hop hx
+    hreg hn i X hS hXo B hc hN hℓ
   refine ⟨R₀, hR₀, hfin, ?_⟩
   filter_upwards [h] with W hW V hVW hV h0
   refine hW V hVW hV (measure_mono_null ?_ h0)
@@ -443,9 +359,9 @@ Tentative: the clause `mass_ne_zero` is not stated in the Core (`Core/ComponentI
 implementation notes). -/
 theorem exists_measure_stageChainDomain_ne_zero_historyDensity [ConnectedSpace G.carrier]
     (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
-    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).Index)
     (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
@@ -502,7 +418,7 @@ theorem exists_measure_stageChainDomain_ne_zero_historyDensity [ConnectedSpace G
                               (𝔇.c.stageNumbers (S.parameterSystem x).coupling).cubeTest.hG
                                 (W, β)).1)} ≠ 0 := by
   obtain ⟨R₀, hR₀, hfin, h⟩ := S.exists_nonempty_interior_stageChainDomain_historyDensity 𝔇 β x hR
-    hop hx hreg hn hnum i X hS hXo B hB hc hN hℓ
+    hop hroom hx hreg hn i X hS hXo B hc hN hℓ
   have hs := 𝔇.stateLocal_freshForm (S.stateLocal_historyForm 𝔇 β x n _) hn
     (historyCoeff β x n) i
   have hcl := 𝔇.componentLocal_freshForm (S.componentLocal_historyForm 𝔇 β x n _) hn
@@ -536,15 +452,15 @@ has positive mass at the fields `W` whose new test function does not vanish.
 The density of the composite of the stages is positive on its domain, so the mass does not vanish
 iff the coordinates reaching the domain have positive measure
 (`IsStageNumbers.mass_componentIntegral_ne_zero_iff`):
-`exists_measure_stageChainDomain_ne_zero_historyDensity`, which rests on the debt (`sorry`)
-`exists_isStageChainRoom_historyDensity` and the two analytic inputs of
+`exists_measure_stageChainDomain_ne_zero_historyDensity`, from
+`exists_isStageChainRoom_historyDensity` and
 `MinimiserConstants.IsStageNumbers.mem_interior_stageChainDomain`.  Tentative: the clause is not
 stated in the Core (`Core/ComponentIntegral.lean`, implementation notes). -/
 theorem mass_ne_zero_componentIntegral_historyDensity [ConnectedSpace G.carrier]
     (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
-    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).Index)
     (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
@@ -589,7 +505,7 @@ theorem mass_ne_zero_componentIntegral_historyDensity [ConnectedSpace G.carrier]
                   (hN.componentIntegral hc B hXo hℓ 𝔇.hL x₀ c₀
                     (MeasurableSet.univ.prod hR₀)).mass W ≠ 0 := by
   obtain ⟨R₀, hR₀, hfin, h⟩ := S.exists_measure_stageChainDomain_ne_zero_historyDensity 𝔇 β x hR
-    hop hx hreg hn hnum i X hS hXo B hB hc hN hℓ x₀ c₀
+    hop hroom hx hreg hn i X hS hXo B hB hc hN hℓ x₀ c₀
   exact ⟨R₀, hR₀, hfin, fun ρ hρ hρS hXf ↦ (h ρ hρ hρS hXf).mono fun W hW V hV hT ↦
     (hN.mass_componentIntegral_ne_zero_iff hc B hXo hℓ 𝔇.hL x₀ c₀ _ W).2 (hW V hV hT)⟩
 
@@ -634,8 +550,9 @@ theorem isOverSlab_componentIntegral_historyDensity {n : ℕ} (hn : n + 1 ≤ S.
   hN.isOverSlab_componentIntegral hc hXo hℓ 𝔇.hL x₀ c₀ hRm
     (𝔇.stateLocal_freshForm (S.stateLocal_historyForm 𝔇 β x n _) hn (historyCoeff β x n) i)
     hB
-    (Density.hasAveragedData_term_mulFactor_stepOpt
-      (S.hasAveragedData_historyDensity 𝔇 β x n _) _ _ i)
+    (𝔇.hasAveragedData_term_fresh (hk := hn)
+      (f := S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn))
+      (S.hasAveragedData_historyDensity 𝔇 β x n _) (historyCoeff β x n) i)
 
 /-- **The terms of `F_{n+1} T ϱ^h_n` have integrals over the old fields of their small and old
 components** (Core, `thm:r-operation`(i), (v), `lem:stage-coordinates`): data of the operation of
@@ -674,18 +591,14 @@ times `Π^Θ_X` (`HaarBlock.IsLocalOn.nearFields_mem_stageCarrier`), by
 `mem_image_stageChain_historyDensity`.  The old fields lie over the field on the slab
 (`isOverSlab_componentIntegral_historyDensity`).  The masses are bounded, since the cut-off has
 finite measure (`IsStageNumbers.exists_mass_componentIntegral_le`).  The last clause is
-`mass_ne_zero_componentIntegral_historyDensity`, which rests on the debt (`sorry`)
-`exists_isStageChainRoom_historyDensity`, the only open leaf of this file, and on the analytic
-inputs of `MinimiserConstants.IsStageNumbers.mem_interior_stageChainDomain`:
-the bound `ROperationData.lintegral_relicDensity_relicBlock_le_one` on which the rests of the block
-rest (`exists_haarBlock_isRestFiniteOn_historyDensity`) is proved.  Tentative: the clause
-`mass_ne_zero` of `IsConstruction` is not stated in the Core (`Core/ComponentIntegral.lean`,
-implementation notes). -/
+`mass_ne_zero_componentIntegral_historyDensity`, for the numbers `IsStageRoomNumbers`.  Tentative:
+the clause `mass_ne_zero` of `IsConstruction` is not stated in the Core
+(`Core/ComponentIntegral.lean`, implementation notes). -/
 theorem exists_isConstruction_rOperationData_historyDensity [ConnectedSpace G.carrier]
     (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
-    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).Index) :
     ∃ D : (𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
@@ -713,7 +626,7 @@ theorem exists_isConstruction_rOperationData_historyDensity [ConnectedSpace G.ca
   -- The parameters are cut off to the rests of the support of the integrand and to a set of rests
   -- of finite measure on which the masses do not vanish.
   obtain ⟨R₀, hR₀m, hR₀fin, hmass⟩ := S.mass_ne_zero_componentIntegral_historyDensity 𝔇 β x hR
-    hop hx hreg hn hnum i X hS hXo B hB hc hN hℓ (Classical.arbitrary _) 1
+    hop hroom hx hreg hn i X hS hXo B hB hc hN hℓ (Classical.arbitrary _) 1
   refine ⟨hN.componentIntegral hc B hXo hℓ 𝔇.hL (Classical.arbitrary _) 1
       (MeasurableSet.univ.prod (hR'm.union hR₀m)),
     ⟨⟨_, hN.isChangeOfVariables_componentIntegral hc B hXo hℓ 𝔇.hL _ 1
@@ -730,14 +643,15 @@ theorem exists_isConstruction_rOperationData_historyDensity [ConnectedSpace G.ca
           𝔇.hL _ 1 _ _ (Set.prod_mono subset_rfl Set.subset_union_right) W).ne'⟩⟩
 
 /-- **No term of the densities of a history is dropped** by the operation (Core,
-`thm:r-operation`(i); `RunData.next`, `RunData.HasROperationData`). -/
+`thm:r-operation`(i); `RunData.next`, `RunData.HasROperationData`), for the numbers of the run with
+which the stages have room (`IsStageRoomNumbers`; Core `sec:constants`). -/
 theorem hasROperationData_historyDensity [ConnectedSpace G.carrier]
-    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
+    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇) {n : ℕ}
-    (hn : n + 1 ≤ S.k) (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
+    (hn : n + 1 ≤ S.k) :
     𝔇.HasROperationData (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (S.historyMarks 𝔇 β x n (Nat.le_of_succ_le hn)) (historyCoeff β x n) :=
-  S.exists_isConstruction_rOperationData_historyDensity 𝔇 β x hR hop hx hreg hn hnum
+  S.exists_isConstruction_rOperationData_historyDensity 𝔇 β x hR hop hroom hx hreg hn
 
 end ParameterConstants.TubeSetting
 

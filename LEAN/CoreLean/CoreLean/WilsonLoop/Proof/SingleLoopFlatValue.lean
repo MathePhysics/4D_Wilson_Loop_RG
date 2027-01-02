@@ -6,8 +6,10 @@ public import CoreLean.WilsonLoop.Proof.KeepGroupValue
 /-!
 # The value of a single dressed loop at the reference data
 
-## Main statements
+## Main definitions and statements
 
+* `DressedLoopForm.WrappingVanishesAtReference` states the vanishing of the wrapping
+  insertions after flat subtraction.
 * `DressedLoopForm.familySum_eq_zero_of_insertionAt_eq_zero` removes the sum over
   nonempty families in [WL] `eq:dressed-loop` at a field where every insertion vanishes.
 * `FullDressedLoopForm.IsFullyDressed.value_eq_mul_exp_constant` evaluates the form at
@@ -49,6 +51,16 @@ theorem DressedLoopForm.familySum_eq_zero_of_insertionAt_eq_zero
   apply Set.indicator_of_notMem
   exact fun h ↦ Set.notMem_empty W (h hW)
 
+/-- The wrapping species of [WL] `def:dressed-loop`(ii) have zero insertion at the trivial
+field with zero current and outer variables. This is assumed in the single-loop evaluation
+of `lem:flat-values`, where it is expected from the subtraction in `eq:exact-factorisation`.
+The strong class only imposes this vanishing on the deviation species. -/
+@[expose] def DressedLoopForm.WrappingVanishesAtReference
+    {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {k : ℕ} {t : CoreTerm C G k}
+    {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)} {d : κ → ℕ}
+    (F : DressedLoopForm t γ (d := d)) : Prop :=
+  ∀ W, F.IsWrappingSpecies W → F.insertion W PairOn.trivial 0 = 0
+
 /-- The scalar evaluation of [WL] `lem:flat-values` (`eq:flat-value`) for a fully dressed
 form on a term without large fields, with at most one loop and positive-dimensional
 representations. We assume a trivial background and zero outer variables at `x` (expected
@@ -63,7 +75,7 @@ theorem FullDressedLoopForm.IsFullyDressed.value_eq_mul_exp_constant
     {a : ℂ} {hG : G.LieInput} (h : F.IsFullyDressed π c bs a hG)
     (hflat : t.label.NoLargeFields) (x : t.Field)
     (hb : t.backgroundField x = 1) (ho : t.outerVariables x = 0)
-    (hw : ∀ W, F.IsWrappingSpecies W → F.insertion W PairOn.trivial 0 = 0) (κ₀ : ℂ) :
+    (hw : F.WrappingVanishesAtReference) (κ₀ : ℂ) :
     F.value π a hG κ₀ x = κ₀ * Complex.exp F.constant := by
   have hz : ∀ W ∈ F.groups, F.insertionAt a hG x W = 0 := by
     intro W hW

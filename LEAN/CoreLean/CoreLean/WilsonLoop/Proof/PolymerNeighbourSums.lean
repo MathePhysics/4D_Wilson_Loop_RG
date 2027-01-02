@@ -94,14 +94,15 @@ theorem card_meeting_body_le (hF : F.IsDressed π c b a hG) (hk : k + 1 ≤ C.k)
 
 /-- The charged weight of touched members at one cube in [WL] `prop:rooted-sums`(v).
 Part (i) pays for the size exponent after adding twice the member charge. -/
-theorem rootedSumLE_polymerMember (hF : F.IsDressed π c b a hG) (hk : k + 1 ≤ C.k)
+theorem rootedSumLE_polymerMember_of_oldSumLE (hF : F.IsDressed π c b a hG) (hk : k + 1 ≤ C.k)
     {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
     (hΛ : 1 ≤ Λ) (hν : c.ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hL : 81 * Λ ≤ C.L)
-    {E : ℝ} (hE : 0 ≤ E) (hold : F.oldSum c ≤ ENNReal.ofReal E) :
+    {E : ℝ} (hE : 0 ≤ E)
+    {y : TermGroup C γ t.label.ord_le → ℝ≥0∞} (hold : F.OldSumLE c y (ENNReal.ofReal E)) :
     RootedSumLE (fun W : TermGroup C γ t.label.ord_le ↦ W.cubeSet (C.pi (k + 1) hk) Λ)
       (fun W ↦ W ∈ F.groups)
-      (fun W ↦ (F.stepNorm W).toReal *
+      (fun W ↦ (y W).toReal *
         Real.exp (1 / 60 + c.ν / 64 + 3 / 64 * c.ν * W.2.size) *
         Real.exp (2 * (c.ν / 128 * (W.2.size + 1))))
       (Real.exp (1 / 50) * boxCount c.ν Λ (unitConstant Λ) C.L C.M * E) := by
@@ -109,11 +110,10 @@ theorem rootedSumLE_polymerMember (hF : F.IsDressed π c b a hG) (hk : k + 1 ≤
   have hK := boxCount_nonneg c.ν (zero_le_one.trans hΛ) (unitConstant Λ) C.L C.M
   -- Restrict (i) to this finite family before converting the sum to ℝ.
   let f := fun W : TermGroup C γ t.label.ord_le ↦
-    ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size)) * F.stepNorm W
+    ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size)) * y W
   have hsum : ∑ W ∈ S, f W ≤ ENNReal.ofReal (boxCount c.ν Λ (unitConstant Λ) C.L C.M * E) := by
     rw [ENNReal.ofReal_mul hK]
-    refine le_trans ?_ ((hF.tsum_stepNorm_cubeSet_le hk hγ hL Δ).trans
-      (mul_le_mul' le_rfl hold))
+    refine le_trans ?_ (hF.tsum_weight_cubeSet_le hk hγ hold hL Δ)
     refine le_trans (le_of_eq (sum_congr rfl ?_)) (sum_le_tsum S)
     intro W hW
     exact (Set.indicator_of_mem (s := {W | W ∈ F.groups ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk) Λ})
@@ -131,15 +131,29 @@ theorem rootedSumLE_polymerMember (hF : F.IsDressed π c b a hG) (hk : k + 1 ≤
   dsimp only [f]
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.exp_pos _).le,
     mul_assoc, ← Real.exp_add, ← mul_assoc (Real.exp (1 / 50)), ← Real.exp_add,
-    mul_comm _ (F.stepNorm W).toReal]
+    mul_comm _ (y W).toReal]
   exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith only [hsmall]))
     ENNReal.toReal_nonneg
+
+/-- Charged members at a cube in [WL] `prop:rooted-sums`(v) for the step norms. -/
+theorem rootedSumLE_polymerMember (hF : F.IsDressed π c b a hG) (hk : k + 1 ≤ C.k)
+    {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
+    (hΛ : 1 ≤ Λ) (hν : c.ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hL : 81 * Λ ≤ C.L)
+    {E : ℝ} (hE : 0 ≤ E) (hold : F.oldSum c ≤ ENNReal.ofReal E) :
+    RootedSumLE (fun W : TermGroup C γ t.label.ord_le ↦ W.cubeSet (C.pi (k + 1) hk) Λ)
+      (fun W ↦ W ∈ F.groups)
+      (fun W ↦ (F.stepNorm W).toReal *
+        Real.exp (1 / 60 + c.ν / 64 + 3 / 64 * c.ν * W.2.size) *
+        Real.exp (2 * (c.ν / 128 * (W.2.size + 1))))
+      (Real.exp (1 / 50) * boxCount c.ν Λ (unitConstant Λ) C.L C.M * E) :=
+  rootedSumLE_polymerMember_of_oldSumLE hF hk hγ hΛ hν hL hE (F.oldSumLE_stepNorm_iff.mpr hold)
 
 /-- The two neighbour sums for the bipartite graph of coarse components and
 old members in [WL] `prop:rooted-sums`(v). With `ε = 2 exp(1/50) K_box E`,
 these give half the member charge and `ε/2` times the component charge,
 respectively. The estimates hold before imposing `ε ≤ 1` for `lem:tree-bound`. -/
-theorem polymer_neighbour_sums {C : CubeSystem} {κ : Type*} [DecidableEq κ]
+theorem polymer_neighbour_sums_of_oldSumLE {C : CubeSystem} {κ : Type*} [DecidableEq κ]
     {γ : κ → List (Bond C.size)} {k : ℕ} (hk : k + 1 ≤ C.k) {N : ℕ} {G : GaugeGroup N}
     {t : CoreTerm C G k} {d : κ → ℕ} (F : DressedLoopForm t γ (d := d))
     [Fintype κ] {Λ : ℝ} {π : ∀ i, UnitaryRep G (d i)}
@@ -150,14 +164,15 @@ theorem polymer_neighbour_sums {C : CubeSystem} {κ : Type*} [DecidableEq κ]
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
     (hν : c.ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hL : 6 * 10 ^ 6 * Λ * unitConstant Λ ≤ C.L)
     (hr : 10 ≤ r) (hκ : (C.L : ℝ) ^ 4 * Real.exp (-κ') ≤ c.ν / (160000 * unitConstant Λ))
-    (hE : 0 ≤ E) (hold : F.oldSum c ≤ ENNReal.ofReal E) :
+    (hE : 0 ≤ E)
+    {y : TermGroup C γ t.label.ord_le → ℝ≥0∞} (hold : F.OldSumLE c y (ENNReal.ofReal E)) :
     (∀ W ∈ F.groups, ∀ S : Finset (Finset (C.pi (k + 1) hk).Idx),
       (∀ Q ∈ S, Cubes.IsConn Q ∧ ¬Disjoint Q ((C.pi (k + 1) hk).meeting W.body)) →
       (∑ Q ∈ S, ((C.L : ℝ) ^ 4 * Real.exp (-κ')) *
         Real.exp (-(r - 3) * #Q) * Real.exp (2 * #Q)) ≤ c.ν / 128 * (W.2.size + 1) / 2) ∧
     (∀ Q : Finset (C.pi (k + 1) hk).Idx, ∀ S : Finset (TermGroup C γ t.label.ord_le),
       (∀ W ∈ S, W ∈ F.groups ∧ ¬Disjoint Q ((C.pi (k + 1) hk).meeting W.body)) →
-      (∑ W ∈ S, (F.stepNorm W).toReal *
+      (∑ W ∈ S, (y W).toReal *
         Real.exp (1 / 60 + c.ν / 64 + 3 / 64 * c.ν * W.2.size) *
         Real.exp (2 * (c.ν / 128 * (W.2.size + 1)))) ≤
       #Q * (Real.exp (1 / 50) * boxCount c.ν Λ (unitConstant Λ) C.L C.M * E)) := by
@@ -187,10 +202,36 @@ theorem polymer_neighbour_sums {C : CubeSystem} {κ : Type*} [DecidableEq κ]
     field_simp
     ring
   · intro Q S hS
-    have hroot := hF.rootedSumLE_polymerMember hk hγ hΛ hν hL' hE hold
+    have hroot := hF.rootedSumLE_polymerMember_of_oldSumLE hk hγ hΛ hν hL' hE hold
     refine hroot.sum_le_card_mul_of_not_disjoint (fun _ _ ↦ by positivity) fun W hW ↦ ?_
     exact ⟨(hS W hW).1, fun hd ↦
       (hS W hW).2 (hd.mono_right (W.meeting_body_subset_cubeSet _ Λ))⟩
+
+/-- The two neighbour sums in [WL] `prop:rooted-sums`(v) for the step norms. -/
+theorem polymer_neighbour_sums {C : CubeSystem} {κ : Type*} [DecidableEq κ]
+    {γ : κ → List (Bond C.size)} {k : ℕ} (hk : k + 1 ≤ C.k) {N : ℕ} {G : GaugeGroup N}
+    {t : CoreTerm C G k} {d : κ → ℕ} (F : DressedLoopForm t γ (d := d))
+    [Fintype κ] {Λ : ℝ} {π : ∀ i, UnitaryRep G (d i)}
+    (c : DressedLoopConstants Λ) {b : DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
+    {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size}
+    {ℓ : κ → Loop m} (r κ' E : ℝ)
+    (hF : F.IsDressed π c b a hG)
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
+    (hν : c.ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hL : 6 * 10 ^ 6 * Λ * unitConstant Λ ≤ C.L)
+    (hr : 10 ≤ r) (hκ : (C.L : ℝ) ^ 4 * Real.exp (-κ') ≤ c.ν / (160000 * unitConstant Λ))
+    (hE : 0 ≤ E) (hold : F.oldSum c ≤ ENNReal.ofReal E) :
+    (∀ W ∈ F.groups, ∀ S : Finset (Finset (C.pi (k + 1) hk).Idx),
+      (∀ Q ∈ S, Cubes.IsConn Q ∧ ¬Disjoint Q ((C.pi (k + 1) hk).meeting W.body)) →
+      (∑ Q ∈ S, ((C.L : ℝ) ^ 4 * Real.exp (-κ')) *
+        Real.exp (-(r - 3) * #Q) * Real.exp (2 * #Q)) ≤ c.ν / 128 * (W.2.size + 1) / 2) ∧
+    (∀ Q : Finset (C.pi (k + 1) hk).Idx, ∀ S : Finset (TermGroup C γ t.label.ord_le),
+      (∀ W ∈ S, W ∈ F.groups ∧ ¬Disjoint Q ((C.pi (k + 1) hk).meeting W.body)) →
+      (∑ W ∈ S, (F.stepNorm W).toReal *
+        Real.exp (1 / 60 + c.ν / 64 + 3 / 64 * c.ν * W.2.size) *
+        Real.exp (2 * (c.ν / 128 * (W.2.size + 1)))) ≤
+      #Q * (Real.exp (1 / 50) * boxCount c.ν Λ (unitConstant Λ) C.L C.M * E)) :=
+  polymer_neighbour_sums_of_oldSumLE hk F c r κ' E hF hγ hν hL hr hκ hE
+    (F.oldSumLE_stepNorm_iff.mpr hold)
 
 end DressedLoopForm.IsDressed
 

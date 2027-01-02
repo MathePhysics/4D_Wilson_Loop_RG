@@ -9,26 +9,31 @@ public import CoreLean.WilsonLoop.Proof.TorusGasTail
 On successive covers `T_m`, with periods `L^m T`, the weights of a cluster on `T_m` and `T_{m+1}`
 are compared as a pair if the cluster embeds in `T_m`, and bounded by the tail of the root bound
 otherwise. Here the three contributions are added at every `m`, which controls the sequence of
-reference gases. The limits of the weights along two such sequences agree if the weights approach
-each other along common covers.
+reference gases. To compare two such sequences, we may choose any cover indices `u m` and `v m`
+that tend to infinity. Neither index sequence needs to be increasing.
 
 ## Main statements
 
 * `TorusGasSequence.controlled_of_pair_bounds`: a uniform root bound, the bounds on the pairs and
   the costs of the clusters which are not compared give `TorusGasSequence.Controlled`.
-* `TorusGasSequence.TorusConsistent.limitWeight_eq_of_common_covers`: two consistent sequences
-  whose weights approach each other along common covers have the same limit weight.
+* `TorusGasSequence.TorusConsistent.limitWeight_eq_of_common_covers` compares two clusters with
+  nonempty sets of positions in two consistent sequences. If their weights on covers `u m` and
+  `v m` approach each other as both indices tend to infinity, their limit weights agree.
 
 ## Implementation notes
 
 * With the error `3 C e^{-x L^m}` of the first statement,
   `TorusGasSequence.TorusConsistent.tsum_rootNorm_sub_le_of_cover_bound` with `A = 3 C` bounds the
   rooted distance to the limit from the cover `m` by `6 C e^{-x L^m}`. This concerns the clusters
-  of the index type `K` only. Clusters without a common index on the covers need separate
-  estimates.
-* A cluster may embed in `T_m` and not fit in the square chosen there, so that its weight in the
-  sequence is zero at `m`. If its weight at `m + 1` is not zero, it may be left out of `A m b` only
-  if its cost is at least `x L^m`.
+  of the index type `K` only. A cluster without a partner may be a key with lift `0` on the other
+  covers. Then `hcost` applies to it outside `A m b` whenever either weight is nonzero.
+* The bounds are uniform in `b`. For positions in `ℤ` the lift must therefore place every short
+  cluster, wherever it lies, in the square on `T_m`, for instance after a translation by a
+  multiple of `Π_{k+1}` (`lem:locality`(ii)). Only clusters long compared with the square may
+  lift to `0`.
+  For example, put a cluster of fixed weight `z ≠ 0` at each `n ≥ 0`. If the growing square on
+  cover `m` lifts just those with `n ≤ 2^m` and sends the rest to `0`, the weight at `2^m + 1`
+  jumps by `z` at the next cover. This is never `TorusConsistent`, since `ε m ≥ ‖z‖` for every `m`.
 * The rooted sums do not see a cluster without positions, hence the hypotheses that the positions
   are nonempty in the second statement.
 
@@ -81,9 +86,11 @@ theorem TorusGasSequence.controlled_of_pair_bounds {K ι : Type*}
 sequences of reference gases be consistent, and let `Γ` and `Γ'` be clusters of them with a
 position. If the difference of their weights on the covers `u m` and `v m` tends to zero, where `u`
 and `v` tend to infinity, then their limit weights agree. This applies if the weights are equal on
-common covers `T_{u m} = T'_{v m}` for large `m`.
+common covers `T_{u m} = T'_{v m}` for large `m`. Equal covers are unnecessary. Comparing both
+weights with the same weight on a common torus also gives `he` by the triangle inequality if both
+comparison errors tend to zero.
 
-The comparison on the common covers is assumed here (expected from `prop:torus-consistency`(i) and
+The convergence in `he` is assumed here (expected from `prop:torus-consistency`(i) and
 `lem:locality`(i)). -/
 theorem TorusGasSequence.TorusConsistent.limitWeight_eq_of_common_covers
     {K K' ι ι' : Type*} {S : TorusGasSequence K ι} {T : TorusGasSequence K' ι'}

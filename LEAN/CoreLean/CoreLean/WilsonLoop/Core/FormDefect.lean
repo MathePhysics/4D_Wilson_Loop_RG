@@ -260,6 +260,15 @@ def HasGaugeFixingSources : Prop :=
         pairForm0 a (Ds1 a U F) w + actionPair s.fine U F t v) ∧
       SourceBound s.fine β C (gaugeFormNorm s U β A δ₀) w t v
 
+variable {s U D hG aa β δ₀ C} in
+/-- The sources of Supplement `prop:form-defect` depend on the penalty only through the
+gauge-fixing part. -/
+theorem HasGaugeFixingSources.congr_part {aa' : ℝ}
+    (h : s.HasGaugeFixingSources U D hG aa β δ₀ C)
+    (heq : s.gaugeFixingPart U D hG aa' = s.gaugeFixingPart U D hG aa) :
+    s.HasGaugeFixingSources U D hG aa' β δ₀ C := by
+  simpa only [HasGaugeFixingSources, heq] using h
+
 /-- The exceptional-layer estimate in Supplement `prop:form-defect` with arbitrary
 local majorant `M` and coefficient `C`. -/
 def AveragingSourceBound : Prop :=

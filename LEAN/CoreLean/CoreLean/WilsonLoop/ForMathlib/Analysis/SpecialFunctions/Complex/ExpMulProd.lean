@@ -15,6 +15,7 @@ bounds compare two such products factor by factor ("telescoping").
 ## Main statements
 
 * `Complex.norm_exp_sub_exp_le_of_re_le`: `‖e^z - e^w‖ ≤ e^ρ ‖z - w‖` if `Re z, Re w ≤ ρ`.
+* `Real.exp_mul_prod_mul_one_add_le`: `e^{u₀} ∏ (m_i (1 + u_i)) ≤ e ∏ m_i` for `u₀ + ∑ u_i ≤ 1`.
 * `Finset.norm_prod_sub_prod_le_prod_mul_sum`: `‖∏ a - ∏ b‖ ≤ (∏ c) ∑ d` if `‖a_i‖, ‖b_i‖ ≤ c_i`
   and `‖a_i - b_i‖ ≤ c_i d_i`; the case `c = 1` is `Finset.norm_prod_sub_prod_le`.
 * `Complex.norm_exp_mul_prod_sub_le`: the two together.
@@ -40,6 +41,20 @@ theorem Complex.norm_exp_sub_exp_le_of_re_le {z w : ℂ} {ρ : ℝ} (hz : z.re �
     (fun x _ ↦ (hasDerivAt_exp x).hasDerivWithinAt) (fun x hx ↦ ?_) hw hz
   rw [norm_exp]
   exact Real.exp_le_exp.2 hx
+
+/-- `e^{u₀} ∏ (m_i (1 + u_i)) ≤ e ∏ m_i` for `u₀ + ∑ u_i ≤ 1`. -/
+theorem Real.exp_mul_prod_mul_one_add_le {ι : Type*} [Fintype ι] {u₀ : ℝ} {m u : ι → ℝ}
+    (hm : ∀ i, 0 ≤ m i) (hu : ∀ i, 0 ≤ u i) (h1 : u₀ + ∑ i, u i ≤ 1) :
+    Real.exp u₀ * ∏ i, m i * (1 + u i) ≤ Real.exp 1 * ∏ i, m i := by
+  have hm' : 0 ≤ ∏ i, m i := prod_nonneg fun i _ ↦ hm i
+  calc Real.exp u₀ * ∏ i, m i * (1 + u i)
+      = Real.exp u₀ * (∏ i, (1 + u i)) * ∏ i, m i := by rw [prod_mul_distrib]; ring
+    _ ≤ Real.exp u₀ * Real.exp (∑ i, u i) * ∏ i, m i := by
+        gcongr
+        exact Real.prod_one_add_le_exp_sum _ hu
+    _ ≤ Real.exp 1 * ∏ i, m i := by
+        rw [← Real.exp_add]
+        gcongr
 
 /-- **Two products of factors of norms at most `c_i`** which differ by at most `c_i d_i` differ by
 at most `(∏ c_i) ∑ d_i`. -/

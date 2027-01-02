@@ -49,12 +49,12 @@ theorem StepFrame.exists_norm_termsIn_le [NeZero N] [CompactSpace G.carrier] [Co
           ∑ i : Fin n, B β' * (1 / (1 - (C.L : ℝ) ^ (-β')) + ∑ l ∈ Icc 1 ((i : ℕ) + 1), (Φ.s.ĝ l ^ 2)⁻¹ * (Φ.c.Ec l + Φ.c.ϱ l)) * (t.layerCount (i + 1) (t.label.succ_le_k i) Y : ℝ) := by
   obtain ⟨Mc, m₁, H₁⟩ := exists_norm_sum_cellTerm_le hsimple hL hLh hh
   refine ⟨Mc, fun {P₀} hP₀ hpg => ?_⟩
-  obtain ⟨m₂, H₂⟩ := StepFrame.exists_norm_secondPartIn_le G.lieInput_of_compactSpace hsimple R₀ hL hP₀
+  obtain ⟨m₂, H₂⟩ := StepFrame.exists_norm_secondPartIn_le G.lieInput_of_compactSpace hsimple R₀ hL
   obtain ⟨m₃, H₃⟩ := StepFrame.exists_norm_rPartIn_le G.lieInput_of_compactSpace hsimple hL
   refine ⟨max m₁ (max m₂ m₃), fun {βd} hd Br mc eM hMc hm {ᾱ₀ ᾱ₁ κ E₀} hᾱ₀ hᾱ₁ hκ hκ1 hE₀ K₉ CJ cρ cr Cβ hCJ hcρ hcρ1 hcr hCβ => ?_⟩
   obtain ⟨hm1, hm2, hm3⟩ : m₁ ≤ eM ∧ m₂ ≤ eM ∧ m₃ ≤ eM := ⟨(le_max_left _ _).trans hm, ((le_max_left _ _).trans (le_max_right _ _)).trans hm, ((le_max_right _ _).trans (le_max_right _ _)).trans hm⟩
   obtain ⟨α₁, B₁, hα₁, hB₁, H₁⟩ := H₁ hP₀ hpg hd Br mc eM hMc hm1 hᾱ₀ hᾱ₁ hκ hE₀ K₉
-  obtain ⟨α₂, τ, B₂, hα₂, hτ, hB₂, H₂⟩ := H₂ eM hm2 CJ cρ cr hCJ hcρ hcρ1 hcr
+  obtain ⟨α₂, τ, B₂, hα₂, hτ, hB₂, H₂⟩ := H₂ hP₀ eM hm2 CJ cρ cr hCJ hcρ hcρ1 hcr
   obtain ⟨α₃, B₃, hα₃, hB₃, H₃⟩ := H₃ eM hm3 CJ cρ cr hCJ hcρ hcρ1 hcr
   have hN0 : 0 ≤ Real.sqrt N := Real.sqrt_nonneg _
   have hN1 : 0 < 2 * (Real.sqrt N + 1) := by positivity

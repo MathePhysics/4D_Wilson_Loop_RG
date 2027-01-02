@@ -15,6 +15,8 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSeriesTail
   `|f| ≤ F` and `|s| ≤ S`.
 * `Complex.norm_exp_mul_add_sub_le_of_norm_le_one`: it is at most `e^{I + r} - 1` for `|f| ≤ 1`
   and `|s| ≤ e^I - 1`.
+* `Complex.norm_sub_le_norm_exp_neg_mul_sub_add` bounds `‖B - A‖` in terms of
+  `‖exp (-z) * B - A‖` when `‖z‖ ≤ 1`.
 -/
 
 public section
@@ -50,5 +52,17 @@ theorem norm_exp_mul_add_sub_le_of_norm_le_one {z f s : ℂ} {r I : ℝ} (hz : �
     (hf : ‖f‖ ≤ 1) (hs : ‖s‖ ≤ Real.exp I - 1) :
     ‖exp z * (f + s) - f‖ ≤ Real.exp (I + r) - 1 :=
   (norm_exp_mul_add_sub_le hz hf hs).trans_eq (by rw [Real.exp_add]; ring)
+
+/-- Removing the factor `exp (-z)` from `B` increases the distance to `A` by at most
+`2 ‖z‖ ‖B‖` when `‖z‖ ≤ 1`. This gives a per-word version of [WL] `eq:constant-swap`. -/
+theorem norm_sub_le_norm_exp_neg_mul_sub_add {z : ℂ} (hz : ‖z‖ ≤ 1) (A B : ℂ) :
+    ‖B - A‖ ≤ ‖exp (-z) * B - A‖ + 2 * ‖z‖ * ‖B‖ := by
+  rw [add_comm]
+  refine (norm_sub_le_norm_sub_add_norm_sub B (exp (-z) * B) A).trans
+    (add_le_add ?_ le_rfl)
+  rw [norm_sub_rev, ← sub_one_mul, norm_mul]
+  have h := norm_exp_sub_one_le ((norm_neg z).le.trans hz)
+  rw [norm_neg] at h
+  exact mul_le_mul_of_nonneg_right h (norm_nonneg B)
 
 end Complex

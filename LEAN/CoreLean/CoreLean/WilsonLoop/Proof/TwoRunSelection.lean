@@ -3,6 +3,22 @@ module
 public import CoreLean.WilsonLoop.Core.LocalisationFamilies
 public import CoreLean.WilsonLoop.Core.TwoRunAdmissibleCurvature
 public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
+import CoreLean.WilsonLoop.Core.ConjugateExpansions
+import CoreLean.WilsonLoop.Core.ParameterTriple
+import CoreLean.WilsonLoop.Core.TwoRunNumberChoice
+import CoreLean.WilsonLoop.Core.TwoRunBlockNorms
+import CoreLean.WilsonLoop.Core.TwoRunScalarBlockNorms
+import CoreLean.WilsonLoop.Core.TwoRunSourceSplit
+import CoreLean.WilsonLoop.Core.TwoRunCloseCoreSeries
+import CoreLean.WilsonLoop.Core.TwoRunCloseParametrix
+import CoreLean.WilsonLoop.Core.TwoRunCloseProducts
+import CoreLean.WilsonLoop.Core.TwoRunDivergenceMismatch
+import CoreLean.WilsonLoop.Core.TwoRunLiftComparison
+import CoreLean.WilsonLoop.Core.TwoRunRealFamilies
+import CoreLean.WilsonLoop.Core.TwoRunScalarCube
+import CoreLean.WilsonLoop.Core.TwoRunLocalFactors
+import CoreLean.WilsonLoop.Core.TwoRunTestedDefect
+import CoreLean.WilsonLoop.Core.TwoRunWalkSetting
 
 /-!
 # The numbers and the walk families of a step of two runs
@@ -104,6 +120,94 @@ theorem exists_twoRunNumbers (hG : G.LieInput) (hGc : IsClosed G.mats)
           ∃ F : TwoRunFamilies hG Γ,
             F.famA.ExpandsOnWalkConfigs aw ∧ F.famB.ExpandsOnWalkConfigs aw ∧
               ∀ q : TwoRunQuadruple G Γ, q.IsCrossAdmissible → F.IsStepAt q := by
+  -- The cubes, the walks and the partition functions of the two runs are the same; the families are
+  -- compared on `TwoRunWalkSetting` with the quantifiers of `UniformlyOnTwoRuns`. Used in the
+  -- assembly of the families of the two runs.
+  have _ := @Lattices.SeqDom.IsLocalShift.IsTorusStep.hWDir_eq
+  have _ := @IsSameWalk.linked_iff
+  have _ := @IsSameWalk.compose
+  have _ := @IsSameWalk.dist_le
+  have _ := @TwoRunGeometry.isTorusStep
+  have _ := @UniformlyOnTwoRuns
+  -- The splitting of a source in divergence form at an intermediate scale. Used for the terms of
+  -- one cube on all sources (Supplement `lem:two-run-one-cube`(ii)), in the assembly (unit 32).
+  have _ := @exists_split_source
+  -- The mismatch of the divergences of the part above the scale (Supplement `eq:split-mismatch`).
+  -- Used for the terms of one cube on all sources, in the assembly of the families.
+  have _ := @exists_mismatch_le
+  -- The calculus of close families (Supplement `lem:two-run-calculus`(i)) and the common numbers of
+  -- uniform statements. Used in the assembly of the families of the two runs.
+  have _ := @exists_close_prodK
+  have _ := @AreCloseFamiliesAt.sumElim.{0, 0, 0, 0}
+  have _ := @AreCloseFamiliesAt.rescale.{0, 0, 0, 0}
+  have _ := @AreCloseFamiliesAt.neg.{0, 0, 0, 0}
+  have _ := @UniformlyOnTwoRuns.and
+  have _ := @UniformlyOnTwoRuns.mono
+  have _ := @TwoRunWalkSetting.IsClose.mono.{0, 0, 0, 0}
+  have _ := @Lattices.SeqDom.IsLocalShift.pointMap_apply
+  -- The transposed lift against the averages, at a site and by duality, and the average of a
+  -- commutator: for the local factors, the mismatch of the divergences and the vertex of two runs,
+  -- which the assembly of the families uses.
+  have _ := @exists_norm_formMap_sub_averages_le
+  have _ := @exists_sum_scalarMap_sub_formMap_le
+  have _ := @exists_norm_firstQ2_lie_sub_le
+  -- From a defect paired with test functions to its supremum and its Hölder quotient, with the gain
+  -- `θ^{γ_u}`. Used for the vertex (Supplement `lem:two-run-vertex`), in the assembly (unit 32).
+  have _ := @norm_le_of_tested.{0}
+  have _ := @norm_le_of_pair0_tested
+  have _ := @rpow_le_rpow_vertexExp
+  have _ := @norm_Ad_sub_le_rpow_vertexExp
+  -- (T1)-(T3) for both runs at both exponents, with one constant, and the choice of the numbers:
+  -- the radius `a₃` after `B_s`, the block exponent after all numbers, and the case of even `L`,
+  -- which has no geometry. Used in the assembly (unit 32).
+  have _ := @ParameterFamilies.exists_isTripleAt
+  have _ := @TwoRunNumbers.exists_isBlockExponent
+  have _ := @TwoRunNumbers.exists_linearising_radius
+  have _ := @exists_twoRunNumbers_of_even
+  -- The block norms of the fields: the interpolation between two exponents and the maps `Q₁`
+  -- and `Q'₁`. Used for the Hölder quotients of the terms of one cube (Supplement
+  -- `lem:two-run-one-cube`(e)), in the assembly (unit 32).
+  have _ := @exists_fieldNorm_interpolation
+  have _ := @exists_fieldMap_blockNorm_le
+  -- The real versions of close families are close, and families with real terms have real operators
+  -- at real parameters (Core `lem:real-walk-families`(ii)). Used for `closeH`, `closeG`, `opsRealA`
+  -- and `opsRealB` of `TwoRunFamilies.IsStepAt`, in the assembly (unit 32).
+  have _ := @TwoRunWalkSetting.IsClose.real_data
+  have _ := @TwoRunWalkSetting.IsClose.real_source
+  have _ := @ParameterFamilies.IsReal.isRealAt
+  have _ := @exists_scalarMap_blockNorm_le
+  -- The operators commute with the conjugation of quadruples. Used for the expansions of the real
+  -- versions of the families at configurations which are not real (`ExpandsOnWalkConfigs`), in the
+  -- assembly (unit 32).
+  have _ := @exists_operatorsEquivariant
+  -- The Neumann series of close families and the three families of the Core which contain one:
+  -- those of `G`, of the operators with a second entry, and of the perturbed block inverse. Used
+  -- in the assembly of the families.
+  have _ := @exists_close_serK
+  have _ := @exists_close_gwGK
+  have _ := @exists_close_lwKP
+  have _ := @exists_close_pbK
+  -- The local factors of the walk families of the two runs are close: the averages, their
+  -- transposes, the difference and the divergence with the cutoffs of a cube (Supplement
+  -- `lem:two-run-one-cube`(b), (i)). Used in the assembly of the families of the two runs.
+  have _ := @exists_close_localAverage
+  have _ := @exists_close_localAverageStar
+  have _ := @exists_close_localBlockAverage
+  have _ := @exists_close_localBlockAverageStar
+  have _ := @exists_close_localDifference
+  have _ := @exists_close_localDivergence
+  -- The real versions of the families expand `H`, `H₀` and `G̃` at every admissible quadruple whose
+  -- configuration is as in Core `thm:walks`, since the three operators commute with the conjugation
+  -- of quadruples. Used for `ExpandsOnWalkConfigs`, in the assembly (unit 32).
+  have _ := @exists_expandOperatorsAt_real.{0, 0, 0}
+  -- The scalar terms `a₀² h_□ G'_□ h_□` and `h_□ C_□ h_□` of one cube are close in the two runs
+  -- (Supplement `lem:two-run-one-cube`(iii)). Used for the walk families `X_□`, `Z_□` of the two
+  -- runs, in the assembly (unit 32).
+  have _ := @exists_close_scalarCube
+  have _ := @exists_close_blockCube
+  -- The parametrix of the block inverse of close families (Supplement `lem:two-run-calculus`(ii)).
+  -- Used for the block inverse in the assembly of the families.
+  have _ := @exists_close_biPK
   sorry
 
 /-- The families and numbers of Supplement `def:two-run-step` can be selected with the
@@ -111,8 +215,8 @@ cube and radius bounds for `lem:two-run-linearising` at a single choice of const
 the remainder rows. The row estimates are uniform in both runs and precede the choice of
 the walk block size. The cube constant is also small for the averages of run B
 (`TwoRunNumbers.HasSmallCubes`), as the admissibility in `def:two-run-step`(ii) is used in
-`lem:moved-average` and `lem:two-run-linearising`. The selection at prescribed constants is
-`exists_twoRunNumbers`. -/
+`lem:moved-average` and `lem:two-run-linearising`. The proof rests on `exists_twoRunNumbers`,
+whose selection of the families at prescribed constants remains unproved. -/
 theorem exists_twoRunNumbers_isLinearising (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 28 ≤ L)
     (β : ℝ) (hβ : 0 < β) (hβ' : β < 1) :

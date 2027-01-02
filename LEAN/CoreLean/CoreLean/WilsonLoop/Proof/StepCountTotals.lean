@@ -1,10 +1,10 @@
 module
 
+import CoreLean.WilsonLoop.Proof.CountWeightTotals
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.PolymerRootedTotals
-import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
 public import CoreLean.WilsonLoop.Proof.UniformClusterWeights
 
 /-!
@@ -120,27 +120,10 @@ theorem exists_rootedTotals_of_countConditions
       R v ≤ activity[F, C.L, r, r₁, u, ϖ, ρ, ca, v]) :
     ∃ w, StepGroup.RootedTotals hk F P c B R w
       (A * ρ + Cβ * ϖ * E) (oldRootedTotal K S E ρ) := by
-  change ∀ v, .inr v ∈ StepGroup.occurringVertices hk F P →
-    R v ≤ F.polymerActivityBound r r₁ u ϖ ρ ca v at hR
-  have hΛ₀ : 0 < Λ := lt_of_lt_of_le (by norm_num) hΛ
-  have hdecay := hc.pow_mul_exp_le
-  rw [show (1.6 : ℝ) * 10 ^ 5 = 160000 by norm_num] at hdecay
-  obtain ⟨w, hw⟩ := exists_rootedTotals_of_polymer_le hk F P c B (ca * ρ) ϖ
-    (markedPolymerRate r) u (componentRate C.L r r₁) E R hF hP hγ hZ hΛ hc.ν_le hc.le_L
-    hc.ten_le_markedPolymerRate hdecay hu hB (mul_nonneg hca hρ) hϖ hE hold
-    (hK ▸ hsmall) hb (occurrence_condition_of_le (unitConstant_pos hΛ₀).le hprod hocc) hR
-  rw [← hK] at hw
-  have hK₀ : 0 ≤ K := hK.symm ▸ boxCount_nonneg _ hΛ₀.le _ _ _
-  refine ⟨w, { hw with
-    free := ?_
-    dependent := fun Δ s hs ↦
-      (hw.dependent Δ s hs).trans (dependentRootedTotal_le_oldRootedTotal hK₀ hprod) }⟩
-  intro Δ s hs
-  refine (hw.free Δ s hs).trans ((freeRootedTotal_le (polymerRootCount_nonneg _)
-    (by positivity) (le_refl (ca * ρ))).trans ?_)
-  calc
-    _ = 2 * J * ca * ρ + 3 * J * K * ϖ * E := by rw [hJ]; ring
-    _ ≤ _ := by gcongr
+  obtain ⟨q, hq⟩ := (hF.countWeights hZ hold).exists_vertexTotals P B R r r₁ u ϖ ρ S ca K J A Cβ
+    hF hZ hP hγ hΛ hc hu hB hϖ hE hρ hca hK hJ hA hβ hsmall hb hprod hocc hR
+  exact ⟨q, (StepGroup.rootedTotals_iff ..).mpr
+    (by rw [StepGroup.vertexActivity_eq_constituentActivity]; exact hq)⟩
 
 variable (hS : 0 ≤ S) (hca : 0 ≤ ca)
   (hold : F.oldSum c ≤ ENNReal.ofReal E)

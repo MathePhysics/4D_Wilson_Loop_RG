@@ -16,8 +16,11 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 
 ## Main statements
 
-`TubeSetting.historyCoarsening` recovers the mass and numerator of each labelled term by
-summing over its keys.
+* For every key in `historyKeys`, including the adjoined all-small-field key,
+  `Density.historyKeys_counts_eq_zero_of_notMem` gives zero birth and volume outside the
+  components of its label.
+* `TubeSetting.historyCoarsening` recovers the mass and numerator of each labelled term by
+  summing over its keys.
 
 ## Implementation notes
 
@@ -90,6 +93,7 @@ theorem historyKey_counts (ℓ : ϱ.labels) (R : RegionHistory C n)
 
 /-- Outside the components of the label, the key extends the birth and history volume
 of [WL] `eq:young-old` and `eq:history-quantities` by zero. -/
+@[simp]
 theorem historyKey_counts_of_notMem (ℓ : ϱ.labels) (R : RegionHistory C n)
     {X : Finset (C.pi n hn).Idx} (hX : X ∉ ℓ.1.largeComponents) :
     (ϱ.historyKey hn ℓ R).counts X = ⟨0, 0⟩ :=
@@ -128,11 +132,16 @@ def trivialHistoryKey : ϱ.historyKeys hn R :=
 theorem trivialHistoryKey_label :
     (ϱ.trivialHistoryKey hn R).1.label = ϱ.trivialTerm hn := rfl
 
-/-- Every realised key, including the adjoined all-small-field key, has zero birth and
-volume off the components of its label ([WL] `eq:young-old`, `eq:history-quantities`). -/
-theorem counts_eq_zero_of_notMem (k : ϱ.historyKeys hn R) {X : Finset (C.pi n hn).Idx}
-    (hX : X ∉ k.1.label.1.largeComponents) : k.1.counts X = ⟨0, 0⟩ := by
+/-- Every key in `historyKeys`, including the adjoined all-small-field key, extends the birth
+and history volume of its components by zero ([WL] `eq:young-old`, `eq:history-quantities`,
+Supplement `S-def:matched-terms`(iii)). -/
+theorem historyKeys_counts_eq_zero_of_notMem (k : ϱ.historyKeys hn R)
+    {X : Finset (C.pi n hn).Idx} (hX : X ∉ k.1.label.1.largeComponents) :
+    k.1.counts X = ⟨0, 0⟩ := by
   rcases k with ⟨k, rfl | ⟨i, rfl⟩⟩ <;> exact ϱ.historyKey_counts_of_notMem hn _ _ hX
+
+@[deprecated (since := "2027-01-01")]
+alias counts_eq_zero_of_notMem := historyKeys_counts_eq_zero_of_notMem
 
 /-- The expansion indexed by label, birth and history volume ([WL] `eq:young-old`). -/
 def historyTerms : TermExpansion.{0, 0, 0} (GField G (C.cellNum n)) :=
@@ -196,19 +205,19 @@ def StoppingTerms.ComponentHistory.ofRegions {W : ℂ} {L : ℕ} (T : StoppingTe
   volume ℓ X := (counts ℓ X).volume
   one_le_birth ℓ X := by
     obtain ⟨R, -, he⟩ := h ℓ
-    rw [he X]
+    rw [he X, RegionHistory.counts_birth]
     exact RegionHistory.one_le_birthScale X.sites_nonempty
   birth_le_birthScale ℓ X := by
     obtain ⟨R, hd, he⟩ := h ℓ
-    rw [he X]
+    rw [he X, RegionHistory.counts_birth, ← Label.birthScale_toRegionHistory]
     exact RegionHistory.birthScale_le_of_dominates hd X.sites_nonempty
   historyVolume_le_volume ℓ X := by
     obtain ⟨R, hd, he⟩ := h ℓ
-    rw [he X]
+    rw [he X, RegionHistory.counts_volume, ← Label.historyVolume_toRegionHistory]
     exact RegionHistory.historyVolume_le_of_dominates hd _
   sub_birth_le_volume ℓ X := by
     obtain ⟨R, -, he⟩ := h ℓ
-    rw [he X]
+    rw [he X, RegionHistory.counts_birth, RegionHistory.counts_volume]
     exact RegionHistory.sub_birthScale_le_historyVolume (CubeGrid.isUnion_unionSites _)
       X.sites_nonempty
 
@@ -227,8 +236,9 @@ variable (hfin : (S.historyDensity 𝔇 β x n hn).totalMass ≠ ∞)
   (hB : ∃ B, ∀ i y, ‖S.carriedLoop 𝔇 β x W hW n hn i y‖ ≤ B)
   (D : S.StoppingTermsData 𝔇 β x W hW n hn κ)
 
--- Here `hn` is stated with `S.k`, definitionally equal to `S.cubeSystem.k`.
-local instance : Countable ((ρₙ).historyKeys hn R) :=
+/-- There are countably many history keys ([WL] `eq:history-quantities`). Here `hn` is stated with
+`S.k`, definitionally equal to `S.cubeSystem.k`, which instance search does not see. -/
+instance countable_historyKeys_descentRegions : Countable ((ρₙ).historyKeys hn R) :=
   (ρₙ).countableHistoryKeys hn R
 
 /-- [WL] `thm:stopping-identity` with terms grouped by the surviving histories' births and
@@ -272,7 +282,9 @@ def descentHistory : (Tₕ).ComponentHistory :=
 local notation "𝔈" => DensityExpansion.toTermExpansion (Density.toDensityExpansion ρₙ)
 
 include hfin hB in
-private theorem hasSum_numerator_group {ι : Type} [Countable ι] (f : (ρₙ).Index → ι) (k : ι) :
+/-- For any countable grouping of the terms, the integrals of the normalised carried loop over the
+terms of a group sum to the numerator of the group ([WL] `eq:numerator-terms`). -/
+theorem hasSum_numerator_group {ι : Type} [Countable ι] (f : (ρₙ).Index → ι) (k : ι) :
     HasSum (fun i : {i // f i = k} ↦
       ∫ y, S.carriedLoop 𝔇 β x W hW n hn i.1 y / κ ∂((ρₙ).term i.1).weighted)
       ((((𝔈).regroup f).mass k).toReal • (((𝔈).regroup f).term k).expect

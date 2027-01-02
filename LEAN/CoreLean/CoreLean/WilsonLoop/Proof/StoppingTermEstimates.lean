@@ -50,11 +50,13 @@ whose number is `W_K(𝒞)` (`WLConstruction.stoppingValue`, [WL] `eq:two-integr
   the run, `TubeSetting.hasRIntegralsSteps`; both in `WLConstruction.hasStoppingValue`); the
   estimates assert the equality ([WL] `eq:stopping-identity`, whose left side is `W_K(𝒞)`).
 * **Stated for the Lean run.**  The estimates speak of the terms of the run of the construction as
-  Lean defines it, not of the Core's terms.  They are the statements of [WL] once the step terms of
-  the run are the Core's: the new term of a step takes its action, its fluctuation variable and its
-  pending data at the base point (`CoreTerm.stepTerm`), where Core `lem:step-term` adds the outer
-  variable and the boundary field.  Until this is repaired, the estimates may fail for the present
-  definitions.  The statement which asserts them
+  Lean defines it, not of the Core's terms: the new term of a step takes its action, its fluctuation
+  variable and its pending data at the base point (`CoreTerm.stepTerm`), where Core `lem:step-term`
+  adds the outer variable and the boundary field.  The densities of the Core are assumed to have
+  the same joint laws of the block field and the background, by label and marks, as the densities
+  of this run (`TubeSetting.IsHistoryCoreRun.hasJointLaws`).  This does not compare the carried
+  loops, so the estimates may still fail for the construction's own run.  The statement which
+  asserts them
   (`exists_eventually_hasStoppingTermEstimates_of_hasDensities`, `Proof/RGInduction.lean`) is for
   the constructions whose densities are those of the Core
   (`ZeroCouplingSetting.WLConstruction.HasDensities`), at constants with the conditions of [WL]

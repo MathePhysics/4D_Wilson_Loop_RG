@@ -1,10 +1,11 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.ChainCoefficients
+public import CoreLean.WilsonLoop.Proof.HistoryCoreRun
 public import CoreLean.WilsonLoop.Proof.StoppingRun
 
 /-!
-# The densities of the run of a construction of [WL] — `thm:densities`, `lem:infinite-volume`(i)
+# The Core runs of a construction of [WL] — `thm:densities`, `lem:infinite-volume`(i)
 
 [WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`) runs the construction of the
 Core on the tube of a target: `thm:densities` (Core `thm:inductive`) says that the measures
@@ -21,63 +22,80 @@ Sections 5 to 11 of [WL] use the densities of the run through these statements.
 This file states them as a property of a construction of [WL]
 (`ZeroCouplingSetting.WLConstruction.HasDensities`), so that the existence of the construction with
 its densities (the Core, with [WL] `sec:the-construction` and `sec:flow-coefficients`) and the
-estimates of [WL] along the run can be stated apart.  The densities of one history with their
-shared data are `ParameterConstants.TubeSetting.IsHistoryDensities`
-(`Proof/HistoryDensityIsDensity.lean`), the conclusion of Core `thm:inductive`.
+estimates of [WL] along the run can be stated apart.  The densities are those of a run of Core
+`thm:inductive`, given by existence for each history
+(`ZeroCouplingSetting.WLConstruction.IsCoreRun`, `Proof/HistoryCoreRun.lean`).  The run of the
+construction itself (`TubeSetting.historyDensity`) is used for its measures only: the Core run is
+assumed to have the same laws of the retained states and the pending family.
 
 ## Main definitions
 
 * `ZeroCouplingSetting.WLConstruction.HasDensities`: **[WL] `thm:densities`(ii) with
-  `lem:infinite-volume`(i) for a construction**, at given constants of the construction: on every
-  torus which admits the steps, the densities of every history of the tube of a target, formed
-  with the coefficients `β_{k+1} + β^c_{k+1}` of the construction, are densities, and `β_{k+1}`,
-  `β^c_{k+1}` are coefficients of their families with the reference length of half the side.
+  `lem:infinite-volume`(i) for a construction**, at given constants `K` of the construction and
+  numbers `F` of the Core runs: on every torus which admits the steps, every history of the tube of
+  a target has a Core run with these constants and numbers, the coefficients `β_{k+1}`,
+  `β^c_{k+1}` of the construction and the joint laws of its run.
 
 ## Main statements
 
-* `ParameterConstants.TubeSetting.tendsto_familyCoeff_Ec_cover`,
-  `ZeroCouplingSetting.WLConstruction.HasDensities.tendsto_familyCoeff_βc`: **[WL]
+* `ZeroCouplingSetting.WLConstruction.HasDensities.tendsto_familyCoeff_βc`: **[WL]
   `eq:beta-definition` for the second family**: `β^c_{j+1}(h)` is the limit, along the covers of a
-  torus, of the coefficients of the second families of all shared data of the densities.
-* `ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_cover`: such shared
-  data exist on every cover.
-* `ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_levelTubeSetting`:
-  the densities of the run of the target on the torus of the theorem.
+  torus, of the coefficients of the second families of all Core runs of the history.
+* `ZeroCouplingSetting.WLConstruction.HasDensities.exists_isCoreRun_cover`: such Core runs exist on
+  every cover.
+* `ZeroCouplingSetting.WLConstruction.HasDensities.exists_isCoreRun_levelTubeSetting`: the Core run
+  of the target on the torus of the theorem.
+* `ParameterConstants.TubeSetting.tendsto_familyCoeff_Ec_cover`: the same limit for shared data of
+  the densities of the construction's own run (`TubeSetting.IsHistoryDensities`).
 
 ## Implementation notes
 
+* **Why the densities are not those of the construction's run.**  The step of
+  `TubeSetting.historyDensity` has the measure of the Core's step, but its terms
+  (`CoreTerm.stepTerm`) keep the action of the old term, where Core `lem:step-term` has the action
+  of `eq:step-exponent`.  So its terms do not satisfy Core `def:density` at a positive order, and
+  the property is stated for a Core run with the same joint laws.
+* **What is assumed of the Core run beyond `StepFrame.Run`.**  Five clauses of `IsCoreRun` are
+  results of the Core which its run does not record: the agreement of the couplings of successive
+  densities at the lower scales (`TubeSetting.IsHistoryCoreRun.couplings_eqUpTo`; Core
+  `thm:step-density`(ii)), the form of the constants of the terms
+  (`TubeSetting.IsHistoryCoreRun.hasNumbersForm`; Core `lem:numbers-form`), the independence of
+  the spaces of pairs from the reference sequence (`TubeSetting.IsHistoryCoreRun.seqAgree`; Core
+  `def:pair-space`), the first two collection radii of the frame at every scale
+  (`TubeSetting.IsHistoryCoreRun.collectionRadii_eq`; Core `lem:collection-depth`) and the radii of
+  the pairs of the constructions (`TubeSetting.IsHistoryCoreRun.hasOperationRadii`; Core
+  `def:evaluation-pairs`, `thm:step-density`), both at the numbers `F.radii` fixed before `γ`.
+* **The laws are assumed.**  That the Core run has the laws of the construction's run, with the
+  pending family, is a clause of `IsCoreRun` (`TubeSetting.IsHistoryCoreRun.hasPendingLaws`;
+  expected from Core `thm:step-density`, `thm:r-operation`(i), (v), `eq:r-exponentiation`).  At
+  order zero it holds (`TubeSetting.HistoryRun.IsWL.hasPendingLaws_of_k_eq_zero`).  It gives the
+  joint laws of the block field and the background
+  (`TubeSetting.IsHistoryCoreRun.hasJointLaws`).
 * **What the property says of `β^c`.**  `ConstructionConstants.IsCollectedCoeff` (a field of
   `RGConstruction.IsWLConstruction`) holds for `β^c ≡ 0`.  Here `β^c_{j+1}(h)` is a coefficient,
-  with the reference length of half the side, of the second family of shared data of the
-  densities on every torus which admits the steps; along the covers of a torus the reference error
-  tends to zero, so `β^c_{j+1}(h)` is the limit of the coefficients of the second families of all
-  such data (`HasDensities.tendsto_familyCoeff_βc`), as in `eq:beta-definition`.  This determines
-  `β^c` only up to the freedom of the second family of a step: the characterisation of the families
-  of a step leaves the second free up to a family of polymers
-  (`Density.IsStepFamilies.add_ofPolymer`), within the bounds of its class, and the shared data and
-  the classes are existential on each torus.  To determine it fully the property needs the
-  increment `𝖤_c − 𝖤` of Core `thm:collected-step`, or the independence of the second family of
-  the torus; both are debts (ledger #2114).
-* **The constants.**  The property is at given constants `K` of the densities.  The conditions on
-  them ([WL] `app:conditions`: the lower bounds of the rate `κ`, `b̄ = b^* + C_W`, the constants of
-  the terms) are `WLConstantConditions` (`Proof/ConstantConditions.lean`), not fields: for a
-  degenerate rate `κ` the bounds of the classes, and with them the property, say little.
+  with the reference length of half the side, of the second family of a Core run on every torus
+  which admits the steps; along the covers of a torus the reference error tends to zero, so
+  `β^c_{j+1}(h)` is the limit of the coefficients of the second families of all such runs
+  (`HasDensities.tendsto_familyCoeff_βc`), as in `eq:beta-definition`.  This determines `β^c` as
+  far as the Core runs determine their second families, which are existential on each torus; to
+  determine it fully the property needs the independence of the second family of the torus.
+* **The constants.**  The property is at given constants `K` of the densities and numbers `F` of the
+  Core runs, both fixed before `γ`; the estimates may depend on them.  The conditions on `K` ([WL]
+  `app:conditions`: the lower bounds of the rate `κ`, `b̄ = b^* + C_W`, the constants of the terms)
+  are `WLConstantConditions` (`Proof/ConstantConditions.lean`), not fields: for a degenerate rate
+  `κ` the bounds of the classes, and with them the property, say little.
 * **What is weaker than [WL] `thm:densities`, each a debt.**
-  * The spaces of pairs are the Core's (`DensitySpaces.core`) with the constant `β = 3/80` of the
-    cascade, but their remaining parameters (the fixed data of the condition (iv), the sets
-    `𝔓_j(X)` and the classes of families of the derived and relic terms) are existential on each
-    tube setting, as they are not yet tied to the run data (ledger #89).
+  * The data of the frame of the Core run other than the numbers are existential: the setting of
+    the pairs of configurations beyond the numbers `F`, the data from which the sets of derived
+    pairs are built and the classes of the relic terms.  The run is given for each history, so these
+    data may change from one history of a tube setting to another.
   * "For fixed coefficients of all earlier steps the regular terms are independent of the torus"
-    (`thm:densities`(ii), `lem:infinite-volume`(ii)) is not stated: the shared data are existential
-    on each torus, and the characterisation of the families of a step does not determine the second
-    family (`Density.IsStepFamilies.add_ofPolymer`).  The comparison of two cutoffs ([WL] §9–§11)
-    uses it.
+    (`thm:densities`(ii), `lem:infinite-volume`(ii)) is not stated: the Core runs are existential on
+    each torus.  The comparison of two cutoffs ([WL] §9–§11) uses it.
   * The values of the regular sums (`thm:densities`(iii), `eq:balaban-theorem-two`; Core
     `eq:theorem-two`) are not a clause.  The Core derives them from the data of (ii), the
     coefficients with a reference length and the regularity of the backgrounds
-    (`sec:regular-values`); that the data stated here suffice for that derivation is not checked.
-    Their statement in Lean needs the counts `N_i(S)` and the enlargements `Ω^∼` of the unions of
-    cubes, which are not yet defined.  [WL] `prop:large-field-weight` uses them.
+    (`sec:regular-values`).  [WL] `prop:large-field-weight` uses them.
   * Positivity and the total mass (`thm:densities`(i)) are not a clause: the mass of the run is
     proved for the run data (`Proof/RunTotalMass.lean`).
 * **Histories of the tube of a target only.**  The coefficients `β^c K ḡ k h` of a construction are
@@ -92,7 +110,7 @@ shared data are `ParameterConstants.TubeSetting.IsHistoryDensities`
 * [WL] `thm:densities`, `def:construction`, `prop:construction-admissible`, `eq:beta-definition`,
   `lem:infinite-volume`, `app:conditions`.
 * Core `thm:inductive`, `thm:step-density`, `thm:collected-step`, `eq:collected-coefficient`,
-  `def:reference-coefficient`, `sec:regular-values`.
+  `def:density`, `def:reference-coefficient`, `sec:regular-values`.
 -/
 
 @[expose] public section
@@ -146,62 +164,50 @@ variable {L : ℕ} [NeZero L] {P : ZeroCouplingSetting G L} {T : TermConstants}
   (w : P.WLConstruction T)
 
 /-- **The densities of a construction of [WL] are those of the Core** ([WL] `thm:densities`(ii),
-`prop:construction-admissible`, `lem:infinite-volume`(i); Core `thm:inductive`, `thm:step-density`,
-`thm:collected-step`, `eq:collected-coefficient`), at the constants `K` of the construction (the
-rate `κ`, the number `b̄`, the number `C_* M⁶ C₉` of the coefficients, the numbers `θ`, `ρ̄` of the
-collection), which are chosen before `γ`:
+`def:construction`, `prop:construction-admissible`, `lem:infinite-volume`(i); Core `thm:inductive`),
+at the constants `K` of the construction (the rate `κ`, the number `b̄`, the number `C_* M⁶ C₉` of
+the coefficients, the numbers `θ`, `ρ̄` of the collection) and the numbers `F` of the Core runs
+(`CoreRunNumbers`), which are chosen before `γ`.
 
-* the constants of the run data on every tube setting are those of `K`
-  (`DensityConstants.IsConstructionConstants`);
-* for every target `(K, ḡ)` and every tube setting with its tube on a torus which admits the steps
-  (`TubeSetting.Admits`), there are spaces of the Core with the constant `β = 3/80` of the cascade
-  such that for every history `h` of the tube there are shared data with which the densities
-  `ϱ^h_n`, `n ≤ k`, formed with the coefficients `β_{j+1}(h) + β^c_{j+1}(h)` of the construction
-  (`ParameterConstants.flowCoeff`), are densities of the order `n`, with the families of the steps,
-  and of whose families `β_{j+1}(h)` and `β^c_{j+1}(h)` are coefficients with the reference
-  length of half the side of the torus (`TubeSetting.IsHistoryDensities`).
+The densities of a history are those of a run of Core `thm:inductive` with the numbers `F`, the
+coefficients of `def:construction` and the laws of the construction's run with the pending family
+(`ZeroCouplingSetting.WLConstruction.IsCoreRun`).  The construction's run
+(`TubeSetting.historyDensity`) is used for its measures only.  The laws are assumed here (expected
+from Core `thm:step-density`, `thm:r-operation`(i), (v), `eq:r-exponentiation`), and so are the
+agreement of the couplings at the lower scales (Core `thm:step-density`(ii)), the numbers form
+(Core `lem:numbers-form`), the agreement of the spaces of pairs over the reference sequences
+(Core `def:pair-space`), the first two collection radii (`collectionRadii_eq`; Core
+`lem:collection-depth`) and the radii of the pairs of the constructions (`hasOperationRadii`; Core
+`def:evaluation-pairs`, `thm:step-density`) of the Core run.
 
-The last clause ties the coefficients `β^c` of the construction to its densities: it holds on
-every cover of a torus, so `β^c_{j+1}(h)` is the limit of the coefficients of the second families
-of the shared data (`HasDensities.tendsto_familyCoeff_βc`, [WL] `eq:beta-definition`), while
-`ConstructionConstants.IsCollectedCoeff` alone holds for `β^c ≡ 0`.  It determines `β^c` up to the
-freedom of the second family of a step within the bounds of its class
-(`Density.IsStepFamilies.add_ofPolymer`), not fully (module docstring).
+The coefficients `β^c` of the construction are tied to these densities: on every cover of a torus
+they are coefficients of the second families of a Core run, so they are the limits of these
+(`HasDensities.tendsto_familyCoeff_βc`, [WL] `eq:beta-definition`), while
+`ConstructionConstants.IsCollectedCoeff` alone holds for `β^c ≡ 0`.
 
 The conditions of [WL] on the constants `K` (`b̄ = b^* + C_W`, the constants of the terms, the
 lower bounds of `κ`) are not fields: they are `WLConstantConditions`.  What of `thm:densities` is
-not stated (the parameters of the spaces, the independence of the regular terms of the torus, the
-values of the regular sums (iii)) is listed in the module docstring.
-
-The property speaks of the densities of the run as Lean defines it (`TubeSetting.historyDensity`,
-with the step term `CoreTerm.stepTerm`); see `RunData.StepDensityHolds` for what is known to stand
-between the present step term and the Core's. -/
-structure HasDensities (K : DensityConstructionConstants) : Prop where
-  /-- The constants of the run data are those of the constants of the construction. -/
+not stated (the independence of the regular terms of the torus, the values of the regular sums
+(iii)) is listed in the module docstring. -/
+structure HasDensities (K : DensityConstructionConstants) (F : CoreRunNumbers G L) : Prop where
+  /-- The constants of the run data are those of the constants of the construction ([WL]
+  `def:construction`). -/
   isConstructionConstants : ∀ S : w.PC.TubeSetting,
     (w.runFamily.runData S).c.IsConstructionConstants K S.ref
-  /-- The densities of the histories of the tube of a target are densities, and the coefficients
-  of the construction are coefficients of their families with the reference length of half the
-  side ([WL] `thm:densities`(ii), `lem:infinite-volume`(i)). -/
-  exists_isHistoryDensities : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ w.PC.γ₀)
+  /-- On every torus which admits the steps, every history of the tube of a target has a Core run
+  with the numbers `F`, the coefficients of the construction, as coefficients of its families with
+  the reference length of half the side, and the laws, with the pending family, of the
+  construction's run ([WL]
+  `thm:densities`(ii), `def:construction`, `lem:infinite-volume`(i)). -/
+  exists_isCoreRun : ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ w.PC.γ₀)
     (S : w.PC.TubeSetting), S.tube = tube hg hle → S.Admits →
-    ∃ (Pp : PairSpaceParams N S.cubeSystem G)
-      (derivedOver : (j : ℕ) → (hj : j ≤ S.cubeSystem.k) →
-        PairSetsOver N (S.cubeSystem.pi j hj))
-      (relicFamilies : (m : ℕ) → (Y : Finset (Site S.cubeSystem.size)) →
-        Set (PolydiscFamily (PairOn N Y × (Site S.cubeSystem.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) ×
-          (Fin m → Form1 N S.cubeSystem.size)))),
-      Pp.β = wlCascadeBeta ∧ ∀ x : ℕ → ℝ, S.tube.IsHistory S.K S.k x →
-        ∃ D : DensityCouplings N S.cubeSystem,
-          S.IsHistoryDensities (w.runFamily.runData S)
-            (DensitySpaces.core Pp S.ref derivedOver relicFamilies) K.refCoeff
-            (S.cubeSystem.size / 2) (P.historyStepBeta (w.PC.tubeThreshold S.tube S.K))
-            (w.βc S.K S.tube.gbar) x D
+    ∀ x : ℕ → ℝ, S.tube.IsHistory S.K S.k x →
+      ∃ R : S.HistoryRun G, w.IsCoreRun K F S x R
 
 variable {w}
 
 /-- **The coefficients of the flow of the target are the sum of those of the two families** ([WL]
-`def:construction`, `eq:beta-definition`), in the form in which `HasDensities` has them. -/
+`def:construction`, `eq:beta-definition`), in the form in which `IsCoreRun` has them. -/
 theorem flowCoeff_eq_add {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ w.rg.constants.γ₀) (K : ℕ) :
     w.flowCoeff hg hle K =
       P.historyStepBeta (w.PC.tubeThreshold (tube hg (w.le_γ₀ hle)) K) + w.βc K gbar :=
@@ -209,72 +215,48 @@ theorem flowCoeff_eq_add {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ w.rg.const
 
 namespace HasDensities
 
-variable {K : DensityConstructionConstants}
+variable {K : DensityConstructionConstants} {F : CoreRunNumbers G L}
 
-/-- **The densities of the run of the target on the torus of the theorem are densities** ([WL]
-`thm:densities`(ii), `lem:infinite-volume`: "`𝕋` admits the steps up to `K'`"), for `m_T + q ≥ 1`
-and every order `k ≤ K - j_q`: with shared data `D`, of whose families the coefficients of the flow
-are coefficients with the reference length of half the side.  The densities are those formed with
-the coefficients of the flow (`flowCoeff_eq_add`) at the history of the running couplings. -/
-theorem exists_isHistoryDensities_levelTubeSetting (h : w.HasDensities K) {gbar : ℝ}
-    (hg : 0 < gbar) (hle : gbar ≤ w.rg.constants.γ₀) {K' q mT k : ℕ}
-    (hk : k + w.rg.stoppingIndex gbar q ≤ K') (hmq : 1 ≤ mT + q) :
-    ∃ (𝒮 : DensitySpaces N (w.levelTubeSetting hg hle K' q mT k hk).cubeSystem)
-      (D : DensityCouplings N (w.levelTubeSetting hg hle K' q mT k hk).cubeSystem),
-      (w.levelTubeSetting hg hle K' q mT k hk).IsHistoryDensities
-        (w.runFamily.runData (w.levelTubeSetting hg hle K' q mT k hk)) 𝒮 K.refCoeff
-        ((w.levelTubeSetting hg hle K' q mT k hk).cubeSystem.size / 2)
-        (P.historyStepBeta (w.PC.tubeThreshold (tube hg (w.le_γ₀ hle)) K')) (w.βc K' gbar)
-        (w.rg.invSq K' gbar) D := by
-  obtain ⟨Pp, derivedOver, relicFamilies, -, hx⟩ :=
-    h.exists_isHistoryDensities gbar hg (w.le_γ₀ hle) (w.levelTubeSetting hg hle K' q mT k hk) rfl
-      (ParameterConstants.admits_levelTubeSetting _ hmq)
-  obtain ⟨D, hD⟩ := hx _ (isHistory_levelTubeSetting hk)
-  exact ⟨_, D, hD⟩
+/-- **The Core run of the target on the torus of the theorem** ([WL] `thm:densities`(ii),
+`lem:infinite-volume`: "`𝕋` admits the steps up to `K'`"), for `m_T + q ≥ 1` and every order
+`k ≤ K - j_q`, at the history of the running couplings.  The joint laws are those of the densities
+formed with the coefficients of the flow (`flowCoeff_eq_add`). -/
+theorem exists_isCoreRun_levelTubeSetting (h : w.HasDensities K F) {gbar : ℝ} (hg : 0 < gbar)
+    (hle : gbar ≤ w.rg.constants.γ₀) {K' q mT k : ℕ} (hk : k + w.rg.stoppingIndex gbar q ≤ K')
+    (hmq : 1 ≤ mT + q) :
+    ∃ R : (w.levelTubeSetting hg hle K' q mT k hk).HistoryRun G,
+      w.IsCoreRun K F (w.levelTubeSetting hg hle K' q mT k hk) (w.rg.invSq K' gbar) R :=
+  h.exists_isCoreRun gbar hg (w.le_γ₀ hle) (w.levelTubeSetting hg hle K' q mT k hk) rfl
+    (ParameterConstants.admits_levelTubeSetting _ hmq) _ (isHistory_levelTubeSetting hk)
 
-/-- **The densities of a history on the covers of a torus are densities** ([WL] `thm:densities`(ii),
-`lem:infinite-volume`(i)): for a tube setting with the tube of a target on a torus which admits
-the steps and a history `h` of the tube, there are spaces and shared data `D n` on the covers
-`L^n 𝕋` with which the densities of `h` are densities, with the coefficients of the construction
-and the reference length of half the side (`TubeSetting.IsHistoryDensities`). -/
-theorem exists_isHistoryDensities_cover (h : w.HasDensities K) {gbar : ℝ} (hg : 0 < gbar)
+/-- **The Core runs of a history on the covers of a torus** ([WL] `thm:densities`(ii),
+`lem:infinite-volume`(i)): for a tube setting with the tube of a target on a torus which admits the
+steps and a history `h` of the tube, there are Core runs of `h` on the covers `L^n 𝕋`, with the
+same constants, numbers and coefficients on all of them. -/
+theorem exists_isCoreRun_cover (h : w.HasDensities K F) {gbar : ℝ} (hg : 0 < gbar)
     (hle : gbar ≤ w.PC.γ₀) {S : w.PC.TubeSetting} (hS : S.tube = tube hg hle) (hA : S.Admits)
     {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) :
-    ∃ (𝒮 : ∀ n, DensitySpaces N (S.cover n).cubeSystem)
-      (D : ∀ n, DensityCouplings N (S.cover n).cubeSystem),
-      ∀ n, (S.cover n).IsHistoryDensities (w.runFamily.runData (S.cover n)) (𝒮 n) K.refCoeff
-        ((S.cover n).cubeSystem.size / 2) (P.historyStepBeta (w.PC.tubeThreshold S.tube S.K))
-        (w.βc S.K S.tube.gbar) x (D n) := by
-  have hex : ∀ n, ∃ (𝒮 : DensitySpaces N (S.cover n).cubeSystem)
-      (D : DensityCouplings N (S.cover n).cubeSystem),
-      (S.cover n).IsHistoryDensities (w.runFamily.runData (S.cover n)) 𝒮 K.refCoeff
-        ((S.cover n).cubeSystem.size / 2) (P.historyStepBeta (w.PC.tubeThreshold S.tube S.K))
-        (w.βc S.K S.tube.gbar) x D := fun n ↦ by
-    obtain ⟨Pp, derivedOver, relicFamilies, -, hD⟩ :=
-      h.exists_isHistoryDensities gbar hg hle (S.cover n) hS (hA.cover n)
-    obtain ⟨D, hD⟩ := hD x hx
-    exact ⟨_, D, hD⟩
-  choose 𝒮 D hD using hex
-  exact ⟨𝒮, D, hD⟩
+    ∃ R : ∀ n, (S.cover n).HistoryRun G, ∀ n, w.IsCoreRun K F (S.cover n) x (R n) :=
+  Classical.skolem.1 fun n ↦ h.exists_isCoreRun gbar hg hle (S.cover n) hS (hA.cover n) x hx
 
-/-- **`β^c_{j+1}(h)` is the limit of the coefficients of the second families of the densities
-along the covers of a torus** ([WL] `eq:beta-definition`, `lem:infinite-volume`(i)): for a tube
-setting of a construction with the densities of the Core and *all* shared data `D n` with which
-the densities of `h` on the covers `L^n 𝕋` are densities, with second coefficients `β^c(h)` and the
-reference length of half the side (`TubeSetting.IsHistoryDensities`), the coefficients of the
-second families of `D n` of the scale `j + 1` tend to `β^c_j(h)`.  Such data exist with the
-coefficients of the construction (`exists_isHistoryDensities_cover`), so these are determined by
-the second families of the densities, as far as these are. -/
-theorem tendsto_familyCoeff_βc (h : w.HasDensities K) {S : w.PC.TubeSetting} {K₉ : ℝ}
-    {β₁ βc : ℕ → (ℕ → ℝ) → ℝ} {x : ℕ → ℝ} {j : ℕ} (hj : j < S.k)
-    {𝒮 : ∀ n, DensitySpaces N (S.cover n).cubeSystem}
-    {D : ∀ n, DensityCouplings N (S.cover n).cubeSystem}
-    (hD : ∀ n, (S.cover n).IsHistoryDensities (w.runFamily.runData (S.cover n)) (𝒮 n) K₉
-      ((S.cover n).cubeSystem.size / 2) β₁ βc x (D n)) :
-    Tendsto (fun n ↦ (w.runFamily.runData (S.cover n)).c.familyCoeff hj ((D n).Ec (j + 1) hj))
-      atTop (𝓝 (βc j x : ℂ)) :=
-  S.tendsto_familyCoeff_Ec_cover (Ebound := K.terms.Ec (S.ref (j + 1))) hj _ 𝒮 D
-    (fun n ↦ (h.isConstructionConstants (S.cover n)).Ec_eq (j + 1) hj) hD
+/-- **`β^c_{j+1}(h)` is the limit of the coefficients of the second families of the Core runs along
+the covers of a torus** ([WL] `eq:beta-definition`, `lem:infinite-volume`(i)): for a tube setting
+of a construction and *all* Core runs `R n` of `h` on the covers `L^n 𝕋`, the coefficients of the
+second families of the scale `j + 1` of `R n` tend to `β^c_j(h)`.  Such runs exist for a
+construction with the densities of the Core (`exists_isCoreRun_cover`), so its `β^c` are determined
+by the second families of the densities, as far as these are.
+
+The limit is a property of the Core runs alone; the hypothesis `_h` is not used. -/
+theorem tendsto_familyCoeff_βc (_h : w.HasDensities K F) {S : w.PC.TubeSetting} {x : ℕ → ℝ}
+    {j : ℕ} (hj : j < S.k) {R : ∀ n, (S.cover n).HistoryRun G}
+    (hR : ∀ n, w.IsCoreRun K F (S.cover n) x (R n)) :
+    Tendsto (fun n ↦ (R n).Φ.c.familyCoeff hj
+      (((R n).density (j + 1) hj).density.couplings.Ec (j + 1) hj))
+      atTop (𝓝 (w.βc S.K S.tube.gbar j x : ℂ)) := by
+  exact S.tendsto_familyCoeff_cover hj (fun n ↦ (R n).Φ.c)
+    (fun n ↦ ((R n).density (j + 1) hj).density.couplings.Ec (j + 1) hj)
+    (K₉ := K.refCoeff) (Ebound := K.terms.Ec (S.ref (j + 1))) fun n ↦
+      (hR n).isRefCoeff_βc hj
 
 end HasDensities
 

@@ -32,13 +32,16 @@ the torus of a tube setting and to the coefficient of the second family.
 * `IsCausalCoeff.continuousOn_histories_of_tendstoUniformlyOn`,
   `IsCausalCoeff.continuousOn_histories_of_abs_sub_le`: the same for a uniform limit on `H_{k+1}` of
   continuous functions.
-* `ParameterConstants.TubeSetting.continuousOn_histories_of_abs_sub_le_refBound_cover`,
-  `ParameterConstants.TubeSetting.continuousOn_histories_of_norm_sub_le_refBound_cover`: the case of
-  the covers of a torus, with the errors of the two families.
+* `ParameterConstants.TubeSetting.continuousOn_histories_of_abs_sub_le_refBound_cover_of_lt`,
+  `ParameterConstants.TubeSetting.continuousOn_histories_of_norm_sub_le_refBound_cover_of_lt`
+  give continuity from the errors of the two families on covers of a torus.
 * `ParameterConstants.continuousOn_secondCoeff_of_flowCoeff`,
-  `ParameterConstants.TubeSetting.continuousOn_secondCoeff_of_cover`: the coefficient of the second
-  family is continuous, if that of the first family is
-  (`ZeroCouplingSetting.eventually_continuousOn_historyStepBeta`).
+  `ParameterConstants.TubeSetting.continuousOn_secondCoeff_of_cover_of_lt` give continuity of
+  the second coefficient by subtracting the continuous first coefficient
+  (`ZeroCouplingSetting.eventually_continuousOn_historyStepBeta`) from the sum.
+
+The main statements for covers have suffix `_of_lt` and allow any order `S.k > k`.
+The one-step forms with `S.k = k + 1` are deprecated corollaries.
 
 ## Implementation notes
 
@@ -229,11 +232,26 @@ variable (S : PC.TubeSetting) {k : ℕ}
 
 /-- **Continuity on `H_k` from the sums on the covers** ([WL] `prop:coefficients`(ii)): let `B` be
 causal, and let `F_c` be functions on the histories, one for each cover `L^c 𝕋` of the torus of a
-tube setting of order `k + 1`.  If for all large `c` they are continuous on `H_{k+1}`, and within
-the sum of the errors of two families of the scale `k + 1` with the reference length of half the
-side (Core `eq:infinite-volume-coefficient`) of the coefficient `B_{k+1}`, then `B_{k+1}` is
-continuous on `H_k`.  The numbers `K₉`, `K₉'` and the bounds `E`, `E'` of the two families do not
+tube setting of any order `S.k > k`.  If for all large `c` they are continuous on `H_{k+1}`,
+and within the sum of the errors of two families of the scale `k + 1` with the reference length of
+half the side (Core `eq:infinite-volume-coefficient`) of the coefficient `B_{k+1}`, then `B_{k+1}`
+is continuous on `H_k`.  The numbers `K₉`, `K₉'` and the bounds `E`, `E'` of the two families do not
 depend on the cover or the history. -/
+theorem continuousOn_histories_of_abs_sub_le_refBound_cover_of_lt (hk : k < S.k)
+    {B : ℕ → (ℕ → ℝ) → ℝ} (hB : IsCausalCoeff B) {F : ℕ → (ℕ → ℝ) → ℝ} {K₉ E K₉' E' : ℝ}
+    (hF : ∀ᶠ c in atTop, ContinuousOn (F c) (S.tube.histories S.K (k + 1)))
+    (h : ∀ᶠ c in atTop, ∀ y ∈ S.tube.histories S.K (k + 1), |F c y - B k y| ≤
+      (S.cover c).cubeSystem.refBound K₉ E ((S.cover c).cubeSystem.size / 2) k +
+        (S.cover c).cubeSystem.refBound K₉' E' ((S.cover c).cubeSystem.size / 2) k) :
+    ContinuousOn (B k) (S.tube.histories S.K k) :=
+  hB.continuousOn_histories_of_abs_sub_le (hk.trans_le S.le_cutoff) hF h <| by
+    simpa only [add_zero] using
+      (S.tendsto_refBound_cover K₉ E k).add (S.tendsto_refBound_cover K₉' E' k)
+
+/-- The case of a tube setting of order `k + 1` of
+`continuousOn_histories_of_abs_sub_le_refBound_cover_of_lt`. -/
+@[deprecated continuousOn_histories_of_abs_sub_le_refBound_cover_of_lt +typeChanged
+  (since := "2027-01-02")]
 theorem continuousOn_histories_of_abs_sub_le_refBound_cover (hk : S.k = k + 1)
     {B : ℕ → (ℕ → ℝ) → ℝ} (hB : IsCausalCoeff B) {F : ℕ → (ℕ → ℝ) → ℝ} {K₉ E K₉' E' : ℝ}
     (hF : ∀ᶠ c in atTop, ContinuousOn (F c) (S.tube.histories S.K (k + 1)))
@@ -241,16 +259,15 @@ theorem continuousOn_histories_of_abs_sub_le_refBound_cover (hk : S.k = k + 1)
       (S.cover c).cubeSystem.refBound K₉ E ((S.cover c).cubeSystem.size / 2) k +
         (S.cover c).cubeSystem.refBound K₉' E' ((S.cover c).cubeSystem.size / 2) k) :
     ContinuousOn (B k) (S.tube.histories S.K k) :=
-  hB.continuousOn_histories_of_abs_sub_le (hk.symm.trans_le S.le_cutoff) hF h <| by
-    simpa only [add_zero] using
-      (S.tendsto_refBound_cover K₉ E k).add (S.tendsto_refBound_cover K₉' E' k)
+  S.continuousOn_histories_of_abs_sub_le_refBound_cover_of_lt (Nat.lt_of_succ_le hk.ge) hB hF h
 
 /-- **Continuity on `H_k` from the moments of two families on the covers** ([WL]
-`prop:coefficients`(ii)): the form of `continuousOn_histories_of_abs_sub_le_refBound_cover` for a
-sum `β + β'` of two coefficients, each within its own error of complex moments `a_c`, `a'_c` on the
-covers, as in `DensityConstants.IsRefCoeff`.  Only the sums `a_c + a'_c` are asked to be continuous,
-which is what Core `prop:coupling-continuity` gives. -/
-theorem continuousOn_histories_of_norm_sub_le_refBound_cover (hk : S.k = k + 1)
+`prop:coefficients`(ii)): the form of
+`continuousOn_histories_of_abs_sub_le_refBound_cover_of_lt` for a sum `β + β'` of two coefficients,
+each within its own error of complex moments `a_c`, `a'_c` on the covers of a torus of any order
+`S.k > k`, as in `DensityConstants.IsRefCoeff`.  Only the sums `a_c + a'_c` are asked to be
+continuous (expected from Core `prop:coupling-continuity`). -/
+theorem continuousOn_histories_of_norm_sub_le_refBound_cover_of_lt (hk : k < S.k)
     {β β' : ℕ → (ℕ → ℝ) → ℝ} (hβ : IsCausalCoeff fun j x ↦ β j x + β' j x)
     {a a' : ℕ → (ℕ → ℝ) → ℂ} {K₉ E K₉' E' : ℝ}
     (ha : ∀ᶠ c in atTop, ContinuousOn (fun y ↦ a c y + a' c y) (S.tube.histories S.K (k + 1)))
@@ -259,7 +276,7 @@ theorem continuousOn_histories_of_norm_sub_le_refBound_cover (hk : S.k = k + 1)
     (h' : ∀ᶠ c in atTop, ∀ y ∈ S.tube.histories S.K (k + 1), ‖(β' k y : ℂ) - a' c y‖ ≤
       (S.cover c).cubeSystem.refBound K₉' E' ((S.cover c).cubeSystem.size / 2) k) :
     ContinuousOn (fun x ↦ β k x + β' k x) (S.tube.histories S.K k) := by
-  refine S.continuousOn_histories_of_abs_sub_le_refBound_cover hk hβ
+  refine S.continuousOn_histories_of_abs_sub_le_refBound_cover_of_lt hk hβ
     (F := fun c y ↦ (a c y + a' c y).re)
     (ha.mono fun c hc ↦ Complex.continuous_re.comp_continuousOn hc)
     (K₉ := K₉) (E := E) (K₉' := K₉') (E' := E') ?_
@@ -272,6 +289,21 @@ theorem continuousOn_histories_of_norm_sub_le_refBound_cover (hk : S.k = k + 1)
         ring
     _ ≤ ‖((β k y : ℂ) - a c y) + ((β' k y : ℂ) - a' c y)‖ := Complex.abs_re_le_norm _
     _ ≤ _ := (norm_add_le _ _).trans (add_le_add (hc y hy) (hc' y hy))
+
+/-- The case of a tube setting of order `k + 1` of
+`continuousOn_histories_of_norm_sub_le_refBound_cover_of_lt`. -/
+@[deprecated continuousOn_histories_of_norm_sub_le_refBound_cover_of_lt +typeChanged
+  (since := "2027-01-02")]
+theorem continuousOn_histories_of_norm_sub_le_refBound_cover (hk : S.k = k + 1)
+    {β β' : ℕ → (ℕ → ℝ) → ℝ} (hβ : IsCausalCoeff fun j x ↦ β j x + β' j x)
+    {a a' : ℕ → (ℕ → ℝ) → ℂ} {K₉ E K₉' E' : ℝ}
+    (ha : ∀ᶠ c in atTop, ContinuousOn (fun y ↦ a c y + a' c y) (S.tube.histories S.K (k + 1)))
+    (h : ∀ᶠ c in atTop, ∀ y ∈ S.tube.histories S.K (k + 1), ‖(β k y : ℂ) - a c y‖ ≤
+      (S.cover c).cubeSystem.refBound K₉ E ((S.cover c).cubeSystem.size / 2) k)
+    (h' : ∀ᶠ c in atTop, ∀ y ∈ S.tube.histories S.K (k + 1), ‖(β' k y : ℂ) - a' c y‖ ≤
+      (S.cover c).cubeSystem.refBound K₉' E' ((S.cover c).cubeSystem.size / 2) k) :
+    ContinuousOn (fun x ↦ β k x + β' k x) (S.tube.histories S.K k) :=
+  S.continuousOn_histories_of_norm_sub_le_refBound_cover_of_lt (Nat.lt_of_succ_le hk.ge) hβ ha h h'
 
 end TubeSetting
 
@@ -291,9 +323,28 @@ theorem continuousOn_secondCoeff_of_flowCoeff {T : Tube PC.toTubeClass} {K k : �
 /-- **The coefficient `β^c_{k+1}` of the second family is continuous on the histories `H_k`** ([WL]
 `prop:coefficients`(ii)), if it is causal, that of the first family is continuous on `H_k`
 (`ZeroCouplingSetting.eventually_continuousOn_historyStepBeta`), and there are, for all large covers
-of the torus of a tube setting of order `k + 1`, sums which are continuous on `H_{k+1}` and within
-the errors of the two families of `β_{k+1} + β^c_{k+1}`, uniformly on `H_{k+1}`.  At the tube of a
-target this is the field `ConstructionConstants.IsCollectedCoeff.continuousOn`. -/
+of the torus of a tube setting of any order `S.k > k`, sums which are continuous on `H_{k+1}` and
+within the errors of the two families of `β_{k+1} + β^c_{k+1}`, uniformly on `H_{k+1}`.  At the tube
+of a target this is the field `ConstructionConstants.IsCollectedCoeff.continuousOn`. -/
+theorem TubeSetting.continuousOn_secondCoeff_of_cover_of_lt (S : PC.TubeSetting) {k : ℕ}
+    (hk : k < S.k) (hβc : ∀ K gbar, IsCausalCoeff (βc K gbar))
+    (h₁ : ContinuousOn (P.historyStepBeta (PC.tubeThreshold S.tube S.K) k)
+      (S.tube.histories S.K k))
+    {F : ℕ → (ℕ → ℝ) → ℝ} {K₉ E K₉' E' : ℝ}
+    (hF : ∀ᶠ c in atTop, ContinuousOn (F c) (S.tube.histories S.K (k + 1)))
+    (h : ∀ᶠ c in atTop, ∀ y ∈ S.tube.histories S.K (k + 1),
+      |F c y - PC.flowCoeff P βc S.tube S.K k y| ≤
+        (S.cover c).cubeSystem.refBound K₉ E ((S.cover c).cubeSystem.size / 2) k +
+          (S.cover c).cubeSystem.refBound K₉' E' ((S.cover c).cubeSystem.size / 2) k) :
+    ContinuousOn (βc S.K S.tube.gbar k) (S.tube.histories S.K k) :=
+  continuousOn_secondCoeff_of_flowCoeff
+    (S.continuousOn_histories_of_abs_sub_le_refBound_cover_of_lt hk
+      (isCausalCoeff_flowCoeff hβc S.tube S.K) hF h) h₁
+
+/-- The case of a tube setting of order `k + 1` of
+`TubeSetting.continuousOn_secondCoeff_of_cover_of_lt`. -/
+@[deprecated TubeSetting.continuousOn_secondCoeff_of_cover_of_lt +typeChanged
+  (since := "2027-01-02")]
 theorem TubeSetting.continuousOn_secondCoeff_of_cover (S : PC.TubeSetting) {k : ℕ}
     (hk : S.k = k + 1) (hβc : ∀ K gbar, IsCausalCoeff (βc K gbar))
     (h₁ : ContinuousOn (P.historyStepBeta (PC.tubeThreshold S.tube S.K) k)
@@ -305,9 +356,7 @@ theorem TubeSetting.continuousOn_secondCoeff_of_cover (S : PC.TubeSetting) {k : 
         (S.cover c).cubeSystem.refBound K₉ E ((S.cover c).cubeSystem.size / 2) k +
           (S.cover c).cubeSystem.refBound K₉' E' ((S.cover c).cubeSystem.size / 2) k) :
     ContinuousOn (βc S.K S.tube.gbar k) (S.tube.histories S.K k) :=
-  continuousOn_secondCoeff_of_flowCoeff
-    (S.continuousOn_histories_of_abs_sub_le_refBound_cover hk
-      (isCausalCoeff_flowCoeff hβc S.tube S.K) hF h) h₁
+  S.continuousOn_secondCoeff_of_cover_of_lt (Nat.lt_of_succ_le hk.ge) hβc h₁ hF h
 
 end ParameterConstants
 

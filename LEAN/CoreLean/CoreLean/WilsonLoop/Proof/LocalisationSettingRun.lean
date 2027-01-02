@@ -272,7 +272,7 @@ theorem RunData.HasFlatFreshTerm.exists_integrand_fresh_ne_zero {C : CubeSystem}
       hi)
     p.2.1 p.2.2 hf (((𝔇.next f hk 𝔥 a).term p).toBlock x)
   refine ⟨_, DensityTerm.toBlock_blockEquiv_symm (Label.Z_eq_empty_of_eq_top hi)
-    ⟨𝔇.freshForm f hk a p.1⟩ _, left_ne_zero_of_mul (he.symm.trans_ne ?_)⟩
+    ⟨𝔇.freshForm f hk a p.1.1⟩ _, left_ne_zero_of_mul (he.symm.trans_ne ?_)⟩
   exact (congrArg _ ((DensityTerm.blockEquiv_symm_eq_iff _ hf).2 rfl)).trans_ne hx
 
 /-- **The fields of the support of a flat term of `F T ϱ` are fields of the step of `(𝕋, ∅, 𝕋)` with

@@ -30,12 +30,12 @@ line and corner coefficients of `CoreLean.WilsonLoop.Proof.Coefficients`.
 * `TorusGasSequence.limitWeight`, `TorusGasSequence.limitGas`: `Φ^{∘,∞}(Γ)` as the limit along the
   tori, and the line or bent-path gas (`sec:coefficients`).
 * `TorusGasSequence.TorusConsistent ε`: the comparison of the weights on the tori `T_m ⊂ T_{m+1}`
-  (from `prop:torus-consistency`(i), `lem:locality`(i) and `eq:cluster-tail`).
+  (assumed here, expected from `prop:torus-consistency`(i), `lem:locality` and `eq:cluster-tail`).
 * `TorusGasSequence.RootBounded D C`: the root bound `eq:root-bound`, with the weights `e^D`, on
   every torus.
-* `TorusGasSequence.Controlled ε D C`, `TorusGasSequence.ReferenceBounds ε D C c`: the hypotheses
-  of `lem:coefficients`(i) and (ii) on one gas, bundled (torus consistency, the root bound, and the
-  cost of crossing the corner).
+* `TorusGasSequence.Controlled ε D C` bundles torus consistency and the root bound.
+  `TorusGasSequence.ReferenceBounds ε D C c` adds the cost of crossing the corner for gases
+  which agree on the rays.
 * `StepReferenceGases V K K'`: the line gases of `ℓ_v`, the bent-path gases of `B_{v,w}`, the
   period.
 * `StepReferenceGases.lineCoefficient`, `.meanLineCoefficient`, `.cornerCoefficient`:
@@ -44,6 +44,9 @@ line and corner coefficients of `CoreLean.WilsonLoop.Proof.Coefficients`.
 
 ## Main statements
 
+* `TorusGasSequence.limitWeight_eq_of_eventuallyEq`, `.frequently_torusWeight_ne_zero`:
+  equal weights on all large tori give equal limit weights, and a nonzero limit weight
+  requires nonzero weights on infinitely many tori.
 * `TorusGasSequence.TorusConsistent.tendsto_torusWeight`, `.summable_and_tsum_rootNorm_sub_le`:
   `prop:torus-consistency`(ii), the convergence of the weights and `eq:torus-limit`.
 * `TorusGasSequence.TorusConsistent.tendsto_density`, `.tendsto_lineCoeff`: the densities and the
@@ -52,15 +55,19 @@ line and corner coefficients of `CoreLean.WilsonLoop.Proof.Coefficients`.
   `StepReferenceGases.lineCoefficient_spec`: `lem:coefficients`(i), the periodicity of the density
   of the line gas, its bound and those of `κ_v` and `μ^𝐑_v`, from a root bound on every torus passed
   to the limit by Fatou's lemma, and the convergence of the line coefficients of the tori to `κ_v`.
-* `StepReferenceGases.cornerCoefficient_spec`: `lem:coefficients`(ii), the exponential decay of
-  `a_{v,w} - k_{v,w}`, the absolute convergence of `ζ_{v,w}` and its bound
-  (`eq:corner-coefficient-bound`), from the root bound with the weight `a°` passed to the limit,
-  the cost of crossing the corner (`eq:network-diameter`), and the agreement of the bent path with
-  the lines on its two rays (`lem:locality`(i), `TorusGasSequence.agreeOn_limitGas`).
+* `StepReferenceGases.cornerCoefficient_spec_of_rootMatch`: `lem:coefficients`(ii), the
+  exponential decay of `a_{v,w} - k_{v,w}`, the absolute convergence of `ζ_{v,w}` and its bound
+  (`eq:corner-coefficient-bound`), from the root bound with the weight `a°` passed to the limit, and
+  matches covering the clusters of nonzero weight and cost below `c|b|` at each traversal `b`
+  (`ClusterGas.RootMatch`).
+* `StepReferenceGases.cornerCoefficient_spec`: the same conclusion from the cost of crossing the
+  corner and the agreement of all clusters on the two rays (`TorusGasSequence.agreeOn_limitGas`), a
+  stronger hypothesis than `lem:locality`(i).
 * `TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le`: the root bound on `T_m`
   (`lem:root-bound`, second bound) from the condition of Kotecký and Preiss for its reference gas;
   `TorusGasSequence.rootBounded_of_KP`: on every torus, for a weight `D` below the weights of the
-  lifts.
+  lifts. `TorusGasSequence.rootBounded_of_KP_root` allows the gas in which the bound is
+  checked to depend on the traversal.
 * `TorusGasSequence.density_limitGas_periodic`: the periodicity of `lem:coefficients`(i) from the
   translation invariance of the weights on every torus (`lem:locality`(ii)).
 
@@ -68,21 +75,22 @@ line and corner coefficients of `CoreLean.WilsonLoop.Proof.Coefficients`.
 
 * **One square per torus.** [WL] computes the weight of `Γ` on a torus `T'` in the gas of any square
   `C'` on `T'` which contains the arcs of `Γ` and is long compared with its network, independent of
-  the choice by `lem:locality`(i). Here the gas of each torus is a field: the instance takes one
-  square `C_m` on `T_m` growing with `m`, and lifts the clusters which fit in it (the others lift to
-  `0`, whose weight is `0`). By `lem:locality`(i) the weights agree with those of [WL] once `Γ`
-  fits, hence so do the limits.
+  the choice by `lem:locality`(i). With one growing square `C_m` on each `T_m`, the bound in
+  `TorusConsistent` is uniform in `b : ℤ`, so the lift must place every short cluster in `C_m`
+  wherever it lies, for instance by a period translation (`lem:locality`(ii)). Only clusters
+  long compared with `C_m` may lift to `0`.
 * **The tori.** The family `𝔗` is indexed by `m` (the tori of the periods `L^m T`), as in
   `prop:torus-consistency`(ii); the limit along `𝔗` is the limit along `atTop`.
 * **What is assumed.** The statements take the comparison of consecutive tori as the named
   hypothesis `TorusConsistent`, the root bound as `RootBounded`, `lem:locality`(ii) as a
-  hypothesis on the weights, and for the corner `lem:locality`(i) as `ClusterGas.AgreeOn` and
-  `eq:network-diameter` as `ClusterGas.CrossingCost`. They are results of [WL] about the
-  reference gases of the construction, to be proved for the instance. With one square `C_m` per
-  torus, `TorusConsistent` compares the gas of `C_m` on `T_m` with that of the larger `C_{m+1}` on
-  `T_{m+1}`, and it counts the clusters which embed in `T_m` without fitting in `C_m`; so it rests
-  on `prop:torus-consistency`(i) together with `lem:locality`(i) (the independence of the square)
-  and `eq:cluster-tail` (those clusters are large), not on (i) alone.
+  hypothesis on the weights, and for the corner the matches `ClusterGas.RootMatch`, which combine
+  `lem:locality`(i) and `eq:network-diameter`. They are results of [WL] about the reference gases
+  of the construction, to be proved for the instance. `cornerCoefficient_spec` assumes
+  `ClusterGas.AgreeOn` on the rays instead, which `lem:locality`(i) does not give. With one square
+  `C_m` per torus, `TorusConsistent` compares the gas of `C_m` on `T_m` with that of the larger
+  `C_{m+1}` on `T_{m+1}`, and it counts the clusters which embed in `T_m` without fitting in
+  `C_m`; so it rests on `prop:torus-consistency`(i) together with `lem:locality`(i) (the
+  independence of the square) and `eq:cluster-tail` (those clusters are large), not on (i) alone.
 
 ## References
 
@@ -168,8 +176,9 @@ lemma lift_ne_zero_of_torusWeight_ne_zero {m : ℕ} {Γ : K} (h : S.torusWeight 
 For the reference gases of [WL], with the weights on `T_m` computed in the gas of one square `C_m`
 growing with `m`, this is not `prop:torus-consistency`(i) alone, which compares the gas of one loop
 on `T_m` with that of its lift to `T_{m+1}`. It also needs `lem:locality`(i), to replace the lift
-of `C_m` by `C_{m+1}` on `T_{m+1}`, and `eq:cluster-tail`, for the clusters which embed in `T_m`
-but do not fit in `C_m`. In [WL], `ε_m` is of order `𝔞_{k+1} e^{-c ι_{T_m,k+1}}`. -/
+of `C_m` by `C_{m+1}` on `T_{m+1}`, `lem:locality`(ii) for period translations, and
+`eq:cluster-tail` for clusters too long for `C_m`. In [WL], `ε_m` is of order
+`𝔞_{k+1} e^{-c ι_{T_m,k+1}}`. -/
 def TorusConsistent (ε : ℕ → ℝ) : Prop :=
   ClusterGas.RootedCauchy S.positions S.torusWeight ε
 
@@ -183,6 +192,20 @@ density in `lem:coefficients`(i) uses the case `D = 0`, the tail `eq:cluster-tai
 `lem:coefficients`(ii) the weight `a°`. -/
 def RootBounded (D : K → ℝ) (C : ℝ) : Prop :=
   ∀ m, (S.torusGas m).RootBounded D C
+
+/-- Equal weights on all large tori give equal limit weights ([WL] `lem:coefficients`).
+The two sequences may have different cluster and position types. -/
+theorem limitWeight_eq_of_eventuallyEq {K' ι' : Type*} (T : TorusGasSequence.{u'} K' ι')
+    {Γ : K} {Γ' : K'} (h : ∀ᶠ m in atTop, S.torusWeight m Γ = T.torusWeight m Γ') :
+    S.limitWeight Γ = T.limitWeight Γ' :=
+  congrArg Filter.lim (Filter.map_congr h)
+
+/-- A cluster with nonzero limit weight has nonzero weight on infinitely many tori
+([WL] `lem:coefficients`(ii)). Even without assuming convergence, eventually zero weights
+would have limit zero. -/
+theorem frequently_torusWeight_ne_zero {Γ : K}
+    (h : S.limitWeight Γ ≠ 0) : ∃ᶠ m in atTop, S.torusWeight m Γ ≠ 0 := fun h0 =>
+  h (tendsto_const_nhds.congr' (h0.mono fun _ hm => (not_not.1 hm).symm)).limUnder_eq
 
 namespace TorusConsistent
 
@@ -256,18 +279,16 @@ theorem density_limitGas_periodic [AddGroup ι] (σ : K ≃ K) (p : ι)
     Function.Periodic S.limitGas.density p :=
   ClusterGas.density_limWeight_periodic S.positions σ p hs hw
 
-/-- **Agreement passes to the limit gases** ([WL] `lem:locality`(i) on each torus, as the proof of
-`lem:coefficients`(ii) uses it): if a correspondence of the clusters within a set `A` of positions
-preserves the positions, and for every cluster eventually the weights on the tori, then the limit
-gases agree on `A`. -/
+/-- **Agreement passes to the limit gases**. We assume a correspondence of all clusters
+within `A` preserving positions and, for each cluster, weights on all large tori. On a whole
+ray this is stronger than [WL] `lem:locality`(i). For the corner in `lem:coefficients`(ii),
+see `TorusGasSequence.nonempty_rootMatch_limitGas`. -/
 theorem agreeOn_limitGas {K' : Type*} (S' : TorusGasSequence.{u'} K' ι) {A : Set ι}
     (e : S.limitGas.clustersWithin A ≃ S'.limitGas.clustersWithin A)
     (hs : ∀ Γ, S'.positions (e Γ) = S.positions Γ)
     (hw : ∀ Γ, ∀ᶠ m in atTop, S'.torusWeight m (e Γ) = S.torusWeight m Γ) :
     S.limitGas.AgreeOn S'.limitGas A :=
-  ⟨e, fun Γ => ⟨hs Γ, by
-    simp only [limitGas_weight, limitWeight, ClusterGas.limWeight, limUnder,
-      Filter.map_congr (hw Γ)]⟩⟩
+  ⟨e, fun Γ => ⟨hs Γ, S'.limitWeight_eq_of_eventuallyEq S (hw Γ)⟩⟩
 
 /-- **The root bound on a torus** ([WL] `lem:root-bound`, second bound): if the positions of the
 clusters at `b` come from the arcs `J_𝒢` of the groups of their lifts, the lift is injective on the
@@ -294,6 +315,52 @@ theorem summable_and_tsum_rootNorm_torusGas_mul_le (m : ℕ)
     ((S.gas m).summable_rootNorm_mul_exp_toClusterGas hc hKP hN)
   exact ⟨hcomp.1, hcomp.2.trans ((S.gas m).tsum_rootNorm_mul_exp_toClusterGas_le hc hKP hN)⟩
 
+/-- **The root bound, root by root** ([WL] `lem:root-bound`, second bound of `eq:root-bound`): for
+every torus `T_m` and every traversal `b` let `G m b` be a gas, for instance that of a square around
+`b`, in which the clusters at `b` are read by `read m b`, and let `rooted m b` be its groups at `b`.
+Assume that
+* `G m b` satisfies the condition of Kotecký and Preiss for `h̄e^d` and `a` with `|c| ≤ h̄`, and
+  `Σ_{𝒢 ∈ rooted m b} h̄(𝒢) e^{a(𝒢) + d(𝒢)} ≤ C` (expected from the first bound of `eq:root-bound`);
+* every cluster `Γ` at `b` of nonzero weight on `T_m` has the same weight in `G m b` (expected from
+  `lem:locality`(i) on the one torus `T_m`), has there a group at `b`, and is determined by its
+  reading;
+* `D(Γ)` is at most the sum of `d` over the reading of such a `Γ`.
+
+Then the root bound `C` with the weight `e^D` holds on every torus. -/
+theorem rootBounded_of_KP_root {Q : ℕ → ι → Type*}
+    (G : ∀ m b, HardCoreGas (Q m b)) (rooted : ∀ m b, Set (Q m b))
+    (read : ∀ m b, K → Multiset (Q m b)) {hbar d a : ∀ m b, Q m b → ℝ} {D : K → ℝ} {C : ℝ}
+    (hc : ∀ m b q, ‖(G m b).activity q‖ ≤ hbar m b q)
+    (hKP : ∀ m b, (G m b).KP (fun q ↦ hbar m b q * Real.exp (d m b q)) (a m b))
+    (hN : ∀ m b, Summable fun q : rooted m b ↦ hbar m b q * Real.exp (a m b q + d m b q))
+    (hC : ∀ m b, ∑' q : rooted m b, hbar m b q * Real.exp (a m b q + d m b q) ≤ C)
+    (hw : ∀ m b Γ, b ∈ S.positions Γ → S.torusWeight m Γ ≠ 0 →
+      S.torusWeight m Γ = (G m b).clusterWeight (read m b Γ))
+    (hpos : ∀ m b Γ, b ∈ S.positions Γ → S.torusWeight m Γ ≠ 0 → ∃ q ∈ read m b Γ, q ∈ rooted m b)
+    (hinj : ∀ m b, Set.InjOn (read m b) {Γ | b ∈ S.positions Γ ∧ S.torusWeight m Γ ≠ 0})
+    (hD : ∀ m b Γ, b ∈ S.positions Γ → S.torusWeight m Γ ≠ 0 →
+      D Γ ≤ ((read m b Γ).map (d m b)).sum) :
+    S.RootBounded D C := by
+  classical
+  intro m b
+  -- the groups at `b` are those with the one position `()`
+  let J : Q m b → Finset Unit := fun q ↦ if q ∈ rooted m b then {()} else ∅
+  have hJ : {q | () ∈ J q} = rooted m b := by ext q; by_cases h : q ∈ rooted m b <;> simp [J, h]
+  have hN' : Summable fun q : {q | () ∈ J q} ↦ hbar m b q * Real.exp (a m b q + d m b q) := by
+    rw [hJ]; exact hN m b
+  have hC' : ∑' q : {q | () ∈ J q}, hbar m b q * Real.exp (a m b q + d m b q) ≤ C := by
+    rw [hJ]; exact hC m b
+  have hcomp := ClusterGas.summable_and_tsum_rootNorm_mul_le_of_comp (S.torusGas m)
+    ((G m b).toClusterGas J) (read m b) (fun _ ↦ ()) (b := b) (fun Γ' ↦ (Γ'.map (d m b)).sum)
+    (hw m b)
+    (fun Γ hb h0 ↦ (G m b).mem_toClusterGas_positions.2 <|
+      (hpos m b Γ hb h0).imp fun q hq ↦ ⟨hq.1, by simp [J, hq.2]⟩)
+    (fun _ _ h₁ h₁' h₂ h₂' h ↦ hinj m b ⟨h₁, h₁'⟩ ⟨h₂, h₂'⟩ h)
+    ((G m b).summable_rootNorm_mul_exp_toClusterGas (hc m b) (hKP m b) hN')
+  have hle := (S.torusGas m).summable_and_tsum_rootNorm_mul_exp_le (hD m b) hcomp.1
+  exact ⟨hle.1, hle.2.trans <| hcomp.2.trans <|
+    ((G m b).tsum_rootNorm_mul_exp_toClusterGas_le (hc m b) (hKP m b) hN').trans hC'⟩
+
 /-- **The root bound on every torus from the condition of Kotecký and Preiss** ([WL]
 `lem:root-bound`, second bound): if on every torus `T_m` the hypotheses of
 `TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le` hold with
@@ -308,20 +375,14 @@ theorem rootBounded_of_KP (arcs : ∀ m, S.Group m → Finset ι) {hbar d a : �
     (hpos : ∀ m b Γ, b ∈ S.positions Γ → S.lift m Γ ≠ 0 → ∃ q ∈ S.lift m Γ, b ∈ arcs m q)
     (hinj : ∀ m Γ₁ Γ₂, S.lift m Γ₁ = S.lift m Γ₂ → S.lift m Γ₁ ≠ 0 → Γ₁ = Γ₂)
     (hD : ∀ m Γ, S.lift m Γ ≠ 0 → D Γ ≤ ((S.lift m Γ).map (d m)).sum) :
-    S.RootBounded D C := fun m b => by
-  obtain ⟨hs, hle⟩ := S.summable_and_tsum_rootNorm_torusGas_mul_le m (arcs m) (hc m) (hKP m)
-    (hN m b) (hpos m b) (hinj m)
-  have hcmp : ∀ Γ, (S.torusGas m).rootNorm b Γ * Real.exp (D Γ) ≤
-      (S.torusGas m).rootNorm b Γ * Real.exp ((S.lift m Γ).map (d m)).sum := fun Γ => by
-    by_cases h0 : S.lift m Γ = 0
-    · have h := (S.torusGas m).rootNorm_le b Γ
-      rw [torusGas_weight, S.torusWeight_of_lift_eq_zero h0, norm_zero] at h
-      rw [le_antisymm h ((S.torusGas m).rootNorm_nonneg b Γ), zero_mul, zero_mul]
-    · exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (hD m Γ h0))
-        ((S.torusGas m).rootNorm_nonneg b Γ)
-  have hs' := hs.of_nonneg_of_le
-    (fun Γ => mul_nonneg ((S.torusGas m).rootNorm_nonneg b Γ) (Real.exp_pos _).le) hcmp
-  exact ⟨hs', (Summable.tsum_le_tsum hcmp hs' hs).trans (hle.trans (hC m b))⟩
+    S.RootBounded D C :=
+  S.rootBounded_of_KP_root (Q := fun m _ ↦ S.Group m) (fun m _ ↦ S.gas m)
+    (fun m b ↦ {q | b ∈ arcs m q}) (fun m _ ↦ S.lift m)
+    (hbar := fun m _ ↦ hbar m) (d := fun m _ ↦ d m) (a := fun m _ ↦ a m)
+    (fun m _ ↦ hc m) (fun m _ ↦ hKP m) hN hC (fun _ _ _ _ _ ↦ rfl)
+    (fun m b Γ hb h ↦ hpos m b Γ hb (S.lift_ne_zero_of_torusWeight_ne_zero h))
+    (fun m _ _ hx _ _ he ↦ hinj m _ _ he (S.lift_ne_zero_of_torusWeight_ne_zero hx.2))
+    (fun m _ Γ _ h ↦ hD m Γ (S.lift_ne_zero_of_torusWeight_ne_zero h))
 
 /-! ### The bounds of a reference gas -/
 
@@ -349,8 +410,10 @@ end Controlled
 /-- **The bounds of a line or bent-path gas** ([WL] `prop:torus-consistency`, `eq:root-bound`,
 `eq:network-diameter`): a controlled sequence of reference gases on the traversals `ℤ`, under
 whose weight `D` the clusters which cross the corner cost `c|b|` (`ClusterGas.CrossingCost`).
-These are the hypotheses of `lem:coefficients`(ii) on each of its three gases, with `D = a°`,
-`C = C_{S'} 𝔞_{k+1}` and `c = 2c^T_E`. -/
+These are the bounds on each gas in `StepReferenceGases.cornerCoefficient_spec`, with
+`D = a°`, `C = C_{S'} 𝔞_{k+1}` and `c = 2c^T_E`. Given the matches at the roots,
+`StepReferenceGases.cornerCoefficient_spec_of_rootMatch` needs only `Controlled` and a
+nonnegative cost on each gas. -/
 structure ReferenceBounds (S : TorusGasSequence.{u} K ℤ) (ε : ℕ → ℝ) (D : K → ℝ) (C c : ℝ) : Prop
     extends S.Controlled ε D C where
   crossingCost : S.limitGas.CrossingCost D c
@@ -449,21 +512,56 @@ theorem lineCoefficient_spec {v : V} {ε : ℕ → ℝ} {C : ℝ} (h : (S.line v
     h.consistent.norm_density_limitGas_le h.rootBounded, S.norm_lineCoefficient_le h,
     S.norm_meanLineCoefficient_le h, S.tendsto_lineCoefficient h⟩
 
-/-- **The corner coefficients of a step** ([WL] `lem:coefficients`(ii), with
-`def:r-coefficients`): let the bent-path gas of `B_{v,w}` and the line gases of `ℓ_v` and `ℓ_w`
-have the bounds `TorusGasSequence.ReferenceBounds`: their weights are consistent along the tori and
-satisfy the root bound `C` with weights `e^{D}` on every torus (`eq:root-bound`, `D = a°`), under
-which the clusters which cross the corner cost `c|b|`, with `c > 0` (`eq:network-diameter`,
-`c = 2c^T_E`); and let the clusters of the bent path on
-the incoming ray `{b < 0}` be those of the line gas of `ℓ_v` on `{b < 0}`, and those on the
-outgoing ray `{b ≥ 0}` those of the line gas of `ℓ_w` on `{b ≥ 0}`, with the same weights
-(`lem:locality`(i)). Then, with `y = e^{-c}`,
+/-- **The corner coefficients of a step, from matches at the roots** ([WL] `lem:coefficients`(ii),
+with `def:r-coefficients`): let the bent-path gas of `B_{v,w}` and the line gases of `ℓ_v` and
+`ℓ_w` be controlled, with nonnegative costs `D` (`TorusGasSequence.Controlled`: torus consistency,
+and the root bound `C` with the weights `e^D` on every torus). Let the limit gas of the bent path
+match that of `ℓ_v` at every `b < 0` and that of `ℓ_w` at every `b ≥ 0`, with equal weights, up to
+clusters of cost at least `c|b|`, with `c > 0`. Then, with `y = e^{-c}`,
 * `|a_{v,w}(b) - k_{v,w}(b)| ≤ 2C y^{|b|}` for every traversal `b`;
 * the series of `ζ_{v,w}` converges absolutely;
 * `|ζ_{v,w}| ≤ 2C(1 + y)/(1 - y)` (`eq:corner-coefficient-bound`).
 
-With `C = C_{S'} 𝔞_{k+1}` and `c = 2c^T_E` the last bound is `C_ζ 𝔞_{k+1}`, since
+The matches are assumed here (expected from `lem:locality`(i) for the clusters whose network has
+diameter less than `|b|`, and from `eq:network-diameter` for the others, with `D = a°` and
+`c = 2c^T_E`); `TorusGasSequence.nonempty_rootMatch_limitGas` produces them from the weights on
+large tori. With `C = C_{S'} 𝔞_{k+1}` the last bound is `C_ζ 𝔞_{k+1}`, since
 `1 + 2/(e^c - 1) = (1 + y)/(1 - y)`. -/
+theorem cornerCoefficient_spec_of_rootMatch {v w : V} {εB ε₁ ε₂ : ℕ → ℝ}
+    {D' : K' → ℝ} {D₁ D₂ : K → ℝ} {c C : ℝ} (hc : 0 < c)
+    (h0B : 0 ≤ D') (h0₁ : 0 ≤ D₁) (h0₂ : 0 ≤ D₂)
+    (hB : (S.bent v w).Controlled εB D' C) (h₁ : (S.line v).Controlled ε₁ D₁ C)
+    (h₂ : (S.line w).Controlled ε₂ D₂ C)
+    (hIn : ∀ b < 0, Nonempty ((S.bent v w).limitGas.RootMatch (S.line v).limitGas b b D' D₁
+      (c * b.natAbs) 0))
+    (hOut : ∀ b, 0 ≤ b → Nonempty ((S.bent v w).limitGas.RootMatch (S.line w).limitGas b b D' D₂
+      (c * b.natAbs) 0)) :
+    (∀ b, ‖S.cornerExcess v w b‖ ≤ 2 * C * Real.exp (-c) ^ b.natAbs) ∧
+      Summable (fun b => ‖S.cornerExcess v w b‖) ∧
+      ‖S.cornerCoefficient v w‖ ≤ 2 * C * ((1 + Real.exp (-c)) / (1 - Real.exp (-c))) := by
+  have hy : |Real.exp (-c)| < 1 := by
+    rw [abs_of_pos (Real.exp_pos _), Real.exp_lt_one_iff]
+    exact neg_neg_of_pos hc
+  have hb := ClusterGas.norm_cornerExcess_le_of_rootMatch h0B h0₁ h0₂ hB.limitGas_rootBounded
+    h₁.limitGas_rootBounded h₂.limitGas_rootBounded hIn hOut
+  exact ⟨hb, ClusterGas.summable_norm_cornerExcess _ _ _ hy hb,
+    ClusterGas.norm_cornerCoeff_le _ _ _ hy hb⟩
+
+/-- **The corner coefficients of a step, for gases which agree on the rays** ([WL]
+`lem:coefficients`(ii), with `def:r-coefficients`): let the bent-path gas of `B_{v,w}` and the line
+gases of `ℓ_v` and `ℓ_w` have the bounds `TorusGasSequence.ReferenceBounds`: their weights are
+consistent along the tori and satisfy the root bound `C` with weights `e^{D}` on every torus
+(`eq:root-bound`, `D = a°`), under which the clusters which cross the corner cost `c|b|`, with
+`c > 0` (`eq:network-diameter`, `c = 2c^T_E`); and let all the clusters of the bent path with
+positions on the incoming ray `{b < 0}` be those of the line gas of `ℓ_v` on `{b < 0}`, and all
+those on the outgoing ray `{b ≥ 0}` those of the line gas of `ℓ_w` on `{b ≥ 0}`, with the same
+weights. Then the conclusions of `cornerCoefficient_spec_of_rootMatch` hold.
+
+The agreement `hIn`, `hOut` is stronger than what `lem:locality`(i) states: a cluster whose
+positions all lie on one ray can have a long network which reaches the bonds of the other ray, and
+then its weight need not be that on the line. `cornerCoefficient_spec_of_rootMatch` has the same
+conclusion and needs partners only for clusters of nonzero weight and cost below `c|b|`
+at each traversal `b`. -/
 theorem cornerCoefficient_spec {v w : V} {εB ε₁ ε₂ : ℕ → ℝ} {D' : K' → ℝ} {D₁ D₂ : K → ℝ}
     {c C : ℝ} (hc : 0 < c) (hB : (S.bent v w).ReferenceBounds εB D' C c)
     (h₁ : (S.line v).ReferenceBounds ε₁ D₁ C c) (h₂ : (S.line w).ReferenceBounds ε₂ D₂ C c)
@@ -471,15 +569,11 @@ theorem cornerCoefficient_spec {v w : V} {εB ε₁ ε₂ : ℕ → ℝ} {D' : K
     (hOut : (S.bent v w).limitGas.AgreeOn (S.line w).limitGas (Set.Ici 0)) :
     (∀ b, ‖S.cornerExcess v w b‖ ≤ 2 * C * Real.exp (-c) ^ b.natAbs) ∧
       Summable (fun b => ‖S.cornerExcess v w b‖) ∧
-      ‖S.cornerCoefficient v w‖ ≤ 2 * C * ((1 + Real.exp (-c)) / (1 - Real.exp (-c))) := by
-  have hy : |Real.exp (-c)| < 1 := by
-    rw [abs_of_pos (Real.exp_pos _), Real.exp_lt_one_iff]
-    exact neg_neg_of_pos hc
-  have hb := ClusterGas.norm_cornerExcess_le hIn hOut hB.limitGas_rootBounded
-    h₁.limitGas_rootBounded h₂.limitGas_rootBounded hB.crossingCost h₁.crossingCost
-    h₂.crossingCost
-  exact ⟨hb, ClusterGas.summable_norm_cornerExcess _ _ _ hy hb,
-    ClusterGas.norm_cornerCoeff_le _ _ _ hy hb⟩
+      ‖S.cornerCoefficient v w‖ ≤ 2 * C * ((1 + Real.exp (-c)) / (1 - Real.exp (-c))) :=
+  S.cornerCoefficient_spec_of_rootMatch hc hB.crossingCost.nonneg h₁.crossingCost.nonneg
+    h₂.crossingCost.nonneg hB.toControlled h₁.toControlled h₂.toControlled
+    (fun _ hb => hIn.nonempty_rootMatch_of_neg hB.crossingCost h₁.crossingCost hb)
+    (fun _ hb => hOut.nonempty_rootMatch_of_nonneg hB.crossingCost h₂.crossingCost hb)
 
 end StepReferenceGases
 

@@ -27,6 +27,7 @@ import CoreLean.WilsonLoop.Core.CurvatureReader
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
+import CoreLean.WilsonLoop.Core.DivergenceDefect
 import CoreLean.WilsonLoop.Core.FormDefect
 import CoreLean.WilsonLoop.Core.FormDefectCurvature
 import CoreLean.WilsonLoop.Core.FormGalerkin
@@ -45,6 +46,7 @@ import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.LocalCubeMargin
 import CoreLean.WilsonLoop.Core.MovedCurvatureCurl
 import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
+import CoreLean.WilsonLoop.Core.OneRunShellNorm
 import CoreLean.WilsonLoop.Core.PairTermPullback
 import CoreLean.WilsonLoop.Core.ParameterGradientCompression
 import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
@@ -54,6 +56,7 @@ import CoreLean.WilsonLoop.Core.ParameterLineariseAnalytic
 import CoreLean.WilsonLoop.Core.ParameterLineariseLocal
 import CoreLean.WilsonLoop.Core.ParameterRemainderRows
 import CoreLean.WilsonLoop.Core.ParameterResidualSolution
+import CoreLean.WilsonLoop.Core.PenaltyIndependence
 import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.MovedFamilyInterface
 import CoreLean.WilsonLoop.Core.MovedFieldBounds
@@ -88,7 +91,10 @@ import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFormLiftGradient
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDataOperators
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOneRun
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRunGradients
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
@@ -128,6 +134,7 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsComparison
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLayerComparison
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMovedImage
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMatchedDescent
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
@@ -306,6 +313,7 @@ theorem twoRunInputs_cell_cancellation : True := by
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_data_operators : True := by
+  have _ := @twoRunInputs_data_kernels
   have _ := @Lattices.SeqDom.IsLocalShift.HasScalarGalerkinEstimates.exists_estimates
   have _ := @Lattices.SeqDom.IsLocalShift.HasScalarGalerkinBound.pointwise
   have _ := @Lattices.SeqDom.IsLocalShift.scalarGalerkin_of_scalarDefect
@@ -313,10 +321,12 @@ theorem twoRunInputs_data_operators : True := by
   have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
   have _ := @DataShell.data_defect_le.{0}
-  -- Run B's domains as the local shift of run A's, and the open one-run estimates of (i) on the
+  -- Run B's domains as the local shift of run A's, and the one-run estimates of (i) on the
   -- cubes of `def:two-local-sequences`.
   have _ := @DomainSeq.exists_isLocalShift_shift
+  have _ := @exists_shellNorm_Gp_le_of_regular
   have _ := @exists_scalarPropagator_bounds
+  have _ := @twoRunInputs_one_run_bounds
   trivial
 
 /-- S-prop:scalar-defect, the differences.
@@ -383,6 +393,9 @@ theorem twoRunInputs_scalar_defect_sources : True := by
   have _ := @WalkLocal.mem_tcube_of_dist_le
   have _ := @exists_scalarDefect_sources_of_onLocalCubes
   have _ := @Lattices.SeqDom.IsLocalShift.averagingPart_eq
+  have _ := @exists_hasDivergenceDefect
+  have _ := @exists_gaugeFixingPart_eq
+  have _ := @twoRunInputs_one_run_residuals
   have _ := @exists_formDefect_sources
   have _ := @OnFormCubes.formDefect_mono_rate
   have _ := @exists_formDefect_sources_for_galerkin
@@ -841,6 +854,7 @@ theorem twoRunInputs_straight_lift : True := by
   have _ := @MultiscaleAverages.straightLift_eq_top_of_support
   have _ := @MultiscaleAverages.exists_norm_lift_defect_le
   have _ := @MultiscaleAverages.exists_norm_straightLiftT_le
+  have _ := @twoRunInputs_form_lift_gradient
   trivial
 
 /-- Supplement `lem:moved-families` and `lem:product-field` for the moved readings of
@@ -1100,6 +1114,7 @@ theorem twoRunInputs_history_descent : True := by
   have _ := @ParameterConstants.TubeSetting.historyCoarsening
   have _ := @ParameterConstants.TubeSetting.exists_isTrivialAtFirstStep_descentRegions_eq_of_isYoung
   have _ := @twoRunInputs_history_comparison
+  have _ := @twoRunInputs_layer_comparison
   trivial
 
 end CoreLean.WilsonLoop

@@ -25,9 +25,8 @@ operation is of an old order `≤ 1`, is the label of a term whose extra step is
 which an operation of old order `1` has acted use the birth map
 (`TubeSetting.exists_isTrivialAtFirstStep_of_not_plainOn`). A term on which no such
 operation has acted is replayed from the scale `2` on by a term whose first step is trivial
-(`TubeSetting.exists_replaysFrom_historyDensity`, `Core/ReplayedTerms.lean`); that rests only on the
-older `TubeSetting.exists_isStageChainRoom_historyDensity` (`sorry`, `Proof/OperationData.lean`),
-through `TubeSetting.hasROperationData_historyDensity`.
+(`TubeSetting.exists_replaysFrom_historyDensity`, `Core/ReplayedTerms.lean`); that uses
+`TubeSetting.hasROperationData_historyDensity`, for the numbers `TubeSetting.IsStageRoomNumbers`.
 
 ## Main statements
 
@@ -82,14 +81,23 @@ variable {S S' : PC.TubeSetting} {𝔇 : RunData S.cubeSystem G} {𝔇' : RunDat
 
 /-- **The terms of `ϱ_1` whose first step is trivial carry the label without large fields**
 (Supplement `S-def:matched-terms`(i): the trivial extra step of run B): the marks of the first step
-are the answers of the step, and the operation of the order `1` is not active
-(`Density.label_term_rCoreMeanOn_eq_top_of_isTrivialAtFirstStep`). -/
+cover the remaining large fields by `RunData.retainsWindow_run`. -/
 theorem label_historyDensity_one_eq_top (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
     (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ) (h1 : 0 + 1 ≤ S.k)
     (t : (S.historyDensity 𝔇 β x (0 + 1) h1).Index)
     (ht : CubeSystem.IsTrivialAtFirstStep .trivial (S.historyMarks 𝔇 β x (0 + 1) h1 t)) :
-    ((S.historyDensity 𝔇 β x (0 + 1) h1).term t).label = Label.top _ (0 + 1) h1 :=
-  Density.label_term_rCoreMeanOn_eq_top_of_isTrivialAtFirstStep _ _ _ _ _ _ t ht
+    ((S.historyDensity 𝔇 β x (0 + 1) h1).term t).label = Label.top _ (0 + 1) h1 := by
+  have hw := 𝔇.retainsWindow_run (H := 1) (Density.initialForm (S.parameterSystem x).coupling)
+    (historyCoeff β x) 1 h1 (fun j hj _ ↦ ((𝔇.op j).oldOrder_le j).trans hj) t 1 le_rfl le_rfl
+  refine Label.noLargeFields_iff_eq_top.1 (Label.noLargeFields_iff_Z_eq_empty.2
+    (Finset.eq_empty_of_forall_notMem fun y hy ↦ ?_))
+  have hm : y ∈ CubeSystem.stepSites (S.historyMarks 𝔇 β x 1 h1 t) (0 + 1) :=
+    (Finset.mem_sdiff.1 (hw.1 hy)).1
+  have he : CubeSystem.markAt (S.historyMarks 𝔇 β x 1 h1 t) (0 + 1) y = .trivial :=
+    (CubeSystem.markAt_succ_of_lt (Nat.zero_lt_succ 0)).trans (ht _ rfl)
+  have hfalse : true = false := (congrArg Density.HistoryMark.inΛ he.symm).trans
+    (CubeSystem.mem_stepSites.1 hm)
+  contradiction
 
 /-- **Supplement `S-lem:matched-terms` for the terms, from run B to run A, at every order**: for
 the tube settings `S` of run A and `S'` of run B, run data of the two tubes whose operations have
@@ -107,6 +115,7 @@ old order `1` in run B where that of run B is active and that of run A is not
 (`TubeSetting.IsShift.oldOrder_succ_eq_one`). -/
 theorem IsShift.exists_areMatched_of_succ [ConnectedSpace G.carrier] (h : S.IsShift S')
     (hR : S.IsRunData 𝔇) (hR' : S'.IsRunData 𝔇') (hop : S.IsOperationNumbers 𝔇)
+    (hroom : S.IsStageRoomNumbers 𝔇)
     (hreg : S.HasRegularHistories 𝔇) (hw : 𝔇.IsShiftWidths 𝔇') (β β' : ℕ → (ℕ → ℝ) → ℝ)
     {x x' : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) :
     ∀ {n : ℕ} (hn : n ≤ S.k), (∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) →
@@ -119,17 +128,32 @@ theorem IsShift.exists_areMatched_of_succ [ConnectedSpace G.carrier] (h : S.IsSh
     ⟨PUnit.unit, Density.areMatched_of_ord_eq_zero _ _ _
       (label_historyDensity_one_eq_top S' 𝔇' β' x' _ t' ht')⟩
   | n + 1, hn, hnum, t', ht' => by
-    have ih := h.exists_areMatched_of_succ hR hR' hop hreg hw β β' (x' := x') hx
+    have ih := h.exists_areMatched_of_succ hR hR' hop hroom hreg hw β β' (x' := x') hx
       (Nat.le_of_succ_le hn) fun j hj ↦ hnum j (by omega)
     obtain ⟨σ, -, hσ⟩ := 𝔇.exists_stepData_eq_some
       (S.exists_isConstruction_historyDensity 𝔇 β x hR hn (hnum n (by omega)))
-    exact Density.exists_areMatched_rCoreMeanOn_of_succ h.cubeSystem
-      (fun i' hi' ↦ Density.exists_areMatched_stepOpt_of_succ h.cubeSystem ih
-        (σ := 𝔇.stepData (S.historyForm 𝔇 β x n _) hn) (by rw [hσ]; rfl) _ _ _ i' hi')
+    have hn' := (Nat.succ_le_succ hn).trans_eq h.k_eq.symm
+    let f := S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)
+    let f' := S'.historyForm 𝔇' β' x' (n + 1) (Nat.le_of_succ_le hn')
+    let m := S.historyMarks 𝔇 β x n (Nat.le_of_succ_le hn)
+    let m' := S'.historyMarks 𝔇' β' x' (n + 1) (Nat.le_of_succ_le hn')
+    let a := historyCoeff β x n
+    let a' := historyCoeff β' x' (n + 1)
+    obtain ⟨t, hm⟩ := Density.exists_areMatched_rCoreMeanOn_of_succ h.cubeSystem
+      (𝔥 := 𝔇.freshMarks f hn m a) (𝔥' := 𝔇'.freshMarks f' hn' m' a') (fun i' hi' ↦ by
+        obtain ⟨i, hi⟩ := Density.exists_areMatched_stepOpt_of_succ h.cubeSystem ih
+          (σ := 𝔇.stepData (S.historyForm 𝔇 β x n _) hn) (by rw [hσ]; rfl)
+          (𝔇'.stepData f' hn') a a' i' hi'
+        exact ⟨i, hi.agreeShifted, hi.Z_one, hi.marks⟩)
       (by omega) (fun ha ↦ h.toOperationParams_succ hR hR' hw hn ha)
-      (fun ha ha' ↦ h.oldOrder_succ_eq_one hR hR' ha ha') (𝔇.nextData _ hn _ _) _
-      (S.hasROperationData_historyDensity 𝔇 β x hR hop hx hreg hn
-        fun j hj ↦ hnum j (by omega)) _ _ _ _ _ _ _ _ _ _ t' ht'
+      (fun ha ha' ↦ h.oldOrder_succ_eq_one hR hR' ha ha')
+      (𝔇.nextData f hn m a) (𝔇'.nextData f' hn' m' a')
+      (S.hasROperationData_historyDensity 𝔇 β x hR hop hroom hx hreg hn) 𝔇.hL 𝔇'.hL
+      (𝔇.c.stageNumbers (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).couplings.coupling)
+      (𝔇'.c.stageNumbers
+        (S'.historyDensity 𝔇' β' x' (n + 1) (Nat.le_of_succ_le hn')).couplings.coupling)
+      𝔇.s 𝔇'.s 𝔇.c 𝔇'.c 𝔇.c.𝔱 𝔇'.c.𝔱 t' ht'
+    exact ⟨t, hm.agreeShifted, hm.Z_one, hm.marks⟩
 
 /-- **The terms of a run are replayed from the scale `e` on** (`Density.ReplaysFrom`) by terms
 whose choices below `e` are trivial, as long as no operation of an old order `h < e` has acted on
@@ -142,7 +166,8 @@ By induction over the orders, with the step (`Density.exists_replaysFrom_stepOpt
 trivial index, at `e` the region of large fields of the term born at the step `e`, above `e` the
 index with the same sets) and the operation (`Density.exists_replaysFrom_rCoreMeanOn`). -/
 theorem exists_replaysFrom_historyDensity [ConnectedSpace G.carrier] (e : ℕ) (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇) (β : ℕ → (ℕ → ℝ) → ℝ)
+    (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)
+    (β : ℕ → (ℕ → ℝ) → ℝ)
     {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) :
     ∀ {n : ℕ} (hn : n ≤ S.k), (∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) →
       ∀ t, Density.OperationMarks.historyMark.PlainOn {j | (𝔇.op j).oldOrder j < e}
@@ -150,21 +175,29 @@ theorem exists_replaysFrom_historyDensity [ConnectedSpace G.carrier] (e : ℕ) (
         ∃ t', Density.ReplaysFrom e (S.historyMarks 𝔇 β x n hn) t' t
   | 0, _, _, t, _ => ⟨t, Density.replaysFrom_self_of_ord_eq_zero _ t⟩
   | n + 1, hn, hnum, t, ht => by
-    have ih := exists_replaysFrom_historyDensity e hR hop hreg β hx (Nat.le_of_succ_le hn)
+    have ih := exists_replaysFrom_historyDensity e hR hop hroom hreg β hx (Nat.le_of_succ_le hn)
       fun j hj ↦ hnum j (by omega)
-    exact Density.exists_replaysFrom_rCoreMeanOn
-      (fun i hi ↦ Density.exists_replaysFrom_stepOpt ih _ _ i hi)
+    let f := S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)
+    let m := S.historyMarks 𝔇 β x n (Nat.le_of_succ_le hn)
+    let a := historyCoeff β x n
+    obtain ⟨t', hr⟩ := Density.exists_replaysFrom_rCoreMeanOn (𝔥 := 𝔇.freshMarks f hn m a)
+      (O := {j | (𝔇.op j).oldOrder j < e}) (e := e) (fun i hi ↦ by
+        obtain ⟨i', hr⟩ := Density.exists_replaysFrom_stepOpt ih (𝔇.stepData f hn) a i hi
+        exact ⟨i', hr.agreeFrom, hr.Z_eq_empty, hr.marks, hr.isTrivialBelow⟩)
       (Density.plainAt_stepOptIndex Density.StepMarks.historyMark_mem_plain _) (fun _ h ↦ h)
-      (𝔇.nextData _ hn _ _)
-      (S.hasROperationData_historyDensity 𝔇 β x hR hop hx hreg hn fun j hj ↦ hnum j (by omega))
-      _ _ _ _ _ t ht
+      (𝔇.nextData f hn m a)
+      (S.hasROperationData_historyDensity 𝔇 β x hR hop hroom hx hreg hn)
+      𝔇.hL (𝔇.c.stageNumbers (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).couplings.coupling)
+      𝔇.s 𝔇.c 𝔇.c.𝔱 t ht
+    exact ⟨t', hr.agreeFrom, hr.Z_eq_empty, hr.marks, hr.isTrivialBelow⟩
 
 /-- **The term of `ϱ_{n+1}` whose first step is trivial, for a term on which no operation of the old
 order `1` has acted**: the term which replays it from the scale `2` on
 (`exists_replaysFrom_historyDensity`) has the same label if the term has no large fields at the
 scale `1` (`Label.AgreeFrom.eq_of_Z_eq_empty`). -/
 theorem exists_isTrivialAtFirstStep_of_plainOn [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇) (β : ℕ → (ℕ → ℝ) → ℝ)
+    (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)
+    (β : ℕ → (ℕ → ℝ) → ℝ)
     {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n + 1 ≤ S.k)
     (hnum : ∀ j < n + 1, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     {t : (S.historyDensity 𝔇 β x (n + 1) hn).Index}
@@ -174,7 +207,7 @@ theorem exists_isTrivialAtFirstStep_of_plainOn [ConnectedSpace G.carrier] (hR : 
     ∃ t', ((S.historyDensity 𝔇 β x (n + 1) hn).term t').label =
         ((S.historyDensity 𝔇 β x (n + 1) hn).term t).label ∧
       CubeSystem.IsTrivialAtFirstStep .trivial (S.historyMarks 𝔇 β x (n + 1) hn t') := by
-  obtain ⟨t', ht'⟩ := exists_replaysFrom_historyDensity 2 hR hop hreg β hx hn hnum t ht
+  obtain ⟨t', ht'⟩ := exists_replaysFrom_historyDensity 2 hR hop hroom hreg β hx hn hnum t ht
   exact ⟨t', ht'.agreeFrom.eq_of_Z_eq_empty le_rfl hZ (ht'.Z_eq_empty 1 one_lt_two (by omega)),
     CubeSystem.isTrivialBelow_two_iff.1 ht'.isTrivialBelow⟩
 
@@ -203,7 +236,8 @@ operation. By `hZ` and `hrel`, every such `E` has been erased by the end of the 
 particular a second-class relic at `j` must have been absorbed by a later treatment. Thus the
 two labels are trivial below birth and equal (`label_eq_of_replaysWith_birthMap`). -/
 theorem exists_isTrivialAtFirstStep_of_not_plainOn [ConnectedSpace G.carrier]
-    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)
+    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇)
+    (hreg : S.HasRegularHistories 𝔇)
     (β : ℕ → (ℕ → ℝ) → ℝ) {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ}
     (hn : n + 1 ≤ S.k) (hnum : ∀ j < n + 1, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     {t : (S.historyDensity 𝔇 β x (n + 1) hn).Index}
@@ -219,8 +253,7 @@ theorem exists_isTrivialAtFirstStep_of_not_plainOn [ConnectedSpace G.carrier]
   -- Replay applies even to plain histories. Here it gives the second disjunct directly.
   have _ := ht
   obtain ⟨t', hr⟩ := exists_replaysWith_historyDensity (β := β) (hn := hn) hR
-    (fun j hj ↦ S.hasROperationData_historyDensity 𝔇 β x hR hop hx hreg (hj.trans hn)
-      fun k hk ↦ hnum k (hk.trans_lt hj))
+    (fun j hj ↦ S.hasROperationData_historyDensity 𝔇 β x hR hop hroom hx hreg (hj.trans hn))
     t (birthMap_compatible hR hop hreg hx hnum t) le_rfl t (fun _ _ ↦ rfl)
   refine .inr ⟨t', label_eq_of_replaysWith_birthMap hR hop hreg hx hnum hr hZ hrel,
     CubeSystem.isTrivialBelow_two_iff.1 ?_⟩
@@ -261,7 +294,8 @@ treatments of the old orders `h ≥ 2`: the operations read the label and the ma
 The terms on which such an operation has acted, where the first class and the relics of the old
 order `1` enter, are `exists_isTrivialAtFirstStep_of_not_plainOn`. -/
 theorem exists_isTrivialAtFirstStep_of_mem_labels [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇) (β : ℕ → (ℕ → ℝ) → ℝ)
+    (hop : S.IsOperationNumbers 𝔇) (hroom : S.IsStageRoomNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)
+    (β : ℕ → (ℕ → ℝ) → ℝ)
     {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n + 1 ≤ S.k)
     (hnum : ∀ j < n + 1, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     {ℓ : Label S.cubeSystem (n + 1)} (hℓ : ℓ ∈ (S.historyDensity 𝔇 β x (n + 1) hn).labels)
@@ -272,8 +306,8 @@ theorem exists_isTrivialAtFirstStep_of_mem_labels [ConnectedSpace G.carrier] (hR
   · exact .inl hℓ
   by_cases ht : Density.OperationMarks.historyMark.PlainOn {j | (𝔇.op j).oldOrder j < 2}
     (S.historyMarks 𝔇 β x (n + 1) hn t)
-  · exact .inr (exists_isTrivialAtFirstStep_of_plainOn hR hop hreg β hx hn hnum ht hZ)
-  · exact exists_isTrivialAtFirstStep_of_not_plainOn hR hop hreg β hx hn hnum ht hZ hrel
+  · exact .inr (exists_isTrivialAtFirstStep_of_plainOn hR hop hroom hreg β hx hn hnum ht hZ)
+  · exact exists_isTrivialAtFirstStep_of_not_plainOn hR hop hroom hreg β hx hn hnum ht hZ hrel
 
 end TubeSetting
 

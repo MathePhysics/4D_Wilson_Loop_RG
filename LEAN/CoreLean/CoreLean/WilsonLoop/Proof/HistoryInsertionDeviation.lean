@@ -188,7 +188,7 @@ theorem weighted_insertionAt_le_of_axialBackground [Finite κ]
     fun q hq ↦ hD _ (hmem_one q hq)
   have hle : ∀ q ∈ W.productionNbhd b bs (1 : GField G C.size), ‖F.insertion W q 0‖ ≤ B :=
     fun q hq ↦ F.norm_insertion_le_of_productionSup_le hB₀ hB (hmem_one q hq)
-  rw [W.productionNbhd_eq_stepNbhd b bs _ hWn, GField.toConfig_one] at hhol hsub hle
+  rw [W.productionNbhd_eq_stepNbhd hWn, GField.toConfig_one] at hhol hsub hle
   have key := W.2.toInsertionGroup.norm_ofCurrent_le_of_axialBackground u c 𝔱 z p (8 * C.M) π H
     b.βd b.cF (bs n).stepRadius R₀ B _ (F.domain W) (fun q ↦ F.insertion W q 0) hK hc ha₁ hB₃ hL
     (by omega) hm hR₂ hRM hax hmin hZ hreg hz hχ hε₀ hε hεa rfl rfl hside hρ hγ hWl hp hconn

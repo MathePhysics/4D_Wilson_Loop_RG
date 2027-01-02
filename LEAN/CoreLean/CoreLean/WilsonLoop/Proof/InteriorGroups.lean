@@ -16,7 +16,9 @@ public import CoreLean.WilsonLoop.Proof.TermFactors
 
 ## Main statements
 
-* `TermConstituent.termFactor_congr` compares factors using only the marked supports.
+* `TermConstituent.numericalFactor_congr` compares factors for two vacuum gases whose cluster
+  weights agree off a set of cubes, using only the marked supports;
+  `TermConstituent.termFactor_congr` is the case of the collar.
 * `tsum_production_le_of_injective` compares sums of production weights along any injection.
 * `StepGroup.toInsertionGroup_toFlat` preserves the geometry, including the intervals,
   size and extent. `StepGroup.IsInterior.numericalFactor_toFlat` compares all scalar factors
@@ -30,9 +32,11 @@ public import CoreLean.WilsonLoop.Proof.TermFactors
 
 The old form is common to the two terms. Their vacuum polymers are the connected unions
 meeting `Λ` and all connected unions, respectively. `StepGroup` records links and vacuum
-occurrences. Collar occurrences and exterior tensors in [WL] `sec:new-region` force a
-group to meet the collar. The injection on the constituents recorded by `StepGroup`
-works even without the collar test. The comparison of factors uses that test.
+occurrences. The collar occurrences of [WL] `sec:new-region` are not a separate datum: for
+reference data of the flat term they are among the links (`Cubes.extendActivity`). Exterior
+tensors are not represented. Both force a group to meet the collar. The injection on the
+constituents recorded by `StepGroup` works even without the collar test. The comparison of
+factors uses that test.
 
 ## References
 
@@ -81,6 +85,34 @@ theorem tsum_production_le_of_injective {α β : Type*} {i : α → β} (hi : Fu
 variable {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
   {F : DressedLoopForm t γ (d := d)}
 
+/-- The numerical factors of a set of constituents for two pairs of vacuum activities, on possibly
+different families of polymers, agree if the cluster weights of the two pairs agree on the clusters
+which avoid `𝒩`, and the supports of the marked polymers avoid `𝒩` ([WL]
+`lem:interior-constituents`(iii), `prop:interior-groups`(i)). The carrier multiplicities are
+unchanged. -/
+theorem TermConstituent.numericalFactor_congr {P Q : Finset (Finset (C.pi (k + 1) hk').Idx)}
+    {H R : P → ℂ} {H₀ R₀ : Q → ℂ} {𝒩 : Finset (C.pi (k + 1) hk').Idx}
+    {s : Finset (TermConstituent γ t.label.ord_le hk')}
+    (hs : ∀ M, .inr M ∈ s → Disjoint M.support 𝒩)
+    (hH : ∀ Γ : Multiset (Finset (C.pi (k + 1) hk').Idx), (∀ Z ∈ Γ, Disjoint Z 𝒩) →
+      Cubes.clusterWeight P H Γ = Cubes.clusterWeight Q H₀ Γ)
+    (hR : ∀ Γ : Multiset (Finset (C.pi (k + 1) hk').Idx), (∀ Z ∈ Γ, Disjoint Z 𝒩) →
+      Cubes.clusterWeight P R Γ = Cubes.clusterWeight Q R₀ Γ) :
+    numericalFactor F H R s = numericalFactor F H₀ R₀ s := by
+  unfold numericalFactor termFactor
+  refine prod_congr rfl ?_
+  rintro ((W | o) | M) hM <;> simp only [constituentFactor]
+  have hd := hs M hM
+  apply congrArg₂ (· * ·)
+  · refine prod_congr rfl fun l hl ↦ ?_
+    have hΓ := fun Z hZ ↦ hd.mono_left ((M.subset_domain_of_mem_links hl (Z := Z) hZ).trans
+      subset_union_left)
+    rw [linkFactor, linkFactor, hH _ hΓ, hR _ hΓ]
+  · refine prod_congr rfl fun Γ hΓ ↦ ?_
+    have hc := fun Z (hZ : Z ∈ Γ) ↦ hd.mono_left ((Multiset.le_sup hZ).trans
+      ((le_sup (f := Multiset.sup) hΓ).trans subset_union_right))
+    rw [vacuumOccurrenceFactor, vacuumOccurrenceFactor, hR _ hc]
+
 /-- The numerical factors agree for any set of constituents whose marked supports
 avoid the collar ([WL] `prop:interior-groups`(i)). The carrier multiplicities are unchanged. -/
 theorem TermConstituent.termFactor_congr {Λ : Finset (Site C.size)} {w : ℕ}
@@ -90,20 +122,8 @@ theorem TermConstituent.termFactor_congr {Λ : Finset (Site C.size)} {w : ℕ}
     (hs : ∀ M, .inr M ∈ s → Disjoint M.support (collarCubes (C.pi (k + 1) hk') Λᶜ w))
     (hH : (C.pi (k + 1) hk').InteriorAgreement Λ w H H₀)
     (hR : (C.pi (k + 1) hk').InteriorAgreement Λ w R R₀) :
-    numericalFactor F H₀ R₀ s = numericalFactor F H R s := by
-  unfold numericalFactor termFactor
-  refine prod_congr rfl ?_
-  rintro ((W | o) | M) hM <;> simp only [constituentFactor]
-  have hd := hs M hM
-  apply congrArg₂ (· * ·)
-  · refine prod_congr rfl fun l hl ↦ ?_
-    have hΓ := fun Z hZ ↦ hd.mono_left ((M.subset_domain_of_mem_links hl (Z := Z) hZ).trans
-      subset_union_left)
-    rw [linkFactor, linkFactor, hH.clusterWeight_eq hΓ, hR.clusterWeight_eq hΓ]
-  · refine prod_congr rfl fun Γ hΓ ↦ ?_
-    have hc := fun Z (hZ : Z ∈ Γ) ↦ hd.mono_left ((Multiset.le_sup hZ).trans
-      ((le_sup (f := Multiset.sup) hΓ).trans subset_union_right))
-    rw [vacuumOccurrenceFactor, vacuumOccurrenceFactor, hR.clusterWeight_eq hc]
+    numericalFactor F H₀ R₀ s = numericalFactor F H R s :=
+  (numericalFactor_congr hs (fun _ ↦ hH.clusterWeight_eq) fun _ ↦ hR.clusterWeight_eq).symm
 
 namespace StepGroup
 
@@ -148,8 +168,9 @@ theorem toInsertionGroup_toFlat (A : StepGroup hk' F (Cubes.polymersMeeting U)) 
 def IsInterior (A : StepGroup hk' F P) (Λ : Finset (Site C.size)) (q : ℕ) : Prop :=
   Disjoint A.toInsertionGroup.domain (collarCubes (C.pi (k + 1) hk') Λᶜ (2 * q))
 
-/-- The collar test of [WL] `def:interior-groups` for groups without collar occurrences
-or exterior tensors. The remaining collar groups of `sec:new-region` are outside `StepGroup`. -/
+/-- The collar test of [WL] `def:interior-groups` for the groups of `StepGroup`. For reference data
+of the flat term the collar occurrences are among the links (`Cubes.extendActivity`). The groups of
+`sec:new-region` with exterior tensors are outside `StepGroup`. -/
 def IsAtCollar (A : StepGroup hk' F P) (Λ : Finset (Site C.size)) (q : ℕ) : Prop :=
   ¬A.IsInterior Λ q
 
@@ -187,9 +208,10 @@ theorem IsInterior.disjoint_polymer (hA : A.IsInterior Λ q) (hM : .inr M ∈ A.
     Disjoint M.polymer (collarCubes (C.pi (k + 1) hk') Λᶜ (2 * q)) :=
   (hA.disjoint_support hM).mono_left (M.polymer_subset_domain.trans subset_union_left)
 
-/-- Scalar factor of a group without collar occurrences or exterior tensors ([WL]
-`def:groups-of-step`, `sec:new-region`). There are no factors `z_𝒞` here. The factors `exp(-Ψ⁰)`
-belong to the marked tensors. -/
+/-- Scalar factor of a group without exterior tensors ([WL] `def:groups-of-step`,
+`sec:new-region`). There are no separate factors `z_𝒞`: for reference data `R` of the flat term the
+collar occurrences are among the links (`Cubes.extendActivity`). The factors `exp(-Ψ⁰)` belong to
+the marked tensors. -/
 def numericalFactor (A : StepGroup hk' F P) (H R : P → ℂ) : ℂ :=
   TermConstituent.numericalFactor F H R A.constituents
 

@@ -276,7 +276,7 @@ simple, so its Lie algebra is not trivial. -/
 theorem StepWorld.HasStepData.hasLevelStepFamilies {C : CubeSystem} {Φ : StepFrame C G}
     {𝒲 : StepWorld Φ} (h : 𝒲.HasStepData) :
     TorusStep.HasLevelStepFamilies G C.L Φ.c.a₀v Φ.c.a₁v 𝒲.B₃ 𝒲.εBF :=
-  have : ConnectedSpace G.carrier := isConnected_iff_connectedSpace.1 𝒲.connected
+  have : ConnectedSpace G.carrier := 𝒲.connectedSpace
   have := 𝒲.simple.nontrivial_lieSpace G.lieInput_of_compactSpace
   TorusStep.hasLevelStepFamilies h.stepDataExist (Φ.c.minimiser.one_le_B₃.trans 𝒲.minB₃)
 

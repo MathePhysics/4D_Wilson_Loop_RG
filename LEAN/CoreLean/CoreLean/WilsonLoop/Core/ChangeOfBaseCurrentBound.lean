@@ -620,7 +620,7 @@ theorem exists_norm_defect_p_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.m
     have hmem := Data.mem_innerBondsIn_X (D.mem_nbhd hy) hx κ
     rw [AdF1, G.opNorm_Ad (hu _), le_div_iff₀' (by positivity)]
     exact D.size.p_le (κ, x) hmem (mem_bondsIn.1 (innerBondsIn_subset_bondsIn _ hmem)).1
-  have hp := HP (m := m) (k := k + 1) (j := 0) (Nat.succ_pos k) hn
+  have hp := HP (D := ⊤) (m := m) (k := k + 1) (j := 0) (Nat.succ_pos k) hn
     (W := D.U.gauge u) (W' := D.moved.gauge u)
     y ha (by linarith only [hac, hc₁]) (mul_nonneg hq.le hρ)
     (fun b e ↦ ⟨(hU b e).1, (hW b e).1, (hU b e).2, (hW b e).2, (hb b e).2.2.2.2⟩)

@@ -8,13 +8,13 @@ public import CoreLean.WilsonLoop.Core.TrivialFamilyPairs
 /-!
 # The join of the point of a family over the trivial gauge field
 
-Supplement, the paragraph after `lem:free-field-pairs`, for Lean's joined class `derivedOver` of
-Core `def:derived-terms`: the point `q_i` of a family over the trivial gauge field with the fixed
-radii is joined to real pairs within `𝔈°_{j}(X; ρ̄)` of run B by the family itself, on the segment
-from `-i` to `i`. Along the join the field and the forms are those of the family extended by zero
-from the cells of `X` (`pairForms`), so that the configuration and the second entry are
-holomorphic on the whole torus; the explicit conditions are read with the forms of the family on
-`X⁺`.
+Supplement, the paragraph after `lem:free-field-pairs`, for the set `𝔓_j(X)` of Core
+`def:derived-terms` (`derivedOver`): the point `q_i` of a family over the trivial gauge field with
+the fixed radii is joined to real pairs within `𝔈°_{j}(X; ρ̄)` of run B by the family itself, on
+the segment from `-i` to `i`. Along the join the field and the forms are those of the family
+extended by zero from the cells of `X` (`pairForms`), so that the configuration and the second
+entry are holomorphic on the whole torus; the explicit conditions are read with the forms of the
+family on `X⁺`.
 
 ## Main statements
 
@@ -32,8 +32,9 @@ holomorphic on the whole torus; the explicit conditions are read with the forms 
 The join does not choose logarithms or forms of the explicit conditions at each parameter: the
 field is the form `A'_ϑ` of the family and the forms of (E4) are `𝔰_ϑ`, which are holomorphic in
 `ϑ`.
-Whether Lean's `JoinedToReal` is the continuation of Core `def:other-terms` is
-MathePhysics/4D_Wilson_Loop_RG#114; the statement here does not depend on it.
+`JoinedToReal` reads the continuation of Core `def:other-terms`: in the maintainers' reading of
+Core `def:derived-terms` (MathePhysics/4D_Wilson_Loop_RG#114) the join to real pairs is part of
+the formation, so that `derivedOver` is the source's set `𝔓_j(X)`.
 
 ## References
 

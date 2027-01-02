@@ -27,8 +27,9 @@ reference gas on a torus; the line and corner coefficients are in
   `eq:allocation`).
 * `ClusterGas.RootBounded g D C`: `Σ_{Γ : b ∈ J_Γ} |Φ(Γ)| e^{D(Γ)} ≤ C` at every `b` (the second
   bound of `eq:root-bound`).
-* `ClusterGas.AgreeOn g₁ g₂ S`: the clusters within `S` of two gases correspond, with the same
-  positions and weights (`lem:locality`(i), as `lem:coefficients`(ii) uses it).
+* `ClusterGas.AgreeOn g₁ g₂ S` matches all clusters within `S` with equal positions and weights.
+  On a whole ray this is a sufficient condition stronger than `lem:locality`(i).
+  See `ClusterGas.RootMatch` for the comparison in `lem:coefficients`(ii).
 * `HardCoreGas.toClusterGas`: the clusters of a hard-core gas with `J_Γ = ⋃_{𝒢 ∈ Γ} J_𝒢`.
 
 ## Main statements
@@ -272,6 +273,25 @@ def RootBounded (g : ClusterGas K ι E) (D : K → ℝ) (C : ℝ) : Prop :=
   ∀ b, Summable (fun Γ => g.rootNorm b Γ * Real.exp (D Γ)) ∧
     ∑' Γ, g.rootNorm b Γ * Real.exp (D Γ) ≤ C
 
+omit [NormedSpace ℝ E] in
+/-- The rooted sums of [WL] `eq:root-bound` are monotone in the exponent. It suffices to
+compare exponents on the clusters at `b` of nonzero weight. -/
+theorem summable_and_tsum_rootNorm_mul_exp_le
+    (g : ClusterGas K ι E) {b : ι} {D D' : K → ℝ}
+    (hD : ∀ Γ, b ∈ g.positions Γ → g.weight Γ ≠ 0 → D Γ ≤ D' Γ)
+    (hs : Summable fun Γ ↦ g.rootNorm b Γ * Real.exp (D' Γ)) :
+    Summable (fun Γ ↦ g.rootNorm b Γ * Real.exp (D Γ)) ∧
+      ∑' Γ, g.rootNorm b Γ * Real.exp (D Γ) ≤ ∑' Γ, g.rootNorm b Γ * Real.exp (D' Γ) := by
+  have hle : ∀ Γ, g.rootNorm b Γ * Real.exp (D Γ) ≤ g.rootNorm b Γ * Real.exp (D' Γ) := fun Γ ↦ by
+    by_cases hb : b ∈ g.positions Γ
+    · by_cases h0 : g.weight Γ = 0
+      · simp [g.rootNorm_of_mem hb, h0]
+      · exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (hD Γ hb h0)) (g.rootNorm_nonneg b Γ)
+    · simp [g.rootNorm_of_notMem hb]
+  have hs' := hs.of_nonneg_of_le
+    (fun Γ ↦ mul_nonneg (g.rootNorm_nonneg b Γ) (Real.exp_pos _).le) hle
+  exact ⟨hs', hs'.tsum_le_tsum hle hs⟩
+
 variable {g : ClusterGas K ι E} {D D' : K → ℝ} {C C' : ℝ}
 
 section
@@ -294,11 +314,9 @@ lemma rootBounded_zero_iff :
 /-- **Root bounds are monotone** in the weight and in the bound. -/
 theorem RootBounded.mono (h : g.RootBounded D C) (hD : D' ≤ D) (hC : C ≤ C') :
     g.RootBounded D' C' := fun b => by
-  have hle : ∀ Γ, g.rootNorm b Γ * Real.exp (D' Γ) ≤ g.rootNorm b Γ * Real.exp (D Γ) := fun Γ =>
-    mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (hD Γ)) (g.rootNorm_nonneg b Γ)
-  have hs := (h.summable b).of_nonneg_of_le
-    (fun Γ => mul_nonneg (g.rootNorm_nonneg b Γ) (Real.exp_pos _).le) hle
-  exact ⟨hs, (Summable.tsum_le_tsum hle hs (h.summable b)).trans ((h.tsum_le b).trans hC)⟩
+  obtain ⟨hs, hle⟩ := g.summable_and_tsum_rootNorm_mul_exp_le
+    (fun Γ _ _ ↦ hD Γ) (h.summable b)
+  exact ⟨hs, hle.trans ((h.tsum_le b).trans hC)⟩
 
 /-- Under a root bound with a nonnegative weight the rooted norms are summable. -/
 lemma RootBounded.summable_rootNorm (h : g.RootBounded D C) (hD : 0 ≤ D) (b : ι) :
@@ -332,10 +350,11 @@ omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
   Iff.rfl
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
-/-- **Two gases agree on a set of positions** (the generic form of [WL] `lem:locality`(i) as the
-proof of `lem:coefficients`(ii) uses it): the clusters of `g₁` within `S` correspond to the
-clusters of `g₂` within `S`, with the same positions and the same weights. For the bent path
-`B_{v,w}` and the line `ℓ_w`, `S = {b ≥ 0}` is the outgoing ray. -/
+/-- **Two gases agree on a set of positions** if their clusters within `S` correspond with
+the same positions and weights. For the bent path `B_{v,w}` and the line `ℓ_w`, agreement on
+the outgoing ray `S = {b ≥ 0}` is a sufficient condition stronger than [WL] `lem:locality`(i).
+The network of a cluster with all positions on that ray may reach the other ray. See
+`ClusterGas.RootMatch` for the comparison at each traversal in `lem:coefficients`(ii). -/
 def AgreeOn (g₁ : ClusterGas K ι E) (g₂ : ClusterGas K' ι E) (S : Set ι) : Prop :=
   ∃ e : g₁.clustersWithin S ≃ g₂.clustersWithin S,
     ∀ Γ, g₂.positions (e Γ) = g₁.positions Γ ∧ g₂.weight (e Γ) = g₁.weight Γ

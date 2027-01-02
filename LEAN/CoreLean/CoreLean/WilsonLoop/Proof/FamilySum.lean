@@ -217,10 +217,17 @@ theorem norm_leadingWord_add_familySum_le :
 
 end Summable
 
-namespace IsDressed
-
 variable {F} {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
   {x : t.Field}
+
+/-- [WL] `eq:family-sum` without the leading word, using only the core interaction bound. -/
+theorem IsDressedCore.norm_familySum_le (h : F.IsDressedCore π c b a hG)
+    (hs : Summable (F.groups.indicator fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖)) :
+    ‖F.familySum π a hG x‖ ≤ Real.exp (∑' W, F.groups.indicator
+      (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖) W) - 1 :=
+  DressedLoopForm.norm_familySum_le (fun _ h𝔅 ↦ h.norm_interaction_le h𝔅.1) hs
+
+namespace IsDressed
 
 /-- **[WL] `eq:family-sum`, without the leading term**, for a dressed loop of the class:
 `|Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ exp (Σ_W e^{θ(W)} ‖Y_W‖) - 1`. -/
@@ -228,7 +235,7 @@ theorem norm_familySum_le (h : F.IsDressed π c b a hG)
     (hs : Summable (F.groups.indicator fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖)) :
     ‖F.familySum π a hG x‖ ≤ Real.exp (∑' W, F.groups.indicator
       (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖) W) - 1 :=
-  DressedLoopForm.norm_familySum_le (fun _ h𝔅 ↦ h.norm_interaction_le h𝔅.1) hs
+  h.toIsDressedCore.norm_familySum_le hs
 
 /-- **[WL] `eq:family-sum`** for a dressed loop of the class:
 `|Π_i f^{(i)}_k + Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ Π_W (1 + e^{θ(W)} ‖Y_W‖) ≤ exp (Σ_W e^{θ(W)} ‖Y_W‖)`

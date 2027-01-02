@@ -15,6 +15,8 @@ import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 
 * `scalarGalerkinError` compares the scalar propagators through the cut first average.
 * `scalarSourceMap` recovers the source of the defect from the pair `(s₁, ℓ s₀)`.
+* `HasScalarGalerkinBound` is the block estimate of this error for all determining blocks of run B.
+  `HasRetainedScalarGalerkinBound` restricts it to the blocks inside the Dirichlet domain.
 * `HasScalarPropagatorBounds` records the two one-run estimates assumed in the reduction.
 * `HasScalarGalerkinEstimates` adds the compressed inverses and mapping properties.
 
@@ -22,6 +24,7 @@ import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 
 * `piF0_restrictQp_of_trans_mem` and `piF0_firstLift_of_trans_mem` give the mapping
   properties from the one-step transports over the blocks of A's domain.
+* `hasRetainedScalarGalerkinBound_iff` is the pointwise form of the estimate on retained blocks.
 * `HasScalarGalerkinEstimates.exists_estimates` gives a constant for fixed data.
 * `scalarGalerkinError_eq` tests the scalar defect against the transported lift.
 * `scalarGalerkin_of_scalarDefect_fullRate` gives the rate `δ₀ / 3` on retained output blocks.
@@ -130,6 +133,23 @@ def HasScalarGalerkinBound (β r C : ℝ) : Prop :=
     (fun y w ↦ C * (S.L : ℝ) ^ (-β * S.toDomSeq.sc y) * sp S.L S.k (S.toDomSeq.sc y) ^ 2 *
       exp (-(r / 3 * S.toContSeq.dd (S.ef y) (s.fine.ef w))))
 
+/-- Supplement `eq:scalar-galerkin-bound` with the inputs restricted to run B's retained blocks,
+those inside its Dirichlet domain. The comparison of the data operators in
+`prop:data-operators`(ii), (iii) uses no other input. -/
+def HasRetainedScalarGalerkinBound (β r C : ℝ) : Prop :=
+  HasBlockKernelBound (fun y : BD S s.dir ↦ ↑(Blk S.toDomSeq (S.toDomSeq.sc y) y))
+    (fun w : BD s.fine D ↦ ↑(Blk s.fine.toDomSeq (s.fine.toDomSeq.sc w) w))
+    (s.scalarGalerkinError hG U D)
+    (fun y w ↦ C * (S.L : ℝ) ^ (-β * S.toDomSeq.sc y) * sp S.L S.k (S.toDomSeq.sc y) ^ 2 *
+      exp (-(r / 3 * S.toContSeq.dd (S.ef y) (s.fine.ef w))))
+
+variable {s hG U D} in
+/-- The estimate on all determining blocks of run B contains the one on the retained blocks
+(Supplement `eq:scalar-galerkin-bound`). -/
+theorem HasScalarGalerkinBound.retained {β r C : ℝ} (h : s.HasScalarGalerkinBound hG U D β r C) :
+    s.HasRetainedScalarGalerkinBound hG U D β r C :=
+  fun _ w _ hx _ hg _ hM hgM ↦ h (w := ⟨w, BD_sub s.fine D w.2⟩) hx hg hM hgM
+
 /-- The two one-run estimates for Supplement `prop:data-operators`(i): the shell norm of
 B's scalar propagator (expected from Core `thm:propagators`(iv), (v)) and the lifted row of A's.
 The row uses the exponential majorant of [WL] `eq:lift-tails` with lift rate `δ₀`. -/
@@ -191,22 +211,6 @@ theorem HasScalarGalerkinEstimates.mono (h : s.HasScalarGalerkinEstimates hG U D
     s.HasScalarGalerkinEstimates hG U D β δ K' :=
   { h with toHasScalarPropagatorBounds := h.toHasScalarPropagatorBounds.mono hδ hK hKK }
 
-/-- Supplement `eq:scalar-galerkin-bound` on retained blocks of both sequences.
-On the output block the cut on the first term can be omitted. -/
-theorem HasScalarGalerkinBound.pointwise (h : s.HasScalarGalerkinBound hG U D β δ C)
-    (y) (hy : y ∈ BD S s.dir) (w) (hw : w ∈ BD s.fine D)
-    (g : B₀) (hg : Function.support g ⊆ ↑(Blk s.fine.toDomSeq (s.fine.toDomSeq.sc w) w))
-    (x) (hx : x ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y) :
-    ‖firstQp U (GB g) x - GA (P g) x‖ ≤
-      C * (S.L : ℝ) ^ (-β * S.toDomSeq.sc y) * sp S.L S.k (S.toDomSeq.sc y) ^ 2 *
-        exp (-(δ / 3 * S.toContSeq.dd (S.ef y) (s.fine.ef w))) * ‖g‖ := by
-  have hxD : x ∈ s.dir := ((mem_BD S).mp hy).2 x hx
-  have hb := h (y := ⟨y, hy⟩) (w := ⟨w, ((mem_BD _).mp hw).1⟩) hx hg (norm_nonneg g)
-    fun z _ ↦ norm_le_pi_norm g z
-  have he : P (GB g) x = firstQp U (GB g) x := Set.indicator_of_mem hxD _
-  rw [scalarGalerkinError_apply, Pi.sub_apply, he] at hb
-  exact hb
-
 /-- For the block tests in Supplement `eq:scalar-galerkin-bound`, a bound on the
 support controls the supremum norm. -/
 private theorem norm_le_of_supported {X F : Type*} [Fintype X] [SeminormedAddGroup F]
@@ -217,6 +221,59 @@ private theorem norm_le_of_supported {X F : Type*} [Fintype X] [SeminormedAddGro
   · exact hb x hx
   · rw [Function.notMem_support.mp (mt (@hf x) hx), norm_zero]
     exact hM
+
+/-- On a retained block of run A the cut on the first term of the scalar error can be omitted
+(Supplement `prop:data-operators`(i)). -/
+theorem scalarGalerkinError_apply_of_mem {y x : Site (SequenceAverages.N0 S)}
+    (hy : y ∈ BD S s.dir) (hx : x ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y) (g : B₀) :
+    s.scalarGalerkinError hG U D g x = firstQp U (GB g) x - GA (P g) x := by
+  rw [scalarGalerkinError_apply, Pi.sub_apply]
+  exact congrArg (· - GA (P g) x) (Set.indicator_of_mem (((mem_BD S).mp hy).2 x hx) _)
+
+/-- The estimate on retained blocks in terms of the supremum norm of the input
+(Supplement `eq:scalar-galerkin-bound`). -/
+theorem HasRetainedScalarGalerkinBound.pointwise
+    (h : s.HasRetainedScalarGalerkinBound hG U D β δ C)
+    (y) (hy : y ∈ BD S s.dir) (w) (hw : w ∈ BD s.fine D)
+    (g : B₀) (hg : Function.support g ⊆ ↑(Blk s.fine.toDomSeq (s.fine.toDomSeq.sc w) w))
+    (x) (hx : x ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y) :
+    ‖firstQp U (GB g) x - GA (P g) x‖ ≤
+      C * (S.L : ℝ) ^ (-β * S.toDomSeq.sc y) * sp S.L S.k (S.toDomSeq.sc y) ^ 2 *
+        exp (-(δ / 3 * S.toContSeq.dd (S.ef y) (s.fine.ef w))) * ‖g‖ := by
+  rw [← scalarGalerkinError_apply_of_mem hy hx]
+  exact h (y := ⟨y, hy⟩) (w := ⟨w, hw⟩) hx hg (norm_nonneg g) fun z _ ↦ norm_le_pi_norm g z
+
+/-- The estimate on retained blocks is equivalent to its pointwise form
+(Supplement `eq:scalar-galerkin-bound`). -/
+theorem hasRetainedScalarGalerkinBound_iff [NeZero N] :
+    s.HasRetainedScalarGalerkinBound hG U D β δ C ↔
+      ∀ y ∈ BD S s.dir, ∀ w ∈ BD s.fine D, ∀ g : B₀,
+        Function.support g ⊆ ↑(Blk s.fine.toDomSeq (s.fine.toDomSeq.sc w) w) →
+        ∀ x ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y,
+          ‖firstQp U (GB g) x - GA (P g) x‖ ≤
+            C * (S.L : ℝ) ^ (-β * S.toDomSeq.sc y) * sp S.L S.k (S.toDomSeq.sc y) ^ 2 *
+              exp (-(δ / 3 * S.toContSeq.dd (S.ef y) (s.fine.ef w))) * ‖g‖ := by
+  refine ⟨fun h ↦ h.pointwise, fun h y w x hx g hg M hM hgM ↦ ?_⟩
+  -- The kernel is nonnegative: test it on the field which is `1` at the point `w`.
+  have hw : w.1 ∈ Blk s.fine.toDomSeq (s.fine.toDomSeq.sc w) w := by
+    simpa only [bc_of_detB s.fine (BD_sub s.fine D w.2)] using mem_blk_bc s.fine w.1
+  have hk := nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (h y y.2 w w.2 (Pi.single w.1 1)
+    (Pi.support_single_subset.trans (Set.singleton_subset_iff.mpr hw)) x hx))
+    (norm_pos_iff.mpr (Pi.single_ne_zero_iff.mpr one_ne_zero))
+  rw [scalarGalerkinError_apply_of_mem y.2 hx]
+  exact (h y y.2 w w.2 g hg x hx).trans
+    (mul_le_mul_of_nonneg_left (norm_le_of_supported hg hM hgM) hk)
+
+/-- Supplement `eq:scalar-galerkin-bound` on retained blocks of both sequences.
+On the output block the cut on the first term can be omitted. -/
+theorem HasScalarGalerkinBound.pointwise (h : s.HasScalarGalerkinBound hG U D β δ C)
+    (y) (hy : y ∈ BD S s.dir) (w) (hw : w ∈ BD s.fine D)
+    (g : B₀) (hg : Function.support g ⊆ ↑(Blk s.fine.toDomSeq (s.fine.toDomSeq.sc w) w))
+    (x) (hx : x ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y) :
+    ‖firstQp U (GB g) x - GA (P g) x‖ ≤
+      C * (S.L : ℝ) ^ (-β * S.toDomSeq.sc y) * sp S.L S.k (S.toDomSeq.sc y) ^ 2 *
+        exp (-(δ / 3 * S.toContSeq.dd (S.ef y) (s.fine.ef w))) * ‖g‖ :=
+  h.retained.pointwise y hy w hw g hg x hx
 
 /-- For a fixed operator, bound [WL] `eq:shell-norm` on each fine shell by the
 operator norms of the solution and its covariant difference. -/

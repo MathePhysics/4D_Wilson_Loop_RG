@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.Core.LabelledTerms
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.ENNRealFiberwise
 public import CoreLean.WilsonLoop.Proof.HistoryVolume
 
 /-!
@@ -86,6 +87,9 @@ variable {N : ℕ}
 These belong with `TermExpansion.regroup` in `Core/TermRegroup.lean`; they are stated here, for the
 labelled terms, because that module is imported by most of the library. -/
 
+@[deprecated (since := "2027-01-01")]
+alias tsum_subtype_tsum_fiber_mul := ENNReal.tsum_subtype_tsum_fiber_mul
+
 namespace TermExpansion
 
 universe u v w
@@ -99,19 +103,12 @@ theorem mass_le_mass_regroup (i : 𝔈.Index) : 𝔈.mass i ≤ (𝔈.regroup f)
   exact le_tsum (fun j : {j // f j = f i} ↦ 𝔈.mass j) ⟨i, rfl⟩
 
 /-- **The sum over the groups with a property `p`, weighted by a function `w` of the groups, is the
-sum over the terms whose group has `p`** (`mass_regroup`,
-`Equiv.sigmaSubtypeFiberEquivSubtype`). -/
+sum over the terms whose group has `p`** (`mass_regroup`, `ENNReal.tsum_subtype_tsum_fiber_mul`). -/
 theorem tsum_mass_regroup_mul (p : κ → Prop) (w : κ → ℝ≥0∞) :
     ∑' k : {k // p k}, (𝔈.regroup f).mass k.1 * w k.1 =
       ∑' i : {i // p (f i)}, 𝔈.mass i.1 * w (f i.1) := by
-  calc ∑' k : {k // p k}, (𝔈.regroup f).mass k.1 * w k.1
-      = ∑' x : (Σ k : {k // p k}, {i // f i = k.1}), 𝔈.mass x.2.1 * w (f x.2.1) := by
-        rw [tsum_sigma']
-        refine tsum_congr fun k ↦ ?_
-        rw [mass_regroup, ← ENNReal.tsum_mul_right]
-        exact tsum_congr fun i ↦ by rw [i.2]
-    _ = _ := (Equiv.sigmaSubtypeFiberEquivSubtype f (p := fun i ↦ p (f i))
-          fun _ ↦ Iff.rfl).tsum_eq fun i ↦ 𝔈.mass i.1 * w (f i.1)
+  simp only [mass_regroup]
+  exact ENNReal.tsum_subtype_tsum_fiber_mul f 𝔈.mass p w
 
 end TermExpansion
 
@@ -185,21 +182,9 @@ independently of the expansion. -/
 theorem tsum_mass_mul_eq_tsum_labelMass (ϱ : DensityExpansion C G n) (p : Label C n → Prop)
     (w : Label C n → ℝ≥0∞) :
     ∑' i : {i : ϱ.Index // p (ϱ.term i).label}, (ϱ.term i.1).mass * w (ϱ.term i.1).label =
-      ∑' ℓ : {ℓ : Label C n // p ℓ}, ϱ.labelMass ℓ.1 * w ℓ.1 := by
-  rw [← tsum_mass_labelledTerms_mul p w]
-  let f : {ℓ : ϱ.labels // p ℓ.1} → {ℓ : Label C n // p ℓ} := fun ℓ ↦ ⟨ℓ.1.1, ℓ.2⟩
-  have hf : Function.Injective f := by
-    intro a b h
-    exact Subtype.ext (Subtype.ext (congrArg (fun z ↦ z.1) h))
-  refine Eq.trans ?_ (hf.tsum_eq (f := fun ℓ ↦ ϱ.labelMass ℓ.1 * w ℓ.1) ?_)
-  · exact tsum_congr fun ℓ ↦ congrArg (· * w ℓ.1.1) (ϱ.mass_labelledTerms_eq_labelMass ℓ.1)
-  intro ℓ h
-  by_cases hℓ : ℓ.1 ∈ ϱ.labels
-  · exact ⟨⟨⟨ℓ.1, hℓ⟩, ℓ.2⟩, rfl⟩
-  have hempty : IsEmpty {i : ϱ.Index // (ϱ.term i).label = ℓ.1} :=
-    ⟨fun i ↦ hℓ (Or.inr ⟨i.1, i.2⟩)⟩
-  have hz : ϱ.labelMass ℓ.1 = 0 := tsum_empty
-  exact (h (by simp only [hz, zero_mul])).elim
+      ∑' ℓ : {ℓ : Label C n // p ℓ}, ϱ.labelMass ℓ.1 * w ℓ.1 :=
+  (ENNReal.tsum_subtype_tsum_fiber_mul (fun i ↦ (ϱ.term i).label)
+    (fun i ↦ (ϱ.term i).mass) p w).symm
 
 /-- **The mass of a term is at most that of its labelled term**
 (`TermExpansion.mass_le_mass_regroup`). -/

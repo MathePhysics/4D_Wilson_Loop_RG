@@ -78,6 +78,19 @@ theorem shellWeight_le (hL : 1 ≤ L) (hβ : 0 ≤ β) (n j : ℤ) :
   apply rpow_le_rpow_of_exponent_le hL
   linarith only [mul_le_mul_of_nonneg_left (le_abs_self ((j : ℝ) - n)) hβ]
 
+/-- One shell down costs at most the factor `L` in the weight of [WL] `eq:defect-sources`. -/
+theorem shellWeight_le_mul_of_le_add_one (hL : 1 ≤ L) (hβ : 0 ≤ β) (hβ' : β ≤ 1)
+    (hn : j ≤ n + 1) : shellWeight L β n ≤ L * shellWeight L β j := by
+  have h : 0 < L := by linarith
+  rw [shellWeight, shellWeight]
+  nth_rewrite 2 [← rpow_one L]
+  rw [← rpow_add h]
+  refine rpow_le_rpow_of_exponent_le hL ?_
+  have hm : max (j : ℝ) 0 ≤ max (n : ℝ) 0 + 1 :=
+    max_le ((show (j : ℝ) ≤ n + 1 by exact_mod_cast hn).trans
+      (add_le_add_left (le_max_left _ _) 1)) (by positivity)
+  nlinarith [mul_le_mul_of_nonneg_left hm hβ]
+
 /-- Arbitrary shells in [WL] `eq:shell-reduction-general`. The loss above the output
 shell costs exponent `1 - β`, the loss below costs `β`. -/
 theorem shellWeight_mul_max_le (hL : 1 ≤ L) (hβ : 0 ≤ β) (hβ' : β ≤ 1) (n j : ℤ) :

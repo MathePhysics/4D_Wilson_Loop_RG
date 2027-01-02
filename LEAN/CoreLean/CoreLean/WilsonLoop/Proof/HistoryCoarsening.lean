@@ -112,6 +112,15 @@ theorem castStep_rfl {T' : StoppingTerms W₁ L₁ K'} {T : StoppingTerms W L K'
     (π : T'.Coarsening T) : π.castStep rfl = π :=
   rfl
 
+/-- Reindexing the stopping step of [WL] `thm:stopping-identity` preserves the
+singleton fibre over the all-small-field term. -/
+theorem castStep_preimage_trivialTerm {W : ℂ} {L k : ℕ} {A : StoppingTerms W L k}
+    {V : ℂ} {L' n : ℕ} {U : StoppingTerms V L' k} (π : U.Coarsening A) (h : k = n)
+    (hπ : π.toFun ⁻¹' {A.trivialTerm} = {U.trivialTerm}) :
+    (π.castStep h).toFun ⁻¹' {(A.castStep h).trivialTerm} = {(U.castStep h).trivialTerm} := by
+  subst n
+  exact hπ
+
 /-- **The coarsening of the runs divided by one constant `c`**: the masses and the numerators of
 the fine and the coarse terms are multiplied by `c`. -/
 def smulMeasure (c : ℝ≥0) (hc : c ≠ 0) : (T'.smulMeasure c hc).Coarsening (T.smulMeasure c hc) where

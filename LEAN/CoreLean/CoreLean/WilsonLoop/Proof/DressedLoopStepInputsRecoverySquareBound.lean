@@ -24,6 +24,8 @@ here (expected from `eq:flat-remainder` and `eq:r-flat-remainder`). Their sum gi
 `hbound` input of `LoopFunctional.exists_tendsto_squareValue`. The word factorisation and
 the fixed-square limit along covers still have to be supplied for the run. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_recovery_square_bound : True := by
+  have _ := @Loop.cornerIsolation_square
+  have _ := @Loop.flatRemainderBound_square
   have _ := @exists_square_remainder_bound
   trivial
 
