@@ -205,13 +205,20 @@ site by `CoreTerm.norm_remainingRegularParts_le`. The construction already assum
 `IsHistoryDensities.βc_eq` identifies the coefficients. It remains to check membership
 of the run's history in each `H_k` using `isHistory_levelTubeSetting` and `Tube.IsHistory.mono`,
 then sum the bounds uniformly in `n`. For `κ₀ > 8`, `StepFrame.IsFor.cell_le`
-bounds the scale sum `∑_{j=1}^n ĝ_j⁻² (E^c_j + ϱ_j)` by `cellConst` uniformly in `n`. -/
+bounds the scale sum `∑_{j=1}^n ĝ_j⁻² (E^c_j + ϱ_j)` by `cellConst` uniformly in `n`.
+
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
+the order of `ForallFixedNumbersBeyond`.  The numbers of the spaces are not expected to depend on
+them, but the range of `γ` is: the frame has the bound `4 C_W / K_m ≤ 1` of `lem:mean-admissible`,
+and its couplings are small in terms of `K_m`. -/
 theorem exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
       ∃ P₀ : DerivedConstants G.lieInput_of_compactSpace L, P₀.Good ∧ ∃ βd Br : ℝ, βd ≤ P₀.βb ∧
         ∃ B : ℝ, 0 ≤ B ∧
-          P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) fun w ↦
+          P.ForallWLConstructionsBelow T C eMc O Hc
+            (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p) fun w ↦
             w.ForallStoppingRuns fun S 𝔇 β x n hn ↦
               ∃ (𝒮 : DensitySpaces N S.cubeSystem) (D : DensityCouplings N S.cubeSystem),
                 𝒮.HasCoreNumbers S.ref P₀ βd Br eMc ∧ w.IsRunDensities K S 𝔇 𝒮 x D ∧
@@ -234,19 +241,21 @@ stopping run is a density with spaces `DensitySpaces.core` with these numbers an
 `M_c = L^{eMc}` of the construction (`DensitySpaces.HasCoreNumbers`), and some shared data.
 `WLConstruction.HasDensities` gives spaces of the Core on each tube setting
 but leaves their numbers existential. Here we project the uniform choice from
-`exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities`. -/
+`exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities`, with its assumption
+on the numbers `K_m` and `a_⋆` of the run data. -/
 theorem exists_eventually_hasCoreNumbers_of_hasDensities :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
       ∃ P₀ : DerivedConstants G.lieInput_of_compactSpace L, P₀.Good ∧ ∃ βd Br : ℝ, βd ≤ P₀.βb ∧
-        P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) fun w ↦
+        P.ForallWLConstructionsBelow T C eMc O Hc
+          (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p) fun w ↦
           w.ForallStoppingRuns fun S 𝔇 _ x _ _ ↦
             ∃ (𝒮 : DensitySpaces N S.cubeSystem) (D : DensityCouplings N S.cubeSystem),
               𝒮.HasCoreNumbers S.ref P₀ βd Br eMc ∧ w.IsRunDensities K S 𝔇 𝒮 x D := by
   have := hsimple.neZero
   refine (exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities
     G hsimple L).mono ?_
-  rintro P T C eMc O Hc K _ ⟨P₀, hP₀, βd, Br, hβ, _, _, hv⟩
+  rintro P T C eMc O Hc K p _ ⟨P₀, hP₀, βd, Br, hβ, _, _, hv⟩
   refine ⟨P₀, hP₀, βd, Br, hβ, hv.mono fun _ _ h ↦ h.mono ?_⟩
   rintro S 𝔇 β x n hn ⟨𝒮, D, h𝒮, hD, -⟩
   exact ⟨𝒮, D, h𝒮, hD⟩
@@ -304,13 +313,15 @@ Every term of the run has weight one. At each background with nonzero test funct
 integrand therefore determines the sum of the two regular families.
 The first-family bounds for the two choices of shared data then transfer the estimate
 from the witnesses of
-`exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities`. -/
+`exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities`, whose assumption on
+the numbers `K_m` and `a_⋆` of the run data it has. -/
 theorem exists_eventually_hasRemainingRegularBound_of_hasDensities :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
       ∀ P₀ : DerivedConstants G.lieInput_of_compactSpace L, P₀.Good → ∀ βd Br : ℝ, βd ≤ P₀.βb →
         ∃ B : ℝ, 0 ≤ B ∧
-          P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) fun w ↦
+          P.ForallWLConstructionsBelow T C eMc O Hc
+            (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p) fun w ↦
             w.ForallStoppingRuns fun S 𝔇 β x n hn ↦
               ∀ (𝒮 : DensitySpaces N S.cubeSystem) (D : DensityCouplings N S.cubeSystem),
                 𝒮.HasCoreNumbers S.ref P₀ βd Br eMc → w.IsRunDensities K S 𝔇 𝒮 x D →
@@ -318,14 +329,15 @@ theorem exists_eventually_hasRemainingRegularBound_of_hasDensities :
                     ((S.historyDensity 𝔇 β x n hn).term i).HasRemainingRegularBound 𝔇.c D B := by
   have := hsimple.neZero
   refine ((exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities
-    G hsimple L).and (exists_eventually_hasRegularValues_stoppingRuns G hsimple L)).mono ?_
-  rintro P T C eMc O Hc K _ ⟨hcore, hfirst⟩ P₀ hP₀ βd Br hβ
+    G hsimple L).and (exists_eventually_hasRegularValues_stoppingRuns G hsimple L
+      ).forallFixedNumbersBeyond).mono ?_
+  rintro P T C eMc O Hc K p _ ⟨hcore, hfirst⟩ P₀ hP₀ βd Br hβ
   obtain ⟨P₁, hP₁, d, r, hd, B₀, hB₀, hcore⟩ := hcore
   -- The two choices of spaces may have different numbers.
   obtain ⟨E₀, b₀, hE₀, hb₀, hv₀⟩ := hfirst P₁ hP₁ d r hd
   obtain ⟨E, b, hE, hb, hv⟩ := hfirst P₀ hP₀ βd Br hβ
   refine ⟨B₀ + E₀ * (1 - (L : ℝ) ^ (-b₀))⁻¹ + E * (1 - (L : ℝ) ^ (-b))⁻¹, ?_,
-    (hcore.and (hv₀.and hv)).mono ?_⟩
+    (hcore.and ((hv₀.and hv).mono_left fun _ ↦ And.left)).mono ?_⟩
   · have hq {p : ℝ} (hp : 0 < p) : 0 ≤ (1 - (L : ℝ) ^ (-p))⁻¹ :=
       inv_nonneg.mpr (sub_nonneg.mpr
         (Real.rpow_lt_one_of_one_lt_of_neg C.one_lt_cast_L (neg_lt_zero.mpr hp)).le)
@@ -358,13 +370,15 @@ small fields with the two bounds of `eq:theorem-two`.
 The spaces and shared data are those of `exists_eventually_hasCoreNumbers_of_hasDensities`, the
 term is that of `exists_eventually_isSmallFieldIndex_of_hasDensities`, and the bounds are
 `exists_eventually_hasRegularValues_stoppingRuns` and
-`exists_eventually_hasRemainingRegularBound_of_hasDensities` at the numbers of those spaces. -/
+`exists_eventually_hasRemainingRegularBound_of_hasDensities` at the numbers of those spaces.
+The numbers `K_m` and `a_⋆` of the run data are assumed as there. -/
 theorem exists_eventually_hasTrivialTermValues_of_hasDensities (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
       ∃ E b B : ℝ, 0 ≤ E ∧ 0 < b ∧ 0 ≤ B ∧
-        P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (fun w ↦
+        P.ForallWLConstructionsBelow T C eMc O Hc
+          (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p) (fun w ↦
           w.ForallStoppingRuns fun S 𝔇 β x n hn ↦
             ∃ (𝒮 : DensitySpaces N S.cubeSystem) (D : DensityCouplings N S.cubeSystem),
               S.IsHistoryDensities 𝔇 𝒮 K.refCoeff (S.cubeSystem.size / 2)
@@ -372,16 +386,16 @@ theorem exists_eventually_hasTrivialTermValues_of_hasDensities (hΛ : 2 ≤ Λst
               (S.historyDensity 𝔇 β x n hn).HasTrivialTermValues
                 (S.historyMarks 𝔇 β x n hn) 𝔇.c D E b B) := by
   have := hsimple.neZero
-  refine ((exists_eventually_isSmallFieldIndex_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
+  refine (((exists_eventually_isSmallFieldIndex_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
+    (exists_eventually_hasRegularValues_stoppingRuns G hsimple L)).forallFixedNumbersBeyond.and
     ((exists_eventually_hasCoreNumbers_of_hasDensities G hsimple L).and
-      ((exists_eventually_hasRegularValues_stoppingRuns G hsimple L).and
-        (exists_eventually_hasRemainingRegularBound_of_hasDensities G hsimple L)))).mono ?_
-  rintro P T C eMc O Hc K _ ⟨hi, ⟨P₀, hP₀, βd, Br, hβ, h𝒮⟩, hv, hr⟩
+      (exists_eventually_hasRemainingRegularBound_of_hasDensities G hsimple L))).mono ?_
+  rintro P T C eMc O Hc K p _ ⟨⟨hi, hv⟩, ⟨P₀, hP₀, βd, Br, hβ, h𝒮⟩, hr⟩
   obtain ⟨E, b, hE, hb, hv⟩ := hv P₀ hP₀ βd Br hβ
   obtain ⟨B, hB, hr⟩ := hr P₀ hP₀ βd Br hβ
-  refine ⟨E, b, B, hE, hb, hB, (hi.and (h𝒮.and (hv.and hr))).mono
-    fun w _ ⟨hi, h𝒮, hv, hr⟩ ↦ (hi.and (h𝒮.and (hv.and hr))).mono ?_⟩
-  rintro S 𝔇 β x n hn ⟨⟨i, hi⟩, ⟨𝒮, D, h𝒮, hD⟩, hv, hr⟩
+  refine ⟨E, b, B, hE, hb, hB, (((hi.and hv).mono_left fun _ ↦ And.left).and (h𝒮.and hr)).mono
+    fun w _ ⟨⟨hi, hv⟩, h𝒮, hr⟩ ↦ ((hi.and hv).and (h𝒮.and hr)).mono ?_⟩
+  rintro S 𝔇 β x n hn ⟨⟨⟨i, hi⟩, hv⟩, ⟨𝒮, D, h𝒮, hD⟩, hr⟩
   exact ⟨𝒮, D, hD.isHistoryDensities, i, hi, hv 𝒮 D h𝒮 hD i, hr 𝒮 D h𝒮 hD i hi.label_eq_top⟩
 
 end CoreLean.WilsonLoop

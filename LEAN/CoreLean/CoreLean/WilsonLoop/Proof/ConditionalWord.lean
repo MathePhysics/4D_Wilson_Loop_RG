@@ -35,11 +35,11 @@ for the run of a tube on the tori of the chain `𝔗_∞` and pins the ratios an
   history (`Density.labelValue` of `numeratorDensity` and `historyDensity` at the label
   `Label.top` of `ℓ₀`).
 * `ParameterConstants.IsStepSetting`, `ParameterConstants.IsChainTorus`: the tube settings and the
-  tori of the chain which admit the step `j + 1`, read on their lattice of the order `j`.
+  tori of the chain whose grids fit through order `j + 1`, read on their lattice of the order `j`.
 * `ParameterConstants.ChainRun`: the run of the construction for a tube and a cutoff on every torus
   of the chain, with run data of the tube.
 * `ChainRun.words`, `ChainRun.wordRatio`: the words of the run on the loops of the lattice of the
-  order `j` of the tori admitting the step `j + 1`, and the ratio `D` of those of the orders `j + 1`
+  order `j` of these tori, and the ratio `D` of those of the orders `j + 1`
   and `j`.
 * `ParameterConstants.squareUnit`: `d = L⁴ M R_{j-1}`.
 * `RGConstruction.IsChainLoopAt`: the loops whose torus is a torus of the chain at every step.
@@ -79,7 +79,7 @@ for the run of a tube on the tori of the chain `𝔗_∞` and pins the ratios an
   `𝐓_j` holds no integrations").
 * **The tori.**  The tori of the chain are those of the tube settings: their lattice of the order
   `j` has `2 L^{m_𝕋 + k - j}` sites per side.  The words of the step `j + 1` are read on the tube
-  settings of the order `k = j + 1` (the tori admitting the step `j + 1`), both orders on the same
+  settings of the order `k = j + 1` (the grids fit), both orders on the same
   setting; on the other sizes the functional is `0`, and `HasRunRecoveredStepFactorsAt` speaks
   only of the loops on the tori of the chain (`IsChainLoopAt`).
 * **What is still free.**  The coefficients `β` and the history `x` of the run are fields of
@@ -281,10 +281,10 @@ cutoff of the order `j + 1` whose lattice of the order `j` has `p` sites per sid
 def IsStepSetting (tube : Tube PC.toTubeClass) (K j p : ℕ) (S : PC.TubeSetting) : Prop :=
   S.tube = tube ∧ S.K = K ∧ S.k = j + 1 ∧ S.cubeSystem.cellNum j = p
 
-/-- **The tori of the chain which admit the step `j + 1`** ([WL] `def:construction`,
-`sec:flow-coefficients`, the tori of `𝔗_∞`), read on their lattice of the order `j`: those of the
-tube settings of the tube and the cutoff of the order `j + 1`, of side `2 L^{m_𝕋 + 1}` at the order
-`j` for every `m_𝕋` into which the grids fit. -/
+/-- **The tori of the chain with grids fitting through order `j + 1`** ([WL] `def:construction`,
+`sec:flow-coefficients`). A tube setting of that order for the given tube and cutoff has
+`p = 2 L^{m_𝕋 + 1}` sites per side at order `j`. The stronger size condition for admission
+(`TubeSetting.Admits`) is separate. -/
 def IsChainTorus (tube : Tube PC.toTubeClass) (K j p : ℕ) : Prop :=
   ∃ S : PC.TubeSetting, IsStepSetting tube K j p S
 
@@ -347,7 +347,7 @@ def loopWord (S : PC.TubeSetting) (hS : S.tube = tube ∧ S.K = K) (π : Irrep G
 
 open scoped Classical in
 /-- **The words of the run read at the order `j`** ([WL], the paragraph before `eq:recover-step`):
-on the loops `C` of the lattice of the order `j` of a torus of the chain admitting the step `j + 1`
+on the loops `C` of the lattice of the order `j` of a torus with grids fitting through order `j + 1`
 (`IsChainTorus`), with `p` sites per side, the conditional word of the order `n ≤ j + 1` on that
 torus (`loopWord`); `0` on the other sizes and orders. -/
 def words (π : Irrep G) (j : ℕ) : ℕ → LoopFunctional := fun n p C ↦
@@ -453,7 +453,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : ℕ} [NeZer
 
 /-- **The loops on the tori of the chain at the level `q`**: the loop `C` with `n` sites per side,
 read on the lattice of every step `j + 1 ≤ K - j_q` (`L^{K-q-j}` times finer), lies on a torus of
-the chain which admits that step (`ParameterConstants.IsChainTorus`). -/
+the chain whose grids fit through that step (`ParameterConstants.IsChainTorus`). -/
 def IsChainLoopAt (rg : RGConstruction G L) (tube : Tube PC.toTubeClass) (K q n : ℕ) : Prop :=
   ∀ j < K - rg.stoppingIndex tube.gbar q, PC.IsChainTorus tube K j (L ^ (K - q - j) * n)
 

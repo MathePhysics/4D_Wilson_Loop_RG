@@ -6,10 +6,11 @@ public import CoreLean.WilsonLoop.Proof.ComparisonWeights
 # The backward sum for the coupling difference of two runs — Supplement `eq:coupling-backward`
 
 The difference `δ_n` of the inverse squared couplings of two runs is at most a multiple of
-`∑_{j > n} (E₀ e_j + u_j z_j)`. This file bounds this sum when `e_j ≤ E m_j` at all orders and
-`z_j ≤ Z w` from the order `J` on, with the weights `m_j = Λ (j + 1) t^j + ĝ_j w`. The contribution
-of `w` is counted in two ways: by the square root of the distance `K - n`, from the slope of the
-couplings, and by the distance itself, as in [WL] `eq:recursion-solution`.
+`∑_{j > n} (E₀ e_j + u_j z_j^pol)`. This file assumes `e_j ≤ E m_j` at positive orders
+and `z_j^pol ≤ Z w` for `J ≤ j ≤ K` (expected from Supplement `lem:young-constants`), with
+`m_j = Λ (j + 1) t^j + ĝ_j w`. The contribution of `w` is bounded both by the square root of
+the distance `K - n`, using the coupling slope, and by the distance itself, as in [WL]
+`eq:recursion-solution`.
 
 ## Main statements
 
@@ -41,7 +42,7 @@ private theorem sum_Ioc_comparisonWeight_le_add (hΛ : 0 ≤ Λ) (ht : 0 < t) (h
     ∑ j ∈ Ioc n K, comparisonWeight Λ t w G j ≤
       (1 - t)⁻¹ ^ 2 * (Λ * (n + 2) * t ^ (n + 1)) + (∑ j ∈ Ioc n K, G j) * w := by
   simp only [comparisonWeight, sum_add_distrib, ← sum_mul, mul_assoc Λ, ← mul_sum]
-  linarith [mul_le_mul_of_nonneg_left (IsCouplingSlope.sum_Ioc_mul_pow_le ht ht' n K) hΛ]
+  linarith [mul_le_mul_of_nonneg_left (sum_Ioc_mul_pow_le ht ht' n K) hΛ]
 
 /-- The sum of the weights after the order `n`, without the factor `ĝ_n²` of
 `IsCouplingSlope.sq_mul_sum_comparisonWeight_le`. The sum of the couplings is at most
@@ -67,17 +68,18 @@ theorem IsCouplingSlope.sum_Ioc_comparisonWeight_le_linear (h : IsCouplingSlope 
         sum_le_sum fun j hj ↦ (h.le_bound j (mem_Ioc.1 hj).2).trans h.bound_le_one
     _ = (K : ℝ) - n := by simp [Nat.cast_sub hn]
 
-/-- The backward sum of Supplement `eq:coupling-backward` for errors `e_j ≤ E m_j` at all orders and
-`z_j ≤ Z w` from the order `J` on. Both bounds are assumed here (expected from Supplement
-`lem:young-constants`). The orders below `J` cost `O(w)` by the individual bounds on `z_j`. -/
+/-- The backward sum of Supplement `eq:coupling-backward` assumes `e_i ≤ E m_i` only for
+`n < i ≤ K` and `z_j^pol ≤ Z w` for `J ≤ j ≤ K` (expected from `lem:young-constants`).
+Here `z` is the error on the fixed tests, taken on common tori admitting the steps for
+`j > N`. The individual bounds on `z_j^pol` below `J` give a contribution of order `w`. -/
 theorem HasForwardComparisonBounds.sum_backward_le {a Bp ag Cu Cz Cf E₀ E Z B : ℝ}
     {P : ℕ → ℕ → ℝ} {g u z f e : ℕ → ℝ}
     (hX : HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P g u z f)
     (h : IsCouplingSlope G K c gbar) (hJ : 2 * J ≤ K) (ha : 0 ≤ a) (hw : (K : ℝ) ^ (1 - a) ≤ w)
     (hCu : 0 ≤ Cu) (hCz : 0 ≤ Cz) (hE₀ : 0 ≤ E₀) (hZ : 0 ≤ Z)
     (hB : ∑ j ∈ range (K + 1), G j ^ a ≤ B)
-    (he : ∀ i ≤ K, e i ≤ E * comparisonWeight Λ t w G i) (hz : ∀ j ∈ Icc J K, z j ≤ Z * w)
-    (n : ℕ) :
+    (n : ℕ) (he : ∀ i ∈ Ioc n K, e i ≤ E * comparisonWeight Λ t w G i)
+    (hz : ∀ j ∈ Icc J K, z j ≤ Z * w) :
     ∑ i ∈ Ioc n K, (E₀ * e i + u i * z i) ≤
       E₀ * (E * ∑ i ∈ Ioc n K, comparisonWeight Λ t w G i) +
         (Cu * Cz * (2 / c) ^ a * w + Cu * B * (Z * w)) := by
@@ -96,7 +98,7 @@ theorem HasForwardComparisonBounds.sum_backward_le {a Bp ag Cu Cz Cf E₀ E Z B 
     ← sum_filter_add_sum_filter_not (Ioc n K) (· < J) fun i ↦ u i * z i]
   gcongr
   · rw [mul_sum]
-    exact sum_le_sum fun i hi ↦ he i (mem_Ioc.1 hi).2
+    exact sum_le_sum he
   · exact hX.sum_lt_le h hJ ha hw hCu hCz n
 
 /-- The two bounds for the difference `δ_n` of the inverse squared couplings at the orders `n < K`:
@@ -105,8 +107,9 @@ with the square root of the distance from `K`, and with the distance itself as i
 
 The constant `B` precedes the couplings, the orders, the scales `Λ` and `w`, and the trial constants
 `E` and `Z`, which enter only through the factor `1 + E + Z`. Assumed here are the backward sum
-(expected from Supplement `eq:coupling-backward`), the bounds on `e` and, from the order `J` on, on
-`z` (expected from `lem:young-constants`), and the individual bounds `HasForwardComparisonBounds`.
+(expected from Supplement `eq:coupling-backward`), the bounds on `e_i` for `0 < i ≤ K` and on
+`z_j^pol` for `J ≤ j ≤ K` (expected from `lem:young-constants`), and the individual bounds
+`HasForwardComparisonBounds`. The sequence `z` measures the error on the fixed tests.
 At `n = K` the source has `δ_K = 0`. -/
 theorem exists_abs_coupling_sub_le {c a t Cu Cz Cδ E₀ : ℝ}
     (hc : 0 < c) (ha : 2 < a) (ht : 0 < t) (ht' : t < 1)
@@ -116,7 +119,7 @@ theorem exists_abs_coupling_sub_le {c a t Cu Cz Cδ E₀ : ℝ}
       {P : ℕ → ℕ → ℝ} {g u z f e δ : ℕ → ℝ},
       IsCouplingSlope G K c gbar → 2 * J ≤ K → 0 ≤ Λ → (K : ℝ) ^ (1 - a) ≤ w →
       HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P g u z f →
-      (∀ i ≤ K, e i ≤ E * comparisonWeight Λ t w G i) →
+      (∀ i, 0 < i → i ≤ K → e i ≤ E * comparisonWeight Λ t w G i) →
       (∀ j ∈ Icc J K, z j ≤ Z * w) →
       (∀ n < K, |δ n| ≤ Cδ * ∑ i ∈ Ioc n K, (E₀ * e i + u i * z i)) →
       ∀ n < K, |δ n| ≤ B * (1 + E + Z) * (Λ * (n + 2) * t ^ (n + 1) +
@@ -130,7 +133,8 @@ theorem exists_abs_coupling_sub_le {c a t Cu Cz Cδ E₀ : ℝ}
   refine ⟨Cδ * (E₀ * (q + 2) + A + Cu * S), by positivity, ?_⟩
   intro E Z hE hZ K J G gbar Λ w Bp ag Cf P g u z f e δ h hJ hΛ hw hX he hlate hδ n hn
   have hw₀ : 0 ≤ w := (Real.rpow_nonneg K.cast_nonneg _).trans hw
-  have hback := hX.sum_backward_le h hJ (by linarith) hw hu hz h₀ hZ (hsum h) he hlate n
+  have hback := hX.sum_backward_le h hJ (by linarith) hw hu hz h₀ hZ (hsum h) n
+    (fun i hi ↦ he i (Nat.zero_lt_of_lt (mem_Ioc.mp hi).1) (mem_Ioc.mp hi).2) hlate
   set r := Λ * (n + 2) * t ^ (n + 1)
   have hr : 0 ≤ r := by positivity
   -- Both bounds follow from a bound of the sum of the weights with a factor `x ≥ 1` of `w`.

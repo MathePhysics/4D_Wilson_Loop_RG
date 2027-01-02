@@ -38,8 +38,6 @@ retained key.
 
 public section
 
-noncomputable section
-
 open Finset
 
 namespace CoreLean.WilsonLoop

@@ -28,6 +28,8 @@ subtraction asks: the covariance law, the value at the trivial pair, holomorphy 
   the covariance law of the transport of a pair and of the tensor of the transports.
 * `IsCovariantInsertion.exists_flatSubtraction_of_norm_le`: the flat subtraction with its bound, for
   any subtracted insertion with the identity as flat value.
+* `InsertionGroup.intervalMovesLE_and_eq_of_bondsIn` restricts a presentation by small moves
+  on the dependence set to the intervals of the group.
 * `InsertionGroup.norm_tprod_transport_le_of_extension_of_intervalMovesLE`: the transport bound
   for a configuration presented by small moves on the bonds of the intervals.
 * `InsertionGroup.exists_flatSubtraction_transport_of_extension`,
@@ -232,6 +234,31 @@ theorem IsCovariantInsertion.exists_flatSubtraction_of_norm_le {N n : ℕ} [NeZe
 
 namespace InsertionGroup
 
+/-- A presentation of `V` by small moves on the bonds of the dependence set ([WL]
+`eq:space-of-step`, `eq:production-space`) gives the move bound and the reconstruction on
+every interval, as used in `eq:group-product` and `cor:production-bound`. Both orientations
+use the positive bond `b.posCoord`. -/
+theorem intervalMovesLE_and_eq_of_bondsIn
+    {n N : ℕ} [NeZero n] {g : CubeGrid n} {κ : Type*} [DecidableEq κ]
+    {γ : κ → List (Bond n)} (W : InsertionGroup g γ) {G : GaugeGroup N}
+    {ρ : ℕ} {δ : ℝ} {Bs : List (Form1 N n)} {U : GField G n} {V : Config N n}
+    (h : ∀ b ∈ bondsIn (W.dependenceSet ρ),
+      (∀ B ∈ Bs, B b.1 b.2 ∈ G.lieC) ∧
+      (Bs.map (fun B ↦ ‖B b.1 b.2‖)).sum ≤ δ ∧
+      V b.1 b.2 = (Bs.map (fun B ↦ expU (Complex.I • B b.1 b.2))).prod *
+        U.toConfig b.1 b.2) :
+    W.IntervalMovesLE G Bs δ ∧
+      ∀ I ∈ W.intervals, ∀ b ∈ CyclicArc.elems (γ I.1) I.2,
+        V b.posCoord.1 b.posCoord.2 =
+          (Bs.map fun B ↦ expU (Complex.I • B b.posCoord.1 b.posCoord.2)).prod *
+            U.toConfig b.posCoord.1 b.posCoord.2 := by
+  have hmove := fun I (hI : I ∈ W.intervals) b (hb : b ∈ CyclicArc.elems (γ I.1) I.2) ↦
+    h _ (W.posCoord_mem_bondsIn_of_mem_elems (W.places_subset_of_mem hI) ρ hb)
+  refine ⟨?_, fun I hI b hb ↦ (hmove I hI b hb).2.2⟩
+  intro I hI b hb
+  obtain ⟨hLie, hsum, -⟩ := hmove I hI b hb
+  exact ⟨hLie, hsum⟩
+
 variable {C : CubeSystem} {N k : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
   {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
 
@@ -338,11 +365,8 @@ theorem exists_flatSubtraction_transport_of_extension {D₀ : Set (PairOn N (W.d
     W.posCoord_mem_bondsIn_of_mem_elems (W.places_subset_of_mem hI) ρ hb
   have hbound := fun q hq ↦
     let ⟨U, Bs, hU⟩ := hmove q hq
-    W.norm_tprod_transport_le_of_extension_of_intervalMovesLE hk hT ha hr hπ (V := q.toConfig) U Bs
-      (fun I hI b hb ↦
-        let h := hU _ (hX I hI b hb)
-        ⟨h.1, h.2.1⟩)
-      fun I hI b hb ↦ (hU _ (hX I hI b hb)).2.2
+    let ⟨hm, heq⟩ := W.intervalMovesLE_and_eq_of_bondsIn (V := q.toConfig) hU
+    W.norm_tprod_transport_le_of_extension_of_intervalMovesLE hk hT ha hr hπ U Bs hm heq
   have hclosure := fun q hq ↦ (hbound q hq).1
   exact hYc.exists_flatSubtraction_of_norm_le hW hD
     (UnitaryRep.isCovariantInsertion_tprod_transport_of_extension hT hγ hX hclosure) hYh

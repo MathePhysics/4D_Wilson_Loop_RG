@@ -97,10 +97,12 @@ def summedFamilyProperty (P : ZeroCouplingSetting G L) (Λ : ℝ) : P.ChainRunPr
 theorem holdsAlongRuns_summedFamilyProperty {P : ZeroCouplingSetting G L}
     {C : PreCouplingConstants L} {eMc : ℕ} {O : OldTestsConstants}
     {Hc : HistoryPlaquetteConstants} {Λ : ℝ} {J : DensityConstructionConstants → Prop}
-    (hs : ParameterConstants.TubeSetting.SummedLoopFor C P eMc O Hc Λ J) :
-    P.HoldsAlongRuns C eMc O Hc J (P.summedFamilyProperty Λ) := by
+    {I : FixedNumbers → Prop}
+    (hs : ParameterConstants.TubeSetting.SummedLoopFor C P eMc O Hc Λ J I) :
+    P.HoldsAlongRuns C eMc O Hc J I (P.summedFamilyProperty Λ) := by
   obtain ⟨c, hmono, γs, h⟩ := hs
-  exact ⟨c, hmono, γs, h.mono fun γ h hγ Z hd q E rg hZ hκ n hn ↦ h hγ Z hd q E rg hZ hκ _ n hn⟩
+  exact ⟨c, hmono, γs, h.mono fun γ h hγ Z hd hI q E rg hZ hκ n hn ↦
+    h hγ Z hd hI q E rg hZ hκ _ n hn⟩
 
 namespace WLConstruction
 
@@ -260,20 +262,21 @@ end WLConstruction
 open ParameterConstants.TubeSetting
 
 /-- **[WL] `lem:term-bound` with the summed loop for every construction** with given constants of
-stage 0, a small bound `γ_♯`, a small `γ` and the densities of the step, for `Λ_* ≥ 2` and
-`L ≥ L₀(Λ_*)`: if the summed loops are dressed along the runs (`SummedLoopFor`, assumed here,
-expected from `thm:inductive-step`), there is `C_w ≥ 1`, chosen before `γ_♯` and `γ`, such that
-these constructions have `ZeroCouplingSetting.WLConstruction.HasSummedTermBounds` with `C_w`. It is
-`C_w = C_fam + 1` (`eq:attached-weight`), with the constant `C_fam` of the class, which does not
-depend on `c_𝒞`. -/
+stage 0, a small bound `γ_♯`, a small `γ`, the densities of the step and the numbers `K_m`, `a_⋆` of
+the run data, for `Λ_* ≥ 2` and `L ≥ L₀(Λ_*)`: if the summed loops are dressed along the runs
+(`SummedLoopFor`, assumed here, expected from `thm:inductive-step`), there is `C_w ≥ 1`, chosen
+before `γ_♯` and `γ`, such that these constructions have
+`ZeroCouplingSetting.WLConstruction.HasSummedTermBounds` with `C_w`. It is `C_w = C_fam + 1`
+(`eq:attached-weight`), with the constant `C_fam` of the class, which does not depend on `c_𝒞`. -/
 theorem exists_forallWLConstructionsBelow_hasSummedTermBounds_of_step
     (P : ZeroCouplingSetting G L) (T : TermConstants) (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (eMc : ℕ) (O : OldTestsConstants)
     (Hc : HistoryPlaquetteConstants) {Λstar : ℝ} (hΛ : 2 ≤ Λstar)
     (hL : blockingThreshold Λstar ≤ L) (J : DensityConstructionConstants → Prop)
-    (hs : SummedLoopFor C P eMc O Hc Λstar J) :
+    (I : FixedNumbers → Prop) (hs : SummedLoopFor C P eMc O Hc Λstar J I) :
     ∃ Cw : ℝ, 1 ≤ Cw ∧ P.ForallWLConstructionsBelow T C eMc O Hc
-      (fun w ↦ ∀ K, J K → w.HasDensities K) (·.HasSummedTermBounds Λstar Cw) := by
+      (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p)
+      (·.HasSummedTermBounds Λstar Cw) := by
   obtain ⟨Cfam, hCfam, γs, hγs⟩ := (holdsAlongRuns_summedFamilyProperty hs
     ).exists_forallWLConstructionsBelow_holdsAtStopping_and T hC hΛ hL
       (fun w _ _ c ↦ w.AttachedConditionAtStopping c)

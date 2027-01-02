@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 public import CoreLean.WilsonLoop.Core.FirstRemainderLocal
 public import CoreLean.WilsonLoop.Core.SmoothGaugeCurvature
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
+import CoreLean.WilsonLoop.Lattice.StairTransport
 
 /-!
 # The transport of the curl of a form to a parallel plaquette
@@ -43,7 +44,7 @@ For `F = D_V ξ` the first differences are read off the Hölder condition of `ξ
 * **The paths.**  The source compares the axial path `γ_{p''}` with `τ_z` followed by a shortest
   path from `z` to the first corner of `p''`; the two differ by a closed path in `Δ(p')`, whose
   holonomy is controlled by the plaquettes.  Here both values are compared with the value at
-  `y₀` by telescoping along the axial paths themselves (`Transports.path_cov_sum`),
+  `y₀` by telescoping along the axial paths (`BlockHolonomies.norm_Ad_hol_stair_sub_le`),
   with the Hölder condition read along single bonds only.  This needs no bound of the plaquettes
   and no shortest path of more than one bond, at the price of the constant `24 L` in the place of
   `2 · 6^β`.
@@ -112,7 +113,7 @@ theorem norm_Ad_sub_le_of_forall_isShortest (hn : 2 < n) {U : Config N n} {f : S
 `-h ≤ (z - y₀)_σ ≤ 3h + 1` from `y₀`: if the first differences
 `Ad_{U(x, x + e_κ)} f(x + e_κ) - f(x)` of a function `f` of
 the sites are at most `c` along the bonds with both ends within `3h + 1` of `y₀`, then
-`‖Ad_{U(τ_z)} f(z) - f(y₀)‖ ≤ 6 (2h + 1) c`. -/
+`‖Ad_{U(τ_z)} f(z) - f(y₀)‖ ≤ 6 (2h + 1) c` (Supplement, proof of `eq:increment-forms`). -/
 theorem norm_Ad_uG_sub_le {U : Config N n} (hU : U.IsGaugeField) (f : Site n → Mat) {c : ℝ}
     (hz : ∀ σ, AxialReference.rep y₀ h z σ ≤ 3 * h + 1)
     (hstep : ∀ κ x, dinf x y₀ ≤ 3 * h + 1 → dinf (x + unit n κ) y₀ ≤ 3 * h + 1 →
@@ -120,18 +121,14 @@ theorem norm_Ad_uG_sub_le {U : Config N n} (hU : U.IsGaugeField) (f : Site n →
     ‖Ad (uG U y₀ h z) (f z) - f y₀‖ ≤ 6 * (2 * h + 1) * c := by
   have hc : 0 ≤ c := (norm_nonneg _).trans (hstep 0 y₀ (by simp)
     ((dinf_add_unit y₀ 0).trans (by omega)))
-  obtain ⟨hlen, hsites⟩ := length_stair_rep_le hz
-  obtain ⟨hpath, hend⟩ := chain_endpt_stair y₀ (AxialReference.rep y₀ h z) [0, 1, 2, 3] 0
-  rw [ofs_zero, zero_add, offs_perm _ (List.Perm.refl _), StraightExtension.ofs_rep,
-    SFBounds.endpt_eq_pend] at hend
-  rw [ofs_zero] at hpath
-  have H := path_cov_sum hU f (X := {x | dinf x y₀ ≤ 3 * h + 1}) hstep
-    (RetainedSmallField.chain_isPath' hpath) hsites
-  rw [hend] at H
-  refine H.trans ?_
-  have hlen' : (((stair y₀ (AxialReference.rep y₀ h z) [0, 1, 2, 3] 0).length : ℕ) : ℝ) ≤
-      6 * (2 * h + 1) := by exact_mod_cast hlen
-  exact mul_le_mul_of_nonneg_right hlen' hc
+  have hv : AxialReference.InM (3 * h + 1) (AxialReference.rep y₀ h z) := fun σ ↦ by
+    have := (AxialReference.rep_range y₀ h z σ).1
+    have := hz σ
+    omega
+  have H := BlockHolonomies.norm_Ad_hol_stair_sub_le hU f hv (List.Perm.refl _) hc hstep
+  rw [StraightExtension.ofs_rep] at H
+  exact H.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast
+    (show 4 * (3 * h + 1) ≤ 6 * (2 * h + 1) by omega)) hc)
 
 /-- **The values transported from two points of the box** `Δ(p')` along the axial paths differ by at
 most `12 (2h + 1) c`, under the hypotheses of `norm_Ad_uG_sub_le`. -/

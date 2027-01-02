@@ -61,6 +61,8 @@ the insertions, the normalisation (the step factors of the construction, the sca
 ## Main statements
 
 * `Density.backgroundField_initialTerm`: the background of the term of `ϱ₀` is its field `V₀`.
+* `ParameterConstants.TubeSetting.continuous_ensembleObservable`: `W_𝒞` is continuous in the fine
+  field `V₀` ([WL] `eq:ensemble-observable`).
 * `ParameterConstants.TubeSetting.ensembleObservable_eq_leadingWord`: `W_𝒞` is the product of the
   leading words of the loops (`Ensemble.prod_ntrL_toHom_hol_eq_observable`).
 * `ConstructionConstants.zpow_γsharp_le_stoppingCouplingInvSq_tube`: `γ_q ≤ γ_♯(c)` for the tube
@@ -443,8 +445,15 @@ def ensembleObservable (V : GField G (S.cubeSystem.cellNum 0)) : ℂ :=
   E.observable (L ^ j₀) (V.cast (S.cellNum_zero_eq_pow_mul hj))
 
 omit [CompactSpace G.carrier] [NeZero N] in
+/-- The ensemble observable of [WL] `eq:ensemble-observable` is continuous in the fine field. -/
+theorem continuous_ensembleObservable {N L : ℕ} {G : GaugeGroup N} {PC : ParameterConstants L}
+    (S : PC.TubeSetting) {j₀ : ℕ} (hj : j₀ ≤ S.mT + S.k)
+    (E : Ensemble (S.cubeSystem.cellNum j₀) G) : Continuous (S.ensembleObservable hj E) :=
+  (E.continuous_observable _).comp (GField.continuous_cast _)
+
+omit [CompactSpace G.carrier] [NeZero N] in
 theorem measurable_ensembleObservable : Measurable (S.ensembleObservable hj E) :=
-  ((E.continuous_observable _).comp (GField.continuous_cast _)).measurable
+  (S.continuous_ensembleObservable hj E).measurable
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- **The observable is the product of the leading words of the loops** on the fine lattice. -/

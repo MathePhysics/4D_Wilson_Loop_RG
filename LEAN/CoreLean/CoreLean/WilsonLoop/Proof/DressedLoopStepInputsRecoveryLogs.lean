@@ -21,8 +21,8 @@ namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 
 /-- Inputs of [WL] `eq:recover-step`: the conditions `norm_circuitValue_lt` and `abs_im_lt` of
 `LoopFunctional.IsFlatFactorisation`, from bounds of the form of `eq:flat-remainder`,
-`eq:r-flat-remainder` and `lem:coefficients`(i).  The smallness of these bounds at small coupling
-remains open. -/
+`eq:r-flat-remainder` and `lem:coefficients`(i).  The smallness of these bounds is a separate
+input (`exists_isFullyDressedLoop_newLoop_inputs_recovery_smallness`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_recovery_logs : True := by
   -- "Its isolation is one eighth of its length."
   have _ := @Loop.cornerIsolation_axis

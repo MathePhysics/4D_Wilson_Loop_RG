@@ -19,8 +19,9 @@ large-field regions by their terms of origin.
 
 ## Main statements
 
-* `Density.stepOptIndex_castSucc` and `Density.stepOptParent_label`: the earlier marks, relics and
-  large-field regions come from the same term of origin.
+* `Density.stepOptIndex_castSucc`, `Density.relics_term_stepOpt` and `Density.Z_term_stepOpt_of_le`
+  identify the earlier marks, relics and large-field regions with those of the term of origin.
+* `Density.Z_subset_Z_term_stepOpt` places its last large-field region inside the new one.
 * `RunData.nextFactor_congr`: the factor carried to a term reads the old factors at its term of
   origin only.
 * `RunData.noLargeFields_next_iff`: a term of `𝐑 F T ϱ` is without large-field regions exactly when
@@ -85,9 +86,7 @@ theorem stepOptParent_some {σ : ϱ.StepData c hk} (j : (ϱ.stepOpt (some σ)).I
 open CubeSystem in
 /-- At the orders `j ≤ n` the marks of a term of `F T ϱ` are those of its term of origin (Core,
 `def:local-density`). -/
-theorem stepOptIndex_castSucc {N n : ℕ} {G : GaugeGroup N} {C : CubeSystem}
-    [NeZero N] [CompactSpace G.carrier] {ϱ : Density C G n} {c : DensityConstants C G}
-    {hk : n < C.k} {A : Type} {a₀ : A} {s : StepMarks A a₀}
+theorem stepOptIndex_castSucc {A : Type} {a₀ : A} {s : StepMarks A a₀}
     {𝔥 : ϱ.Index → C.HistorySlot n hk.le → A} {a : ℝ}
     {σ : Option (ϱ.StepData c hk)} (i : (ϱ.stepOpt σ).Index) (q : C.HistorySlot n hk.le) :
     stepOptIndex s 𝔥 a σ i (HistorySlot.castSucc q) = 𝔥 (stepOptParent i) q := by
@@ -95,24 +94,37 @@ theorem stepOptIndex_castSucc {N n : ℕ} {G : GaugeGroup N} {C : CubeSystem}
   | none => exact isEmptyElim i
   | some σ => exact i.2.index_castSucc s (𝔥 i.1) q
 
-/-- The step preserves the relics and all earlier large-field regions of the term of origin.
-Its new region contains the previous last region ([WL] `lem:matched-decomposition`,
-Supplement `def:matched-terms`(iii), Core `def:step-regions`). -/
-theorem stepOptParent_label {N n : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier]
-    {C : CubeSystem} {hk : n < C.k} {ϱ : Density C G n}
-    {c : DensityConstants C G} {σ : Option (ϱ.StepData c hk)} (i : (ϱ.stepOpt σ).Index) :
-    ((ϱ.stepOpt σ).term i).label.relics = (ϱ.term (stepOptParent i)).label.relics ∧
-    (ϱ.term (stepOptParent i)).label.Z n ⊆ ((ϱ.stepOpt σ).term i).label.Z (n + 1) ∧
-    ∀ j ≤ n, ((ϱ.stepOpt σ).term i).label.Z j = (ϱ.term (stepOptParent i)).label.Z j := by
+/-- A step preserves the relics of the term of origin (Core `def:step-regions`,
+Supplement `def:matched-terms`(iii)). -/
+theorem relics_term_stepOpt {σ : Option (ϱ.StepData c hk)} (i : (ϱ.stepOpt σ).Index) :
+    ((ϱ.stepOpt σ).term i).label.relics = (ϱ.term (stepOptParent i)).label.relics := by
   cases σ with
   | none => exact isEmptyElim i
-  | some σ =>
-    have h : ((ϱ.stepOpt (some σ)).term i).label =
-        (ϱ.term i.1).label.step i.2.choice (σ.setting i.1).hLR :=
-      label_term_step σ i.1 i.2
-    rw [stepOptParent_some i, h]
-    exact ⟨rfl, Label.Z_subset_step_Z _ _,
-      fun _ hj ↦ Label.step_Z_of_ne _ _ (Nat.lt_succ_of_le hj).ne⟩
+  | some σ => rfl
+
+/-- The new large-field region contains the previous last region (Core `def:step-regions`,
+[WL] `lem:matched-decomposition`). -/
+theorem Z_subset_Z_term_stepOpt {σ : Option (ϱ.StepData c hk)} (i : (ϱ.stepOpt σ).Index) :
+    (ϱ.term (stepOptParent i)).label.Z n ⊆ ((ϱ.stepOpt σ).term i).label.Z (n + 1) := by
+  cases σ with
+  | none => exact isEmptyElim i
+  | some σ => exact Label.Z_subset_step_Z i.2.choice (σ.setting i.1).hLR
+
+/-- The large-field regions at all earlier orders come from the term of origin
+(Core `def:step-regions`, [WL] `lem:matched-decomposition`). -/
+theorem Z_term_stepOpt_of_le {σ : Option (ϱ.StepData c hk)} (i : (ϱ.stepOpt σ).Index)
+    {j : ℕ} (hj : j ≤ n) :
+    ((ϱ.stepOpt σ).term i).label.Z j = (ϱ.term (stepOptParent i)).label.Z j := by
+  cases σ with
+  | none => exact isEmptyElim i
+  | some σ => exact Label.step_Z_of_ne i.2.choice (σ.setting i.1).hLR (Nat.lt_succ_of_le hj).ne
+
+/-- The three label identities of a step at the same parent (Core `def:step-regions`). -/
+theorem stepOptParent_label {σ : Option (ϱ.StepData c hk)} (i : (ϱ.stepOpt σ).Index) :
+    ((ϱ.stepOpt σ).term i).label.relics = (ϱ.term (stepOptParent i)).label.relics ∧
+    (ϱ.term (stepOptParent i)).label.Z n ⊆ ((ϱ.stepOpt σ).term i).label.Z (n + 1) ∧
+    ∀ j ≤ n, ((ϱ.stepOpt σ).term i).label.Z j = (ϱ.term (stepOptParent i)).label.Z j :=
+  ⟨relics_term_stepOpt i, Z_subset_Z_term_stepOpt i, fun _ ↦ Z_term_stepOpt_of_le i⟩
 
 /-- The factor which the step carries to a term reads the old factors at its term of origin. -/
 theorem stepOptFactor_congr {W W' : ∀ i, (ϱ.term i).Field → ℂ}
@@ -131,14 +143,14 @@ theorem noLargeFields_stepOptParent {σ : Option (ϱ.StepData c hk)} (j : (ϱ.st
     (h : ((ϱ.stepOpt σ).term j).label.NoLargeFields) :
     (ϱ.term (stepOptParent j)).label.NoLargeFields :=
   Label.noLargeFields_iff_Z_eq_empty.2 <| Finset.subset_empty.1 <|
-    (stepOptParent_label j).2.1.trans (h.Z_eq_empty le_rfl).subset
+    (Z_subset_Z_term_stepOpt j).trans (h.Z_eq_empty le_rfl).subset
 
 /-- The regions of large fields of the orders `m ≤ n` of a term of `T ϱ` are empty if its term of
 origin is without large-field regions: the step does not change them (Core `def:step-regions`). -/
 theorem Z_term_stepOpt_eq_empty {σ : Option (ϱ.StepData c hk)} (j : (ϱ.stepOpt σ).Index)
     (h : (ϱ.term (stepOptParent j)).label.NoLargeFields) {m : ℕ} (hm : m ≤ n) :
     ((ϱ.stepOpt σ).term j).label.Z m = ∅ :=
-  ((stepOptParent_label j).2.2 m hm).trans (h.Z_eq_empty hm)
+  (Z_term_stepOpt_of_le j hm).trans (h.Z_eq_empty hm)
 
 /-- A term of `ϱ` is the origin of at most one term of `T ϱ` without large-field regions, that of
 `(𝕋, ∅, 𝕋)` (Core `def:step-regions`(vi)). -/

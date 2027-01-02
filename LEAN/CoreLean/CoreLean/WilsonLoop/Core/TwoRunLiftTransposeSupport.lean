@@ -10,8 +10,8 @@ import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 # The transposed first lift on sources near the selected rows
 
 The quadratic terms of Supplement `eq:parameter-residual` contain `𝓛ᵀp` for a source `p` of run B
-which is a transpose from the rows of `Z(σ)`.  The curvature of `U^B` is bounded in `Y` only, so
-the bound of `𝓛ᵀ` is proved here for the sources which vanish away from `Z(σ)`, and the transposes
+which is a transpose from the rows of `Z^B(σ)`. The curvature of `U^B` is bounded in `Y` only, so
+the bound of `𝓛ᵀ` is proved here for sources which vanish away from `Z^B(σ)`, and the transposes
 of the quadratic derivative are shown to be such sources.
 
 ## Main statements
@@ -19,9 +19,9 @@ of the quadratic derivative are shown to be such sources.
 * `WalkLocal.retainedConstraintTransposeOn_apply_eq_zero`: a transpose from a set of rows vanishes
   at a bond which no row reads.
 * `TwoRunStep.exists_landauValueNorm_firstFormLiftT_le_of_support`:
-  `‖𝓛ᵀp‖_{∞,(-3)} ≤ C ‖p‖_{∞,(-3)}` for the sources `p` supported within `2a_n` of `Z(σ)`.
+  `‖𝓛ᵀp‖_{∞,(-3)} ≤ C ‖p‖_{∞,(-3)}` for the sources `p` supported within `2a_n` of `Z^B(σ)`.
 * `TwoRunStep.exists_dist_le_of_quadraticTranspose_ne`: the transpose of the quadratic derivative
-  of run B has this support, at all coefficients on the rows of `Z(σ)`.
+  of run B has this support, at all coefficients on the rows of `Z^B(σ)`.
 
 ## References
 
@@ -62,9 +62,9 @@ namespace WilsonLoop.TwoRunStep
 
 variable {G : GaugeGroup N} (hG : G.LieInput) {ν : TwoRunNumbers}
 
-/-- **The bound of `𝓛ᵀ` on sources near `Z(σ)`** (Supplement `lem:form-lift`(iv), for the quadratic
-terms of `eq:parameter-residual`): for `α ≤ c` and a source `p` of run B which vanishes at the bonds
-beginning farther than `2a_n` from `Z(σ)`, `‖𝓛ᵀp‖_{∞,(-3)} ≤ C ‖p‖_{∞,(-3)}`.  The numbers `c`
+/-- **The bound of `𝓛ᵀ` on sources near `Z^B(σ)`** (Supplement `lem:form-lift`(iv), for the
+quadratic terms of `eq:parameter-residual`): for `α ≤ c` and a run B source `p` vanishing at bonds
+beginning farther than `2a_n` from `Z^B(σ)`, `‖𝓛ᵀp‖_{∞,(-3)} ≤ C ‖p‖_{∞,(-3)}`. The numbers `c`
 and `C` do not depend on the step or the parameter, and the curvature of `U^B` is used in `Y`
 only. -/
 theorem exists_landauValueNorm_firstFormLiftT_le_of_support (ν : TwoRunNumbers) :
@@ -78,9 +78,8 @@ theorem exists_landauValueNorm_firstFormLiftT_le_of_support (ν : TwoRunNumbers)
         C * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3) p := by
   obtain ⟨c, hc, C, hC, H⟩ := IsLocalShift.exists_value_sourceMap_le N ν.L
   refine ⟨c, hc, C, hC, fun T hT Yc σ s hs p hp ↦ landauValueNorm_le _ _ _ fun μ x ↦ ?_⟩
-  have hL : T.A.L = 2 * hS T.A + 1 := L_eq T.A
   have hV := landauValueNorm_nonneg (S := T.shift.fine) (fun _ ↦ 1) (fun _ ↦ zero_le_one) (-3) p
-  -- Within `3a_n` of `Z(σ)` the ball of radius `5a_n` about `x` lies in `Y`.
+  -- Within `3a_n` of `Z^B(σ)` the ball of radius `5a_n` about `x` lies in `Y`.
   by_cases hx : ∃ z ∈ T.zB Yc σ, dist (T.A.ef x) z ≤ 3 * T.spacing
   · obtain ⟨z, hz, hxz⟩ := hx
     have h := H T.shift T.L_eq T.E_eq T.n (T.Ω_eq _ le_rfl) T.Ω_succ_eq T.quadB.U T.gauge.gauge
@@ -98,14 +97,7 @@ theorem exists_landauValueNorm_firstFormLiftT_le_of_support (ν : TwoRunNumbers)
       T.quadB.U (p := p) (y := y) (fun κ b hb ↦ by
         by_contra hpb
         obtain ⟨z, hz, hbz⟩ := hp κ b hpb
-        refine hx ⟨z, hz, ?_⟩
-        have h₁ : (Blocks.dinf b (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) : ℝ) ≤ 5 * T.A.L := by
-          exact_mod_cast hb.trans (by omega)
-        have h₂ := (T.shift.dist_fine_ef_ef_cast b y).trans_le
-          (mul_le_mul_of_nonneg_right h₁ (a0_pos T.shift.fine).le)
-        linarith [T.thirteen_mul_a0_le_spacing, T.shift.a0_eq_mul_a0_fine, a0_pos T.A,
-          dist_triangle_left (T.A.ef (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) z
-            (T.shift.fine.ef b)]) μ
+        exact hx ⟨z, hz, T.dist_ef_le_of_dist_fine_ef_le hb hbz⟩) μ
     rw [map_zero] at h
     exact (mul_eq_zero_of_right _ (norm_eq_zero.2 h)).trans_le (mul_nonneg hC hV)
 

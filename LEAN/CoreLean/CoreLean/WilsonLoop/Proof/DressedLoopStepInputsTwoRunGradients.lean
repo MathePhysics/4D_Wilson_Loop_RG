@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.QuadraticTransposeBound
 import CoreLean.WilsonLoop.Core.TwoRunCurrentTranspose
 import CoreLean.WilsonLoop.Core.TwoRunGradientBounds
 import CoreLean.WilsonLoop.Core.TwoRunLiftTransposeSupport
+import CoreLean.WilsonLoop.Core.TwoRunQuadraticDefect
 import CoreLean.WilsonLoop.Core.TwoRunQuadraticRows
 import CoreLean.WilsonLoop.Core.TwoRunQuadraticSingle
 
@@ -49,6 +50,8 @@ theorem twoRunInputs_quadratic : True := by
   have _ := @TwoRunStep.exists_dist_le_of_quadraticTranspose_ne
   -- One column of the difference of the quadratic forms, in the sum of the norms of the rows.
   have _ := @TwoRunStep.exists_tsum_norm_rowsA_quadratic_sub_le
+  -- `𝓛ᵀΔ^{(2)B}X - Δ^{(2)A}Q₁X`, from the comparison of the two currents at one row.
+  have _ := @TwoRunStep.exists_quadratic_defect_le_of_pair
   trivial
 
 end CoreLean.WilsonLoop

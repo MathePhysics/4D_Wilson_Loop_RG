@@ -141,7 +141,7 @@ private theorem descentSites_run (hn : n ≤ C.k) (t : (𝔇.run f₀ a n hn).In
     let σ := 𝔇.stepData f hn
     let i := t.1.1
     let u := stepOptParent (σ := σ) i
-    have hz := (stepOptParent_label (σ := σ) i).2.2 j hj
+    have hz := Z_term_stepOpt_of_le (σ := σ) i hj
     have hcast (q) : 𝔇.runMarks f₀ a (n + 1) hn t (HistorySlot.castSucc q) = M u q :=
       (𝔇.nextMarks_castSucc f M (a n) t q).trans (stepOptIndex_castSucc (σ := σ) i q)
     have hfirst : firstSites (𝔇.runMarks f₀ a (n + 1) hn t) (n + 1) =

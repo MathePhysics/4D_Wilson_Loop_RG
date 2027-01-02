@@ -16,6 +16,8 @@ as upper bounds, so a caller may use the Supplement's quantities or larger major
 ## Main statements
 
 * `add_pow_sub_mul_pow_sub_le`: the envelope `w + r ^ (j - l)` loses at most `r` per order.
+* `Finset.sum_pow_sub_mul_le_of_le_const_add_mul_pow` bounds the convolution of a sequence
+  majorised by `A + B * r ^ (j - J)` over any finite set of orders at most `n`.
 * `sum_pow_sub_mul_le_of_le_add_pow`: the convolution of a sequence bounded by the envelope
   `A (w + r ^ (j - l))` against a geometric kernel of a smaller rate `d` is bounded by the same
   envelope at the last index, times `(1 - d / r)⁻¹`.
@@ -39,7 +41,7 @@ differences at order `n = i - 1` is written `∑ j ∈ Ico l i, a ^ (i - 1 - j) 
 ## References
 
 Supplement (`Continuum Limit Manuscripts/BALABAN_SUPPLEMENT.tex`), `lem:carried-differences`,
-`prop:two-run-loop-step` and `lem:loop-recursion`.
+`prop:two-run-loop-step`, `lem:loop-recursion` and `lem:young-constants`.
 -/
 
 public section
@@ -55,6 +57,33 @@ theorem add_pow_sub_mul_pow_sub_le {l i j : ℕ} {w r : ℝ} (hw : 0 ≤ w) (hr 
   exact add_le_add (mul_le_of_le_one_right hw (pow_le_one₀ hr hr₁))
     (pow_le_pow_of_le_one hr hr₁ (by omega))
 
+/-- The geometric convolution in Supplement `lem:young-constants` and `lem:loop-recursion`.
+On any finite set of orders at most `n`, a constant plus a geometric tail starting at `J`
+acquires a factor of at most `(1 - q / r)⁻¹` under convolution with the kernel `q ^ (n - j)`.
+The coefficients may vanish independently, and the set may include orders before `J`. -/
+theorem Finset.sum_pow_sub_mul_le_of_le_const_add_mul_pow
+    {s : Finset ℕ} {n J : ℕ} {q r A B : ℝ} {f : ℕ → ℝ}
+    (hs : ∀ j ∈ s, j ≤ n) (hq : 0 ≤ q) (hqr : q < r) (hr : r ≤ 1)
+    (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hf : ∀ j ∈ s, f j ≤ A + B * r ^ (j - J)) :
+    ∑ j ∈ s, q ^ (n - j) * f j ≤ (1 - q / r)⁻¹ * (A + B * r ^ (n - J)) := by
+  have hr₀ : 0 < r := hq.trans_lt hqr
+  have hsum := sum_pow_sub_le_inv_one_sub hs (div_nonneg hq hr₀.le) ((div_lt_one hr₀).mpr hqr)
+  refine le_trans ?_ (mul_le_mul_of_nonneg_right hsum (by positivity))
+  rw [sum_mul]
+  refine sum_le_sum fun j hj ↦ ?_
+  have henv : f j * r ^ (n - j) ≤ A + B * r ^ (n - J) := by
+    refine (mul_le_mul_of_nonneg_right (hf j hj) (pow_nonneg hr₀.le _)).trans ?_
+    rw [add_mul, mul_assoc]
+    refine add_le_add (mul_le_of_le_one_right hA (pow_le_one₀ hr₀.le hr))
+      (mul_le_mul_of_nonneg_left ?_ hB)
+    simpa only [zero_add] using
+      add_pow_sub_mul_pow_sub_le (l := J) (le_refl 0) hr₀.le hr (hs j hj)
+  calc
+    _ = (q / r) ^ (n - j) * (f j * r ^ (n - j)) := by
+      rw [div_pow, mul_comm (f j), ← mul_assoc, div_mul_cancel₀ _ (pow_ne_zero _ hr₀.ne')]
+    _ ≤ _ := mul_le_mul_of_nonneg_left henv (by positivity)
+
 /-- The geometric convolution estimate of Supplement `lem:loop-recursion`: a sequence bounded
 by the envelope `A (w + r ^ (j - l))` at indices `j ≤ n`, convolved with the kernel `d ^ (n - j)`
 of a smaller rate `d < r`, is bounded by the envelope at `n` times `(1 - d / r)⁻¹`. -/
@@ -62,25 +91,9 @@ theorem sum_pow_sub_mul_le_of_le_add_pow {s : Finset ℕ} {l n : ℕ} {x : ℕ �
     (hs : ∀ j ∈ s, j ≤ n) (hA : 0 ≤ A) (hw : 0 ≤ w) (hd : 0 ≤ d) (hdr : d < r) (hr : r ≤ 1)
     (hx : ∀ j ∈ s, x j ≤ A * (w + r ^ (j - l))) :
     ∑ j ∈ s, d ^ (n - j) * x j ≤ A * (w + r ^ (n - l)) / (1 - d / r) := by
-  have hr₀ : 0 < r := hd.trans_lt hdr
-  have hterm (j : ℕ) (hj : j ∈ s) :
-      d ^ (n - j) * x j ≤ A * (w + r ^ (n - l)) * (d / r) ^ (n - j) := by
-    calc
-      _ ≤ d ^ (n - j) * (A * (w + r ^ (j - l))) :=
-        mul_le_mul_of_nonneg_left (hx j hj) (by positivity)
-      _ = A * ((w + r ^ (j - l)) * r ^ (n - j)) * (d / r) ^ (n - j) := by
-        rw [div_pow]
-        field_simp
-      _ ≤ _ := by
-        gcongr
-        exact add_pow_sub_mul_pow_sub_le hw hr₀.le hr (hs j hj)
-  calc
-    _ ≤ ∑ j ∈ s, A * (w + r ^ (n - l)) * (d / r) ^ (n - j) := sum_le_sum hterm
-    _ = A * (w + r ^ (n - l)) * ∑ j ∈ s, (d / r) ^ (n - j) := by rw [mul_sum]
-    _ ≤ A * (w + r ^ (n - l)) * (1 - d / r)⁻¹ := by
-      gcongr
-      exact Finset.sum_pow_sub_le_inv_one_sub hs (by positivity) ((div_lt_one hr₀).mpr hdr)
-    _ = _ := (div_eq_mul_inv _ _).symm
+  rw [div_eq_inv_mul, mul_add A]
+  exact sum_pow_sub_mul_le_of_le_const_add_mul_pow hs hd hdr hr (mul_nonneg hA hw) hA
+    fun j hj ↦ by simpa only [mul_add] using hx j hj
 
 /-- The lagged convolution of `eq:carried-differences` (Supplement `lem:carried-differences`):
 the old differences at order `i` sum the strictly earlier orders `j ∈ [l, i)` against

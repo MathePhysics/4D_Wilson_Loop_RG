@@ -126,7 +126,9 @@ theorem exists_hasCloseOperators :
 
 variable (hG ν) in
 /-- **The gradients of the two runs in divergence form**, Supplement `prop:two-run-gradients`, the
-representation `eq:gradient-representation`. -/
+representation `eq:gradient-representation`. This is the real-parameter specialization of
+`exists_hasGradientSources_of_isClosed`. The general proof needs neither `∀ c ∈ σ, (s c).im = 0`
+nor `∀ μ x, A' μ x ∈ 𝔤`. Here we use only the latter, to deduce `∀ μ x, A' μ x ∈ 𝔤ᶜ`. -/
 theorem exists_hasGradientSources (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
     ∃ r > 0, ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ r → ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT)))
       (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),

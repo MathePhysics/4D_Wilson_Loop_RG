@@ -363,15 +363,16 @@ theorem exists_hasGradientSources_of_isClosed (hGc : IsClosed G.mats)
 variable (hG) in
 /-- Supplement `prop:two-run-gradients`, `eq:gradient-representation` for closed connected
 groups, with the same radius as in `exists_hasGradientSources_of_isClosed`. -/
+@[deprecated exists_hasGradientSources_of_isClosed +typeChanged (since := "2027-01-01"),
+  deprecated_arg hconn _hconn (since := "2027-01-01")]
 theorem exists_hasGradientSources_of_isLinearising (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set Matˣ)) (hν : ν.IsLinearising hG) :
+    (_hconn : IsConnected (G.carrier : Set Matˣ)) (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.α ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
       ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine), (∀ μ x, A' μ x ∈ G.lieC) →
-        T.normB A' ≤ c → T.HasGradientSources Yc σ s A' := by
-  have _ := hconn
-  exact exists_hasGradientSources_of_isClosed hG hGc hν
+        T.normB A' ≤ c → T.HasGradientSources Yc σ s A' :=
+  exists_hasGradientSources_of_isClosed hG hGc hν
 
 /-! ### The conditions at the fixed point of run B -/
 

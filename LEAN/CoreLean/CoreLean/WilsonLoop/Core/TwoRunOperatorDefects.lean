@@ -265,10 +265,8 @@ theorem exists_normA_green_sub_le :
     (mul_nonneg ν.defectConst_nonneg (by norm_num)), fun T Yc σ s hs 𝔰 h𝔰 ↦ ?_⟩
   have ha := T.spacing_pos
   have hsp : sp T.shift.fine.L T.shift.fine.k (T.n + 1) = T.spacing := T.A.sp_shift T.n
-  have hβ₀ : 0 ≤ ν.β₀ := (ν.β_pos.trans ν.β_lt_β₀).le
-  have hβ₁ : ν.β₀ ≤ 1 := by have := ν.β_lt_one; unfold TwoRunNumbers.β₀; linarith
   obtain ⟨𝔰', -, hagree, hblk⟩ := exists_cutoff_source (S := T.shift.fine) (n := T.n + 1)
-    T.shift.fine.three_le_L hβ₀ hβ₁ (T.isFullB.Ω_eq_univ_of_le le_rfl)
+    T.shift.fine.three_le_L ν.β₀_pos.le ν.β₀_lt_one.le (T.isFullB.Ω_eq_univ_of_le le_rfl)
     (T.isFullB.Ω_eq_empty_of_lt (Nat.lt_succ_self _)) T.gauge (T.zB Yc σ) h𝔰
   have haA : a0 T.A ≤ T.spacing := T.A.sp_zero ▸ T.A.sp_mono (Nat.zero_le T.n)
   have haB := T.a0_fine_le_spacing

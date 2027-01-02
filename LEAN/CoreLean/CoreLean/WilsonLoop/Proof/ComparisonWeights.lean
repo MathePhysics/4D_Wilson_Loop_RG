@@ -30,6 +30,8 @@ numerical hypotheses of `uniform_comparison_weights`.
 * `IsCouplingSlope.sum_kernel_mul_comparisonWeight_le`,
   `IsCouplingSlope.sq_mul_sum_comparisonWeight_le`: the forward and the backward sum of the
   weights, with the constants `B_p` and `B_g` of the source.
+* `HasForwardComparisonBounds.sum_second_le` bounds the sum of the second-family weights
+  at orders `j > n` with `J ≤ j ≤ K` by the sum of the powers `ĝ_j^a` times `Cu`.
 * `HasForwardComparisonBounds.row_le`, `HasForwardComparisonBounds.old_le`,
   `HasForwardComparisonBounds.late_le`: the three numerical hypotheses of
   `uniform_comparison_weights`, with explicit constants.
@@ -99,7 +101,37 @@ theorem ParameterConstants.TubeSetting.isCouplingSlope_ref {L : ℕ} {C : Parame
 
 variable {G : ℕ → ℝ} {K : ℕ} {c gbar Λ t w : ℝ}
 
+/-- The geometric part of the backward sum of the weights in Supplement `lem:young-constants`. -/
+theorem sum_Ioc_mul_pow_le (ht : 0 < t) (ht₁ : t < 1) (n K : ℕ) :
+    ∑ j ∈ Ioc n K, ((j : ℝ) + 1) * t ^ j ≤ (1 - t)⁻¹ ^ 2 * ((n + 2) * t ^ (n + 1)) := by
+  have hs := hasSum_choose_mul_geometric_of_norm_lt_one 1
+    (show ‖t‖ < 1 by rwa [Real.norm_of_nonneg ht.le])
+  simp only [Nat.choose_one_right, one_div] at hs
+  rw [show Ioc n K = Ico (n + 1) (K + 1) by ext; simp, sum_Ico_eq_sum_range]
+  calc _ ≤ ∑ m ∈ range (K + 1 - (n + 1)), ((m + 1 : ℕ) * t ^ m) * ((n + 2) * t ^ (n + 1)) := by
+        refine sum_le_sum fun m _ ↦ ?_
+        rw [pow_add]
+        have hmn : ((n + 1 + m : ℕ) : ℝ) + 1 ≤ (m + 1 : ℕ) * (n + 2) := by
+          push_cast
+          nlinarith [mul_nonneg (m.cast_nonneg (α := ℝ)) (n.cast_nonneg (α := ℝ)),
+            m.cast_nonneg (α := ℝ)]
+        calc _ ≤ ((m + 1 : ℕ) * (n + 2) : ℝ) * (t ^ (n + 1) * t ^ m) := by gcongr
+          _ = _ := by ring
+    _ ≤ _ := by
+        rw [← sum_mul, inv_pow]
+        gcongr
+        exact sum_le_hasSum _ (fun m _ ↦ by positivity) hs
+
 namespace IsCouplingSlope
+
+/-- The positive lower slope in Supplement `lem:young-constants` may be decreased. -/
+theorem mono_slope (h : IsCouplingSlope G K c gbar) {c' : ℝ}
+    (hc' : 0 < c') (hle : c' ≤ c) : IsCouplingSlope G K c' gbar :=
+  { h with
+    slope_pos := hc'
+    slope_le := fun i hi ↦
+      (mul_le_mul_of_nonneg_right hle (sub_nonneg.mpr (Nat.cast_le.mpr hi))).trans
+        (h.slope_le i hi) }
 
 /-- `ĝ_i² c (K - i) ≤ 1`. -/
 theorem sq_mul_le_one (h : IsCouplingSlope G K c gbar) {i : ℕ} (hi : i ≤ K) :
@@ -258,27 +290,6 @@ theorem sum_kernel_mul_comparisonWeight_le (h : IsCouplingSlope G K c gbar)
       (pow_le_one₀ ht.le ht₁)).trans ?_
     exact mul_le_mul_of_nonneg_right (h.mono j _ (by omega) hn) hw
 
-/-- The geometric part of the backward sum of the weights in Supplement `lem:young-constants`. -/
-theorem sum_Ioc_mul_pow_le (ht : 0 < t) (ht₁ : t < 1) (n K : ℕ) :
-    ∑ j ∈ Ioc n K, ((j : ℝ) + 1) * t ^ j ≤ (1 - t)⁻¹ ^ 2 * ((n + 2) * t ^ (n + 1)) := by
-  have hs := hasSum_choose_mul_geometric_of_norm_lt_one 1
-    (show ‖t‖ < 1 by rwa [Real.norm_of_nonneg ht.le])
-  simp only [Nat.choose_one_right, one_div] at hs
-  rw [show Ioc n K = Ico (n + 1) (K + 1) by ext; simp, sum_Ico_eq_sum_range]
-  calc _ ≤ ∑ m ∈ range (K + 1 - (n + 1)), ((m + 1 : ℕ) * t ^ m) * ((n + 2) * t ^ (n + 1)) := by
-        refine sum_le_sum fun m _ ↦ ?_
-        rw [pow_add]
-        have hmn : ((n + 1 + m : ℕ) : ℝ) + 1 ≤ (m + 1 : ℕ) * (n + 2) := by
-          push_cast
-          nlinarith [mul_nonneg (m.cast_nonneg (α := ℝ)) (n.cast_nonneg (α := ℝ)),
-            m.cast_nonneg (α := ℝ)]
-        calc _ ≤ ((m + 1 : ℕ) * (n + 2) : ℝ) * (t ^ (n + 1) * t ^ m) := by gcongr
-          _ = _ := by ring
-    _ ≤ _ := by
-        rw [← sum_mul, inv_pow]
-        gcongr
-        exact sum_le_hasSum _ (fun m _ ↦ by positivity) hs
-
 /-- The backward sum `ĝ_n² ∑_{i > n} m_i ≤ B_g m_{n+1}` in the proof of Supplement
 `lem:young-constants`, with `B_g = (1 - t)^{-2} + 1 + 2 / c_g`. -/
 theorem sq_mul_sum_comparisonWeight_le (h : IsCouplingSlope G K c gbar)
@@ -320,6 +331,9 @@ theorem sq_mul_sum_comparisonWeight_le (h : IsCouplingSlope G K c gbar)
       linarith
 
 end IsCouplingSlope
+
+@[deprecated (since := "2027-01-01")]
+alias IsCouplingSlope.sum_Ioc_mul_pow_le := sum_Ioc_mul_pow_le
 
 /-- The weights are positive. -/
 theorem IsCouplingSlope.comparisonWeight_pos (h : IsCouplingSlope G K c gbar) (hΛ : 0 < Λ)

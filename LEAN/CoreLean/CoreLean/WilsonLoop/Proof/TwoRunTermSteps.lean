@@ -135,7 +135,7 @@ them, so that the dependency graph shows it until the steps that use it are stat
 
 @[expose] public section
 
-open scoped Topology
+open scoped NNReal Topology
 
 namespace CoreLean
 
@@ -265,6 +265,11 @@ in [WL] (the birth scale before `eq:young-old`).  More pairs are young by their 
 forget the relics; [WL] has no estimate of the additional ones, and none is asserted here.  They are
 old pairs of `lem:old-component` (`exists_eventually_hasPairBounds_of_hasDensities`).
 
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
+the order of `ForallFixedNumbersBeyond`, for both runs.  The constant `b` may depend on them, as
+`C_w` does, and Core `lem:inner-mean` uses `K_m` in the range of `γ`.
+
 [WL] bounds the geometric terms `λ_K` (`eq:leading-word-difference`) and `b^{(S)}_K`
 (`eq:stopping-shells`) by `C ρ^K` (`Ensemble.leadingWordRate_add_stoppingShellRate_le`); with the
 constant of run B kept, the difference of the constant exponents, at most `C x^W_K` (Supplement
@@ -275,8 +280,9 @@ theorem exists_eventually_hasHistoryPairEstimates_of_hasDensities (G : GaugeGrou
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∃ b : ℝ, 2 ≤ b ∧
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦ ∃ b : ℝ, 2 ≤ b ∧
+      P.ForallWLConstructionsBelow T C eMc O Hc
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
         (·.HasHistoryPairEstimates Λstar b) := by
   have := hsimple.neZero
   -- The geometric terms `λ_K` and `b^{(S)}_K` of [WL] eq:cauchy-sequence are at most `C ρ^K`.
@@ -590,14 +596,20 @@ large-field terms, grouped by label and history, with the history volumes of
 (`ZeroCouplingSetting.WLConstruction.HasHistoryLargeFieldWeight`).
 
 `exists_eventually_hasLargeFieldWeight_of_hasDensities` has the smaller volumes read from the
-labels, hence fewer admissible weights `ω(X) ≤ e^{B_h P(X)}`. -/
+labels, hence fewer admissible weights `ω(X) ≤ e^{B_h P(X)}`.
+
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
+the order of `ForallFixedNumbersBeyond`.  The bounds of the masses depend on them
+(`exists_eventually_hasLargeFieldMassBound_of_hasDensities`). -/
 theorem exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∀ Bh : ℝ, 2 ≤ Bh →
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦ ∀ Bh : ℝ, 2 ≤ Bh →
+      P.ForallWLConstructionsBelow T C eMc O Hc
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
         (·.HasHistoryLargeFieldWeight Bh) := by
   have := hsimple.neZero
   -- The bounds of the masses of the terms, and the histories by descent through the relics.
@@ -617,13 +629,18 @@ history, with the history volumes `P(X)` by descent
 [WL] states `lem:term-bound` for a term of the density with its own history volume, which this is.
 The bound of the labelled terms (`exists_eventually_hasStoppingTermBounds_of_hasDensities`) implies
 it (`ZeroCouplingSetting.WLConstruction.HasStoppingTermBounds.hasHistoryTermBounds`), but is not
-used here: it asks more than [WL], since the label volume is smaller than the volume by descent. -/
+used here: it asks more than [WL], since the label volume is smaller than the volume by descent.
+
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
+the order of `ForallFixedNumbersBeyond`; `C_w` may depend on them. -/
 theorem exists_eventually_hasHistoryTermBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∃ Cw : ℝ, 1 ≤ Cw ∧
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦ ∃ Cw : ℝ, 1 ≤ Cw ∧
+      P.ForallWLConstructionsBelow T C eMc O Hc
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
         (·.HasHistoryTermBounds Λstar Cw) := by
   have := hsimple.neZero
   -- The inductive step gives dressed loops at stopping; the bound of the terms with large fields is
@@ -656,24 +673,29 @@ pairs which are young by descent are compared
 (`exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities`) and `lem:term-bound`
 (`exists_eventually_hasHistoryTermBounds_of_hasDensities`).  The coefficient of the history volumes
 is `B_h = max(b, C_w + 1)`
-(`ZeroCouplingSetting.WLConstruction.HasHistoryPairEstimates.hasPairBounds`). -/
+(`ZeroCouplingSetting.WLConstruction.HasHistoryPairEstimates.hasPairBounds`).
+
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
+the order of `ForallFixedNumbersBeyond`. -/
 theorem exists_eventually_hasPairBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasPairBounds Λstar) := by
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
+      P.ForallWLConstructionsBelow T C eMc O Hc
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p) (·.HasPairBounds Λstar) := by
   have := hsimple.neZero
   refine (((exists_eventually_hasHistoryPairEstimates_of_hasDensities G hsimple Λstar L hΛ hOdd
     hL).and (exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities G hsimple Λstar L hΛ hOdd
     hL)).and ((exists_eventually_hasHistoryMatching_of_hasDensities G hsimple Λstar L hΛ hOdd
-    hL).and (exists_eventually_hasHistoryTermBounds_of_hasDensities G hsimple Λstar L hΛ hL))).mono
-    ?_
-  rintro P T C eMc O Hc K - ⟨⟨⟨b, hb, hpairs⟩, hweight⟩, hmatch, Cw, -, hbound⟩
+    hL).forallFixedNumbersBeyond.and
+    (exists_eventually_hasHistoryTermBounds_of_hasDensities G hsimple Λstar L hΛ hL))).mono ?_
+  rintro P T C eMc O Hc K _ - ⟨⟨⟨b, hb, hpairs⟩, hweight⟩, hmatch, Cw, -, hbound⟩
   -- the coefficient `B_h = max(b, C_w + 1)` of the history volumes
   have hBh : 2 ≤ max b (Cw + 1) := hb.trans (le_max_left _ _)
-  exact ((hpairs.and (hweight _ hBh)).and (hmatch.and hbound)).mono
+  exact ((hpairs.and (hweight _ hBh)).and ((hmatch.mono_left fun _ ↦ And.left).and hbound)).mono
     fun _ _ ⟨⟨hP, hW⟩, hM, hT⟩ ↦ hP.hasPairBounds hT hM hW (zero_le_two.trans hb)
       (le_max_left _ _) hBh (le_max_right _ _)
 

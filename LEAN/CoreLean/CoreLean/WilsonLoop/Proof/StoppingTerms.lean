@@ -20,6 +20,9 @@ public import CoreLean.WilsonLoop.Proof.OldComponentSums
 
 ## Implementation notes
 
+This module only re-exports `StoppingTermsBasic`, `LargeFieldConstants` and `OldComponentSums`.
+Import the narrower module when one suffices.
+
 `OldComponentSums` imports the labelled terms and their bounds from `StoppingTermsBasic`.
 The constants are independent of the choice of terms.
 

@@ -102,11 +102,9 @@ theorem TermGroup.norm_tprod_transport_le_of_mem_productionNbhd [CompactSpace G.
         ((CyclicArc.elems (γ I.1.1) I.1.2).map fun b ↦ T I.1.1 (q.toConfig.val b)).prod‖ ≤
       Real.exp (a * r * #(W.2.traversals C.M)) :=
   let ⟨Bs, hBs⟩ := W.exists_moves_of_mem_productionNbhd hq har
-  let hmove := fun I (hI : I ∈ W.2.intervals) b (hb : b ∈ CyclicArc.elems (γ I.1) I.2) ↦
-    hBs _ (W.2.posCoord_mem_bondsIn_of_mem_elems (W.2.places_subset_of_mem hI) _ hb)
+  let ⟨hm, heq⟩ := W.2.intervalMovesLE_and_eq_of_bondsIn (V := q.toConfig) hBs
   W.2.norm_tprod_transport_le_of_extension_of_intervalMovesLE (W.1.isLt.trans_le hk)
-    hT ha hr hπ U Bs (fun I hI b hb ↦ ⟨(hmove I hI b hb).1, (hmove I hI b hb).2.1⟩)
-    fun I hI b hb ↦ (hmove I hI b hb).2.2
+    hT ha hr hπ U Bs hm heq
 
 namespace FullDressedLoopForm
 
@@ -134,7 +132,7 @@ theorem trivial_mem_productionDomain (ha : 0 < (bs (W.1 + 1)).stepRadius)
     (h1 : ((1 : GField G C.size), 0) ∈ F.realConf (W.1 + 1)) :
     PairOn.trivial ∈ F.productionDomain c bs W :=
   mem_productionDomain.2 ⟨_, h1, by
-    rw [TermGroup.productionNbhd, GField.toConfig_one]
+    rw [W.mem_productionNbhd_iff (n := W.1 + 1) rfl, GField.toConfig_one]
     exact trivial_mem_stepNbhd ha c.cF_pos⟩
 
 end FullDressedLoopForm

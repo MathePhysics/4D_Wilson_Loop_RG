@@ -62,18 +62,19 @@ the order of [WL] `app:constants`:
 
 * `exists_isWLConstruction_hasDensities_of_window` (`Proof/RGExistence.lean`): the construction of
   [WL] exists, with the densities of the Core, for every small bound `γ_♯`, at constants with the
-  conditions beyond any given threshold;
+  conditions beyond any given threshold, and with the numbers `K_m`, beyond any given bound, and
+  `a_⋆` of the run data fixed before `γ`;
 * `exists_eventually_hasStoppingEstimates_hasTwoRunTermBounds_of_hasDensities`
   (`Proof/SummedStoppingEstimates.lean`): there is a threshold such that every construction of [WL]
-  with the densities of the Core, at constants with the conditions beyond it, has the estimates of
-  [WL] §8 at the stopping step and the bounds of [WL] §9–§11 on two runs.  It is proved from its
-  parts: `eq:two-integrals` and `prop:large-field-weight` (`Proof/StoppingTermSteps.lean`);
-  `lem:term-bound` with a summed loop in the place of the carried loop, from the summed loops of
-  Supplement `S-prop:ensemble-operation`
+  with the densities of the Core, at constants with the conditions beyond it and with these two
+  numbers fixed (`ForallFixedNumbersBeyond`), has the estimates of [WL] §8 at the stopping step and
+  the bounds of [WL] §9–§11 on two runs.  It is proved from its parts: `eq:two-integrals` and
+  `prop:large-field-weight` (`Proof/StoppingTermSteps.lean`); `lem:term-bound` with a summed loop in
+  the place of the carried loop, from the summed loops of Supplement `S-prop:ensemble-operation`
   (`ParameterConstants.TubeSetting.exists_summedLoopFor`, `Proof/SummedEndpointFamily.lean`); and
   `lem:matched-decomposition` with the pair bounds of `thm:lf-comparison`, `prop:stopping-shells`
-  and `sec:cauchy-proof` (`Proof/TwoRunTermSteps.lean`).  The pair bounds still rest on the bound
-  of `lem:term-bound` for the carried loop, on the terms keyed by their histories
+  and `sec:cauchy-proof` (`Proof/TwoRunTermSteps.lean`).  The pair bounds still rest on the bound of
+  `lem:term-bound` for the carried loop, on the terms keyed by their histories
   (`exists_eventually_hasHistoryTermBounds_of_hasDensities`).
 
 The same estimates with the bounds of `lem:term-bound` for the carried loop itself are
@@ -318,14 +319,18 @@ theorem exists_isWLConstruction_stoppingEstimates_of_window (G : GaugeGroup N)
       P.ExistsWLConstruction T CW fun w ↦
         w.rg.HasStoppingEstimates Λstar ∧ w.rg.HasTwoRunBounds Λstar := by
   have := hsimple.neZero
-  obtain ⟨Θ, hΘ⟩ := exists_eventually_hasStoppingEstimates_hasTwoRunTermBounds_of_hasDensities G
+  -- the estimates for `K_m` beyond a bound `K₀`; the construction at such a `K_m`, beyond the
+  -- threshold of the estimates at it
+  obtain ⟨K₀, hest⟩ := exists_eventually_hasStoppingEstimates_hasTwoRunTermBounds_of_hasDensities G
     hsimple Λstar L hΛ hOdd hL
-  filter_upwards [exists_isWLConstruction_hasDensities_of_window G hsimple Λstar L hΛ hOdd hL Θ,
-    hΘ] with P ⟨T, hex⟩ hest
+  obtain ⟨Km, hKm, hex⟩ :=
+    exists_isWLConstruction_hasDensities_of_window G hsimple Λstar L hΛ hOdd hL K₀
+  obtain ⟨Θ, hΘ⟩ := hest Km hKm
+  filter_upwards [hex Θ, hΘ] with P ⟨T, hex⟩ hest
   refine ⟨T, fun CW hCW hwin ↦ ?_⟩
-  obtain ⟨K, hK⟩ := hex CW hCW hwin
+  obtain ⟨K, p, hp, hK⟩ := hex CW hCW hwin
   -- the estimates with the summed loops, below the least of the bounds of `γ_♯`
-  have h := hK.and_of_forall fun C hC eMc O Hc hc ↦ hest T C hC eMc O Hc K hc.1 hc.2
+  have h := hK.and_of_forall fun C hC eMc O Hc hc ↦ hest T C hC eMc O Hc K hc.1 hc.2 p hp
   exact h.existsWLConstruction.mono fun _ h ↦ ⟨h.2.1, h.2.2.hasTwoRunBounds⟩
 
 /-- **The construction of [WL] and its results** (named after the first of its three conclusions,

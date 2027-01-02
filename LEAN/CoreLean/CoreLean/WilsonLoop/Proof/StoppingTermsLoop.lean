@@ -168,7 +168,6 @@ def Matching.replaceLoop (M : A.Matching B) : (A.replaceLoop RA).Matching (B.rep
   Z_one_eq_empty' := M.Z_one_eq_empty
 
 variable {A B} in
-@[simp]
 theorem Matching.coe_replaceLoop (M : A.Matching B) : ⇑(M.replaceLoop RA RB) = ⇑M :=
   rfl
 

@@ -25,7 +25,7 @@ public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 * `DressedLoopForm.hasSum_unsplitWord`, `DressedLoopForm.summable_unsplitWord` and
   `DressedLoopForm.tsum_unsplitWord_eq` give convergence and factor out the partition
   function from the Kotecký–Preiss estimate and absolute convergence of the deviation words.
-* `DressedLoopForm.HasProductionBounds.tsum_unsplitWord_eq_of_subgas` transfers the estimate
+* `DressedLoopForm.HasRootBoundInputs.tsum_unsplitWord_eq_of_subgas` transfers the estimate
   from a trivial term. `DressedLoopForm.HasProductionBounds.tsum_unsplitWord_eq_of_noLargeFields`
   applies on its support, as does `DressedLoopForm.IsDressed.tsum_unsplitWord_eq_of_noLargeFields`
   for the full class.
@@ -306,13 +306,14 @@ theorem tsum_unsplitWord_eq (a : ℂ) (hG : G.LieInput) (x : t.Field)
 
 variable {Λ : ℝ} {c : DressedLoopConstants Λ} {b : DressedLoopBounds}
 
-/-- [WL] `eq:exact-factorisation` via the trivial term. The inclusion preserving activities
+/-- [WL] `eq:exact-factorisation` via the trivial term. Only the inputs to
+`lem:root-bound` are needed on that term. The inclusion preserving activities
 and incompatibility on a set containing all active groups is assumed here (expected from
 `lem:reference-gas-term`), as are the smallness condition of `lem:root-bound` and summable
 insertion norms on the given term (expected from `eq:size-bound`). -/
-theorem HasProductionBounds.tsum_unsplitWord_eq_of_subgas (a : ℂ) (hG : G.LieInput) (x : t.Field)
+theorem HasRootBoundInputs.tsum_unsplitWord_eq_of_subgas (a : ℂ) (hG : G.LieInput) (x : t.Field)
     {t₀ : CoreTerm C G k} {F₀ : DressedLoopForm t₀ γ (d := d)}
-    (h₀ : F₀.HasProductionBounds c b a hG) (hZ : t₀.label.NoLargeFields)
+    (h₀ : F₀.HasRootBoundInputs c b) (hZ : t₀.label.NoLargeFields)
     (hρ : 5184 * unitConstant Λ * Real.exp (1 / 60) * b.productionBound ≤ c.ν)
     (S : Set F.madeGroups) (hS : ∀ W, W ∉ S → F.referenceGas.activity W = 0)
     (i : S ↪ F₀.madeGroups) (hi : F.referenceGas.comap Subtype.val = F₀.referenceGas.comap i)
@@ -337,6 +338,19 @@ theorem HasProductionBounds.tsum_unsplitWord_eq_of_subgas (a : ℂ) (hG : G.LieI
   exact F.tsum_unsplitWord_eq π a hG x (fun _ ↦ le_rfl) hkr hsr
     (F.summable_norm_familyWord π a hG x hy)
 
+/-- [WL] `eq:exact-factorisation` with all the production bounds on the trivial term.
+For the weaker hypothesis there see `HasRootBoundInputs.tsum_unsplitWord_eq_of_subgas`. -/
+theorem HasProductionBounds.tsum_unsplitWord_eq_of_subgas (a : ℂ) (hG : G.LieInput) (x : t.Field)
+    {t₀ : CoreTerm C G k} {F₀ : DressedLoopForm t₀ γ (d := d)}
+    (h₀ : F₀.HasProductionBounds c b a hG) (hZ : t₀.label.NoLargeFields)
+    (hρ : 5184 * unitConstant Λ * Real.exp (1 / 60) * b.productionBound ≤ c.ν)
+    (S : Set F.madeGroups) (hS : ∀ W, W ∉ S → F.referenceGas.activity W = 0)
+    (i : S ↪ F₀.madeGroups) (hi : F.referenceGas.comap Subtype.val = F₀.referenceGas.comap i)
+    (hy : Summable fun W : F.groups ↦ ‖F.insertionAt a hG x W‖) :
+    ∑' B, F.unsplitWord π a hG x B =
+      F.referenceGas.partitionFunction * (t.leadingWord π γ x + F.familySum π a hG x) :=
+  h₀.toHasRootBoundInputs.tsum_unsplitWord_eq_of_subgas F π a hG x hZ hρ S hS i hi hy
+
 variable {F} in
 /-- [WL] `eq:exact-factorisation` on the support of a term without large fields.
 The smallness condition for `lem:root-bound` is assumed here. -/
@@ -346,7 +360,7 @@ theorem HasProductionBounds.tsum_unsplitWord_eq_of_noLargeFields {a : ℂ} {hG :
     {x : t.Field} (hx : t.integrand x ≠ 0) :
     ∑' B, F.unsplitWord π a hG x B =
       F.referenceGas.partitionFunction * (t.leadingWord π γ x + F.familySum π a hG x) := by
-  refine h.tsum_unsplitWord_eq_of_subgas F π a hG x hZ hρ Set.univ
+  refine h.toHasRootBoundInputs.tsum_unsplitWord_eq_of_subgas F π a hG x hZ hρ Set.univ
     (fun W hW ↦ (hW (Set.mem_univ W)).elim) ⟨Subtype.val, Subtype.val_injective⟩ rfl ?_
   have hs := (h.summable_and_tsum_regular_le_add hx).1
   rw [regularWeight_of_attached_eq_empty (h.attached_eq_empty hZ)] at hs
@@ -355,7 +369,7 @@ theorem HasProductionBounds.tsum_unsplitWord_eq_of_noLargeFields {a : ℂ} {hG :
 
 /-- [WL] `eq:exact-factorisation` from a dressed trivial term. The embedding,
 smallness and insertion summability are assumed as in
-`HasProductionBounds.tsum_unsplitWord_eq_of_subgas`. -/
+`HasRootBoundInputs.tsum_unsplitWord_eq_of_subgas`. -/
 theorem tsum_unsplitWord_eq_of_subgas (a : ℂ) (hG : G.LieInput) (x : t.Field)
     {t₀ : CoreTerm C G k} {F₀ : DressedLoopForm t₀ γ (d := d)}
     (h₀ : F₀.IsDressed π c b a hG) (hZ : t₀.label.NoLargeFields)
@@ -365,7 +379,7 @@ theorem tsum_unsplitWord_eq_of_subgas (a : ℂ) (hG : G.LieInput) (x : t.Field)
     (hy : Summable fun W : F.groups ↦ ‖F.insertionAt a hG x W‖) :
     ∑' B, F.unsplitWord π a hG x B =
       F.referenceGas.partitionFunction * (t.leadingWord π γ x + F.familySum π a hG x) :=
-  h₀.toHasProductionBounds.tsum_unsplitWord_eq_of_subgas F π a hG x hZ hρ S hS i hi hy
+  h₀.toHasRootBoundInputs.tsum_unsplitWord_eq_of_subgas F π a hG x hZ hρ S hS i hi hy
 
 variable {F π} in
 /-- [WL] `eq:exact-factorisation` on the support of a dressed term without large fields.

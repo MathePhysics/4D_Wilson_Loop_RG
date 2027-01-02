@@ -125,10 +125,12 @@ theorem LargeFieldWeight.summable_and_tsum_indicator_le {Bh δ c p : ℝ}
 def oldComponentFactor (B I CP p : ℝ) : ℝ :=
   Real.exp (-(CP * p)) + Real.exp (B + I) * Real.exp (-((CP - 1) * p))
 
+/-- The factor of [WL] `eq:old-component` depends on `B` and `I` only through `B + I`. -/
 theorem oldComponentFactor_add_zero (B I CP p : ℝ) :
     oldComponentFactor (B + I) 0 CP p = oldComponentFactor B I CP p := by
   simp [oldComponentFactor]
 
+/-- The factor of [WL] `eq:old-component` is nonnegative for all real parameters. -/
 theorem oldComponentFactor_nonneg (B I CP p : ℝ) : 0 ≤ oldComponentFactor B I CP p := by
   unfold oldComponentFactor
   positivity

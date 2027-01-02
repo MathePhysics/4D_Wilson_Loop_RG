@@ -63,7 +63,7 @@ theorem restrict_mem_productionSpace_of_made (W : TermGroup C γ t.label.ord_le)
   refine ⟨V, ?_, ?_⟩
   · rw [hW]
     exact hreal hV
-  · rw [TermGroup.productionNbhd, hW]
+  · rw [W.mem_productionNbhd_iff hW]
     exact PairOn.restrict_mem_stepNbhd hq (subset_univ _)
 
 /-- **A finite recorded size that bounds both suprema, and its coefficient** ([WL]

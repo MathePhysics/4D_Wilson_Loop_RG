@@ -33,8 +33,8 @@ In the namespace `ZeroCouplingSetting.WLConstruction`, for the runs A and B of a
 
 ## Main statements
 
-* `HasHistoryPairEstimates.hasPairBounds_of_numerators` uses integrated bounds to handle
-  old keys inside young pairs of labels.
+* `HasHistoryPairEstimates.hasPairBounds_of_hasHistoryNumeratorBounds` uses integrated bounds
+  to handle old keys inside young pairs of labels.
 * `HasHistoryTermBounds.hasHistoryNumeratorBounds` integrates the pointwise bound, so
   `HasHistoryPairEstimates.hasPairBounds` follows with the same constants.
 * `HasStoppingTermBounds.hasHistoryTermBounds`: the bound of the dressed loops with the volumes read
@@ -254,7 +254,8 @@ def HasHistoryTermBounds (Λstar Cw : ℝ) : Prop :=
 For fixed torus parameters, a single exponent `B g E` works for every cutoff above the stopping
 index and every choice of stopping data. Each numerator is bounded in norm by its mass times
 `e^B ∏_X e^{C_w P(X)}`, with `P(X)` read by descent through the relics of the second class
-(`eq:history-quantities`). -/
+(`eq:history-quantities`). The pointwise bound implies this one by
+`HasHistoryTermBounds.hasHistoryNumeratorBounds`. -/
 def HasHistoryNumeratorBounds (Λstar Cw : ℝ) : Prop :=
   ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∃ B : (g : ℝ) → Ensemble (2 * L ^ (mT + q)) G → ℝ,
     ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) (E : Ensemble (2 * L ^ (mT + q)) G),
@@ -312,10 +313,12 @@ theorem HasStoppingTermBounds.hasHistoryTermBounds {Λstar Cw : ℝ}
 the history matching, the weight bound of `prop:large-field-weight` and the integrated
 form of `eq:term-bound`.
 
-We use the same `B g E` at both cutoffs, with each run normalised separately. At `C_P = 2`
-the contribution of old keys in the two runs is bounded using `lem:old-component` at the
-decay rate `min c (1/2)`, since `m + 1 ≥ H/2` in `eq:young-old`. -/
-theorem HasHistoryPairEstimates.hasPairBounds_of_numerators {Λstar b Cw Bh : ℝ}
+For `0 ≤ b` and `B_h ≥ max(b, 2, C_w + 1)`, the trivial pair and the sum over nontrivial
+young pairs each cost at most `C' cauchyRate(min(c, 1/2), ρ, K) (Z_A + Z_B)`, where
+`C' = max(C, 0) max(3, 1 + 2δ) + δ (1 + e^B)`. Here `δ = δ(g)` and `B = B(g, E)` are common
+to both cutoffs, with each run normalised separately. At `C_P = 2`, old keys contribute
+at decay rate `1/2` by `lem:old-component` and `m + 1 ≥ H/2` in `eq:young-old`. -/
+theorem HasHistoryPairEstimates.hasPairBounds_of_hasHistoryNumeratorBounds {Λstar b Cw Bh : ℝ}
     (h : w.HasHistoryPairEstimates Λstar b) (hT : w.HasHistoryNumeratorBounds Λstar Cw)
     (hM : w.HasHistoryMatching Λstar) (hLF : w.HasHistoryLargeFieldWeight Bh)
     (hb : 0 ≤ b) (hbh : b ≤ Bh) (hBh : 2 ≤ Bh) (hCw : Cw + 1 ≤ Bh) :
@@ -366,7 +369,7 @@ theorem HasHistoryPairEstimates.hasPairBounds_of_numerators {Λstar b Cw Bh : �
     ((StoppingTerms.ComponentHistory.largeFieldWeightWith_castStep_iff _
       (Nat.sub_add_comm (m := 1) hK.le)).2
       (hLF g hg hle E hq (K + 1) (hK.trans K.lt_succ_self) DB))
-  refine (StoppingTerms.Matching.youngPairBound_of_coarsening_of_numerators
+  refine (StoppingTerms.Matching.youngPairBound_of_coarsening_of_numeratorBoundWith
     ((w.historyCoarsening hg hle hmq hK.le E DA).smulMeasure cA hA)
     ((w.historyCoarseningSucc hg hle hmq hK.le E DB).smulMeasure cB hB)
     (M.smulMeasure hA hB) (hM'.smulMeasure hA hB)
@@ -377,15 +380,23 @@ theorem HasHistoryPairEstimates.hasPairBounds_of_numerators {Λstar b Cw Bh : �
   have := hpairs (by positivity) (le_max_right 3 (1 + 2 * δ g))
   linarith
 
-/-- The young-pair bounds of [WL] `sec:cauchy-proof` assuming the pointwise bound
-`eq:term-bound` on terms with histories, along with the pair estimates, matching and
-large-field weights. -/
+/-- **Young pairs of labels from pointwise loop bounds** ([WL] `sec:cauchy-proof`).
+Assume `eq:term-bound` for histories and the pair estimates, matching and large-field
+weights of `HasHistoryPairEstimates.hasPairBounds_of_hasHistoryNumeratorBounds`. For `0 ≤ b` and
+`B_h ≥ max(b, 2, C_w + 1)`, the trivial pair and the sum over nontrivial young pairs each
+cost at most `C' cauchyRate(min(c, 1/2), ρ, K) (Z_A + Z_B)` with the same constant
+`C' = max(C, 0) max(3, 1 + 2δ) + δ (1 + e^B)`. -/
 theorem HasHistoryPairEstimates.hasPairBounds {Λstar b Cw Bh : ℝ}
     (h : w.HasHistoryPairEstimates Λstar b) (hT : w.HasHistoryTermBounds Λstar Cw)
     (hM : w.HasHistoryMatching Λstar) (hLF : w.HasHistoryLargeFieldWeight Bh)
     (hb : 0 ≤ b) (hbh : b ≤ Bh) (hBh : 2 ≤ Bh) (hCw : Cw + 1 ≤ Bh) :
     w.HasPairBounds Λstar :=
-  h.hasPairBounds_of_numerators hT.hasHistoryNumeratorBounds hM hLF hb hbh hBh hCw
+  h.hasPairBounds_of_hasHistoryNumeratorBounds hT.hasHistoryNumeratorBounds hM hLF
+    hb hbh hBh hCw
+
+@[deprecated (since := "2027-01-01")]
+alias HasHistoryPairEstimates.hasPairBounds_of_numerators :=
+  HasHistoryPairEstimates.hasPairBounds_of_hasHistoryNumeratorBounds
 
 end ZeroCouplingSetting.WLConstruction
 

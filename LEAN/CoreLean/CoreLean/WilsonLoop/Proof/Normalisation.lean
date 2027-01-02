@@ -18,8 +18,9 @@ number of the corners.
 * `CoreLean.WilsonLoop.Coefficients.norm_kappa_le`,
   `CoreLean.WilsonLoop.Coefficients.kappa_ne_zero`: the normalisation is not zero, and its
   modulus is at most the exponential of that bound.
-* `CoreLean.WilsonLoop.RGConstruction.normalisation_ne_zero`: the product of the step factors
-  of an RG construction is not zero.
+* `CoreLean.WilsonLoop.RGConstruction.stepFactor_ne_zero` and
+  `CoreLean.WilsonLoop.RGConstruction.normalisation_ne_zero` show that each step factor
+  and their product are nonzero.
 -/
 
 @[expose] public section
@@ -67,12 +68,19 @@ theorem norm_kappa_le {M Z : ℝ} (hM : ∀ v, ‖κ.m K q χ v‖ ≤ M)
 
 end Coefficients
 
+/-- The factor of step `j + 1` is nonzero because it is an exponential
+([WL] `def:step-factor`). This holds for every index, independently of the step coefficients. -/
+theorem RGConstruction.stepFactor_ne_zero {N L : ℕ} {G : GaugeGroup N}
+    (rg : RGConstruction G L) (K q : ℕ) (gbar : ℝ) (j : ℕ) {n : ℕ}
+    (C : Loop n) (π : Irrep G) : rg.stepFactor K q gbar j C π ≠ 0 :=
+  Complex.exp_ne_zero _
+
 /-- The normalisation of a loop, the product of the step factors of an RG construction, is not
 zero ([WL] `eq:normalisation-product`), so that the renormalised expectation is a quotient by a
 nonzero number. -/
 theorem RGConstruction.normalisation_ne_zero {L : ℕ} (rg : RGConstruction G L) (K q : ℕ)
     (gbar : ℝ) {n : ℕ} (C : Loop n) (π : Irrep G) : rg.normalisation K q gbar C π ≠ 0 :=
-  Finset.prod_ne_zero_iff.2 fun _ _ ↦ Complex.exp_ne_zero _
+  Finset.prod_ne_zero_iff.2 fun j _ ↦ rg.stepFactor_ne_zero K q gbar j C π
 
 end WilsonLoop
 

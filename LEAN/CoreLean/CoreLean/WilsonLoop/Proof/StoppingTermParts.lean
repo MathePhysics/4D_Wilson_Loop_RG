@@ -49,7 +49,7 @@ from them.
 
 @[expose] public section
 
-open scoped Topology
+open scoped NNReal Topology
 
 namespace CoreLean
 
@@ -67,11 +67,13 @@ theorem ZeroCouplingSetting.forallWLConstructionsBelow_hasTrivialTermBounds_of_s
     (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
-    (J : DensityConstructionConstants → Prop) (hs : NewLoopFor C P eMc O Hc Λstar J) :
-    P.ForallWLConstructionsBelow T C eMc O Hc (fun w ↦ ∀ K, J K → w.HasDensities K)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
+    (hs : NewLoopFor C P eMc O Hc Λstar J I) :
+    P.ForallWLConstructionsBelow T C eMc O Hc
+      (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p)
       (·.HasTrivialTermBounds Λstar) := by
   obtain ⟨γs, hγs⟩ :=
-    forallWLConstructionsBelow_isDressedAtStopping_of_step P T C hC eMc O Hc hΛ hL J hs
+    forallWLConstructionsBelow_isDressedAtStopping_of_step P T C hC eMc O Hc hΛ hL J I hs
   refine ⟨γs, hγs.mono fun γ h w hw hwγ hd ↦ ?_⟩
   obtain ⟨c, hmono, hc⟩ := h w hw hwγ hd
   refine hc.hasTrivialTermBounds ?_ (zero_lt_two.trans_le hΛ) hmono
@@ -95,21 +97,24 @@ theorem ZeroCouplingSetting.forallWLConstructionsBelow_hasTrivialTermBounds {G :
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     P.ForallWLConstructionsBelow T C eMc O Hc (fun _ ↦ True) (·.HasTrivialTermBounds Λstar) :=
-  (forallWLConstructionsBelow_hasTrivialTermBounds_of_step P T C hC eMc O Hc hΛ hL _
+  (forallWLConstructionsBelow_hasTrivialTermBounds_of_step P T C hC eMc O Hc hΛ hL _ _
     (newLoopFor_of_unrestricted C hC P eMc O Hc Λstar hΛ hL)).mono_left
-      fun _ _ _ hf ↦ hf.elim
+      fun _ _ ↦ ⟨fun _ hf ↦ hf.elim, fun _ hf ↦ hf.elim⟩
 
 /-- **[WL] `lem:term-bound` on the term `ℓ₀`, with the quantities of `eq:nonvanishing-quantities`
 and the bound of the leading words, for every construction with the densities of the Core.** For a
-simple group, every `Λ_* ≥ 2` and every `L ≥ L₀(Λ_*)` there is a threshold of the constants such
-that every construction of [WL] at constants with the conditions of [WL] beyond it, a small bound
-`γ_♯`, a small `γ` and the densities of the Core has the bounds on `ℓ₀` at the stopping step
+simple group, every `Λ_* ≥ 2`, every `L ≥ L₀(Λ_*)` and every large `K_m` there is a threshold of the
+constants such that, for every `a_⋆ > 0`, every construction of [WL] at constants with the
+conditions of [WL] beyond it, a small bound `γ_♯`, a small `γ`, the densities of the Core and the
+numbers `K_m`, `a_⋆` of its run data (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`, assumed
+here) has the bounds on `ℓ₀` at the stopping step
 (`ZeroCouplingSetting.WLConstruction.HasTrivialTermBounds`): `|E_const| ≤ B_E(𝒞)`, the sum over the
 nonempty families at most `e^{I} - 1`, and, for loops of small diameter with `h_y(ḡ) P_q(Cᵢ)² ≤
 m_G`, the leading words within `∑ᵢ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²` of one.
 
 The number `I` is `I_*(𝒞) + 2 B_E(𝒞)` where [WL] has `I_*(𝒞)`, because several terms of the density
-can carry the label of `ℓ₀`, each with a constant of its own (`HasTrivialTermBounds`).
+can carry the label of `ℓ₀`, each with a constant of its own (`HasTrivialTermBounds`).  The order of
+the constants is that of `ForallFixedNumbersBeyond`.
 
 Use `exists_isFullyDressedLoop_newLoop_beyond` with the construction's densities to obtain
 dressed loops at stopping (`cor:dressed-every-step`). -/
@@ -117,22 +122,25 @@ theorem eventually_hasTrivialTermBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ)
     [NeZero L] (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
+      P.ForallWLConstructionsBelow T C eMc O Hc
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
         (·.HasTrivialTermBounds Λstar) := by
   have := hsimple.neZero
   refine (exists_isFullyDressedLoop_newLoop_beyond (G := G) Λstar hΛ hL).mono
-    fun P T C e O H K _ ⟨hC, hs⟩ ↦ ?_
+    fun P T C e O H K p _ ⟨hC, hs⟩ ↦ ?_
   exact (P.forallWLConstructionsBelow_hasTrivialTermBounds_of_step
-    T C hC e O H hΛ hL _ hs).mono_left
-    fun w hw B hB ↦ hB.symm ▸ hw
+    T C hC e O H hΛ hL _ _ hs).mono_left
+    fun _ hw ↦ ⟨fun _ hB ↦ hB.symm ▸ hw.1, fun _ hp ↦ hp.symm ▸ hw.2⟩
 
 /-- **[WL] `lem:term-bound` on the terms with large fields, for every construction with the
 densities of the Core** (`eq:term-bound` for `ℓ ≠ ℓ₀`, with the weights of `eq:attached-weight`).
-For a simple group, every `Λ_* ≥ 2` and every `L ≥ L₀(Λ_*)` there is a threshold of the
-constants such that for all constants with the conditions of [WL] beyond it there is a constant `C_w
-≥ 1` such that every construction of [WL] with these constants, a small bound `γ_♯`, a small `γ` and
-the densities of the Core has `|Ŵ_ℓ| ≤ e^{B_E(𝒞) + I_*(𝒞)} ∏_{X ∈ Z(ℓ)} e^{C_w P(X)}` on the support
+For a simple group, every `Λ_* ≥ 2`, every `L ≥ L₀(Λ_*)` and every large `K_m` there is a threshold
+of the constants such that for all constants with the conditions of [WL] beyond it and every
+`a_⋆ > 0` there is a constant `C_w ≥ 1` such that every construction of [WL] with these constants, a
+small bound `γ_♯`, a small `γ`, the densities of the Core and the numbers `K_m`, `a_⋆` of its run
+data (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`, assumed here) has
+`|Ŵ_ℓ| ≤ e^{B_E(𝒞) + I_*(𝒞)} ∏_{X ∈ Z(ℓ)} e^{C_w P(X)}` on the support
 of every term `ℓ ≠ ℓ₀` at the stopping step
 (`ZeroCouplingSetting.WLConstruction.HasLargeFieldTermBounds`).
 
@@ -150,20 +158,23 @@ of the latter bounds over the traversals of the stopping step
 (`ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le`, proved).
 
 As on the trivial term, apply the step at the density constants of the construction,
-using its block threshold at the chosen word rate. -/
+using its block threshold at the chosen word rate.  The order of the constants is that of
+`ForallFixedNumbersBeyond`. -/
 theorem exists_eventually_hasLargeFieldTermBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ)
     [NeZero L] (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∃ Cw : ℝ, 1 ≤ Cw ∧
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
+      ∃ Cw : ℝ, 1 ≤ Cw ∧ P.ForallWLConstructionsBelow T C eMc O Hc
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
         (·.HasLargeFieldTermBounds Λstar Cw) := by
   have := hsimple.neZero
   refine (exists_isFullyDressedLoop_newLoop_beyond (G := G) Λstar hΛ hL).mono
-    fun P T C e O H K _ ⟨hC, hs⟩ ↦ ?_
+    fun P T C e O H K p _ ⟨hC, hs⟩ ↦ ?_
   exact (P.exists_forallWLConstructionsBelow_hasLargeFieldTermBounds_of_step
-    T C hC e O H hΛ hL _ hs).imp
-    fun _ h ↦ ⟨h.1, h.2.mono_left fun w hw B hB ↦ hB.symm ▸ hw⟩
+    T C hC e O H hΛ hL _ _ hs).imp
+    fun _ h ↦ ⟨h.1, h.2.mono_left fun _ hw ↦
+      ⟨fun _ hB ↦ hB.symm ▸ hw.1, fun _ hp ↦ hp.symm ▸ hw.2⟩⟩
 
 end WilsonLoop
 

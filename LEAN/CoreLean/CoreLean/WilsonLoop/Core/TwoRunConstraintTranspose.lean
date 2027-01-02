@@ -228,9 +228,9 @@ theorem _root_.CoreLean.WilsonLoop.retainedLieProjection_eq_zero {S : SeqDom}
   exact GaugeGroup.mem_traceComplement.1 (hX μ x) _ (GaugeGroup.conjTranspose_mem_lieC hZ)
 
 variable (hG ν) in
-/-- **The lift of a form at one bond near `Z(σ)`** (Supplement `lem:form-lift`), for small `α`: for
-`Z ∈ 𝔤ᶜ` the lift `𝓛δ` has values in `𝔤ᶜ`, `Q₁𝓛δ = δ`, and the sum of its norms is at most
-`C ‖Z‖`; for `Z` in the complement of `𝔤ᶜ` it has values there. -/
+/-- **The lift of a form at one bond near `Z^B(σ)`** (Supplement `lem:form-lift`), for small `α`:
+for `Z ∈ 𝔤ᶜ` the lift `𝓛δ` has values in `𝔤ᶜ`, `Q₁𝓛δ = δ`, and the sum of its norms is at most
+`C ‖Z‖`. For `Z` in the complement of `𝔤ᶜ` it has values there. -/
 theorem exists_firstFormLift_single1_near :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
@@ -264,13 +264,8 @@ theorem exists_firstFormLift_single1_near :
   have hP {c : ℝ} (hc : T.α ≤ c) : BlockHolonomies.PlaqBoundHS T.quadB.U
       {s | dinf s (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) ≤ 9 * (2 * hS T.A + 1)} c := by
     refine T.curvature.mono (fun z hz ↦ ?_) ((mul_le_of_le_one_right T.α_nonneg hω).trans hc)
-    refine hs.fine_mem_of_dist_zB hp ((dist_triangle _ (T.A.ef (y.cast
-      (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) _).trans ?_)
-    have h₁ : (dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) : ℝ) ≤ 9 * T.A.L := by
-      rw [L_eq T.A]; exact_mod_cast hz
-    have h₂ := (T.shift.dist_fine_ef_ef_cast z y).trans_le
-      (mul_le_mul_of_nonneg_right h₁ (a0_pos T.shift.fine).le)
-    linarith [T.thirteen_mul_a0_le_spacing, T.shift.a0_eq_mul_a0_fine, a0_pos T.A, T.spacing_pos]
+    exact hs.fine_mem_of_dinf_up_le hp (j := 9) (y := y) hz
+      (by norm_num; linarith only [hxp, T.thirteen_mul_a0_le_spacing, T.spacing_pos])
   have hn : 4 * hS T.A + 4 ≤ nn (hS T.A) T.A.mT (T.A.k + 1) 0 :=
     RetainedSmallField.level_size_all T.shift.fine (by
       have := T.shift.fine.mM_le; have := T.termsB.three_le; omega) 0
@@ -293,17 +288,9 @@ theorem firstFormLift_single1_eq_zero_of_far {i : Fin 4} {x : Site (SequenceAver
   obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
   refine firstFormLift_single1_apply_eq_zero _ _ _ _ _ ?_
   by_contra! hle
-  have h₁ : (dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) : ℝ) ≤ 5 * T.A.L := by
-    rw [L_eq T.A]; exact_mod_cast hle.trans (by omega)
-  have h₂ := (T.shift.dist_fine_ef_ef_cast z y).trans_le
-    (mul_le_mul_of_nonneg_right h₁ (a0_pos T.shift.fine).le)
-  have h₃ := T.isFullB.dist_le_of_mem_layerAverageSupport b.val hb
-  rw [T.sp_fine_eq_spacing] at h₃
-  have h₄ := hx _ b.property
-  rw [dist_comm] at h₂
-  have h₅ := dist_triangle (T.A.ef (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)))
-    (T.shift.fine.ef z) b.val.1.2.1
-  linarith [T.thirteen_mul_a0_le_spacing, T.shift.a0_eq_mul_a0_fine, a0_pos T.A, T.spacing_pos]
+  have hd := T.isFullB.dist_le_of_mem_layerAverageSupport b.val hb
+  rw [T.sp_fine_eq_spacing] at hd
+  exact (hx _ b.property).not_ge (T.dist_ef_le_of_dist_fine_ef_le hle hd)
 
 /-- The averages of run A at the rows of `Z^A(σ)` do not read a form at a bond which is farther than
 `3a_n` from `Z^B(σ)` (Core `prop:relative-average-order`(ii)). -/
@@ -357,7 +344,7 @@ theorem exists_sum_norm_sub_single1_le :
   have haB := a0_pos T.shift.fine
   by_cases hx : ∃ p ∈ T.zB Yc σ, dist (T.A.ef x) p ≤ 3 * T.spacing
   swap
-  · -- Far from `Z(σ)` both maps vanish.
+  · -- Far from `Z^B(σ)` both maps vanish.
     push Not at hx
     have h₁ := hB₀ _ fun μ z hz ↦ firstFormLift_single1_eq_zero_of_far hx (i := i) Z hz
     have h₂ : FA (single1 i x Z) = 0 := hA₀ _ fun μ z hz ↦ single1_eq_zero_of_far hs hx Z hz
@@ -365,7 +352,7 @@ theorem exists_sum_norm_sub_single1_le :
     rw [h₁, h₂, h₃, sub_zero]
     simp only [Pi.zero_apply, norm_zero, sum_const_zero, mul_zero]
     positivity
-  -- Near `Z(σ)` the lift commutes with the projection to `𝔤ᶜ`.
+  -- Near `Z^B(σ)` the lift commutes with the projection to `𝔤ᶜ`.
   let Z₀ := piProj hG Z
   have hZ₀ : Z₀ ∈ G.lieC := proj_mem hG Z
   have hsub : Z - Z₀ ∈ GaugeGroup.traceComplement hG := GaugeGroup.mem_traceComplement.2

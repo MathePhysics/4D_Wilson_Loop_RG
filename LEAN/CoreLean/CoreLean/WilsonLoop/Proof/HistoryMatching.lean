@@ -58,14 +58,12 @@ theorem historyKeyOf_counts (t : ρ.Index) {X : Finset (C.pi n hn).Idx}
 ([WL] `eq:history-quantities`). Off those components both counts are zero. -/
 theorem historyKeys_ext {a b : ρ.historyKeys hn R} (hl : a.1.label.1 = b.1.label.1)
     (hc : ∀ X ∈ a.1.label.1.largeComponents, a.1.counts X = b.1.counts X) : a = b := by
-  have hz (k : ρ.historyKeys hn R) (X) (hX : X ∉ k.1.label.1.largeComponents) :
-      k.1.counts X = ⟨0, 0⟩ := by
-    rcases k with ⟨k, rfl | ⟨i, rfl⟩⟩ <;> exact ite_eq_right hX
   refine Subtype.ext (HistoryKey.ext (Subtype.ext hl) ?_)
   funext X
   by_cases hX : X ∈ a.1.label.1.largeComponents
   · exact hc X hX
-  · exact (hz a X hX).trans (hz b X (hl ▸ hX)).symm
+  · exact (ρ.counts_eq_zero_of_notMem hn R a hX).trans
+      (ρ.counts_eq_zero_of_notMem hn R b (hl ▸ hX)).symm
 
 /-- Agreement of keys for [WL] `lem:matched-decomposition`. At a shared scale the
 lift of each component has the same birth (one order higher) and the same volume
@@ -118,8 +116,8 @@ theorem trivialHistoryKey :
     (ρ.trivialHistoryKey hn R).1.AgreeShifted (ρ'.trivialHistoryKey hn' R').1 := by
   refine ⟨Label.agreeShifted_top, Label.top_Z (Nat.succ_pos n), ?_⟩
   intro X hX
-  change X ∈ (Label.top C n hn).largeComponents at hX
-  rw [Label.largeComponents_top] at hX
+  rw [Density.trivialHistoryKey_label, Density.trivialTerm, DensityExpansion.coe_trivialTerm,
+    Label.largeComponents_top] at hX
   exact absurd hX (Finset.notMem_empty _)
 
 end HistoryKey.AgreeShifted
@@ -235,7 +233,8 @@ local notation "πB" => historyCoarsening S' 𝔇' β' x' W' hW' r hr κ' hf' hb
 
 /-- At any shared order, the matching of [WL] `lem:matched-decomposition` on history keys
 lies over the given label matching and covers every nontrivial young key of run B
-at depth `m < n` ([WL] `eq:young-old`). Allow an equal order `r` for run B. -/
+at depth `m < n` ([WL] `eq:young-old`). The propositional equality `e : r = n + 1`
+transports the stopping terms and histories of run B from order `r` to order `n + 1`. -/
 theorem IsShift.exists_historyMatching (h : S.IsShift S') (e : r = n + 1)
     (hR : S.IsRunData 𝔇) (hR' : S'.IsRunData 𝔇')
     (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)

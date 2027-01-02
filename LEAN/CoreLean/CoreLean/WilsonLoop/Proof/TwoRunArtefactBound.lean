@@ -159,9 +159,8 @@ theorem exists_norm_phiBox_averagedField_sub_le (hGc : IsClosed G.mats) :
           DirectAction.phiBox w T.quadB.U (a0 T.shift.fine) (T.fieldB Yc σ s 𝔟)‖ ≤
           C * (K + 20) * r ^ 4 * T.ε := by
   have := RetainedUnit.compactSpace_carrier G hGc
-  have hβ₁ : ν.β₀ < 1 := by have := ν.β_lt_one; unfold TwoRunNumbers.β₀; linarith
   obtain ⟨c₁, C₁, hc₁, hC₁, Hinc⟩ := exists_abs_artefact_increment_le G hG
-    (max 1 ((ν.L - 1) / 2)) (le_max_left _ _) (ν.β_pos.trans ν.β_lt_β₀) hβ₁
+    (max 1 ((ν.L - 1) / 2)) (le_max_left _ _) ν.β₀_pos ν.β₀_lt_one
   obtain ⟨c₂, hc₂, C₂, hC₂, Hav⟩ := exists_sample_averagedField_le hG ν hGc
   -- all the tests of the increment lemma hold with the number `D (α + ‖𝓗^B‖)`
   set D : ℝ := 1 + 6 * (ν.L : ℝ) ^ 2 + C₂ with hD

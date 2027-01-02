@@ -146,6 +146,18 @@ theorem card_cubeZeta_support_le (S : SeqDom) (m n : ℕ) {q : ℕ} (k : Fin 4 �
 
 end StepCubes
 
+open Lattices SequenceAverages MultiscaleAverages in
+/-- In Supplement `def:two-run-step`, a box of radius `jL` fine steps about a site of run A
+has radius at most `j a₀` in the torus. This holds for any local shift. -/
+theorem Lattices.SeqDom.IsLocalShift.dist_fine_ef_le_of_dinf_up_le
+    {A : SeqDom} (sh : A.IsLocalShift) {j : ℕ} {y : Site (nn (hS A) A.mT (A.k + 1) 1)}
+    {z : Site (SequenceAverages.N0 sh.fine)}
+    (hz : Blocks.dinf z (up (hS A) A.mT (A.k + 1) 0 y) ≤ j * (2 * hS A + 1)) :
+    dist (sh.fine.ef z) (A.ef (y.cast (nn_succ_succ (hS A) A.mT A.k 0))) ≤ j * a0 A := by
+  rw [sh.dist_fine_ef_ef_cast, sh.a0_eq_mul_a0_fine, ← mul_assoc]
+  rw [← L_eq A] at hz
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast hz) (a0_pos sh.fine).le
+
 namespace WilsonLoop.TwoRunStep
 
 open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages WalkBridge WalkLocal
@@ -224,7 +236,6 @@ theorem exists_quadA_mem_carrier_and_plaq_sub_one_le (hGc : IsClosed G.mats) :
   obtain ⟨y, rfl⟩ : ∃ y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1),
       y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) = x :=
     (Site.castEquiv (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)).surjective x
-  have hL : T.A.L = 2 * hS T.A + 1 := L_eq T.A
   set D := T.α * (a0 T.A / T.spacing) ^ 2 with hD
   have hDc : D ≤ c := by
     have h : a0 T.A / T.spacing ≤ 1 := (div_le_one T.spacing_pos).2 T.a0_le_spacing
@@ -236,13 +247,8 @@ theorem exists_quadA_mem_carrier_and_plaq_sub_one_le (hGc : IsClosed G.mats) :
       (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) ≤ 2 * (2 * hS T.A + 1)) :
       PlaqBoundHS T.quadB.U R (D / (T.A.L : ℝ) ^ 2) := by
     refine T.curvature.mono (fun z hz ↦ hx z ?_) (le_of_eq ?_)
-    · have h : (Blocks.dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) : ℝ) ≤ 2 * T.A.L := by
-        rw [hL]
-        exact_mod_cast hR z hz
-      refine (T.shift.dist_fine_ef_ef_cast z y).trans_le ?_
-      rw [T.shift.a0_eq_mul_a0_fine]
-      nlinarith [a0_pos T.shift.fine, mul_le_mul_of_nonneg_right h (a0_pos T.shift.fine).le,
-        mul_nonneg (Nat.cast_nonneg (α := ℝ) T.A.L) (a0_pos T.shift.fine).le]
+    · exact (T.shift.dist_fine_ef_le_of_dinf_up_le (hR z hz)).trans
+        (by norm_num; linarith only [a0_pos T.A])
     · have hL₀ : (T.A.L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 T.A.Lpos.ne'
       rw [hD, T.shift.a0_eq_mul_a0_fine, spacing]
       field_simp

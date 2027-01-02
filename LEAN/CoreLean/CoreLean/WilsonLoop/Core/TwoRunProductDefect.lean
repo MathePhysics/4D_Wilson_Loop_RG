@@ -179,9 +179,7 @@ private theorem mul_a0_fine : ((2 * hS T.A + 1 : ℕ) : ℝ) * a0 T.shift.fine =
 private theorem dist_fine_ef_le {y} {z : Site (SequenceAverages.N0 T.shift.fine)}
     (hz : dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) ≤ 8 * (2 * hS T.A + 1)) :
     dist (T.shift.fine.ef z) (T.A.ef (T.toRunA y)) ≤ 8 * a0 T.A := by
-  refine (T.shift.dist_fine_ef_ef_cast z y).trans_le ?_
-  rw [← mul_a0_fine, ← mul_assoc]
-  exact mul_le_mul_of_nonneg_right (by exact_mod_cast hz) (a0_pos T.shift.fine).le
+  simpa using T.shift.dist_fine_ef_le_of_dinf_up_le hz
 
 /-- The transposed lift at a site near `x₀` reads the ball of the flat gauge. -/
 private theorem dist_fine_ef_le_three {y} (hy : y ∈ coarseBall T x₀)

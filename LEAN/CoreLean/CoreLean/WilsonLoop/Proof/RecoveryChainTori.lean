@@ -16,12 +16,12 @@ conditional words of the run.
 * `ParameterConstants.TubeSetting.exists_isStepSetting_of_isLevel` constructs an admitting
   setting for each step up to the stopping step of that level.
 * `ParameterConstants.TubeSetting.isChainLoopAt_cellNum` puts loops of that period on the
-  chain for any RG construction with the same stopping index at the level.
+  chain for any RG construction with the same stopping index, even outside the levels.
 
 ## Implementation notes
 
-The exponent `S.mT + S.k` of the fine lattice stays fixed when the order changes. The grid
-bound uses the stopping data of the given tube, whose window constants can vary.
+At a level the exponent `S.mT + S.k` of the fine lattice stays fixed when the order changes.
+The grid bound uses the stopping data of the given tube, whose window constants can vary.
 
 ## References
 
@@ -55,67 +55,62 @@ theorem IsStepSetting.isLevel_iff
 
 namespace TubeSetting
 
-/-- The cube bound of [WL] `lem:stopping-index` for an arbitrary tube. At each order `i`
-through the stopping step, `L³ M R_i` is at most the length of a level bond in units of
-order `i`, expressed in exponents of `L`. -/
-theorem add_cubeExp_add_le {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting) {q i : ℕ}
-    (hi : i + (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q ≤ S.K) :
-    PC.m + (PC.stoppingDataOf S.tube).cubeExp S.tube.gbar (S.K - i) + 3 + q ≤ S.K - i := by
-  set D := PC.stoppingDataOf S.tube
-  set b := D.stoppingIndex S.tube.gbar q
-  have hg := S.tube.gbar_pos
-  have hg₁ := S.gbar_lt_one
-  have hb := StoppingData.add_qbar_stoppingIndex_le (D := D) hg hg₁.le q
-  change q + (3 + PC.m + D.cubeExp S.tube.gbar (b + 1)) ≤ b at hb
-  have hmono := StoppingData.cubeExp_mono (D := D) hg hg₁.le (Nat.le_add_right b 1)
-  have h := StoppingData.cubeExp_add_le (D := D) hg hg₁ S.step_le b (S.K - i - b)
-  rw [Nat.add_sub_of_le (show b ≤ S.K - i by omega)] at h
-  omega
-
-/-- Each step `j + 1` through the stopping step of a level has a setting on the same torus
-which admits that step ([WL] `lem:infinite-volume`). Its period at order `j` is the refined
-period of the level lattice ([WL] `lem:stopping-index`). -/
-theorem exists_isStepSetting_of_isLevel
-    {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting) {q j : ℕ} (hq : S.IsLevel q)
+/-- The step setting for the period read at order `K - q` ([WL] `eq:recover-step`).
+Outside the levels of `def:loop-ensemble`, the period truncates to two sites and the fine
+lattice exponent is raised to `K - q` if necessary. -/
+private theorem exists_isStepSetting_cellNum
+    {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting) {q j : ℕ}
     (hj : j + 1 + (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q ≤ S.K) :
     ∃ T : PC.TubeSetting, IsStepSetting S.tube S.K j
-      (L ^ (S.K - q - j) * S.cubeSystem.cellNum (S.K - q)) T ∧ T.IsLevel q ∧ T.Admits := by
-  have hstop := StoppingData.level_le_stoppingIndex (D := PC.stoppingDataOf S.tube)
-    S.tube.gbar_pos S.gbar_lt_one.le q
-  have hjq : j + 1 ≤ S.K - q := by omega
-  have hlevel := S.isLevel_iff.mp hq
+      (L ^ (S.K - q - j) * S.cubeSystem.cellNum (S.K - q)) T ∧
+      T.mT + T.k = max (S.K - q) (S.mT + S.k) := by
+  have hsize := S.add_cubeExp_add_le (q := q) (i := j + 1) hj
+  let a := max (S.K - q) (S.mT + S.k)
   let T : PC.TubeSetting := {
     tube := S.tube
     K := S.K
     k := j + 1
-    mT := S.mT + S.k - (j + 1)
+    mT := a - (j + 1)
     le_cutoff := by omega
     one_le_mT := by omega
     fits i hi := by
       have := S.add_cubeExp_add_le (q := q) (i := i) (by omega)
       omega }
-  have hT : T.mT + T.k = S.mT + S.k := Nat.sub_add_cancel (hjq.trans hq.le)
-  have hTq : T.IsLevel q := by
-    rw [T.isLevel_iff, hT]
-    exact hlevel
-  refine ⟨T, ⟨rfl, rfl, rfl, ?_⟩, hTq, T.admits_of_add_stoppingIndex_le hj hTq⟩
+  have hT : T.mT + T.k = a := Nat.sub_add_cancel (by omega : j + 1 ≤ a)
+  refine ⟨T, ⟨rfl, rfl, rfl, ?_⟩, hT⟩
   change 2 * L ^ (T.mT + T.k - j) =
     L ^ (S.K - q - j) * (2 * L ^ (S.mT + S.k - (S.K - q)))
   rw [hT, mul_left_comm, ← pow_add,
-    show S.K - q - j + (S.mT + S.k - (S.K - q)) = S.mT + S.k - j by omega]
+    show S.K - q - j + (S.mT + S.k - (S.K - q)) = a - j by omega]
 
-/-- The level lattice lies on the chain at every step used in [WL] `eq:recover-step`.
-For the RG construction only agreement with the tube's stopping index at `q` is needed
-([WL] `def:stopping-index`). -/
+/-- Each step `j + 1` through the stopping step of a level has a setting on the same torus
+for which `q` is still a level and which admits that step ([WL] `lem:infinite-volume`). Its period
+at order `j` is the refined period of the level lattice ([WL] `lem:stopping-index`). -/
+theorem exists_isStepSetting_of_isLevel
+    {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting) {q j : ℕ} (hq : S.IsLevel q)
+    (hj : j + 1 + (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q ≤ S.K) :
+    ∃ T : PC.TubeSetting, IsStepSetting S.tube S.K j
+      (L ^ (S.K - q - j) * S.cubeSystem.cellNum (S.K - q)) T ∧ T.IsLevel q ∧ T.Admits := by
+  obtain ⟨T, hT, ha⟩ := S.exists_isStepSetting_cellNum hj
+  have hTq : T.IsLevel q := by
+    rw [T.isLevel_iff, ha, hT.2.1]
+    exact lt_of_lt_of_le (S.isLevel_iff.mp hq) (le_max_right _ _)
+  have hk : T.k + (PC.stoppingDataOf T.tube).stoppingIndex T.tube.gbar q ≤ T.K := by
+    rwa [hT.1, hT.2.1, hT.2.2.1]
+  exact ⟨T, hT, hTq, T.admits_of_add_stoppingIndex_le hk hTq⟩
+
+/-- The lattice at order `K - q` lies on the chain at every step of [WL] `eq:recover-step`
+when the stopping indices agree at `q` (`def:stopping-index`). This also holds for the
+two-site period outside the levels of `def:loop-ensemble`, where admission is not asserted. -/
 theorem isChainLoopAt_cellNum
-    {N L : ℕ} {G : GaugeGroup N} [NeZero L] {PC : ParameterConstants L}
-    (S : PC.TubeSetting) (rg : RGConstruction G L) {q : ℕ} (hq : S.IsLevel q)
+    {N L : ℕ} {G : GaugeGroup N} {PC : ParameterConstants L}
+    (S : PC.TubeSetting) (rg : RGConstruction G L) {q : ℕ}
     (he : rg.stoppingIndex S.tube.gbar q =
       (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q) :
     rg.IsChainLoopAt S.tube S.K q (S.cubeSystem.cellNum (S.K - q)) := by
   intro j hj
   rw [he] at hj
-  obtain ⟨T, hT, _⟩ := S.exists_isStepSetting_of_isLevel hq (j := j) (by omega)
+  obtain ⟨T, hT, _⟩ := S.exists_isStepSetting_cellNum (q := q) (j := j) (by omega)
   exact ⟨T, hT⟩
 
 end TubeSetting

@@ -42,9 +42,9 @@ expansion with the external polymer `Δ` (`HardCoreGas.tsum_occurrence_le`) and
 * `DressedLoopForm.IsDressed.tsum_incompatible_productionWeight_le`: the groups made at the step
   `k` which are incompatible with one of them, `W`, have production weights summing to at most
   `81 #X_W · 2 C_{S'} ρ_k`.
-* `DressedLoopForm.HasProductionBounds.kp_referenceGas`: the Kotecký–Preiss estimate on the
+* `DressedLoopForm.HasRootBoundInputs.kp_referenceGas`: the Kotecký–Preiss estimate on the
   term without large fields, under the smallness hypothesis of `prop:rooted-sums`(iii).
-* `DressedLoopForm.HasProductionBounds.summable_subtracted_mul_exp`: convergence of the
+* `DressedLoopForm.HasRootBoundInputs.summable_subtracted_mul_exp`: convergence of the
   weighted activity sum needed for the expansion.
 * `CoreLean.WilsonLoop.TermGroup.four_mul_clusterCubeSize_add_le`: `eq:member-share` for a
   multiset of groups.
@@ -263,10 +263,9 @@ theorem ofReal_subtracted_mul_exp_eq {Λ : ℝ} (c : DressedLoopConstants Λ)
     ← ENNReal.ofReal_mul (by positivity), ← mul_assoc, ← Real.exp_add, mul_comm]
   ring_nf
 
-namespace HasProductionBounds
+namespace HasRootBoundInputs
 
-variable {F} {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ}
-  {hG : G.LieInput}
+variable {F} {c : DressedLoopConstants Λ} {b : DressedLoopBounds}
 
 /-- **The groups made at the step which are incompatible with one of them** ([WL]
 `prop:rooted-sums`(iii), its proof; `lem:root-bound`): on the term without large-field regions, for
@@ -275,7 +274,7 @@ a group `W` made at the step `k`, the groups made at the step `k` and incompatib
 is made at one of the at most `81 #X_W` cubes of `π_k` which belong to `X_W` or touch it
 (`def:dressed-loop`(vii): the domains of incompatible groups meet), and `eq:production-clause`
 holds at each of these cubes. -/
-theorem tsum_incompatible_productionWeight_le (h : F.HasProductionBounds c b a hG)
+theorem tsum_incompatible_productionWeight_le (h : F.HasRootBoundInputs c b)
     (hZ : t.label.NoLargeFields) {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.madeGroups) :
     ∑' W', {W' | W' ∈ F.madeGroups ∧ F.Incompatible W' W}.indicator (F.productionWeight c) W' ≤
       81 * #W.2.domain * ENNReal.ofReal b.productionBound := by
@@ -300,7 +299,7 @@ theorem tsum_incompatible_productionWeight_le (h : F.HasProductionBounds c b a h
 `|c_W| e^{a(W) + d(W)} ≤ e^{1/60} e^{θ(W) + ν σ(W) + ν_e ext(W)} S_W ℓ_W`, as `|c_W| ≤ S_W`,
 `θ(W) ≥ 0` and `(3/64) ν ≤ ν` ([WL] `prop:rooted-sums`(iii), its proof). -/
 theorem ofReal_subtracted_mul_exp_le
-    (h : F.HasProductionBounds c b a hG) {W : TermGroup C γ t.label.ord_le}
+    (h : F.HasRootBoundInputs c b) {W : TermGroup C γ t.label.ord_le}
     (hW : W ∈ F.groups) :
     ENNReal.ofReal (‖F.subtracted W‖ *
         Real.exp (c.ν / 64 * W.2.size + (1 / 60 + c.ν / 32 * W.2.size))) ≤
@@ -324,7 +323,7 @@ and `d(W) = 1/60 + (ν/32) σ(W)`.  Each of them is made at the traversal of the
 of its intervals, of which there are finitely many, and `eq:production-clause` holds at each
 traversal (`ofReal_subtracted_mul_exp_le`). -/
 theorem summable_subtracted_mul_exp [Finite κ]
-    (h : F.HasProductionBounds c b a hG) (hZ : t.label.NoLargeFields) :
+    (h : F.HasRootBoundInputs c b) (hZ : t.label.NoLargeFields) :
     Summable fun W : F.madeGroups ↦ ‖F.subtracted W‖ *
       Real.exp (c.ν / 64 * W.1.2.size + (1 / 60 + c.ν / 32 * W.1.2.size)) := by
   let := Fintype.ofFinite κ
@@ -347,14 +346,14 @@ theorem summable_subtracted_mul_exp [Finite κ]
   exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
     (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (h.tsum_productionWeight_le hZ (.inl (T p))))
 
-/-- **The condition of Kotecký and Preiss for the reference gas** ([WL] `prop:rooted-sums`(iii),
-its proof): on the term without large-field regions, if `10368 u_⋆ e^{1/60} C_{S'} ρ_k ≤ ν`
+/-- **The condition of Kotecký and Preiss for the reference gas** ([WL] `lem:root-bound`,
+`prop:rooted-sums`(iii)): on a term without large fields, if `10368 u_⋆ e^{1/60} C_{S'} ρ_k ≤ ν`
 (`b.productionBound = 2 C_{S'} ρ_k`, `u_⋆ = unitConstant Λ`), the reference gas of the step `k`
 satisfies `Σ_{W' ≁ W} |c_{W'}| e^{a(W') + d(W')} ≤ a(W)` with `a(W) = (ν/64) σ(W)` and
 `d(W) = 1/60 + (ν/32) σ(W)`: by `tsum_incompatible_productionWeight_le` the left side is at most
 `81 #X_W e^{1/60} · 2 C_{S'} ρ_k ≤ 81 u_⋆ σ(W) e^{1/60} · 2 C_{S'} ρ_k ≤ (ν/64) σ(W)`, as
 `#X_W ≤ u_⋆ σ(W)` (`geomSize_le`). -/
-theorem kp_referenceGas (h : F.HasProductionBounds c b a hG) (hZ : t.label.NoLargeFields)
+theorem kp_referenceGas (h : F.HasRootBoundInputs c b) (hZ : t.label.NoLargeFields)
     (hρ : 5184 * unitConstant Λ * Real.exp (1 / 60) * b.productionBound ≤ c.ν) :
     F.referenceGas.KP (fun W ↦ ‖F.subtracted W‖ * Real.exp (1 / 60 + c.ν / 32 * W.1.2.size))
       fun W ↦ c.ν / 64 * W.1.2.size := by
@@ -414,14 +413,58 @@ are summable**, `Σ_Γ |φ_k(Γ)| < ∞` over the multisets of groups of the ter
 `10368 u_⋆ e^{1/60} C_{S'} ρ_k ≤ ν`: the reference gas satisfies the condition of Kotecký and Preiss
 (`kp_referenceGas`), and the weighted numbers subtracted at the production are summable
 (`summable_subtracted_mul_exp`).  On these terms the clause `summable_clusterNumber` of the class
-follows from the others (`DressedLoopForm.summable_norm_clusterNumber_of_kp`). -/
+follows from the root-bound inputs (`DressedLoopForm.summable_norm_clusterNumber_of_kp`). -/
 theorem summable_norm_clusterNumber_of_noLargeFields [Finite κ]
-    (h : F.HasProductionBounds c b a hG) (hZ : t.label.NoLargeFields)
+    (h : F.HasRootBoundInputs c b) (hZ : t.label.NoLargeFields)
     (hρ : 5184 * unitConstant Λ * Real.exp (1 / 60) * b.productionBound ≤ c.ν) :
     Summable fun Γ : Multiset (TermGroup C γ t.label.ord_le) ↦ ‖F.clusterNumber Γ‖ :=
   F.summable_norm_clusterNumber_of_kp
     (fun W ↦ by have := W.1.2.size_pos; have := c.ν_pos; positivity)
     (h.kp_referenceGas hZ hρ) (h.summable_subtracted_mul_exp hZ)
+
+end HasRootBoundInputs
+
+namespace HasProductionBounds
+
+variable {F} {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ}
+  {hG : G.LieInput}
+
+@[inherit_doc HasRootBoundInputs.tsum_incompatible_productionWeight_le]
+theorem tsum_incompatible_productionWeight_le (h : F.HasProductionBounds c b a hG)
+    (hZ : t.label.NoLargeFields) {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.madeGroups) :
+    ∑' W', {W' | W' ∈ F.madeGroups ∧ F.Incompatible W' W}.indicator (F.productionWeight c) W' ≤
+      81 * #W.2.domain * ENNReal.ofReal b.productionBound :=
+  h.toHasRootBoundInputs.tsum_incompatible_productionWeight_le hZ hW
+
+@[inherit_doc HasRootBoundInputs.ofReal_subtracted_mul_exp_le]
+theorem ofReal_subtracted_mul_exp_le
+    (h : F.HasProductionBounds c b a hG) {W : TermGroup C γ t.label.ord_le}
+    (hW : W ∈ F.groups) :
+    ENNReal.ofReal (‖F.subtracted W‖ *
+        Real.exp (c.ν / 64 * W.2.size + (1 / 60 + c.ν / 32 * W.2.size))) ≤
+      ENNReal.ofReal (Real.exp (1 / 60)) * F.productionWeight c W :=
+  h.toHasRootBoundInputs.ofReal_subtracted_mul_exp_le hW
+
+@[inherit_doc HasRootBoundInputs.summable_subtracted_mul_exp]
+theorem summable_subtracted_mul_exp [Finite κ]
+    (h : F.HasProductionBounds c b a hG) (hZ : t.label.NoLargeFields) :
+    Summable fun W : F.madeGroups ↦ ‖F.subtracted W‖ *
+      Real.exp (c.ν / 64 * W.1.2.size + (1 / 60 + c.ν / 32 * W.1.2.size)) :=
+  h.toHasRootBoundInputs.summable_subtracted_mul_exp hZ
+
+@[inherit_doc HasRootBoundInputs.kp_referenceGas]
+theorem kp_referenceGas (h : F.HasProductionBounds c b a hG) (hZ : t.label.NoLargeFields)
+    (hρ : 5184 * unitConstant Λ * Real.exp (1 / 60) * b.productionBound ≤ c.ν) :
+    F.referenceGas.KP (fun W ↦ ‖F.subtracted W‖ * Real.exp (1 / 60 + c.ν / 32 * W.1.2.size))
+      fun W ↦ c.ν / 64 * W.1.2.size :=
+  h.toHasRootBoundInputs.kp_referenceGas hZ hρ
+
+@[inherit_doc HasRootBoundInputs.summable_norm_clusterNumber_of_noLargeFields]
+theorem summable_norm_clusterNumber_of_noLargeFields [Finite κ]
+    (h : F.HasProductionBounds c b a hG) (hZ : t.label.NoLargeFields)
+    (hρ : 5184 * unitConstant Λ * Real.exp (1 / 60) * b.productionBound ≤ c.ν) :
+    Summable fun Γ : Multiset (TermGroup C γ t.label.ord_le) ↦ ‖F.clusterNumber Γ‖ :=
+  h.toHasRootBoundInputs.summable_norm_clusterNumber_of_noLargeFields hZ hρ
 
 end HasProductionBounds
 
@@ -435,7 +478,7 @@ theorem tsum_incompatible_productionWeight_le (h : F.IsDressed π c b a hG)
     (hZ : t.label.NoLargeFields) {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.madeGroups) :
     ∑' W', {W' | W' ∈ F.madeGroups ∧ F.Incompatible W' W}.indicator (F.productionWeight c) W' ≤
       81 * #W.2.domain * ENNReal.ofReal b.productionBound :=
-  h.toHasProductionBounds.tsum_incompatible_productionWeight_le hZ hW
+  h.toHasRootBoundInputs.tsum_incompatible_productionWeight_le hZ hW
 
 /-- The weighted subtraction estimate in a dressed loop ([WL] `prop:rooted-sums`(iii)). -/
 theorem ofReal_subtracted_mul_exp_le (h : F.IsDressed π c b a hG) {W : TermGroup C γ t.label.ord_le}
@@ -443,13 +486,13 @@ theorem ofReal_subtracted_mul_exp_le (h : F.IsDressed π c b a hG) {W : TermGrou
     ENNReal.ofReal (‖F.subtracted W‖ *
         Real.exp (c.ν / 64 * W.2.size + (1 / 60 + c.ν / 32 * W.2.size))) ≤
       ENNReal.ofReal (Real.exp (1 / 60)) * F.productionWeight c W :=
-  h.toHasProductionBounds.ofReal_subtracted_mul_exp_le hW
+  h.toHasRootBoundInputs.ofReal_subtracted_mul_exp_le hW
 
 /-- Summability of weighted subtractions in a dressed loop ([WL] `lem:root-bound`). -/
 theorem summable_subtracted_mul_exp (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeFields) :
     Summable fun W : F.madeGroups ↦ ‖F.subtracted W‖ *
       Real.exp (c.ν / 64 * W.1.2.size + (1 / 60 + c.ν / 32 * W.1.2.size)) :=
-  h.toHasProductionBounds.summable_subtracted_mul_exp hZ
+  h.toHasRootBoundInputs.summable_subtracted_mul_exp hZ
 
 /-- Kotecký–Preiss for a dressed loop under the smallness hypothesis
 of [WL] `prop:rooted-sums`(iii). -/
@@ -457,7 +500,7 @@ theorem kp_referenceGas (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeField
     (hρ : 5184 * unitConstant Λ * Real.exp (1 / 60) * b.productionBound ≤ c.ν) :
     F.referenceGas.KP (fun W ↦ ‖F.subtracted W‖ * Real.exp (1 / 60 + c.ν / 32 * W.1.2.size))
       fun W ↦ c.ν / 64 * W.1.2.size :=
-  h.toHasProductionBounds.kp_referenceGas hZ hρ
+  h.toHasRootBoundInputs.kp_referenceGas hZ hρ
 
 /-- Cluster summability in a dressed loop under the smallness hypothesis
 of [WL] `prop:rooted-sums`(iii), for `lem:root-bound`. -/
@@ -465,7 +508,7 @@ theorem summable_norm_clusterNumber_of_noLargeFields (h : F.IsDressed π c b a h
     (hZ : t.label.NoLargeFields)
     (hρ : 5184 * unitConstant Λ * Real.exp (1 / 60) * b.productionBound ≤ c.ν) :
     Summable fun Γ : Multiset (TermGroup C γ t.label.ord_le) ↦ ‖F.clusterNumber Γ‖ :=
-  h.toHasProductionBounds.summable_norm_clusterNumber_of_noLargeFields hZ hρ
+  h.toHasRootBoundInputs.summable_norm_clusterNumber_of_noLargeFields hZ hρ
 
 /-- **The clusters of the reference gas are small** ([WL] `prop:rooted-sums`(iii), its proof): on
 the term without large-field regions, if `5184 u_⋆ e^{1/60} · 2 C_{S'} ρ_k ≤ ν`, every nonempty

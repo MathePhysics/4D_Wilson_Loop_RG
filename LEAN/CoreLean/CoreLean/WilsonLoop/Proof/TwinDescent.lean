@@ -129,7 +129,7 @@ theorem young_region_descent (hn : n ≤ C.k) (t : (𝔇.run f₀ a n hn).Index)
     let ℓ := ((𝔇.fresh f hn (a n)).term i).label
     let H := 𝔇.runMarks f₀ a (n + 1) hn t
     let hLR := C.lt_L_mul_R_of_le_L 𝔇.hL (n + 1)
-    obtain ⟨hr, hg, hz⟩ := stepOptParent_label (σ := σ) i
+    have hr := relics_term_stepOpt (σ := σ) i
     have hcast (q) : H (HistorySlot.castSucc q) = M u q :=
       (𝔇.nextMarks_castSucc f M (a n) t q).trans (stepOptIndex_castSucc (σ := σ) i q)
     have hp := plainAt_stepOptIndex (𝔥 := M) (a := a n) StepMarks.historyMark_mem_plain σ i
@@ -147,8 +147,9 @@ theorem young_region_descent (hn : n ≤ C.k) (t : (𝔇.run f₀ a n hn).Index)
           exact (Label.relic_scale _ r (hr.subset h)).2
         obtain ⟨hn', hb, hs, hne⟩ := young_region_last
           (Density.markedOldComponents_subset i) hp t.2 hLR ho hE hrel hy hf
-        have hs₁ : ℓ.Z 1 ⊆ descentSites (M u) 1 := (hz 1 hn').subset.trans
-          (𝔇.label_Z_subset_descentSites_run f₀ a hk u hn')
+        have hs₁ : ℓ.Z 1 ⊆ descentSites (M u) 1 :=
+          (Z_term_stepOpt_of_le (σ := σ) i hn').subset.trans
+            (𝔇.label_Z_subset_descentSites_run f₀ a hk u hn')
         exact ⟨hn', hb, hs, hne.mono (inter_subset_inter_right hs₁)⟩
       have hj' := Nat.le_of_lt_succ hj
       have he : BirthRegion (M u) j E ∨ (j, E) ∈ ((𝔇.run f₀ a n hk).term u).label.relics := by
@@ -166,7 +167,7 @@ theorem young_region_descent (hn : n ≤ C.k) (t : (𝔇.run f₀ a n hn).Index)
       have hjpos : 1 ≤ j := by
         by_contra! hj0
         simp [Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hj0)] at hd
-      exact ⟨hjpos.trans hj', hb, hs.trans hg, hne⟩
+      exact ⟨hjpos.trans hj', hb, hs.trans (Z_subset_Z_term_stepOpt (σ := σ) i), hne⟩
     obtain ⟨hpos, hb, hs, z, hz⟩ := key
     have hdis := disjoint_firstRegion_of_survives t.2.2.choice hb hs hy hf
     have hlast := Label.rLabel_Z_self t.2.2.choice hLR

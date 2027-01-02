@@ -16,6 +16,7 @@ next step must already be born at `j`. Later actions take precedence.
 
 ## Main statements
 
+* `Label.operationIndex_castSucc` shows that the last operation preserves earlier marks.
 * `CubeSystem.lt_birthMap_iff` describes the sites still unborn at a given step.
 * `ParameterConstants.TubeSetting.birthMap_collar` gives the free collar for gluing that step.
 
@@ -130,6 +131,24 @@ theorem Label.isFirstClass_operationAnswers_iff {ℓ : Label C n}
     m.IsFirstClass (m.mark a (Label.operationAnswers p X)) ↔ X ∈ p.2.choice.first := by
   rw [OperationMarks.isFirstClass_mark_iff ha]
   exact decide_eq_true_iff
+
+namespace Label
+
+open CubeSystem
+
+/-- The operation at order `n + 1` preserves every earlier mark (Core
+`lem:operation-gluing`), including the history of a second-class component
+(Supplement `def:matched-terms`(iii)). -/
+@[simp]
+theorem operationIndex_castSucc {hk : n < C.k}
+    {A : Type} {a₀ : A} {P : OperationParams} {ℓ : Label C (n + 1)}
+    {S : Finset (Finset (C.pi (n + 1) ℓ.ord_le).Idx)} (m : Density.OperationMarks A a₀)
+    (marks : C.HistorySlot (n + 1) hk → A) (p : ℓ.Orientations S × ℓ.SmallOldChoice P S)
+    (q : C.HistorySlot n hk.le) :
+    ℓ.operationIndex m marks p (HistorySlot.castSucc q) = marks (HistorySlot.castSucc q) :=
+  Label.operationIndex_of_forall_not fun _ _ he ↦ absurd he (Nat.succ_lt_succ q.1.isLt).ne
+
+end Label
 
 namespace CubeSystem
 
@@ -450,21 +469,6 @@ private theorem free_operationIndex (hE : BirthRegion (ℓ.operationIndex .histo
     exact ⟨hu.isActive, fun _ hy h ↦ hu.mem_unionSites_of_near hx hy h⟩
 
 end Operation
-
-noncomputable section
-
-/-- The operation at order `n + 1` preserves every earlier mark (Core
-`lem:operation-gluing`), including the history of a second-class component
-(Supplement `def:matched-terms`(iii)). -/
-theorem _root_.CoreLean.WilsonLoop.Label.operationIndex_castSucc
-    {A : Type} {a₀ : A} {P : OperationParams} {ℓ : Label C (n + 1)}
-    {S : Finset (Finset (C.pi (n + 1) ℓ.ord_le).Idx)} (m : Density.OperationMarks A a₀)
-    (marks : C.HistorySlot (n + 1) hk → A) (p : ℓ.Orientations S × ℓ.SmallOldChoice P S)
-    (q : C.HistorySlot n hk.le) :
-    ℓ.operationIndex m marks p (HistorySlot.castSucc q) = marks (HistorySlot.castSucc q) :=
-  Label.operationIndex_of_forall_not fun _ _ he ↦ absurd he (Nat.succ_lt_succ q.1.isLt).ne
-
-end
 
 private theorem recordsBirths_succ {𝔥 : C.HistorySlot n hk.le → HistoryMark}
     {Z : Finset (Site C.size)} (h : RecordsBirths P 𝔥 Z)

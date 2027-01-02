@@ -87,10 +87,9 @@ theorem gradU_transport_le_normB (X : Form1 N (SequenceAverages.N0 T.shift.fine)
     T.spacing ^ 2 * ‖Ad (T.quadB.U.hol γ) (gradU (aC T.shift.fine) T.quadB.U X i y) -
       gradU (aC T.shift.fine) T.quadB.U X i x‖ ≤
       6 * (ν.L : ℝ) ^ 2 * T.normB X * (a0 T.shift.fine * Blocks.d1 x y / T.spacing) ^ ν.β₀ := by
-  have hβ := ν.β_pos.trans ν.β_lt_β₀
   rcases eq_or_ne x y with rfl | hne
   · obtain rfl : γ = [] := List.eq_nil_of_length_eq_zero (hγ.2.2.trans (d1_self x))
-    simp [d1_self, Ad_one, Real.zero_rpow hβ.ne']
+    simp [d1_self, Ad_one, Real.zero_rpow ν.β₀_pos.ne']
   -- Convert both the cutoff and the Hölder quotient to lattice units.
   have ha := a0_pos T.shift.fine
   have hd' : Blocks.d1 x y ≤ T.shift.fine.L ^ T.shift.fine.toDomSeq.sc x := by
@@ -105,9 +104,6 @@ theorem gradU_transport_le_normB (X : Form1 N (SequenceAverages.N0 T.shift.fine)
       ((T.shift.fine.R * T.shift.fine.L ^ T.shift.fine.mM : ℕ) : ℝ) := by
     exact_mod_cast (Nat.mul_le_mul_right T.shift.fine.L (show 10 ≤ 12 by norm_num)).trans
       (T.famB.hR.trans (Nat.le_mul_of_pos_right _ (pow_pos T.shift.fine.Lpos _)))
-  have hβ₁ : ν.β₀ ≤ 1 := by
-    unfold TwoRunNumbers.β₀
-    linarith only [ν.β_lt_one]
   have hhol : T.quadB.U.hol γ ∈ G.carrier :=
     hol_mem_of_forall_bond fun _ _ ↦ T.gauge _ _
   have hAd (Z : Matrix (Fin N) (Fin N) ℂ) : ‖Ad (T.quadB.U.hol γ) Z‖ ≤ 2 * ‖Z‖ := by
@@ -117,7 +113,7 @@ theorem gradU_transport_le_normB (X : Form1 N (SequenceAverages.N0 T.shift.fine)
     funext
     simp [WalkFamilies.pfWeight]
   have h := (bounds_of_responseNorm_le (S := T.shift.fine) (r := 0) (M := T.normB X)
-    hRM le_rfl hβ.le hβ₁ T.quadB.U X x (by rw [hw]; exact le_rfl)).2.2
+    hRM le_rfl ν.β₀_pos.le ν.β₀_lt_one.le T.quadB.U X x (by rw [hw]; exact le_rfl)).2.2
       i.1 i.2 y γ hne hd' hγ hAd
   rw [T.vectorBlockSpacing_B, T.isFullB.sc_eq, zero_mul, Real.exp_zero, mul_one,
     ← hq, T.numB.L_eq, mul_right_comm] at h

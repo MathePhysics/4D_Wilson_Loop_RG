@@ -37,6 +37,8 @@ and not proved.
 ## Main statements
 
 * `exists_hasLargeFieldMassBound_of_hasSummedRuns`: summed runs give the bounds of the masses.
+* `ZeroCouplingSetting.ForallWLConstructionsBelow.exists_hasLargeFieldMassBound`: the same for all
+  constructions with given constants and a given property, at small couplings.
 * `exists_eventually_hasSummedRuns_of_hasDensities`: the constructions with the densities of the
   Core have summed runs.  Not proved.
 
@@ -56,6 +58,8 @@ and not proved.
 -/
 
 @[expose] public section
+
+open scoped NNReal
 
 noncomputable section
 
@@ -184,13 +188,46 @@ theorem exists_hasLargeFieldMassBound_of_hasSummedRuns (G : GaugeGroup N) [NeZer
   rw [hin.B₃_eq] at hb
   exact ⟨_, hb.of_sameLabelMasses hmass⟩
 
+/-- **The bounds of the masses for all constructions with a property `R` from their summed runs**
+([WL], the proof of `prop:large-field-weight`; the order of `app:constants`).  If the constructions
+with the constants `C`, a small `γ_♯`, a small `γ` and the property `R` have summed runs with the
+constants `k`, then they have the bounds of the masses with constants `c` that depend on neither
+`B_h` nor `γ`.  The property `R` may contain conditions on numbers that the source fixes before
+`γ`, such as `K_m` (Core `def:step-regions`(vi)). -/
+theorem ZeroCouplingSetting.ForallWLConstructionsBelow.exists_hasLargeFieldMassBound
+    {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ} [NeZero L]
+    {P : ZeroCouplingSetting G L} {T : TermConstants} {C : PreCouplingConstants L} {eMc : ℕ}
+    {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants} {R : P.WLConstruction T → Prop}
+    {k : SummedRunConstants}
+    (h : P.ForallWLConstructionsBelow T C eMc O Hc R (·.HasSummedRuns k)) :
+    ∃ c : LargeFieldMassConstants, ∀ Bh : ℝ, 0 ≤ Bh →
+      P.ForallWLConstructionsBelow T C eMc O Hc R (·.HasLargeFieldMassBound Bh c) := by
+  obtain ⟨γs, hev⟩ := h
+  obtain ⟨c, hc⟩ := exists_hasLargeFieldMassBound_of_hasSummedRuns G L k
+  refine ⟨c, fun Bh hBh ↦ ?_⟩
+  obtain ⟨γ₀, hγ₀, hmain⟩ := hc C.m Bh hBh
+  refine ⟨γs, ?_⟩
+  filter_upwards [hev, nhdsWithin_le_nhds (gt_mem_nhds hγ₀)] with γ hv hγ w hw hs hR
+  obtain ⟨_, heq⟩ := hw.exists_PC_eq
+  exact hmain P T w (by rw [heq]; rfl) (by rw [heq]; exact hγ.le) (hv w hw hs hR)
+
 /-- **The constructions with the densities of the Core have summed runs** ([WL] `thm:densities`,
 `prop:large-field-weight`; Core `thm:r-operation`, `prop:summed-factors`).  For a simple group,
-every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the constants such that for all
-constants with the conditions of [WL] beyond it there are constants `k` of the estimates, which do
-not depend on `q`, `K` or the ensemble, such that every construction with these constants, a small
-`γ_♯`, a small `γ` and the densities of the Core has
+every `Λ_* ≥ 2`, every odd `L ≥ L₀(Λ_*)` and every large factor `K_m` of the second threshold there
+is a threshold of the constants such that for all constants with the conditions of [WL] beyond it
+and every `a_⋆ > 0` there are constants `k` of the estimates, which do not depend on `q`, `K` or the
+ensemble, such that every construction with these constants, a small `γ_♯`, a small `γ`, the
+densities of the Core and the numbers `K_m` and `a_⋆` of its run data
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`) has
 `ZeroCouplingSetting.WLConstruction.HasSummedRuns`.  Not proved.
+
+*The order of the constants.* `K_m` (Core `def:step-regions`(vi)), which depends on `L` and `G`
+only in the Core, then the constants, `a_⋆` (Core `eq:a-star`), `k`, and then `γ_♯` and `γ`. Here
+`a_⋆` comes after all the constants; the sources fix it before `κ₀`, `E₀`, `A₀`, `A₁`, `C^α_0`. The
+`c_⋆` of Core `prop:operation-failures` is stated there to depend on `L`, `G`, `M`, `r` and `A₁`;
+`HasSupportMovedMinimiser.exists_forSmall_isCreditSystem` chooses it after `a_⋆` and `K_m`, so here
+`k` may depend on both. That the run data have these two numbers is assumed here; the existence
+`exists_isWLConstruction_hasDensities_of_window` provides it.
 
 *The expected run.*  It is the run of the Core: after each fresh step the operation puts into one
 term all the fresh terms, first-class choices and orientations which leave the same history.
@@ -208,18 +245,15 @@ the mass at each label does not change.
   factors of the components.  `exists_eventually_hasRegularValues` addresses the first regular
   family of the terms of `historyDensity`, for spaces of pairs whose numbers do not depend on the
   torus.  `exists_eventually_hasCoreNumbers_of_hasDensities` gives this uniformity from an open
-  estimate.  The summed run needs the same uniformity.
-* The order of the constants.  The constants `k` are chosen before the factor `K_m ≥ 1` of the
-  second threshold (Core `def:step-regions`(vi)) and the constant `a_⋆` of the operations, on
-  which `c_⋆` depends: a proof needs `K_m` bounded before `γ` ([WL] `app:constants`, stage 2), as
-  for `exists_eventually_hasLargeFieldMassBound_of_hasDensities`. -/
+  estimate.  The summed run needs the same uniformity. -/
 theorem exists_eventually_hasSummedRuns_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∃ k : SummedRunConstants,
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasSummedRuns k) := by
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
+      ∃ k : SummedRunConstants, P.ForallWLConstructionsBelow T C eMc O Hc
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p) (·.HasSummedRuns k) := by
   -- The masses and the labels of the terms are those of the densities of the run, which are
   -- densities of the Core (`HasDensities`, [WL] `thm:densities`), with the coefficients of the
   -- flow.

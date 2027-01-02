@@ -2,22 +2,32 @@ module
 
 import CoreLean.WilsonLoop.Proof.ComparisonDecay
 import CoreLean.WilsonLoop.Proof.BackwardCoupling
+import CoreLean.WilsonLoop.Proof.BirthDecay
+import CoreLean.WilsonLoop.Proof.BirthMaximum
 import CoreLean.WilsonLoop.Proof.ComparisonKernel
+import CoreLean.WilsonLoop.Proof.ComparisonStrip
 import CoreLean.WilsonLoop.Proof.ComparisonTrial
 import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
 import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.PairSoftShells
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
 import CoreLean.WilsonLoop.Proof.BoundaryComparisonSum
+import CoreLean.WilsonLoop.Proof.BoundaryFirstRate
 import CoreLean.WilsonLoop.Proof.EndpointMaximum
 import CoreLean.WilsonLoop.Proof.FlowCoefficientDifference
+import CoreLean.WilsonLoop.Proof.FreshComparison
 import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.HistoryTermBound
+import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
+import CoreLean.WilsonLoop.Proof.StoppedActionRate
 import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
+import CoreLean.WilsonLoop.Proof.StoppedLayers
 import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
+import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
+import CoreLean.WilsonLoop.Proof.SummedEndpointTermBound
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 import CoreLean.WilsonLoop.Proof.TrivialPairRates
 
@@ -59,16 +69,33 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ParameterConstants.exists_collection_lag_le_log
   -- The hypothesis `tail_le` of `EndpointComparison` over a retained interval.
   have _ := @ComparisonScales.eventually_mul_rpow_le_comparisonRate
+  -- Decay of the initial polynomial from `b₁` to `l` in Supplement `lem:young-constants`.
+  have _ := @ComparisonScales.eventually_le_of_contraction
   -- Include the maximum of `eq:two-run-density-step` in the row of `lem:young-constants`.
   have _ := @EndpointComparison.exists_recent_max
   have _ := @EndpointComparison.exists_of_max_le
+  -- The fresh and post-operation birth maxima in Supplement `lem:young-constants`,
+  -- assuming the first two bounds of `eq:two-run-density-operation`.
+  have _ := @birthMaximum_succ_le
+  -- Both retained intervals of `def:close-densities` for the coverage in `lem:young-constants`.
+  have _ := @exists_retained_endpoint_comparison
   -- The two powers per determining point through `l = K - H` in `eq:stopped-density`.
   have _ := @IsCouplingSlope.sum_stopped_powers_le
   -- The first-family sum at the boundary in Supplement `lem:young-constants`.
   have _ := @sum_boundary_first_le_of_comparisonWeight
+  have _ := @ComparisonScales.eventually_sum_boundary_first_le
+  -- The strip below the first retained birth for the second family in `lem:young-constants`.
+  have _ := @ComparisonScales.eventually_sum_strip_le
   -- The full count of `prop:two-run-stopping` and the late terms of `lem:young-constants`.
   have _ := @ComparisonScales.eventually_full_count_le_comparisonRate
-  have _ := @ComparisonScales.eventually_logFactor_mul_pow_le
+  have _ := @ComparisonScales.eventually_sum_logFactor_mul_succ_mul_pow_le_comparisonRate
+  have _ := @ComparisonScales.eventually_logFactor_mul_succ_mul_pow_le_comparisonRate
+  -- The fresh error and the forward sum in `eq:two-run-density-step` at late orders.
+  have _ := @IsCouplingSlope.mono_slope
+  have _ := @ComparisonScales.eventually_logFactor_mul_succ_pow_le
+  have _ := @ComparisonScales.eventually_comparisonWeight_succ_le
+  have _ := @ComparisonScales.eventually_fresh_error_le
+  have _ := @ComparisonScales.eventually_sum_kernel_mul_le
   -- The two bounds for the coupling difference, from the assumed backward sum
   -- `eq:coupling-backward`.
   have _ := @exists_abs_coupling_sub_le
@@ -82,8 +109,10 @@ theorem twoRunInputs_comparison_weights : True := by
 determines the births and the history volumes by descent of its components; the numerator of the
 terms with a given label, births and history volumes is bounded through a loop with the same sums
 over these terms, the quotient of Supplement `S-prop:ensemble-operation`. The loop of a summed
-endpoint family has these sums at every step of a run. The existence of the family and the bound of
-its loop are hypotheses.
+endpoint family has these sums at every step of a run. The family is assumed here (expected from
+`cor:dressed-every-step` and Supplement `S-prop:ensemble-operation`(ii)). At the stopping step,
+the scale conditions of `lem:cross-total` and `eq:attached-condition` give the uniform bound
+for every such family and hence for the numerators of the histories.
 
 For the separate terms of the run, grouped by these histories, a bound of the form `eq:term-bound`
 is equivalent to a pointwise bound of their carried loops with the total volumes by descent.
@@ -113,6 +142,12 @@ quantities and the sharp mass bounds on each run are hypotheses of the soft prod
 
 Cited by `twoRunInputs_history_descent`. -/
 theorem twoRunInputs_history_comparison : True := by
+  -- Supplement `prop:two-run-stopping` uses the full early domains and the count
+  -- `∑ᵢ #Γᵢ ≤ N_q⁴ + P` with the component histories of run A.
+  have _ := @StoppingTerms.ComponentHistory.IsYoung.Ω_eq_univ
+  have _ := @StoppingTerms.ComponentHistory.sum_card_layer_le_totalVolume
+  -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
+  have _ := @ComparisonScales.eventually_abs_action_sub_le
   -- The excesses of `eq:three-piece` and the comparison on the common support.
   have _ := @StoppingTerms.PairPresentation.aestronglyMeasurable_excess
   have _ := @StoppingTerms.PairPresentation.integrable_excess_of_aestronglyMeasurable
@@ -130,13 +165,18 @@ theorem twoRunInputs_history_comparison : True := by
   -- The sums of a summed endpoint family over the terms with one history.
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history_const
+  -- Integrate the bound of the same summed loop for each history in `lem:old-component`.
+  have _ := open ParameterConstants in
+    @ChainRunSetting.IsSummedEndpointFamily.numeratorBoundWith_historyStoppingTerms
+  -- The insertion total in `eq:term-bound` and the uniform estimates at the stopping step.
+  have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.norm_div_le_insertionTotal
+  have _ := @ParameterConstants.ChainRunSetting.exists_norm_div_le_at_stopping
+  have _ := @ParameterConstants.ChainRunSetting.exists_numeratorBoundWith_at_stopping
   -- The assumed history bound of `prop:large-field-weight` also bounds the labels.
   have _ := @ZeroCouplingSetting.WLConstruction.HasHistoryLargeFieldWeight.hasLargeFieldWeight
   -- A bound of the form `eq:term-bound` for the separate terms of the run.
   have _ := @ParameterConstants.TubeSetting.volume_descentHistory_of_historyKeyOf_eq
   have _ := @ParameterConstants.TubeSetting.dressedLoopBoundWith_historyStoppingTerms_iff
-  -- Split the exponent of the integrated numerator in the sums of `lem:old-component`.
-  have _ := @StoppingTerms.oldComponentFactor_add_zero
   -- The excesses of the young pairs, summed from charges in the two runs.
   have _ := @StoppingTerms.Matching.PreservesHistory.summable_and_tsum_weight_mul_excess_le
   have _ := @StoppingTerms.ComponentHistory.summable_and_tsum_youngSet_historyWeight_mul_mass_le

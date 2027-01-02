@@ -237,23 +237,27 @@ small fields and its values (`exists_eventually_hasTrivialTermValues_of_hasDensi
 Unitarity and the normalised Hilbert–Schmidt identity give the radius `g_{K'} / (10 B₃)`
 and action cost `¾ N_q⁴` in `eq:trivial-term-action`. Sum the first family with ratio `L^{-b}` and
 add the remaining cost `B N_q⁴`. This gives the first inequality of `eq:trivial-term-lower` for
-one term with the pure-history normalisation. The mass of `ℓ₀` is at least as large. -/
+one term with the pure-history normalisation. The mass of `ℓ₀` is at least as large.
+
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
+the order of `ForallFixedNumbersBeyond`, as for the values of the term. -/
 theorem exists_eventually_hasTrivialTermLowerBound_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
       ∃ cB Cf : ℝ, 0 < cB ∧ 0 ≤ Cf ∧
-        P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
-          (·.HasTrivialTermLowerBound cB Cf) := by
+        P.ForallWLConstructionsBelow T C eMc O Hc
+          (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p) (·.HasTrivialTermLowerBound cB Cf) := by
   have := hsimple.neZero
   have hA : ForallWLConstantsBeyond G L fun _ _ C _ _ _ _ ↦ 1 ≤ C.A₀ :=
     ⟨fun _ ↦ { (default : WLThresholds) with A₀ := fun _ ↦ 1 },
       Filter.Eventually.of_forall fun _ _ _ _ _ _ _ _ _ h ↦ h.A₀_le⟩
-  refine (hA.and (exists_eventually_hasTrivialTermValues_of_hasDensities G hsimple Λstar L hΛ
-    hOdd hL)).mono ?_
-  rintro P T C eMc O Hc K _ ⟨hA₀, hvals⟩
+  refine (hA.forallFixedNumbersBeyond.and (exists_eventually_hasTrivialTermValues_of_hasDensities G
+    hsimple Λstar L hΛ hOdd hL)).mono ?_
+  rintro P T C eMc O Hc K p _ ⟨hA₀, hvals⟩
   obtain ⟨E, b, B, hE, hb, hB, γs, hev⟩ := hvals
   have hq := sub_pos.mpr (Real.rpow_lt_one_of_one_lt_of_neg C.one_lt_cast_L (neg_neg_of_pos hb))
   have hpos := P.K.B₃_pos
@@ -275,13 +279,15 @@ theorem exists_eventually_hasTrivialTermLowerBound_of_hasDensities (G : GaugeGro
 
 /-- **The bounds of the masses of the terms at the stopping step, for every construction with the
 densities of the Core** ([WL], the proof of `prop:large-field-weight`).  For a simple group, every
-`Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the constants such that for all
-constants with the conditions of [WL] beyond it there are `c_⋆, c_𝔅 > 0` and `C_f ≥ 0`
-(`LargeFieldMassConstants`), which do not depend on `B_h`, `q`, `K` or the ensemble, such that for
-every `B_h ≥ C_P = 2` every construction with these constants, a small `γ_♯` (depending on `B_h`), a
-small `γ` and the densities of the Core has the bounds
+`Λ_* ≥ 2`, every odd `L ≥ L₀(Λ_*)` and every large `K_m` there is a threshold of the constants such
+that for all constants with the conditions of [WL] beyond it and every `a_⋆ > 0` there are
+`c_⋆, c_𝔅 > 0` and `C_f ≥ 0` (`LargeFieldMassConstants`), which do not depend on `B_h`, `q`, `K` or
+the ensemble, such that for every `B_h ≥ C_P = 2` every construction with these constants, a small
+`γ_♯` (depending on `B_h`), a small `γ`, the densities of the Core and the numbers `K_m`, `a_⋆` of
+its run data (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`, assumed here) has the bounds
 `ZeroCouplingSetting.WLConstruction.HasLargeFieldMassBound`.  It is proved from
-`exists_eventually_hasSummedRuns_of_hasDensities`, which is not proved.
+`exists_eventually_hasSummedRuns_of_hasDensities`, which is not proved.  The order of the constants
+is that of `ForallFixedNumbersBeyond`.
 
 *What it stands for.*
 * The sum over the histories (`DensityExpansion.HasLargeFieldMassBound.tsum_le`) is [WL]
@@ -317,20 +323,16 @@ theorem exists_eventually_hasLargeFieldMassBound_of_hasDensities (G : GaugeGroup
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
       ∃ c : LargeFieldMassConstants, ∀ Bh : ℝ, 2 ≤ Bh →
-        P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
+        P.ForallWLConstructionsBelow T C eMc O Hc
+          (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
           (·.HasLargeFieldMassBound Bh c) := by
   have := hsimple.neZero
-  refine (exists_eventually_hasSummedRuns_of_hasDensities G hsimple Λstar L hΛ hOdd hL).mono ?_
-  rintro P T C eMc O Hc K _ ⟨k, γs, hev⟩
-  obtain ⟨c, hc⟩ := exists_hasLargeFieldMassBound_of_hasSummedRuns G L k
-  refine ⟨c, fun Bh hBh ↦ ?_⟩
-  obtain ⟨γ₀, hγ₀, hmain⟩ := hc C.m Bh (by linarith)
-  refine ⟨γs, ?_⟩
-  filter_upwards [hev, nhdsWithin_le_nhds (gt_mem_nhds hγ₀)] with γ hv hγ w hw hs hd
-  obtain ⟨_, heq⟩ := hw.exists_PC_eq
-  exact hmain P T w (by rw [heq]; rfl) (by rw [heq]; exact hγ.le) (hv w hw hs hd)
+  refine (exists_eventually_hasSummedRuns_of_hasDensities G hsimple Λstar L hΛ hOdd hL).mono
+    fun P T C eMc O Hc K p _ ⟨k, hk⟩ ↦ ?_
+  obtain ⟨c, hc⟩ := hk.exists_hasLargeFieldMassBound
+  exact ⟨c, fun Bh hBh ↦ hc Bh (zero_le_two.trans hBh)⟩
 
 end WilsonLoop
 

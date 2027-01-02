@@ -1,8 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.ComparisonWeights
-import Mathlib.Analysis.SumIntegralComparisons
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SumIntegralComparisons
 
 /-!
 # Coupling powers through the stopping order — Supplement `eq:stopped-density`
@@ -23,9 +22,9 @@ We sum up to any order `l` at distance at least `H ≥ 1`, including `l = K - H`
 
 ## Implementation notes
 
-Reflect the orders about `K`, separate the term at distance `H` and compare the remaining
-sum with the integral of a decreasing power. The centred estimates and the count of
-determining points in the density comparison are separate.
+Reflect the orders about `K` and apply `Finset.sum_Icc_rpow_neg_le` to the distances from
+`H` to `K`. The centred estimates and the count of determining points in the density
+comparison are separate.
 
 ## References
 
@@ -42,26 +41,6 @@ namespace CoreLean.WilsonLoop.IsCouplingSlope
 open Finset
 
 variable {G : ℕ → ℝ} {K l H : ℕ} {c gbar : ℝ}
-
-/-- The finite power sum in the proof of Supplement `prop:two-run-stopping`, including
-the term at the lower endpoint. -/
-private theorem sum_Icc_rpow_neg_le (hH : 1 ≤ H) (hHK : H ≤ K) {b : ℝ} (hb : 1 < b) :
-    ∑ i ∈ Icc H K, (i : ℝ) ^ (-b) ≤ (1 + (b - 1)⁻¹) * (H : ℝ) ^ (1 - b) := by
-  have hH₁ : (1 : ℝ) ≤ H := by exact_mod_cast hH
-  have hH₀ := zero_lt_one.trans_le hH₁
-  have hanti : AntitoneOn (fun x : ℝ ↦ x ^ (-b)) (Set.Icc (H : ℝ) K) := by
-    intro x hx y _ hxy
-    exact Real.rpow_le_rpow_of_nonpos (hH₀.trans_le hx.1) hxy (by linarith)
-  rw [← Ico_add_one_right_eq_Icc, sum_eq_sum_Ico_succ_bot (by omega : H < K + 1),
-    ← sum_Ico_add' (fun i : ℕ ↦ (i : ℝ) ^ (-b)) H K 1, add_mul, one_mul]
-  refine add_le_add (Real.rpow_le_rpow_of_exponent_le hH₁ (by linarith))
-    ((hanti.sum_le_integral_Ico hHK).trans ?_)
-  have hzero : (0 : ℝ) ∉ Set.uIcc (H : ℝ) K := by
-    rw [Set.uIcc_of_le (by exact_mod_cast hHK)]
-    exact fun hx ↦ hH₀.not_ge hx.1
-  rw [integral_rpow (.inr ⟨by linarith, hzero⟩), neg_add_eq_sub, ← neg_div_neg_eq,
-    neg_sub, neg_sub, ← div_eq_inv_mul]
-  exact div_le_div_of_nonneg_right (sub_le_self _ (by positivity)) (sub_nonneg.mpr hb.le)
 
 /-- The slope estimate for the orders at distance at least `H` from `K` in Supplement
 `lem:young-constants` and `prop:two-run-stopping`. With `b = a_* + 1` it bounds the sum of
@@ -95,7 +74,7 @@ theorem sum_rpow_le_of_gap (h : IsCouplingSlope G K c gbar)
           by positivity) (by positivity)
     _ ≤ _ := by
       rw [mul_assoc]
-      exact mul_le_mul_of_nonneg_left (sum_Icc_rpow_neg_le hH (by omega) hb) (by positivity)
+      exact mul_le_mul_of_nonneg_left (Finset.sum_Icc_rpow_neg_le hH hb) (by positivity)
 
 /-- The scalar sum for the second family and operation terms through `l`, per determining
 point in the proof of Supplement `eq:stopped-density`. The constant depends only on the

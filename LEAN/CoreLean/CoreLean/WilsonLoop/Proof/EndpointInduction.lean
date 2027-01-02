@@ -40,6 +40,8 @@ given form, which could invalidate its production bounds.
 
 @[expose] public section
 
+open scoped NNReal
+
 noncomputable section
 
 namespace CoreLean.WilsonLoop.ParameterConstants
@@ -243,16 +245,17 @@ end ChainRunSetting
 namespace TubeSetting
 
 /-- The endpoint construction suffices for all four cases of [WL] `sec:assembly` on general
-input data. The family, stopping bound, coupling range and density requirement are unchanged. -/
+input data. The family, stopping bound, coupling range and requirements on the run are unchanged. -/
 theorem InductiveStepAt.regroupingCases_of_endpoint {C : PreCouplingConstants L}
-    {J : DensityConstructionConstants → Prop} {c : ℝ → DressedRunConstants Λ C.A₁ C.p₀}
-    (hs : InductiveStepAt C P eMc O Hc Λ J c fun D ↦
+    {J : DensityConstructionConstants → Prop} {I : FixedNumbers → Prop}
+    {c : ℝ → DressedRunConstants Λ C.A₁ C.p₀}
+    (hs : InductiveStepAt C P eMc O Hc Λ J I c fun D ↦
       D.HasEndpointInputs → D.HasEndpointRegrouping) :
-    InductiveStepAt C P eMc O Hc Λ J c (RegroupingCases C P eMc O Hc Λ) := by
+    InductiveStepAt C P eMc O Hc Λ J I c (RegroupingCases C P eMc O Hc Λ) := by
   obtain ⟨γs, hs⟩ := hs
   refine ⟨γs, ?_⟩
-  filter_upwards [hs] with γ hs hγ Z hd q E n h D
-  obtain ⟨A, hA, p, hp, A₀, h₀, hr⟩ := D.hasEndpointRegrouping_of_step (hs hγ Z hd q E)
+  filter_upwards [hs] with γ hs hγ Z hd hI q E n h D
+  obtain ⟨A, hA, p, hp, A₀, h₀, hr⟩ := D.hasEndpointRegrouping_of_step (hs hγ Z hd hI q E)
   have hflat : ∃ F, D.IsRegroupedForm F ∧ D.HasFlatPart F :=
     ⟨A, hA.toIsRegroupedForm, hA.hasFlatPart⟩
   have hatt : ∃ p, (D.withNewIndex p).newTerm.label.NoLargeFields ∧
