@@ -25,17 +25,17 @@ $$
 
 Indeed the corner, the coordinate order, the first point on each layer and the joining bonds
 have identical coordinates in the two descriptions
-([Core, 15723–15724](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15723), [15811–15814](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15811)).
+([Core, 15723–15724](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15723), [15811–15814](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15811)).
 
 The replacement measure $\nu_X$ is the mean of the $\nu_X^r$ over $H$
-([Core, 16002–16008](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L16002)). The input test $\chi'$ is imposed in the
+([Core, 16002–16008](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L16002)). The input test $\chi'$ is imposed in the
 gauge $V'=1$ on $T^r_0$. It enters $\phi_\Lambda$ and hence both $\Pi_X^\Theta$ and $P_X$
 before the replacement measure is applied
-([Core, 16197–16209](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L16197)). The factor $\chi'(B')$ survives in the integral
-over the old field [at 22861](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L22861).
+([Core, 16197–16209](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L16197)). The factor $\chi'(B')$ survives in the integral
+over the old field [at 22861](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L22861).
 
 The earlier covariance argument in `R_OPERATION.md` (line 1401) includes $\chi'$ in $\nu_X^r$.
-In [Core, 15997–16003](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15997) the cut-off in $\nu_X^r$ tests the **new**
+In [Core, 15997–16003](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15997) the cut-off in $\nu_X^r$ tests the **new**
 field at scale $M_0\varepsilon_n$. The test $\chi'$ reads the **old** field at scale
 $\delta'_n$. Averaging the former leaves the orientation of the latter unspecified.
 This also affects the reflection argument in [Supplement, 5681](../Continuum%20Limit%20Manuscripts/BALABAN_SUPPLEMENT.tex#L5681).
@@ -43,9 +43,9 @@ This also affects the reflection argument in [Supplement, 5681](../Continuum%20L
 ## Averaging the whole operation in each component
 
 Use one $r$ for the old field and its replacement, as in the comparison of the backgrounds
-([Core, 17388–17402](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L17388)). Choose it before the cascade.
+([Core, 17388–17402](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L17388)). Choose it before the cascade.
 Assign a plaquette to the cube containing its least corner in the coordinates $rx$
-[at Core, 15165](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15165). A reflection can change the least corner
+[at Core, 15165](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15165). A reflection can change the least corner
 in fixed coordinates. The threshold still takes the maximum over all corners.
 This just partitions the same plaquettes into tests in reflected cubes. The pass
 and failure estimates use a bound on every tested plaquette and the existence of
@@ -53,7 +53,7 @@ one offending plaquette on failure. Both are unchanged. For the comparison at
 a face [in the Supplement](../Continuum%20Limit%20Manuscripts/BALABAN_SUPPLEMENT.tex#L4879), use $rx$ on both meshes.
 
 Write $\mathbf R_X^r$ for the sum of the two terms of
-[Core, 16207](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L16207) formed with $\bar\nu_X^r$ and $\nu_X^r$.
+[Core, 16207](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L16207) formed with $\bar\nu_X^r$ and $\nu_X^r$.
 For a term $\tau$ apply the tests before projecting onto the retained fields. Set
 
 $$
@@ -66,57 +66,57 @@ in different components and the same operation on the numerator and denominator.
 the prescription in Core.
 
 For fixed $r$, averaging the stage gauge fixings replaces $\Pi_X^{\Theta,r}$ by $P_X^r$
-under the integral [as in Core, 16222–16228](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L16222). The replacement preserves
+under the integral [as in Core, 16222–16228](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L16222). The replacement preserves
 mass since $\chi_n(X^{\sim-6})$ is gauge invariant and the two parts integrate it and
 its complement against the same probability measure $\nu_X^r$. The argument applies with the dressed insertion by
 [Supplement, 1241](../Continuum%20Limit%20Manuscripts/BALABAN_SUPPLEMENT.tex#L1241). Summing over $r$ thus preserves the original
 integrals.
 
 **The exterior test in the first class.** Here $\chi_{n,\Lambda}=1$ wherever the
-new small-field tests are nonzero. Indeed [Core, 16341](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L16341)
+new small-field tests are nonzero. Indeed [Core, 16341](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L16341)
 gives every cube test in $X$. For each coarse plaquette choose a cube containing a
 corner. Its enlargement contains all four corner blocks. Averaging the tested
-minimiser [as at 16335](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L16335) bounds the coarse plaquette by
+minimiser [as at 16335](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L16335) bounds the coarse plaquette by
 $2(1+\kappa_s)\varepsilon_n$. Thus the new field itself gives an extension and
 $\hat U=U_{n,X}(V_n)$ has scaled plaquettes bounded by
 $\alpha=2B_3(1+\kappa_s)\varepsilon_n$.
 
 For a fine plaquette in $X\setminus\Omega_n$ take a cube $\square$ of $\mathsf s_n$
 containing a corner. This region lies two $\mathsf r_n$ layers inside $X$
-[by Core, 15079–15081](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15079). Since
+[by Core, 15079–15081](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15079). Since
 $(L+8)M_2\leq M$, $\square^{\sim4}$ lies in the top layer of the minimal sequence
-of $X$ [by 7375](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L7375). Apply [Core, 15231–15255](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15231)
+of $X$ [by 7375](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L7375). Apply [Core, 15231–15255](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15231)
 with $\nu=0$ and the above $\alpha$. All the smallness conditions hold as
-$\varepsilon_n\to0$. In [Core, 15856–15858](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15856) take the cube
+$\varepsilon_n\to0$. In [Core, 15856–15858](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15856) take the cube
 minimiser first and $\hat U$ restricted to $\square^{\sim4}$ second. The straight
 data is regular with constant $2(1+\kappa_s)\varepsilon_n\leq\varepsilon_\star$,
 the top discrepancy is zero and the lower discrepancy is at most $2C_{\rm s}\alpha$
 at weighted distance at least $2M_2R_n$. Hence the scaled plaquette of $\hat U$ is
 at most $(1+\kappa_s)\varepsilon_n+C\alpha e^{-\delta_2M_2R_n}<2\varepsilon_n$
-since $\kappa_s\leq1/4$. Taking the [infimum](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15722) proves the claim.
+since $\kappa_s\leq1/4$. Taking the [infimum](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15722) proves the claim.
 
 **The box density enters once.** Write $dH_r$ for product Haar measure off $G_r$
 on the slice, $d=\dim\mathfrak g$, $\mathsf B$ for those independent bonds and
 $c_X=\#\mathsf B\,(\tfrac d2\log g_n^{-2}-\log\sigma_0)$.
-By [Core, 16307–16311](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L16307) the replacement density is
+By [Core, 16307–16311](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L16307) the replacement density is
 $$
     k_X^r\exp\bigl(W_{\rm box}^r+c_X+I_X^r\bigr),\qquad
     W_{\rm box}^r=g_n^{-2}
     \bigl(A(\zeta_X,U_0^r)-A(\zeta_X,U_{n,X}(V_n))\bigr)\;.
 $$
-The last two terms of [Core, 22612](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L22612) already give
+The last two terms of [Core, 22612](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L22612) already give
 $W_{\rm box}^r$ in (K4). In the first class $k_X^r=1$ by
-[Core, 16320](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L16320). Add $c_X+I_X^r$ to the lumped exponent and
+[Core, 16320](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L16320). Add $c_X+I_X^r$ to the lumped exponent and
 use Haar measure on all the new bonds after the gauge integral. In the second class
-the subtraction from the new term's number [at 22756](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L22756)
+the subtraction from the new term's number [at 22756](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L22756)
 already supplies $+c_X$ in the exponent. Add only $I_X^r$ to the relic term and
 leave $k_X^r\,dH_r$ in the measure. Retaining the full $\nu_X^r$ here as suggested by
-[Core, 23316](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L23316) would repeat the box exponential.
-In the notation of [Core, 22771–22775](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L22771) the share
+[Core, 23316](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L23316) would repeat the box exponential.
+In the notation of [Core, 22771–22775](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L22771) the share
 $\beta(n,\square)$ is $-c_X$ divided by the number of $\mathsf s_n$ cubes in $X$.
 
 In either class $|I_X^r|\leq C_{14}M^5$ on the complex domain of
-[Core, 16028–16034](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L16028). For integrable $f_r$ on the disjoint
+[Core, 16028–16034](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L16028). For integrable $f_r$ on the disjoint
 union of the first-class integration spaces,
 
 $$
@@ -125,53 +125,53 @@ $$
 $$
 
 For an untreated component the same averaging applies to the integral of $1-P_X^r$
-in [Core, 17155–17161](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L17155). For the second class the remaining
+in [Core, 17155–17161](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L17155). For the second class the remaining
 measure at fixed exterior field is
 $$
     \frac{1}{|H|}(1-\chi_n(X^{\sim-6}))\chi_{n,\Lambda}\,
     \Pi_X^{\flat,r}(f)\, k_X^r\,dH_r\,d\mu_X^r(f)\;,
 $$
 where $\Pi_X^{\flat,r}$ contains only the tests of the old variables left outside
-$\mu_X^r$ [at 23237–23239](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L23237). The proof at
-[Core, 23303–23316](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L23303) bounds the old integral uniformly on the support
+$\mu_X^r$ [at 23237–23239](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L23237). The proof at
+[Core, 23303–23316](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L23303) bounds the old integral uniformly on the support
 of the box measure. The support is the same and $\int k_X^r\,dH_r\leq1$.
 Applying that bound before summing gives
 the same estimate at fixed $r$, with the extra factor $1/|H|$ in its measure.
 In particular the mass identity uses the normalised kernel before extracting the
 exponential. The bound for the new term uses the measure left afterwards.
 
-Record $r$ on the second-class mark [at Core, 22736](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L22736), identically
-on all the cubes of that component. Choose its [marked cube](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L12667)
+Record $r$ on the second-class mark [at Core, 22736](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L22736), identically
+on all the cubes of that component. Choose its [marked cube](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L12667)
 first in the coordinates $rx$ of the lifted product of intervals. Changing the lift
 translates all coordinates by the same vector. The marked cube is now carried by signed
 permutations, including reflections. The estimates using the mark need only one cube
 in the region. Its three layers and the additional $\lfloor R_m/8\rfloor+4$ layers
 lie in $X^+$, and distinct regions have distinct marks
-([Core, 12679](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L12679), [16287](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L16287)).
-The collar in [Core, 22744](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L22744) separates whole components, so
+([Core, 12679](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L12679), [16287](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L16287)).
+The collar in [Core, 22744](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L22744) separates whole components, so
 gluing preserves the common mark. Agreement on the same neighbourhood determines
 the same marked measures. First-class orientations are integrated at birth.
 
-In [Core, 17375–17379](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L17375) the untreated contribution is at most
+In [Core, 17375–17379](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L17375) the untreated contribution is at most
 half the incoming bound. Each second-class mark contributes at most $1/(2|H|)$ times
 that bound, since the component factor integrates the positive measure once.
 Their sum therefore satisfies the original inequality. The same calculation applies
 with the history weight [in the Paper](../Continuum%20Limit%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex#L3757), which
 is independent of the mark. At a later step the orientation is already in the old
-sum. The number of choices at the ordinary step [at 17365](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L17365)
+sum. The number of choices at the ordinary step [at 17365](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L17365)
 is unchanged.
 
 ## Change of variables at real fields
 
 We compare the integrals before expanding the exponent or localising the Wilson insertion.
-Use the mean transports of [Core, 7547](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L7547). A signed permutation carries
+Use the mean transports of [Core, 7547](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L7547). A signed permutation carries
 the whole family of paths to the corresponding family. Thus it carries the averages, the axial
 representatives of the minimisers and the straight extensions
-([Core, 12439–12445](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L12439)). It also carries the sets of central bonds,
+([Core, 12439–12445](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L12439)). It also carries the sets of central bonds,
 the cubes, their enlargements and the smallest products of intervals used in the filling
-[at 12858](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L12858).
+[at 12858](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L12858).
 
-In the [step integral](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L13117) use $A$ before the boundary change of variables.
+In the [step integral](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L13117) use $A$ before the boundary change of variables.
 On a reversed bond with reference field $V$, inversion of $e^{ig_n A}V$ sends $A$ to
 $-\operatorname{Ad}_{V^{-1}}A$. This preserves Lebesgue measure and the norm. The central
 bonds are then fixed by the same averaging constraint, by uniqueness of the fluctuation
@@ -180,9 +180,9 @@ by these orthogonal maps and the bond permutations and inversions preserve Haar 
 The gauge fixing uses all points of each block. The plaquette and deviation tests are
 unchanged since reversal replaces a relative matrix by a conjugate of its inverse.
 
-One later test [uses the norm of $A'$](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15183). On a bond of the boundary
+One later test [uses the norm of $A'$](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15183). On a bond of the boundary
 change put $V=V^{(n)}(b)$, $H_b=\mathbf H^{(n)}(b)$ and $t=\omega_b(A')$. By
-[Core, 13180–13195](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L13180),
+[Core, 13180–13195](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L13180),
 
 $$
     e^{ig_n A}=e^{ig_n A'}e^{-itH_b}\;.
@@ -195,21 +195,21 @@ $$
 $$
 
 Indeed $\rho$ is even and invariant under conjugation, so $t$ is unchanged, and the inverse
-coordinate is unique [on this domain](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L13224). This proves equality of
+coordinate is unique [on this domain](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L13224). This proves equality of
 the norms. The Jacobian of the boundary change is already included when returning to $A$
-[at 13230–13231](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L13230).
+[at 13230–13231](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L13230).
 
 For the operation, the reduced regions are obtained by enlarging and shrinking unions of
 cubes. The successive fields are obtained by restriction and averaging. Hence the regularity,
-plaquette and deviation tests in [Core, 15135–15195](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15135) have the same
+plaquette and deviation tests in [Core, 15135–15195](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15135) have the same
 values on the image fields. The block gauge groups correspond by permutation of sites, so
 the Haar averages defining $\bar\theta_j$ agree as well.
 
 Extensions of the exterior field correspond bijectively. This preserves the infimum in
-$\chi_{n,\Lambda}$ and carries the unique critical orbit [of Core, 15488](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15488)
+$\chi_{n,\Lambda}$ and carries the unique critical orbit [of Core, 15488](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15488)
 to the image orbit. The condition on $G_r$ fixes its representative. The local minimiser,
 its Landau representative and the site factors determining $V_0$ are carried by uniqueness
-and the block recursion [at 18475–18483](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L18475). Fixing $V'=1$ along
+and the block recursion [at 18475–18483](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L18475). Fixing $V'=1$ along
 $T_0^r$ now gives the same field in the image coordinates, by recursion from the exterior root.
 Thus $\chi'$ agrees, and so does $\chi_{h,1/2}$ since restriction and extension by the identity
 commute with $s$. Finally $\zeta_X$ depends only on distance to $X^c$. The change of variables
@@ -233,11 +233,11 @@ are permuted, including those in which old components disappeared. This proves t
 identity at the start pointwise for the prescription $K_X$.
 
 For the effective action, the additional variables respect the transport in
-[Core, 23374](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L23374). On the real pairs $I_X^r$ is carried to
+[Core, 23374](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L23374). On the real pairs $I_X^r$ is carried to
 $I_{sX}^{r'}$ by the same substitution in the denominator, $c_X$ is unchanged,
 and $k_X^r\,dH_r$ is carried to the corresponding slice measure. On the images of
-the older terms use [Core, 12449](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L12449) for the ordinary step
-and [22711](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L22711) for the assigned terms. The new summands
+the older terms use [Core, 12449](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L12449) for the ordinary step
+and [22711](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L22711) for the assigned terms. The new summands
 belong entirely to the component. Each product of seed measures is therefore
 reindexed by the independent bijections $r\mapsto r'$ before forming the cluster
 sum. For translations and lifts the coordinates agree up to a translation,
@@ -279,7 +279,7 @@ In particular the independent box logarithms $B$ have common support
 $\|B\|_\infty\leq (1+\kappa_s)M_0\varepsilon_n$.
 
 Write $F_i(B)$ for the weighted action of the minimiser at $e^{iB}V_{\Lambda,i}^r$
-less its value at $V_{\Lambda,i}^r$, as in [Core, 16047](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L16047).
+less its value at $V_{\Lambda,i}^r$, as in [Core, 16047](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L16047).
 On the real paired readings we first show
 $$
     \sup_B|F_A(B)-F_B(B)|\leq C e^{-cK}\;.
@@ -288,12 +288,12 @@ Align the exterior fields as in [Supplement, 5115](../Continuum%20Limit%20Manusc
 The tree gauge extends the change of frame by its value at the exterior root, so conjugating
 $B$ preserves the measure. The exterior discrepancy is $O(e^{-cK})$ by
 [Supplement, 5154–5160](../Continuum%20Limit%20Manuscripts/BALABAN_SUPPLEMENT.tex#L5154). The real top fields have plaquettes
-bounded by $2\rho_{0,n}$ by [Core, 23201](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L23201). At common exterior data
+bounded by $2\rho_{0,n}$ by [Core, 23201](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L23201). At common exterior data
 use the whole A field as extension. The straight data has the same plaquette bound, and
 $M^{16}\rho_{0,n}$ and $M^5R_n\rho_{0,n}$ tend to zero. Put the common extension in
-the tree gauge [of Core, 15687](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15687). The two critical logarithms
+the tree gauge [of Core, 15687](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15687). The two critical logarithms
 $b_A,b_B$ vanishing on $\mathsf g_\Lambda$ lie in the common ball of strict convexity
-[at 15703–15711](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15703). On their segment the plaquette bound is
+[at 15703–15711](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15703). On their segment the plaquette bound is
 $O(M^6\rho_{0,n})$ by the bound on the logarithms. Thus the increment estimate
 [of Supplement, 4834–4841](../Continuum%20Limit%20Manuscripts/BALABAN_SUPPLEMENT.tex#L4834) applies to the unweighted
 actions $\Phi_i$ on $X$. For $\kappa=\beta_0-\beta\in(0,1)$ it gives
@@ -304,19 +304,19 @@ $$
 $$
 The first inequality adds strong convexity at the two minima. For the second, the
 only varying bonds are the bounded set of free bonds on the top layer, so the
-increment bound by [Core, 6947–6950](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L6947) and the count of blocks
+increment bound by [Core, 6947–6950](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L6947) and the count of blocks
 in that estimate are unchanged. Passing to $G_r$ costs
 only the length of a tree in a box of side at most $100M$. For the change of exterior data
-on one mesh use [Core, 15490](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15490) on the ball of radius
+on one mesh use [Core, 15490](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15490) on the ball of radius
 $\hat g_n^{1/2}$, admissible by Core, 23201. The supremum bound is $C M^6$ times the radius,
 so Cauchy's estimate on the half ball gives a uniform Lipschitz bound. Thus the top fields
 agree to $O(e^{-cK})$ both at $B$ and at zero.
 
 For either endpoint, its plaquettes are bounded by $C(\rho_{0,n}+\varepsilon_n)$ by
-[Core, 15489](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15489) and the bound on $B$. This tends to zero and
+[Core, 15489](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15489) and the bound on $B$. This tends to zero and
 satisfies (H2) with $M_{\rm c}$. The change of data on one mesh costs $O(e^{-cK})$ in
 the scaled field and first difference on the top layer by
-[Core, 6931–6946](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L6931). Indeed straight continuation copies the link
+[Core, 6931–6946](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L6931). Indeed straight continuation copies the link
 errors, the relative logarithms lie inside the fixed move radius, and the bound at
 6938 is linear in their supremum. Pairing opposite sides of a plaquette gives the same
 bound for scaled curvature.
@@ -327,7 +327,7 @@ arguments at [1784–1786](../Continuum%20Limit%20Manuscripts/BALABAN_SUPPLEMENT
 extra bottom datum with the prescribed average. The period bound is [Paper, 3900](../Continuum%20Limit%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex#L3900).
 Group fine plaquettes of each orientation by the block of their first corner on mesh $a_0$.
 Where either weight is nonzero the distance to $X^c$ is at least
-$3MR_na_n/2-4a_0$ by [Core, 15992](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L15992). This puts the entire group
+$3MR_na_n/2-4a_0$ by [Core, 15992](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L15992). This puts the entire group
 in the top layer since its boundary strip has width at most $2(27+L)M_{\rm c}a_{n-1}$.
 By [Supplement, 1690–1695](../Continuum%20Limit%20Manuscripts/BALABAN_SUPPLEMENT.tex#L1690) and the local Hölder and logarithm
 estimates [at 1792](../Continuum%20Limit%20Manuscripts/BALABAN_SUPPLEMENT.tex#L1792), the quantities
@@ -340,7 +340,7 @@ the claimed real estimate, with a smaller $c$.
 
 Now vary the inverse squared coupling $u$ between $u_A$ and $u_B$ on **one** mesh.
 Keep the reference coupling, exterior argument and physical cut-off fixed. Let $m$ be
-the number of real coordinates off $G_r$. By [Core, 16041–16063](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L16041)
+the number of real coordinates off $G_r$. By [Core, 16041–16063](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L16041)
 with $d\lambda(B)=\prod_b\bar\chi(\|B(b)\|/(M_0\varepsilon_n))\sigma(B(b))\,dB$,
 $$
     I_i(u)=-\log\left(\sigma_0^{-\#\mathsf B}u^{m/2}
@@ -349,9 +349,9 @@ $$
 Here $\mathsf B$ is the set of independent bonds. On the separate complex domains
 the real centre and the displacement of the top data are $O(\rho_{0,n}+\rho_{1,n})$
 in plaquette and link norms respectively
-([Core, 23190–23194](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L23190)). Use
+([Core, 23190–23194](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L23190)). Use
 $\varepsilon'=C(\rho_{0,n}+\rho_{1,n}+\varepsilon_n)$ for the base in the proof of
-[Core, 16049–16073](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L16049). The free extension hypotheses hold since
+[Core, 16049–16073](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L16049). The free extension hypotheses hold since
 $R_n\varepsilon'=o(1)$. The linear coefficient is $O(\varepsilon'e^{-3\delta_2MR_n})$
 by stationarity of the unweighted action. The Hessian has bounded norm and real part
 bounded below by a positive constant, and the cubic remainder is $O(\|B\|_\infty^3)$.
@@ -388,7 +388,7 @@ and $|\log(u_A/u_B)|\leq C D_n$.
 In the second class compare the remaining $k_X^r$ at the same physical field $V_n$
 on the slice $V_n|_{G_r}=1$.
 Where side A contributes to an excess, its exterior admits the extension of
-[Core, 23267](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L23267) with plaquette bound $5\varepsilon_n$.
+[Core, 23267](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L23267) with plaquette bound $5\varepsilon_n$.
 If the other exterior test fails, take that difference first
 [as at 4832](../Continuum%20Limit%20Manuscripts/BALABAN_SUPPLEMENT.tex#L4832). Otherwise apply the free slice comparison
 above at the common exterior. On the support of $k_{X,A}^r$ both relative fields
@@ -409,14 +409,14 @@ there are none. A gauge transformation leaves the orientation fixed. At an ordin
 step the pending variables are real parameters. The gauge at the anchors is fixed
 [as in the Paper](../Continuum%20Limit%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex#L2923), and the exterior endpoint of
 every possible root bond belongs to this same set of anchors by
-[Core, 12667](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L12667). Thus the prescription is unchanged at the step.
+[Core, 12667](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L12667). Thus the prescription is unchanged at the step.
 
 In a treatment assign $r$ to the integration variable of the seed, keeping the body,
-history and admissibility relation of [Core, 23332](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L23332).
+history and admissibility relation of [Core, 23332](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L23332).
 The space of each seed is the disjoint union above. The weight on the part $r$ is
 $\Pi_X^{\flat,r}\exp\mathsf F_X^r$, including $I_X^r$ for the first class.
 Its absolute integral has the same majorant $\tau_\sigma$ by
-[Core, 23346](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L23346), since the cost uses $|I_X^r|\leq C_{14}M^5$
+[Core, 23346](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L23346), since the cost uses $|I_X^r|\leq C_{14}M^5$
 and the variation uses $2C_{14}M^5$. Separated families still have product measures.
 Deleting a separated family leaves all orientations in the retained family fixed.
 Thus the locality identity [in the Supplement](../Continuum%20Limit%20Manuscripts/BALABAN_SUPPLEMENT.tex#L1250) holds on
@@ -426,7 +426,7 @@ $\Xi$ after summation over the orientations.
 For a second-class component the mark is fixed on the label. The whole component
 is in the domain of each use. The joining rule [at 1323](../Continuum%20Limit%20Manuscripts/BALABAN_SUPPLEMENT.tex#L1323)
 assigns all such uses to one class. On later treatment the pending fields occur once
-in $\lambda_h$ ([Core, 22859](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L22859)), with their old mark fixed
+in $\lambda_h$ ([Core, 22859](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L22859)), with their old mark fixed
 by the history. Only the new treatment chooses a fresh orientation.
 All paths to the root stay in the component and have the uniform length bound
 [at 1369](../Continuum%20Limit%20Manuscripts/BALABAN_SUPPLEMENT.tex#L1369). Thus the coefficient estimate

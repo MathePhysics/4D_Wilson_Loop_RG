@@ -230,7 +230,7 @@ $$
 
 The proof first compares two expansions of the same bare expectation on a short torus. It then estimates an average of translated pairs of squares in each cell of a reflected array. The number of cells is chosen to absorb the pressure difference. All scales are fixed before taking the cutoff limit.
 
-The references are to the [Paper](../Continuum%20Limit%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex), [Core](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex) and [the infinite-volume draft](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex), in particular the proof of the pressure comparison in Section U.7. The order of limits is cutoff, volume, then $q$. The small tori below are used only in inequalities at finite cutoff.
+The references are to the [Paper](../Continuum%20Limit%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex), [Core](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex) and [the infinite-volume draft](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex), in particular the proof of the pressure comparison in Section U.7. The order of limits is cutoff, volume, then $q$. The small tori below are used only in inequalities at finite cutoff.
 
 ### The free fluxes
 
@@ -386,7 +386,7 @@ $$
    \|\Sigma\|\le Ch^8 J^{4/5}\;.
 $$
 
-Here is a local consequence of [Core, The Minimal Orbit, parts (iii) and (iv)](../Continuum%20Limit%20Drafts/BALABAN_CORE.tex#L5626). For a minimiser of action at most $\lambda^2$ with $\lambda$ small, let $\eta$ be the fine mesh in terminal units. The function
+Here is a local consequence of [Core, The Minimal Orbit, parts (iii) and (iv)](../Continuum%20Limit%20Manuscripts/BALABAN_CORE.tex#L5626). For a minimiser of action at most $\lambda^2$ with $\lambda$ small, let $\eta$ be the fine mesh in terminal units. The function
 
 $$
      M(p)=\frac{|U(\partial p)-1|}{\lambda\eta^2}
