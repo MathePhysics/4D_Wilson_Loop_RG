@@ -211,7 +211,8 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
   have hmϑ : min ϑ₁ (min (min (ϑ / 2) 1) (min a c₂)) ≤ ϑ / 2 :=
     (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
   refine
-    { isFirstConfig := (H τ₀ B 𝔄 A' A hA₁ p hp).2.2
+    { transform_eq_one := (H τ₀ B 𝔄 A' A hA₁ p hp).2.1.eq_one
+      isFirstConfig := (H τ₀ B 𝔄 A' A hA₁ p hp).2.2
       isFirstFrame := (hA.isFirstFrame hY
         (CubeGrid.enlargeSites_unionSites_subset_iff.2 subset_rfl) hCfl hCl hδ hyg hAE
         (H τ₀ B 𝔄 A' A hA₁ 7 (.inl rfl)).2.1

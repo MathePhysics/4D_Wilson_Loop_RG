@@ -55,7 +55,7 @@ theorem forSmall_plainCentres [ConnectedSpace G.carrier] (B : OperationBase G) {
   have hϑ' (K : OperationConstants G B) : 0 < min (ϑ K) K.nb.ε := lt_min (hϑ K) K.hε.1
   choose ϑc hϑc H using fun K : OperationConstants G B ↦ B.hKₘ.exists_plainChain_centres B.moved (hϑ' K)
   refine ⟨ϑc, hϑc, (OperationFamily.forSmall_constants B 0 (one_pos : (0 : ℝ) < 1)).mono ?_⟩
-  intro K T f c ϖ a C n S ⟨hMc, _, _⟩ ⟨Zr, t, ht, hZr⟩
+  intro K T f c ϖ a C n S ⟨hMc, _, _⟩ ⟨Zr, t, ht, hZr, _⟩
   have hg : S.A.IsPieceGeometry := S.hv.geometry
   have hpst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
   have hD₁ : S.D.Y₁ = S.A.Y₁ := (hg.outerStageDomains (D := S.D) hpst).1

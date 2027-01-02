@@ -51,14 +51,30 @@ theorem form_mem_lie_of_eq_expMul (hG : G.LieInput) {S : Scales} {W W₀ : Confi
 
 variable [NeZero N] [CompactSpace G.carrier]
 
-/-- **The base of an operation as the centre of the first link** (Core, `prop:first-configuration`, the hypotheses on the reference field) at a stage: it is a reference field in the axial gauge of the new sequence, with a constant of at most `ϑ`. -/
+/-- **The base of an operation as the centre of the first link** (Core, `prop:first-configuration`, the hypotheses on the reference field) at a stage: it is a reference field in the axial gauge of the new sequence, with a constant of at most `ϑ`, and in the box of every treated component in the domain of the link the field of the centre is the transform of a field within `ϑ` of the averages of the base, by a transformation which is `1` outside the box. Along the line of the parameters the background fields of these boxes are moves of the field of the centre with a constant of at most `ϑ` (Core, `def:chain-pair`(iii)), and the second link is the centre of a link over the base, by a transformation whose values at the centres of the cells are `1` outside the boxes (Core, `prop:second-configuration`). -/
 def OperationFamily.HasFirstCentre {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} (S : OperationFamily G K T f c ϖ a C n) (D : S.t.1.label.ChainDomains) (ϑ : ℝ) : Prop :=
-  ∃ (Zr : MinimiserCentre G C.toScales) (t : ℝ), t ≤ ϑ ∧ S.A.h𝒳.IsFirstCentre S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₃ S.A.centre.box Zr S.centre t
+  ∃ (Zr : MinimiserCentre G C.toScales) (t : ℝ), t ≤ ϑ ∧ S.A.h𝒳.IsFirstCentre S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₃ S.A.centre.box Zr S.centre t ∧
+    (∃ (Y₀ : Finset (C.pi n S.t.1.label.ord_le).Idx → GField G (C.cellNum n)) (h₀ : Finset (C.pi n S.t.1.label.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)), ∀ X ∈ S.ξ.treated, X ⊆ D.Y₃ →
+      (∀ y ∉ (C.cells n S.t.1.label.ord_le).pointsIn (S.t.1.label.treatedBox (S.op n).toOperationParams X), h₀ X y = 1) ∧
+      G.IsMoveOn (S.t.1.label.treatedBoxBonds (S.op n) X) (fieldAverage C.toScales B.hr n S.t.1.label.ord_le S.centre.base).toConfig ϑ (Y₀ X).toConfig ∧
+      ∀ b ∈ S.t.1.label.treatedBoxBonds (S.op n) X, S.centre.boxField.toConfig b.1 b.2 = (h₀ X • Y₀ X).toConfig b.1 b.2) ∧
+    (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X ∈ S.ξ.treated, X ⊆ D.Y₃ → G.IsMoveOn (S.t.1.label.treatedBoxBonds (S.op n) X) S.centre.boxField.toConfig ϑ
+      (S.t.1.label.boxPairBackgroundAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (S.v (y * Complex.I)).F.pairConfig n))) ∧
+    ∃ h₂ : Site C.size → G.carrier,
+      (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).IsLinkCentre S.A.𝔫.cubeTest.hr S.A.𝔫.cubeTest.hG K.ν ϑ
+        (SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X S.centre.base)
+        (fun x ↦ (h₂ x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) (S.A.h𝒳.secondLink S.A.𝔫.toBoundaryParams S.A.hL S.centre) ∧
+      ∀ x ∈ (C.pi n S.t.1.label.ord_le).unionSites D.Y₂ \ S.t.1.label.treatedBoxRegion (S.op n).toOperationParams S.ξ.treated,
+        (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).cellGauge (fun x ↦ (h₂ x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) x = 1
 
 /-- The base with a larger constant. -/
 theorem OperationFamily.HasFirstCentre.mono {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} {S : OperationFamily G K T f c ϖ a C n} {D : S.t.1.label.ChainDomains} {ϑ ϑ' : ℝ} (h : S.HasFirstCentre D ϑ) (hϑ : ϑ ≤ ϑ') : S.HasFirstCentre D ϑ' := by
-  obtain ⟨Zr, t, ht, hZr⟩ := h
-  exact ⟨Zr, t, ht.trans hϑ, hZr⟩
+  obtain ⟨Zr, t, ht, hZr, ⟨Y₀, h₀, hbox⟩, hmove, h₂, hlink, hone⟩ := h
+  refine ⟨Zr, t, ht.trans hϑ, hZr, ⟨Y₀, h₀, fun X hX hXY ↦ ?_⟩, fun y hy X hX hXY ↦ (hmove y hy X hX hXY).mono subset_rfl hϑ, h₂, ?_, hone⟩
+  · obtain ⟨k₁, k₂, k₃⟩ := hbox X hX hXY
+    exact ⟨k₁, k₂.mono subset_rfl hϑ, k₃⟩
+  · obtain ⟨F, hF, hdata⟩ := hlink.exists_data
+    exact { hlink with exists_data := ⟨F, fun i hi ↦ (hF i hi).mono subset_rfl hϑ, hdata⟩ }
 
 /-- **The family before the first link** (Core, `def:chain-pair`(iii), `def:chain-base`, `prop:chain-membership`(iii)): for small couplings the configurations of the pairs are a family of moves of the base of the chain on the domain of the first link, in the units of the new sequence, with a constant which is as small as one likes. -/
 theorem forSmall_firstFamily (B : OperationBase G) {ρ : OperationConstants G B → ℝ} (hρ : ∀ K, 0 < ρ K) : ∃ ϑc : OperationConstants G B → ℝ, (∀ K, 0 < ϑc K) ∧ ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ S.HasFirstCentre S.D (ϑc K) →
@@ -71,7 +87,7 @@ theorem forSmall_firstFamily (B : OperationBase G) {ρ : OperationConstants G B 
     positivity
   have hδ (K : OperationConstants G B) : 0 < σ K / (K.Cς + 1) := div_pos (hσ₀ K) (by linarith only [K.hCς])
   refine ⟨fun K ↦ min (ρ K / 2) (1 / (512 * (√N + 1))), fun K ↦ lt_min (half_pos (hρ K)) (by positivity), (forSmall_sizes B hδ).mono ?_⟩
-  intro K T f c ϖ a C n S ⟨_, _, hρn⟩ ⟨Zr, t, ht, hZr⟩
+  intro K T f c ϖ a C n S ⟨_, _, hρn⟩ ⟨Zr, t, ht, hZr, _⟩
   have hρ₀ := (hρn n le_rfl).1.2
   have ht₀ : 0 ≤ t := hZr.nonneg
   obtain ⟨ht₁, ht₂⟩ := le_min_iff.1 ht

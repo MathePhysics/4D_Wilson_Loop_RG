@@ -142,7 +142,7 @@ theorem forSmall_linkReal [ConnectedSpace G.carrier] (B : OperationBase G) (ν :
         (mul_le_mul_of_nonneg_left e₂ (hZb ▸ hZb₀)).trans (mul_le_mul_of_nonneg_right (le_abs_self _) e₃)
       linarith only [e₃, e₅, hεr]
   have hr₁ : r₀ ≤ (Label.AreSmallOld.exists_secondFieldRows_mem_lie_of_isFirstOutput (G := G) B.hr B.hG B.L).choose :=
-    hr₀ ▸ (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))))
+    hr₀ ▸ (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))))
   -- the boxes
   have hfa : ∀ (r' : ℝ) (hr' : G.IsLogRadius r'), r' = B.r → fieldAverage C.toScales B.hr n hn (S.A.centre.chainOf S.ξ.treated fc).base = fieldAverage C.toScales hr' n hn (S.A.centre.chainOf S.ξ.treated fc).base := by
     rintro _ _ rfl; rfl

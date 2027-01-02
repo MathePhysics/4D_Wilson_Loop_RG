@@ -105,6 +105,9 @@ structure IsFirstOutput (Wp : Finset (Site C.size)) (Cfl Cl e K ϑ τ₀ ς : �
     (B : FlowBase N C.toScales) (𝔄 : Form1 N C.size) (A : ℓ.ChainArguments N)
     (h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n))
     (y₃ : Form1 N C.size) (k₃ : Site C.size → GLN) : Prop where
+  /-- The transformations of the boxes are `1` outside the boxes. -/
+  transform_eq_one : ∀ X ∈ 𝒳, X ⊆ Y → ∀ y ∉ (C.cells n ℓ.ord_le).pointsIn
+    (ℓ.treatedBox P.toOperationParams X), h₀ X y = 1
   isFirstConfig : h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl e B 𝔄 A y₃ k₃
   isFirstFrame : h𝒳.IsFirstFrame hL 𝔫 ν Y (Cubes.shrink 1 Y) Z K τ₀ ς B h₀ y₃ k₃
   isFlowBase : (𝔖₃).IsFlowBase 𝔫.cubeTest.hG ν (SupportField.restrict _ Z.base) Zr τ₀ B
