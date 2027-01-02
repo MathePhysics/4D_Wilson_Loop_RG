@@ -58,7 +58,7 @@ theorem forSmall_centreForm [ConnectedSpace G.carrier] (B : OperationBase G) {κ
       EqOnBondsIn S.A.outerReadingSet (S.link.field.toConfig.gauge g⁻¹) (expMul (C.spacing 0 : ℂ) 𝔥 S.field) ∧
       (∀ x ∈ S.A.outerReadingSet, IsLinkBound S.field (S.common.spacingAt x) (S.common.toDomSeq.sc x) S.βm x 𝔥 (κ K * S.siteRadius x)) ∧
       ∀ x ∈ S.A.outerReadingSet, ∃ b ∈ G.complexified, g x = b * L.kc₂ x ∧ ‖(b : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ κ K ∧ ‖(b : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ κ K * S.room x ∧
-        (x ∈ (S.A.h𝒳.chainNewSeq S.A.hL).Ω S.n → S.common.toDomSeq.sc x = S.old → ‖(b : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ S.small (κ K)) := by
+        (x ∈ (S.A.h𝒳.chainNewSeq S.A.hL).Ω S.n → S.common.toDomSeq.sc x = S.old → ‖(b : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ S.small (κ K)) ∧ (x ∉ S.ξ.region → ‖(b : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ κ K * S.siteRadius x) := by
   obtain ⟨δ, C₀, Cm, Cd, A₀, c₀, ϱ, rF, hδ, hC₀, hCm, hCd, hA₀, hc₀, hrF, H⟩ := MinimiserConstants.IsMinimalOrbit.exists_family_thirdScaled (hr := B.hr) (hG := B.hG) (Kd := B.Kd) B.hKₘ B.moved B.hL
   obtain ⟨Q, hQ⟩ : ∃ Q : OuterConstants, Q = ⟨δ, C₀, Cm, Cd, A₀, c₀, ϱ, rF, 1, 1, 1, hδ, hC₀, hCm, hCd, hA₀, hc₀, hrF, le_rfl, le_rfl, one_pos⟩ := ⟨_, rfl⟩
   obtain ⟨ϑ, hϑ, hnum⟩ := forSmall_outerNumbers B Q
@@ -149,7 +149,7 @@ theorem forSmall_centreForm [ConnectedSpace G.carrier] (B : OperationBase G) {κ
     (κ₀ := κ₀) (fun i hi b hb ↦ (rκ₀ i hi b hb).1) (ηg := ηg) ?hηg ?hηg' rηb (fun _ _ ↦ ⟨gr, hgr₁, hgr₂⟩) (κ := κx) rκ rdom (𝔖 := S.setting₂) (ν := K.ν) (Cfl := K.m.Cfl) (cg := K.m.cg) (t₀ := S.t₀) (τ₀ := S.τ₀) (β := K.ν.βd) (Cβ := K.m.Cβ) (V := S.base₂) (Zr := L.Zr) (σ := σ) (ϱd := ϱd) (s := s) (X := S.A.outerReadingSet)
     ?e₁ n₁₅ cref.mem_regularFields K.hν.2.2.1 K.hcol.nonneg hβd.1 le_rfl hβd.2.le ?e₉ ?e₁₀ ?e₁₁ rσs rσm n₁₇ rκX rϱ rκs rκs'
     (I := fun _ ↦ ⟨L.Jc.toFlowBase, L.𝒜c, L.Ec⟩) (𝔶 := fun _ ↦ L.yc₂) (𝔄 := fun _ ↦ 0) (gf := fun _ ↦ L.gc₂) (fun _ _ ↦ P.output.collarFlow) (fun _ _ ↦ P.output.linkArgument.isFlowBase.isBaseRep) (fun _ _ ↦ hsec)
-    (fun _ _ ↦ ⟨fun _ _ ↦ (G.lieCSubmodule B.hG).zero_mem, fun x hx ↦ by rw [unitNorm_zero]; exact (hsize x hx).2.2⟩) (fun _ _ ↦ hσc) (fun _ _ _ _ ↦ ⟨analyticAt_const, analyticAt_const, analyticAt_const⟩)
+    (fun _ _ ↦ ⟨fun _ _ ↦ (G.lieCSubmodule B.hG).zero_mem, fun x hx ↦ by rw [unitNorm_zero]; exact (hsize x hx).2.2.1⟩) (fun _ _ ↦ hσc) (fun _ _ _ _ ↦ ⟨analyticAt_const, analyticAt_const, analyticAt_const⟩)
     (.of_forall fun _ ↦ ⟨fun b hb ↦ ⟨(hre.1 b (bondsIn_mono hoX hb)).1, (hre.1 b (bondsIn_mono hoX hb)).2, G.zero_mem_lie⟩, fun x hx ↦ hre.2 x (hT (hos hx))⟩)
   case gY₁ => rw [hD₁]; exact ⟨he₁, hgr⟩
   case gU => rw [hD₁]; exact hg.cells
@@ -251,7 +251,7 @@ theorem forSmall_centreForm [ConnectedSpace G.carrier] (B : OperationBase G) {κ
     have k₁ : ηg x ≤ κg K * S.room x ∧ 2 * (C₀ * κx x) ≤ κg K * S.room x := rη' x hx
     have k₂ : 0 < ηg x ∧ ηg x ≤ κg K := ⟨(rη x).1, (rη x).2.trans (min_le_right _ _)⟩
     have k₃ : 2 * (C₀ * κx x) ≤ κg K := (rnear x hx).1
-    refine ⟨p, hp, (ite_eq_left hx).trans hpw, hpn.trans (by linarith only [k₂.1, k₂.2, k₃, hκκ, hκg₁]), hpn.trans ?_, fun hxn hxs ↦ hpn.trans ?_⟩
+    refine ⟨p, hp, (ite_eq_left hx).trans hpw, hpn.trans (by linarith only [k₂.1, k₂.2, k₃, hκκ, hκg₁]), hpn.trans ?_, fun hxn hxs ↦ hpn.trans ?_, fun hxr ↦ hpn.trans ?_⟩
     · have h : κ K * S.room x = 200 * (κg K * S.room x) := by rw [hκκ]; ring
       linarith only [h, k₁.1, k₁.2, k₂.1]
     · have k₄ : ηg x ≤ S.small (κg K) ∧ 2 * (C₀ * κx x) ≤ S.small (κg K) := ⟨((rnear x hx).2 hxn hxs).1, ((rnear x hx).2 hxn hxs).2.1⟩
@@ -260,6 +260,10 @@ theorem forSmall_centreForm [ConnectedSpace G.carrier] (B : OperationBase G) {κ
         rw [hκκ]
         ring
       linarith only [h, k₄.1, k₄.2, k₂.1]
+    · have k₅ : ηg x ≤ κg K * S.siteRadius x := (hsize x hx).2.2.2.1 hxr
+      have k₆ : 2 * (C₀ * κx x) ≤ κg K * S.siteRadius x := (hsize x hx).2.2.2.2
+      have h : κ K * S.siteRadius x = 200 * (κg K * S.siteRadius x) := by rw [hκκ]; ring
+      linarith only [h, k₅, k₆, k₂.1]
 
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- **The radii of neighbouring layers** (Core, `lem:factor-field`, `eq:layer-factor-plus`): in the unit of the layer `i` the numbers `2^{-(n-j)}ρ_j` and `ρ_j` of a layer `j ≥ i - 1` are at most `L` times those of the layer `i`. -/
@@ -565,14 +569,14 @@ theorem forSmall_outerCentreForm [ConnectedSpace G.carrier] (B : OperationBase G
     exact (hnb (hT₂ hx) (hT₂ hy) (hlay hi) hd).1
   · have h : 600 * M * (1 + 20 * S.small (κg K)) ≤ 600 * M * 21 := mul_le_mul_of_nonneg_left (by linarith only [hr₂.2]) (by positivity)
     linarith only [h, hMg, hr₂.1, hq₂, hM₀]
-  · obtain ⟨b, hb, hgb, hb₁, -, hb₃⟩ := hgk x hx
+  · obtain ⟨b, hb, hgb, hb₁, -, hb₃, -⟩ := hgk x hx
     refine ⟨b, hb, ?_, hgb⟩
     split_ifs with hxT
     · exact (hb₃ (hne x hxT).1 (hT'o hxT).1).trans (mul_le_mul_of_nonneg_right hkκ hro)
     · exact hb₁.trans hkκ
   · -- the anchors
     have hxr : x ∉ S.ξ.region := S.anchor_notMem_region hx ho hxo
-    obtain ⟨b, hb, hgb, -, hb₂, -⟩ := hgk x hx
+    obtain ⟨b, hb, hgb, -, hb₂, -, -⟩ := hgk x hx
     have key (V : S.PointValues) (hV : L.toSecondLink.IsPoint V) (hVs : V.HasSource) : AnchorBound (V.k₂ x)⁻¹ (κ₂ K * S.room x) := by
       have h : AnchorBound ((V.k₂ x)⁻¹ * V.argGauge x) (κ₂ K * S.room x) := hgau L.toSecondLink V hV hVs B₃ cuni ccol cax crc x hx hxr
       have e : V.argGauge x = 1 := S.blockChainTransport_anchor V.args.config ho hxo

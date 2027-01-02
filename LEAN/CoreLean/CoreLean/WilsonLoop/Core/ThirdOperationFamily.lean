@@ -36,7 +36,7 @@ theorem StepFrame.exists_open_readsOldTerms {Φ : StepFrame C G} (hΦ : Φ.HasCl
     (hΩ : ∀ l, Ω l = C.toScales.toTorus (t.label.Ω l)) {Y : Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))} (hY : Y = C.toScales.toTorus (Y₁ ∩ t.label.support)) {U : Config N (SequenceAverages.N0 Φ.D₀.toSeqDom)}
     (hU : selfRoot Φ.c.hG Φ.D₀.toSeqDom n Ω Y U ∈ criticalRoots Φ.c.hG Φ.D₀.toSeqDom Φ.αr Φ.bases)
     (hUl : IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom Φ.ρ.Kreg (fun i ↦ Φ.ρ.factor .large n i * Φ.ρ.reg i) (selfRoot Φ.c.hG Φ.D₀.toSeqDom n Ω Y U).P)
-    (hreg : IsRegularIn Φ.c.hG Φ.D₀.toSeqDom Φ.τr n Ω (WalkFamilies.latSupport Φ.D₀.toSeqDom (Site.cast Φ.D₀.size_eq_N0 '' (t.label.supportPlus : Set (Site C.size)))) U)
+    (hreg : Φ.IsRegularNear t hk Y₁ U)
     -- the family over `U` at the parameter `e₀`
     {W : ℂ → Config N (SequenceAverages.N0 Φ.D₀.toSeqDom)} {F : ℂ → BaseForms N Φ.D₀.toSeqDom} {σ : ℝ} (hσ : 0 < σ) (hσ₁ : σ < 1) (hβ : 0 < Φ.ρ.β) (hρ : ∀ i ≤ n, 0 < Φ.ρ.ρ₀ i ∧ 0 < Φ.ρ.ρ₁ i)
     (hF : ∀ y ∈ Set.Icc (-1 : ℝ) 1, FormsAnalyticAt (S := Φ.D₀.toSeqDom) Y F (y * Complex.I)) (hreal : ∀ᶠ r : ℝ in 𝓝 0, FormsReal (S := Φ.D₀.toSeqDom) G Y (F r))

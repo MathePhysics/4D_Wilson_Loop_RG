@@ -3217,6 +3217,7 @@ public import CoreLean.WilsonLoop.Core.RealBodyFields
 public import CoreLean.WilsonLoop.Core.RealCentreCurrent
 public import CoreLean.WilsonLoop.Core.RealCentreInside
 public import CoreLean.WilsonLoop.Core.RealCentreRegular
+public import CoreLean.WilsonLoop.Core.RealCentreZero
 public import CoreLean.WilsonLoop.Core.RealFieldExpansions
 public import CoreLean.WilsonLoop.Core.RealFieldFamilies
 public import CoreLean.WilsonLoop.Core.RealForms

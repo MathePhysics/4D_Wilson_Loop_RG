@@ -105,12 +105,12 @@ theorem forSmall_firstNumbers (B : OperationBase G) {κ : OperationConstants G B
     S.A.h𝒳.firstBound S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.centre K.m.Cfl K.m.Cl S.e₃ (L.𝔄 (y * Complex.I)) (S.args (y * Complex.I)).form₃ x ≤ κ K * S.siteRadius x :=
   (forSmall_firstNumbers_point B hκ hκb).mono fun _ H L y hy ↦ H L (L.member (y * Complex.I)) (L.isPoint_member hy)
 
-/-- **The transformation of the second link outside the components, at a point** (Core, `lem:argument-gauge`(ii), `prop:third-pair`(iv)): the statement of `forSmall_outerGaugeOutside` at the members and at the real centre. -/
-theorem forSmall_outerGaugeOutside_point (B : OperationBase G) {κr : OperationConstants G B → ℝ} (hκr : ∀ K, 0 < κr K) (hκrb : OperationConstants.IsBoundaryFree κr) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ (L : S.SecondLink) (V : S.PointValues), L.IsPoint V → V.HasSource → ∀ B₃ : ℝ,
+/-- **The transformation of the second link outside the components, in the size of the site** (Core, `lem:argument-gauge`(ii), `prop:third-pair`(iv)): at the members and at the real centre `k₂⁻¹û` differs from `1` by at most a small multiple of the radius at the site, where `û` is the gauge of the argument. -/
+theorem forSmall_outerGaugeRadius_point (B : OperationBase G) {κr : OperationConstants G B → ℝ} (hκr : ∀ K, 0 < κr K) (hκrb : OperationConstants.IsBoundaryFree κr) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ (L : S.SecondLink) (V : S.PointValues), L.IsPoint V → V.HasSource → ∀ B₃ : ℝ,
     S.setting₂.D'.MinimiserUniquenessHyp B.hr S.setting₂.Y B.hG K.ν.a₀v K.ν.a₁v B₃ → S.setting₂.D'.HasCollar S.setting₂.Y →
     (∀ x ∈ S.setting₂.X, ∀ m < S.setting₂.D.toDomSeq.sc x, (TransportRule.mean C.toScales B.hr B.hG).chainStep B.hr (S.base₂.extend 1) m x = 1) →
     S.setting₂.IsReferenceCentre B.hr B.hG K.ν S.base₂ L.Zr →
-    ∀ x ∈ S.A.outerReadingSet, x ∉ S.ξ.region → AnchorBound ((V.k₂ x)⁻¹ * V.argGauge x) (κr K * S.room x) := by
+    ∀ x ∈ S.A.outerReadingSet, x ∉ S.ξ.region → AnchorBound ((V.k₂ x)⁻¹ * V.argGauge x) (κr K * S.siteRadius x) := by
   obtain ⟨Kb, hc, hKb, hblock⟩ := (LocalisedSetting.exists_norm_gauge_block (N := N) B.hr B.hG B.L).choose_spec
   have hcf : flowGaugeRadius B.hr B.hG B.L ≤ (LocalisedSetting.exists_norm_gauge_block (N := N) B.hr B.hG B.L).choose := flowGaugeRadius_le_gaugeBlock B.hr B.hG B.L
   obtain ⟨c, hce⟩ : ∃ c : ℝ, c = (LocalisedSetting.exists_norm_gauge_block (N := N) B.hr B.hG B.L).choose := ⟨_, rfl⟩
@@ -121,20 +121,18 @@ theorem forSmall_outerGaugeOutside_point (B : OperationBase G) {κr : OperationC
     rw [hQ]
     linarith only [K.hm.1, hKb]
   have hQ₁ (K : OperationConstants G B) : 0 < Q K := one_pos.trans_le (hQ₀ K)
-  have hrf (K : OperationConstants G B) : 0 < K.roomFactor := lt_min one_pos (mul_pos (inv_pos.2 (mul_pos (mul_pos (pow_pos (by exact_mod_cast (show 0 < 28 by norm_num).trans_le B.hL) 2) (by norm_num)) (by norm_num))) K.hcθ.2.2)
-  obtain ⟨κ, hκ⟩ : ∃ κ : OperationConstants G B → ℝ, ∀ K, κ K = min 1 (κr K * K.roomFactor / (7 * Q K)) := ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨κ, hκ⟩ : ∃ κ : OperationConstants G B → ℝ, ∀ K, κ K = min 1 (κr K / (7 * Q K)) := ⟨_, fun _ ↦ rfl⟩
   have hκ₀ (K : OperationConstants G B) : 0 < κ K := by
     rw [hκ]
-    exact lt_min one_pos (div_pos (mul_pos (hκr K) (hrf K)) (mul_pos (by norm_num) (hQ₁ K)))
+    exact lt_min one_pos (div_pos (hκr K) (mul_pos (by norm_num) (hQ₁ K)))
   have hκb : OperationConstants.IsBoundaryFree κ := fun K ↦ by
     have e₁ : Q K.boundaryFree = Q K := by rw [hQ, hQ]; rfl
-    have e₂ : K.boundaryFree.roomFactor = K.roomFactor := rfl
-    rw [hκ, hκ, hκrb K, e₁, e₂]
+    rw [hκ, hκ, hκrb K, e₁]
   have hδ (K : OperationConstants G B) : 0 < min (1 / (4 * Q K)) c := lt_min (div_pos one_pos (mul_pos (by norm_num) (hQ₁ K))) hc
   have hbase : ForSmallOperations B fun {_ _ _ _ _ _ _ _} S ↦ S.t₀ ≤ min c (1 / (2 * Kb)) ∧ S.τ₀ ≤ min c (1 / (2 * Kb)) :=
     ⟨0, 1, fun _ ↦ 1, one_pos, fun _ ↦ one_pos, fun K _ _ _ ↦ ⟨1, 1, min c (1 / (2 * Kb)), le_rfl, one_pos, lt_min hc (div_pos one_pos (mul_pos two_pos hKb)), fun T f c' ϖ _ _ _ _ _ _ _ ↦ ⟨1 / 2, by norm_num, by norm_num, fun γ _ _ _ _ _ n S ht hτ _ ↦ ⟨S.ht₁.trans ht, hτ⟩⟩⟩⟩
-  refine ((((forSmall_sourceNumbers_profile B (κ := κ) (τ := fun _ ↦ 1) hκ₀ hκb fun _ ↦ one_pos).and (forSmall_firstNumbers_point B (κ := κ) hκ₀ hκb)).and ((forSmall_boundaryConstant B (b := κ) hκ₀ hκb).and hbase)).and ((forSmall_sizes B hδ).and (forSmall_roomFactor B))).mono ?_
-  intro K T f c' ϖ a C n S ⟨⟨⟨⟨σ, hσ, hsrc⟩, hfirst⟩, ⟨hcb, htc, hτc⟩⟩, ⟨⟨_, _, hsz⟩, hroom⟩⟩ L V hpt hV B₃ huni hcol hax hZr x hx hxr
+  refine ((((forSmall_sourceNumbers_profile B (κ := κ) (τ := fun _ ↦ 1) hκ₀ hκb fun _ ↦ one_pos).and (forSmall_firstNumbers_point B (κ := κ) hκ₀ hκb)).and ((forSmall_boundaryConstant B (b := κ) hκ₀ hκb).and hbase)).and (forSmall_sizes B hδ)).mono ?_
+  intro K T f c' ϖ a C n S ⟨⟨⟨⟨σ, hσ, hsrc⟩, hfirst⟩, ⟨hcb, htc, hτc⟩⟩, ⟨_, _, hsz⟩⟩ L V hpt hV B₃ huni hcol hax hZr x hx hxr
   have hg : S.A.IsPieceGeometry := S.hv.geometry
   have hst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
   obtain ⟨hD₁, hD₁₂, hD₂₃, -⟩ := hg.outerStageDomains (D := S.D) hst
@@ -297,11 +295,23 @@ theorem forSmall_outerGaugeOutside_point (B : OperationBase G) {κr : OperationC
     have k₂ : e * e * e ≤ 1 / 4 * e * e := mul_le_mul_of_nonneg_right k₁ he₀
     linarith only [k₁, k₂, he₀]
   refine hp.trans ?_
-  have hκ₂ : κ K * (7 * Q K) ≤ κr K * K.roomFactor := (le_div_iff₀ (mul_pos (by norm_num) (hQ₁ K))).1 ((hκ K).trans_le (min_le_right _ _))
+  have hκ₂ : κ K * (7 * Q K) ≤ κr K := (le_div_iff₀ (mul_pos (by norm_num) (hQ₁ K))).1 ((hκ K).trans_le (min_le_right _ _))
   calc 7 * e = κ K * (7 * Q K) * R := by rw [hee]; ring
-    _ ≤ κr K * K.roomFactor * R := mul_le_mul_of_nonneg_right hκ₂ hR₀
-    _ = κr K * (K.roomFactor * S.siteRadius x) := by rw [hR, mul_assoc]
-    _ ≤ κr K * S.room x := mul_le_mul_of_nonneg_left (hroom x hx) (hκr K).le
+    _ ≤ κr K * R := mul_le_mul_of_nonneg_right hκ₂ hR₀
+    _ = κr K * S.siteRadius x := by rw [hR]
+
+/-- **The transformation of the second link outside the components, at a point** (Core, `lem:argument-gauge`(ii), `prop:third-pair`(iv)): the statement of `forSmall_outerGaugeOutside` at the members and at the real centre. -/
+theorem forSmall_outerGaugeOutside_point (B : OperationBase G) {κr : OperationConstants G B → ℝ} (hκr : ∀ K, 0 < κr K) (hκrb : OperationConstants.IsBoundaryFree κr) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ (L : S.SecondLink) (V : S.PointValues), L.IsPoint V → V.HasSource → ∀ B₃ : ℝ,
+    S.setting₂.D'.MinimiserUniquenessHyp B.hr S.setting₂.Y B.hG K.ν.a₀v K.ν.a₁v B₃ → S.setting₂.D'.HasCollar S.setting₂.Y →
+    (∀ x ∈ S.setting₂.X, ∀ m < S.setting₂.D.toDomSeq.sc x, (TransportRule.mean C.toScales B.hr B.hG).chainStep B.hr (S.base₂.extend 1) m x = 1) →
+    S.setting₂.IsReferenceCentre B.hr B.hG K.ν S.base₂ L.Zr →
+    ∀ x ∈ S.A.outerReadingSet, x ∉ S.ξ.region → AnchorBound ((V.k₂ x)⁻¹ * V.argGauge x) (κr K * S.room x) := by
+  have hrf (K : OperationConstants G B) : 0 < K.roomFactor := lt_min one_pos (mul_pos (inv_pos.2 (mul_pos (mul_pos (pow_pos (by exact_mod_cast (show 0 < 28 by norm_num).trans_le B.hL) 2) (by norm_num)) (by norm_num))) K.hcθ.2.2)
+  have hκb : OperationConstants.IsBoundaryFree fun K : OperationConstants G B ↦ κr K * K.roomFactor := fun K ↦ congrArg (· * K.roomFactor) (hκrb K)
+  refine ((forSmall_outerGaugeRadius_point B (κr := fun K ↦ κr K * K.roomFactor) (fun K ↦ mul_pos (hκr K) (hrf K)) hκb).and (forSmall_roomFactor B)).mono ?_
+  intro K T f c' ϖ a C n S ⟨H, hroom⟩ L V hpt hV B₃ huni hcol hax hZr x hx hxr
+  have h : K.roomFactor * S.siteRadius x ≤ S.room x := hroom x hx
+  exact (H L V hpt hV B₃ huni hcol hax hZr x hx hxr).mono ((mul_assoc (κr K) K.roomFactor (S.siteRadius x)).trans_le (mul_le_mul_of_nonneg_left h (hκr K).le))
 
 /-- **The transformation of the second link outside the components** (Core, `lem:argument-gauge`(ii), `prop:third-pair`(iv)): on the reading set `k₂⁻¹û` is close to `1`, where `û` is the gauge of the argument. The facts on the second link and its centre are those of
 `forSmall_outerCentres`. -/

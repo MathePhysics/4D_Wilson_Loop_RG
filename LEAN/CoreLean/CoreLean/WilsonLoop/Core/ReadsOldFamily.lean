@@ -54,14 +54,32 @@ theorem layerLe_factor_room {S : SeqDom} (hL : 28 ≤ S.L) {ρ : StepRadii} (hρ
 
 variable [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ}
 
+/-- **A gauge field is regular near the sets of the old terms which are read on `Y₁`** (Core, `def:evaluation-pairs`, the condition (E2)): on the part in `W⁺` of the neighbourhood `24Ma_j` of the support of every boundary term and relic term whose support meets `W` in `Y₁`, `j` its scale, and on the part in `W⁺` of the
+neighbourhood `24Ma_n` of `Y₁`. The support of a boundary term need not lie in `W`, so that the second condition does not contain the first. -/
+structure StepFrame.IsRegularNear (Φ : StepFrame C G) (t : CoreTerm C G n) (hn : n ≤ Φ.D₀.toSeqDom.k) (Y₁ : Finset (Site C.size)) (U : Config N (SequenceAverages.N0 Φ.D₀.toSeqDom)) : Prop where
+  boundary : ∀ i ∈ TermAction.bdSet t.label Φ.D₀ hn, (t.familyData Φ.D₀ hn i).B.support (t.familyData Φ.D₀ hn i).X ∩ t.label.support ⊆ Y₁ →
+    IsRegularIn Φ.c.hG Φ.D₀.toSeqDom Φ.τr (t.familyData Φ.D₀ hn i).j (fun l ↦ C.toScales.toTorus (t.label.Ω l))
+      (extSet Φ.D₀.toSeqDom (C.toScales.toTorus ((t.familyData Φ.D₀ hn i).B.support (t.familyData Φ.D₀ hn i).X)) (24 * ((Φ.D₀.toSeqDom.L : ℝ) ^ Φ.D₀.toSeqDom.mM * sp Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.k (t.familyData Φ.D₀ hn i).j)) ∩
+        latSupport Φ.D₀.toSeqDom (Site.cast Φ.D₀.size_eq_N0 '' (t.label.supportPlus : Set (Site C.size)))) U
+  sites : IsRegularIn Φ.c.hG Φ.D₀.toSeqDom Φ.τr n (fun l ↦ C.toScales.toTorus (t.label.Ω l))
+    (extSet Φ.D₀.toSeqDom (C.toScales.toTorus Y₁) (24 * ((Φ.D₀.toSeqDom.L : ℝ) ^ Φ.D₀.toSeqDom.mM * sp Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.k n)) ∩
+      latSupport Φ.D₀.toSeqDom (Site.cast Φ.D₀.size_eq_N0 '' (t.label.supportPlus : Set (Site C.size)))) U
+
+/-- A gauge field which is regular on every subset of `W⁺` on which `U` is regular, is regular near the sets of the old terms if `U` is. -/
+theorem StepFrame.IsRegularNear.transfer {Φ : StepFrame C G} {t : CoreTerm C G n} {hn : n ≤ Φ.D₀.toSeqDom.k} {Y₁ : Finset (Site C.size)} {U U' : Config N (SequenceAverages.N0 Φ.D₀.toSeqDom)} (h : Φ.IsRegularNear t hn Y₁ U)
+    (hU : ∀ j ≤ n, ∀ Z ⊆ latSupport Φ.D₀.toSeqDom (Site.cast Φ.D₀.size_eq_N0 '' (t.label.supportPlus : Set (Site C.size))),
+      IsRegularIn Φ.c.hG Φ.D₀.toSeqDom Φ.τr j (fun l ↦ C.toScales.toTorus (t.label.Ω l)) Z U → IsRegularIn Φ.c.hG Φ.D₀.toSeqDom Φ.τr j (fun l ↦ C.toScales.toTorus (t.label.Ω l)) Z U') : Φ.IsRegularNear t hn Y₁ U' where
+  boundary i hi hs := hU (t.familyData Φ.D₀ hn i).j (Nat.lt_succ_iff.1 (t.action.bdIdx t.label Φ.D₀ hn i).1.2) _ inter_subset_right (h.boundary i hi hs)
+  sites := hU n le_rfl _ inter_subset_right h.sites
+
 /-- **The terms of the old action read a configuration which belongs to a holomorphic family over one critical gauge field** (Core, `prop:chain-membership`(iii)). The family is given on the bonds of `Y₁ ∩ W`, with the explicit conditions, the
-condition on a base, and the Hölder bound of the form for the scale `n` of the label; the gauge field is regular in the layers and on the support `W⁺`. The configuration `R` is the member `i` of the family on the bonds of `Y₁ ∩ W`.
+condition on a base, and the Hölder bound of the form for the scale `n` of the label; the gauge field is regular in the layers and near the sets of the terms. The configuration `R` is the member `i` of the family on the bonds of `Y₁ ∩ W`.
 The pairs of the terms without relic regions have the gauge field of the family. -/
 theorem StepFrame.readsOldTerms_of_family {Φ : StepFrame C G} (hΦ : Φ.HasClass) (hn : StepPairNums Φ) (hL : 28 ≤ C.L) {t : CoreTerm C G n} (hk : n ≤ Φ.D₀.toSeqDom.k) {Y₁ : Finset (Site C.size)} {Ω : ℕ → Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))}
     (hΩ : ∀ l, Ω l = C.toScales.toTorus (t.label.Ω l)) {Y : Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))} (hY : Y = C.toScales.toTorus (Y₁ ∩ t.label.support)) {U : Config N (SequenceAverages.N0 Φ.D₀.toSeqDom)}
     (hU : selfRoot Φ.c.hG Φ.D₀.toSeqDom n Ω Y U ∈ criticalRoots Φ.c.hG Φ.D₀.toSeqDom Φ.αr Φ.bases)
     (hUl : IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom Φ.ρ.Kreg (fun i => Φ.ρ.factor .large n i * Φ.ρ.reg i) (selfRoot Φ.c.hG Φ.D₀.toSeqDom n Ω Y U).P)
-    (hreg : IsRegularIn Φ.c.hG Φ.D₀.toSeqDom Φ.τr n Ω (latSupport Φ.D₀.toSeqDom (Site.cast Φ.D₀.size_eq_N0 '' (t.label.supportPlus : Set (Site C.size)))) U)
+    (hreg : Φ.IsRegularNear t hk Y₁ U)
     {W : ℂ → Config N (SequenceAverages.N0 Φ.D₀.toSeqDom)} {F : ℂ → BaseForms N Φ.D₀.toSeqDom}
     (hW : ∀ y ∈ Icc (-1 : ℝ) 1, ∀ μ x, AnalyticAt ℂ (fun z => (W z μ x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I))
     (hF : ∀ y ∈ Icc (-1 : ℝ) 1, FormsAnalyticAt (S := Φ.D₀.toSeqDom) Y F (y * Complex.I))
@@ -80,7 +98,9 @@ theorem StepFrame.readsOldTerms_of_family {Φ : StepFrame C G} (hΦ : Φ.HasClas
   have h1 : (1 : ℝ) ∈ Icc (-1 : ℝ) 1 := ⟨by norm_num, le_rfl⟩
   -- the pair of one term
   have key : ∀ {j : ℕ}, j ≤ n → ∀ {X : Finset (Site C.size)} (𝒬 : Finset (ℕ × Finset (Site C.size))), X ∩ t.label.support ⊆ Y₁ →
-      ∃ P : PairData Φ.D₀.toSeqDom N, Φ.ReadsPairData t.label (readSize n j) (readRegions n j 𝒬) j X R P ∧ P.U = U := fun {j} hj {X} 𝒬 hX => by
+      IsRegularIn Φ.c.hG Φ.D₀.toSeqDom Φ.τr j (fun l ↦ C.toScales.toTorus (t.label.Ω l)) (extSet Φ.D₀.toSeqDom (C.toScales.toTorus X) (24 * ((Φ.D₀.toSeqDom.L : ℝ) ^ Φ.D₀.toSeqDom.mM * sp Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.k j)) ∩
+        latSupport Φ.D₀.toSeqDom (Site.cast Φ.D₀.size_eq_N0 '' (t.label.supportPlus : Set (Site C.size)))) U →
+      ∃ P : PairData Φ.D₀.toSeqDom N, Φ.ReadsPairData t.label (readSize n j) (readRegions n j 𝒬) j X R P ∧ P.U = U := fun {j} hj {X} 𝒬 hX hXr => by
     have hs : readSize n j = lowerSize n j .large := rfl
     obtain ⟨Z, hZ⟩ : ∃ Z : Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT)), Z = C.toScales.toTorus (X ∩ t.label.support) := ⟨_, rfl⟩
     have hXY : Z ⊆ Y := by
@@ -97,7 +117,7 @@ theorem StepFrame.readsOldTerms_of_family {Φ : StepFrame C G} (hΦ : Φ.HasClas
     have hrest : ∃ P : PairData Φ.D₀.toSeqDom N, Φ.ReadsPairData t.label (readSize n j) (readRegions n j 𝒬) j X ((W Complex.I).cast Φ.D₀.size_eq_N0.symm) P ∧ P.U = U := by
       refine Φ.isReadPair_of_family hΦ hn hj (hj.trans hk) hΩ hZ (restrict_mem_stepRoots Φ.bases (criticalRoots_subset_stepRoots Φ.bases hU) hb).1
         (hUl.below hj (fun _ _ => subset_rfl) hXY rfl fun i hi => mul_le_mul_of_nonneg_right (hv.factor_le_lower .large hj hi) (hv.reg_nonneg i))
-        (hreg.mono hj (fun _ _ => subset_rfl) inter_subset_right) hW
+        (hXr.mono le_rfl (fun l _ => (hΩ l).subset) subset_rfl) hW
         (fun y hy => ⟨fun μ x hx => (hF y hy).A μ x (hbd hx), fun μ ν x hμ hx => (hF y hy).K μ ν x hμ (RetainedSmallField.plaqIn_mono _ hf hx), fun x hx => (hF y hy).ψ x (hf hx),
           fun μ x hx => (hF y hy).p μ x (WalkFamilies.isInteriorBond_mono hf hx), fun μ x hx => (hF y hy).base μ x (hbd hx)⟩)
         (hreal.mono fun r h => ⟨h.1, fun μ x hx => h.2.A μ x (hbd hx), fun μ ν x hμ hx => h.2.K μ ν x hμ (RetainedSmallField.plaqIn_mono _ hf hx), fun x hx => h.2.ψ x (hf hx),
@@ -129,9 +149,12 @@ theorem StepFrame.readsOldTerms_of_family {Φ : StepFrame C G} (hΦ : Φ.HasClas
     exact ⟨Q, ⟨hQj, hQΩ, hQX, hQJ, hQr, hQm, fun b hb => (hRW b hb).trans (hQU b hb), fun b hb => (current_congr_of_eqOnBondsIn (C.spacing 0 : ℂ) Φ.c.hG hRW hb).trans (hQc b hb)⟩, hQe⟩
   -- the terms without relic regions
   have key' : ∀ {j : ℕ}, j ≤ n → ∀ {X : Finset (Site C.size)}, X ⊆ Y₁ → ∃ P : PairData Φ.D₀.toSeqDom N, Φ.ReadsPairData t.label (readSize n j) ∅ j X R P ∧ P.U = U := fun {j} hj {X} hX => by
-    have h := key hj ∅ (Finset.inter_subset_left.trans hX)
+    have hsp : sp Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.k j ≤ sp Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.k n := Φ.D₀.toSeqDom.sp_mono hj
+    have hd : 24 * ((Φ.D₀.toSeqDom.L : ℝ) ^ Φ.D₀.toSeqDom.mM * sp Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.k j) ≤ 24 * ((Φ.D₀.toSeqDom.L : ℝ) ^ Φ.D₀.toSeqDom.mM * sp Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.k n) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsp (by positivity)) (by norm_num)
+    have h := key hj ∅ (Finset.inter_subset_left.trans hX) (hreg.sites.mono hj (fun _ _ => subset_rfl) (inter_subset_inter_left _ fun p ⟨x, hx, hpx⟩ => ⟨x, C.toScales.toTorus_mono hX hx, hpx.trans hd⟩))
     rwa [readRegions, ite_self] at h
-  exact ⟨⟨fun i _ hs => (key (Nat.lt_succ_iff.1 (t.action.bdIdx t.label Φ.D₀ hk i).1.2) _ hs).imp fun _ h => h.1, fun i _ hs => (key' (Nat.lt_succ_iff.1 i.1.2) hs).imp fun _ h => h.1,
+  exact ⟨⟨fun i hi hs => (key (Nat.lt_succ_iff.1 (t.action.bdIdx t.label Φ.D₀ hk i).1.2) _ hs (hreg.boundary i hi hs)).imp fun _ h => h.1, fun i _ hs => (key' (Nat.lt_succ_iff.1 i.1.2) hs).imp fun _ h => h.1,
     fun j hj _ X _ _ hs => (key' hj hs).imp fun _ h => h.1⟩, key'⟩
 
 end CoreLean.WilsonLoop

@@ -58,7 +58,8 @@ theorem forSmall_outerRows_point [ConnectedSpace G.carrier] (B : OperationBase G
       (∀ (L : S.SecondLink) (V : S.PointValues), L.IsPoint V → V.HasSource → V.IsClose (ϑ₀ K) → V.HasThirdBound → (∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ ηg x ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, ∃ Y ∈ G.lieC, ‖Y‖ ≤ κ₀ i b ∧ C.complexAverages V.config₁ i b.1 b.2 = expU (Complex.I • Y) * (C.complexAverages V.config₂).gauge (S.common.cellGauge g) i b.1 b.2) ∧
         ∀ x ∈ S.A.outerReadingSet, ∀ x' ∈ S.setting₂.Y, d1 x' x ≤ C.L ^ S.setting₂.D.toDomSeq.sc x → S.setting₂.linkSource K.ν.rate K.ν.βd S.realField V.𝒜 V.E x' ≤ σ x) ∧
       ∀ x ∈ S.A.outerReadingSet, (S.excess Q κ σ ϱd s) x ≤ κg K * S.siteRadius x ∧
-        327680 * holderDecayCost C.toScales ((1 + K.ν.βd) / 2) (Q.Cd * κ x) + S.common.spacingAt x / S.setting₂.D'.spacingAt x * ((C.L : ℝ) ^ 2 * (K.m.Cfl * σ x)) ≤ κg K * S.siteRadius x ∧ 0 ≤ ϱd x := by
+        327680 * holderDecayCost C.toScales ((1 + K.ν.βd) / 2) (Q.Cd * κ x) + S.common.spacingAt x / S.setting₂.D'.spacingAt x * ((C.L : ℝ) ^ 2 * (K.m.Cfl * σ x)) ≤ κg K * S.siteRadius x ∧ 0 ≤ ϱd x ∧
+          (x ∉ S.ξ.region → ηg x ≤ κg K * S.siteRadius x) ∧ 2 * (Q.C₀ * κ x) ≤ κg K * S.siteRadius x := by
   classical
   obtain ⟨hδ, hC₀, -, hCd, -⟩ := Q.pos
   have hBL : (28 : ℝ) ≤ B.L := by exact_mod_cast B.hL
@@ -359,7 +360,7 @@ theorem forSmall_outerRows_point [ConnectedSpace G.carrier] (B : OperationBase G
     · obtain ⟨Y, hY, hY', hYe⟩ := hgr i hi b hb
       refine ⟨Y, hY, ?_, hYe⟩
       rwa [dite_eq_left hi]
-  refine ⟨fun i b ↦ if hi : i ≤ C.k then S.rowBound (β K) (D K) ((C.cells i hi).centre b.2) else 0, κ, σ, fun x ↦ θ K * S.siteRadius x, fun x ↦ Q.C₀ * Cn * κ x, fun x ↦ if x ∈ S.ξ.region then if S.common.toDomSeq.sc x = S.old then e₀ else e₁ else η₀, fun L ↦ ?_, fun L V hpt hV hcl h3 ↦ ⟨hrowV L V hpt hV hcl h3, fun x _ x' _ hx' ↦ (hV x').trans (hσs x x' hx')⟩, fun x hx ↦ ⟨?_, ?_, mul_nonneg hθK.le (hR x).1⟩⟩
+  refine ⟨fun i b ↦ if hi : i ≤ C.k then S.rowBound (β K) (D K) ((C.cells i hi).centre b.2) else 0, κ, σ, fun x ↦ θ K * S.siteRadius x, fun x ↦ Q.C₀ * Cn * κ x, fun x ↦ if x ∈ S.ξ.region then if S.common.toDomSeq.sc x = S.old then e₀ else e₁ else η₀, fun L ↦ ?_, fun L V hpt hV hcl h3 ↦ ⟨hrowV L V hpt hV hcl h3, fun x _ x' _ hx' ↦ (hV x').trans (hσs x x' hx')⟩, fun x hx ↦ ⟨?_, ?_, mul_nonneg hθK.le (hR x).1, fun hxr ↦ ?_, ?_⟩⟩
   rotate_left
   · exact (hexc x hx).trans ((mul_assoc _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right (hc₅.trans (hW₃.trans (div_le_self hκgK.le (by norm_num)))) (hR x).1))
   · have h := hhol x hx (i := S.common.toDomSeq.sc x) rfl
@@ -370,6 +371,16 @@ theorem forSmall_outerRows_point [ConnectedSpace G.carrier] (B : OperationBase G
       have k' : κg K / 2 ^ 26 ≤ κg K / 2 := div_le_div_of_nonneg_left hκgK.le (by norm_num) (by norm_num)
       linarith only [k, k']
     exact h.trans ((mul_assoc _ _ _).symm.trans_le (mul_le_mul_of_nonneg_right k₁ (hR x).1))
+  · dsimp only
+    rw [ite_eq_right hxr]
+    exact (hη₂ x).trans (mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (hR x).1 (hrf K).2) hκgK.le)
+  · have h : Q.C₀ * κ x ≤ θ K * S.siteRadius x := hκR x hx hC₀ (by linarith only [hΛ, hC₀Cn, hΛh₀])
+    have k₁ : 2 * θ K ≤ κg K := by
+      have k : θ K ≤ κg K / 2 ^ 26 := hc₁'.trans hW₃
+      have k' : κg K / 2 ^ 26 ≤ κg K / 2 := div_le_div_of_nonneg_left hκgK.le (by norm_num) (by norm_num)
+      linarith only [k, k']
+    have h' : 2 * θ K * S.siteRadius x ≤ κg K * S.siteRadius x := mul_le_mul_of_nonneg_right k₁ (hR x).1
+    linarith only [h, h']
   refine ⟨fun x ↦ ?_, fun x ↦ ?_, fun x hx ↦ ⟨?_, ?_⟩, fun i hi b _ ↦ ?_, fun y hy ↦ ?_, hκp, fun x _ i hi b _ ↦ ?_, fun x hx ↦ ?_, fun x _ ↦ (hflow₁ x).trans hu₁, fun x _ ↦ ?_, fun x _ ↦ ?_, fun x _ ↦ ?_, fun b _ μ _ ↦ ?_, fun v hv ↦ ?_,
     fun v hv x _ x' _ hx' ↦ ((hsrcL L.toSecondLink).1 v hv x').trans (hσs x x' hx'), fun x hx ↦ ?_, fun x hx i hi hil m hm ↦ ?_, fun y hy ↦ ?_, fun x _ ↦ ?_, fun x hx ↦ ⟨?_, fun hxn hsc ↦ ?_⟩⟩
   · -- the gauge transformation against the unit of the old order
