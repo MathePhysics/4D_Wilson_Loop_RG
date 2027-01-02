@@ -151,12 +151,13 @@ theorem forSmall_secondClause [ConnectedSpace G.carrier] (B : OperationBase G) :
             let Q := fun z ↦ S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ Zr (S.A.centre.chainOf S.ξ.treated fc) S.t.1.label.linkSupport K.m.Cfl K.m.Cl (6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ t τ₀ (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) (B₀ z) (𝔄₁ z)
               ((v z).outerPieceArguments D (pieceParameterLine s z)) h₀ v₀ A₀ θ (u₀ z) (y₃ z) (k₃ z) χ₂ (J z) (h z) (𝒜 z) (E z) (υ z) (y₂ z) (gJ z) (k₂ z)
             let I := fun z ↦ S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) t τ₀ (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) (B₀ z) (𝔄₁ z) ((v z).outerPieceArguments D (pieceParameterLine s z)) (y₃ z) (k₃ z) (J z)
-            (0 ≤ Zr.bound ∧ Zr.bound * Zr.radius ≤ flowGaugeRadius B.hr B.hG B.L) ∧ (∀ z, k₂ z = fun x ↦ h z (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * υ z (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * (gJ z x)⁻¹) ∧
+            (0 ≤ Zr.bound ∧ Zr.bound * Zr.radius ≤ flowGaugeRadius B.hr B.hG B.L ∧ 𝔖.IsReferenceCentre S.A.𝔫.cubeTest.hr S.A.𝔫.cubeTest.hG K.ν (SupportField.restrict 𝔖.X (S.A.centre.chainOf S.ξ.treated fc).base) Zr) ∧ (∀ z, k₂ z = fun x ↦ h z (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * υ z (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * (gJ z x)⁻¹) ∧
             (∀ y ∈ Set.Icc (-1 : ℝ) 1, (∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), Q z ∧ I z ∧ (v z).F.pairConfig = expMul (C.spacing 0 : ℂ) (𝔄₁ z) (J z).config ∧ (J z).form = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ RetainedSmallField.fineSet S.Φ.D₀.toSeqDom p.X) (Fz z).base)) ∧
               𝔖.IsHolomorphicAt (fun z ↦ (⟨(J z).toFlowBase, 𝒜 z, E z⟩ : FlowArgument N C.toScales)) (y * Complex.I) ∧
               (∀ b ∈ bondsIn 𝔖.X, AnalyticAt ℂ (fun z ↦ y₂ z b.1 b.2) (y * Complex.I) ∧ AnalyticAt ℂ (fun z ↦ 𝔄₁ z b.1 b.2) (y * Complex.I)) ∧ (∀ x ∈ 𝔖.Y, AnalyticAt ℂ (fun z ↦ (k₂ z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I))) ∧
             (∀ y ∈ Set.Icc (-1 : ℝ) 1, S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) S.Φ.ρ.ρ₀ K.cb (𝔄₁ (y * Complex.I)) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))) (J (y * Complex.I)) χ₂ (𝒜 (y * Complex.I)) ∧
               S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν D.Y₂ (S.A.centre.chainOf S.ξ.treated fc).base K.m.C₄₀ t τ₀ (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) v₀ A₀ (B₀ (y * Complex.I)) (𝒜 (y * Complex.I)) (E (y * Complex.I)) (y₂ (y * Complex.I)) (h (y * Complex.I)) ∧
+              S.A.h𝒳.IsNearOneOutside S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) K.m.Cfl K.m.Cl (6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) K.m.C₄₀ (𝔄₁ (y * Complex.I)) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₃ (h (y * Complex.I)) ∧
               ∀ x ∈ siteNbhd D.Y₁ (9 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)), x ∈ siteNbhd D.Y₁ᶜ (9 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)) → ∀ μ, Ad (k₂ (y * Complex.I) x)⁻¹ (((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₁ μ x) = Ad (((v (y * Complex.I)).pieceFrames D (pieceParameterLine s (y * Complex.I))).second.gauge x)⁻¹ (((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).form₁ μ x)) ∧
             (∀ᶠ x : ℝ in 𝓝 0, Q x ∧ (∀ b ∈ bondsIn 𝔖.X, (J x).config b.1 b.2 ∈ G.carrier ∧ y₂ x b.1 b.2 ∈ G.lie ∧ 𝔄₁ x b.1 b.2 ∈ G.lie) ∧ ∀ y ∈ 𝔖.Y, k₂ x y ∈ G.carrier) ∧
             ∃ (Bc : FlowBase N C.toScales) (yc₃ 𝒜c yc₂ : Form1 N C.size) (Jc : LinkArgument N C.toScales) (Ec : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales) (uc₀ kc₃ hc υc gc₂ kc₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
@@ -172,7 +173,7 @@ theorem forSmall_secondClause [ConnectedSpace G.carrier] (B : OperationBase G) :
   obtain ⟨m₁, e₁, ε₁, hε₁, H₃⟩ := forSmall_linkFamily B ν Cs
   obtain ⟨m₂, e₂, ε₂, hε₂, H₄⟩ := forSmall_linkReal B ν Cs
   obtain ⟨Cr, H₅⟩ := forSmall_areBoxFieldsDefined B
-  have hcF : 0 < flowGaugeRadius B.hr B.hG B.L := (LocalisedSetting.exists_flowGauge (G := G) B.hr B.hG B.L).choose_spec.choose_spec.1
+  have hcF : 0 < flowGaugeRadius B.hr B.hG B.L := flowGaugeRadius_pos B.hr B.hG B.L
   have hd₀ : 0 < (|B.Kd.B₆| + 1) * (|B.Kd.Cd| + 1) := by positivity
   refine ⟨max m₁ m₂, max e₁ e₂, min (min ε₁ ε₂) (flowGaugeRadius B.hr B.hG B.L / ((|B.Kd.B₆| + 1) * (|B.Kd.Cd| + 1))), Cr, C₄₀, lt_min (lt_min hε₁ hε₂) (div_pos hcF hd₀), fun K hmc he hε hC₂₈ hC₄₀ Cb hCb hCr T f c ϖ hf hc hc' hϖ h₁ h₂ h₃ ↦ ?_⟩
   have hτ : 0 < 1 / (16 * c) := by positivity
@@ -260,14 +261,14 @@ theorem forSmall_secondClause [ConnectedSpace G.carrier] (B : OperationBase G) :
     fun z ↦ m.E₂ (m.secondData D ⟨W z, form z, g₀ z⟩ (g₂ z) (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z))), fun z ↦ S.t.1.label.referenceTransform (S.op n) S.ξ.treated S.A.𝔫 S.A.R S.A.size S.A.centre.box ((v z).outerPieceArguments D (pieceParameterLine s z)).config,
     fun z ↦ m.firstGauge D ⟨W z, form z, g₀ z⟩ (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z)).form₃, fun z ↦ m.secondTransform D ⟨W z, form z, g₀ z⟩ (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z)),
     fun z ↦ m.υ₂ (m.secondData D ⟨W z, form z, g₀ z⟩ (g₂ z) (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z))), fun z ↦ m.g₂ (m.secondFlow (m.secondData D ⟨W z, form z, g₀ z⟩ (g₂ z) (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z)))),
-    fun z ↦ S.A.h𝒳.secondGauge S.A.hL S.A.𝔫 D.Y₂ m.𝒜₂ m.E₂ m.υ₂ m.g₂ (m.secondData D ⟨W z, form z, g₀ z⟩ (g₂ z) (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z))) (m.secondTransform D ⟨W z, form z, g₀ z⟩ (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z))), ⟨rfl, rfl, rfl, fun _ ↦ rfl⟩, ?_, fun z ↦ funext fun _ ↦ rfl, fun y hy ↦ ⟨?_, hholo hy |>.1, fun b hb ↦ ⟨(hholo hy).2.1 b hb, ((hLF.analytic y hy).1 b.1 b.2).2.2⟩, (hholo hy).2.2⟩, fun y hy ↦ ⟨?_, ?_, fun x hx hx' ↦ hgauge y hy x hx hx'⟩, ?_, ?_⟩
+    fun z ↦ S.A.h𝒳.secondGauge S.A.hL S.A.𝔫 D.Y₂ m.𝒜₂ m.E₂ m.υ₂ m.g₂ (m.secondData D ⟨W z, form z, g₀ z⟩ (g₂ z) (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z))) (m.secondTransform D ⟨W z, form z, g₀ z⟩ (𝔄 z) ((v z).outerPieceArguments D (pieceParameterLine s z))), ⟨rfl, rfl, rfl, fun _ ↦ rfl⟩, ?_, fun z ↦ funext fun _ ↦ rfl, fun y hy ↦ ⟨?_, hholo hy |>.1, fun b hb ↦ ⟨(hholo hy).2.1 b hb, ((hLF.analytic y hy).1 b.1 b.2).2.2⟩, (hholo hy).2.2⟩, fun y hy ↦ ⟨?_, ?_, ?_, fun x hx hx' ↦ hgauge y hy x hx hx'⟩, ?_, ?_⟩
   · -- the polydisc of the centre
     have hbd : m.Zr₂.bound = B.Kd.B₆ := by rw [hZ₂.isReferenceCentre.bound_eq, K.hνZ.2.2, K.hKd]
     have hB₆ : 0 ≤ B.Kd.B₆ := by
       rw [← hbd, hZ₂.isReferenceCentre.bound_eq]
       exact K.hν.2.2.2.1
     rw [hbd, hr₂]
-    refine ⟨hB₆, ?_⟩
+    refine ⟨hB₆, ?_, hZ₂.isReferenceCentre⟩
     have k₁ : K.nb.ε * ((|B.Kd.B₆| + 1) * (|B.Kd.Cd| + 1)) ≤ flowGaugeRadius B.hr B.hG B.L := (le_div_iff₀ hd₀).1 (hε.trans (min_le_right _ _))
     have k₂ : B.Kd.B₆ * B.Kd.Cd ≤ (|B.Kd.B₆| + 1) * (|B.Kd.Cd| + 1) := by
       have k₃ : B.Kd.B₆ * B.Kd.Cd ≤ |B.Kd.B₆| * |B.Kd.Cd| := (le_abs_self _).trans (abs_mul _ _).le
@@ -282,8 +283,9 @@ theorem forSmall_secondClause [ConnectedSpace G.carrier] (B : OperationBase G) :
     obtain ⟨A', hA₁⟩ : ∃ A' : Form1 N C.size, S.A.h𝒳.IsFirstArgument S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₃ S.A.centre.box m.Zr (S.A.centre.chainOf S.ξ.treated fc) B.hr K.c₉ K.B₈ (B.Kd.trivialRadius B.Kₘ.a₁v) B.Kd.B₆ (ν K.sizeFree).C₃ t τ₀ (Cb * S.Φ.ρ.ρ₁ n) (ν K.sizeFree).ϑ₁ ⟨W z, form z, g₀ z⟩ (𝔄 z) A' ((v z).outerPieceArguments D (pieceParameterLine s z)) := (hzp (pieceParameterLine s z) hzl).firstArgument
     exact ⟨k₁, k₂, hA₁.config_eq, hJform z⟩
   · -- the profile
-    exact OperationSetting.IsLinkPoint.hasProfile (hmem hy) hR hc.le hc' hD hlm ((hpoint hy).self_of_nhds (pieceParameterLine s (y * Complex.I)) (pieceParameterLine_mem_ball hs hy)) (hLF.form_eq _) (hLF.config_eq _) (hLF.move_eq _) (hkey hy).self_of_nhds.2.2.2.2
+    exact OperationSetting.IsLinkPoint.hasProfile (hmem hy) hR hc.le hc' hD hlm ((hpoint hy).self_of_nhds (pieceParameterLine s (y * Complex.I)) (pieceParameterLine_mem_ball hs hy)) (hLF.form_eq _) (hLF.config_eq _) (hLF.move_eq _) (hkey hy).self_of_nhds.2.2.2.2.1
   · exact (hkey hy).self_of_nhds.2.2.2.1
+  · exact (hkey hy).self_of_nhds.2.2.2.2.2
   · -- the real members
     filter_upwards [hLF.real, hArg.real, hx₀.eventually (hpoint h0), hx₀.eventually (hline h0), hx₀.eventually (hmemz h0), hx₀.eventually (hkey h0)] with x hx hxr hxp hxl hxm hxk
     have hxu : S.IsLinkPoint fc D (ν K.sizeFree) m (b₀ K) (Cb * S.Φ.ρ.ρ₁ n) t tΛ τ₀ (Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n) ⟨W x, form x, g₀ x⟩ (g₂ x) (𝔄 x) (v x) (pieceParameterLine s x) := hxp (pieceParameterLine s x) hxl
@@ -312,7 +314,7 @@ theorem forSmall_secondClause [ConnectedSpace G.carrier] (B : OperationBase G) :
     have hς₀ : 0 ≤ Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n := (hkey h0).self_of_nhds.1
     obtain ⟨k₁, k₂⟩ := H₂ S.hCL (𝔫 := S.A.𝔫) (ℓ := S.t.1.label) (P := S.op n) (𝒳 := S.ξ.treated) (h𝒳 := S.A.h𝒳) (hL := S.A.hL) (R := S.A.R) (s := S.A.size) (ν := K.ν) (Y := D.Y₃) (Y₂ := D.Y₂) (z := S.A.centre.box) (Zr := m.Zr) (Zr₂ := m.Zr₂) (Z := S.A.centre.chainOf S.ξ.treated fc) (A' := A₀') (g := gc₀) (g₂ := gc₂) (ϑ := (ν K.sizeFree).C₂₄ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) (e₃ := 32000 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) (ς := Cs K.sourceFree Cb * S.Φ.ρ.ρ₀ n)
       (k₃ := m.firstGauge D ⟨(S.A.centre.chainOf S.ξ.treated fc).base.toConfig, 0, gc₀⟩ 0 (S.A.centre.chainOf S.ξ.treated fc).arguments.form₃) hr𝔫 (htϑ.trans (min_le_left _ _)) hτ₀ hε' hY₂₃ hZ hZ₂ hself₁ hself₂ hA₀'.isBoxArgument (ν K.sizeFree).pos.1.le (by linarith only [hle₁, hm₃]) hς₀ (by linarith only [hle₂, hm₃', hm₂'])
-    obtain ⟨-, k₃, k₄, k₅, k₆⟩ := H₁ K hC₂₈ hC₄₀ S hArg.toIsArgumentChain hR D hD hε' htΛ hlm hZ hZ₂ hMς k₁ k₂ hgc'
+    obtain ⟨-, k₃, k₄, k₅, k₆, -⟩ := H₁ K hC₂₈ hC₄₀ S hArg.toIsArgumentChain hR D hD hε' htΛ hlm hZ hZ₂ hMς k₁ k₂ hgc'
     exact hlm.exists_centre (fun i ↦ (hρ₀ i).le) hMς hgc rfl k₁ k₂ rfl rfl k₃ k₄ k₅ k₆
 
 end CoreLean.WilsonLoop

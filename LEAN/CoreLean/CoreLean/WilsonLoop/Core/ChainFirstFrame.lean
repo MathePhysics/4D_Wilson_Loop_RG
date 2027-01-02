@@ -348,6 +348,106 @@ theorem IsFirstArgument.isFirstFrame (hY : Cubes.IsUnionOfComponents 𝒳 Y)
       exact (fun a b c ↦ by group :
         ∀ a b c : GLN, a * 1 * c⁻¹ = a * b⁻¹ * (b * c * b⁻¹)⁻¹ * b) _ _ _
 
+/-- **The transformation `k₃` away from the components** (Core, `lem:kept-anchors`(ii), `eq:flow`): at a point `x` of the determining set in `Y₂`, outside the components, `k₃(x) = g₃(x)⁻¹`, and `‖k₃(x) - 1‖ ≤ K m` if `m` bounds the source of the first link on the block of `x`. In contrast to `IsFirstFrame.gauge_eq` the
+bound is local, so that it decreases with the layers. -/
+theorem IsFirstArgument.norm_firstTransform_sub_one_le (hY : Cubes.IsUnionOfComponents 𝒳 Y)
+    (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
+      (C.pi n ℓ.ord_le).unionSites Y) {r : ℝ} {hr : G.IsLogRadius r}
+    {c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ e s₃ : ℝ} {B : FlowBase N C.toScales} {𝔄 A' : Form1 N C.size}
+    {A : ℓ.ChainArguments N}
+    (hA : h𝒳.IsFirstArgument hL 𝔫 R s ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A' A)
+    {ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ} {χ : Site C.size → ℝ}
+    {y : FlowArgument N C.toScales → Form1 N C.size}
+    {g : FlowArgument N C.toScales → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    {𝒜 : LinkArgument N C.toScales → Form1 N C.size}
+    {E : LinkArgument N C.toScales → LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
+    {υ : LinkArgument N C.toScales → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hCfl : 0 ≤ Cfl)
+    (hCl : 0 ≤ Cl) (hδ : 0 ≤ ν.rate)
+    (hfl : (𝔖₃).IsCollarFlowMap 𝔫.cubeTest.hG ν ϑcol Cfl cg Cβ U₃ Zr t y g)
+    (hl : (𝔖₃).IsChainLinkMap n ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl U₃ Zr χ 𝒜 E υ)
+    {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
+    (hB : ℓ.IsFirstBoxes P 𝒳 𝔫 R s Y z Z A.config e s₃ h₀) (he : 0 ≤ e) {m' : ℝ}
+    (hm : ∀ x ∈ (𝔖₃).Y, (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
+      (𝔖₃).unitNormOn ((𝔖₃).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) ν.rate ((U₃).extend 1).toConfig
+        A.form₃ x ≤ m')
+    (hb : ∀ b ∈ bondsIn (𝔖₃).X, C.spacing 0 * (‖B.form b.1 b.2‖ + ‖𝔄 b.1 b.2‖ +
+      ‖A.form₃ b.1 b.2‖) ≤ m') (hmϑ : m' + e ≤ ϑ) (hτ₀ : τ₀ ≤ ϑ) {K : ℝ} (hK : 2 * |cg| ≤ K) {x : Site C.size}
+    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites Y₂ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) (hbx : bc (𝔖₃).D'.toDomSeq x = x)
+    (hxZ : ∀ X ∈ 𝒳, x ∉ (C.pi n ℓ.ord_le).unionSites X) {m : ℝ}
+    (hxm : ∀ w ∈ (𝔖₃).Y, bc (𝔖₃).D'.toDomSeq w = x → h𝒳.firstBound hL 𝔫 ν Y Z Cfl Cl e 𝔄 A.form₃ w ≤ m) (hKm : K * m ≤ 1) :
+    h𝒳.firstTransform hL 𝔫 R s Y z 𝒜 E υ g B 𝔄 A.form₃ x ∈ G.complexified ∧
+      ‖(h𝒳.firstTransform hL 𝔫 R s Y z 𝒜 E υ g B 𝔄 A.form₃ x : Mat) - 1‖ ≤ K * m := by
+  have hJ := isLinkArgument_firstLinkArgument hY hA he hB.exponent (m := m') hm hb
+  have hL' := hl.isChainLink τ₀ hτ₀ (m' + e) hmϑ _ hJ
+  have hF := hfl.isCollarFlow τ₀ _ hL'.isFlowArgument
+  obtain ⟨hx₂, hxW⟩ := mem_inter.1 hx
+  have hxY : x ∈ (𝔖₃).Y := mem_inter.2 ⟨hY₂ ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _ hx₂), hxW⟩
+  have hυ : υ (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 A.form₃) x = 1 := by
+    have h := hL'.factor_eq_one x hxY fun i hi b hb' ↦
+      ⟨fun h ↦ centre_notMem_of_mem_boundaryBonds_firstSetting hY₂ hb' (.inl rfl) (h ▸ hbx.symm ▸ hx₂),
+        fun h ↦ centre_notMem_of_mem_boundaryBonds_firstSetting hY₂ hb' (.inr rfl) (h ▸ hbx.symm ▸ hx₂)⟩
+    rwa [hbx] at h
+  have hT : ℓ.boxTransform P 𝒳 𝔫 R s z (expMul (C.spacing 0 : ℂ) 𝔄 B.config) x = 1 := glueTransform_of_notMem hxZ
+  have hk : h𝒳.firstTransform hL 𝔫 R s Y z 𝒜 E υ g B 𝔄 A.form₃ x = (g (ℓ.firstFlowArgument P 𝒳 𝔫 R s z 𝒜 E B 𝔄 A.form₃) x)⁻¹ := by
+    rw [firstTransform_of_mem hxY, hbx, hT, hυ, one_mul, one_mul]
+  -- the source of the link at the sites of the block
+  have hsrc : ∀ w ∈ (𝔖₃).Y, bc (𝔖₃).D'.toDomSeq w = bc (𝔖₃).D'.toDomSeq x → (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig
+      (ℓ.firstFlowArgument P 𝒳 𝔫 R s z 𝒜 E B 𝔄 A.form₃).move w + (𝔖₃).dataNorm ν.rate
+        (ℓ.firstFlowArgument P 𝒳 𝔫 R s z 𝒜 E B 𝔄 A.form₃).exponent w ≤ m := fun w hw hwx ↦ by
+    have h₁ := hL'.weightedUnitNorm_le w hw
+    have h₂ := hL'.dataNorm_le w hw
+    have h₃ : (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 A.form₃).inner w = 0 := LocalisedSetting.unitNormOn_zero
+    have h₄ : (𝔖₃).dataNorm ν.rate (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 A.form₃).exponent w ≤
+        e * (𝔖₃).bondDecay ν.rate ℓ.ord_le (C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P.toOperationParams 𝒳 ∩ (𝔖₃).Y)) w := by
+      refine LocalisedSetting.dataNorm_le_mul_bondDecay he fun i hi b hb' hbY ↦ ?_
+      rcases firstExponent_eq_zero_or hY (hA.config_eq ▸ hB.exponent) hb' hbY with h | h
+      exacts [.inl h, .inr ⟨h.2.1, h.2.2.2⟩]
+    have h₅ := hxm w hw (hwx.trans hbx)
+    have h₆ : (2 : ℝ) ≤ ν.boundFactor C.L Cfl := by
+      have h₇ : 1 ≤ Real.exp (8 * C.L * ν.rate) := Real.one_le_exp (by positivity)
+      have h₈ : 0 ≤ Cfl * Real.exp (8 * C.L * ν.rate) := by positivity
+      rw [FlowNumbers.boundFactor]
+      linarith only [h₇, h₈]
+    rw [h₃] at h₁
+    change (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig (𝒜 (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 A.form₃)) w +
+      (𝔖₃).dataNorm ν.rate (E (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 A.form₃)) w ≤ m
+    obtain ⟨p, hp⟩ : ∃ p, p = (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 w := ⟨_, rfl⟩
+    obtain ⟨d, hd⟩ : ∃ d, d = Cl * (𝔖₃).unitNormOn ((𝔖₃).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) ν.rate ((U₃).extend 1).toConfig A.form₃ w := ⟨_, rfl⟩
+    obtain ⟨k, hk'⟩ : ∃ k, k = e * (𝔖₃).bondDecay ν.rate ℓ.ord_le (C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P.toOperationParams 𝒳 ∩ (𝔖₃).Y)) w := ⟨_, rfl⟩
+    have hp₀ : 0 ≤ p := hp ▸ LocalisedSetting.weightedUnitNorm_nonneg
+    have hd₀ : 0 ≤ d := hd ▸ mul_nonneg hCl LocalisedSetting.unitNormOn_nonneg
+    have hk₀ : 0 ≤ k := hk' ▸ mul_nonneg he LocalisedSetting.bondDecay_nonneg
+    rw [firstBound, ← hp, ← hd, ← hk'] at h₅
+    rw [← hk'] at h₄
+    change _ ≤ 2 * ((𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 w + 0) + Cl * (𝔖₃).unitNormOn ((𝔖₃).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) ν.rate ((U₃).extend 1).toConfig A.form₃ w at h₁
+    change _ ≤ 2 * (𝔖₃).dataNorm ν.rate (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 A.form₃).exponent w + Cl * (𝔖₃).unitNormOn ((𝔖₃).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) ν.rate ((U₃).extend 1).toConfig A.form₃ w at h₂
+    rw [← hp, ← hd] at h₁
+    rw [← hd] at h₂
+    have h₉ : 2 * (p + d + k) ≤ ν.boundFactor C.L Cfl * (p + d + k) := mul_le_mul_of_nonneg_right h₆ (by linarith only [hp₀, hd₀, hk₀])
+    linarith only [h₁, h₂, h₄, h₅, h₉]
+  have hm₀ : 0 ≤ m := (add_nonneg LocalisedSetting.weightedUnitNorm_nonneg LocalisedSetting.dataNorm_nonneg).trans (hsrc x hxY rfl)
+  have hg : ‖((g (ℓ.firstFlowArgument P 𝒳 𝔫 R s z 𝒜 E B 𝔄 A.form₃) x * ((ℓ.firstFlowArgument P 𝒳 𝔫 R s z 𝒜 E B 𝔄 A.form₃).gauge x)⁻¹ : GLN) : Mat) - 1‖ ≤
+      cg * ((𝔖₃).D'.spacingAt (bc (𝔖₃).D'.toDomSeq x) / (𝔖₃).D.spacingAt (bc (𝔖₃).D'.toDomSeq x)) * m := hF.norm_gauge_sub_one_le x hxY m hsrc
+  have hg₁ : (ℓ.firstFlowArgument P 𝒳 𝔫 R s z 𝒜 E B 𝔄 A.form₃).gauge x = 1 := by
+    have h := hA.isFlowBase.gauge_bc x hxY
+    rwa [hbx] at h
+  have hsc : (𝔖₃).D'.spacingAt x = (𝔖₃).D.spacingAt x := by rw [DomainSeq.spacingAt, DomainSeq.spacingAt, sc_firstSetting_eq hY₂ hx₂]
+  rw [hbx, hg₁, inv_one, mul_one, hsc, div_self ((𝔖₃).D.spacingAt_pos x).ne', mul_one] at hg
+  have hg₂ : ‖(g (ℓ.firstFlowArgument P 𝒳 𝔫 R s z 𝒜 E B 𝔄 A.form₃) x : Mat) - 1‖ ≤ K * m / 2 := by
+    have h₁ : cg * m ≤ |cg| * m := mul_le_mul_of_nonneg_right (le_abs_self cg) hm₀
+    have h₂ : 2 * |cg| * m ≤ K * m := mul_le_mul_of_nonneg_right hK hm₀
+    linarith only [hg, h₁, h₂]
+  rw [hk]
+  refine ⟨inv_mem (hF.gauge_mem x hxY), ?_⟩
+  have h : ‖(1 : Mat) * ((g (ℓ.firstFlowArgument P 𝒳 𝔫 R s z 𝒜 E B 𝔄 A.form₃) x)⁻¹ : GLN) - 1‖ ≤ (0 + K * m / 2) / (1 - K * m / 2) :=
+    Units.norm_mul_inv_sub_one_le (1 : Mat) (g (ℓ.firstFlowArgument P 𝒳 𝔫 R s z 𝒜 E B 𝔄 A.form₃) x) (δ₁ := 0) (δ₂ := K * m / 2) (by rw [sub_self, norm_zero]) hg₂ (by linarith only [hKm])
+  have hq₀ : 0 ≤ K * m / 2 := (norm_nonneg _).trans hg₂
+  rw [one_mul, zero_add] at h
+  refine h.trans ?_
+  rw [div_le_iff₀ (by linarith only [hKm])]
+  have h₁ : K * m * (K * m / 2) ≤ 1 * (K * m / 2) := mul_le_mul_of_nonneg_right hKm hq₀
+  linarith only [h₁]
+
 end Label.AreSmallOld
 
 end CoreLean.WilsonLoop

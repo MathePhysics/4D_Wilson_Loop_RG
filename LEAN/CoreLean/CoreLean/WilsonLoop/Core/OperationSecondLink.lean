@@ -65,6 +65,8 @@ structure SecondLink (S : OperationFamily G K T f c ϖ a C n) where
     -- the argument is the pair, and the base is that of its root, with the form which the pair carries on its domain
     (S.v z).F.pairConfig = expMul (C.spacing 0 : ℂ) (𝔄 z) (J z).config ∧ (J z).form = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ RetainedSmallField.fineSet S.Φ.D₀.toSeqDom S.p.X) (S.Fz z).base)
   centre_le : 0 ≤ Zr.bound ∧ Zr.bound * Zr.radius ≤ flowGaugeRadius B.hr B.hG B.L
+  /-- The data of the reference centre are the averages of the base. -/
+  reference_centre : S.setting₂.IsReferenceCentre S.A.𝔫.cubeTest.hr S.A.𝔫.cubeTest.hG K.ν (SupportField.restrict S.setting₂.X S.centre.base) Zr
   gauge_eq : ∀ z, k₂ z = fun x ↦ h z (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * υ z (SmallFieldBlocks.bc S.setting₂.D'.toDomSeq x) * (g₂ z x)⁻¹
   analytic : ∀ y ∈ Set.Icc (-1 : ℝ) 1, S.setting₂.IsHolomorphicAt (fun z ↦ (⟨(J z).toFlowBase, 𝒜 z, E z⟩ : FlowArgument N C.toScales)) (y * Complex.I) ∧
     (∀ b ∈ bondsIn S.setting₂.X, AnalyticAt ℂ (fun z ↦ y₂ z b.1 b.2) (y * Complex.I) ∧ AnalyticAt ℂ (fun z ↦ 𝔄 z b.1 b.2) (y * Complex.I)) ∧ ∀ x ∈ S.setting₂.Y, AnalyticAt ℂ (fun z ↦ (k₂ z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I)
@@ -73,6 +75,8 @@ structure SecondLink (S : OperationFamily G K T f c ϖ a C n) where
   profile : ∀ y ∈ Set.Icc (-1 : ℝ) 1, S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd S.D.Y₃ S.D.Y₂ S.centre S.Φ.ρ.ρ₀ K.cb (𝔄 (y * Complex.I)) (S.args (y * Complex.I)) (J (y * Complex.I)) χ₂ (𝒜 (y * Complex.I))
   /-- The second configuration near the old region. -/
   frame : ∀ y ∈ Set.Icc (-1 : ℝ) 1, S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν S.D.Y₂ S.centre.base K.m.C₄₀ S.t₀ S.τ₀ S.ς v₀ A₀ (Bf (y * Complex.I)) (𝒜 (y * Complex.I)) (E (y * Complex.I)) (y₂ (y * Complex.I)) (h (y * Complex.I))
+  /-- Outside the components the transformation `h` is close to `1` (Core, `lem:kept-anchors`(ii)). -/
+  near_one : ∀ y ∈ Set.Icc (-1 : ℝ) 1, S.A.h𝒳.IsNearOneOutside S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ S.centre K.m.Cfl K.m.Cl S.e₃ K.m.C₄₀ (𝔄 (y * Complex.I)) (S.args (y * Complex.I)).form₃ (h (y * Complex.I))
   /-- Near the boundary of `Y₁` the transformation of the second frame is `k₂` where the third field is not zero. -/
   frame_gauge : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ siteNbhd S.D.Y₁ (9 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)), x ∈ siteNbhd S.D.Y₁ᶜ (9 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)) → ∀ μ, Ad (k₂ (y * Complex.I) x)⁻¹ ((S.args (y * Complex.I)).form₁ μ x) = Ad (((S.v (y * Complex.I)).pieceFrames S.D (pieceParameterLine S.s (y * Complex.I))).second.gauge x)⁻¹ ((S.args (y * Complex.I)).form₁ μ x)
   /-- The values at the real centre. -/
@@ -111,7 +115,7 @@ theorem SecondLink.form_eq {S : OperationFamily G K T f c ϖ a C n} (L : S.Secon
 /-- The second link of an operation exists. -/
 theorem nonempty_secondLink (S : OperationFamily G K T f c ϖ a C n) : Nonempty S.SecondLink := by
   obtain ⟨Zr, h₀, v₀, A₀, θ, χ₂, Bf, 𝔄, y₃, 𝒜, y₂, J, E, u₀, k₃, h, υ, g₂, k₂, HZ, Hk, H, Hp, Hr, Bc, yc₃, 𝒜c, yc₂, Jc, Ec, uc₀, kc₃, hc, υc, gc₂, kc₂, Hc, Hi, Hk', Hc₁, Hc₂, Hpc, Hfc⟩ := S.hv.second S.D S.hD S.s S.hs_mem
-  exact ⟨{ Zr := Zr, h₀ := h₀, v₀ := v₀, u₀ := u₀, A₀ := A₀, θ := θ, χ₂ := χ₂, Bf := Bf, 𝔄 := 𝔄, y₃ := y₃, 𝒜 := 𝒜, y₂ := y₂, J := J, E := E, k₃ := k₃, h := h, υ := υ, g₂ := g₂, k₂ := k₂, centre_le := HZ, profile := fun y hy ↦ (Hp y hy).1, frame := fun y hy ↦ (Hp y hy).2.1, frame_gauge := fun y hy ↦ (Hp y hy).2.2, gauge_eq := Hk, gauge_centre := Hk',
+  exact ⟨{ Zr := Zr, h₀ := h₀, v₀ := v₀, u₀ := u₀, A₀ := A₀, θ := θ, χ₂ := χ₂, Bf := Bf, 𝔄 := 𝔄, y₃ := y₃, 𝒜 := 𝒜, y₂ := y₂, J := J, E := E, k₃ := k₃, h := h, υ := υ, g₂ := g₂, k₂ := k₂, centre_le := ⟨HZ.1, HZ.2.1⟩, reference_centre := HZ.2.2, profile := fun y hy ↦ (Hp y hy).1, frame := fun y hy ↦ (Hp y hy).2.1, near_one := fun y hy ↦ (Hp y hy).2.2.1, frame_gauge := fun y hy ↦ (Hp y hy).2.2.2, gauge_eq := Hk, gauge_centre := Hk',
            near := fun y hy ↦ (H y hy).1, input_centre := Hi, analytic := fun y hy ↦ ⟨(H y hy).2.1, (H y hy).2.2.1, (H y hy).2.2.2⟩, real := Hr.mono fun _ hx ↦ hx.2, Bc := Bc, yc₃ := yc₃, 𝒜c := 𝒜c, yc₂ := yc₂, Jc := Jc, Ec := Ec, uc₀ := uc₀, kc₃ := kc₃, hc := hc, υc := υc, gc₂ := gc₂, kc₂ := kc₂,
            output_centre := Hc, real_centre := ⟨Hc₁, Hc₂⟩, profile_centre := Hpc, frame_centre := Hfc }⟩
 

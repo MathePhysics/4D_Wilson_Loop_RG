@@ -34,7 +34,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {B : O
 
 open OperationFamily
 
-/-- **The charts of a second link** (Core, `def:chain-pair`, `lem:third-exists`): for small couplings, at a member of the segment at which the third field has values in `𝔤^c` and is at most `t₁` in the units of the layers, the data of the third link are moves of those of the centre, and the second configuration has charts over the gauge field of the centre. The data of the second link are moves of those of its centre, and the pairs are a family of moves of the gauge field. If the third field is holomorphic along the family and real at the real members, then the second configurations are a family of moves too. -/
+/-- **The charts of a second link** (Core, `def:chain-pair`, `lem:third-exists`): for small couplings, at a member of the segment at which the third field has values in `𝔤^c` and is at most `t₁` in the units of the layers, the data of the third link are moves of those of the centre, and the second configuration has charts over the gauge field of the centre. The data of the second link are moves of those of its centre, and the pairs are a family of moves of the gauge field. If the third field is holomorphic along the family and real at the real members, then the second configurations are a family of moves too. The second field of the centre is a move of the gauge field as well, and the transformations at the centre and at the members are close to one transformation `q` with values in `G`. -/
 theorem forSmall_linkCharts (B : OperationBase G) {rF : ℝ} (hrF : 0 < rF) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ L : S.SecondLink,
     ∀ Ω : ℕ → Set (Tor (ellT S.Φ.D₀.toSeqDom.L S.Φ.D₀.toSeqDom.mT)), (∀ i, Ω i = C.toScales.toTorus (S.ℓ.Ω i)) → ∀ TX : Set (Tor (ellT S.Φ.D₀.toSeqDom.L S.Φ.D₀.toSeqDom.mT)), TX = C.toScales.toTorus S.pairSites₂ → ∃ (U₀ U₁ : GField G C.size) (Bf A₁ : ℂ → Form1 N C.size),
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, (∀ b ∈ bondsIn (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)), (S.args (y * Complex.I)).form₁ b.1 b.2 ∈ G.lieC ∧ S.ℓ.toDomainSeq.spacingAt b.2 * ‖(S.args (y * Complex.I)).form₁ b.1 b.2‖ ≤ S.t₁) →
@@ -46,7 +46,12 @@ theorem forSmall_linkCharts (B : OperationBase G) {rF : ℝ} (hrF : 0 < rF) {ϑ 
           ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ b ∈ bondsIn (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)), (S.args z).form₁ b.1 b.2 ∈ G.lieC ∧ S.ℓ.toDomainSeq.spacingAt b.2 * ‖(S.args z).form₁ b.1 b.2‖ ≤ S.t₁) ∧
         ∀ᶠ x : ℝ in 𝓝 0, ∀ b ∈ bondsIn (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)), (S.args x).form₁ b.1 b.2 ∈ G.lie) →
         S.ℓ.toDomainSeq.IsFamilyMoveOn G rF S.outerSites U₀ Bf (fun z ↦ (S.args z).form₁) L.k₂ S.config₂) ∧
-      S.ℓ.toDomainSeq.IsFamilyMoveOn G rF S.sites U₁ A₁ (fun _ ↦ 0) (fun _ _ ↦ 1) (fun z ↦ (S.args z).config) := by
+      S.ℓ.toDomainSeq.IsFamilyMoveOn G rF S.sites U₁ A₁ (fun _ ↦ 0) (fun _ _ ↦ 1) (fun z ↦ (S.args z).config) ∧
+      -- the second field of the centre, and the transformations at the centre and at the members
+      ∃ (q : Site C.size → G.carrier) (Fc : Form1 N C.size), (∀ x, (q x : (Matrix (Fin N) (Fin N) ℂ)ˣ) = S.A.h𝒳.secondReference S.A.𝔫.toBoundaryParams S.A.hL S.Y₃ L.h₀ L.v₀ (bc S.setting₂.D'.toDomSeq x)) ∧
+        (∀ j ≤ C.k, IsComplexMoveOn (S := C.toScales) G (ϑ K) (ϑ K) (C.spacing j) (S.outerSites ∩ S.ℓ.toDomainSeq.Ω j) S.centre.base Fc S.centre.arguments.form₁ L.kc₂ S.centre.field₂.toConfig) ∧
+        (∀ x ∈ S.outerSites, ∃ l ∈ G.lieC, ‖l‖ ≤ ϑ K ∧ L.kc₂ x = expU (Complex.I • l) * (q x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) ∧
+        ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ S.outerSites, ∃ l ∈ G.lieC, ‖l‖ ≤ ϑ K ∧ L.k₂ (y * Complex.I) x = expU (Complex.I • l) * (q x : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
   -- the constants
   obtain ⟨c₁, K₁, hc₁, hK₁, H₂⟩ := Label.AreSmallOld.exists_isMoveOn_secondLink B.hr B.hG B.L
   obtain ⟨c₂, K₂, hc₂, hK₂, H₃⟩ := Label.AreSmallOld.exists_isMoveOn_thirdLink B.hr B.hG B.L
@@ -320,7 +325,7 @@ theorem forSmall_linkCharts (B : OperationBase G) {rF : ℝ} (hrF : 0 < rF) {ϑ 
   -- the cells of a bond of the third link
   have hcells (i : ℕ) (hi : i ≤ C.k) (b : Fin 4 × Site (C.cellNum i)) (hb : b ∈ S.seq.layerBonds i hi ∩ C.bondsWithin i hi S.sites) : C.bondCells hi b ⊆ S.setting₂.X :=
     (G₁ i hi b (Finset.mem_inter.1 hb).1 (Scales.mem_bondsWithin.1 (Finset.mem_inter.1 hb).2).1 (Scales.mem_bondsWithin.1 (Finset.mem_inter.1 hb).2).2).trans hSX
-  refine ⟨S.base₂.extend 1, ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).X S.centre.base).extend 1), Bf, A₁, fun y hy hF₂ ↦ ⟨fun i hi ↦ (hthird y hy hF₂ i hi).2.mono subset_rfl hsϑ₂, fun i hi b hb ↦ ⟨?_, fun hbℓ ↦ ⟨q, ?_, ?_⟩, fun hbℓ _ ↦ ⟨fun X hX hbX ↦ ?_, fun _ ↦ ⟨?_, ?_, ?_⟩⟩⟩, ?_⟩, fun y hy i hi ↦ ?_, fun h ↦ (hBf h).mono hsF, hA₁.mono ?_⟩
+  refine ⟨S.base₂.extend 1, ((SupportField.restrict (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL S.Y₃).X S.centre.base).extend 1), Bf, A₁, fun y hy hF₂ ↦ ⟨fun i hi ↦ (hthird y hy hF₂ i hi).2.mono subset_rfl hsϑ₂, fun i hi b hb ↦ ⟨?_, fun hbℓ ↦ ⟨q, ?_, ?_⟩, fun hbℓ _ ↦ ⟨fun X hX hbX ↦ ?_, fun _ ↦ ⟨?_, ?_, ?_⟩⟩⟩, ?_⟩, fun y hy i hi ↦ ?_, fun h ↦ (hBf h).mono hsF, hA₁.mono ?_, q, Fc, hq, fun j hj ↦ (hFc j hj).mono subset_rfl hsϑ₃ hsϑ₃, fun x hx ↦ (hkc x hx).imp fun _ h ↦ ⟨h.1, h.2.1.trans hsϑ₃, h.2.2⟩, fun y hy x hx ↦ ((hgauge (hsec (hnear y hy).1 (L.gauge_eq _) (hnear y hy).2.1).2).2 x hx).imp fun _ h ↦ ⟨h.1, h.2.1.trans hsϑ₃, h.2.2⟩⟩
   · exact ((hthird y hy hF₂ i hi).1 b hb).1.mono (hLt.trans hsϑ₃)
   · exact (((hthird y hy hF₂ i hi).1 b hb).2 hbℓ).1.mono hsϑ₂
   · exact (((hthird y hy hF₂ i hi).1 b hb).2 hbℓ).2.mono hsϑ₂

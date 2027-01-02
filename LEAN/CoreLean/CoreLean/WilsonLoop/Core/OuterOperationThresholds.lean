@@ -54,9 +54,7 @@ theorem forSmall_outerNumbers (B : OperationBase G) (Q : OuterConstants) : ∃ �
       q₀ ≤ flowGaugeRadius B.hr B.hG B.L ∧ Q.Kg * q₀ ≤ 1 ∧ 0 ≤ S.t₀ ∧ S.t₀ ≤ flowGaugeRadius B.hr B.hG B.L ∧ S.τ₀ ≤ 1 / 4096 ∧ (C.L : ℝ) ^ 2 * S.τ₀ ≤ 1 / 2048 ∧ S.small 1 ≤ ϑ K ∧ 1 ≤ C.eM ∧ 0 < S.small 1 := by
   obtain ⟨-, hC₀, hCm, -, hA₀, hc, -, hAm, hBm, hKg⟩ := Q.pos
   have hL : (28 : ℝ) ≤ B.L := by exact_mod_cast B.hL
-  have hfG : 0 < flowGaugeRadius B.hr B.hG B.L := by
-    obtain ⟨-, h, -⟩ := (LocalisedSetting.exists_flowGauge B.hr B.hG B.L).choose_spec
-    exact h
+  have hfG : 0 < flowGaugeRadius B.hr B.hG B.L := flowGaugeRadius_pos B.hr B.hG B.L
   -- the bound of the number `ε` of the bases
   have hβ : 0 < (1 + B.βd) / 2 ∧ (1 + B.βd) / 2 < 1 := ⟨by linarith only [B.hβd.1], by linarith only [B.hβd.2]⟩
   obtain ⟨Λ₂, hΛ₂⟩ : ∃ Λ₂ : ℝ, Λ₂ = (InteriorSchauder.CI ((1 + B.βd) / 2) + 2 * B.L) * ((B.L : ℝ) ^ 3 * Q.Cm) := ⟨_, rfl⟩

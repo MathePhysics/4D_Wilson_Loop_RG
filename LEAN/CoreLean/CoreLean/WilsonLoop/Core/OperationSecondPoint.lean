@@ -120,16 +120,18 @@ theorem exists_secondPoint [ConnectedSpace G.carrier] (B : OperationBase G) (ν 
           (S.A.h𝒳.secondGauge S.A.hL S.A.𝔫 D.Y₂ m.𝒜₂ m.E₂ m.υ₂ m.g₂ (m.secondData D B₀ g 𝔄 A) (m.secondTransform D B₀ 𝔄 A)) ∧
         S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) t τ₀ ς B₀ 𝔄 A (m.firstForm B₀ 𝔄 A.form₃) (m.firstGauge D B₀ 𝔄 A.form₃) (m.secondData D B₀ g 𝔄 A) ∧
         S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν D.Y₂ (S.A.centre.chainOf S.ξ.treated fc).base K.m.C₄₀ t τ₀ ς m.v m.A₀ B₀ (m.𝒜₂ (m.secondData D B₀ g 𝔄 A)) (m.E₂ (m.secondData D B₀ g 𝔄 A)) (m.y₂ (m.secondFlow (m.secondData D B₀ g 𝔄 A))) (m.secondTransform D B₀ 𝔄 A) ∧
-        ∀ b ∈ bondsIn (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X, m.𝒜₂ (m.secondData D B₀ g 𝔄 A) b.1 b.2 =
-          movedForm (C.spacing 0) (scaleForm (fun x ↦ (m.χ₂ x : ℂ)) (m.secondData D B₀ g 𝔄 A).outer) (movedForm (C.spacing 0) (m.secondData D B₀ g 𝔄 A).inner (m.secondData D B₀ g 𝔄 A).fluctuation) b.1 b.2 := by
+        (∀ b ∈ bondsIn (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).X, m.𝒜₂ (m.secondData D B₀ g 𝔄 A) b.1 b.2 =
+          movedForm (C.spacing 0) (scaleForm (fun x ↦ (m.χ₂ x : ℂ)) (m.secondData D B₀ g 𝔄 A).outer) (movedForm (C.spacing 0) (m.secondData D B₀ g 𝔄 A).inner (m.secondData D B₀ g 𝔄 A).fluctuation) b.1 b.2) ∧
+        S.A.h𝒳.IsNearOneOutside S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) K.m.Cfl K.m.Cl (6400 * K.B₈ * (C.M : ℝ) ^ 7 * ε) K.m.C₄₀ 𝔄 A.form₃ (m.secondTransform D B₀ 𝔄 A) := by
   have hδ (K : OperationConstants G B) : 0 ≤ K.ν.rate := K.hν.2.2.1
   have hβ₀ (K : OperationConstants G B) : 0 < K.ν.βd := by rw [K.hν.2.2.2.2]; exact B.hβd.1
   have hβ₁ (K : OperationConstants G B) : K.ν.βd ≤ 1 := by rw [K.hν.2.2.2.2]; exact B.hβd.2.le
   have H (K : OperationConstants G B) := exists_isSecondPairFrame (G := G) B.L (ν := K.ν) (hδ K) (hβ₁ K) (β := K.ν.βd) (hβ₀ K) le_rfl (Cfl := K.m.Cfl) K.hcol.nonneg K.m.Cβ (ϑ₄ := (ν K.sizeFree).ϑ₄) (C₂₈ := (ν K.sizeFree).C₂₈) (ν K.sizeFree).one_le.2.2.1 (ν K.sizeFree).small
-  refine ⟨fun K ↦ (H K).choose, fun K hC₂₈ hC₄₀ T f c ϖ a C n S Cb 𝒟 Yp fc hA hR D hD ε t tΛ τ₀ ς m hε htΛ hm hZ hZ₂ hMς B₀ g 𝔄 A' A hA₁ hA₂ hg ↦ ?_⟩
+  refine ⟨fun K ↦ max (H K).choose (ν K.sizeFree).K₁, fun K hC₂₈ hC₄₀ T f c ϖ a C n S Cb 𝒟 Yp fc hA hR D hD ε t tΛ τ₀ ς m hε htΛ hm hZ hZ₂ hMς B₀ g 𝔄 A' A hA₁ hA₂ hg ↦ ?_⟩
   obtain ⟨k₀, hk₀⟩ : ∃ k₀ : ℝ, k₀ = (H K.sourceFree).choose := ⟨_, rfl⟩
   have hk₁ : 1 ≤ k₀ := hk₀ ▸ (H K.sourceFree).choose_spec.1
-  have hC₄₀' : k₀ ≤ K.m.C₄₀ := hk₀ ▸ hC₄₀
+  have hC₄₀' : k₀ ≤ K.m.C₄₀ := hk₀ ▸ (le_max_left _ _).trans hC₄₀
+  have hK₁ : (ν K.sizeFree).K₁ ≤ K.m.C₄₀ := (le_max_right (H K.sourceFree).choose (ν K.sizeFree).K₁).trans hC₄₀
   have hdom : S.t.1.label.AreConfigDomains S.ξ.treated S.t.1.label.linkSupport D.Y₂ D.Y₃ := hA.areConfigDomains hR hD
   -- the numbers
   have hM : (1 : ℝ) ≤ C.M := C.one_le_cast_M
@@ -146,7 +148,7 @@ theorem exists_secondPoint [ConnectedSpace G.carrier] (B : OperationBase G) (ν 
   have hτς : τ₀ ≤ ς := by linarith only [hle, ht, htΛ, hm₃₀, hm₂₀, he₁, he₂]
   have hO := hm.secondOutput τ₀ ς B₀ g 𝔄 A' A hA₁ hA₂ hMς
   have hMς₀ : 0 ≤ C.M * ς := mul_nonneg hM₀.le hς
-  refine ⟨hς, ?_, ?_, ?_, ?_⟩
+  refine ⟨hς, ?_, ?_, ?_, ?_, ?_⟩
   · -- the output with the constant `C₂₈` of the operation
     exact { hO with
       source := hO.source.mono hC₂₈ hς
@@ -221,5 +223,23 @@ theorem exists_secondPoint [ConnectedSpace G.carrier] (B : OperationBase G) (ν 
       linarith only [h₁, hsum, n₁, n₂, n₃, hςs]
     have hmove : C.spacing 0 * ‖m.𝒜₂ (m.secondData D B₀ g 𝔄 A) b.1 b.2‖ ≤ 4 * (C.spacing 0 * (‖(m.χ₂ b.2 : ℂ) • (m.secondData D B₀ g 𝔄 A).outer b.1 b.2‖ + ‖(m.secondData D B₀ g 𝔄 A).inner b.1 b.2‖ + ‖(m.secondData D B₀ g 𝔄 A).fluctuation b.1 b.2‖)) := hO.chainLink.norm_move_le b hb
     exact eq_movedForm_movedForm (S := C.toScales) (A₁ := scaleForm (fun x ↦ (m.χ₂ x : ℂ)) (m.secondData D B₀ g 𝔄 A).outer) (A₂ := (m.secondData D B₀ g 𝔄 A).inner) (A₃ := (m.secondData D B₀ g 𝔄 A).fluctuation) (A := m.𝒜₂ (m.secondData D B₀ g 𝔄 A)) (μ := b.1) (x := b.2) ho hi hy hmove (hO.chainLink.expU_move b hb)
+  · -- the transformation `h` away from the components
+    obtain ⟨m₄, hm₄, hs₄, hle₄⟩ := hA₁.exists_le
+    have hF : S.A.h𝒳.IsFirstOutput S.A.hL S.A.𝔫 S.A.R S.A.size K.ν D.Y₃ D.Y₂ S.A.centre.box m.Zr (S.A.centre.chainOf S.ξ.treated fc) S.t.1.label.linkSupport K.m.Cfl K.m.Cl (6400 * K.B₈ * (C.M : ℝ) ^ 7 * ε) (ν K.sizeFree).K₁ ((ν K.sizeFree).C₂₄ * (C.M : ℝ) ^ 7 * ε) τ₀ (τ₀ + m₄ + 32000 * K.B₈ * (C.M : ℝ) ^ 7 * ε) B₀ 𝔄 A m.h₀
+        (m.firstForm B₀ 𝔄 A.form₃) (m.firstGauge D B₀ 𝔄 A.form₃) := hm.firstOutput τ₀ (τ₀ + m₄ + 32000 * K.B₈ * (C.M : ℝ) ^ 7 * ε) B₀ 𝔄 A' A hA₁ hA₂.cutReference_eq m₄ hm₄ hs₄ le_rfl (by linarith only [hle₄, ht])
+    intro x hx hxZ hbx m₀ hxm hKm
+    obtain ⟨hx₂, hxW⟩ := Finset.mem_inter.1 hx
+    have hxΛ : x ∉ S.t.1.label.treatedBoxRegion (S.op n).toOperationParams S.ξ.treated := fun h ↦ hxZ (S.A.h𝒳.treatedBoxRegion_subset_treatedRegion h)
+    have hxR : x ∉ S.t.1.label.chainReducedRegion (S.op n).toOperationParams S.ξ.treated := fun h ↦ hxΛ (S.A.h𝒳.chainReducedRegion_subset_treatedBoxRegion h)
+    have hh : m.secondTransform D B₀ 𝔄 A x = m.firstGauge D B₀ 𝔄 A.form₃ x := by
+      change secondTransform S.t.1.label (S.op n).toOperationParams S.ξ.treated (S.t.1.label.referenceTransform (S.op n) S.ξ.treated S.A.𝔫 S.A.R S.A.size S.A.centre.box A.config) (m.firstGauge D B₀ 𝔄 A.form₃) m.v x = _
+      rw [secondTransform, ite_eq_right hxR, hO.frame.frame_eq_one x hx₂ hxΛ, one_mul]
+    have hm₀ : 0 ≤ m₀ := by
+      have hxY : x ∈ (S.A.h𝒳.firstSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)).Y := Finset.mem_inter.2 ⟨hdom.enlargeSites_subset ((C.pi n S.t.1.label.ord_le).subset_enlargeSites 1 _ hx₂), Finset.mem_union_left _ hxW⟩
+      exact (firstBound_nonneg K.hcol.nonneg K.hlink.nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hB₈) (pow_nonneg hM₀.le 7)) hε) x).trans (hxm x hxY hbx)
+    have hKm' : (ν K.sizeFree).K₁ * m₀ ≤ K.m.C₄₀ * m₀ := mul_le_mul_of_nonneg_right hK₁ hm₀
+    have h := hF.norm_sub_one_le x (Finset.mem_inter.2 ⟨(CubeGrid.unionSites_subset_unionSites (g := C.pi n S.t.1.label.ord_le)).2 (CubeGrid.enlargeSites_unionSites_subset_iff.1 hdom.enlargeSites_subset) hx₂, Finset.mem_union_left _ hxW⟩) hbx (fun X hX h ↦ hxZ (mem_treatedRegion.2 ⟨X, hX, h⟩)) m₀ hxm (hKm'.trans hKm)
+    rw [hh]
+    exact ⟨h.1, h.2.trans hKm'⟩
 
 end CoreLean.WilsonLoop

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AxialTransformUnique
+public import CoreLean.WilsonLoop.Core.BaseGaugeBlock
 public import CoreLean.WilsonLoop.Core.ComparisonAverages
 
 /-!
@@ -152,9 +153,24 @@ end CoreLean.WilsonLoop.LocalisedSetting
 
 namespace CoreLean.WilsonLoop
 
-/-- The bound of `a₀ᵛ` with which the transformation of a collar flow is estimated (`LocalisedSetting.exists_flowGauge`). It depends on `G` and `L` only. -/
+/-- The bound of `a₀ᵛ` with which the transformation of a collar flow is estimated, everywhere (`LocalisedSetting.exists_flowGauge`) and block by block (`LocalisedSetting.exists_norm_gauge_block`). It depends on `G`, `r` and `L` only. -/
 def flowGaugeRadius {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) : ℝ :=
-  (LocalisedSetting.exists_flowGauge hr hG L).choose
+  min (LocalisedSetting.exists_flowGauge hr hG L).choose (LocalisedSetting.exists_norm_gauge_block hr hG L).choose
+
+section FlowGaugeRadius
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ)
+
+theorem flowGaugeRadius_pos : 0 < flowGaugeRadius hr hG L :=
+  lt_min (LocalisedSetting.exists_flowGauge hr hG L).choose_spec.choose_spec.1 (LocalisedSetting.exists_norm_gauge_block hr hG L).choose_spec.choose_spec.1
+
+theorem flowGaugeRadius_le_flowGauge : flowGaugeRadius hr hG L ≤ (LocalisedSetting.exists_flowGauge hr hG L).choose :=
+  min_le_left _ _
+
+theorem flowGaugeRadius_le_gaugeBlock : flowGaugeRadius hr hG L ≤ (LocalisedSetting.exists_norm_gauge_block hr hG L).choose :=
+  min_le_right _ _
+
+end FlowGaugeRadius
 
 end CoreLean.WilsonLoop
 

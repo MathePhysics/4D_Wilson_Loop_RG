@@ -325,8 +325,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_outerFamilyOn [ConnectedSpace G
       exact ⟨e, he, gf (y * Complex.I) x, (hfl y hy).gauge_mem x hx', hen,
         hgauge (S := C'.toScales) (q := q₀) (Cfl := Cfl) (cg := cg) (s := s₀) (Cβ := Cβ)
           (y := 𝔶 (y * Complex.I)) (g := gf (y * Complex.I)) h𝔫.L_eq 𝔖 ν B₃
-          huniq hcollar ha₀ ha₀c V Zr t₀ τ₀ (I (y * Complex.I)) hV ht₀ ht₀c hax hcentre
-          hbound hrad (hbase y hy) (le_max_left _ _) hqc (hvals y hy) (hfl y hy)
+          huniq hcollar ha₀ (ha₀c.trans (flowGaugeRadius_le_flowGauge hr hG L)) V Zr t₀ τ₀ (I (y * Complex.I)) hV ht₀ (ht₀c.trans (flowGaugeRadius_le_flowGauge hr hG L)) hax hcentre
+          hbound (hrad.trans (flowGaugeRadius_le_flowGauge hr hG L)) (hbase y hy) (le_max_left _ _) (hqc.trans (flowGaugeRadius_le_flowGauge hr hG L)) (hvals y hy) (hfl y hy)
           (hsources y hy) hcg (hη.le.trans hηs) hcgs hKq x hx', ek⟩) hϱ'
   refine ⟨W, J, w, hWa, hEa, fun y hy ↦ (ha y hy).2.2, ?_, ?_⟩
   · filter_upwards [hEr, hreal'] with x hx hx'

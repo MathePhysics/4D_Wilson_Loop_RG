@@ -37,7 +37,7 @@ theorem OperationFamily.bc_common_mem_region_iff (S : OperationFamily G K T f c 
 theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q : OuterConstants) {ϑ κg : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) (hκg : ∀ K, 0 < κg K) (hκgb : OperationConstants.IsBoundaryFree κg) : ForSmallOperations B fun {K _ _ _ _ _ C _} S ↦ ∀ L : S.ThirdLink,
     ∃ (κ₀ : ∀ i, Fin 4 × Site (C.cellNum i) → ℝ) (κ σ ϱd s ηg : Site C.size → ℝ),
       (∀ x, 0 < ηg x ∧ ηg x ≤ min (ϑ K) (κg K)) ∧ (∀ x, ηg (SmallFieldBlocks.bc S.common.toDomSeq x) ≤ ηg x) ∧ (∀ x ∈ S.A.outerReadingSet, ηg x ≤ κg K * S.room x ∧ 2 * (Q.C₀ * κ x) ≤ κg K * S.room x) ∧
-      (∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, κ₀ i b ≤ 1 / 2 ^ 30) ∧
+      (∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, κ₀ i b ≤ 1 / 2 ^ 30 ∧ κ₀ i b ≤ ϑ K) ∧
       (∀ y ∈ Set.Icc (-1 : ℝ) 1, ∃ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, ∃ l ∈ G.lieC, ‖l‖ ≤ ηg x ∧ g x = expU (Complex.I • l)) ∧ ∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, ∃ Y ∈ G.lieC, ‖Y‖ ≤ κ₀ i b ∧ C.complexAverages (S.config₁ (y * Complex.I)) i b.1 b.2 = expU (Complex.I • Y) * (C.complexAverages (S.config₂ (y * Complex.I))).gauge (S.common.cellGauge g) i b.1 b.2) ∧
       (∀ x, 0 < κ x) ∧
       (∀ x ∈ S.D.Y₁ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport), ∀ i (hi : i ≤ C.k), ∀ b ∈ S.common.layerBonds i hi ∩ C.bondsWithin i hi S.outerSites, κ₀ i b ≤ κ x * Real.exp (Q.δ * S.common.siteDist (SmallFieldBlocks.bc S.common.toDomSeq x) ((C.cells i hi).centre b.2))) ∧
@@ -386,7 +386,9 @@ theorem forSmall_outerRows [ConnectedSpace G.carrier] (B : OperationBase G) (Q :
   · -- the averages
     dsimp only
     rw [dite_eq_left hi]
-    exact (hκ₀ _).trans ((hτκ K).trans_le (min_le_left _ _))
+    have hC : 1 ≤ 2 ^ 16 * (Q.C₀ + 1) * (1 + ϑ K) := one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (by norm_num) (by linarith only [hC₀])) (by linarith only [hϑ K])
+    have hm : 0 ≤ min (ϑ K) (κg K) := (lt_min (hϑ K) (hκg K)).le
+    exact ⟨(hκ₀ _).trans ((hτκ K).trans_le (min_le_left _ _)), (hκ₀ _).trans ((hτκ K).trans_le ((min_le_right _ _).trans ((div_le_self hm hC).trans (min_le_left _ _))))⟩
   · -- the rows
     obtain ⟨g, hgl, hgr⟩ := hrow L y hy
     refine ⟨g, fun x ↦ ?_, fun i hi b hb ↦ ?_⟩

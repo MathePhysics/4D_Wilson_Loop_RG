@@ -210,6 +210,15 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
     linarith
   have hmϑ : min ϑ₁ (min (min (ϑ / 2) 1) (min a c₂)) ≤ ϑ / 2 :=
     (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hMp : 6400 * B₈ * (C.M : ℝ) ^ p * ε ≤ 6400 * B₈ * (C.M : ℝ) ^ 7 * ε := by
+    have h₁ : (C.M : ℝ) ^ p ≤ (C.M : ℝ) ^ 7 := pow_le_pow_right₀ C.one_le_cast_M (by omega)
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₁ (by positivity)) hε.le
+  have hcgK : 2 * |cg| ≤ 32 * (1 + Cl) * (1 + Cfl + |cg|) * Real.exp (8 * L * ν.rate) := by
+    have h₁ : 1 ≤ Real.exp (8 * L * ν.rate) := Real.one_le_exp (by positivity)
+    have h₂ : 0 ≤ |cg| := abs_nonneg cg
+    have h₃ : 0 ≤ Cl * (1 + Cfl + |cg|) := by positivity
+    have h₄ : 2 * |cg| ≤ 32 * (1 + Cl) * (1 + Cfl + |cg|) := by linarith only [h₂, h₃, hCfl]
+    exact h₄.trans (le_mul_of_one_le_right (by positivity) h₁)
   refine
     { transform_eq_one := (H τ₀ B 𝔄 A' A hA₁ p hp).2.1.eq_one
       isFirstConfig := (H τ₀ B 𝔄 A' A hA₁ p hp).2.2
@@ -219,6 +228,10 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
         (by positivity) (by positivity) hm hA.norm_le hmm (by linarith) hm₀ (by linarith) hτ₀ (by linarith) (by linarith)
           (by linarith) (by linarith) (F := Real.exp (8 * L * ν.rate))
             (by rw [h𝔫.L_eq])).mono (le_max_left _ _) hς₀ hτ₀
+      norm_sub_one_le := fun x hx hbx hxZ m₀ hxm hKm ↦ hA.norm_firstTransform_sub_one_le hY
+        (CubeGrid.enlargeSites_unionSites_subset_iff.2 subset_rfl) hCfl hCl hδ hyg hAE
+        (H τ₀ B 𝔄 A' A hA₁ p hp).2.1 (by positivity) (fun w hw ↦ (hm w hw).trans hmm) hA.norm_le (by linarith) (by linarith)
+        (hcgK.trans (le_max_left _ _)) hx hbx hxZ hxm hKm
       isFlowBase := hA.isFlowBase
       norm_gauge_sub_one_le := fun x hx ↦ ?_
       areBoxFieldsDefined := (H τ₀ B 𝔄 A' A hA₁ p hp).1

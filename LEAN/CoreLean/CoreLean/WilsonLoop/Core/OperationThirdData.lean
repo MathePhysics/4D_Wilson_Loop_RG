@@ -169,7 +169,7 @@ theorem forSmall_jointThirdData [ConnectedSpace G.carrier] (B : OperationBase G)
     -- the averages of the pairs along the family
     obtain ⟨L₁⟩ := (hArg.family (v := v) (fun z ↦ hP.points.fields_eq z) hP.reference_le hP.error_le hP.source_le hP.family hD h0).nonempty_secondLink
     obtain ⟨Hch, Hre⟩ := H n (hArg.family (v := v) (fun z ↦ hP.points.fields_eq z) hP.reference_le hP.error_le hP.source_le hP.family hD h0) hϑK (hP.base_le.2.trans hϑK) haS
-    obtain ⟨-, U₁, -, A₁, -, -, -, hfam⟩ := Hch L₁ (fun i ↦ C.toScales.toTorus (S.t.1.label.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus (hArg.family (v := v) (fun z ↦ hP.points.fields_eq z) hP.reference_le hP.error_le hP.source_le hP.family hD h0).pairSites₂) rfl
+    obtain ⟨-, U₁, -, A₁, -, -, -, hfam, -⟩ := Hch L₁ (fun i ↦ C.toScales.toTorus (S.t.1.label.Ω i)) (fun _ ↦ rfl) (C.toScales.toTorus (hArg.family (v := v) (fun z ↦ hP.points.fields_eq z) hP.reference_le hP.error_le hP.source_le hP.family hD h0).pairSites₂) rfl
     have hfam' : S.t.1.label.toDomainSeq.IsFamilyMoveOn G ρp (D.Y₁ ∩ S.t.1.label.linkSupport) U₁ A₁ (fun _ ↦ 0) (fun _ _ ↦ 1) (fun z ↦ (v z).F.pairConfig) := hfam
     obtain ⟨Ha, Hr⟩ := Hpair (S := C.toScales) S.hCL C.two_le_mT C.two_mul_L_le_mul_pow_eM hfam'
     -- the data of the components at the real members
