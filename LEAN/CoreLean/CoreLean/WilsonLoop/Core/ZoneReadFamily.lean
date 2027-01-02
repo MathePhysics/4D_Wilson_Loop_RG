@@ -81,7 +81,7 @@ theorem IsThirdZone.zoneReadFamily {ϱ : ℝ} (hϱ : G.IsLogRadius ϱ)
     (hdata : IsRegularData hr (ℓ.labelSeqOn 𝔟 Y) S.sites Z.data nb.ε)
     (hZ : (ℓ.labelSeqOn 𝔟 Y).IsCentreAt hr P.lie S.sites K₀.a₀v K₀.a₁v nb.Kd nb.ε Z.data Z)
     (hε : 0 ≤ nb.ε) (hCd : nb.Kd.Cd' * nb.ε ≤ K₀.a₁v) (hη : 0 ≤ nb.η)
-    (hU : EqOnBondsIn X U Z.field.toConfig)
+    (hU : EqOnBondsIn (X ∩ ℓ.support) U Z.field.toConfig)
     (hUl : IsLayerRegular P.lie D₀.toSeqDom ρ.Kreg (fun i ↦ ρ.factor .large n i * ρ.reg i)
       (selfRoot P.lie D₀.toSeqDom n Ω J (U.cast D₀.size_eq_N0)).P)
     (hreg : IsRegularIn P.lie D₀.toSeqDom (fun i ↦ ρ.reg i / 16) n Ω I
@@ -172,7 +172,7 @@ theorem IsThirdZone.zoneReadFamily {ϱ : ℝ} (hϱ : G.IsLogRadius ϱ)
   have hreal : IsGField G P.U := H.centre.symm ▸ Z.field.isGField_toConfig
   have hcont : IsGField G U := (isGField_cast D₀.size_eq_N0).1 hUl.real
   have hUU : EqOnBondsIn (X ∩ ℓ.support) Z.field.toConfig U :=
-    hU.symm.mono Finset.inter_subset_left
+    hU.symm
   have hΩ' (i) : Ω i = C.toScales.toTorus (P.Ω i) := by rw [H.layers, hΩ]
   have hJ' : J = C.toScales.toTorus P.X := by rw [H.domain,hJ]
   let inp := H.thirdPairInputs (D' := D) (T := T) (V := V) (c := c)

@@ -72,6 +72,10 @@ structure HasCentreComponents (S : OperationFamily G K T f c ϖ a C n) : Prop wh
   /-- The data of the last stage at this gauge field are those of the centre of the component. -/
   data_eq : ∀ X (hX : X ∈ S.ξ.treated), (C.pi n S.ℓ.ord_le).unionSites X ⊆ S.Y₂ → (S.A.h𝒳 X hX).lastStageData (P := S.ops) S.A.hL S.A.𝔫 (C.complexAverages S.centre.base.toConfig n)
     (S.ℓ.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages S.centre.base.toConfig n)) ((S.v Complex.I).f X).box ((S.v Complex.I).f X).old.toComplex = (S.A.centre.label X).data.toComplex
+  /-- At the points of the operation the averages of the new background are the data of the last stage on the bonds of a component with no end in its box (`forSmall_averages_operationBackground`). -/
+  averages : ∀ (x : S.t.1.Field) (V : GField G (C.cellNum n)), S.Φ.IsOperationPoint S.A.hL S.op S.μs S.t S.A.R S.ξ x V →
+    ∀ X ∈ S.ξ.treated, ∀ b ∈ C.outerBonds n S.t.1.label.ord_le ((C.pi n S.t.1.label.ord_le).unionSites X) (S.t.1.label.treatedBox (S.op n).toOperationParams X),
+      C.complexAverages (S.Φ.operationBackground S.A.hL S.t S.ξ x V).toConfig n b.1 b.2 = (S.t.1.label.stageData (S.op n).toOperationParams X S.A.𝔫.cubeTest.hr (S.t.1.data x) (S.op n).depth n b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ)
 
 /-- **The facts at a point which the comparison of the links uses** (Core, `prop:third-configuration`, `prop:chain-excess`). -/
 structure SecondLink.IsPoint (L : S.SecondLink) (V : S.PointValues) : Prop where

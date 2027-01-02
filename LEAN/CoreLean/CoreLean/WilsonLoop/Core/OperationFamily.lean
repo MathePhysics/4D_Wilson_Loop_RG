@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.AdmissibleSystemOfNumbers
 public import CoreLean.WilsonLoop.Core.AverageRadius
 public import CoreLean.WilsonLoop.Core.BaseStepGauge
 public import CoreLean.WilsonLoop.Core.FrameMinimiser
+public import CoreLean.WilsonLoop.Core.LayerCurrents
 public import CoreLean.WilsonLoop.Core.LocalReference
 public import CoreLean.WilsonLoop.Core.LocalTermsTheorem
 public import CoreLean.WilsonLoop.Core.PointFamily
@@ -88,6 +89,11 @@ structure OperationConstants (G : GaugeGroup N) [CompactSpace G.carrier] (B : Op
   hCJ : 1 ≤ CJ
   hCα : 1 ≤ Cα
   hKreg : 1 ≤ Kreg
+  /-- Half of `Kreg` is a constant for the currents of the critical gauge fields, and `Kreg` bounds the currents at the bonds of the layer zero by the six plaquettes of a bond (Core, `def:evaluation-pairs`(i)). -/
+  hcur : (∃ c₁ : ℝ, 0 < c₁ ∧ LayerCurrentHold (N := N) B.hG B.L c₁ (Kreg / 2)) ∧ 6 * (N : ℝ) ≤ Kreg
+  /-- A lower bound of the number `ϖ` of the regularity radii, which is chosen before the couplings. -/
+  ϖ₀ : ℝ
+  hϖ₀ : 0 < ϖ₀
   hCς : 0 ≤ Cς
   hfree : B.Kₘ.IsFreeDataConstants B.hr B.hG eMc c₉ B₈
   /-- The bound of the number `M₀` of the cut-offs of the boxes, which is chosen after the block size and before the couplings. -/
@@ -166,6 +172,9 @@ structure OperationSetting (G : GaugeGroup N) [CompactSpace G.carrier] {B : Oper
   hanchor : ∀ i ≤ C.k, Φ.c.collection.ρ₂ i = K.cρ * (a.α₀ i / f)
   /-- The plaquettes of the critical gauge fields among the roots are at most the numbers of the regularity (Core, `def:evaluation-pairs`(i), `lem:regular-membership`). -/
   hαr : ∀ l ≤ C.k, Φ.αr l ≤ Φ.ρ.reg l
+  hϖ : K.ϖ₀ ≤ ϖ
+  /-- The bounds of the backgrounds of the terms in the layers are small against the numbers of the regularity (Core, `prop:history-regular`(ii), `eq:cascade-factor`). The factor `L²` is for the plaquettes which start in a layer and have a corner in the layer before it. -/
+  hlay : ∀ l ≤ n, 64 * K.Kreg * (B.L : ℝ) ^ 2 * Φ.lay n l ≤ Φ.ρ.reg l
   /-- The data of the terms are regular with the constant of the new data of a step (Core, `prop:history-regular`(i)). -/
   hδd : ∀ j ≤ C.k, Φ.δd j ≤ Φ.c.historyTests.newDataConstant (max (a.ε j) (T.admissibleConstants.cascadeThreshold C.L a.ĝ j))
   /-- The thresholds and the softness of the tests are those of the system of parameters (`StepFrame.IsFor`). -/

@@ -48,7 +48,7 @@ theorem centreBase (hS : HasSupportMovedMinimiser K hr hG nb.Kd) (hK : K.IsMinim
     (T : (ℓ.labelSeqOn 𝔟 Y).Support K.eM₁ heM₁ K.R₂) (hT : T.sites = Y ∩ ℓ.linkSupport)
     (hdata : IsRegularData hr (ℓ.labelSeqOn 𝔟 Y) T.sites Z.data nb.ε)
     (hZ : (ℓ.labelSeqOn 𝔟 Y).IsCentreAt hr hG T.sites K.a₀v K.a₁v nb.Kd nb.ε Z.data Z)
-    (hU : EqOnBondsIn X U Z.field.toConfig)
+    (hU : EqOnBondsIn (X ∩ ℓ.support) U Z.field.toConfig)
     (hε : 0 ≤ nb.ε) (hCd : nb.Kd.Cd' * nb.ε ≤ K.a₁v) (hη : 0 ≤ nb.η)
     (hv : ρ.IsValid N D₀.toSeqDom.L) (α : ℕ → ℝ)
     (hUl : IsLayerRegular hG D₀.toSeqDom ρ.Kreg (fun i ↦ ρ.factor .large n i * ρ.reg i)
@@ -107,7 +107,7 @@ theorem centreBase (hS : HasSupportMovedMinimiser K hr hG nb.Kd) (hK : K.IsMinim
       exact ⟨0, (G.lieCSubmodule hG).zero_mem, norm_zero.le.trans hη,
         by rw [show u x = 1 from ite_eq_right hx, smul_zero, expU_zero]⟩
     · intro d hd'
-      rw [hU d (bondsIn_mono inter_subset_left hd')]
+      rw [hU d hd']
       simp [Config.gauge]
     · intro d hd'
       rw [he d hd']
@@ -123,7 +123,7 @@ theorem centreBase (hS : HasSupportMovedMinimiser K hr hG nb.Kd) (hK : K.IsMinim
         by rw [Pi.one_apply,smul_zero,expU_zero]⟩) ?_
     rw [hreg.centredMinimiser_eq (V := Z.data.toComplex) (fun _ _ _ _ _ ↦ rfl)]
     intro d hd'
-    rw [hU d (bondsIn_mono inter_subset_left hd')]
+    rw [hU d hd']
     simp [Config.gauge]
   refine ⟨⟨n,Ω,J,U',rfl,(hΩ 0).trans ℓ.toDomainSeq.toSeqDom.Ω_zero,
     fun i _ ↦ ((hΩ (i + 1)).trans_subset
