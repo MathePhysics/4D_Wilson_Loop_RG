@@ -1,0 +1,106 @@
+# Comparing colour frames using only measured Wilson readings
+
+Use the [quadratic comparison (9)](YM4_Weak_Wilson_Readings.md#two-separate-curvature-readings-from-a-signed-choice-of-paths) on the same unselected comparison cube, retaining all its hypotheses for physical measurements. Put $d=\dim\mathfrak g$. In a compact part of the reached grid $a_j$ one can form orthogonal $d$ by $d$ matrices $W(e)$ for **all four directions** from the specified spatial adjoint readings at compatible times. There are comparison frames $O_y\in O(d)$, not given to the estimator, with
+$$
+ \sup_{e=yz}\mathbb E
+     \|O_y W(e) O_z^{\mathsf t}-\operatorname{Ad} V_j(e)\|^2
+                                     \le C j^{-c}.                 \tag{1}
+$$
+The readings and comparisons for a link are supported within $j^\delta$ reached units for arbitrarily small fixed $\delta>0$, with $c$ allowed to decrease. The estimates are for individual links and the original joint law. In particular a statement about the whole period needs a further argument.
+
+## A local list with no prescribed colour axes
+
+Inside a small spatial cube about each vertex $y$ in its time row take $3d$ separated small spatial squares of fixed sizes and fixed orientation in units of $a_j$. Give each the small spatial translation average of (9) of the quadratic comparison, in disjoint open boxes. Use the same translates of the entire list at other sites. At its finer reached grid $a_l=a_j/B$ put $C_{y,\alpha}$ equal to the averaged sum of the scaled rooted plaquette logarithms in the filled square. Transport to $y$ by a coordinate tree before summing. Average the discrete translates with the same normalised weights as before. Use the clipped logarithm, so that the vectors are defined equivariantly on all fields. They are comparison variables.
+
+The matrix $C_y$ of these columns has bounded moments of every fixed order. In fact in the moment recursion of (7) of the quadratic calculation each current is the averaged square boundary with link weights bounded by $C/B^2$ on a spatial region of diameter $C B$. The contraction bound is $C$ by the three-dimensional sum there. The filling coefficients are of polynomial size, and the moment errors are a fixed negative power of $j$. For arbitrary fixed higher moments one can use the directional moment argument of [the local sums (4)–(6)](../04-Wilson-RG/YM4_RG_Local_Sums.md#the-actual-local-integration-identity) as detailed next. Returning from the sum of rooted plaquettes to the linear edge current in the tree frame costs $C P_j B^C/\sqrt j$ on the regular event. All exponents for the fixed list are chosen before $\kappa$ in $B\asymp j^\kappa$.
+
+For each of the three consecutive square matrices $A$ of $d$ columns,
+$$
+       \mathbb P\{\sigma_{\min}(A)<q\}\le C q+O_N(j^{-N})
+                                       \qquad(0<q<1).             \tag{2}
+$$
+Here is the verification including the nondegeneracy. The covariance matrix of the signed currents for the entire list, with entries $(l_\alpha,G l_\beta)$ in one colour, has a uniform lower bound. In each small box use a smooth link variation of size $B^{-1}$ with a temporal taper on scale $B$ and a cutoff in that box. Give it a constant nonzero curl of scale $B^{-2}$ across the translated squares and zero on the other boxes. Its curl second norm is bounded and the chosen circulation is bounded below by Riemann summation. Linear combinations and the dual curl inequality prove the lower bound.
+
+Use the cutoff variation $G l_\alpha$ and the inverse derivative correction of (4)–(5) of the local sums on the finer reached grid, now for this fixed list. The same bounds hold: the fillings have polynomial first norms in $B$, the list has a bounded inverse contraction matrix and a common tree, and the derivative of a transported plaquette differs from its linear curl only by the polynomial Taylor errors there. In the usual notation this gives fields $D_k$ with
+$$
+        D_k C_b=\zeta\delta_{kb},\qquad
+       -\operatorname{div}D_k=\zeta(\Sigma^{-1} C)_k+E_k .
+$$
+The subscripts here are scalar entries in the vectorised list. On the good event $\zeta=1$ and $|E|\le j^{-c'}$; on its superpolynomially small complement the bounds are polynomial. The fields and $\zeta$ are smooth with the same construction as in (4) there. In particular apply the score identity in a unit direction after multiplying the fields by $\Sigma$, against successive odd powers of the corresponding scalar entry. The error costs its preceding absolute moment times $O(j^{-c'})$ plus negligible terms and the main term gives the preceding even moment times a bounded constant at each order. This proves the moment assertion without a growing Taylor degree or a moment-dependent choice of $\kappa$.
+
+For a designated column choose a unit vector perpendicular to the other $d-1$ columns as a measurable function of them. The corresponding combination of the $D_k$ in the designated column differentiates none of the other columns. Apply the identity to a bounded primitive of a smooth majorant of the indicator of $[-q,q]$ supported in $[-2q,2q]$, evaluated on the component in that direction. The primitive has bound $4q$, so the probability is at most $Cq+O_N(j^{-N})$. For a measurable direction use first constant directions with smooth coefficients on the other columns, then partitions and bounded approximation. No derivative of such a coefficient survives. If the least singular value is below $q$, some column has distance at most $\sqrt d\,q$ to the span of the rest, by a unit right vector with a maximal coordinate. This proves (2), also in the event of deficient rank.
+
+## Spatial links
+
+For any two different squares in a local list the quadratic readings give their inner product with second-norm error $C j^{-\alpha}$ for a fixed $\alpha>0$. The same holds between two lists at neighbouring spatial vertices using $\operatorname{Ad}V_j(e)$ for the transport. To check the latter, compare the two trees using one common tree on their union. A reached link and the product on the finer straight path on its preimage differ by at most $P_j B^C/\sqrt j$ on local regularity, by telescoping the [true translated segment comparison](../04-Wilson-RG/YM4_RG_Curvature.md#averaged-plaquettes-without-subtraction) on all intermediate grids. The terminal root paths in the two constructions differ by returns filled with polynomially many plaquettes in $B$. These estimates also account for the independent translations of the two squares. After decreasing $\kappa$ and the error exponent if necessary they give the assertion by the moment bound. All these estimates permit deterministic centring constants in the scalar estimator.
+
+Write the three matrices at a site as $A,B_1,C$. Obtain the metric of the first basis from off-diagonal readings alone, using
+$$
+              A^{\mathsf t} A=(A^{\mathsf t} C)
+                       (B_1^{\mathsf t} C)^{-1} B_1^{\mathsf t} A .
+$$
+Use the positive square root $S_y$ of this metric and the comparison frame $O_y=A S_y^{-1}$. On singular lists use an independent Haar frame. The measured construction uses the symmetric part of the displayed estimate, thresholding its eigenvalues below a power $j^{-2\varepsilon}$ before taking the square root. Cap large norms at fixed polynomial cutoffs and use arbitrary defaults if an indicated inverse fails its threshold.
+
+More explicitly, on $\|C_y\|\le j^\varepsilon$, $\sigma_{\min}$ of each block at least $2j^{-\varepsilon}$, and errors at most $j^{-\alpha/2}$, these operations have at most $C j^{C_0\varepsilon}$ Lipschitz cost for a fixed $C_0$. This follows by the inverse difference identity and the Sylvester equation for the difference of two positive square roots. Choose $\varepsilon$ small enough relative to $\alpha$ and all these powers. The good conditions fail with at most a fixed negative power by (2), Chebyshev and the moment bounds. The estimates of the two square roots, denoted by $\widehat S$, give the measured first $d$ vectors in their own frame. For an adjacent pair with estimated matrix of transported inner products $M_{yz}$ take the orthogonal polar part of
+$$
+                       \widehat S_y^{-1} M_{yz} \widehat S_z^{-1}.
+$$
+It approximates $O_y^{\mathsf t}\operatorname{Ad}V_j(e)O_z$ by a power on the same good conditions. This proves (1) for the spatial links. Keeping the measured vectors only on the high-probability conditions is just an estimate; the algorithm uses the bounded threshold prescriptions.
+
+## The direction between time rows
+
+Use one chosen square per site. Choose the same loop and translations at the two times. The contraction in a common frame of their linear currents a time $a_j$ apart is $c_j$ times the identity on colours, with $c_j$ bounded below by a positive constant at late levels. To verify this write the spatial current as $l_B$ in units of the finer grid and let $l$ be its smooth continuum translation average in template units. Its Fourier transform has
+$$
+            B^{-1}\widehat l_B(p/B)\longrightarrow\widehat l(p),
+ \qquad |B^{-1}\widehat l_B(k)|\le C_N(1+B|k|)^{-N}
+$$
+in the reduced cube for each fixed $N$. These follow by Riemann summation, the length bound and differences on the smooth spatial translation weights. The symbol of $G$ on spatially closed currents has leading coefficient $(\lambda_j(|p|^2+q^2))^{-1}$ after rescaling, with $\lambda_j$ positive and bounded above and below, by the [straight isotropic jet](../../../../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L2311). More precisely apply $B^{-2} G((p,q)/B)$ to the transverse current. The relative error tends to zero on fixed nonzero momenta, uniformly in the history. The temporal phase is $\cos q$ and a common integrable bound is $C_N(1+|p|)^{-N}/(|p|^2+q^2)$. Therefore
+$$
+        c_j=\lambda_j^{-1}\int_{\mathbb R^3}
+          |\widehat l(p)|^2 \frac{e^{-|p|}}{2|p|}
+                          \frac{d^3p}{(2\pi)^3}+o(1).
+$$
+The integral is positive by the circulation used above. This calculation evaluates a coefficient of the actual moment identity.
+
+For the temporal edge $e=y y'$ take $n=\lfloor j^\omega\rfloor$ parallel pairs at the nearest $n$ successive translates in one spatial coordinate direction. In each row transport the chosen vector from each translate back to its initial site using the measured spatial links. Call the resulting measured vectors $L_k^\pm$, $1\le k\le n$, in the two respective frames. Use the orthogonal polar part of
+$$
+                     (n c_j)^{-1}\sum_{k=1}^n
+                              L_k^- (L_k^+)^{\mathsf t}.
+$$
+For the comparison with the true vectors and the true transports, bring the two lists into the same frame by using $V_j(e)$ between their roots. The previous path comparison now costs $P_j (n B)^C/\sqrt j$. The second and fourth product recurrence for the common list has error $C P_j(n B)^C j^{-c_1}$ per scalar product of fixed order, by the same integration by parts in the larger chart. In the variance of the sum the two internal pairings cancel the product of the means to this precision. The two remaining contractions connect different translated pairs. Each such contraction is bounded by $C(1+|k-l|)^{-4}$ by the two curl differences on $G$ and the $O(B^2)$ first norms of the fillings; for near indices use the bounded moments. Thus the mean squared error of the comparison average relative to the identity is at most
+$$
+                  C/n + C P_j(n B)^C j^{-c_1}.
+$$
+Choose first $\kappa$ sufficiently small as in the quadratic estimate and then $\omega$ sufficiently small for this bound and the spatial error powers. At most $C n$ spatial conditions are needed. On their simultaneous success, telescoping products of orthogonal matrices costs at most $n$ times the individual errors, and the vector lengths can be kept below a further arbitrarily small power by their moments. The complementary probability is bounded by a negative power. Continuity of polar projection near orthogonal matrices and boundedness of the output prove (1). The paths stay inside $O(n)$ coarse spacings. The comparison frames transform at their own roots under the actual site gauges. In particular no basis for a singular continuum field has been presumed in (1).
+
+## Making large errors rare on a slightly coarser grid
+
+One can obtain a fixed power gain outside probability smaller than **every** inverse power while keeping locality on the output scale. For this use the spatial construction first, prior to synchronising the time axes. Take a reached ratio $b=a_k/a_j\asymp j^\lambda$ with $\lambda>0$ sufficiently small. There are observations $\widehat W$ of the same kind, with comparison frames $O_Q$ at the grid $a_k$, for which
+$$
+ \sup_{e=QQ'}\mathbb P\left\{
+   \|O_Q\widehat W(e)O_{Q'}^{\mathsf t}-\operatorname{Ad}V_k(e)\|
+                                                > b^{-1/4}\right\}
+                                        \le C_D j^{-D}             \tag{3}
+$$
+for every fixed $D$. The inputs to one rule, including its comparison, are local in a bounded number of $a_k$ spacings on all finer levels. The list length of scalar measurements is polynomial in $j$ locally. There is no change to the law of $V_k$.
+
+Use spatial blocks of side $b$ at **each** of the original $a_j$ times, with common centres in space. For a fixed block and its neighbours use a common reference frame from the true field for estimates. By the high-probability small-plaquette and last-chord bounds the actual transports in the $O(b)$ box can all be replaced by the chosen tree transports at cost $P_j b^C/\sqrt j$ per link, allowing also the final comparison with $V_k$ at inherited sites. Fix $0<\nu<1/50$. Call a site or edge bad for this argument if the estimated spatial link or the chosen measured vector in its hidden frame has error more than $b^{-12}$. Cap the measured vector length at $b^\nu$. Include true vector lengths above $b^\nu/2$ among the bad events. By the spatial estimates and the bounded moments, their individual probabilities are at most $j^{-\eta}$ for some fixed $\eta>0$, choosing $\lambda$ small. A site can be enlarged to include its finitely many incident edges. These conditions are invariant and local in a fixed number of $a_j$ units on the finer histories. For the singular-list comparison frames one may use private invariant randomness.
+
+Outside probability $C_D j^{-D}$ the number of bad sites in the fixed enlarged block is at most $b^\nu$ at each needed time. For details use [the joint threshold estimate (2)](../04-Wilson-RG/YM4_RG_Local_Sums.md) on the original spatial section with the size parameter chosen so that separation in that result is much smaller than $b^{\nu/3}$. The estimate is for a fixed list of sites; one can take separated boxes of any smaller fixed power by using the same proof on subboxes, or the following direct argument. For $k_0$ prescribed events mutually separated by $b^{\nu/5}$, localise the forward draws at a smaller power radius by the [local coupling](../../Working/YM4_Local_RG.md#simultaneous-sparsity-in-a-fixed-physical-cube), retaining the original microscopic readings in those boxes. This has superpolynomial error jointly for fixed $k_0$ and uses private choices on the boxes. On the microscopic marginal the [relative concentric comparison](../04-Wilson-RG/YM4_Wilson_Shell_Decay.md#two-local-comparisons) bounds the joint probability by $C_{k_0}$ times the product plus $O_D(j^{-D})$. Apply it successively about one of the sites with the other events exterior, using a sufficiently small fixed intermediate power and the arbitrary-depth margins of the same proof. The constants do not depend on the dimensions of the events. More than $b^\nu$ bad sites give arbitrarily many such separated witnesses at late $j$ by packing. The union over their positions costs $(C b^3)^{k_0}$, absorbed by choosing $\lambda$ small compared to the original power of the spatial estimator failure and by using sufficiently high moments for the vector cutoff. Choose $k_0$ after the required power and include the $O(b)$ times at the end. This use of local events is before any data-dependent choice of frames.
+
+In a block choose orthogonal changes $R_z$ from the measured site frames to one block frame minimising the number of internal edges for which
+$$
+                       \|R_z W(zz')R_{z'}^{\mathsf t}-1\|
+                                                   >2b^{-12}.
+$$
+A finite sufficiently fine net for each matrix and a fixed ordering suffice by the spare tolerance relative to the true transported frames, taking $\lambda$ small. The minimum costs at most $C b^\nu$ on the stated event. Delete the bad edges and the edges rejected by this choice. On the remaining graph the change from the true transported frames varies by at most $C b^{-12}$ per edge. There is a connected component containing all but $C b^{3\nu/2}$ sites. Indeed the relative edge isoperimetric bound in a three-dimensional box costs $c |S|^{2/3}$ for a subset of at most half the volume. One proof counts full and partial lines in each direction. The product of the three projection counts is at least $|S|^2$ by twice applying Cauchy–Schwarz. In a direction with at least $|S|^{2/3}$ lines, at most $|S|/b\le 2^{-1/3}|S|^{2/3}$ are full. Each remaining line contributes a boundary edge. Apply this first to exclude a partition into two unions of components each of size at least a quarter of the box, and then to the complement of the largest component.
+
+Across this component the comparison rotations therefore differ by at most $C b^{-9}$. Use the polar part of their mean on the component for the hidden block frame. It is defined using the true data in the comparison only. On failure it can be completed with an independent Haar frame. These choices are covariant at the coarse root; the measured rule needs neither the deleted graph nor the comparison rotations. For a spatial edge of the new grid take the polar part of the mean of the measured links across the face in the two block frames. At most $C b^{3\nu/2}$ out of $b^2$ terms can be exceptional. Thus the spatial error compared with true tree transport is bounded by $C b^{-2+3\nu/2}+C b^{-9}+P_j b^C/\sqrt j$.
+
+For each adjacent time pair use **all** $b^3$ matched sites in the same spatial block. Transform the two measured vectors by their $R_z$ and take the mean of their outer products. The bad-site and graph omissions have cost $C b^{-3+3\nu/2+2\nu}$ by clipping, and the changes of the retained frames and vectors cost at most $C b^{-9+2\nu}$. In the true comparison use one common tree with the actual temporal link between the centres. The mean differs from $c_j1$ by at most $C b^{-3/2+\nu}$ outside probability $C_D j^{-D}$.
+
+Here is the last moment estimate in detail. Use the exact variation identity in the proof of (2) for the full vector $Z$ of the chosen currents on the two time rows. The functions have disjoint supporting boxes in four dimensions, so their dual bump variations give the same inverse bound independently of the count. The matrix $\Sigma$ has bounded operator norm by the summable fourth-power kernel on the spatial section. The construction of the variation and the derivative correction there uses a fixed polynomial in the list size, path lengths and $B$. Consequently with $\kappa$ sufficiently small and then $\lambda$ small it has $|E|\le1$ on the good event and the same negligible exceptional errors at every fixed moment. The moment argument with a unit vector gives uniformly bounded moments of all scalar unit combinations. For a symmetric quadratic estimator $Z^{\mathsf t} T Z$ (symmetrise each entry of the displayed average) set $Y=Z^{\mathsf t} T Z-\operatorname{Tr}(T\Sigma)$. Insert $(\Sigma T Z)_j Y^{2p-1}$ in the $j$th score identity and sum. The derivatives of the linear factor cancel the trace. The other derivative terms are bounded by $C_p\mathbb E(|TZ|^2|Y|^{2p-2})$, the error by $C\mathbb E(|TZ||Y|^{2p-1})$ plus negligible terms. By Minkowski and the directional moments, $\||TZ|\|_{2p}\le C_p\|T\|_{\rm HS}$. Division gives $\|Y\|_{2p}\le C_p\|T\|_{\rm HS}+O_D(j^{-D})$. Here $\|T\|_{\rm HS}\le C b^{-3/2}$. Returning from that tree to the compared frames costs $P_j (bB)^C/\sqrt j$ per entry on the small-plaquette event; the choices above absorb this in the stated bound. This proves the high-probability assertion including the union over $b$ consecutive time steps.
+
+Take the polar part of each time average divided by $c_j$, and multiply over $b$ steps. The total time error is bounded by $C b^{-1/2+\nu}$ up to the preceding small errors, since all the intermediate matrices are orthogonal and each intermediate frame cancels. This proves (3) on the common four-dimensional grid.
+
+At fixed $j$ the estimates can equally use scalar readings blurred before the finite-dimensional choices by private continuous errors supported in a sufficiently small interval of negative-power size in $j$. Indeed the inverse thresholds have fixed polynomial sensitivity on success. Dithering the finite lists at this stage permits bounded measurable decision rules after a continuous probability kernel, without disclosing any error of the continuum extraction.

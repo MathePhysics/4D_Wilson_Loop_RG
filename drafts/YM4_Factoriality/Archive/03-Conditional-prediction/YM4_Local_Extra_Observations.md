@@ -1,0 +1,45 @@
+# Full additional observations in boxes meeting the time row
+
+Use the [conditional Wilson comparison](YM4_Conditional_Decay.md), including the separation of the reached index from the end of the spatial bridge and the selected-law conventions there. The following extension allows the additional observations to come off the original row by a **spatially varying** distance. The observation can be fully occupied in that region.
+
+Take the upper packet $A$ of size $O(d)$ at time distance at least $c d$, with spatial centre projected to zero. Use the same $b=i_*^\delta$, reached spacing $a$, $D=d/a\asymp b^{20}$, $N\asymp bD$, $h_0=\lfloor D^{1/5}\rfloor$. Let $L(x)$ in reached lattice units satisfy
+$$
+ h_0\le L(x)\le c_* D,\qquad |L(x)-L(y)|\le C_* |x-y|.
+$$
+Here $c_*>0$ is sufficiently small for the time clearance. Allow $D_{\rm obs}$ to include the full old band, the original distant observations, and arbitrary microscopic links with $|s|\le a L(x)$ at physical spatial position $a x$. Allow fixed rounding margins, using a real Lipschitz extension for the finer positions. Keep $S$ unchanged, either of the two side observations there. Set
+$$
+                  \lambda^2=b^{-4}+
+                  \sum_{|x|\le 3N}\frac{D^4 L(x)}{(D+|x|)^8}.
+                                                                    \tag{1}
+$$
+The sum is in three spatial dimensions at the reached mesh. In the original probability the integrated **squared** Hellinger distance of $(A,D_{\rm obs})$ from conditional independence given $S$ is at most $C\lambda^2$. In particular for any $S\subset T\subset D_{\rm obs}$ and any $|F|\le1$ of $D_{\rm obs}$,
+$$
+               \|P_{T,A}F-P_T F\|_2^2\le C\lambda^2 .             \tag{2}
+$$
+The same estimate holds for the gain on a bounded function of $A$ on passing from $S$ to $D_{\rm obs}$. Constants include the original fixed geometry and selection constants.
+
+For example one may add the full data of a box of radius $r$ centred on the zero row at $z$, with $r\le c' d$. The additional cost in (1) is at most $C(r/(d+|z|))^4$. Take the maximum of the base height and a tent of height $2r/a$ with a plateau extending over the spatial projection and tapering to zero over another $O(r/a)$. For arbitrary lists of such boxes **the fourth powers add**, even with overlaps, by the same maximum construction. Boxes of radius below $a h_0/2$ need no enlargement of the base height. In particular the full region of temporal and normal width $r$ along the prescribed sphere costs at most $C_R(r/d)^2$ in addition to $C b^{-4}$ when $r\le c'd$, by summing over spatial dyadic shells about the packet projection. Indeed a bounded-overlap $r$ cover needs at most $C_R(1+l/r)^2$ centres in a ball of radius $l$. There is no sparsity requirement on the original links inside these boxes.
+
+## The variation on the reached field
+
+Keep the currents, frame and actual normalised scores of [(3)–(6)](YM4_Conditional_Decay.md#extension-including-the-full-spatial-current). We change just the deterministic lift. Write $u'$ for the solution with zero spatial trace modulo gradients and use $|\cdot|_*$ for the square sum over the normalised cycles, as there. In $|s|\le c_2D$ with $c_2$ small its curl satisfies
+$$
+                    |d_4u'(x,s)|_*\le C D^2/(D+|x|)^4 .           \tag{3}
+$$
+Outside a sufficiently large multiple of $D$ this is (4) there. At the other sites the compact filling stays at distance at least $c_3D$. The second-difference kernel for the $Gd_4^*$ part costs $C D^{-4}$ per source plaquette. For the $G\delta_0 J$ part the curl of the partial transform of $G$ has order zero including the first layer. It multiplies the order-one boundary current symbol with rapid decay above $1/D$ from the time distance to the filling, by [the calculation at (7)](../04-Wilson-RG/YM4_Packet_Suppression.md#the-response-away-from-the-observed-band). Its three-dimensional inverse transform costs $C D^{-4}$ per source plaquette. Use the unit filling bound and Cauchy–Schwarz on $O(D^4)$ plaquettes for (3).
+
+After taking out the boundary gradient by its exponentially extended primitive as in the original proof, make the temporal components zero on $|s|\le c_2D/2$. Use the temporal sum from zero, tapered to zero by $c_2D$. This is a gradient change. At distances comparable with $N$ the temporal differences of the primitive are $O_*(D^2 N^{-3})$ and its spatial differences $O_*(D^3 N^{-4})$, by (4) there. Consequently the same final outer cutoff costs squared curl at most $C b^{-4}$. Denote the representative before the cutoffs by $u$. In the inner time interval the spatial links are sums of temporal curls starting from zero spatial trace, so
+$$
+                  |u(x,s)|_*\le C |s|D^2/(D+|x|)^4 .
+$$
+Choose $c_*$ so that $8c_*<c_2/2$. Multiply by a smooth cutoff of $|s|/L(x)$, zero up to 3 and one beyond 6. At incident sites contributing to a difference of the cutoff the heights are comparable since $h_0\to\infty$. Each such difference is at most $C/L(x)$, including the spatial differences. Thus the curl of the change, on $O(L(x))$ layers at each $x$, is bounded by the right side of (3). Combining with the outer cutoff, the squared curl cost is at most $C\lambda^2$. The prescribed cycle velocities are unchanged. The bound on $Q$ by curl energy now gives (3) of the original comparison with this new squared error and the **same** truncated spatial current $J^*$. In particular its side estimator (5) is unchanged.
+
+## Return to the conditional integrals
+
+The new velocities have a buffer of at least $c(C_*)h_0$ reached units from every extra observation, by the Lipschitz bound. The altered primitive, the cutoffs and the support keep all size and counting bounds polynomial in $b$. The [local score comparison and reverse representation](YM4_Conditional_Decay.md#relative-comparison-of-the-conditional-laws) therefore apply to $D_{\rm obs}$, with a smaller fixed buffer exponent if necessary. The unweighted curl pairing on the regular charts costs $C\lambda$ in second norm by the same local curl estimate applied to the new error, with the same truncation of the outer tail. The ordinary score and frame errors, the exact cycle correction, the spatial-current estimation and the cutoff derivatives retain their $O(b^{-2})$ allowance after choosing $\delta$ small. In the exact variations the correction is a linear combination of the new velocities, so it does not vary the extra data at fixed reached coordinates. The observed rotation still uses only the unvaried spatial row and the original side seeds.
+
+With a square regular cutoff $\zeta$, the resulting error in (6) there satisfies $\mathbb E[|E|^2/\zeta]\le C\lambda^2$ with the zero convention. The derivative of the square divided by its square root costs at most twice the derivative of its bounded root. All exceptional probability and reverse-kernel errors are smaller than the $b^{-4}$ allowance.
+
+For precision, use the [two-copy integration after (7)](YM4_Conditional_Decay.md#short-proof-if-only-the-squared-prediction-gain-is-wanted) for a whole conditional law as follows. Tilt by $\zeta/\mathbb E\zeta$, let $e=E/\zeta$, and condition on $S$ and the side seeds. Write $q$ for the conditional second moment of $e$. At $q\le1$ the conditional second moment of every unit directional component of the centred cycle array $Y$ is at most four by the score identity applied to a linear function. For two independent copies use $Y_1\cos s+Y_2\sin s$ together with the first copy of $D_{\rm obs}$. Differentiation of its law is integration against $e_1\cdot Y_2-e_2\cdot Y_1$ up to overall sign. Its second norm is at most $4\sqrt q$ by independence. For any finite partition the derivative of the vector of square roots of its probabilities has Euclidean norm at most $2\sqrt q$ by Cauchy–Schwarz separately on each cell and summation. One can first use smooth nonnegative partitions of unity and regularise the square roots, then approximate measurable partitions at the two ends in their sum law. Integration from $0$ to $\pi/2$ and the supremum over finite partitions bound the squared Hellinger distance to conditional independence by $Cq$. The same bound is trivial at $q>1$. Average, undo the tilt at negligible variation cost and use the common conditional centre to restore the cycles. Restore the reached graph and packet by the same reverse probability kernel, average the independent seeds, and restore the true conditional packet marginal by contraction and the triangle inequality. This proves the claimed integrated distance in the microscopic Wilson law with its original gauge integrations. For (2) disintegrate the comparison at $T$, restore the two conditional marginals and apply conditional Cauchy–Schwarz on the square roots.
+
+This estimate concerns one upper packet, allowed to contain all its microscopic data. The $b^{-4}$ term comes from the finite outer cutoff of the variation. In particular one cannot keep $d$ fixed and let only the microscopic spacing decrease to remove it.
