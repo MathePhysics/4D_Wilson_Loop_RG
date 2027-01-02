@@ -138,10 +138,11 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_outerFamilyOn [ConnectedSpace G
         holderRadiiRoom ρ.θ ρ.β ρ.ρ₁ n i m
           (C'.spacing i / D'.spacingAt x * (327680 * holderDecayCost C'.toScales β (Cd * κ x)) +
             C'.spacing i / 𝔖.D'.spacingAt x * ((C'.L : ℝ) ^ 2 * (Cfl * σ x)))) →
-      -- The common centre and the charts of the two sequences
-      ∀ ⦃Z₀ : MinimiserCentre G C'.toScales⦄ ⦃h u q : Site C'.size → G.carrier⦄
+      -- The averages of the base with their centre, and the charts of the two sequences.  In the boxes `V'` is a transform of these averages.
+      ∀ ⦃V₀ : Data G C'.toScales⦄ ⦃Z₀ : MinimiserCentre G C'.toScales⦄ ⦃h u q : Site C'.size → G.carrier⦄
         ⦃α s₀ B₃ ϱ' : ℝ⦄,
-      D'.IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG T' 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε V' Z₀ →
+      IsRegularData 𝔫.cubeTest.hr D' T' V₀ ε →
+      D'.IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG T' 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε V₀ Z₀ →
       ϱ' ≤ 27 * (C'.L : ℝ) ^ eMc →
       let q₀ := outerArgumentRadius ρ.θ ρ.β n ρ.ρ₁
       let t := outerBaseRadius L q₀ s₀ Cfl cg Kg
@@ -185,7 +186,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_outerFamilyOn [ConnectedSpace G
             expU (Complex.I • Y) * (C'.complexAverages Z.field₂.toConfig i).gauge
               (fun y ↦ u ((C'.cells i hi).centre y)) b.1 b.2) →
     (∀ i (hi : i ≤ C'.k), ∀ b ∈ D'.layerBonds i hi ∩ C'.bondsWithin i hi T',
-      V' i b.1 b.2 = Data.averages 𝔫.cubeTest.hr Z.base i b.1 b.2) →
+      V₀ i b.1 b.2 = Data.averages 𝔫.cubeTest.hr Z.base i b.1 b.2) →
       EqOnBondsIn X U (Z₀.field.toConfig.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) →
       (∀ x ∈ X, q x * u x = h (bc D'.toDomSeq x)) →
       (∀ x ∈ X, C * κ x ≤ s₀) →
@@ -235,7 +236,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_outerFamilyOn [ConnectedSpace G
     hRM ht₀ hV hrate hCfl hCβ hβd hβd₁ hXT hX hD hσs hσm hτ₀ hκX hϱd hκs hκs'
     I 𝔶 𝔄 gf hfl hbase hc₂eq h𝔄 hσ han hre hD₀ R₀ _ D₀ ρ Ω Ω' Y Y' Λ hρ hN h0 h0'
     hΩ' hY' hXY U Ub D' T' β rX A' P₀ hPA harg hHB hPa hPr hMc' hT hmargin hsmall
-    hcost hrX hlayer Z₀ h u q α s₀ B₃ ϱ' hZ₀ hϱ' q₀ t hηs hα hαc htc hdist
+    hcost hrX hlayer V₀ Z₀ h u q α s₀ B₃ ϱ' hV₀ hZ₀ hϱ' q₀ t hηs hα hαc htc hdist
     huniq hcollar ha₀ ha₀c ht₀c hax hcentre hbound hrad hqc hcg hcgs hKq hvals hsources D T
     hreal hlabel hcommon hav hU hq hκt hg
   have hv : ρ.IsValid N D₀.toSeqDom.L := hρ
@@ -297,12 +298,12 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_outerFamilyOn [ConnectedSpace G
     rw [Config.gauge, Config.gauge, he, hW _ b hb]
   -- Measure the distance in the same gauge, before taking the restriction to each term.
   specialize hmin (eMc := eMc) (C' := C') (𝔫 := 𝔫) (n := n) (ℓ := ℓ) (P := P) (𝒳 := 𝒳)
-    (Y₁ := Y₁) (Y₂ := Y₂) (Y₃ := Y₃) (Z := Z) (Z₀ := Z₀) (V₀ := V') (ε := ε)
+    (Y₁ := Y₁) (Y₂ := Y₂) (Y₃ := Y₃) (Z := Z) (Z₀ := Z₀) (V₀ := V₀) (ε := ε)
     (A' := A) (h := h) (α := α) (θ := ρ.θ) (b := ρ.β) (s := s₀)
     (Cfl := Cfl) (cg := cg) (Kg := Kg) (η := η) (ρ₁ := ρ.ρ₁)
     (Λ := D'.Ω) (X := X) (U := U) (W := W') (u := u) (q := q) (w := w) (k₂ := k₂)
     (κ := fun x ↦ C * κ x) (ϱ' := ϱ') hMc ((le_max_right _ _).trans hϱ)
-    hL h𝔫 h𝒳 hY₁ hε.le (hεc.trans ((min_le_right _ _).trans (min_le_left _ _))) hV₁ hZ₁ hV' hZ₀ (hη.le.trans hηs)
+    hL h𝔫 h𝒳 hY₁ hε.le (hεc.trans ((min_le_right _ _).trans (min_le_left _ _))) hV₁ hZ₁ hV₀ hZ₀ (hη.le.trans hηs)
     hCfl hηs hα (hαc.trans ((min_le_right _ _).trans (min_le_left _ _))) (htc.trans ((min_le_right _ _).trans (min_le_left _ _))) hdist
     hreal (fun y hy i hi b hb ↦ by
       rcases hlabel y hy i hi b hb with ⟨hr,ho,hinner⟩

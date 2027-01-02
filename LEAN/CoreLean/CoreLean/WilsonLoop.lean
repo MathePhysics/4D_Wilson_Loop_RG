@@ -224,6 +224,7 @@ public import CoreLean.WilsonLoop.Core.BareSymbolsWard
 public import CoreLean.WilsonLoop.Core.BareVertexFamily
 public import CoreLean.WilsonLoop.Core.BaseAffineForm
 public import CoreLean.WilsonLoop.Core.BaseAffineSources
+public import CoreLean.WilsonLoop.Core.BaseAxialMinimiser
 public import CoreLean.WilsonLoop.Core.BaseCurrent
 public import CoreLean.WilsonLoop.Core.BaseCurrentFamily
 public import CoreLean.WilsonLoop.Core.BaseCurrentHolder
@@ -2808,6 +2809,10 @@ public import CoreLean.WilsonLoop.Core.OperationPlainInputs
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
 public import CoreLean.WilsonLoop.Core.OperationPointData
 public import CoreLean.WilsonLoop.Core.OperationPointFamily
+public import CoreLean.WilsonLoop.Core.OperationReadField
+public import CoreLean.WilsonLoop.Core.OperationReadFields
+public import CoreLean.WilsonLoop.Core.OperationReadRotation
+public import CoreLean.WilsonLoop.Core.OperationReading
 public import CoreLean.WilsonLoop.Core.OperationRealFrames
 public import CoreLean.WilsonLoop.Core.OperationRealThirdForm
 public import CoreLean.WilsonLoop.Core.OperationRelicSupport
@@ -4154,6 +4159,7 @@ public import CoreLean.WilsonLoop.Core.TermsOnLink
 public import CoreLean.WilsonLoop.Core.TestFactorisation
 public import CoreLean.WilsonLoop.Core.TestedCube
 public import CoreLean.WilsonLoop.Core.TestsAtMinimiserConstants
+public import CoreLean.WilsonLoop.Core.ThirdAnalytic
 public import CoreLean.WilsonLoop.Core.ThirdBase
 public import CoreLean.WilsonLoop.Core.ThirdBaseAssembly
 public import CoreLean.WilsonLoop.Core.ThirdBaseFlow
