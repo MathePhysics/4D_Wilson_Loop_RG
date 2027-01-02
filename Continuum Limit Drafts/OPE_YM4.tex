@@ -59,7 +59,7 @@
 \maketitle
 
 \begin{abstract}
-We study products of renormalised gauge-invariant polynomials in the curvature and its covariant derivatives as the insertion points approach one another. The products may also contain Wilson loop insertions on coordinate polygons shrinking with the configuration. Reflected measurements on a single torus determine the coefficients of the asymptotic expansion at every order. We estimate the remainder in a cell whose size may tend to zero with the separation, both at finite volume and in the common periodic limits. This gives a factorisation estimate for successive expansions at two scales. We also treat connected functions and one smeared Dyson--Schwinger equation. At an isolated intersection we renormalise the space of colour contractions at the vertex. By attaching a small second lobe to a contour we obtain an expansion in renormalised self-intersecting Wilson loop insertions.
+We obtain an asymptotic expansion to arbitrary order for products of renormalised gauge-invariant polynomials in the curvature and its covariant derivatives, allowing Wilson loop insertions on shrinking coordinate polygons. Reflected measurements on one torus determine the coefficients. We estimate the remainder at variable distances in finite volume and in the common periodic limits, and give applications to factorisation, connected functions, and one Dyson--Schwinger insertion. At an isolated intersection we renormalise the space of colour contractions. Conversely, we recover local fields from self-intersecting Wilson loops by shrinking a second lobe. We compute the leading change of normalisation at corners and intersections and the full mixing matrix of the quadratic curvature fields modulo constants. In particular we find nonzero off-diagonal entries both for the two contractions at a crossing and for the electric and magnetic energy densities.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -91,7 +91,7 @@ To see where the estimate comes from, let us follow the two squares as the latti
 
 Towards this end we use the construction of the Wilson loop functions in the Core~\cite{C}, the Supplement~\cite{S}, and the finite- and infinite-volume papers~\cite{W,I}, together with the construction of the polynomial fields~\cite{P}. We refer to these papers as C, S, W, I, and P, respectively. The estimate for one shrinking contour in \cite[Sections~24.3 and 24.4]{P} already exhibits the decay of the error after matching finitely many polynomial fields. For a product we have to compare the entire joint insertion on different periods before we can make this match.
 
-An intersection raises an additional question. The same four strands can form two loops with a common point or a single loop passing twice through that point. To expand either observable we keep the colour indices open at the intersection and determine a matrix acting on the possible contractions. Conversely, by allowing a second lobe to shrink more rapidly than the first, we can use self-intersecting loops to represent the fields on the right of \eref{eq:formal}. These are the two uses of a crossing in Theorems~\ref{thm:crossing} and~\ref{thm:graphoutput}.
+An intersection raises an additional question. The same four strands can form two loops with a common point or a single loop passing twice through that point. To expand either observable we keep the colour indices open at the intersection and determine a matrix acting on the possible contractions. Conversely, by allowing a second lobe to shrink more rapidly than the first, we can use self-intersecting loops to represent the fields on the right of \eref{eq:formal}. These are the two uses of a crossing in Theorems~\ref{thm:crossing} and~\ref{thm:graphoutput}. Whether a crossing actually mixes the two contractions is a further question. We compute the first change on moving the subtraction scale in Theorem~\ref{thm:vertexgamma}. For the local fields the analogous calculation, Theorem~\ref{thm:quadraticmix}, requires comparing a single insertion with a sum over the sites of a block.
 
 Fr\"ob and Holland~\cite{FH} obtained the short-distance expansion for gauge-invariant composite fields in Euclidean Yang--Mills theory to arbitrary order in perturbation theory. For small Wilson loops, Berenstein, Corrado, Fischler, and Maldacena~\cite{BCFM} studied the expansion in the large-$N$, large 't~Hooft coupling limit of the supersymmetric theory. The average plaquette in pure $SU(3)$ theory is the subject of \cite{BBP}. Here we keep the renormalised coupling fixed and expand the continuum correlations of the Wilson measure in the separation. In particular, we retain the full scale dependence of the coefficient of the identity.
 
@@ -1185,28 +1185,610 @@ Use the subcell inequality of \cite[ll.~1354--1365]{P} to put this last error in
 
 The two lengths in a summand of \eref{eq:loopoutput} serve different purposes. The primary polygon is chosen to measure the required field components, whereas the size of its second lobe is chosen after the numerical cost of this measurement is known. The argument gives no fixed ratio of the two lengths. It also requires the primary contours of P, for which one can take any chord--arc allowance strictly greater than two, as explained in \cite[l.~2651]{P}. No recovery from a single shape is asserted.
 
+\section{Anomalous Dimensions of Wilson Loops}\label{sec:loopmix}
+
+The two contractions in \eref{eq:routings} are renormalised together. This leaves open the possibility that the matrix in that basis is diagonal. To decide the question we shall compute its first correction as we change the grid at which we stop. There are contributions from the ends of the open intervals whose values depend on the choice of kernel. We can determine the difference we need by closing the intervals to form two squares.
+
+\subsection{The Change of Stop}\label{sec:convention}
+
+Use an ordinary step from index $j+n$ to $j$, with $M=L^n$ fixed. Write $X=X_{K,j+n}$ for the incoming strength, $g=X^{-1/2}$, and $X'=X_{K,j}$ for the outgoing strength. In a step estimate $o(X^{-1})$ means an error whose norm multiplied by $X$ tends to zero in the order $\lim_{j\to\infty}\limsup_{K\to\infty}$. All the grids under consideration are then in the common straight part of the history. For a column of insertions at fixed geometry, after separating the specified scalar powers, our convention for the additional multiplier is
+\begin{equ}[eq:mixconvention]
+    Z_j=1+\frac{\log M}{X}\,\Gamma+o(X^{-1})\;.
+\end{equ}
+Thus $Z_j$ maps the finer prescription to the coarser one. In the notation $\mu\,\dd O/\dd\mu=-\gamma O$, with $\mu$ an inverse length, the leading anomalous dimension is $\gamma=\Gamma/X$. Our statements will be about the discrete steps. For a coefficient in the expansion at a given scale one has to distinguish changing this prescription from changing the size of the contour.
+
+Let $T_h^a$ denote the Hermitian colour generators on an outward end $h$, with $-(T^a)^t$ on the dual. Use a basis orthonormal for the normalised trace metric in the fixed embedding. Denote the Casimir on this end by $C_h$ and its outward unit vector by $u_h$. At a vertex $v$ put
+\begin{equ}[eq:opposite]
+    \Omega_{hk}=\sum_a T_h^a T_k^a\;,\qquad
+    \mathcal Q_v=\sum_{\substack{h<k\\u_h=-u_k}}\Omega_{hk}\;.
+\end{equ}
+An ordinary two-leg join uses the dual of the incoming and the representation of the outgoing end. Write $\beta_{\rm st}^{(h)}$ for the numerical multiplier of a straight join in this representation, with the singleton divisions already made. To remove the line contribution we remove the singleton multiplier of each interval and assign half a straight join to each of its ends. At a branch the resulting multiplier is
+\begin{equ}[eq:linefree]
+    Z_{v,j}=\left(\prod_{h\in H_v}(\beta_{\rm st}^{(h)})^{-1/2}\right)R_{v,H_v}\;,
+\end{equ}
+with the square root near one. For an ordinary join use the scalar multiplier in place of $R_{v,H_v}$. In a basis of contractions we read the matrix by $\ell_i Z_{v,j}=\sum_k (Z_j)_{ik}\ell_k$.
+
+\begin{theorem}\label{thm:vertexgamma}
+In the native coordinate geometry of Section~\ref{sec:vertex}, the coefficient in \eref{eq:mixconvention} for \eref{eq:linefree} acts on the invariant covectors by
+\begin{equ}[eq:vertexgamma]
+    \ell\,\Gamma_v=-\frac{1}{4\pi^2}\,\ell
+        \left(\mathcal Q_v+\frac{1}{2}\sum_{h\in H_v}C_h\,1\right)\;.
+\end{equ}
+In particular a simple polygon with $m$ right-angle corners in representation $\pi$ has coefficient $-m C_2(\pi)/(4\pi^2)$ after removing its line contribution. For the four oriented rays of \eref{eq:routings} in the defining representation of $SU(N)$, in the order separate trace product, joined trace, the contribution of the intersection is
+\begin{equ}[eq:crossgamma]
+    \Gamma_v=\frac{1}{2\pi^2}
+    \begin{pmatrix}-N^2&1\\0&0\end{pmatrix}\;.
+\end{equ}
+\end{theorem}
+
+In particular the real part of the entry in the first row and second column of $Z_j$ is positive at all sufficiently fine common grids and then all sufficiently late cutoffs. The eigenoperators at this order are $W_{\rm join}$ and $W_{\rm sep}-N^{-2}W_{\rm join}$. This is a statement about the two renormalised contractions. For a simple contour, any scalar multiplier applied both to the insertion and to its reference mean cancels in \eref{eq:loop}.
+
+\subsection{Accuracy of a Restart}\label{sec:connectedrestart}
+
+Restarting the open calculation $r$ steps above the observation grid costs $O(\theta^r)$ by \eref{eq:stardistance}. If we multiplied this error by $X$ and sent $j$ to infinity at fixed $r$, we would lose all information about \eref{eq:mixconvention}. We need a better estimate for the part which connects two intervals.
+
+In this subsection split a list into $(a,w)$, where $a$ consists of \emph{all} terms with one interval on all levels, and $w$ consists of the terms with at least two distinct intervals. Include terms with failures in the respective lists. Use the weights of \eref{eq:stardistance}. This split differs from the one between the singleton reference and the small corrections in Proposition~\ref{prop:stariteration}. Write $T$ for the normalised update and $D$ for a single star matrix or an ordinary adjacency multiplier. Denote by $D^{[r]}$ the last factor obtained on restarting with bare intervals $r$ steps earlier on the same scalar history, and by $D^{[\infty]}$ the factor on the actual trajectory.
+
+\begin{lemma}\label{lem:scaledrestart}
+For some $\theta_1<1$, uniformly in $r\geq 1$,
+\begin{equ}[eq:scaledrestart]
+    \limsup_{j\to\infty}\limsup_{K\to\infty}
+       X\|D^{[\infty]}-D^{[r]}\|\leq C_M\theta_1^r\;.
+\end{equ}
+The terms with two or more slots in a normalised logarithm have norm $O_M(X^{-1})$ at the output, also for a bare restart.
+\end{lemma}
+
+\begin{proof}
+At a purely singleton input we claim
+\begin{equ}[eq:pairsource]
+    \begin{aligned}
+        \|(T(a,0))_{\geq 2}\|+\|D(a,0)-1\|&\leq C_M g^2\;,\\
+        \|\partial_a(T(a,0))_{\geq 2}\|+\|\partial_a D(a,0)\|&\leq C_M g^2\;.
+    \end{aligned}
+\end{equ}
+In the raw logarithm an entry with two different slots now requires at least two marked occurrences. The deterministic reading acts on one occurrence. In (A2) of \cite[ll.~2099--2106]{I} remove the factors $(\alpha/g)^m$ on the terms with $m\geq 2$ only. This costs at most $(g/\alpha)^2$ for $g<\alpha$. The change of the chord in \cite[ll.~358--364]{P} is unmarked and costs $C_M X e^{-c_M R_j}$, smaller than any fixed power of $1/j$. Terms with nonempty output failure sets cost an exponential in the strength after both assignments.
+
+To pass this estimate through the two component sums, first omit the raw terms with two or more slots and work on the ordinary part. With singleton old entries the exponential on any selection of bins is the product of the fillings on the individual bins. At identity these fillings are scalar by covariance. Dividing the singletons gives the identity on every subset, so the adjacency and star factors are one. We use this cancellation before taking the absolute sums. In the first component sum of Section~\ref{sec:bins}, collect the corrections carried by just one bin into its filling. A remaining component meeting two bins must contain an entry meeting both. In the numerical series cancel the individual fillings against their own inverses before expanding the remaining inverse. In particular the products of corrections in distinct singleton values never need to be estimated as a connection. These identities use the same expansions on restrictions. They hold also on varying along the space of singleton differences preserving the covariant totals.
+
+Restoring the omitted terms costs $C_Mg^2$ by the two sums with a distinguished entry and the bounded derivative of the inverse. The ordinary deterministic changes at singleton input have only singleton terms, also in the returned tails of the folding operation. A new connection made by an assignment at a failure retains the failure price. Thus the fixed error $C_Me^{-c_M R}$ of a general fold does not enter \eref{eq:pairsource} alone. The same count holds with one singleton occurrence varied on the enlarged ball, which proves the second inequality. The slot weights and the inverses of the level weights cost fixed factors at this $M$.
+
+Deleting the multislot components preserves the input bounds. By \eref{eq:stardistance} and \eref{eq:pairsource},
+\begin{equ}
+    \|w'\|\leq\theta\|w\|+C_M/X\;.
+\end{equ}
+Initially $w=0$, with a fixed change of constants for the exceptional ratio. The strengths have bounded increments. For the first $\lfloor X/(2C_{\rm inc})\rfloor$ steps backwards, with $C_{\rm inc}$ an increment bound, we may therefore bound the reciprocal strengths by $2/X$. The remaining geometric tail is exponentially small in $X$. This proves the assertion on the size of $w$.
+
+For differences, vary $w$ first and then $a$. The change of the derivative in $a$ from its value at $w=0$ costs $C_M\|w\|$ by the second derivative estimate of Proposition~\ref{prop:stariteration}. Consequently
+\begin{equ}
+    \|\Delta w'\|\leq\theta\|\Delta w\|+C_M X^{-1}\|\Delta a\|\;,\qquad
+    \|\Delta D\|\leq C_M(\|\Delta w\|+X^{-1}\|\Delta a\|)\;.
+\end{equ}
+On the last $r$ steps at fixed $r$ all strengths are $X+O_M(r)$. The initial difference in $w$ is $O_M(1/X)$ and the total difference after $t$ steps is at most $C_M\theta^t$. Substitution gives \eref{eq:scaledrestart} for any $\theta<\theta_1<1$, absorbing the linear factor in $r$ from the convolution.
+\end{proof}
+
+\subsection{The Conditional Calculation at Fixed Depth}\label{sec:fixeddepth}
+
+We shall also need the conditional calculation for a local field. We record the precision with which we can use the Gaussian at the stationary input. On the common straight grids let $\mathcal H$ denote the regular classical action in the units of its grid, and $Y(U)$ the mean of the unmodified chord including the drift. Write $s$ for chord time. With the internal gauges fixed in the forest of I put
+\begin{equ}[eq:mixaction]
+    \mathcal S(U,V)=\mathcal H(U)+\frac{1}{2s}\sum_e |Y_e(U)-V_e|^2\;.
+\end{equ}
+The regular stationary input is denoted by $\Xi(V)$. The stationary value is $\mathcal H(V)$ by nesting and \cite[ll.~2701--2707]{I}. Write $C$ for the inverse input Hessian of \eref{eq:mixaction} on the free forest links at this input, and $\iota$ for the inclusion of these coordinates in the whole link array. At the trivial field write $B=\Xi'(1)$ and $\mathcal G=\iota C\iota^*$. The kernels here use the common regular limit of \cite[l.~341]{P}. The truncated chord is kept in the exact integrals.
+
+Restart with bare paths on grid $j+rn$ and condition on field one at $j$. For each fixed $r$ we can use a period with side $N_0\asymp (\log j)^2$ in the output units. Indeed \eref{eq:starperiod} and its scalar counterpart cost $o(X^{-1})$ on this comparison. All earlier sides are at most $M^r N_0$. In the Gaussian limit the old log potential in units $g$, given the new potential $v$ in the same units, is $Bv+Z$, where $Z$ is centred with covariance $\mathcal G$ independently in each colour. Thus the conditional covariance in one colour on the restart grid is given by
+\begin{equ}[eq:incrementcov]
+    G_0=0\;,\qquad G_{r+1}=\mathcal G+B G_r B^*\;,
+\end{equ}
+with the grids expressed in their own units.
+
+Here are the estimates justifying this use of the conditional law. At one step write $U=\exp(gz)\Xi(V)$ on the free links. The full-region bound of \cite[ll.~2801--2811]{I} gives the excess over the stationary value bounded below by a positive constant times the sum of the squared distances on these links. After removing the stationary exponential and the scalar normalising constants, a product ball of radius $c g$ about the saddle gives a lower bound $\exp(-C_r(\log j)^{C_r})$ for the denominator as in \cite[ll.~1834--1854]{P}. The change in the exponent due to chord truncation is bounded by $C_r(\log j)^{C_r}X e^{-cR_j}$. We may discard the complement of $\|z\|_2\leq (\log j)^{b_r}$ at cost smaller than any fixed power of $1/j$ by increasing $b_r$. For a nonempty input failure set we use the stored price on the marked and unmarked coefficients together as in \cite[ll.~1842--1852]{P}. Every actual failure is charged once in the extraction.
+
+On this ball the data pass. After cancelling the values of the lower densities at the saddle, Taylor expansion gives a relative error $O_r(g(\log j)^{C_r})$ against the Gaussian of precision $C^{-1}$. The linearisation of the stationary field gives the conditional mean above. Iterating backwards, each scaled output of polylogarithmic size gives a scaled stationary input of polylogarithmic size, with a possibly larger exponent at the next step. All strength ratios are $1+O_M(r/X)$. Thus at fixed $r$ the scaled second moments converge and the higher moments of any fixed list of linear sums stay bounded. The row estimates for the inverse Hessian in \cite[ll.~2150--2162]{I} give the cover kernels in this limit. We use the same argument with final field $\exp(gv)$ for a fixed, finitely supported $v$.
+
+For an outward ray $h$ let $l_h$ be the oriented linear sum along its first terminal interval, consisting of $M^r$ fine links. With the covariance of \eref{eq:incrementcov} put $c_r(h,k)=l_h G_r l_k^*$. The endpoints are retained throughout, so the conditional integrals use the original open ends by \cite[ll.~2436--2440]{I}. For the undivided transport $U_h$ let $a_h1$ be its conditional mean at final field one. We have $a_h\to 1$ for fixed $r$. At this fixed depth
+\begin{equ}[eq:barestar]
+    \frac{\E(\bigotimes_h U_h\mid V_j=1)}{\prod_h a_h}
+      =1-\frac{1}{X}\sum_{h<k}c_r(h,k)\Omega_{hk}+o_r(X^{-1})\;.
+\end{equ}
+In fact we expand each factor as $1+(U_h/a_h-1)$. Every term with just one difference integrates to zero exactly. For two differences the linear variations $i g\sum_a T_h^a l_h^a$ suffice, giving the minus sign and coefficient one for an unordered pair. Three or more differences cost $O_r(g^3)$. This cancellation before approximation is necessary since the relative density error by itself is much larger than $X^{-1}$.
+
+All scalar factors internal to an interval cancel in \eref{eq:barestar} by restriction to its preimage. At each preceding step only the innermost bins have met the vertex. Their matrices act on the free vertex ends and commute with the outer joins. Therefore the ordered product of the $r$ matrices on these ends is exactly the inverse of the left hand side of \eref{eq:barestar}. Its rightmost $r-1$ factors form the corresponding product for the stop $j+n$ with the same restart. Removing them on the right gives the last multiplier
+\begin{equ}[eq:laststar]
+    R_j^{[r]}=1+\frac{1}{X}\sum_{h<k}
+       (c_r(h,k)-c_{r-1}(h,k))\Omega_{hk}+o_r(X^{-1})\;.
+\end{equ}
+For a two-leg join take its invariant contraction, on which $\Omega=-C_2(\pi)1$. This gives exactly the scalar adjacency multiplier of I.
+
+By signed permutations there are only two values $c_r^\perp,c_r^{\rm opp}$ on distinct rays. Apply \eref{eq:scaledrestart} to the two ordinary joins in a nontrivial representation. By comparing two restarts through the same actual factor we see that the following limits exist, with tails $O_M(\theta_1^r)$,
+\begin{equ}[eq:limitsab]
+    a_M=\lim_{r\to\infty}(c_r^{\rm opp}-c_{r-1}^{\rm opp})\;,\qquad
+    b_M=\lim_{r\to\infty}(c_r^\perp-c_{r-1}^\perp)\;.
+\end{equ}
+In particular $c_r^{\rm opp}=r a_M+O_M(1)$ and $c_r^\perp=r b_M+O_M(1)$. We shall compute the difference of the slopes. A bounded error in these last two formulae alone would not justify a limit for the increments.
+
+\subsection{Closing the Rays}
+
+Use the two oriented squares of Section~\ref{sec:intersections} with fixed integer side $d\geq 2$ in terminal units. Denote their two closed currents in restart units by $J_A,J_B$. Four pairs of terminal intervals, one from each square, meet at the origin. For any other pair all earlier numerical factors are internal to the two separate preimages. The conditional moment of their open transports divided by the two means differs from one by just the two-slot logarithmic coefficient. Lemma~\ref{lem:scaledrestart} bounds this by $C_M/X$. Extract the coefficient as in \eref{eq:barestar}, using a nonzero component of the two-colour tensor in a nontrivial representation. This bounds the Gaussian covariance for each such pair uniformly in $r$. Since their terminal count is fixed, and only the two opposite pairs have one incoming end each, we obtain
+\begin{equ}[eq:closedrays]
+    J_A G_r J_B^*=2(c_r^\perp-c_r^{\rm opp})+O_{d,M}(1)\;.
+\end{equ}
+
+Let $\Sigma$ be the full flat covariance on closed currents, the inverse of the classical Hessian modulo gradients. With $B^{[r]}$ the composition of the stationary linear lifts, we have
+\begin{equ}[eq:closedcomparison]
+    J_A\Sigma J_B^*=J_A G_r J_B^*+
+       (J_A B^{[r]})\Sigma(J_B B^{[r]})^*\;.
+\end{equ}
+For one step we complete the square in the quadratic form of \eref{eq:mixaction}. Integrating out the chord displacement leaves the input energy, whereas integrating out the displacement of the input from its conditional mean leaves the output energy. On a finite period both calculations can be made on the quotient by the joint kernel. In the first coordinates its elements are input null directions with zero chord displacement. In the second they are output null directions with zero conditional displacement. The closed currents kill gradients and constant flat modes, and their pullbacks annihilate the output kernel by the same identity. Iterate and pass to the cover at fixed $r$ by the exponential conditional rows and \cite[ll.~1903--1909]{P}. This proves \eref{eq:closedcomparison} without assigning a gauge-independent full covariance to one open segment.
+
+To bound the last term uniformly in $r$ we keep both ends of one lobe free at the vertex. There are $4d$ terminal slots. On an interior chart at identity the sum of the norms of the first derivatives of the divided open moment over all output links is bounded by $C_{d,M}$. Indeed expand in partitions of the terminal slots and apply the level bounds of Proposition~\ref{prop:stariteration}. Differentiating at fixed anchors costs a fixed inverse radius per derivative and summing the possible sites costs a polynomial in the support size, paid by the spare exponent. The same reasoning bounds second directional derivatives for bounded directions.
+
+To identify the first derivative, subtract the value at one from the value at $\exp(gv)$ and divide by $g$ before taking the limit with $r$ fixed. By the conditional calculation of Section~\ref{sec:fixeddepth} the limit is the linear transport evaluated on $B^{[r]}v$, since the centred increments have mean zero. The numerical factors tend to one for fixed $r$ and have no derivative in $v$. The terminal second derivative bound identifies this limit with that of the first derivatives. Extract a colour by a fixed dual matrix and take arbitrary finite sets of output links. This gives
+\begin{equ}
+    \|J_A B^{[r]}\|_1+\|J_B B^{[r]}\|_1\leq C_{d,M}\;.
+\end{equ}
+On these conserved currents we can use the diagonal inverse in \cite[ll.~889--901]{P}. Its symbol is integrable, being bounded by $C|p|^{-2}$ near zero in four dimensions. The kernel is therefore bounded, which proves the required uniform estimate in \eref{eq:closedcomparison}.
+
+In restart units put $D_r=dM^r$. By \cite[l.~1909]{P} the full covariance on the two currents is the continuum line pairing with kernel $\delta_{\mu\nu}/(4\pi^2|z|^2)$ and independent unit-cube averages at the two arguments. Denote the averaged scalar kernel by $\bar G$. It is bounded on compact sets and equals $1/(4\pi^2|z|^2)+O(|z|^{-3})$ at infinity. The perpendicular terms vanish. Apart from the two collinear pairs at zero, the parallel segments are at distances comparable to $D_r$ and cost $O(1)$. On each of the collinear pairs the oriented tangents agree. The integral for one pair is
+\begin{equ}
+    \int_0^{D_r}v\bar G(ve_1)\,\dd v+\int_{D_r}^{2D_r}(2D_r-v)\bar G(ve_1)\,\dd v
+       =\frac{\log D_r}{4\pi^2}+O(1)\;.
+\end{equ}
+The two integrals follow by slicing the square of arclength parameters at their sum $v$. The error times $v$ is integrable at infinity. Dividing \eref{eq:closedrays} and \eref{eq:closedcomparison} by $2r$ now gives
+\begin{equ}[eq:angledifference]
+    a_M-b_M=-\frac{\log M}{4\pi^2}\;.
+\end{equ}
+
+\subsection{The Colour Matrix}
+
+\begin{proof}[Proof of Theorem~\ref{thm:vertexgamma}]
+By \eref{eq:scaledrestart} we may compute the coefficient of $X^{-1}$ at fixed $r$ and then send $r$ to infinity. Equations \eref{eq:laststar} and \eref{eq:limitsab} give, in the notation of \eref{eq:opposite},
+\begin{equ}
+    X(R_{v,H_v}-1)=b_M\sum_{h<k}\Omega_{hk}+(a_M-b_M)\mathcal Q_v+o(1)\;.
+\end{equ}
+On invariant covectors the first sum acts as $-\frac{1}{2}\sum_h C_h$, by squaring the infinitesimal equation for a simultaneous gauge change. On an ordinary join we get
+\begin{equ}
+    \beta_{\rm st}=1-C_2(\pi)a_M/X+o(X^{-1})\;,\qquad
+    \beta_{\rm right}=1-C_2(\pi)b_M/X+o(X^{-1})\;.
+\end{equ}
+Thus \eref{eq:linefree} adds $\frac{1}{2}a_M\sum_h C_h$ to the coefficient at a branch. Equation \eref{eq:angledifference} proves \eref{eq:vertexgamma}. On a simple polygon the remaining multiplier is exactly $(\beta_{\rm right}/\beta_{\rm st})^m$ by the direction symmetries of \cite[ll.~2559--2565]{P}. We have removed the line factors before expanding, since the number of intervals along a fixed contour grows with the grid index.
+
+For \eref{eq:routings} the two opposite pairs have one end in each lobe and one incoming end each. Each acts on $W_{\rm sep}$ by $W_{\rm sep}-W_{\rm join}$, by the first colour identity in Section~\ref{sec:intersections} and the sign on the dual leg. In the joined trace the same pair is adjacent, so it acts by $-C_F W_{\rm join}$ with $C_F=N^2-1$. Thus
+\begin{equ}
+    \left[\mathcal Q_v\right]=\begin{pmatrix}2&-2\\0&-2C_F\end{pmatrix}\;.
+\end{equ}
+Adding $2C_F$ on the diagonal in \eref{eq:vertexgamma} proves \eref{eq:crossgamma}.
+\end{proof}
+
+Suppose instead that the two individual contours go straight through their common point. For example take rectangles in the $13$- and $24$-planes with one side each from $-e_i$ to $e_i$, $i=1,2$, and with the opposite sides translated by $e_3$ and $e_4$, respectively. The common point lies at the midpoint of the two indicated sides. Now the separate product has both opposite pairs contracted. Each acts on the joined trace by $-N^2W_{\rm sep}+W_{\rm join}$. If we reverse just the second lobe in the original example of Section~\ref{sec:intersections}, the opposite pairs instead join two starts and two finishes. Their signs are positive, so each acts on the separate and joined traces by $W_{\rm join}-W_{\rm sep}$ and $N^2W_{\rm sep}-W_{\rm join}$, respectively. The two matrices in the same order of basis elements are therefore
+\begin{equ}
+    \frac{1}{2\pi^2}\begin{pmatrix}0&0\\N^2&-N^2\end{pmatrix}
+    \qquad\text{and}\qquad
+    -\frac{1}{2\pi^2}\begin{pmatrix}N^2-2&1\\N^2&N^2-2\end{pmatrix}\;.
+\end{equ}
+For $SU(2)$ reversing $B$ sends $W_{\rm join}$ to $2W_{\rm sep}-W_{\rm join}$ by Cayley--Hamilton. Conjugating \eref{eq:crossgamma} by this change gives the second matrix. If all four rays are mutually perpendicular, \eref{eq:vertexgamma} gives a scalar. Thus the existence of two independent contractions alone does not imply mixing at this order.
+
+For two traversals of one polygon use the channel prescription of \eref{eq:twowords}, removing each channel's own line contribution. On the tensor square the total Casimir is $2C_F1+2(NP-1)$ with $P$ the exchange. The two Casimirs are $2(N^2-2\pm N)$. Conjugating the two corner coefficients by the matrix of \eref{eq:twowords} gives, in the order used there,
+\begin{equ}
+    \Gamma_{\rm twice}=-\frac{m}{2\pi^2}
+       \begin{pmatrix}N^2-2&1\\N^2&N^2-2\end{pmatrix}\;.
+\end{equ}
+Here it is the difference of the two irreducible scalar factors that produces the mixing.
+
+As a check of conventions, in the basis with $\Tr(t^at^b)=\delta_{ab}/2$ one has $T^a=\sqrt{2N}\,t^a$, so $g_{\rm conv}^2=2N/X$ at leading order. In the explicit one-loop expression of Korchemskaya and Korchemsky~\cite[(2.10), (3.21)]{KK} put the rapidity equal to $i\pi/2$. The hyperbolic cotangent then vanishes. With $\alpha_s=g_{\rm conv}^2/(4\pi)$ the resulting matrix is $\alpha_s/\pi$ times $\left(\begin{smallmatrix}0&0\\1&-N\end{smallmatrix}\right)$. Closing the outside indices so the straight continuation gives the joined word, the change to our order and normalisation is $\left(\begin{smallmatrix}0&N^{-2}\\ N^{-1}&0\end{smallmatrix}\right)$. Conjugation gives $\Gamma_v/X$ of \eref{eq:crossgamma}. This comparison uses the explicit perturbative expression only.
+
+\subsection{Products of Steps}\label{sec:strengthmix}
+
+We give the relation between \eref{eq:mixconvention} and the logarithmic grid index. Put $\nu=2c\log L$ with $c=11\kappa/(48\pi^2)$ and Killing constant $\kappa$ as in \cite[ll.~978--991]{W}. We need the coefficient for the straight grids of P, since W uses a different change of variables. On the common part of the history we have
+\begin{equ}[eq:strengthmix]
+    X_{K,j}-X_{K,j+n}=-n\nu+o(1)\;,\qquad X_{K,j}=\nu j+o(j)\;.
+\end{equ}
+To see this, the negative logarithm after one step, apart from its classical part and explicit constants, has the form $T_{\rm raw}P+D+E$ of \cite[ll.~3090--3101]{I}. The shifted lower action has zero quadratic reading. On a commuting flux the lift is the same sample and the drift fixes it by \cite[ll.~2071--2080]{I}. The factor $M^{-4}$ is cancelled by summation over $M^4$ old sites. The remainder costs $O_M(X^{-1/8})$ in the reading, including the negligible chord change of P. The determinant term $D$ gives one number $\tau_M$ independent of the common grid. Indeed on a passing periodic array the unmodified limiting energy, stationary lift, and chord time in grid units are the same by \cite[ll.~2553--2562]{I} and \cite[l.~341]{P}. The quadratic flux reading of the determinant can be computed there and then lifted by \cite[ll.~3153--3159]{I}. The error before reading is bounded by a volume factor times an exponential in the period. Equality of the continuations on rough fields is unnecessary.
+
+Thus the increment is $\tau_M+o(1)$ uniformly on this part by the lower strength bound of \cite[Lemma~4.1]{P}. Sum from a sufficiently fine fixed end, where the strength is bounded, to the switch at $K-O_M((1+\log K)^4)$ by \cite[l.~3172]{I}. The strength there differs from the original $g_0^{-2}$ by $O_M((1+\log K)^4)$ by the bounded initial increments. On the other hand, summing the original decrements gives $g_0^{-2}=\nu K+o(K)$ by \cite[l.~986]{I} and \cite[ll.~1103--1107]{W}. Division by $K$ gives $\tau_M=-n\nu$. Summation to an intermediate index proves \eref{eq:strengthmix}.
+
+For two common fine indices $j<J$ with $J/j\to t>1$ fixed, take the ordered product from $J$ down to $j$. For a matrix as in \eref{eq:mixconvention} this gives
+\begin{equ}[eq:mixproduct]
+    Z_{j\leftarrow J}=\exp\left(\frac{\log t}{2c}\Gamma\right)+o(1)\;.
+\end{equ}
+Indeed $\log M\sum_{i=j+n,j+2n,\ldots,J}X_{K,i}^{-1}\to(\log t)/(2c)$ by \eref{eq:strengthmix}. Replace each factor by the exponential of its leading correction and telescope. The partial products are bounded by the exponential of a constant times the sum of reciprocal strengths, the sum of the quadratic errors tends to zero, and the little-oh errors are bounded by a vanishing supremum times the same bounded sum. Only the comparison exponentials have to commute. In particular for \eref{eq:crossgamma} we get, with $a=N^2/(4\pi^2 c)$,
+\begin{equ}
+    \begin{pmatrix}
+        t^{-a}&(1-t^{-a})/N^2\\
+        0&1
+    \end{pmatrix}+o(1)\;.
+\end{equ}
+Here $t$ is a ratio of grid indices. Neither endpoint in \eref{eq:mixproduct} is kept at a fixed macroscopic scale.
+
+\section{Mixing of Local Polynomial Fields}\label{sec:localmix}
+
+For a local field the renormalisation group transports a microscopic insertion to a reading on a coarser grid. To obtain an insertion with a prescribed reading we invert this map. At a Wilson vertex we have already performed the inversion in \eref{eq:starinverse}. We shall keep the two operations separate.
+
+\subsection{The Quadratic Matrix}
+
+Let $A$ be a real symmetric form on $\Lambda^2\R^4$, with increasing pairs as orthonormal basis, and put
+\begin{equ}[eq:quadraticlabel]
+    Q_A(F)=\frac{1}{2}\sum_{I,J} A_{IJ} F_I\cdot F_J\;.
+\end{equ}
+We use the positive trace metric on the colour space, in skew coordinates when differentiating an action. The factor $1/2$ relative to the reading of \cite[ll.~692--706]{P} is common to all entries. Extend the array antisymmetrically in each pair. Denote the Hodge involution by $\star_4$, and for symmetric $S$ on $\R^4$ set
+\begin{equ}
+    (\operatorname{Ric}A)_{ac}=\sum_b A_{ab,cb}\;,\qquad
+    S^{[2]}(u\wedge v)=Su\wedge v+u\wedge Sv\;.
+\end{equ}
+All traces on plane space are ordinary matrix traces. Define
+\begin{equ}[eq:planeoperator]
+    \mathcal B A=6A-\Tr(\star_4 A)\star_4+\frac{\Tr A}{6}\,1_6
+                  -\frac{7}{6}(\operatorname{Ric}A)^{[2]}\;.
+\end{equ}
+
+In the quadratic evolution of \cite[Sections~5.3--5.4]{P} take the section of the microscopic span modulo constants with unit quadratic reading at the input. Let $P_j$ take its label column to the output reading multiplied by $M^4$. We shall in particular consider the Euclidean fields
+\begin{equ}
+    E_{\rm el}=\frac{1}{2}\sum_{i=1}^3 |F_{0i}|^2\;,\qquad
+    E_{\rm mag}=\frac{1}{2}\sum_{1\leq i<k\leq 3}|F_{ik}|^2\;.
+\end{equ}
+
+\begin{theorem}\label{thm:quadraticmix}
+In the order of limits of Section~\ref{sec:convention} the forward map on the twenty-one quadratic fields satisfies
+\begin{equ}[eq:quadraticmix]
+    P_j A=A-\frac{\kappa\log M}{8\pi^2 X}\mathcal B A+o(X^{-1})\|A\|\;.
+\end{equ}
+In the order $E_{\rm el},E_{\rm mag}$ the coefficient of $(\log M)/X$ in $P_j$ is
+\begin{equ}[eq:energyforward]
+    c\begin{pmatrix}-1&1\\1&-1\end{pmatrix}\;.
+\end{equ}
+\end{theorem}
+
+The calculation of \eref{eq:quadraticmix} will use a trace per cell. The difficulty in using such a trace for a point field is that, even at one site, the conditional mean of the fluctuation need not vanish to the order we need. We first compare the point field with a field averaged over all the old sites in one cell. We shall do the averaging only over a short part of the trajectory, with the same prescription for both fields before and after that part.
+
+\subsection{The First Correction at a Point}\label{sec:localcorrection}
+
+For an ordinary mark $H$ denote its quadratic reading by $\mathcal R_4 H$. Evaluate it on the links of the affine potential $\frac{1}{2}\sum_\nu x^\nu F_{\nu\mu}$ with all $F_{\mu\nu}$ multiples of one fixed nonzero colour vector. Subtract the value at one and take the quadratic coefficient. Polarising in the six multiples gives the form in \eref{eq:quadraticlabel}. This is the reading of \cite[ll.~692--706]{P}, where it is also obtained by lifting integral fluxes on tori of increasing period. Taylor coefficients at the root permit polynomial growth of the test directions, by the exponential support weight.
+
+Write $T_{\rm pt}$ for the unscaled isolated step of P at a retained root and $T_{\rm av}$ for the arithmetic mean of the updates of its $M^4$ translates in the centred parent cell. This is a linear operation on one source with a common scalar denominator. On multiplying by $M^4$ the second operation sums over one set of representatives of all the old sites in a new cell.
+
+Both maps obey the quadratic contraction of \cite[ll.~716--774]{P}. Indeed for each translate one starts the traversal of a support at its own old root and records the parent root at bounded additional distance in output units. The affine subtraction on the six plaquettes is made at the old root in each summand. Thus the top estimate on a zero-reading term still gives $C M^{-4-\alpha}$ before scaling, by \cite[ll.~728--741]{P}. Averaging preserves this bound. The shifts on the lower levels cost fixed constants, and the assignments on failed data are linear, so their incidence bounds at the parent are bounded by the average of the separate bounds. The same applies to the weak period comparison. We may choose common weights and thresholds for both maps.
+
+We describe the limiting sections used below. Write a unit section as $JA+ZA$ modulo constants, where $J$ is the plaquette section and $\mathcal R_4 ZA=0$. For either rule the deterministic scaled map on these coordinates has the form
+\begin{equ}[eq:detsection]
+    \begin{pmatrix}1&0\\ B^0&D^0\end{pmatrix}\;,\qquad \|D^0\|<1\;.
+\end{equ}
+The first row follows from the stationary identity on a commuting flux in \cite[ll.~2071--2080]{I}. The second bound is the zero-reading estimate just recalled. In the deterministic map retain the ordinary return tails, whose total vanishes on passing data. By the proof of \cite[ll.~743--757]{P} the other terms in the actual scaled map cost $O_M(X^{-1/8})$ on the bounded families. We only need convergence to zero in this estimate.
+
+Consequently the normalised section on passing fields has a limiting regular germ $S^0 A$ for each rule. To see this, start a section $r$ steps further back and keep just these steps. At fixed $r$ the actual evolution tends, on regular data, to the deterministic one. The regular saddle and the inverse drift are common in grid units by \cite[l.~341]{P} and \cite[ll.~2553--2562]{I}. The changes of representatives agree on these data. Two initial slopes in the fixed ball give end slopes differing by at most $C\theta^r$, both for the actual history by \cite[ll.~762--774]{P} and for the deterministic one by \eref{eq:detsection}. Thus one may let $r$ increase after taking the fixed-length limit. On smaller charts the same comparison holds for any fixed number of derivatives with a smaller support exponent. We need equality of the regular totals only. In particular the limiting averaged section is fixed by the scaled deterministic averaged step modulo constants.
+
+We now compute the order $X^{-1}$ correction to the reading. In the forest coordinates of \eref{eq:mixaction} let $\ell_{\rm in}$ be the lower logarithm of the input density, with the positive sign in the exponent after removal of $-X\mathcal H$ and the constant. Derivatives in the following formula are in left exponential coordinates on the free input links at $\Xi(V)$. Repeated link and colour indices are summed. Put
+\begin{equ}[eq:localgenerator]
+    \mathcal L H=\frac{1}{2} C_{ab} H_{ab}
+       +H_a C_{ab}\left((\ell_{\rm in})_b-\frac{1}{2}\mathcal S_{bcd} C_{cd}\right)\;.
+\end{equ}
+For the point rule, on bounded families in the level norm,
+\begin{equ}[eq:pointfirst]
+    M^4\mathcal R_4(T_{\rm pt}H)=\mathcal R_4 H+
+       X^{-1}M^4\mathcal R_4(\mathcal L H)+o(X^{-1})\;.
+\end{equ}
+For the averaged rule use the sum over old roots in place of $M^4\mathcal L H$ on the right.
+
+We give the accuracy argument. Use the auxiliary quotient of Section~\ref{sec:fixeddepth} with side $N\asymp (\log j)^2$, projecting the incoming bounded mark. The single comparison of \cite[ll.~792--804]{P} costs $Ce^{-cN}$ on this step. At a small real regular output we subtract $H(\Xi(V))$ from the inserted function before expanding the integral. In the variables $\exp(gz)\Xi(V)$ the first relative density correction to the centred Gaussian is
+\begin{equ}
+    g\left((\ell_{\rm in})_a z_a-\frac{1}{6}\mathcal S_{abc}z_a z_b z_c\right)\;.
+\end{equ}
+There is no linear Haar term. The Gaussian mean of the linear variation of $H$ vanishes. Its product with the displayed correction, together with the second variation of $H$, gives \eref{eq:localgenerator} by the fourth moment formula. Constant factors of the density cancel in the conditional expectation. On the retained ball of Section~\ref{sec:fixeddepth} the remainder on values costs $O_M(g^3(\log j)^C)$, by Taylor's formula with the uniform lower action and saddle derivative bounds. We use here the real gap about the actual regular saddle for this output. An input failure has the extra factor $e^{-\lambda X}$ before paying for the stationary value, which is $\exp(o(X))$ in the following calculation.
+
+For the reading, cut the affine potential off between the central quarter and the central third of the auxiliary cube. Use amplitude $t$ and a finite-difference formula for the second derivative at zero, exact on polynomials through degree twelve, with mesh $g^{1/4}$. The output logs at the nodes are $O(g^{1/4}N)$ and all the data are in a regular neighbourhood. The value error after extraction costs $O(g^{5/2}(\log j)^C)$. The error of the difference rule on the two smooth expressions costs $O(g^{11/4}(\log j)^C)$ by the thirteenth derivative bound. For the actual mark use the level estimates on a smaller chart. For the explicit Gaussian expression differentiate the gapped forest inverse. Each of these fixed derivatives costs at most a power of $N$. The comparison with the affine cover reading has exponentially small error from the outer quarter, also after the fixed losses in the extraction. This proves \eref{eq:pointfirst}. In particular we have not differentiated a bound on the value error.
+
+On a commuting flux the input saddle is the finer sample of that flux. The gradient of the summed lower action there vanishes. In an affine frame a translation acts by a gauge change in the torus of the flux. By constant gauge invariance the gradient is in its centraliser, so these translations make the gradient constant. Inversion of all four coordinates preserves the flux and negates a constant neutral one-form. This proves the assertion for the affine jets of the total, using the symmetries of the straight history before restriction to the forest. The cubic term of \eref{eq:localgenerator} can still contribute at a point.
+
+Thus on either limiting section the first correction is a fixed matrix in grid units. The convergence of the regular germ without a rate suffices, since the whole deterministic first row is exact. Denote the two coefficients of $X^{-1}$ in the scaled maps by $G_{\rm pt}$ and $G_{\rm av}$. The construction so far does not identify them.
+
+\subsection{Averaging over a Block}\label{sec:pointaverage}
+
+\begin{lemma}\label{lem:pointaverage}
+In the same quadratic reading coordinates $G_{\rm pt}=G_{\rm av}$.
+\end{lemma}
+
+\begin{proof}
+We use a fixed physical end $f_*$ and two variable indices $f$ and $q=f+nk$, where $k=\lfloor f^{1/2}\rfloor$. Take $K$ to infinity first at these fixed indices. Follow the same microscopic physical column through weight four to $q$ with the point rule. On the next $k$ steps compare the point rule with the averaged rule. From $f$ to $f_*$ use the point rule on both families. Write $A_1,A_2$ for the respective scaled reading products from $q$ to $f$ and $C_1,C_2$ for those from $f$ to $f_*$, with the slopes that actually arrive at $f$. Work modulo constants.
+
+At the microscopic level the second calculation is the mean of translates of the first field by the centred representatives of spacing $h_q$ in a cube of side $h_f$. Indeed each successive offset is $M$ times the preceding unit of displacement. Odd $M$ gives each representative once, and the earlier aligned operations translate with the old grid. The mean is on the coefficient of a single source. No product between different choices of the translate occurs.
+
+Denote the end reading matrix of the first physical column by $U_K$. At fixed sufficiently fine $f_*$ this matrix and its inverse are bounded at late cutoffs. We recall the comparison since we are using the quadratic evolution here. Normalise its bare span to have end readings one on the quadratic coordinates and zero constant. The earlier geometric bounds of \cite[(5.4)]{P} give the fixed-margin cell bounds for this column. Its exterior matrix on the quadratic coordinates at $f_*$ is invertible with bounded inverse by \cite[ll.~1260--1288]{P}. In that calculation the classical second derivatives read precisely the six-plane form up to an error tending to zero with increasing $f_*$. There is no linear invariant, so the lower ordinary degrees make no contribution to this derivative. The finite differences and the comparison with the conditional integrals use only the bounded unit section and the earlier geometric allowances. Testing this column by the old physical tests and conversely the physical column by these exterior tests gives the two bounds on $U_K$ by \cite[ll.~3222--3224]{P}. The microscopic spans are the same, including the constant.
+
+The coordinates of the match of the averaged column by the original physical column at $f_*$ are therefore
+\begin{equ}[eq:matchaverage]
+    D_K=U_K^{-1} C_2 A_2 A_1^{-1} C_1^{-1} U_K\;.
+\end{equ}
+Common canonical powers have cancelled. Match the constant also and test against connected reflected rows on the reference torus. After the matching the common part from $f$ down to $f_*$ gives an error at most $C\theta^{(f-f_*)/n}\|D_K\|$ in these tests, by \cite[(5.4)--(5.6)]{P}. To check the use of the earlier histories, at $d$ steps above $f_*$ the bound in units of the common end reading is $C(M^4a_0)^d$ including the constant obtained by solving backwards. Here $a_0>1$ can be chosen close to one. For $d\geq (f-f_*)/n$ this fits $C R_0^d\theta^{(f-f_*)/n}$ by increasing $R_0$. The translates in a cell have positive averaging weights of sum one and lie within $O(h_f)$ of the root. Hence the period and intercell errors at $f$ in the new units cost at most $\exp(C(1+f)-c b/h_f)$ at fixed width $b$. The argument of Section~\ref{sec:test} then gives the claimed test estimate.
+
+By the derivative result of \cite[Section~14.3]{P} the physical mean of translates differs from the original column in the same tests by $O(h_f)$ after the cutoff limit. These tests have bounded inverse by \cite[Proposition~13.1]{P}. Absorbing the small multiple of $\|D_K\|$ in the resulting bound on $\|D_K-1\|$ and using \eref{eq:matchaverage} gives
+\begin{equ}[eq:endcompare]
+    \limsup_K\|C_2 A_2 A_1^{-1} C_1^{-1}-1\|
+       \leq C(h_f+\theta^{(f-f_*)/n})\;.
+\end{equ}
+The forward and inverse norms of either $C$ cost at most $\exp(o(f))$ by \eref{eq:pointfirst} and the lower strength bound of P. We may therefore multiply \eref{eq:endcompare} on the left by $C_2^{-1}$ and on the right by $C_1$ at exponentially small cost in the error.
+
+For the first $l$ steps of the common part let $C_{i,l}$ be the corresponding products. The increments of $C_{2,l}^{-1} C_{1,l}$ cost at most
+\begin{equ}
+    C a_0^{2l}\theta^l/X_{K,f-nl}\;.
+\end{equ}
+In fact the two slopes differ by $O(\theta^l)$, and the scaled first row on zero-reading marks is $O(1/X)$ by the uniform estimate \eref{eq:pointfirst}. The two prefixes cost at most $a_0^{2l}$ up to a fixed constant. Take $a_0^2\theta<1$ and sum, using bounded strength increments for the initial part of the sum and the geometric tail thereafter. This gives $C_2^{-1}C_1=1+O(1/X_{K,f})$, and hence the same estimate for $A_2 A_1^{-1}$ in cutoff upper limit.
+
+On the interval from $q$ to $f$ the strengths are $X_{K,f}+O(k)$ and $k/X_{K,f}\to0$. By \eref{eq:pointfirst} the two scaled products are
+\begin{equ}
+    A_1=1+\frac{k}{X_{K,f}}(G_{\rm pt}+o(1))\;,\qquad
+    A_2=1+\frac{k}{X_{K,f}}(G_{\rm av}+o(1))\;.
+\end{equ}
+For the second product the incoming section was aligned. Its initial slope difference contributes a bounded geometric sum to the sum of the first corrections by \cite[ll.~762--774]{P}. Products of two or more small corrections cost $O((k/X_{K,f})^2)$. Since $k\to\infty$, comparison with the bound on $A_2 A_1^{-1}$ proves the lemma.
+\end{proof}
+
+\subsection{The Trace per Cell}\label{sec:mixtrace}
+
+Sum the translates of the limiting deterministic averaged section for $A$, ignoring its constant. Denote the resulting functional by $\mathcal J_A$, used only per site or after varying finitely many links, and its Hessian by $J_A$. The fixed-section identity in scaled units gives
+\begin{equ}[eq:summedsection]
+    \mathcal J_A(\Xi(V))=\mathcal J_A(V)
+\end{equ}
+up to a constant, in the units of the respective grids. Each old root occurs once. On a commuting background the gradient of $\mathcal J_A$ vanishes by the translation and inversion argument of Section~\ref{sec:localcorrection}, since simultaneous inversion fixes every $A$. We may take the initial section equivariant under signed permutations, with their inverse action on labels. In computing the averaged first correction sum also over the output translates. The answer per output site is unchanged, since the forest repeats by coarse cells up to gauge. Now the first derivatives of the insertions in the second term of \eref{eq:localgenerator} sum to zero at each input link. The exponential rows justify this regrouping. We have used no translation invariance of the forest inside a cell.
+
+In this calculation use subscripts $f,c$ to distinguish the fine and coarse grids. Use $F$ in coarse units and $F/M^2$ in fine units. Put $C_{\rm for}=\iota C\iota^*$. Writing $[\,\cdot\,]_{F^2}$ for the quadratic coefficient on the commuting background, we have proved
+\begin{equ}[eq:celltrace]
+    Q_{G_{\rm av} A}(F)=
+        \left[\frac{1}{2}\Tr_{\rm cell}(J_f C_{\rm for})\right]_{F^2}\;.
+\end{equ}
+Here $J_f,J_c$ are the two Hessians of $\mathcal J_A$ and the trace counts all old sites in a coarse cell. We shall evaluate this coefficient by comparing two full covariances. In doing so we have to account for the change of gauge and the different sizes of the momentum cutoffs on the two grids.
+
+Let $K_f,K_c$ denote the Hessians of $\mathcal H$, and $D_f,D_c$ the covariant site gradients. In the rest of the calculation write $Y$ for the derivative of the chord mean at the background and $B$ for the derivative of the stationary input. The chord displacement vanishes there by \cite[ll.~2071--2074]{I}. The joint precision is
+\begin{equ}
+    \begin{pmatrix} K_f+Y^*Y/s&-Y^*/s\\-Y/s&1/s\end{pmatrix}
+\end{equ}
+on the input forest section. Thus $B=C_{\rm for}Y^*/s$. Differentiating the minimum identity for \eref{eq:mixaction} and the identity \eref{eq:summedsection} gives
+\begin{equ}[eq:mixhessian]
+    K_c=1/s-Y C_{\rm for}Y^*/s^2\;,\qquad
+    K_f B=Y^*K_c\;,\qquad B^*J_f B=J_c\;.
+\end{equ}
+Indeed the equation $(K_f+Y^*Y/s)B=Y^*/s$ holds on the whole space since both sides kill internal gauge directions on the left and agree on the forest complement. For the last identity the first derivative multiplying the second variation of the lift vanishes. Both Hessians annihilate the gradients on their respective grids. The lift takes an output gradient to an input gradient by covariance.
+
+Off zero momentum, work to second order in $F$ with the formal inverses
+\begin{equ}
+    G=(K+DD^*)^{-1}\;,\qquad \mathcal P=D(D^*D)^{-1}D^*\;,\qquad KG=1-\mathcal P\;.
+\end{equ}
+We specify the product for these symbols below. Put $E=G_f-C_{\rm for}-BG_c B^*$. For $D_f^*u=0$ we have $(K_f+Y^*Y/s) C_{\rm for} u=u$ and $D_c^*B^*u=0$. It follows from \eref{eq:mixhessian} that $K_f(C_{\rm for}+BG_c B^*)u=u$. Consequently
+\begin{equ}[eq:mixgauge]
+    (1-\mathcal P_f) E (1-\mathcal P_f)=0\;,\qquad J_f E=J_f E\mathcal P_f\;.
+\end{equ}
+The error $E$ need not vanish on the ambient links.
+
+\subsection{The Boundary at Zero Momentum}\label{sec:mixboundary}
+
+We give the details of the trace calculation, since making a cyclic permutation under an integral singular at zero could change its finite part. Write $F_{\mu\nu}=m_{\mu\nu}H_0$ with fixed $H_0$ and diagonalise $\operatorname{ad}H_0$ on the complexified colour space. In one weight write $\mathsf B_{\mu\nu}=\operatorname{ad}(F_{\mu\nu})$ in that weight. We use only the first two background derivatives at zero. No positive Hessian on a nonzero magnetic background is assumed.
+
+In an affine gauge take the straight parallel transport between the two arguments out of each kernel and use midpoint frames on links. The remaining coefficients are invariant under coarse translations, since translating the background is a gauge change in the same commuting group. This construction applies to the Taylor coefficients on lifts. Differentiating the transport adds polynomial factors of the determining size which fit the spare exponent. For $C_{\rm for}$ use also the differentiated inverse formula in the forest. Take Fourier series with factor $e^{ip\cdot(y-x)}$ in the actual displacements, including the fractional positions of sites in the coarse cell. The indices of the symbols include these sites. Two consecutive transports differ from transport along their chord by the exponential of the flux through the triangle. Expanding this exponential shows that the product through order two in $F$ is
+\begin{equ}[eq:magproduct]
+    (a\star b)(p)=
+    \left.\exp\left(-\frac{1}{2}\mathsf B_{\mu\nu}
+        \partial_{p_\mu}\partial_{q_\nu}\right)a(p)b(q)\right|_{q=p}
+       \pmod {F^3}\;.
+\end{equ}
+The minus sign comes from the two Fourier derivatives. Thus $[ip_\mu,ip_\nu]_\star=\mathsf B_{\mu\nu}$. The formula follows by absolute summation for regular kernels and gives the successive equations for inverse coefficients away from zero. Changes at opposite zone faces are constant diagonal changes of frame, so the traces of products agree there.
+
+A kernel invariant under all fine translations after removing its line phase separates into $M^4$ momentum blocks. In fact the character of the fine sites in the coarse cell for block $k$ has entries $e^{2\pi i k\cdot y}$, including the fixed midpoint phases. This change of basis is independent of $p$ because we included the offsets in the Fourier series. The symbol on this block is the fine-grid symbol evaluated at $((p+2\pi k)/M,F/M^2)$. This applies to $K_f,J_f,G_f,\mathcal P_f$ and to their products, since two momentum derivatives in \eref{eq:magproduct} give the factor $M^{-2}$. The forest covariance and the lift need only have coarse translation symmetry.
+
+Say that a symbol has order $a$ at zero if its term of background degree $b$ after $l$ momentum derivatives is $O(|p|^{a-2b-l})$ for the finite derivatives in use. Orders add under \eref{eq:magproduct}. In the block at zero the two action Hessians have order two. We identify the leading homogeneous part for the scaling $(p,F)\mapsto (tp,t^2 F)$.
+
+At zero field, polarisation on slowly varying connections gives the quadratic curl form. Indeed a based loop on transports of a smooth connection at mesh $t$ starts with the identity and then $t^2$ times the signed area applied to the curvature. The linear invariant vanishes, and the leading local value after subtraction of the constant is $t^4Q_A$ by the affine reading. One obtains the same expansion in two smooth variations. The remainder of a fixed Taylor order costs a polynomial in the determining size times the local bound, summable by the support reserve. For the classical action the corresponding density is $\frac{1}{2}\sum_I|F_I|^2$ by \cite[ll.~2071--2080]{I}. Equivalently the zero-field symbol of $K$ is given by \cite[ll.~887--901]{P}. At first order in the background a further term of combined degree two can only be a momentum-independent matrix linear in $F$. Once the two-derivative symbol is fixed, the gradient identity fixes this matrix. A difference $L(F)$ would have to satisfy $L(F)p=0$ for every $p$ in degree three of that identity. The continuum Hessian satisfies the same identity since the commuting constant field is stationary. This also treats the alternating form $\star_4$, whose integrated principal Hessian is zero.
+
+Writing $D_\mu=ip_\mu$ in the product \eref{eq:magproduct}, the principal gauge-fixed precision and insertion Hessian are therefore
+\begin{equ}[eq:continuumhessian]
+    H_{\mu\nu}=-D^2\delta_{\mu\nu}-2\mathsf B_{\mu\nu}\;,\qquad
+    J_A^{(2)}=d_D^* A d_D-\mathsf B_A\;.
+\end{equ}
+Here $(d_D a)_{\mu\nu}=D_\mu a_\nu-D_\nu a_\mu$ and $(\mathsf B_A)_{\mu\nu}=\operatorname{ad}((AF)_{\mu\nu})$. The sign follows from $\langle F_{\mu\nu},[a_\mu,a_\nu]\rangle=-\langle a_\mu,\mathsf B_{\mu\nu}a_\nu\rangle$. For $A=1_6$ commuting the derivatives and adding $DD^*$ gives the first formula. By ellipticity at zero field off the origin, $G$ has order $-2$ with principal part $H^{-1}_\star$, and $\mathcal P$ has order zero. For each successive background degree isolate the product of the zero-field precision and the unknown inverse coefficient. All other terms have lower inverse degree and the requisite bounds by \eref{eq:magproduct}. This proves the assertions by induction, with one power of improvement for the remainders after subtraction of the homogeneous parts.
+
+Denote the integral of the cell and colour trace against $\dd^4p/(2\pi)^4$ outside $|p|<\delta$ in the coarse zone by $\tau_\delta$. At degree two in $F$ the interchange of two factors of orders $a,b$ costs $o(1)$ as $\delta\downarrow0$ if $a+b>0$. It also costs $o(1)$ when one factor is smooth and the other has order zero. Indeed the ordinary commutator has zero trace. The term with two pairs of derivatives in \eref{eq:magproduct} cancels on interchange by antisymmetry twice and the ordinary matrix trace. For the term with one pair integrate by parts once. Antisymmetry removes the interior second derivative. At the small sphere the two factors have total background degree one and one derivative remains. The boundary therefore costs $O(\delta^{a+b})$. In the smooth case leave the derivative on the smooth factor, so that even with the full remaining background degree on the other one the cost is $O(\delta)$. These two rules apply also to rectangular factors, with the trace taken in the corresponding space.
+
+In the central fine block the value of the lift at zero frequency and zero field is $M\,1$ in orthonormal cell coordinates. A constant coarse potential lifts to the constant fine potential divided by $M$ up to a periodic gradient, whose mean vanishes. The normalised constant vector on $M^4$ sites contributes $M^2$. The inverse on this block has leading part $M^2 H^{-1}_\star$ in coarse variables. Thus the degree $-2$ parts of $G_{f,0}$ and $B_0 G_c B_0^*$ agree, also in their background coefficients. Since $C_{\rm for}$ is smooth, $(J_f E)_{00}$ has order at least one.
+
+On every other block $k$ the fine $G_{f,k}$ and $\mathcal P_{f,k}$ are smooth. By \eref{eq:mixhessian} we have
+\begin{equ}
+    J_{f,k}\star B_k=J_{f,k}\star G_{f,k}\star (Y^*)_k\star K_c\;,
+\end{equ}
+since $J_f\mathcal P_f=0$. Hence $J_{f,k}\star B_k$ has order at least two, which holds directly on the central block as well. Each other diagonal block of $J_f E$ has order at least zero. We may now move $\mathcal P_f$ round the trace in \eref{eq:mixgauge} separately on every block. Since $\mathcal P_f J_f=0$, the degree-two trace of $J_f E$ tends to zero. The smooth $B^*$ can likewise be moved round $J_f B G_c$ of order zero. Using \eref{eq:mixhessian} gives
+\begin{equ}[eq:traceshell]
+    [\Tr_{\rm cell}(J_f C_{\rm for})]_{F^2}
+       =\lim_{\delta\downarrow0}
+          [\tau_\delta(J_f G_f)-\tau_\delta(J_c G_c)]_{F^2}\;.
+\end{equ}
+All products here have the meaning of \eref{eq:magproduct}. The left side has a smooth symbol, so deletion of the small ball there has no effect in the limit.
+
+Unfold the fine blocks in the first integral. The Jacobian $M^4$ cancels the two factors $M^{-2}$ on the input background. The deleted balls in the noncentral blocks cost $O_M(\delta^4)$. Since the grid functionals are identical in their respective units, the two integrals outside radius $\delta$ now cancel. We are left with the shell $\delta/M<|p|<\delta$ with the fine contribution positive. At background degree two only the term of momentum degree $-4$ survives. The next term costs $O_M(\delta)$.
+
+\subsection{Evaluation of the Shell}\label{sec:mixheat}
+
+\begin{proof}[Proof of Theorem~\ref{thm:quadraticmix}]
+For $p\ne0$ integrate the formal heat symbol of \eref{eq:continuumhessian} in time to obtain the inverse. Through degree two in $F$ each term is a polynomial times $e^{-t|p|^2}$ and the inverse identity follows by integration in $t$. Let $W_2(t,p)$ be the term of degree two in the matrix trace of $J_A^{(2)}\star e_\star^{-tH}$. By homogeneity $W_2(t,p)=tW_2(1,\sqrt{t}\,p)$. Setting $s=\sqrt t\,|p|$ in the time integral and then integrating the radius gives
+\begin{equ}[eq:radialshell]
+    \int_{\delta/M<|p|<\delta}\int_0^\infty W_2(t,p)\,\dd t\,\frac{\dd^4p}{(2\pi)^4}
+       =2\log M\int_{\R^4}W_2(1,p)\,\frac{\dd^4p}{(2\pi)^4}\;.
+\end{equ}
+In particular it is the entire momentum space which enters the heat integral on the right. We have used the heat equation only for the homogeneous symbol.
+
+In one colour weight put $U=\mathsf B^t\mathsf B=-\mathsf B^2$, with transpose on the coordinate indices only. For $q=|p|^2$ the product rule \eref{eq:magproduct} gives
+\begin{equ}
+    q\star f=q f-p_\mu\mathsf B_{\mu\nu}\partial_\nu f
+                        +\frac{1}{4}U_{\mu\nu}\partial_\mu\partial_\nu f\;.
+\end{equ}
+The first derivative term vanishes on the scalar Gaussian. Integrating the second-order forcing in $\partial_t f_t=-q\star f_t$, $f_0=1$, gives
+\begin{equ}
+    f_t=e^{-tq}\left(1+\frac{t^2}{4}\Tr U-\frac{t^3}{3}p^t U p\right)\pmod {F^3}\;.
+\end{equ}
+The vector heat symbol is $f_t E_t$, where $E_t=e^{2t\mathsf B}$. Write $\langle\cdot\rangle_p$ for integration against $\dd^4p/(2\pi)^4$. Keeping terms through degree two gives
+\begin{equ}[eq:heatpair]
+    \begin{aligned}
+        L_t=\langle f_t\rangle_p
+          &=(4\pi t)^{-2}\left(1+\frac{t^2}{12}\Tr U\right)\;,\\
+        M_{ac}=\langle(-D_aD_c)\star f_t\rangle_p/L_t
+          &=\frac{\delta_{ac}}{2t}-\frac{1}{2}\mathsf B_{ac}-\frac{t}{6}U_{ac}\;.
+    \end{aligned}
+\end{equ}
+Indeed $p_a\star p_c=p_a p_c-\mathsf B_{ac}/2$ and the scalar Gaussian covariance of $p_a p_c$ with $p^t U p$ is $U_{ac}/(2t^2)$. We can integrate by parts against the Gaussian on the whole space here.
+
+For $a<b$ and $c<d$, the coefficient of $A_{ab,cd}$ from $d_D^* A d_D$ is $L_t$ times
+\begin{equ}[eq:fourheat]
+    M_{ac}(E_t)_{db}-M_{ad}(E_t)_{cb}
+       -M_{bc}(E_t)_{da}+M_{bd}(E_t)_{ca}\;.
+\end{equ}
+The other part of $J_A^{(2)}$ gives $-L_t\Tr_4(\mathsf B_A E_t)$. Denote by $\mathsf b$ the six components of $\mathsf B$ on increasing pairs. We collect the coefficient of $t(4\pi t)^{-2}$ at background degree two.
+
+The correction to $L_t$ contributes $(\Tr A)\mathsf b^t\mathsf b/6$. The two quadratic terms of $E_t$ and $M$ give $-\Tr((\operatorname{Ric}A)U)$ and $-\Tr((\operatorname{Ric}A)U)/6$, respectively. For the product of the two linear terms in \eref{eq:fourheat} we get, per entry,
+\begin{equ}
+    2(\mathsf B_{ac}\mathsf B_{bd}-\mathsf B_{ad}\mathsf B_{bc})
+       =2\mathsf B_{ab}\mathsf B_{cd}
+         -\epsilon_{abcd}\mathsf b^t\star_4\mathsf b\;.
+\end{equ}
+In particular the antisymmetric term in \eref{eq:heatpair} contributes even on diagonal plane entries. The curvature term gives $-2\Tr_4(\mathsf B_A\mathsf B)=4\mathsf b^t A\mathsf b$. Since $\Tr((\operatorname{Ric}A)U)=\mathsf b^t(\operatorname{Ric}A)^{[2]}\mathsf b$, the sum is precisely $\mathsf b^t(\mathcal B A)\mathsf b$.
+
+The colour trace of a product of two skew adjoint actions is $-\kappa F_I\cdot F_J$ by \cite[ll.~978--982]{W}. Combining \eref{eq:celltrace}, \eref{eq:traceshell}, and \eref{eq:radialshell} we obtain
+\begin{equ}
+    Q_{G_{\rm av}A}(F)=-\frac{\kappa\log M}{(4\pi)^2}
+                    \sum_{I,J}(\mathcal B A)_{IJ}F_I\cdot F_J\;.
+\end{equ}
+The factor $1/2$ in \eref{eq:quadraticlabel} and Lemma~\ref{lem:pointaverage} now give \eref{eq:quadraticmix}. On the six diagonal plane forms the entry of $\mathcal B$ from $I$ to $J$ is
+\begin{equ}
+    6\Id_{\{I=J\}}+\frac{1}{6}-\frac{7}{6}|I\cap J|\;.
+\end{equ}
+It is $23/6$ on the same plane, $-1$ on a plane sharing one index, and $1/6$ on the remaining plane. Summing over the electric and magnetic planes separately gives \eref{eq:energyforward}.
+\end{proof}
+
+\subsection{The Two Normalisations}\label{sec:kinetic}
+
+The decomposition of \eref{eq:planeoperator} can be read directly from the identities
+\begin{equ}
+    \operatorname{Ric}1_6=3\,1_4\;,\qquad
+    \operatorname{Ric}\star_4=0\;,\qquad
+    \operatorname{Ric}(S^{[2]})=2S+(\Tr S)1_4\;.
+\end{equ}
+The adjoint of $S\mapsto S^{[2]}$ for trace pairings is $\operatorname{Ric}$ and $\Tr A=\Tr(\operatorname{Ric}A)/2$. Thus on the scalar, the alternating form, and the nine forms $S^{[2]}$ with $\Tr S=0$, the eigenvalues of $\mathcal B$ are $0,0,11/3$. On their ten-dimensional orthogonal complement the eigenvalue is $6$. The difference of the electric and magnetic fields corresponds to $S=\operatorname{diag}(3,-1,-1,-1)/2$. As a consequence of \eref{eq:mixproduct}, on these four spaces the scaled forward products for $J/j\to t>1$ tend respectively to $1,1,t^{-1},t^{-18/11}$.
+
+Now give the field the kinetic normalisation $X Q_A$. The scaled forward map on the label is $(X/X')P_j$. To obtain the column of operators with unit target readings at the coarser grid, one uses the inverse transpose. By \eref{eq:strengthmix} the coefficient in \eref{eq:mixconvention} in the trace pairing is therefore
+\begin{equ}[eq:kinetic]
+    \Gamma_{\rm kin}=\frac{\kappa}{8\pi^2}\left(\mathcal B-\frac{11}{3}\,1\right)\;,\qquad
+    \left.\Gamma_{\rm kin}\right|_{\rm el,mag}=-c\begin{pmatrix}1&1\\1&1\end{pmatrix}\;.
+\end{equ}
+For the curvature fields without $X$ add $2c\,1$ to \eref{eq:kinetic}. Thus the common scalar changes, while the off-diagonal entries of the energy matrix are unchanged by this rescaling. The vanishing leading correction for the kinetically normalised difference does not fix a normalisation of the energy--momentum tensor.
+
+For $SU(N)$ in the defining embedding $\kappa=2N^2$ and $\kappa/(8\pi^2 X)=\alpha_s N/(2\pi)$ at leading order. In these units the scalar and the trace-free chiral entries of $\Gamma_{\rm kin}/X$ are $-11/3$ and $7/3$. These agree with the dimension-four entries in \cite[(5.27) and Table~4]{BFHZ}. For this comparison the two scalar combinations are taken separately in the self-dual and anti-self-dual parts. Each part also carries five trace-free symmetric components. This accounts for the ten-dimensional complement above.
+
+\subsection{A Prescription at Higher Weights}\label{sec:highermix}
+
+For weight four the affine test reads the whole nonconstant polynomial space. At a higher weight the problem with a linear Maxwell test is that nonlinear terms of lower ordinary degree can contribute to the same engineering weight. We construct a reading which diagonalises the deterministic step in the engineering weights. Throughout this construction we fix a finite bound $D$, use the controls of \cite[Sections~6 and 7]{P} at this bound, and compute formal coefficients only through degree $D$ in a scale parameter $t$.
+
+Let $a_l$ be the free radial coordinates of \cite[ll.~192--211]{P}, of weight $l+1$. Complete them to the formal Yang--Mills solution $A_l(a;x)$ in radial gauge by the recursion there, including the commutators. Let $Y$ again denote the unmodified regular chord mean on fields, including its drift. All formulae are in the units of the respective grids.
+
+\begin{lemma}\label{lem:nonlinearreading}
+There is a formal link field $U(t)$ starting at order two in its logarithm, uniquely specified by
+\begin{equ}[eq:formalfield]
+    Y(U(t))=U(Mt)\;,\qquad
+    \deg_x\big([t^w]\log U_\mu(t,x)-A_{w-1,\mu}(a;x)\big)\leq w-2
+\end{equ}
+for $2\leq w\leq D$. It satisfies $\nabla\mathcal H(U(t))=0$ to the retained order. For a regular mark $H$ put $\mathcal R_w H=[t^w]H(U(t))$ and $\mathcal R=\bigoplus_{w\leq D}\mathcal R_w$. If $T_0$ denotes the deterministic controlled step, then
+\begin{equ}[eq:nonlineardilation]
+    \mathcal R T_0=\mathcal D\mathcal R\;,\qquad
+    \mathcal D|_w=M^{-w}1\;.
+\end{equ}
+\end{lemma}
+
+\begin{proof}
+The exponential row and support estimates allow polynomial arguments in each coefficient of a fixed Taylor order. In spatial degree $l$ the leading action of $Y'(1)$ on log potentials is multiplication by $M^{l+1}$. Each straight projection uses the paths of \cite[ll.~1713--1724]{I} with the same total displacement. Changing offsets affects lower spatial degrees, and the drift fixes constant potentials. For higher derivatives of $Y$ the spatial degrees are at most the sum of the input degrees by translation covariance and the finite moments of the kernels. A contribution of $r\geq 2$ earlier factors at order $w$ therefore has degree at most $w-r$. Once the leading term in \eref{eq:formalfield} is prescribed, the remaining equation is triangular with diagonal $M^w-M^{l+1}$ for $l\leq w-2$. This proves existence and uniqueness. The coefficients are homogeneous in the indicated label weights. On the part linear in $a_l$ they agree modulo gradients with the samples of \cite[ll.~887--913]{P}, since averaging the translated paths concatenates modulo endpoint gradients and the drift fixes the sampled Maxwell solutions. The lower-degree inversion just used is valid also modulo gradients.
+
+We verify stationarity. In the force $f=\nabla\mathcal H$ the coefficient at $t^w$ on this field has degree at most $w-3$. In fact the linear term has a double zero at momentum zero with principal symbol the Maxwell operator. The bilinear term has zero constant-momentum part by simultaneous inversion of the axes. Terms with three or more log factors have the required bound by counting degrees. Only terms with respectively two, one, and zero spatial derivatives on one, two, and three factors can attain degree $w-3$. Their inputs are the highest spatial parts in \eref{eq:formalfield}.
+
+Their sum is the continuum force on the prescribed radial solution. To verify this identification insert the transports of a smooth compactly supported connection at mesh $b$ and vary by a smooth compactly supported one-form. The leading action density calculated in Section~\ref{sec:mixboundary} gives $\frac{1}{2}\int\sum_I|F_I|^2\,\dd x$ after summation, also upon differentiation in the variation. The summed Taylor error is $O(b)$ by the polynomial moments of the determining sizes. The variation of a link starts with $b$ times the test field. The degree count for the force shows that the terms of order $b^3$ paired against this test are exactly the three differential expressions above. Equality against all such tests identifies their sum as a local polynomial. It vanishes on the formal continuum solution. A first nonzero force coefficient $f_w$ would therefore have degree $l\leq w-4$.
+
+At $(U(t),Y(U(t)))$ the input derivative of the joint energy \eref{eq:mixaction} is $f(U(t))$ and the output derivative is zero. In the forest the first change to the stationary input has coefficient $-C_{\rm for} f_w$ at order $w$, with the covariance at zero field. The force kills the internal gauge directions. The change of the output gradient in this order is $Y'(1) C_{\rm for}f_w/s=B^*f_w$. Lower-order changes of gauge are identity at $t=0$ and do not affect this first nonzero coefficient. Differentiating the stationary value and using \eref{eq:formalfield} gives
+\begin{equ}
+    M^w f_w=B^* f_w\;.
+\end{equ}
+On a polynomial of degree $l$ the leading multiplier of $B^*$ is $M^{l+3}$. Indeed the old site is $Mx$ plus a displacement. The column sums are those on a constant potential, for which the factor $M^{-1}$ from the lift is multiplied by $M^4$ sites and the periodic gradient has mean zero. The lower powers use moments of the exponentially decreasing columns. Since $l+3<w$, the highest nonzero coefficient cannot satisfy the displayed identity. This proves stationarity. The formal uniqueness in the forest now gives $\Xi(U(t))=U(t/M)$ up to internal gauges. The deterministic term of \eref{eq:null} is paired with $\nabla\mathcal H$ at the output by \cite[ll.~1004--1008]{P}, so its reading vanishes. This gives \eref{eq:nonlineardilation}.
+\end{proof}
+
+For the formula below we specify two limits on the regular branch. First take the propagated deterministic section with unit linear Maxwell readings and let the number of preceding common steps tend to infinity. Its difference for two starting sections is at most $2B_0(a_1 b_1)^r$ after $r$ shared steps, in the notation of \cite[ll.~1093--1111]{P}, with slope bound $B_0$ and $a_1 b_1<1$. We use the fixed controls of \cite[l.~1071]{P} on the common regular history. As for \eref{eq:detsection}, at fixed $r$ the integration errors tend to zero and the derivatives converge on smaller charts. The limit is triangular in ordinary degree, since neither the deterministic substitution at identity nor the control belonging to degree $k$ creates a term of smaller degree from this component. Passing from the linear reading to $\mathcal R$ on that section is triangular with identity diagonal, since all corrections to the linear samples strictly increase ordinary degree. We can thus normalise the limiting section $S$ by $\mathcal R S=1$. The corresponding actual sections $S_i$ have bounded inverses of their reading matrices at late depth and tend to $S$ on the regular germs.
+
+Second, let $\ell_*$ be the limiting lower positive logarithm of the scalar density modulo constants on this branch. For its existence use the deterministic shift on the lower action after removal of the constant and the flux reading. It contracts by a factor at most $1/4$ by \cite[ll.~3137--3146]{I}. The source on regular data is the signed determinant term with those readings removed, up to an error tending to zero by \cite[ll.~3090--3101]{I}. Its common value in grid units follows from the determinant comparison in the proof of \eref{eq:strengthmix}. The transient at the switch is bounded by \cite[ll.~3172--3204]{I}. Truncate to the last $r$ steps. The homogeneous tail costs $C_M4^{-r}$, and at fixed $r$ the remaining scalar sources converge on regular data. The same conclusion for the derivatives follows by the local bounds on smaller charts. This specifies the force of $\ell_*$ by a convergent iteration.
+
+Write $u(H)$ for the sum of the numerical control vectors chosen linearly from the jets of $H$ in P. Let $\mathcal L_*$ denote \eref{eq:localgenerator} with $\ell_{\rm in}=\ell_*$. Define
+\begin{equ}[eq:controlledgenerator]
+    \mathscr H H=\mathcal L_*H-\operatorname{div}u(H)-u(H)\cdot\nabla\ell_*\;,\qquad
+    L_*=\mathcal R\,\mathscr H S\;.
+\end{equ}
+In the last term of the first formula the derivative is at the output. The one in $\mathcal L_*$ is at the input.
+
+\begin{proposition}\label{prop:generalweight}
+For $d>0$ take $D=d$ in this construction. Write $\iota_d$ and $\operatorname{pr}_d$ for the inclusion and projection of homogeneous weight $d$ in the radial coordinates. On the quotient of the propagated microscopic span by the lower span the scaled forward reading matrix has expansion
+\begin{equ}[eq:generalweight]
+    1+\frac{\log M}{X}\Gamma_d^{\rm read}+o(X^{-1})\;,\qquad
+    \Gamma_d^{\rm read}=\frac{M^d}{\log M}\operatorname{pr}_d L_* \iota_d\;.
+\end{equ}
+The constant has zero correction.
+\end{proposition}
+
+\begin{proof}
+At fixed output $V$ denote the actual unmarked density by $p'(V)$ relative to Haar measure. Keeping the control coefficients fixed, differentiate the chord in the integral defining $p'$. Equation \eref{eq:null} gives exactly
+\begin{equ}
+    \E(\mathcal N_{u(H)}\mid V)
+       =-\frac{1}{X}\left(\operatorname{div}u(H)+u(H)\cdot\nabla\log p'(V)\right)\;.
+\end{equ}
+This differentiation is on a finite quotient with a smooth output chord. On the regular branch $\log p'=\mathrm{const}-X'\mathcal H+\ell_{\rm out}$. The term with $X'/X$ has zero reading by Lemma~\ref{lem:nonlinearreading}. Both remaining terms in \eref{eq:controlledgenerator} are needed, including the derivatives of all transported factors of the vector.
+
+For the ordinary part, use the finite-period calculation of Section~\ref{sec:localcorrection} on \eref{eq:formalfield}, cutting off the log outside the central part of the same polylogarithmic cube. For $0<\delta<1/(D+1)$ take a finite-difference rule of mesh $g^\delta$ exact through degree $b$ with $\delta(b+1-D)>2$. The coefficients of the formal field grow only polynomially in the side. On extracting $[t^w]$ the value error is $O(g^{3-\delta w}(\log j)^C)$ and the error of the difference rule is $O(g^{\delta(b+1-w)}(\log j)^C)$. Both are $o(g^2)$ for $w\leq D$. The exterior cutoff of the field costs a smaller error by the exponential rows. This proves on the actual unit section
+\begin{equ}[eq:fulltransfer]
+    \mathcal R T_i S_i=\mathcal D+X^{-1} L_*+o(X^{-1})\;.
+\end{equ}
+The deterministic reading on $S_i$ is exact by \eref{eq:nonlineardilation}, so no rate for $S_i\to S$ has been used.
+
+It remains to divide out the actual lower microscopic span. Apply Lemma~\ref{lem:graph} with matched weight $d-1$ and extra weight $d$. The lower span is a graph in the linear coordinates with bounded slope. Its projection onto the lower nonlinear readings still has bounded inverse at late depth. Indeed on the last $r$ deterministic steps start with the lower auxiliary section. As above the change of the low readings is triangular with identity ordinary diagonal. The slope error from changing the initial section is $O(\theta^r)$, while the integration errors tend to zero at fixed $r$. This gives the assertion by first taking $r$ large and then the minimum depth and strength large.
+
+Write this graph as $h=Z_i p$ with $h$ of weight $d$ and $p$ the remaining readings. With $\mathscr P$ the full map \eref{eq:fulltransfer} and $l,h$ denoting the two blocks,
+\begin{equ}
+    Z_{i+1}=(\mathscr P_{hl}+\mathscr P_{hh}Z_i)
+                   (\mathscr P_{ll}+\mathscr P_{lh}Z_i)^{-1}\;.
+\end{equ}
+On bounded slopes the limiting map has norm at most $M^{-d}M^{d-1}=M^{-1}$. Iterating over a fixed final interval and then increasing its length gives $Z_i\to0$. The quotient coordinate is $h-Z_i p$, so the induced map is $\mathscr P_{hh}-Z_{i+1}\mathscr P_{lh}$. The second term is $o(X^{-1})$ since $\mathscr P_{lh}=O(X^{-1})$. Multiplication by $M^d$ proves \eref{eq:generalweight}.
+\end{proof}
+
+Formula \eref{eq:generalweight} specifies the matrix at each fixed weight in the stated prescription. The evaluation of the contractions in \eref{eq:quadraticmix} used the direct quadratic rule of P, with no higher-degree feedback. We do not give a diagonalisation of \eref{eq:generalweight} at general weight.
+
+\subsection{Change of the OPE Coefficients}\label{sec:changeope}
+
+Finally let $\Phi$ be the column through a fixed weight, including the constant, and let $C$ be the matrix of measurements for a column of input patterns. Suppose we change the input column by $Z_X$ and the output basis by an invertible matrix $Z_\Phi$ on this filtration. With dual tests transported inversely, the new matrix is
+\begin{equ}
+    C'=Z_X C Z_\Phi^{-1}\;.
+\end{equ}
+Indeed if $L_a(\Phi_b)=\delta_{ab}$, the new functionals are $\sum_c(Z_\Phi^{-1})_{ca}L_c$. This gives the identity by applying the functionals to the new inputs. The remainder column is multiplied by $Z_X$.
+
+After extracting the canonical and line factors, whenever both matrices have the form \eref{eq:mixconvention}, this yields
+\begin{equ}
+    C'-C=\frac{\log M}{X}(\Gamma_X C-C\Gamma_\Phi)+o(X^{-1})\|C\|\;.
+\end{equ}
+For separate inputs the first matrix is the sum of the actions on their respective places, whereas the two touching words in \eref{eq:routings} carry a joint action. On a whole filtration one must retain the lower subtractions in both matrices. A diagonal weight block alone gives the corresponding quotient statement. The reference measurements of \eref{eq:measurement} keep one prescription fixed. The formula describes changing that prescription at the same geometry.
+
 \clearpage
 \markboth{References}{References}
 \begin{thebibliography}{BCFM}
 \raggedright
 
 \bibitem[C]{C}
-\emph{The Renormalisation Group for Four-Dimensional Lattice Gauge Theories: A Self-Contained Account of the Results Used for the Continuum Limit of Wilson Loops}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/193cc8a8ddce0512928cd00f7c0fc1d5f130c05e/Continuum\%20Limit\%20Manuscripts/BALABAN_CORE.tex}{source at \texttt{193cc8a8ddce}}.
+\emph{The Renormalisation Group for Four-Dimensional Lattice Gauge Theories: A Self-Contained Account of the Results Used for the Continuum Limit of Wilson Loops}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/2a7c6deb0313c194c31940f85c0cf993b166773e/Continuum\%20Limit\%20Manuscripts/BALABAN_CORE.tex}{source at \texttt{2a7c6deb0313}}.
 
 \bibitem[S]{S}
-\emph{The Continuum Limit of the Correlation Functions of Wilson Loops in Four-Dimensional Lattice Yang--Mills Theory: Supplement}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/193cc8a8ddce0512928cd00f7c0fc1d5f130c05e/Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex}{source at \texttt{193cc8a8ddce}}.
+\emph{The Continuum Limit of the Correlation Functions of Wilson Loops in Four-Dimensional Lattice Yang--Mills Theory: Supplement}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/2a7c6deb0313c194c31940f85c0cf993b166773e/Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex}{source at \texttt{2a7c6deb0313}}.
 
 \bibitem[W]{W}
-\emph{The Continuum Limit of the Correlation Functions of Wilson Loops in Four-Dimensional Lattice Yang--Mills Theory}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/193cc8a8ddce0512928cd00f7c0fc1d5f130c05e/Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex}{source at \texttt{193cc8a8ddce}}.
+\emph{The Continuum Limit of the Correlation Functions of Wilson Loops in Four-Dimensional Lattice Yang--Mills Theory}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/2a7c6deb0313c194c31940f85c0cf993b166773e/Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex}{source at \texttt{2a7c6deb0313}}.
 
 \bibitem[I]{I}
-\emph{Subsequential Infinite-Volume Limits of the Wilson Loop Functions}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/193cc8a8ddce0512928cd00f7c0fc1d5f130c05e/Continuum\%20Limit\%20Manuscripts/INFINITE_VOLUME.tex}{source at \texttt{193cc8a8ddce}}.
+\emph{Subsequential Infinite-Volume Limits of the Wilson Loop Functions}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/2a7c6deb0313c194c31940f85c0cf993b166773e/Continuum\%20Limit\%20Manuscripts/INFINITE_VOLUME.tex}{source at \texttt{2a7c6deb0313}}.
 
 \bibitem[P]{P}
-\emph{Renormalised Gauge-Invariant Polynomials in Four-Dimensional Yang--Mills Theory}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/193cc8a8ddce0512928cd00f7c0fc1d5f130c05e/Continuum\%20Limit\%20Drafts/RENORMALISED_POLYNOMIALS.tex}{source at \texttt{193cc8a8ddce}}.
+\emph{Renormalised Gauge-Invariant Polynomials in Four-Dimensional Yang--Mills Theory}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/2a7c6deb0313c194c31940f85c0cf993b166773e/Continuum\%20Limit\%20Drafts/RENORMALISED_POLYNOMIALS.tex}{source at \texttt{2a7c6deb0313}}.
 
 \bibitem[DS]{DS}
-\emph{Renormalised Dyson--Schwinger Equations for Four-Dimensional Yang--Mills Theory}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/193cc8a8ddce0512928cd00f7c0fc1d5f130c05e/Continuum\%20Limit\%20Drafts/DYSON_SCHWINGER_YM4.tex}{source at \texttt{193cc8a8ddce}}.
+\emph{Renormalised Dyson--Schwinger Equations for Four-Dimensional Yang--Mills Theory}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/2a7c6deb0313c194c31940f85c0cf993b166773e/Continuum\%20Limit\%20Drafts/DYSON_SCHWINGER_YM4.tex}{source at \texttt{2a7c6deb0313}}.
 
 \bibitem[BBP]{BBP}
 G.~S. Bali, C.~Bauer, and A.~Pineda.
@@ -1228,10 +1810,20 @@ R.~A. Brandt, F.~Neri, and M.~Sato.
 \emph{Renormalization of loop functions for all loops}.
 \href{https://doi.org/10.1103/PhysRevD.24.879}{Phys. Rev. D \textbf{24} (1981), 879}.
 
+\bibitem[BFHZ]{BFHZ}
+N.~Beisert, G.~Ferretti, R.~Heise, and K.~Zarembo.
+\emph{One-Loop QCD Spin Chain and its Spectrum}.
+\href{https://arxiv.org/abs/hep-th/0412029}{arXiv:hep-th/0412029}.
+
 \bibitem[FH]{FH}
 M.~B. Fr\"ob and J.~Holland.
 \emph{All-order existence of and recursion relations for the operator product expansion in Yang--Mills theory}.
 \href{https://arxiv.org/abs/1603.08012}{arXiv:1603.08012}.
+
+\bibitem[KK]{KK}
+I.~A. Korchemskaya and G.~P. Korchemsky.
+\emph{High energy scattering in QCD and cross singularities of Wilson loops}.
+\href{https://arxiv.org/abs/hep-ph/9409446}{arXiv:hep-ph/9409446}.
 
 \end{thebibliography}
 \end{document}
