@@ -746,6 +746,7 @@ public import CoreLean.WilsonLoop.Core.ChainLabelField
 public import CoreLean.WilsonLoop.Core.ChainLandauOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainLiftSource
 public import CoreLean.WilsonLoop.Core.ChainLink
+public import CoreLean.WilsonLoop.Core.ChainLinkCentres
 public import CoreLean.WilsonLoop.Core.ChainLinkMap
 public import CoreLean.WilsonLoop.Core.ChainLinkTheorem
 public import CoreLean.WilsonLoop.Core.ChainLocality
@@ -2662,6 +2663,7 @@ public import CoreLean.WilsonLoop.Core.NestedLabels
 public import CoreLean.WilsonLoop.Core.NestedLandauFamily
 public import CoreLean.WilsonLoop.Core.NestedMinimisers
 public import CoreLean.WilsonLoop.Core.NestedScalarProjection
+public import CoreLean.WilsonLoop.Core.NestedSourceSolution
 public import CoreLean.WilsonLoop.Core.NewBoundaryFamily
 public import CoreLean.WilsonLoop.Core.NewBoundaryParts
 public import CoreLean.WilsonLoop.Core.NewBoundaryTerm
@@ -4251,6 +4253,7 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkCharts
 public import CoreLean.WilsonLoop.Core.ThirdLinkFamily
 public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
+public import CoreLean.WilsonLoop.Core.ThirdLinkInnerDomain
 public import CoreLean.WilsonLoop.Core.ThirdLinkLayers
 public import CoreLean.WilsonLoop.Core.ThirdLinkSupport
 public import CoreLean.WilsonLoop.Core.ThirdOperationFamily

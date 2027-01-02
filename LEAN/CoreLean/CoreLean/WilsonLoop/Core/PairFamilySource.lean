@@ -53,7 +53,7 @@ theorem siteNbhd_subset_linkSupport_of_mem_enl (E : ChainFamilies h𝒳 hL 𝔟 
     {x : Site (SequenceAverages.N0 (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).toSeqDom)} (hx : x ∈ enl q (r + 9)) : siteNbhd {x.cast (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).size_eq_N0.symm} 1 ⊆ ℓ.linkSupport := by
   have hwalk : IsWalkSupport ℓ.toDomainSeq.toSeqDom n E.eW (E.label.RW + 1) E.label.ΩD {x | x.cast ℓ.toDomainSeq.size_eq_N0.symm ∈ siteNbhd ℓ.support (C.L ^ C.eM)} := by
     rw [hΩD]
-    exact ℓ.isWalkSupport_siteNbhd_support ℓ.toDomainSeq subset_rfl subset_rfl hroom
+    exact ℓ.isWalkSupport_siteNbhd_support ℓ.toDomainSeq subset_rfl ℓ.walkDomain_subset_support hroom
   have hempty : ∀ j, n < j → ℓ.toDomainSeq.toSeqDom.Ω j = ∅ := fun j hj ↦ by
     change C.toTorus (ℓ.Ω j) = ∅
     rw [ℓ.Ω_of_lt j hj, Scales.toTorus_empty]

@@ -363,7 +363,7 @@ theorem isCubeFieldDefined_ofCurrent [ConnectedSpace G.carrier] {K : ArgumentNum
       {x | x.cast outerSeq[h𝒳, hL, 𝔟].size_eq_N0.symm ∈ siteNbhd ℓ.support (C.L ^ 𝔟.eMc)} := by
     rw [hΩD]
     exact ℓ.isWalkSupport_siteNbhd_support outerSeq[h𝒳, hL, 𝔟]
-      (h𝒳.chainOuterSeq_Ω_one_subset hL 𝔟.M₁_le 𝔟.eMc_add_two_le) inter_subset_right hroom
+      (h𝒳.chainOuterSeq_Ω_one_subset hL 𝔟.M₁_le 𝔟.eMc_add_two_le) (inter_subset_right.trans ℓ.walkDomain_subset_support) hroom
   have hside : (C.grid (𝔟.eMc + n) (CubeSystem.le_of_le_k ℓ.ord_le 𝔟.eMc_le_eM)).side =
       C.L ^ 𝔟.eMc * C.L ^ n := pow_add _ _ _
   have hp : 0 < C.L ^ n := Nat.pow_pos C.L_pos

@@ -68,7 +68,7 @@ theorem isCubeFieldDefined_gluedPair [CompactSpace G.carrier] [ConnectedSpace G.
     (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).IsCubeFieldDefined E.label (ℓ.labelFieldCentre 𝒳 Y₂) s { q.frameOver (C.spacing 0) F ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y₂)) V with gauge := k } (Cubes.shrink 1 Y₂) := by
   have hwalk : IsWalkSupport ℓ.toDomainSeq.toSeqDom n E.eW E.label.RW E.label.ΩD {x | x.cast ℓ.toDomainSeq.size_eq_N0.symm ∈ siteNbhd ℓ.support (C.L ^ C.eM)} := by
     rw [hΩD]
-    exact ℓ.isWalkSupport_siteNbhd_support ℓ.toDomainSeq subset_rfl subset_rfl hroom
+    exact ℓ.isWalkSupport_siteNbhd_support ℓ.toDomainSeq subset_rfl ℓ.walkDomain_subset_support hroom
   have hwalk₁ : IsWalkSupport (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).toSeqDom n E.eW E.label.RW E.label.ΩD {x | x.cast (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).size_eq_N0.symm ∈ siteNbhd ℓ.support (C.L ^ C.eM)} := ⟨hwalk.near_domain, hwalk.near_layer⟩
   have hwalk₂ : IsWalkSupport ((ℓ.toDomainSeq.reblock 𝔟.eMc 𝔟.eMc_le_eM).reblock E.eW E.eW_le).toSeqDom n E.eW E.labelReblock.RW E.labelReblock.ΩD
       {x | x.cast ((ℓ.toDomainSeq.reblock 𝔟.eMc 𝔟.eMc_le_eM).reblock E.eW E.eW_le).size_eq_N0.symm ∈ siteNbhd ℓ.support (C.L ^ C.eM)} :=

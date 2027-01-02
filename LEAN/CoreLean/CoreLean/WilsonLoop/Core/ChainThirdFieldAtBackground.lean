@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.ChainThirdField
 public import CoreLean.WilsonLoop.Core.CubeSourceFieldOnSupport
 public import CoreLean.WilsonLoop.Core.StageLocality
 public import CoreLean.WilsonLoop.Core.ThirdConstraintClose
+public import CoreLean.WilsonLoop.Core.ThirdLinkInnerDomain
 public import CoreLean.WilsonLoop.Core.WilsonTailAtData
 
 /-!
@@ -34,8 +35,9 @@ sentence).  This is the first expansion of `def:term-pieces` at the parameters o
 
 * **The components beyond `W⁺`.**  A component of `𝒳` can contain sites outside `W⁺`, where the data
   are the prescribed data of layer zero.  All statements are on the bonds and sites of `W` and `W⁺`.
-* **The Dirichlet domain** is `W`; the Core has `Ω₁` with one layer of cubes of the side `M_c a₀`
-  (`def:chain-fields`).  Both contain the bonds on which the constraint field does not vanish.
+* **The Dirichlet domain** is `D`, here `Ω₁` with one layer of cubes of the side `M a₀`; the Core has
+  cubes of the side `M_c a₀` (`def:chain-fields`).  The form of the third link, which is formed with
+  the support `W`, is that of `D` (`thirdLinkForm_eq_solution_of_support`).
 
 ## References
 
@@ -317,12 +319,25 @@ end Rows
 
 variable [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
+omit [ConnectedSpace G.carrier] in
+/-- **`D` is a support of the sequence of the label** (Core, `def:support`): it contains the sites
+within `R₂ M₁ a₁ ≤ M a₀` of `Ω₁`. -/
+private theorem _root_.CoreLean.WilsonLoop.BoundaryParams.IsOfMinimiser.exists_support_toDomainSeq_eq_walkDomain
+    {C : CubeSystem} {𝔟 : BoundaryParams C G} {K : MinimiserConstants G 𝔟.r C.L} (h : 𝔟.IsOfMinimiser K)
+    {n : ℕ} (ℓ : Label C n) :
+    ∃ W : ℓ.toDomainSeq.Support K.eM₁ h.eM₁_le K.R₂, W.sites = ℓ.walkDomain := by
+  refine ⟨⟨ℓ.walkDomain, isUnion_walkDomain h.eM₁_le_eM, fun x y hy hxy ↦
+    ℓ.mem_walkDomain_of_dinf_le hy (hxy.trans ?_)⟩, rfl⟩
+  calc K.R₂ * C.L ^ K.eM₁ * C.L ≤ C.L ^ 𝔟.eMc * C.L := Nat.mul_le_mul_right _ h.R₂_mul_M₁_le
+    _ = C.L ^ (𝔟.eMc + 1) := (pow_succ _ _).symm
+    _ ≤ C.M := Nat.pow_le_pow_right C.L_pos (by have := 𝔟.eMc_add_two_le; omega)
+
 /-- **The third field of the chain at the pair of `U_{1,2}`** (Core, `lem:cut-source`, last sentence,
 `def:chain-fields` at the parameters `(1, …, 1)`, in the proof of `lem:term-pieces`(i)).  For a block
 size of the walks above a cutoff `w₀`, and given `κ`, `γ` and the radius `a` of the fixed point of
 `prop:fixed-points`, there is `c > 0` with the following property.  Let the hypotheses of the chain
 and of `lem:third-link-identity` hold with `ε₁, α₀, α₁ ≤ c`, let the families of the sequence of the
-label have the Dirichlet domain `W`, and let `c₂` be a configuration with values in `Gᶜ` which is
+label have the Dirichlet domain `D`, and let `c₂` be a configuration with values in `Gᶜ` which is
 `U_{1,2}` on the bonds of `W⁺`, with the data of `IsThirdFieldData`.  Then `𝐇₁` at the pair
 `(c₂, J(c₂))`, with the parameters one, is `𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2})`. -/
 theorem RChoice.ChainHyp.exists_thirdField_eq_thirdLinkForm (hG : G.LieInput) (R₀ : SeqDom)
@@ -376,7 +391,7 @@ theorem RChoice.ChainHyp.exists_thirdField_eq_thirdLinkForm (hG : G.LieInput) (R
   have hwalk : IsWalkSupport ℓ.toDomainSeq.toSeqDom n W.w (200 * R₀.L + 1) E.ΩD
       (ℓ.toDomainSeq.toSeqDom.ef ⁻¹' C.toTorus ℓ.supportPlus) := by
     rw [hEΩ]
-    refine isWalkSupport_supportDomain
+    refine isWalkSupport_toTorus ℓ.toDomainSeq subset_rfl le_rfl ℓ.walkDomain_subset_support
       (le_trans ?_ (hb.trans_eq (congrArg (· ^ C.eM) hCL.symm)))
     rw [hCL]
     refine Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ ?_)
@@ -409,8 +424,9 @@ theorem RChoice.ChainHyp.exists_thirdField_eq_thirdLinkForm (hG : G.LieInput) (R
     refine projectedGreen_congr_source (S := ℓ.toDomainSeq.toSeqDom) fun i x hx ↦ ?_
     rw [hEΩ] at hx
     have hx' : x.cast ℓ.toDomainSeq.size_eq_N0.symm ∈ ℓ.support := by
-      have h' : x ∈ ℓ.toDomainSeq.toSeqDom.ef ⁻¹' C.toTorus ℓ.support := hx
-      rwa [DomainSeq.ef_preimage_toTorus, Site.mem_image_cast, mem_coe] at h'
+      have h' : x ∈ ℓ.toDomainSeq.toSeqDom.ef ⁻¹' C.toTorus ℓ.walkDomain := hx
+      rw [DomainSeq.ef_preimage_toTorus, Site.mem_image_cast, mem_coe] at h'
+      exact ℓ.walkDomain_subset_support h'
     refine (Form1.cast_apply_eq _ _ _ _).trans (Eq.trans ?_ ((congrFun (congrFun
       AreSmallOld.cast_pairSource_chainCutField i) x).symm.trans (Form1.cast_apply_eq _ _ _ _)).symm)
     refine AreSmallOld.pairSource_apply_congr_supportPlus hθ he hc₂U ?_
@@ -463,7 +479,8 @@ theorem RChoice.ChainHyp.exists_thirdField_eq_thirdLinkForm (hG : G.LieInput) (R
       rw [AreSmallOld.thirdField, PairFrame.pairConfig_ofPair, PairFrame.pairEntry_ofPair]
     rw [hfield]
     refine h hCL (D := ℓ.toDomainSeq) (hn := ℓ.ord_le) hΩ le_rfl hb C.two_mul_L_le_mul_pow_eM hw hEs
-      ℓ.hasCollar_supportPlus (hEΩ.le.trans (Scales.toTorus_mono ℓ.support_subset_supportPlus)) hwalk
+      ℓ.hasCollar_supportPlus (hEΩ.le.trans
+        (Scales.toTorus_mono (ℓ.walkDomain_subset_support.trans ℓ.support_subset_supportPlus))) hwalk
       hα₀.le hα₀1 hreg hc₂ hc₂U hs₁ hF hc₁.le le_rfl (fun c hc ↦ ?_) (fun c hc ↦ ?_) hsmall
     · have hrow := h₃ hCL H₀ H.ε₁_pos.le hε.2.1 hα₁ hα₁3 hdata (hw := hw)
         (DomainSeq.mem_retainedLayerBonds_toTorus_iff.1 hc)
@@ -472,23 +489,26 @@ theorem RChoice.ChainHyp.exists_thirdField_eq_thirdLinkForm (hG : G.LieInput) (R
       linarith only [hα₁4, h0, hα₁]
     · refine H.thirdFieldRows_eq H₀ hK hdata (hw := hw) ?_
       rw [hEΩ] at hc
-      exact Scales.bondsWithin_mono ℓ.support_subset_supportPlus
+      exact Scales.bondsWithin_mono (ℓ.walkDomain_subset_support.trans ℓ.support_subset_supportPlus)
         (DomainSeq.mem_retainedLayerBonds_toTorus_iff.1 hc)
-  obtain ⟨C', F, hF⟩ := H.exists_isFixedPointPair_chainCutField hα₀ hα₁ hE
-  have hsrc' := H.retainedSecondProjectedGreen_chainLiftSource hP hQ hI hI' hα₀.le hα₀c hK hθ
+  -- the form of the third link on `D`
+  obtain ⟨T, hT⟩ := H.isOfMinimiser.exists_support_toDomainSeq_eq_walkDomain ℓ
+  obtain ⟨⟨C', F, hF⟩, hsrc', hform⟩ := H.thirdLinkForm_eq_solution_of_support H₀ hα₀ hα₁ hK hKm hCpf ha
+    hE hP hQ hI hI' hα₀c hθ T (hT.subset.trans ℓ.walkDomain_subset_support)
+    fun h ↦ hT.trans (ℓ.walkDomain_of_ord_eq_zero h)
+  have hTΩ : C.toTorus T.sites = E.ΩD := by
+    rw [hT]
+    exact hEΩ.symm
+  rw [← hTΩ] at hGJ hsrc
   refine (Form1.castₗ ℓ.toDomainSeq.size_eq_N0).injective
-    ((key (C.toTorus ℓ.support) hEΩ.symm C' F hF ?_).trans ?_)
-  · rw [hsrc, hEΩ]
-    refine (le_of_eq (congrArg _ hsrc'.symm)).trans ?_
-    rw [hEΩ] at hGJ
+    ((key (C.toTorus T.sites) hTΩ C' F hF ?_).trans ?_)
+  · rw [← hTΩ, hsrc, ← hsrc']
     have h0 : 0 ≤ α₀ * (480 * R₀.L) := by positivity
     refine hGJ.trans ?_
     linarith only [hα₀4, h0, hα₀]
-  · rw [hEΩ] at hsrc
-    refine Eq.trans ?_ (H.thirdLinkForm_eq_solution_chainLiftSource H₀ hα₀ hα₁ hK hKm hCpf hE hP hQ
-      hI hI' hα₀c hθ hF).symm
+  · refine Eq.trans ?_ (hform hF).symm
     exact congrArg (retainedNestedDirichletSolution (S := ℓ.toDomainSeq.toSeqDom) 𝔟.hG
-      (C.toTorus ℓ.support) _ _ C' F _) hsrc
+      (C.toTorus T.sites) _ _ C' F _) hsrc
 
 end CoreLean.WilsonLoop.Label
 

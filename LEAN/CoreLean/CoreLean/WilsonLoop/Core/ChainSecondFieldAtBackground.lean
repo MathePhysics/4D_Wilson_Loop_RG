@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.ChainOuterBound
 public import CoreLean.WilsonLoop.Core.ChainOuterDomain
 public import CoreLean.WilsonLoop.Core.CubeFieldOnSupport
 public import CoreLean.WilsonLoop.Core.ExpansionOfMinimiser
+public import CoreLean.WilsonLoop.Core.NestedScalarProjection
 public import CoreLean.WilsonLoop.Core.SupportLayerData
 
 /-!
@@ -17,14 +18,15 @@ At the parameters one and at the pair of a configuration which is `U_{n,Λ}` on 
 `prop:chain-identities`(i) on the support `𝒴 ∩ W`, which is the second form of the arguments of
 `prop:chain-real` (`Label.RChoice.IsNewBackgroundArguments`).
 
-The operators have the Dirichlet domain `𝒴 ∩ W` (`Label.AreSmallOld.outerDomain`).  The bonds of the
+The operators have the Dirichlet domain `𝒴 ∩ D` (`Label.AreSmallOld.outerDomain`).  The bonds of the
 layer zero next to `∂𝒲₂`, on which `𝖵^c = 1`, are bonds of this domain; their part of the constraint
-field is not lost.
+field is not lost.  At the bonds of `𝒴 ∩ W` which are not bonds of `𝒴 ∩ D` the two data agree, so that
+the form of the support `𝒴 ∩ W` is that of the domain `𝒴 ∩ D`.
 
 ## Main statements
 
-* `Label.AreSmallOld.mem_support_of_mem_bondsMeeting`: the bonds of the layer zero in `𝒴` which meet
-  the boxes are bonds of `𝒴 ∩ W`.
+* `Label.AreSmallOld.mem_walkDomain_of_mem_bondsMeeting`: the bonds of the layer zero in `𝒴` which
+  meet the boxes are bonds of `𝒴 ∩ D`.
 * `Label.RChoice.ChainHyp.exists_secondField_eq_complexAxialForm`: the second field at the new
   background, for small constants.
 
@@ -52,35 +54,34 @@ namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
 
-/-- **The bonds of the layer zero in `𝒴` which meet the boxes are bonds of `𝒴 ∩ W`** (Core, the
-paragraph after `def:chain-members`): an end in `Λ_𝒳 ∩ 𝒴 ⊂ 𝒵 ∩ 𝒴` lies in `Ω_1`, and the other end is
+/-- **The bonds of the layer zero in `𝒴` which meet the boxes are bonds of `𝒴 ∩ D`** (Core, the
+paragraph after `def:chain-fields`): an end in `Λ_𝒳 ∩ 𝒴 ⊂ 𝒵 ∩ 𝒴` lies in `Ω_1`, and the other end is
 within `a₀` of it. -/
-theorem AreSmallOld.mem_support_of_mem_bondsMeeting {P : OperationParams}
-    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hn : n ≠ 0) {i : ℕ}
+theorem AreSmallOld.mem_walkDomain_of_mem_bondsMeeting {P : OperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) {i : ℕ}
     (hi0 : i = 0) {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
     (hΛ : b ∈ C.bondsMeeting i hi (ℓ.treatedBoxRegion P 𝒳))
     (hY : b ∈ C.bondsWithin i hi (ℓ.chainOuterRegion P 𝒳)) :
-    b ∈ C.bondsWithin i hi (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.support) := by
-  have hn1 : 1 ≤ n := Nat.one_le_iff_ne_zero.2 hn
+    b ∈ C.bondsWithin i hi (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.walkDomain) := by
   obtain ⟨hy, hye⟩ := Scales.mem_bondsWithin.1 hY
   have hd := (C.cells i hi).dinf_centre_add_unit_le b.2 b.1
-  have hs : (C.cells i hi).side ≤ C.L ^ C.eM * C.L := by
+  have hs : (C.cells i hi).side ≤ C.M := by
     subst hi0
     change C.L ^ 0 ≤ _
     rw [pow_zero]
-    exact Nat.mul_pos (Nat.pow_pos C.L_pos) C.L_pos
+    exact Nat.pow_pos C.L_pos
   have hΩ {x : Site C.size} (hx : x ∈ ℓ.treatedBoxRegion P 𝒳) (hxY : x ∈ ℓ.chainOuterRegion P 𝒳) :
       x ∈ ℓ.Ω 1 :=
     h𝒳.treatedRegion_inter_chainOuterRegion_subset
       (mem_inter.2 ⟨h𝒳.treatedBoxRegion_subset_treatedRegion hx, hxY⟩)
-  have hself {x : Site C.size} (hx : x ∈ ℓ.Ω 1) : x ∈ ℓ.support :=
-    ℓ.Ω_one_subset_support hn1 hx
+  have hself {x : Site C.size} (hx : x ∈ ℓ.Ω 1) : x ∈ ℓ.walkDomain :=
+    ℓ.Ω_one_subset_walkDomain hx
   refine Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨hy, ?_⟩, mem_inter.2 ⟨hye, ?_⟩⟩
   · rcases Scales.mem_bondsMeeting.1 hΛ with h | h
     · exact hself (hΩ h hy)
-    · exact ℓ.mem_support_of_dinf_le hn1 (hΩ h hye) (hd.trans hs)
+    · exact ℓ.mem_walkDomain_of_dinf_le (hΩ h hye) (hd.trans hs)
   · rcases Scales.mem_bondsMeeting.1 hΛ with h | h
-    · exact ℓ.mem_support_of_dinf_le hn1 (hΩ h hy) ((Blocks.dinf_comm _ _).trans_le (hd.trans hs))
+    · exact ℓ.mem_walkDomain_of_dinf_le (hΩ h hy) ((Blocks.dinf_comm _ _).trans_le (hd.trans hs))
     · exact hself (hΩ h hye)
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
@@ -90,8 +91,8 @@ parameters `(1, …, 1)`, `prop:chain-identities`(i), (iii), in the proof of `pr
 For a block size of the walks above a cutoff `w₀`, and given `κ`, `γ` and the numbers of
 `thm:background-field`, there is `c > 0` with the following property.  Let the hypotheses `ChainHyp`
 of the chain hold with `B₃ε₁ ≤ c` and `C_dε₁ ≤ c`, let the families of the outer part of the cut
-sequence have the Dirichlet domain `𝒴 ∩ W`, and let `c₃` be a configuration with values in `Gᶜ` which
-is `U_{n,Λ}` on the bonds of `W⁺`.  On the bonds of the layers in `𝒴 ∩ W` let the holomorphic averages
+sequence have the Dirichlet domain `𝒴 ∩ D`, and let `c₃` be a configuration with values in `Gᶜ` which
+is `U_{n,Λ}` on the bonds of `W⁺`.  On the bonds of the layers in `𝒴 ∩ D` let the holomorphic averages
 of `c₃` be the averages of `U_{n,Λ}`, and let `𝖵^c[U]` be the data `𝖵^c`
 (`Label.pairCutData_toConfig_apply`).  Then `𝐇₂` at the pair `(c₃, J(c₃))`, with the parameters one,
 is `𝓗_𝒴(𝔟_1)` on `𝒴 ∩ W`. -/
@@ -107,7 +108,7 @@ theorem RChoice.ChainHyp.exists_secondField_eq_complexAxialForm (hG : G.LieInput
       {VΛ Vn : GField G (C.cellNum n)},
       ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn →
       HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd → K'.IsMinimalOrbit 𝔟.hr 𝔟.hG →
-      K'.B₃ * ε₁ ≤ c → Kd.Cd * ε₁ ≤ c → n ≠ 0 →
+      K'.B₃ * ε₁ ≤ c → Kd.Cd * ε₁ ≤ c →
       (20 + 2 * (200 * R₀.L)) * R₀.L * R₀.L ^ W.w * R₀.L ≤ R₀.L ^ 𝔟.eMc →
     ∀ (hw : W.w ≤ 𝔟.eMc)
       {E : ParameterFamilies outerWalkSeq[hρ, hL, 𝔟, hw].toSeqDom 𝔟.hG C.eM n κ},
@@ -135,7 +136,7 @@ theorem RChoice.ChainHyp.exists_secondField_eq_complexAxialForm (hG : G.LieInput
   refine ⟨w₀, fun W hW κ γ Kd hκ hγ ↦ ?_⟩
   obtain ⟨c, hc, h⟩ := h₀ W hW hκ hγ Kd.B₆_nonneg
   refine ⟨c, hc, ?_⟩
-  intro C hCL n ℓ P 𝔟 hL ρ hρ K' K PN ε₁ α₀ α₁ V W₀ VΛ Vn H hS hK hB₃ hCd hn hb hw E hE hEΩ Y₃ s₂ hs₂
+  intro C hCL n ℓ P 𝔟 hL ρ hρ K' K PN ε₁ α₀ α₁ V W₀ VΛ Vn H hS hK hB₃ hCd hb hw E hE hEΩ Y₃ s₂ hs₂
     U c₃ hc₃ hc₃U hdata
   have hUn := H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL
   have hUo := H.isOfMinimiser.minimiserHyp_chainOuterSeq hK hρ hL
@@ -147,20 +148,22 @@ theorem RChoice.ChainHyp.exists_secondField_eq_complexAxialForm (hG : G.LieInput
   have hwalk : IsWalkSupport outerSeq[hρ, hL, 𝔟].toSeqDom n W.w (200 * R₀.L + 1) E.ΩD
       (outerSeq[hρ, hL, 𝔟].toSeqDom.ef ⁻¹' C.toTorus ℓ.supportPlus) := by
     rw [hEΩ]
-    refine AreSmallOld.isWalkSupport_outerDomain hρ hL 𝔟.M₁_le 𝔟.eMc_add_two_le
+    refine isWalkSupport_toTorus _ (hρ.chainOuterSeq_Ω_one_subset hL 𝔟.M₁_le 𝔟.eMc_add_two_le)
+      (by have := 𝔟.eMc_add_two_le; omega) (inter_subset_right.trans ℓ.walkDomain_subset_support)
       (le_trans ?_ (hb.trans_eq (congrArg (· ^ 𝔟.eMc) hCL.symm)))
     rw [hCL]
     refine Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ ?_)
     nlinarith only [hL₀]
   have hEwide : outerSeq[hρ, hL, 𝔟].toSeqDom.IsWide E.ΩD := E.isWide
+  have hDwide : outerSeq[hρ, hL, 𝔟].toSeqDom.IsWide
+      (AreSmallOld.outerDomain ℓ P.toOperationParams ρ.treated) := hEΩ ▸ hEwide
   have hWwide : outerSeq[hρ, hL, 𝔟].toSeqDom.IsWide
       (C.toTorus (ℓ.chainOuterRegion P.toOperationParams ρ.treated ∩ ℓ.support)) :=
-    (show E.ΩD = C.toTorus (ℓ.chainOuterRegion P.toOperationParams ρ.treated ∩ ℓ.support) from
-      hEΩ) ▸ hEwide
+    IsWide.mono hDwide (Scales.toTorus_mono (inter_subset_inter_left ℓ.walkDomain_subset_support))
   have hmem {c : LBond outerSeq[hρ, hL, 𝔟].toSeqDom} :
       c ∈ retainedLayerBonds outerSeq[hρ, hL, 𝔟].toSeqDom E.ΩD ↔
         (c.1.2.2, outerSeq[hρ, hL, 𝔟].lbondSite c) ∈ C.bondsWithin c.scale c.2.1
-          (ℓ.chainOuterRegion P.toOperationParams ρ.treated ∩ ℓ.support) := by
+          (ℓ.chainOuterRegion P.toOperationParams ρ.treated ∩ ℓ.walkDomain) := by
     rw [hEΩ]
     exact DomainSeq.mem_retainedLayerBonds_toTorus_iff
   have hscale (c : LBond outerSeq[hρ, hL, 𝔟].toSeqDom) : c.scale ≤ n :=
@@ -169,13 +172,19 @@ theorem RChoice.ChainHyp.exists_secondField_eq_complexAxialForm (hG : G.LieInput
   -- the averages of `U_{n,Λ}` are the data `𝖵^Λ_𝒴` on the support
   have hmin := H.isMinimal_restrict_chainOuter hUo.toMinimiserUniquenessHyp
     hUn.toMinimiserUniquenessHyp hU₀
-  have hav : ∀ c ∈ retainedLayerBonds outerSeq[hρ, hL, 𝔟].toSeqDom E.ΩD,
+  have hav₀ : ∀ c : LBond outerSeq[hρ, hL, 𝔟].toSeqDom,
+      (c.1.2.2, outerSeq[hρ, hL, 𝔟].lbondSite c) ∈ C.bondsWithin c.scale c.2.1
+        (ℓ.chainOuterRegion P.toOperationParams ρ.treated ∩ ℓ.support) →
       (hρ.chainOuterAverages 𝔟 hL V VΛ).toLayer outerSeq[hρ, hL, 𝔟] c =
         (Data.averages 𝔟.hr (hρ.chainBoxField 𝔟 hL V VΛ)).toLayer
           outerSeq[hρ, hL, 𝔟] c := fun c hc ↦
     congrArg Subtype.val (hρ.chainOuterAverages_of_mem 𝔟 hL (V := V) (VΛ := VΛ) c.2.1
-      (Scales.bondsWithin_mono (inter_subset_inter_left ℓ.support_subset_supportPlus)
-        (hmem.1 hc)))
+      (Scales.bondsWithin_mono (inter_subset_inter_left ℓ.support_subset_supportPlus) hc))
+  have hav : ∀ c ∈ retainedLayerBonds outerSeq[hρ, hL, 𝔟].toSeqDom E.ΩD,
+      (hρ.chainOuterAverages 𝔟 hL V VΛ).toLayer outerSeq[hρ, hL, 𝔟] c =
+        (Data.averages 𝔟.hr (hρ.chainBoxField 𝔟 hL V VΛ)).toLayer
+          outerSeq[hρ, hL, 𝔟] c := fun c hc ↦
+    hav₀ c (Scales.bondsWithin_mono (inter_subset_inter_left ℓ.walkDomain_subset_support) (hmem.1 hc))
   have hlayer : layerData outerSeq[hρ, hL, 𝔟].toSeqDom
       ((hρ.chainBoxField 𝔟 hL V VΛ).toConfig.cast outerSeq[hρ, hL, 𝔟].size_eq_N0) =
         (Data.averages 𝔟.hr (hρ.chainBoxField 𝔟 hL V VΛ)).toLayer
@@ -215,14 +224,16 @@ theorem RChoice.ChainHyp.exists_secondField_eq_complexAxialForm (hG : G.LieInput
         (ℓ.chainOuterRegion P.toOperationParams ρ.treated)) :
       (c.1.2.2, outerSeq[hρ, hL, 𝔟].lbondSite c) ∉ C.bondsMeeting c.scale c.2.1
         (ℓ.treatedBoxRegion P.toOperationParams ρ.treated) := fun hΛ ↦
-    hc (hmem.2 (AreSmallOld.mem_support_of_mem_bondsMeeting hρ hn
+    hc (hmem.2 (AreSmallOld.mem_walkDomain_of_mem_bondsMeeting hρ
       (scale_eq_zero_of_notMem_retainedLayerBonds hEwide hRM hc) hΛ hY))
   refine h hCL (D := outerSeq[hρ, hL, 𝔟]) (hn := ℓ.ord_le) (fun j hj ↦ ?_) le_rfl hb hw hE
-    hEΩ.le (inter_subset_right.trans ℓ.support_subset_supportPlus) hwalk hα hB₃ hreg
+    (hEΩ.le.trans (Scales.toTorus_mono (inter_subset_inter_left ℓ.walkDomain_subset_support)))
+    (inter_subset_right.trans ℓ.support_subset_supportPlus) hwalk hα hB₃ hreg
     H.Cd_mul_ε₁_nonneg hCd
     (H.isSupportBackgroundBase_chainOuter hS hUo.toMinimiserUniquenessHyp
       hUn.toMinimiserUniquenessHyp hU₀)
-    (fun c hc ↦ (hav c (hEΩ ▸ hc)).trans (congrFun hlayer c).symm) hc₃ hc₃U hs₂
+    (fun c hc ↦ (hav₀ c (DomainSeq.mem_retainedLayerBonds_toTorus_iff.1 hc)).trans
+      (congrFun hlayer c).symm) hc₃ hc₃U hs₂
     ⟨fun c ↦ GaugeGroup.lie_subset_lieC (DomainSeq.dataRows_mem_lie 𝔟.hr
         (H.norm_toLayer_chainCutData_chainOuterAverages_sub_one_le c)),
       (pi_norm_le_iff_of_nonneg H.Cd_mul_ε₁_nonneg).2
@@ -267,7 +278,8 @@ theorem RChoice.ChainHyp.exists_secondField_eq_complexAxialForm (hG : G.LieInput
         exact Scales.mem_bondsWithin.2 ⟨mem_compl.2 h'.1, mem_compl.2 h'.2⟩
       have hbΛ := Scales.mem_bondsWithin.1 (DomainSeq.mem_bondsWithin_of_uses hU hcΛ hb).2
       refine heq (fun h' ↦ ?_) (Scales.bondsWithin_mono
-        (inter_subset_inter_left ℓ.support_subset_supportPlus) (hmem.1 (hread hb)))
+        (inter_subset_inter_left (ℓ.walkDomain_subset_support.trans ℓ.support_subset_supportPlus))
+        (hmem.1 (hread hb)))
       exact (Scales.mem_bondsMeeting.1 h').elim (mem_compl.1 hbΛ.1) (mem_compl.1 hbΛ.2)
   · -- the constraint field off the domain
     refine ite_eq_right fun h' ↦ ?_

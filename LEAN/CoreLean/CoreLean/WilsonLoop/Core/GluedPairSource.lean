@@ -64,7 +64,7 @@ theorem containsWalkCubes_linkSupport (E : ChainFamilies h𝒳 hL 𝔟 κ) (hΩD
     (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).ContainsWalkCubes (hn := ℓ.ord_le) E.label A₀ s (ℓ.fieldSites A₀ s) := by
   have hwalk : IsWalkSupport ℓ.toDomainSeq.toSeqDom n E.eW E.label.RW E.label.ΩD {x | x.cast ℓ.toDomainSeq.size_eq_N0.symm ∈ siteNbhd ℓ.support (C.L ^ C.eM)} := by
     rw [hΩD]
-    exact ℓ.isWalkSupport_siteNbhd_support ℓ.toDomainSeq subset_rfl subset_rfl hroom
+    exact ℓ.isWalkSupport_siteNbhd_support ℓ.toDomainSeq subset_rfl ℓ.walkDomain_subset_support hroom
   have hempty : ∀ j, n < j → ℓ.toDomainSeq.toSeqDom.Ω j = ∅ := fun j hj ↦ by
     change C.toTorus (ℓ.Ω j) = ∅
     rw [ℓ.Ω_of_lt j hj, Scales.toTorus_empty]

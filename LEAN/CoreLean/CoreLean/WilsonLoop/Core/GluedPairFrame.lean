@@ -125,7 +125,7 @@ theorem isCubeFieldDefined_ofEntry [CompactSpace G.carrier] [ConnectedSpace G.ca
   have h27 : 27 ≤ 27 * C.L ^ (C.eM - 𝔟.eMc) := Nat.le_mul_of_pos_right 27 (Nat.pow_pos C.L_pos)
   have hwalk₀ : IsWalkSupport ((ℓ.toDomainSeq.reblock 𝔟.eMc 𝔟.eMc_le_eM).withSeparation 27 h27).toSeqDom n E.eW E.label.RW E.label.ΩD {x | x.cast ((ℓ.toDomainSeq.reblock 𝔟.eMc 𝔟.eMc_le_eM).withSeparation 27 h27).size_eq_N0.symm ∈ W₀} := by
     rw [hΩD, hW₀]
-    exact ℓ.isWalkSupport_siteNbhd_support ((ℓ.toDomainSeq.reblock 𝔟.eMc 𝔟.eMc_le_eM).withSeparation 27 h27) subset_rfl subset_rfl hroom
+    exact ℓ.isWalkSupport_siteNbhd_support ((ℓ.toDomainSeq.reblock 𝔟.eMc 𝔟.eMc_le_eM).withSeparation 27 h27) subset_rfl ℓ.walkDomain_subset_support hroom
   have hwalk₁ : IsWalkSupport (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).toSeqDom n E.eW E.label.RW E.label.ΩD {x | x.cast (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).size_eq_N0.symm ∈ W₀} := ⟨hwalk₀.near_domain, hwalk₀.near_layer⟩
   have hwalk₂ : IsWalkSupport ((ℓ.toDomainSeq.reblock 𝔟.eMc 𝔟.eMc_le_eM).reblock E.eW E.eW_le).toSeqDom n E.eW E.labelReblock.RW E.labelReblock.ΩD {x | x.cast ((ℓ.toDomainSeq.reblock 𝔟.eMc 𝔟.eMc_le_eM).reblock E.eW E.eW_le).size_eq_N0.symm ∈ W₀} :=
     ParameterFamilies.isWalkSupport_cast (W₀ := W₀) (ℓ.toDomainSeq.toSeqDom_reblock_reblock 𝔟.eMc_le_eM E.eW_le).symm E.label (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).size_eq_N0.symm ((ℓ.toDomainSeq.reblock 𝔟.eMc 𝔟.eMc_le_eM).reblock E.eW E.eW_le).size_eq_N0.symm hwalk₁

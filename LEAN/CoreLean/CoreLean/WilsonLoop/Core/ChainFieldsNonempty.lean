@@ -235,12 +235,12 @@ structure ChainFamilies.IsSupplied {P : OperationParams}
   label : W.IsSupplied γ E.label
   /-- The Dirichlet domain of the new sequence. -/
   new_domain : E.new.ΩD = (h𝒳.chainNewSeq hL).toSeqDom.collarDomain
-  /-- The Dirichlet domain of the outer part of the cut sequence is `𝒴 ∩ W` (Core, the remark after
-  `def:chain-members`).  The bonds of the layer zero next to `∂𝒲₂` on which the constraint field of
+  /-- The Dirichlet domain of the outer part of the cut sequence is `𝒴 ∩ D` (Core,
+  `def:chain-fields`).  The bonds of the layer zero next to `∂𝒲₂` on which the constraint field of
   `𝐇₂` lives are bonds of it; they are not bonds of the collar of the first domain. -/
   outer_domain : E.outer.ΩD = AreSmallOld.outerDomain ℓ P 𝒳
-  /-- The Dirichlet domain of the sequence of the label is `W` (Core, the remark after
-  `def:chain-members`). -/
+  /-- The Dirichlet domain of the sequence of the label is `D` (Core, `def:chain-fields`): the
+  walks around it stay in the support `W`. -/
   label_domain : E.label.ΩD = ℓ.supportDomain
 
 /-- **The terms of the families of the chain read the second entries of the pairs, and not their
@@ -292,6 +292,10 @@ theorem exists_chainFamilies_readsCurrent [ConnectedSpace G.carrier] (hG : G.Lie
     rw [hCL]
     exact ((by norm_num : 6 ≤ 12).trans W.twelve_le).trans
       (Nat.pow_le_pow_right (show 0 < L by omega) hwc)
+  have h6' : 6 * C.L ≤ C.L ^ C.eM :=
+    calc 6 * C.L ≤ C.L ^ 𝔟.eMc * C.L := Nat.mul_le_mul_right _ h6
+      _ = C.L ^ (𝔟.eMc + 1) := (pow_succ _ _).symm
+      _ ≤ C.L ^ C.eM := Nat.pow_le_pow_right C.L_pos (by have := 𝔟.eMc_add_two_le; omega)
   obtain ⟨E₂, ⟨hE₂, hD₂⟩, hS₂⟩ :=
     LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock_of_isWide hW
       outerSeq[h𝒳, hL, 𝔟] hCL hwc (AreSmallOld.chainOuterSeq_Ω_succ 𝔟.M₁_le 𝔟.eMc_add_two_le)
@@ -301,7 +305,7 @@ theorem exists_chainFamilies_readsCurrent [ConnectedSpace G.carrier] (hG : G.Lie
     LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock_of_isWide hW
       ℓ.toDomainSeq hCL hwe (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hκ hM le_rfl hκ hM hmn hγ hγ₀ hγκ
       ℓ.supportDomain_cells
-      (ℓ.isWide_supportDomain (h6.trans (Nat.pow_le_pow_right C.L_pos 𝔟.eMc_le_eM)))
+      (ℓ.isWide_supportDomain h6')
   exact ⟨⟨W.w, hwc, E₃, E₂, E₁⟩, ⟨rfl, hE₃, hE₂, hE₁, hD₃, hD₂, hD₁⟩, ⟨hS₃.1, hS₂.1, hS₁.1⟩, hS₁.2⟩
 
 /-- **The families of the three sequences of the chain exist** (Core `def:chain-fields`,
