@@ -1922,6 +1922,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataAverages
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
 public import CoreLean.WilsonLoop.Core.LabelDataCentre
+public import CoreLean.WilsonLoop.Core.LabelDataCentres
 public import CoreLean.WilsonLoop.Core.LabelDataComplex
 public import CoreLean.WilsonLoop.Core.LabelDataComplexAnalytic
 public import CoreLean.WilsonLoop.Core.LabelDataComplexFamily
@@ -2525,6 +2526,7 @@ public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.Core.MinimiserAtReferenceCentre
 public import CoreLean.WilsonLoop.Core.MinimiserBase
 public import CoreLean.WilsonLoop.Core.MinimiserBaseForm
+public import CoreLean.WilsonLoop.Core.MinimiserBaseGauge
 public import CoreLean.WilsonLoop.Core.MinimiserBoundaryParams
 public import CoreLean.WilsonLoop.Core.MinimiserChangeOfFrame
 public import CoreLean.WilsonLoop.Core.MinimiserCollar
@@ -4195,6 +4197,7 @@ public import CoreLean.WilsonLoop.Core.TermSecondForm
 public import CoreLean.WilsonLoop.Core.TermState
 public import CoreLean.WilsonLoop.Core.TermStepIdentity
 public import CoreLean.WilsonLoop.Core.TermValueAnalytic
+public import CoreLean.WilsonLoop.Core.TermValueComplexGauge
 public import CoreLean.WilsonLoop.Core.TermValueGauge
 public import CoreLean.WilsonLoop.Core.TermsInSet
 public import CoreLean.WilsonLoop.Core.TermsOnLink
