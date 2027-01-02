@@ -366,6 +366,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryActionBound
 public import CoreLean.WilsonLoop.Core.BoundaryBondBlocks
 public import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
 public import CoreLean.WilsonLoop.Core.BoundaryBondDiffeo
+public import CoreLean.WilsonLoop.Core.BoundaryBondDistance
 public import CoreLean.WilsonLoop.Core.BoundaryBondMapDerivative
 public import CoreLean.WilsonLoop.Core.BoundaryBonds
 public import CoreLean.WilsonLoop.Core.BoundaryChange
@@ -1816,6 +1817,7 @@ public import CoreLean.WilsonLoop.Core.InnerNumbers
 public import CoreLean.WilsonLoop.Core.InnerNumbersCore
 public import CoreLean.WilsonLoop.Core.InnerNumbersLayer
 public import CoreLean.WilsonLoop.Core.InnerPairs
+public import CoreLean.WilsonLoop.Core.InnerRegionGeometry
 public import CoreLean.WilsonLoop.Core.InnerRegular
 public import CoreLean.WilsonLoop.Core.InnerSamePair
 public import CoreLean.WilsonLoop.Core.InnerVanishing
