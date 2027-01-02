@@ -154,6 +154,7 @@ public import CoreLean.WilsonLoop.Core.AxialBall
 public import CoreLean.WilsonLoop.Core.AxialConstantGauge
 public import CoreLean.WilsonLoop.Core.AxialGauge
 public import CoreLean.WilsonLoop.Core.AxialGaugeClosed
+public import CoreLean.WilsonLoop.Core.AxialLayerAverages
 public import CoreLean.WilsonLoop.Core.AxialLift
 public import CoreLean.WilsonLoop.Core.AxialLiftTranspose
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
@@ -2324,6 +2325,7 @@ public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRealValues
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LinkSource
+public import CoreLean.WilsonLoop.Core.LinkStepAverages
 public import CoreLean.WilsonLoop.Core.LinkedClasses
 public import CoreLean.WilsonLoop.Core.LocDomainGrid
 public import CoreLean.WilsonLoop.Core.LocalAverages
