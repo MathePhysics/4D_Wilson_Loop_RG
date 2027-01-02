@@ -1028,6 +1028,8 @@ public import CoreLean.WilsonLoop.Core.ConstructionRun
 public import CoreLean.WilsonLoop.Core.ConstructionSequence
 public import CoreLean.WilsonLoop.Core.ConstructionTheorem
 public import CoreLean.WilsonLoop.Core.ContinuedCentre
+public import CoreLean.WilsonLoop.Core.ContinuedCurrent
+public import CoreLean.WilsonLoop.Core.ContinuedOldRegion
 public import CoreLean.WilsonLoop.Core.ContinuedPlaquettes
 public import CoreLean.WilsonLoop.Core.ContractedLayers
 public import CoreLean.WilsonLoop.Core.CoordSettingStepAt
@@ -3215,6 +3217,7 @@ public import CoreLean.WilsonLoop.Core.ReadRegular
 public import CoreLean.WilsonLoop.Core.ReadRegularAlong
 public import CoreLean.WilsonLoop.Core.ReadWeights
 public import CoreLean.WilsonLoop.Core.ReadZ
+public import CoreLean.WilsonLoop.Core.ReadingCentre
 public import CoreLean.WilsonLoop.Core.ReadingComparison
 public import CoreLean.WilsonLoop.Core.ReadsOldFamily
 public import CoreLean.WilsonLoop.Core.ReadsTerms
@@ -4236,6 +4239,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPairFamilyInputs
 public import CoreLean.WilsonLoop.Core.ThirdPairFamilySegment
 public import CoreLean.WilsonLoop.Core.ThirdPairRead
 public import CoreLean.WilsonLoop.Core.ThirdPairRegular
+public import CoreLean.WilsonLoop.Core.ThirdReading
 public import CoreLean.WilsonLoop.Core.ThirdSurfaceConfig
 public import CoreLean.WilsonLoop.Core.ThreeKernelShell
 public import CoreLean.WilsonLoop.Core.TopAnalyticVertices
@@ -4809,7 +4813,9 @@ public import CoreLean.WilsonLoop.Core.ZoneCutoffGeometry
 public import CoreLean.WilsonLoop.Core.ZoneFullOrbit
 public import CoreLean.WilsonLoop.Core.ZoneHolder
 public import CoreLean.WilsonLoop.Core.ZoneHolderCutoff
+public import CoreLean.WilsonLoop.Core.ZoneOperationFamily
 public import CoreLean.WilsonLoop.Core.ZoneOperationGeometry
+public import CoreLean.WilsonLoop.Core.ZoneOperationParts
 public import CoreLean.WilsonLoop.Core.ZonePairOuter
 public import CoreLean.WilsonLoop.Core.ZoneReadFamily
 public import CoreLean.WilsonLoop.Core.ZoneReadGauge
