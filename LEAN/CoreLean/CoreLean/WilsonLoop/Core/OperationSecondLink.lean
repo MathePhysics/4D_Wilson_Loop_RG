@@ -73,8 +73,8 @@ structure SecondLink (S : OperationFamily G K T f c ϖ a C n) where
   profile : ∀ y ∈ Set.Icc (-1 : ℝ) 1, S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd S.D.Y₃ S.D.Y₂ S.centre S.Φ.ρ.ρ₀ K.cb (𝔄 (y * Complex.I)) (S.args (y * Complex.I)) (J (y * Complex.I)) χ₂ (𝒜 (y * Complex.I))
   /-- The second configuration near the old region. -/
   frame : ∀ y ∈ Set.Icc (-1 : ℝ) 1, S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν S.D.Y₂ S.centre.base K.m.C₄₀ S.t₀ S.τ₀ S.ς v₀ A₀ (Bf (y * Complex.I)) (𝒜 (y * Complex.I)) (E (y * Complex.I)) (y₂ (y * Complex.I)) (h (y * Complex.I))
-  /-- Near the boundary of `Y₁` the transformation of the second frame is `k₂`. -/
-  frame_gauge : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ siteNbhd S.D.Y₁ (9 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)), x ∈ siteNbhd S.D.Y₁ᶜ (9 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)) → k₂ (y * Complex.I) x = ((S.v (y * Complex.I)).pieceFrames S.D (pieceParameterLine S.s (y * Complex.I))).second.gauge x
+  /-- Near the boundary of `Y₁` the transformation of the second frame is `k₂` where the third field is not zero. -/
+  frame_gauge : ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ x ∈ siteNbhd S.D.Y₁ (9 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)), x ∈ siteNbhd S.D.Y₁ᶜ (9 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)) → ∀ μ, Ad (k₂ (y * Complex.I) x)⁻¹ ((S.args (y * Complex.I)).form₁ μ x) = Ad (((S.v (y * Complex.I)).pieceFrames S.D (pieceParameterLine S.s (y * Complex.I))).second.gauge x)⁻¹ ((S.args (y * Complex.I)).form₁ μ x)
   /-- The values at the real centre. -/
   Bc : FlowBase N C.toScales
   yc₃ : Form1 N C.size
@@ -126,7 +126,7 @@ structure ThirdLink (S : OperationFamily G K T f c ϖ a C n) extends S.SecondLin
     unitNorm ((SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.ℓ.ord_le).unionSites S.D.Y₂)).X S.centre.base).extend 1).toConfig (AdF1 (fun x ↦ (k₂ (y * Complex.I) x)⁻¹) (S.args (y * Complex.I)).form₁) ((S.A.h𝒳.thirdSetting S.A.𝔫.toBoundaryParams S.A.hL S.D.Y₁).D.spacingAt x) x +
       (S.A.h𝒳.thirdSetting S.A.𝔫.toBoundaryParams S.A.hL S.D.Y₁).unitHolder K.ν.βd ((SupportField.restrict (S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.ℓ.ord_le).unionSites S.D.Y₂)).X S.centre.base).extend 1).toConfig (AdF1 (fun x ↦ (k₂ (y * Complex.I) x)⁻¹) (S.args (y * Complex.I)).form₁) x ≤ K.cb * S.A.h𝒳.layerProfile S.A.hL S.Φ.ρ.ρ₀ x
 
-/-- The second link and the third field give the third link: near the boundary of `Y₁` the transformation of the second frame is `k₂`. -/
+/-- The second link and the third field give the third link: near the boundary of `Y₁` the transformation of the second frame is `k₂` where the third field is not zero. -/
 theorem HasThirdField.nonempty_thirdLink {S : OperationFamily G K T f c ϖ a C n} (h : S.HasThirdField) : Nonempty S.ThirdLink := by
   obtain ⟨L⟩ := S.nonempty_secondLink
   refine ⟨{ toSecondLink := L, third := h, third_le := fun y hy x hx hx₁ hx₂ ↦ ?_ }⟩
@@ -141,7 +141,7 @@ theorem HasThirdField.nonempty_thirdLink {S : OperationFamily G K T f c ϖ a C n
     obtain ⟨u', hu', hxu'⟩ := mem_siteNbhd.1 hx₂
     have h₁ := dinf_triangle w x u
     have h₂ := dinf_triangle w x u'
-    exact congrArg (fun g : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ Ad g⁻¹ ((S.args (y * Complex.I)).form₁ μ w)) (L.frame_gauge y hy w (mem_siteNbhd.2 ⟨u, hu, by omega⟩) (mem_siteNbhd.2 ⟨u', hu', by omega⟩))
+    exact L.frame_gauge y hy w (mem_siteNbhd.2 ⟨u, hu, by omega⟩) (mem_siteNbhd.2 ⟨u', hu', by omega⟩) μ
   rw [unitNorm_congr_form fun μ w hw ↦ hk μ w (hw.trans (Nat.le_add_left _ _)), LocalisedSetting.unitHolder_congr_form (𝔖 := (S.A.h𝒳.thirdSetting S.A.𝔫.toBoundaryParams S.A.hL S.D.Y₁)) hk]
   exact h.profile S.D S.hD S.s S.hs_mem y hy x hx hx₁ hx₂
 
