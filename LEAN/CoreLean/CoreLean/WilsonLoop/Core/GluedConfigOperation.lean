@@ -95,42 +95,56 @@ theorem forSmall_labelMoves (B : OperationBase G) {ϑ : OperationConstants G B �
   rw [hcomp.labelData_eq, hlab]
   exact h.mono subset_rfl (by linarith only [hd₃, hpow])
 
+/-- The numbers of the chain of an operation are those of the minimiser. -/
+theorem OperationSetting.isMinimiserSetting {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} (S : OperationSetting G K T f c ϖ a C n) (h : B.L * B.Kₘ.R₂ * B.Kₘ.M₁ ≤ B.L ^ K.eMc) : S.A.𝔫.MinimiserSetting B.Kₘ B.hr B.hG K.eMc := by
+  have hu : S.A.𝔫.UsesMinimiserConstants B.Kₘ B.hr B.hG K.eMc := by
+    rw [S.h𝔫]
+    exact S.hmin.usesMinimiserConstants B.hr B.hG
+  exact { hu with isMinimalOrbit := B.hKₘ, R₂_mul_M₁_le := by rw [S.hCL]; exact (Nat.le_mul_of_pos_left _ (show 0 < B.L from (by norm_num : 0 < 28).trans_le B.hL)).trans (by rw [← mul_assoc]; exact h), eMc_le_eM₂ := S.heMc }
+
+/-- **The averages of the second configuration are the data of the second link** (Core, the proof of `prop:third-configuration`), on the bonds of its layers in `Y₂ ∖ 𝒲₂`, at every argument at which the second configuration is defined, for a small number `ε` of the bases and a large block size `M_c`. -/
+theorem exists_secondAverages_eq (B : OperationBase G) : ∃ c₀ > (0 : ℝ), ∀ {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} (S : OperationSetting G K T f c ϖ a C n), B.L * B.Kₘ.R₂ * B.Kₘ.M₁ ≤ B.L ^ K.eMc → K.nb.ε ≤ c₀ →
+    ∀ {fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G}, S.A.IsPieceGeometry → ∀ {D : S.t.1.label.ChainDomains}, S.A.IsPieceStage D → S.A.IsRealCentre K.nb.Kd K.nb.ε D (S.A.centre.chainOf S.ξ.treated fc) →
+    ∀ {Cfl Cl e : ℝ} {𝔄 : Form1 N C.size} {A : S.t.1.label.ChainArguments N} {J : LinkArgument N C.toScales} {y₂ : Form1 N C.size} {k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}, S.A.h𝒳.IsSecondConfig S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) S.t.1.label.linkSupport Cfl Cl e 𝔄 A J y₂ k →
+      ∀ i (hi : i ≤ C.k), ∀ b ∈ (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).layerBonds i hi, b ∈ C.bondsWithin i hi (((C.pi n S.t.1.label.ord_le).unionSites D.Y₂) ∩ (S.t.1.label.chainOuterRegion (S.op n).toOperationParams S.ξ.treated ∩ S.t.1.label.linkSupport)) →
+        C.complexAverages (S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.t.1.label.linkSupport ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂) ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃) (S.A.centre.chainOf S.ξ.treated fc) A) i b.1 b.2 = outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.t.1.label.pairCutData (S.op n).toOperationParams S.ξ.treated A.cutReference A.config)
+          A.form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.t.1.label.linkSupport ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃) (S.A.centre.chainOf S.ξ.treated fc) A) i b.1 b.2 := by
+  obtain ⟨c₅, hc₅, Hav⟩ := B.hKₘ.exists_averages_config_eq
+  have hCd : 0 < B.Kd.Cd := zero_lt_one.trans_le B.Kd.one_le_Cd
+  have hB₆ : 0 ≤ B.Kd.B₆ := B.Kd.B₆_nonneg
+  refine ⟨min (c₅ / B.Kd.Cd) (c₅ / (B.Kd.B₆ * B.Kd.Cd + 1)), by positivity, fun {K T f c ϖ a C n} S hMc hεc₀ {fc} hg {D} hpst hcent {Cfl Cl e 𝔄 A J y₂ k} h ↦ ?_⟩
+  have hS : S.A.𝔫.MinimiserSetting B.Kₘ B.hr B.hG K.eMc := S.isMinimiserSetting hMc
+  have hD₁ : D.Y₁ = S.A.Y₁ := (hg.outerStageDomains (D := D) hpst).1
+  have hgr := (hg.outerStageCollars S.hY₁ (D := D) hpst).2
+  have hY₁ : ∃ hg, (C.grid (S.A.𝔫.toBoundaryParams.eMc + 1) hg).IsUnion D.Y₁ := by
+    rw [hD₁]
+    exact ⟨hgr.1, hgr.2⟩
+  have hcen₂ := hcent.centre₂
+  rw [K.hKd] at hcen₂
+  have hε₀ : 0 < K.nb.ε := K.hε.1
+  have hrad : B.Kd.Cd * K.nb.ε ≤ c₅ := by
+    have h : K.nb.ε ≤ c₅ / B.Kd.Cd := hεc₀.trans (min_le_left _ _)
+    rwa [le_div_iff₀ hCd, mul_comm] at h
+  have hrad' : B.Kd.B₆ * (B.Kd.Cd * K.nb.ε) ≤ c₅ := by
+    have h : K.nb.ε ≤ c₅ / (B.Kd.B₆ * B.Kd.Cd + 1) := hεc₀.trans (min_le_right _ _)
+    rw [le_div_iff₀ (by positivity)] at h
+    linarith only [h, hε₀]
+  have hr₂ : (S.A.centre.chainOf S.ξ.treated fc).radius = B.Kd.Cd * K.nb.ε := hcen₂.radius_eq
+  have hb₂ : (S.A.centre.chainOf S.ξ.treated fc).bound = B.Kd.B₆ := hcen₂.bound_eq
+  have ha₀ : K.ν.a₀v = S.A.𝔫.cubeTest.a₀v := K.hν.1.trans hS.a₀v_eq.symm
+  refine (Hav hMc S.A.hL hS (hS.a₀v_eq.trans_le B.ha₀') S.A.h𝒳 (Y₁ := D.Y₁) (Y₂ := ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)) hY₁ (CubeGrid.isUnion_unionSites D.Y₂) (Y₃ := ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)) (Z := (S.A.centre.chainOf S.ξ.treated fc)) (hB₆.trans_eq hb₂.symm) (hr₂.trans_le hrad) (by rw [hb₂, hr₂]; exact hrad') (A := A)).1 ?_
+  rw [← ha₀]
+  exact h.isDefined
+
 /-- **The averages of the second configuration are the data of the second link** (Core, the proof of `prop:third-configuration`), on the bonds of its layers in `Y₂ ∖ 𝒲₂`, for small couplings, at the members of the family near a point of the segment. -/
 theorem forSmall_eventually_secondAverages (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C _} S ↦ S.SecondLink → ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ i (hi : i ≤ C.k), ∀ b ∈ (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi,
     b ∈ C.bondsWithin i hi (S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport)) → C.complexAverages (S.config₂ z) i b.1 b.2 = outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].linkData (S.ℓ.pairCutData S.ops S.ξ.treated (S.args z).cutReference (S.args z).config)
       (S.args z).form₂ (S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args z)) i b.1 b.2 := by
-  obtain ⟨c₅, hc₅, Hav⟩ := B.hKₘ.exists_averages_config_eq
-  have hCd : 0 < B.Kd.Cd := zero_lt_one.trans_le B.Kd.one_le_Cd
-  have hB₆ : 0 ≤ B.Kd.B₆ := B.Kd.B₆_nonneg
-  obtain ⟨c₀, hc₀, hc₀₃, hc₀₄⟩ : ∃ c₀ : ℝ, 0 < c₀ ∧ c₀ ≤ c₅ / B.Kd.Cd ∧ c₀ ≤ c₅ / (B.Kd.B₆ * B.Kd.Cd + 1) := ⟨min (c₅ / B.Kd.Cd) (c₅ / (B.Kd.B₆ * B.Kd.Cd + 1)), by positivity, min_le_left _ _, min_le_right _ _⟩
+  obtain ⟨c₀, hc₀, H⟩ := exists_secondAverages_eq B
   refine (forSmall_constants B 0 hc₀).mono ?_
   intro K T f c' ϖ' a C n S ⟨hMc, _, hεc₀⟩ L y hy
-  have hS : S.A.𝔫.MinimiserSetting B.Kₘ B.hr B.hG K.eMc := S.minimiserSetting hMc
-  have hg : S.A.IsPieceGeometry := S.hv.geometry
-  have hpst : S.A.IsPieceStage S.D := (S.h𝒟 S.D S.hD).1
-  obtain ⟨hD₁, -, -⟩ := hg.outerStageDomains (D := S.D) hpst
-  obtain ⟨-, he₁, hgr⟩ := hg.outerStageCollars S.hY₁ (D := S.D) hpst
-  have hY₁ : ∃ hg, (C.grid (S.A.𝔫.toBoundaryParams.eMc + 1) hg).IsUnion S.D.Y₁ := by
-    rw [hD₁]
-    exact ⟨he₁, hgr⟩
-  obtain ⟨-, -, -, -, hcen₂, -, -⟩ := (S.hcentre S.D S.hD).1
-  rw [K.hKd] at hcen₂
-  have hε₀ : 0 < K.nb.ε := K.hε.1
-  have hrad : B.Kd.Cd * K.nb.ε ≤ c₅ := by
-    have h := hεc₀.trans hc₀₃
-    rwa [le_div_iff₀ hCd, mul_comm] at h
-  have hrad' : B.Kd.B₆ * (B.Kd.Cd * K.nb.ε) ≤ c₅ := by
-    have h := hεc₀.trans hc₀₄
-    rw [le_div_iff₀ (by positivity)] at h
-    linarith only [h, hε₀]
-  have hr₂ : S.centre.radius = B.Kd.Cd * K.nb.ε := hcen₂.radius_eq
-  have hb₂ : S.centre.bound = B.Kd.B₆ := hcen₂.bound_eq
-  have ha₀ : K.ν.a₀v = S.A.𝔫.cubeTest.a₀v := K.hν.1.trans hS.a₀v_eq.symm
   filter_upwards [L.near y hy] with z hz
-  obtain ⟨e₂, -⟩ := Hav hMc S.A.hL hS (hS.a₀v_eq.trans_le B.ha₀') S.A.h𝒳 (Y₁ := S.D.Y₁) (Y₂ := S.Y₂) hY₁ (CubeGrid.isUnion_unionSites S.D.Y₂) (Y₃ := S.Y₃) (Z := S.centre) (hB₆.trans_eq hb₂.symm) (hr₂.trans_le hrad) (by rw [hb₂, hr₂]; exact hrad') (A := S.args z)
-  refine e₂ ?_
-  rw [← ha₀]
-  exact hz.1.secondConfig.isDefined
+  exact H S.toOperationSetting hMc hεc₀ S.hv.geometry (D := S.D) (S.h𝒟 S.D S.hD).1 (S.hcentre S.D S.hD).1 hz.1.secondConfig
 
 /-- **The averages of the second configuration are the data of the second link** (Core, the proof of `prop:third-configuration`), on the bonds of its layers in `Y₂ ∖ 𝒲₂`, for small couplings. -/
 theorem forSmall_secondAverages (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C _} S ↦ S.SecondLink → ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ i (hi : i ≤ C.k), ∀ b ∈ (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).layerBonds i hi,

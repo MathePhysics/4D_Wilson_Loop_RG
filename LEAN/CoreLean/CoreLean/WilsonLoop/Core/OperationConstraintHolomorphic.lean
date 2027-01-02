@@ -96,9 +96,12 @@ theorem OperationFamily.SecondLink.analyticAt_config₂ {B : OperationBase G} {K
   have e : S.config₂ z b.1 b.2 = L.k₂ z b.2 * (expU ((Complex.I * (C.spacing 0 : ℂ)) • L.y₂ z b.1 b.2) * (L.J z).config b.1 b.2) * (L.k₂ z (b.2 + unit _ b.1))⁻¹ := hz.1.secondConfig.eq_gauge b hb
   rw [e, Units.val_mul, Units.val_mul, Units.val_mul, expU_val]
 
-/-- **The averages of the second configuration of an operation are defined near the segment** (Core, `lem:average-domain`(ii)), for a small number `ε` of the bases and a large block size `M_c`. -/
-theorem forSmall_eventually_isAverageDefined_config₂ (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C _} S ↦ S.SecondLink → ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ (i : ℕ) (hi : i ≤ C.k), ∀ b ∈ C.bondsMeeting i hi ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).Ω i),
-    C.bondCells hi b ⊆ S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) → C.IsAverageDefined i hi (S.config₂ z) b := by
+/-- **The averages of the second configuration are defined** (Core, `lem:average-domain`(ii)), at every argument at which the second configuration is, for a small number `ε` of the bases and a large block size `M_c`. -/
+theorem exists_isAverageDefined_config₂ (B : OperationBase G) : ∃ c₀ > (0 : ℝ), ∀ {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} (S : OperationSetting G K T f c ϖ a C n), B.L * B.Kₘ.R₂ * B.Kₘ.M₁ ≤ B.L ^ K.eMc → K.nb.ε ≤ c₀ →
+    ∀ {fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G}, S.A.IsPieceGeometry → ∀ {D : S.t.1.label.ChainDomains}, S.A.IsPieceStage D → S.A.IsRealCentre K.nb.Kd K.nb.ε D (S.A.centre.chainOf S.ξ.treated fc) →
+    ∀ {Cfl Cl e : ℝ} {𝔄 : Form1 N C.size} {A : S.t.1.label.ChainArguments N} {J : LinkArgument N C.toScales} {y₂ : Form1 N C.size} {k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}, S.A.h𝒳.IsSecondConfig S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) S.t.1.label.linkSupport Cfl Cl e 𝔄 A J y₂ k →
+      ∀ (i : ℕ) (hi : i ≤ C.k), ∀ b ∈ C.bondsMeeting i hi ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).Ω i), C.bondCells hi b ⊆ ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂) ∩ (S.t.1.label.chainOuterRegion (S.op n).toOperationParams S.ξ.treated ∩ S.t.1.label.linkSupport) →
+        C.IsAverageDefined i hi (S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.t.1.label.linkSupport ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂) ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃) (S.A.centre.chainOf S.ξ.treated fc) A) b := by
   obtain ⟨c₅, hc₅, H⟩ := B.hKₘ.exists_isAverageDefined_secondConfig
   have hCd : 0 < B.Kd.Cd := zero_lt_one.trans_le B.Kd.one_le_Cd
   have hB₆ : 0 ≤ B.Kd.B₆ := B.Kd.B₆_nonneg
@@ -106,10 +109,10 @@ theorem forSmall_eventually_isAverageDefined_config₂ (B : OperationBase G) : F
   have ha₁ : 0 < B.Kₘ.a₁v := B.Kₘ.a₁v_pos
   obtain ⟨c₀, hc₀, hc₀₁, hc₀₃, hc₀₄⟩ : ∃ c₀ : ℝ, 0 < c₀ ∧ c₀ ≤ B.Kₘ.a₁v ∧ c₀ ≤ c₅ / B.Kₘ.B₃ ∧ c₀ ≤ c₅ / (B.Kd.B₆ * B.Kd.Cd + 1) :=
     ⟨min B.Kₘ.a₁v (min (c₅ / B.Kₘ.B₃) (c₅ / (B.Kd.B₆ * B.Kd.Cd + 1))), by positivity, min_le_left _ _, (min_le_right _ _).trans (min_le_left _ _), (min_le_right _ _).trans (min_le_right _ _)⟩
-  refine (forSmall_constants B 0 hc₀).mono ?_
-  intro K T f c' ϖ' a C n S ⟨hMc, _, hεc₀⟩ L y hy
-  have hS : S.A.𝔫.MinimiserSetting B.Kₘ B.hr B.hG K.eMc := S.minimiserSetting hMc
-  obtain ⟨-, -, -, hreg₂, hcen₂, -, -⟩ := (S.hcentre S.D S.hD).1
+  refine ⟨c₀, hc₀, fun {K T f c ϖ a C n} S hMc hεc₀ {fc} hg {D} hpst hcent {Cfl Cl e 𝔄 A J y₂ k} h ↦ ?_⟩
+  have hS : S.A.𝔫.MinimiserSetting B.Kₘ B.hr B.hG K.eMc := S.isMinimiserSetting hMc
+  have hreg₂ := hcent.regular₂
+  have hcen₂ := hcent.centre₂
   rw [K.hKd] at hcen₂
   have hε₀ : 0 < K.nb.ε := K.hε.1
   have h₃ : B.Kₘ.B₃ * K.nb.ε ≤ c₅ := by
@@ -120,15 +123,57 @@ theorem forSmall_eventually_isAverageDefined_config₂ (B : OperationBase G) : F
     rw [le_div_iff₀ (by positivity)] at h
     linarith only [h, hε₀]
   have ha₀ : K.ν.a₀v = S.A.𝔫.cubeTest.a₀v := K.hν.1.trans hS.a₀v_eq.symm
-  filter_upwards [L.near y hy] with z hz i hi b hb hbW
-  refine H hMc S.A.hL hS S.A.h𝒳 (Y₂ := S.Y₂) (Y₃ := S.Y₃) (CubeGrid.isUnion_unionSites S.D.Y₂) (Kd := B.Kd) (ε := K.nb.ε) (Z := S.centre) hε₀.le (hεc₀.trans hc₀₁) h₃ h₆ hreg₂ hcen₂ (A := S.args z) ?_ i hi b hb hbW
+  refine H hMc S.A.hL hS S.A.h𝒳 (Y₂ := ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)) (Y₃ := ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃)) (CubeGrid.isUnion_unionSites D.Y₂) (Kd := B.Kd) (ε := K.nb.ε) (Z := (S.A.centre.chainOf S.ξ.treated fc)) hε₀.le (hεc₀.trans hc₀₁) h₃ h₆ hreg₂ hcen₂ (A := A) ?_
   rw [← ha₀]
-  exact hz.1.secondConfig.isDefined
+  exact h.isDefined
+
+/-- **The averages of the second configuration of an operation are defined near the segment** (Core, `lem:average-domain`(ii)), for a small number `ε` of the bases and a large block size `M_c`. -/
+theorem forSmall_eventually_isAverageDefined_config₂ (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C _} S ↦ S.SecondLink → ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), ∀ (i : ℕ) (hi : i ≤ C.k), ∀ b ∈ C.bondsMeeting i hi ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).Ω i),
+    C.bondCells hi b ⊆ S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) → C.IsAverageDefined i hi (S.config₂ z) b := by
+  obtain ⟨c₀, hc₀, H⟩ := exists_isAverageDefined_config₂ B
+  refine (forSmall_constants B 0 hc₀).mono ?_
+  intro K T f c' ϖ' a C n S ⟨hMc, _, hεc₀⟩ L y hy
+  filter_upwards [L.near y hy] with z hz
+  exact H S.toOperationSetting hMc hεc₀ S.hv.geometry (D := S.D) (S.h𝒟 S.D S.hD).1 (S.hcentre S.D S.hD).1 hz.1.secondConfig
 
 /-- **The averages of the second configuration of an operation are defined** (Core, `lem:average-domain`(ii)), for a small number `ε` of the bases and a large block size `M_c`. -/
 theorem forSmall_isAverageDefined_config₂ (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C _} S ↦ S.SecondLink → ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ (i : ℕ) (hi : i ≤ C.k), ∀ b ∈ C.bondsMeeting i hi ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).Ω i),
     C.bondCells hi b ⊆ S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) → C.IsAverageDefined i hi (S.config₂ (y * Complex.I)) b :=
   (forSmall_eventually_isAverageDefined_config₂ B).mono fun _ H L y hy ↦ (H L y hy).self_of_nhds
+
+/-- **The averages of the glued configuration at one argument** (Core, `def:glued-pair`, `eq:third-constraint`), on the bonds of the layers of the label in the components in `Y₂`, for a small number `ε` of the bases and a large block size `M_c`: either they are the data of the inner problem wherever the second configuration is defined, or the blocks of the bond lie in `Y₂` outside `𝒲₂` and they are those of the outer configuration. -/
+theorem exists_gluedAverages_cases (B : OperationBase G) : ∃ c₀ > (0 : ℝ), ∀ {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} (S : OperationSetting G K T f c ϖ a C n), B.L * B.Kₘ.R₂ * B.Kₘ.M₁ ≤ B.L ^ K.eMc → K.nb.ε ≤ c₀ →
+    ∀ {fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G}, S.A.IsPieceGeometry → ∀ {D : S.t.1.label.ChainDomains}, S.A.IsPieceStage D → S.A.IsRealCentre K.nb.Kd K.nb.ε D (S.A.centre.chainOf S.ξ.treated fc) →
+    ∀ (F : Data G C.toScales) (U₂ : Config N C.size), S.A.h𝒳.IsInnerConfig S.A.𝔫 S.A.hL F U₂ → ∀ X ∈ S.ξ.treated, (C.pi n S.t.1.label.ord_le).unionSites X ⊆ ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂) → ∀ (i : ℕ) (hi : i ≤ C.k), ∀ b ∈ S.t.1.label.toDomainSeq.layerBonds i hi ∩ C.bondsWithin i hi (S.t.1.label.componentInterior X),
+      (∀ {Cfl Cl e : ℝ} {𝔄 : Form1 N C.size} {A : S.t.1.label.ChainArguments N} {J : LinkArgument N C.toScales} {y₂ : Form1 N C.size} {k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}, S.A.h𝒳.IsSecondConfig S.A.hL S.A.𝔫 K.ν D.Y₃ D.Y₂ (S.A.centre.chainOf S.ξ.treated fc) S.t.1.label.linkSupport Cfl Cl e 𝔄 A J y₂ k →
+        C.complexAverages (S.t.1.label.cutPairConfig (S.op n).toOperationParams S.ξ.treated (S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.t.1.label.linkSupport ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂) ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃) (S.A.centre.chainOf S.ξ.treated fc) A) U₂) i b.1 b.2 = (S.t.1.label.chainInnerData (S.op n).toOperationParams S.ξ.treated F).toComplex i b.1 b.2) ∨
+      (C.bondCells hi b ⊆ ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂) ∩ (S.t.1.label.chainOuterRegion (S.op n).toOperationParams S.ξ.treated ∩ S.t.1.label.linkSupport) ∧ b ∈ C.bondsMeeting i hi ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).Ω i) ∧
+        ∀ c₂ : Config N C.size, C.complexAverages (S.t.1.label.cutPairConfig (S.op n).toOperationParams S.ξ.treated c₂ U₂) i b.1 b.2 = C.complexAverage i hi c₂ b.1 b.2) := by
+  obtain ⟨c₀, hc₀, Hav⟩ := exists_secondAverages_eq B
+  refine ⟨c₀, hc₀, fun {K T f c ϖ a C n} S hMc hε {fc} hg {D} hpst hcent F U₂ hU₂ X hX hXY i hi b hb ↦ ?_⟩
+  obtain ⟨hbℓ, hbI⟩ : b ∈ S.t.1.label.toDomainSeq.layerBonds i hi ∧ b ∈ C.bondsWithin i hi (S.t.1.label.componentInterior X) := mem_inter.1 hb
+  obtain ⟨hI₁, hI₂⟩ : (C.cells i hi).centre b.2 ∈ S.t.1.label.componentInterior X ∧ (C.cells i hi).centre (b.2 + unit _ b.1) ∈ S.t.1.label.componentInterior X := Scales.mem_bondsWithin.1 hbI
+  have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds (S.t.1.label.Ω_of_lt (n + 1) n.lt_succ_self) hbℓ
+  have hcI : C.bondCells hi b ⊆ S.t.1.label.componentInterior X := C.bondCells_subset hi ((isUnion_cells_componentInterior X 1).of_dvd (Scales.cells_side_dvd_cells hi S.t.1.label.ord_le hin)) hI₁ hI₂
+  by_cases hout : C.bondCells hi b ⊆ S.t.1.label.chainOuterRegion (S.op n).toOperationParams S.ξ.treated ∧ b ∈ C.bondsMeeting i hi (cutSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].Ω i)
+  swap
+  · refine .inl fun {Cfl Cl e 𝔄 A J y₂ k} h ↦ ?_
+    have hcases := S.A.h𝒳.complexAverages_cutPairConfig_cases (F := F) (c₂ := S.A.h𝒳.secondConfig S.A.𝔫.toBoundaryParams S.A.hL S.t.1.label.linkSupport ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂) ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃) (S.A.centre.chainOf S.ξ.treated fc) A) (U₂ := U₂) hX S.A.hL S.A.𝔫 (S.isMinimiserSetting hMc).cubeTest_M₁_pos S.A.𝔫.one_le_eMc hU₂.eq_one hU₂.averages_eq
+      (fun j hj hjh c hc hcY hcell ↦ Label.AreSmallOld.complexAverages_eq_one_of_secondLink (W₀ := A.cutReference) (U := A.config) (H₂ := A.form₂) (U₁ := S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.t.1.label.linkSupport ((C.pi n S.t.1.label.ord_le).unionSites D.Y₃) (S.A.centre.chainOf S.ξ.treated fc) A) hX hXY (Hav S hMc hε hg hpst hcent h) hj hjh hc hcY hcell) hi hbℓ hbI
+    obtain ⟨-, -, -, e⟩ | ⟨h₁, h₂, -⟩ := hcases
+    · exact e
+    · exact absurd ⟨h₁, h₂⟩ hout
+  obtain ⟨hcO, hbc⟩ := hout
+  have hW : C.bondCells hi b ⊆ ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂) ∩ (S.t.1.label.chainOuterRegion (S.op n).toOperationParams S.ξ.treated ∩ S.t.1.label.linkSupport) := fun x hx ↦
+    mem_inter.2 ⟨hXY (componentInterior_subset X (hcI hx)), mem_inter.2 ⟨hcO hx, S.A.h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 0) (by norm_num) (mem_sdiff.2 ⟨unionSites_subset_bodyDomain (componentInterior_subset X (hcI hx)), mem_compl.1 (hcO hx)⟩)⟩⟩
+  have hmono : (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites X)).Ω i ⊆ (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).Ω i :=
+    DomainSeq.localisedSeq_Ω_mono (D := outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams]) (D' := outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams]) (eMc := S.A.𝔫.toBoundaryParams.eMc) (M₁ := S.A.𝔫.toBoundaryParams.M₁) (heMc := S.A.𝔫.toBoundaryParams.heMc) (hle := le_rfl) (hle' := le_rfl)
+      (hR := le_rfl) (hR' := le_rfl) (hn := S.t.1.label.ord_le) (fun _ ↦ subset_rfl) hXY i
+  have hΩ {x : Site C.size} (hx : x ∈ C.bondCells hi b) (hxc : x ∈ cutSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].Ω i) : x ∈ (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).Ω i :=
+    hmono (mem_inter.2 ⟨(S.A.h𝒳.mem_chainOuterSeq_Ω_iff_mem_chainCutSeq_Ω S.A.hL S.A.𝔫.toBoundaryParams.M₁_le S.A.𝔫.eMc_add_two_le (hcO hx) i).2 hxc, (minimalΩ_of_le hin).ge (componentInterior_subset_minimalDomain S.A.hL S.A.𝔫.M₁_le S.A.𝔫.eMc_add_two_le hin (hcI hx))⟩)
+  have hmeet : b ∈ C.bondsMeeting i hi ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites D.Y₂)).Ω i) :=
+    Scales.mem_bondsMeeting.2 ((Scales.mem_bondsMeeting.1 hbc).imp (hΩ (C.centre_mem_bondCells_left hi b)) (hΩ (C.centre_mem_bondCells_right hi b)))
+  exact .inr ⟨hW, hmeet, fun c₂ ↦ by rw [Label.AreSmallOld.complexAverages_cutPairConfig_of_subset_chainOuterRegion hi hcO, Scales.complexAverages_of_le _ hi]⟩
 
 /-- **The averages of the glued configuration near the segment** (Core, `def:glued-pair`, `eq:third-constraint`), on the bonds of the layers of the label in the components in `Y₂`, for small couplings: either they are the data of the inner problem, or the blocks of the bond lie in `Y₂` outside `𝒲₂` and they are those of the second configuration. -/
 theorem forSmall_eventually_gluedAverages_cases (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C _} S ↦ S.SecondLink → ∀ (F : Data G C.toScales) (U₂ : Config N C.size), S.A.h𝒳.IsInnerConfig S.A.𝔫 S.A.hL F U₂ →
@@ -136,36 +181,12 @@ theorem forSmall_eventually_gluedAverages_cases (B : OperationBase G) : ForSmall
       (∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), C.complexAverages (S.ℓ.cutPairConfig S.ops S.ξ.treated (S.config₂ z) U₂) i b.1 b.2 = (S.ℓ.chainInnerData S.ops S.ξ.treated F).toComplex i b.1 b.2) ∨
       (C.bondCells hi b ⊆ S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) ∧ b ∈ C.bondsMeeting i hi ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).Ω i) ∧
         ∀ z, C.complexAverages (S.ℓ.cutPairConfig S.ops S.ξ.treated (S.config₂ z) U₂) i b.1 b.2 = C.complexAverage i hi (S.config₂ z) b.1 b.2) := by
-  refine ((forSmall_eventually_secondAverages B).and (forSmall_constants B 0 one_pos)).mono ?_
-  intro K T f c' ϖ' a C n S ⟨Hav, hMc, _, _⟩ L F U₂ hU₂ y hy X hX hXY i hi b hb
-  obtain ⟨hbℓ, hbI⟩ : b ∈ S.ℓ.toDomainSeq.layerBonds i hi ∧ b ∈ C.bondsWithin i hi (S.ℓ.componentInterior X) := mem_inter.1 hb
-  obtain ⟨hI₁, hI₂⟩ : (C.cells i hi).centre b.2 ∈ S.ℓ.componentInterior X ∧ (C.cells i hi).centre (b.2 + unit _ b.1) ∈ S.ℓ.componentInterior X := Scales.mem_bondsWithin.1 hbI
-  have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds (S.ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hbℓ
-  have hcI : C.bondCells hi b ⊆ S.ℓ.componentInterior X := C.bondCells_subset hi ((isUnion_cells_componentInterior X 1).of_dvd (Scales.cells_side_dvd_cells hi S.ℓ.ord_le hin)) hI₁ hI₂
-  -- the two cases at a member of the family near the point
-  have hcases : ∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), (i ≤ S.old ∧ b ∈ C.bondsWithin i hi (S.ℓ.chainNbhd S.ops S.ξ.treated 3) ∧ b ∉ C.bondsMeeting i hi (S.ℓ.chainOldΩ S.ops S.ξ.treated (i + 1)) ∧ C.complexAverages (S.ℓ.cutPairConfig S.ops S.ξ.treated (S.config₂ z) U₂) i b.1 b.2 = (S.ℓ.chainInnerData S.ops S.ξ.treated F).toComplex i b.1 b.2) ∨
-      (C.bondCells hi b ⊆ S.ℓ.chainOuterRegion S.ops S.ξ.treated ∧ b ∈ C.bondsMeeting i hi (cutSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].Ω i) ∧ C.complexAverages (S.ℓ.cutPairConfig S.ops S.ξ.treated (S.config₂ z) U₂) i b.1 b.2 = C.complexAverages (S.config₂ z) i b.1 b.2) := by
-    filter_upwards [Hav L y hy] with z hz
-    exact S.A.h𝒳.complexAverages_cutPairConfig_cases (F := F) (c₂ := S.config₂ z) (U₂ := U₂) hX S.A.hL S.A.𝔫 (S.minimiserSetting hMc).cubeTest_M₁_pos S.A.𝔫.one_le_eMc hU₂.eq_one hU₂.averages_eq
-      (fun j hj hjh c hc hcY hcell ↦ Label.AreSmallOld.complexAverages_eq_one_of_secondLink (W₀ := (S.args z).cutReference) (U := (S.args z).config) (H₂ := (S.args z).form₂) (U₁ := S.A.h𝒳.firstConfig S.A.𝔫.toBoundaryParams S.A.hL S.ℓ.linkSupport S.Y₃ S.centre (S.args z)) hX hXY hz hj hjh hc hcY hcell) hi hbℓ hbI
-  by_cases hout : C.bondCells hi b ⊆ S.ℓ.chainOuterRegion S.ops S.ξ.treated ∧ b ∈ C.bondsMeeting i hi (cutSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].Ω i)
-  swap
-  · refine .inl ?_
-    filter_upwards [hcases] with z hz
-    obtain ⟨-, -, -, e⟩ | ⟨h₁, h₂, -⟩ := hz
-    · exact e
-    · exact absurd ⟨h₁, h₂⟩ hout
-  obtain ⟨hcO, hbc⟩ := hout
-  have hW : C.bondCells hi b ⊆ S.Y₂ ∩ (S.ℓ.chainOuterRegion S.ops S.ξ.treated ∩ S.ℓ.linkSupport) := fun x hx ↦
-    mem_inter.2 ⟨hXY (componentInterior_subset X (hcI hx)), mem_inter.2 ⟨hcO hx, S.A.h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 0) (by norm_num) (mem_sdiff.2 ⟨unionSites_subset_bodyDomain (componentInterior_subset X (hcI hx)), mem_compl.1 (hcO hx)⟩)⟩⟩
-  have hmono : (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL ((C.pi S.n S.ℓ.ord_le).unionSites X)).Ω i ⊆ (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).Ω i :=
-    DomainSeq.localisedSeq_Ω_mono (D := outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams]) (D' := outerSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams]) (eMc := S.A.𝔫.toBoundaryParams.eMc) (M₁ := S.A.𝔫.toBoundaryParams.M₁) (heMc := S.A.𝔫.toBoundaryParams.heMc) (hle := le_rfl) (hle' := le_rfl)
-      (hR := le_rfl) (hR' := le_rfl) (hn := S.ℓ.ord_le) (fun _ ↦ subset_rfl) hXY i
-  have hΩ {x : Site C.size} (hx : x ∈ C.bondCells hi b) (hxc : x ∈ cutSeq[S.A.h𝒳, S.A.hL, S.A.𝔫.toBoundaryParams].Ω i) : x ∈ (S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).Ω i :=
-    hmono (mem_inter.2 ⟨(S.A.h𝒳.mem_chainOuterSeq_Ω_iff_mem_chainCutSeq_Ω S.A.hL S.A.𝔫.toBoundaryParams.M₁_le S.A.𝔫.eMc_add_two_le (hcO hx) i).2 hxc, (minimalΩ_of_le hin).ge (componentInterior_subset_minimalDomain S.A.hL S.A.𝔫.M₁_le S.A.𝔫.eMc_add_two_le hin (hcI hx))⟩)
-  have hmeet : b ∈ C.bondsMeeting i hi ((S.A.h𝒳.outerSeqOn S.A.𝔫.toBoundaryParams S.A.hL S.Y₂).Ω i) :=
-    Scales.mem_bondsMeeting.2 ((Scales.mem_bondsMeeting.1 hbc).imp (hΩ (C.centre_mem_bondCells_left hi b)) (hΩ (C.centre_mem_bondCells_right hi b)))
-  exact .inr ⟨hW, hmeet, fun z ↦ by rw [Label.AreSmallOld.complexAverages_cutPairConfig_of_subset_chainOuterRegion hi hcO, Scales.complexAverages_of_le _ hi]⟩
+  obtain ⟨c₀, hc₀, H⟩ := exists_gluedAverages_cases B
+  refine (forSmall_constants B 0 hc₀).mono ?_
+  intro K T f c' ϖ' a C n S ⟨hMc, _, hεc₀⟩ L F U₂ hU₂ y hy X hX hXY i hi b hb
+  obtain h₁ | ⟨h₂, h₃, h₄⟩ := H S.toOperationSetting hMc hεc₀ S.hv.geometry (D := S.D) (S.h𝒟 S.D S.hD).1 (S.hcentre S.D S.hD).1 F U₂ hU₂ X hX hXY i hi b hb
+  · exact .inl ((L.near y hy).mono fun z hz ↦ h₁ hz.1.secondConfig)
+  · exact .inr ⟨h₂, h₃, fun z ↦ h₄ (S.config₂ z)⟩
 
 /-- **The averages of the glued configuration are holomorphic along the family** (Core, `eq:third-constraint`, `prop:chain-membership`(iii)), on the bonds of the layers of the label in the components in `Y₂`, for small couplings: on a bond whose blocks lie outside `𝒲₂` they are those of the second configuration, and on the other bonds they are the data of the inner problem. -/
 theorem forSmall_analyticAt_gluedAverages (B : OperationBase G) : ForSmallOperations B fun {_ _ _ _ _ _ C _} S ↦ S.SecondLink → ∀ (F : Data G C.toScales) (U₂ : Config N C.size), S.A.h𝒳.IsInnerConfig S.A.𝔫 S.A.hL F U₂ →
