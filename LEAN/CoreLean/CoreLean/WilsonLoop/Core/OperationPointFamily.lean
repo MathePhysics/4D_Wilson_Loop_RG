@@ -13,6 +13,9 @@ public import CoreLean.WilsonLoop.Core.PairFamilySource
 Core, `prop:chain-membership`(iii), `prop:membership-operation`: the points over the family of an argument, with the links of each stage and the second frames of `OperationSetting.ArePoints`, have the clauses of a family of points up to the second link.
 
 * `OperationSetting.AreLinkedPoints`: the points over the family of an argument with the links of each stage.
+* `OperationSetting.ArePoints.rescale`: the points over the rescaled family.
+* `OperationFamily.exists_secondLink`: the second link with given gauges of the boxes and given transformation `k₂`.
+* `OperationSetting.IsArgumentFamily.family`: the operation with the family of an argument.
 * `forSmall_pointFamily`: **the points of the stages are a family of points for small couplings**.
 -/
 
@@ -112,6 +115,66 @@ theorem OperationSetting.Ad_form₁_eq_of_near_boundary {B : OperationBase G} {K
     rw [h₁]
     simp [Ad]
 
+/-- The points over the rescaled family, with the rescaled links. -/
+theorem OperationSetting.ArePoints.rescale {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} {S : OperationSetting G K T f c ϖ a C n} {𝒟 : Set S.t.1.label.ChainDomains} {Yp : Finset (C.pi n S.t.1.label.ord_le).Idx}
+    {fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G} {Pz : ℂ → PairData S.Φ.D₀.toSeqDom N} {Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom} {Λ : S.t.1.label.ChainDomains → S.StageLinks} {v : ℂ → S.A.TermPiecePoint} (H : S.ArePoints 𝒟 Yp fc Pz Fz Λ v) (r : ℝ) :
+    S.ArePoints 𝒟 Yp fc (fun z ↦ Pz ((r : ℂ) * z)) (fun z ↦ Fz ((r : ℂ) * z)) (fun D ↦ (Λ D).rescale r) (fun z ↦ v ((r : ℂ) * z)) where
+  pair_eq z := H.pair_eq ((r : ℂ) * z)
+  fields_eq z := H.fields_eq ((r : ℂ) * z)
+  inner_eq z := H.inner_eq ((r : ℂ) * z)
+  first_eq z := H.first_eq ((r : ℂ) * z)
+  second z := H.second ((r : ℂ) * z)
+  good z := H.good ((r : ℂ) * z)
+
+/-- **The second link with given gauges** (Core, `lem:second-pair-frame`): the values of the maps of the second link, with the gauges `h₀`, `v₀` and the form `A₀` of the boxes and the transformation `k₂`, form a second link of the operation. -/
+theorem OperationFamily.exists_secondLink {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} (S : OperationFamily G K T f c ϖ a C n) {h₀ : Finset (C.pi n S.t.1.label.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
+    {v₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A₀ : Form1 N C.size} {k₂ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (H : ∃ (Zr : MinimiserCentre G C.toScales)
+      (θ χ₂ : Site C.size → ℝ) (Bf : ℂ → FlowBase N C.toScales) (𝔄 y₃ 𝒜 y₂ : ℂ → Form1 N C.size) (J : ℂ → LinkArgument N C.toScales)
+      (E : ℂ → LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales) (u₀ k₃ h υ g₂ : ℂ → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
+    let 𝔖 := S.A.h𝒳.secondSetting S.A.𝔫.toBoundaryParams S.A.hL ((C.pi n S.t.1.label.ord_le).unionSites S.D.Y₂)
+    let Q := fun z ↦ S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ Zr (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f) S.t.1.label.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς (Bf z) (𝔄 z)
+      ((S.v z).outerPieceArguments S.D (pieceParameterLine S.s z)) h₀ v₀ A₀ θ (u₀ z) (y₃ z) (k₃ z) χ₂ (J z) (h z) (𝒜 z) (E z) (υ z) (y₂ z) (g₂ z) (k₂ z)
+    let I := fun z ↦ S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f) S.t₀ S.τ₀ S.ς (Bf z) (𝔄 z) ((S.v z).outerPieceArguments S.D (pieceParameterLine S.s z)) (y₃ z) (k₃ z) (J z)
+    (0 ≤ Zr.bound ∧ Zr.bound * Zr.radius ≤ flowGaugeRadius B.hr B.hG B.L) ∧ (∀ z, k₂ z = fun x ↦ h z (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * υ z (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * (g₂ z x)⁻¹) ∧
+    (∀ y ∈ Set.Icc (-1 : ℝ) 1, (∀ᶠ z in 𝓝 ((y : ℂ) * Complex.I), Q z ∧ I z ∧ (S.v z).F.pairConfig = expMul (C.spacing 0 : ℂ) (𝔄 z) (J z).config ∧ (J z).form = Form1.cast S.Φ.D₀.size_eq_N0.symm (Form1.restrictOn (· ∈ RetainedSmallField.fineSet S.Φ.D₀.toSeqDom S.p.X) (S.Fz z).base)) ∧ 𝔖.IsHolomorphicAt (fun z ↦ (⟨(J z).toFlowBase, 𝒜 z, E z⟩ : FlowArgument N C.toScales)) (y * Complex.I) ∧
+      (∀ b ∈ bondsIn 𝔖.X, AnalyticAt ℂ (fun z ↦ y₂ z b.1 b.2) (y * Complex.I) ∧ AnalyticAt ℂ (fun z ↦ 𝔄 z b.1 b.2) (y * Complex.I)) ∧ (∀ x ∈ 𝔖.Y, AnalyticAt ℂ (fun z ↦ (k₂ z x : Matrix (Fin N) (Fin N) ℂ)) (y * Complex.I))) ∧
+    (∀ y ∈ Set.Icc (-1 : ℝ) 1, S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd S.D.Y₃ S.D.Y₂ (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f) S.Φ.ρ.ρ₀ K.cb (𝔄 (y * Complex.I)) ((S.v (y * Complex.I)).outerPieceArguments S.D (pieceParameterLine S.s (y * Complex.I))) (J (y * Complex.I)) χ₂ (𝒜 (y * Complex.I)) ∧
+      S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν S.D.Y₂ (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f).base K.m.C₄₀ S.t₀ S.τ₀ S.ς v₀ A₀ (Bf (y * Complex.I)) (𝒜 (y * Complex.I)) (E (y * Complex.I)) (y₂ (y * Complex.I)) (h (y * Complex.I)) ∧
+      ∀ x ∈ siteNbhd S.D.Y₁ (9 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)), x ∈ siteNbhd S.D.Y₁ᶜ (9 * (C.L ^ S.A.𝔫.toBoundaryParams.eMc * C.L ^ n)) → ∀ μ, Ad (k₂ (y * Complex.I) x)⁻¹ (((S.v (y * Complex.I)).outerPieceArguments S.D (pieceParameterLine S.s (y * Complex.I))).form₁ μ x) = Ad (((S.v (y * Complex.I)).pieceFrames S.D (pieceParameterLine S.s (y * Complex.I))).second.gauge x)⁻¹ (((S.v (y * Complex.I)).outerPieceArguments S.D (pieceParameterLine S.s (y * Complex.I))).form₁ μ x)) ∧
+    (∀ᶠ x : ℝ in 𝓝 0, Q x ∧ (∀ b ∈ bondsIn 𝔖.X, (J x).config b.1 b.2 ∈ G.carrier ∧ y₂ x b.1 b.2 ∈ G.lie ∧ 𝔄 x b.1 b.2 ∈ G.lie) ∧ ∀ y ∈ 𝔖.Y, k₂ x y ∈ G.carrier) ∧
+    -- the same maps at the real centre: the pair of the gauge field with its own current, and vanishing forms (Core, `lem:third-exists`)
+    ∃ (Bc : FlowBase N C.toScales) (yc₃ 𝒜c yc₂ : Form1 N C.size) (Jc : LinkArgument N C.toScales) (Ec : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales) (uc₀ kc₃ hc υc gc₂ kc₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
+      S.A.h𝒳.IsSecondOutput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ Zr (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f) S.t.1.label.linkSupport K.m.Cfl K.m.Cl S.e₃ K.m.C₂₈ K.m.ϑcol K.m.ϑf K.m.ϑ K.m.cg K.m.Cβ S.t₀ S.τ₀ S.ς Bc 0
+        (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f).arguments h₀ v₀ A₀ θ uc₀ yc₃ kc₃ χ₂ Jc hc 𝒜c Ec υc yc₂ gc₂ kc₂ ∧
+      S.A.h𝒳.IsSecondInput S.A.hL S.A.𝔫 K.ν S.D.Y₃ S.D.Y₂ (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f) S.t₀ S.τ₀ S.ς Bc 0 (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f).arguments yc₃ kc₃ Jc ∧
+      (kc₂ = fun x ↦ hc (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * υc (SmallFieldBlocks.bc 𝔖.D'.toDomSeq x) * (gc₂ x)⁻¹) ∧ (∀ b ∈ bondsIn 𝔖.X, Jc.config b.1 b.2 ∈ G.carrier ∧ yc₂ b.1 b.2 ∈ G.lie) ∧ (∀ y ∈ 𝔖.Y, kc₂ y ∈ G.carrier) ∧
+      S.A.h𝒳.HasProfile S.A.hL S.A.𝔫 K.ν.βd S.D.Y₃ S.D.Y₂ (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f) S.Φ.ρ.ρ₀ K.cb 0 (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f).arguments Jc χ₂ 𝒜c ∧
+      S.A.h𝒳.HasSecondFrame S.A.hL S.A.𝔫 K.ν S.D.Y₂ (S.A.centre.chainOf S.ξ.treated (S.v Complex.I).f).base K.m.C₄₀ S.t₀ S.τ₀ S.ς v₀ A₀ Bc 𝒜c Ec yc₂ hc) :
+    ∃ L : S.SecondLink, L.h₀ = h₀ ∧ L.v₀ = v₀ ∧ L.A₀ = A₀ ∧ L.k₂ = k₂ := by
+  obtain ⟨Zr, θ, χ₂, Bf, 𝔄, y₃, 𝒜, y₂, J, E, u₀, k₃, h, υ, g₂, HZ, Hk, H, Hp, Hr, Bc, yc₃, 𝒜c, yc₂, Jc, Ec, uc₀, kc₃, hc, υc, gc₂, kc₂, Hc, Hi, Hk', Hc₁, Hc₂, Hpc, Hfc⟩ := H
+  exact ⟨{ Zr := Zr, h₀ := h₀, v₀ := v₀, u₀ := u₀, A₀ := A₀, θ := θ, χ₂ := χ₂, Bf := Bf, 𝔄 := 𝔄, y₃ := y₃, 𝒜 := 𝒜, y₂ := y₂, J := J, E := E, k₃ := k₃, h := h, υ := υ, g₂ := g₂, k₂ := k₂, centre_le := HZ, profile := fun y hy ↦ (Hp y hy).1, frame := fun y hy ↦ (Hp y hy).2.1, frame_gauge := fun y hy ↦ (Hp y hy).2.2,
+           gauge_eq := Hk, gauge_centre := Hk', near := fun y hy ↦ (H y hy).1, input_centre := Hi, analytic := fun y hy ↦ ⟨(H y hy).2.1, (H y hy).2.2.1, (H y hy).2.2.2⟩, real := Hr.mono fun _ hx ↦ hx.2, Bc := Bc, yc₃ := yc₃, 𝒜c := 𝒜c, yc₂ := yc₂, Jc := Jc, Ec := Ec, uc₀ := uc₀, kc₃ := kc₃, hc := hc, υc := υc, gc₂ := gc₂, kc₂ := kc₂,
+           output_centre := Hc, real_centre := ⟨Hc₁, Hc₂⟩, profile_centre := Hpc, frame_centre := Hfc }, rfl, rfl, rfl, rfl⟩
+
+/-- **The operation with the family of an argument**: the points over the family, for one stage and for parameters of its pieces (Core, `prop:membership-operation`). -/
+abbrev OperationSetting.IsArgumentFamily.family {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} {S : OperationSetting G K T f c ϖ a C n} {Cb : ℝ} {𝒟 : Set S.t.1.label.ChainDomains} {Yp : Finset (C.pi n S.t.1.label.ord_le).Idx}
+    {fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G} {p : PairData S.Φ.D₀.toSeqDom N} {Pz : ℂ → PairData S.Φ.D₀.toSeqDom N} {Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom} (hP : S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz) {v : ℂ → S.A.TermPiecePoint} (hvf : ∀ z, (v z).f = fc)
+    {t t₁ τ₀ e₃ ς : ℝ} (ht : 0 ≤ t ∧ t ≤ t₁) (he₃ : 0 ≤ e₃ ∧ e₃ ≤ K.Cς * S.Φ.ρ.ρ₀ n) (hς : ς ≤ K.Cς * S.Φ.ρ.ρ₀ n) (hv : S.Φ.IsPointFamily S.A 𝒟 (Real.exp K.κ₁) K.ν K.m (flowGaugeRadius B.hr B.hG B.L) K.cb (fun j ↦ K.Cς * a.ε j) t t₁ τ₀ e₃ ς p Pz Fz v)
+    {D : S.t.1.label.ChainDomains} (hD : D ∈ 𝒟) {σ : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ} (hσ : σ ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁)) : OperationFamily G K T f c ϖ a C n :=
+  OperationFamily.mk (toOperationSetting := S) 𝒟 Yp hP.stage p Pz Fz v t t₁ τ₀ e₃ ς ht.1 ht.2 he₃ hς hv hP.order hP.domains hP.set
+    (fun z b hb ↦ by
+      have h : (Pz z).Ub b.1 (b.2.cast S.Φ.D₀.size_eq_N0) = (S.A.centre.chainOf S.ξ.treated fc).base.toConfig b.1 b.2 := hP.off z b hb
+      rw [(hv.pair z).1, Config.cast_apply_cast] at h
+      rw [h, hvf])
+    (by rw [hvf]; exact hP.gauge)
+    (by
+      rw [hvf]
+      refine fun D hD ↦ ⟨hP.centre D hD, fun X hX hXY ↦ ?_⟩
+      obtain ⟨x, V, w, h, -⟩ : ∃ x V w, S.IsComponentPoint hX x V w (fc X) ∧ EqOnBondsIn ((C.pi n S.t.1.label.ord_le).unionSites X) (S.A.centre.chainOf S.ξ.treated fc).base.toConfig (S.Φ.operationBackground S.A.hL S.t S.ξ x V).toConfig := hP.component D hD X hX hXY
+      exact ⟨x, V, w, h⟩)
+    D hD σ hσ
+
 /-- **The points over the family of an argument with the links of each stage** (Core, `prop:membership-operation`, `def:chain-base`, `def:chain-entries`): the family of the argument, valid links `Λ` at every stage in `𝒟`, the points `v` with these links and with good second frames wherever there are any, and the clauses of a family of points up to the second link. The number `t₁` bounds the data of the label and the field of the second link. -/
 structure OperationSetting.AreLinkedPoints {B : OperationBase G} {K : OperationConstants G B} {T : ThresholdData} {f c ϖ : ℝ} {a : StepNumbers} {C : CubeSystem} {n : ℕ} (S : OperationSetting G K T f c ϖ a C n) (Cb : ℝ) (ν : LinkNumbers (N := N)) (b₀ t t₁ tΛ τ₀ ς : ℝ) (𝒟 : Set S.t.1.label.ChainDomains) (Yp : Finset (C.pi n S.t.1.label.ord_le).Idx)
     (fc : Finset (C.pi n S.t.1.label.ord_le).Idx → ComponentFields C n (S.op n).toOperationParams G) (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom) (Λ : S.t.1.label.ChainDomains → S.StageLinks) (v : ℂ → S.A.TermPiecePoint) : Prop where
@@ -124,6 +187,12 @@ structure OperationSetting.AreLinkedPoints {B : OperationBase G} {K : OperationC
   valid : ∀ D ∈ 𝒟, (Λ D).IsValid fc D ν b₀ (Cb * S.Φ.ρ.ρ₁ n) t tΛ τ₀ ς Yp Pz Fz
   points : S.ArePoints 𝒟 Yp fc Pz Fz Λ v
   family : S.Φ.IsPointFamily S.A 𝒟 (Real.exp K.κ₁) K.ν K.m (flowGaugeRadius B.hr B.hG B.L) K.cb (fun j ↦ K.Cς * a.ε j) t t₁ τ₀ (6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) ς p Pz Fz v
+  /-- The points over the rescaled families `z ↦ P(rz)` are families of points too, so that every member of the segment is the last member of a family (Core, `prop:membership-operation`). -/
+  family_rescale : ∀ r ∈ Set.Icc (-1 : ℝ) 1, S.Φ.IsPointFamily S.A 𝒟 (Real.exp K.κ₁) K.ν K.m (flowGaugeRadius B.hr B.hG B.L) K.cb (fun j ↦ K.Cς * a.ε j) t t₁ τ₀ (6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) ς (Pz ((r : ℂ) * Complex.I)) (fun z ↦ Pz ((r : ℂ) * z)) (fun z ↦ Fz ((r : ℂ) * z)) (fun z ↦ v ((r : ℂ) * z))
+  /-- Every member of the segment has a second link, at all parameters of the pieces, with the gauges of the boxes and the transformation `k₂` of the link maps (Core, `lem:second-pair-frame`, `lem:boundary-field-second`). -/
+  link_rescale : ∀ (r : ℝ) (hr : r ∈ Set.Icc (-1 : ℝ) 1) (D : S.t.1.label.ChainDomains) (hD : D ∈ 𝒟) (σ : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (hσ : σ ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁)),
+    ∃ L : ((argument.rescale hr).family (fun z ↦ points.fields_eq ((r : ℂ) * z)) reference_le error_le source_le (family_rescale r hr) hD hσ).SecondLink,
+      L.h₀ = (Λ D).m.h₀ ∧ L.v₀ = (Λ D).m.v ∧ L.A₀ = (Λ D).m.A₀ ∧ ∀ z, L.k₂ z = ((Λ D).rescale r).secondGauge D z ((v ((r : ℂ) * z)).outerPieceArguments D (pieceParameterLine σ z))
 
 /-- **The points of the stages are a family of points** (Core, `prop:chain-membership`(iii), `prop:membership-operation`): for small couplings there are links `Λ` of all stages and points `v` over the family of an argument, with these links and with good second frames wherever there are any, which are a family of points up to the second link. The number `t₁` of the data of the label and of the field of the second link is `ϑ`. The factor `b₀` of the constraint fields is chosen after `ϑ`, the constant `C_b` before the block size, and the bound of `a_⋆` after all constants. -/
 theorem forSmall_pointFamily [ConnectedSpace G.carrier] (B : OperationBase G) (hβ : B.βd = 1 / 2) {A₀ : ArgumentNumbers} (hA₀ : A₀.Supplies B.hG B.L) {ϑ : OperationConstants G B → ℝ} (hϑ : ∀ K, 0 < ϑ K) (Cρ : ℝ) :
@@ -247,54 +316,75 @@ theorem forSmall_pointFamily [ConnectedSpace G.carrier] (B : OperationBase G) (h
       exact ⟨⟨⟨Z, Z, 0, 0, fun _ ↦ 0, fun _ _ ↦ 1, fun _ ↦ 0, fun _ ↦ 0, fun _ _ ↦ 1, fun _ ↦ 0, fun _ _ ↦ 1, fun _ ↦ 0, fun _ ↦ 0, fun _ _ ↦ 1, fun _ ↦ 1, fun _ ↦ 1, 0, 0⟩, fun _ _ _ ↦ 1, fun _ ↦ 0, fun _ ↦ 0, fun _ _ ↦ 1, fun _ _ ↦ 1, fun z _ ↦ S.firstFrame Yp (Pz z) (Fz z)⟩, fun h ↦ absurd h hD⟩
   choose Λ hΛ using hΛ
   obtain ⟨v, hv⟩ : ∃ v : ℂ → S.A.TermPiecePoint, S.ArePoints 𝒟 Yp fc Pz Fz Λ v := S.exists_arePoints 𝒟 Yp fc Pz Fz Λ
-  refine ⟨Λ, v, t, tΛ, τ₀, hArg, ⟨ht.1, ht.2.trans (hϑ'₁ K)⟩, htΛ, ⟨hτ₀.1, hτ₀.2.trans (hϑ'₁ K)⟩, herr, hςς, hΛ, hv, ?_⟩
-  have hY (D : S.t.1.label.ChainDomains) (hD : D ∈ 𝒟) := (S.isPieceGeometry hR).outerStageDomains (D := D) (hArg.stage D hD).1
-  have hpair (z : ℂ) : (v z).F.pairConfig = (Pz z).Ub.cast S.Φ.D₀.size_eq_N0.symm := by
-    rw [hv.pair_eq z, (S.pair_firstFrame Yp (Pz z) (Fz z)).1]
-    rw [Config.cast_cast, Config.cast_rfl]
-  -- the clause `component`
-  have hcomp : ∀ D ∈ 𝒟, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X (hX : X ∈ S.ξ.treated), (C.pi n S.t.1.label.ord_le).unionSites X ⊆ (C.pi n S.t.1.label.ord_le).unionSites D.Y₂ →
-      S.A.IsComponentBounded hX K.nb.Kd K.nb.ε (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) (fun j ↦ K.Cς * a.ε j) (v (y * Complex.I)).F.pairConfig ((v (y * Complex.I)).f X) := fun D hD y hy X hX hXY ↦ by
-    rw [hv.fields_eq, hpair]
-    exact I₂ n S haS 𝒟 Yp fc p Pz Fz hArg (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) (mul_le_mul_of_nonneg_right (hCc _ _) hρ₀.le) D hD y hy X hX (CubeGrid.unionSites_subset_unionSites.1 hXY)
-  exact {
-    at_I := hArg.at_I
-    fixed := hArg.fixed
-    analytic := hArg.analytic
-    real := hArg.real
-    mem := hArg.mem
-    pair := fun z ↦ by
-      have h := S.pair_firstFrame Yp (Pz z) (Fz z)
-      rw [hv.pair_eq z]
-      exact ⟨h.1, fun D hD b hb ↦ h.2 b (by rw [← (hArg.stage D hD).2]; exact hb)⟩
-    fields := fun z ↦ ⟨(hv.fields_eq z).trans (hv.fields_eq Complex.I).symm, (hv.inner_eq z).trans (hv.inner_eq Complex.I).symm⟩
-    geometry := S.isPieceGeometry hR
-    pos := by
-      rw [S.hκ]
-      exact one_pos.trans_le K.hκ₁
-    families := hArg.pairFunction
-    label := fun D hD s hs y hy X hX i hi b hb ↦ by
-      obtain ⟨hX₁, hX₂⟩ := mem_componentsIn.1 hX
-      have hX₃ : (C.pi n S.t.1.label.ord_le).unionSites X ⊆ (C.pi n S.t.1.label.ord_le).unionSites D.Y₂ := hX₂.trans ((hY D hD).1 ▸ (hY D hD).2.1)
-      have h := (I₃ n S X hX₁ (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) hςς (v (y * Complex.I)).F.pairConfig ((v (y * Complex.I)).f X) (hcomp D hD y hy X hX₁ hX₃) i hi).mono (singleton_subset_iff.2 hb) le_rfl
-      have hlab : ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).labelData X = (S.A.h𝒳 X hX₁).pairLabelData S.A.hL S.A.𝔫 (S.A.centre.label X) ((S.A.h𝒳 X hX₁).lastStageData S.A.hL S.A.𝔫 (C.complexAverages (v (y * Complex.I)).F.pairConfig n)
-          (S.t.1.label.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (v (y * Complex.I)).F.pairConfig n)) ((v (y * Complex.I)).f X).box ((v (y * Complex.I)).f X).old.toComplex) (((v (y * Complex.I)).f X).starForms S.t.1.label X) 0 := dite_eq_left hX₁
-      rw [hlab]
-      exact h
-    component := fun D hD y hy X hX hX' ↦ by
-      rw [S.hnb]
-      exact hcomp D hD y hy X hX' (mem_componentsIn.1 hX).2
-    second_form := fun D hD s hs y hy b hb ↦ by
-      have hσ : pieceParameterLine s (y * Complex.I) ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁) := pieceParameterLine_mem_ball hs hy
-      have hpt := ((hΛ D hD).family.point y hy).self_of_nhds (v (y * Complex.I)) (hv.pair_eq _) (hv.fields_eq _) (hv.first_eq _ D hD) (pieceParameterLine s (y * Complex.I)) hσ
-      exact I₅ n S fc D (Λ D).m (Cb * S.Φ.ρ.ρ₁ n) t tΛ τ₀ _ _ _ (v (y * Complex.I)) (pieceParameterLine s (y * Complex.I)) (hArg.stage D hD).1 (mul_nonneg hCb₀.le hρ₁.le) ht.1 htΛ (hΛ D hD).maps hpt b hb
-    second := fun D hD s hs ↦ by
-      obtain ⟨gc₀, gc₂, hgc, hgc', hself₁, hself₂⟩ := (hΛ D hD).self
-      obtain ⟨Zr, h₀, v₀, A₀', θ, χ₂, Bf, 𝔄, y₃, 𝒜, y₂, J, E, u₀, k₃, h, υ, gJ, k₂, -, H⟩ := I₄ n S hMς 𝒟 Yp fc p Pz Fz hArg D hD t tΛ τ₀ (ht.2.trans (hϑ'₂ K)) htΛ (hτ₀.2.trans (hϑ'₂ K)) (Λ D).m (hΛ D hD).radius.2 (hΛ D hD).maps (hΛ D hD).first (hΛ D hD).second gc₀ gc₂ hgc hgc' hself₁ hself₂
+  have key (p : PairData S.Φ.D₀.toSeqDom N) (Pz : ℂ → PairData S.Φ.D₀.toSeqDom N) (Fz : ℂ → BaseForms N S.Φ.D₀.toSeqDom) (hArg : S.IsArgumentFamily Cb 𝒟 Yp fc p Pz Fz) (Λ : S.t.1.label.ChainDomains → S.StageLinks) (v : ℂ → S.A.TermPiecePoint)
+      (hΛ : ∀ D ∈ 𝒟, (Λ D).IsValid fc D (ν K.sizeFree) (b₀ K) (Cb * S.Φ.ρ.ρ₁ n) t tΛ τ₀ (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) Yp Pz Fz) (hv : S.ArePoints 𝒟 Yp fc Pz Fz Λ v) :
+      ∃ hpf : S.Φ.IsPointFamily S.A 𝒟 (Real.exp K.κ₁) K.ν K.m (flowGaugeRadius B.hr B.hG B.L) K.cb (fun j ↦ K.Cς * a.ε j) t (ϑ K) τ₀ (6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) p Pz Fz v,
+        ∀ (D : S.t.1.label.ChainDomains) (hD : D ∈ 𝒟) (σ : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (hσ : σ ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁)),
+          ∃ L : (hArg.family hv.fields_eq ⟨ht.1, ht.2.trans (hϑ'₁ K)⟩ herr hςς hpf hD hσ).SecondLink,
+            L.h₀ = (Λ D).m.h₀ ∧ L.v₀ = (Λ D).m.v ∧ L.A₀ = (Λ D).m.A₀ ∧ ∀ z, L.k₂ z = (Λ D).secondGauge D z ((v z).outerPieceArguments D (pieceParameterLine σ z)) := by
+    have hY (D : S.t.1.label.ChainDomains) (hD : D ∈ 𝒟) := (S.isPieceGeometry hR).outerStageDomains (D := D) (hArg.stage D hD).1
+    have hpair (z : ℂ) : (v z).F.pairConfig = (Pz z).Ub.cast S.Φ.D₀.size_eq_N0.symm := by
+      rw [hv.pair_eq z, (S.pair_firstFrame Yp (Pz z) (Fz z)).1]
+      rw [Config.cast_cast, Config.cast_rfl]
+    -- the clause `component`
+    have hcomp : ∀ D ∈ 𝒟, ∀ y ∈ Set.Icc (-1 : ℝ) 1, ∀ X (hX : X ∈ S.ξ.treated), (C.pi n S.t.1.label.ord_le).unionSites X ⊆ (C.pi n S.t.1.label.ord_le).unionSites D.Y₂ →
+        S.A.IsComponentBounded hX K.nb.Kd K.nb.ε (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) (fun j ↦ K.Cς * a.ε j) (v (y * Complex.I)).F.pairConfig ((v (y * Complex.I)).f X) := fun D hD y hy X hX hXY ↦ by
+      rw [hv.fields_eq, hpair]
+      exact I₂ n S haS 𝒟 Yp fc p Pz Fz hArg (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) (mul_le_mul_of_nonneg_right (hCc _ _) hρ₀.le) D hD y hy X hX (CubeGrid.unionSites_subset_unionSites.1 hXY)
+    -- the second link at one stage, with the names of its gauges
+    have hsec := fun (D : S.t.1.label.ChainDomains) (hD : D ∈ 𝒟) (s : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (hs : s ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁)) ↦
+      I₄ n S hMς 𝒟 Yp fc p Pz Fz hArg D hD t tΛ τ₀ (ht.2.trans (hϑ'₂ K)) htΛ (hτ₀.2.trans (hϑ'₂ K)) (Λ D).m (hΛ D hD).radius.2 (hΛ D hD).maps (hΛ D hD).first (hΛ D hD).second
+        (hΛ D hD).self.choose (hΛ D hD).self.choose_spec.choose (hΛ D hD).self.choose_spec.choose_spec.1 (hΛ D hD).self.choose_spec.choose_spec.2.1 (hΛ D hD).self.choose_spec.choose_spec.2.2.1 (hΛ D hD).self.choose_spec.choose_spec.2.2.2
         (Λ D).W (Λ D).form (Λ D).𝔄 (Λ D).g₀ (Λ D).g₂ (Λ D).F₃ (hΛ D hD).family v hv.fields_eq hv.pair_eq (fun z ↦ hv.first_eq z D hD) s hs
         (fun y hy x hx hx' μ ↦ S.Ad_form₁_eq_of_near_boundary hW hR (hArg.stage D hD).1 (v := (Λ D).m.v) (k := (Λ D).secondGauge D (y * Complex.I) ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I)))) (hv.second (y * Complex.I) D hD (pieceParameterLine s (y * Complex.I))).gauge_eq hx hx' μ)
-      rw [hv.fields_eq Complex.I]
-      exact ⟨Zr, h₀, v₀, A₀', θ, χ₂, Bf, 𝔄, y₃, 𝒜, y₂, J, E, u₀, k₃, h, υ, gJ, k₂, H⟩ }
+    have hpf : S.Φ.IsPointFamily S.A 𝒟 (Real.exp K.κ₁) K.ν K.m (flowGaugeRadius B.hr B.hG B.L) K.cb (fun j ↦ K.Cς * a.ε j) t (ϑ K) τ₀ (6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) p Pz Fz v := {
+      at_I := hArg.at_I
+      fixed := hArg.fixed
+      analytic := hArg.analytic
+      real := hArg.real
+      mem := hArg.mem
+      pair := fun z ↦ by
+        have h := S.pair_firstFrame Yp (Pz z) (Fz z)
+        rw [hv.pair_eq z]
+        exact ⟨h.1, fun D hD b hb ↦ h.2 b (by rw [← (hArg.stage D hD).2]; exact hb)⟩
+      fields := fun z ↦ ⟨(hv.fields_eq z).trans (hv.fields_eq Complex.I).symm, (hv.inner_eq z).trans (hv.inner_eq Complex.I).symm⟩
+      geometry := S.isPieceGeometry hR
+      pos := by
+        rw [S.hκ]
+        exact one_pos.trans_le K.hκ₁
+      families := hArg.pairFunction
+      label := fun D hD s hs y hy X hX i hi b hb ↦ by
+        obtain ⟨hX₁, hX₂⟩ := mem_componentsIn.1 hX
+        have hX₃ : (C.pi n S.t.1.label.ord_le).unionSites X ⊆ (C.pi n S.t.1.label.ord_le).unionSites D.Y₂ := hX₂.trans ((hY D hD).1 ▸ (hY D hD).2.1)
+        have h := (I₃ n S X hX₁ (Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) hςς (v (y * Complex.I)).F.pairConfig ((v (y * Complex.I)).f X) (hcomp D hD y hy X hX₁ hX₃) i hi).mono (singleton_subset_iff.2 hb) le_rfl
+        have hlab : ((v (y * Complex.I)).outerPieceArguments D (pieceParameterLine s (y * Complex.I))).labelData X = (S.A.h𝒳 X hX₁).pairLabelData S.A.hL S.A.𝔫 (S.A.centre.label X) ((S.A.h𝒳 X hX₁).lastStageData S.A.hL S.A.𝔫 (C.complexAverages (v (y * Complex.I)).F.pairConfig n)
+            (S.t.1.label.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (C.complexAverages (v (y * Complex.I)).F.pairConfig n)) ((v (y * Complex.I)).f X).box ((v (y * Complex.I)).f X).old.toComplex) (((v (y * Complex.I)).f X).starForms S.t.1.label X) 0 := dite_eq_left hX₁
+        rw [hlab]
+        exact h
+      component := fun D hD y hy X hX hX' ↦ by
+        rw [S.hnb]
+        exact hcomp D hD y hy X hX' (mem_componentsIn.1 hX).2
+      second_form := fun D hD s hs y hy b hb ↦ by
+        have hσ : pieceParameterLine s (y * Complex.I) ∈ ball (0 : Fin 3 → (C.pi n S.t.1.label.ord_le).Idx → ℂ) (Real.exp K.κ₁) := pieceParameterLine_mem_ball hs hy
+        have hpt := ((hΛ D hD).family.point y hy).self_of_nhds (v (y * Complex.I)) (hv.pair_eq _) (hv.fields_eq _) (hv.first_eq _ D hD) (pieceParameterLine s (y * Complex.I)) hσ
+        exact I₅ n S fc D (Λ D).m (Cb * S.Φ.ρ.ρ₁ n) t tΛ τ₀ _ _ _ (v (y * Complex.I)) (pieceParameterLine s (y * Complex.I)) (hArg.stage D hD).1 (mul_nonneg hCb₀.le hρ₁.le) ht.1 htΛ (hΛ D hD).maps hpt b hb
+      second := fun D hD s hs ↦ by
+        obtain ⟨Zr, h₀, v₀, A₀', θ, χ₂, Bf, 𝔄, y₃, 𝒜, y₂, J, E, u₀, k₃, h, υ, gJ, k₂, -, H⟩ := hsec D hD s hs
+        rw [hv.fields_eq Complex.I]
+        exact ⟨Zr, h₀, v₀, A₀', θ, χ₂, Bf, 𝔄, y₃, 𝒜, y₂, J, E, u₀, k₃, h, υ, gJ, k₂, H⟩ }
+    refine ⟨hpf, fun D hD σ hσ ↦ ?_⟩
+    obtain ⟨Zr, h₀, v₀, A₀', θ, χ₂, Bf, 𝔄, y₃, 𝒜, y₂, J, E, u₀, k₃, h, υ, gJ, k₂, ⟨n₁, n₂, n₃, n₄⟩, H⟩ := hsec D hD σ hσ
+    rw [← hv.fields_eq Complex.I] at H
+    have hk : ∀ z, k₂ z = (Λ D).secondGauge D z ((v z).outerPieceArguments D (pieceParameterLine σ z)) := n₄
+    obtain ⟨L, e₁, e₂, e₃, e₄⟩ : ∃ L : (hArg.family (v := v) hv.fields_eq (t := t) (t₁ := ϑ K) (τ₀ := τ₀) (e₃ := 6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) (ς := Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) ⟨ht.1, ht.2.trans (hϑ'₁ K)⟩ herr hςς hpf (D := D) hD (σ := σ) hσ).SecondLink, L.h₀ = h₀ ∧ L.v₀ = v₀ ∧ L.A₀ = A₀' ∧ L.k₂ = k₂ :=
+      OperationFamily.exists_secondLink (S := hArg.family (v := v) hv.fields_eq (t := t) (t₁ := ϑ K) (τ₀ := τ₀) (e₃ := 6400 * K.B₈ * (C.M : ℝ) ^ 7 * (Cb * S.Φ.ρ.ρ₁ n)) (ς := Cl K.sourceFree Cb * S.Φ.ρ.ρ₀ n) ⟨ht.1, ht.2.trans (hϑ'₁ K)⟩ herr hςς hpf (D := D) hD (σ := σ) hσ) (h₀ := h₀) (v₀ := v₀) (A₀ := A₀') (k₂ := k₂) (by
+        refine ⟨Zr, θ, χ₂, Bf, 𝔄, y₃, 𝒜, y₂, J, E, u₀, k₃, h, υ, gJ, ?_⟩
+        exact H)
+    refine ⟨L, e₁.trans n₁, e₂.trans n₂, e₃.trans n₃, fun z ↦ ?_⟩
+    rw [e₄]
+    exact hk z
+  have hkey := fun (r : ℝ) (hr : r ∈ Set.Icc (-1 : ℝ) 1) ↦ key (Pz ((r : ℂ) * Complex.I)) (fun z ↦ Pz ((r : ℂ) * z)) (fun z ↦ Fz ((r : ℂ) * z)) (hArg.rescale hr) (fun D ↦ (Λ D).rescale r) (fun z ↦ v ((r : ℂ) * z)) (fun D hD ↦ (hΛ D hD).rescale hr) (hv.rescale r)
+  exact ⟨Λ, v, t, tΛ, τ₀, hArg, ⟨ht.1, ht.2.trans (hϑ'₁ K)⟩, htΛ, ⟨hτ₀.1, hτ₀.2.trans (hϑ'₁ K)⟩, herr, hςς, hΛ, hv, (key p Pz Fz hArg Λ v hΛ hv).choose, fun r hr ↦ (hkey r hr).choose, fun r hr D hD σ hσ ↦ (hkey r hr).choose_spec D hD σ hσ⟩
 
 end CoreLean.WilsonLoop
 

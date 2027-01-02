@@ -56,6 +56,8 @@ structure IsArgumentChain (Cb : ℝ) (𝒟 : Set S.t.1.label.ChainDomains) (Yp :
     S.t.1.label.boxPairBackgroundAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (fieldAverage C.toScales S.A.𝔫.cubeTest.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base).toConfig b.1 b.2
   cutReference : ∀ X ∈ S.ξ.treated, X ⊆ Yp → ∀ b ∈ S.t.1.label.treatedBoxBonds (S.op n) X, S.A.centre.chain.cutReference.toComplex n b.1 b.2 =
     S.t.1.label.boxPairReferenceAt (S.op n) X S.A.𝔫 (S.A.R X) S.A.size (S.A.centre.box X) (fieldAverage C.toScales S.A.𝔫.cubeTest.hr n S.t.1.label.ord_le (S.A.centre.chainOf S.ξ.treated fc).base).toConfig n b.1 b.2
+  /-- The half boxes of all treated components are regular at the field of the chain: the functions `Π_X` of the term do not vanish at its fields (Core, `prop:membership-operation`, `def:box-fluctuation`(v)). -/
+  halfRegular : ∀ X ∈ S.ξ.treated, S.t.1.label.IsBoxHalfRegular (S.op n) X S.A.𝔫 (S.A.centre.chainOf S.ξ.treated fc).oldField
   /-- The domain of the term is not empty (Core, `def:density`). -/
   nonempty : S.A.D.Nonempty
 
