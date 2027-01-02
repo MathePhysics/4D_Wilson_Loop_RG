@@ -4,7 +4,7 @@
 
 Both questions fit in one companion paper, *The Energy–Momentum Tensor and the Trace Anomaly in Four-Dimensional Yang–Mills Theory*. The natural order is the polynomial paper P, the Dyson–Schwinger paper DS, the OPE paper, then this one. The first result below only needs P and the estimate for a single insertion recalled in Section 2. The flux argument uses the two-point OPE. DS supplies a contact prescription against which to check the Ward identity. The deconfinement and classification papers give possible applications.
 
-**Status.** The argument below gives conservation at distinct points. Using Theorem 8.7 of the revised OPE draft it also fixes the translation charge on the energy insertion and rules out a vanishing trace modulo constants. The Ward identity on all polynomial insertions and the match to the coupling derivative remain open.
+**Current draft.** [Manuscript](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex) · [Typeset paper](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.pdf). Sections 1–5 below derive the candidate tensor and test it on the energy. Sections 6–9 describe the passage to all polynomial slots, the global Wilson derivative and its comparison with the local source. The distinction between the physical scale and the input label of the shooting problem is made in Section 9.
 
 The links record the [five drafts before this revision at 274d7a97](https://github.com/MathePhysics/4D_Wilson_Loop_RG/tree/274d7a97a582944c3c9b0d826d8cf0cf53b91650/Continuum%20Limit%20Drafts). The four construction papers are in [Continuum Limit Manuscripts](https://github.com/MathePhysics/4D_Wilson_Loop_RG/tree/274d7a97a582944c3c9b0d826d8cf0cf53b91650/Continuum%20Limit%20Manuscripts).
 
@@ -156,7 +156,7 @@ $$
    = k e_*^2\,\partial_{y^\nu}\langle E^{\rm f}(y)E^{\rm f}(z)\rangle\;.
 $$
 
-The derivative is not identically zero. Thus $k=s_*\ne0$. This fixes the normalisation on the energy slot. The assertion for every other polynomial still requires the comparison in Section 3.
+The derivative is not identically zero. Thus $k=s_*\ne0$. This fixes the normalisation on the energy slot. Section 6 gives the comparison on every polynomial.
 
 ## 5. A traceless tensor would force a power law
 
@@ -170,20 +170,66 @@ $$
 
 The quadratic theorem gives $G(t)\sim c\,t^{-8}P^{-2}$ with $c>0$. Write $q=2\alpha/k$. If $q\leq 4+\eta$, integrating the differential inequality for $t^qG(t)$ gives $G(t)=O(t^{-4-\eta}(1+|\log t|))$. If $q>4+\eta$ it gives $G(t)=C t^{-q}+O(t^{-4-\eta})$. Neither is compatible with the inverse square of the logarithm. Thus $a\ne0$.
 
-In particular the tensor normalised on the energy slot has a **nonzero trace modulo constants**. This conclusion uses only separated measurements. Identifying this trace with the response to a change of coupling requires the additional argument described below.
+In particular the tensor normalised on the energy slot has a **nonzero trace modulo constants**. This conclusion uses only separated measurements. Sections 7 and 8 compare it with variations of the Wilson action.
 
-## 6. Matching the trace to the coupling
+## 6. Translation and rotation of every polynomial
 
-Fix the vacuum subtraction in the chosen infinite-volume state, writing $\widehat A=A-\langle A\rangle_{\rm vac}1$. In Euclidean conventions with action $g^{-2}\int E_0(x)\,d^4x$ and $\beta(g)=\mu\,dg/d\mu$, the comparison to be proved is
+Use $T=T^\circ/k$ after centring. In this section $\mathsf Q$ and $\mathsf J$ are the negative fluxes of this normalised tensor for translations and rotations about the insertion. Thus $\mathsf Q_\nu=\mathcal Q_\nu/k$ in Section 3's notation. The [weight-five argument](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L267) tests $H_{\lambda\mu\nu}=(\mathsf Q_\lambda-D_\lambda)S_{\mu\nu}$. It is conserved in $\mu$ and its moments against products of energies vanish by the periodic sum identity.
+
+There are at most four possible tensor structures through weight five. The trace is detected by one energy, the totally symmetric traceless projection by two. The remaining mixed-symmetry tensors are the projected derivative of $S$ and the divergence of the Weyl component of the curvature bilinear. Their divergences have independent short-distance limits after the appropriate powers of the logarithm are removed. Thus $H=0$. The free flux on the energy and the spin-two tensor also fixes the rotation of $T$.
+
+Pass one rotation surface through a second. At the crossing the only field to be transformed is $T$ itself. This gives the Lie bracket for $\mathsf J$. The difference between the geometric rotation generator $L$ and $\mathsf J$ commutes with $\mathsf J$ and is itself a representation. For every finite weight bound the [joint scaling argument](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L348) computes the trace of the square of $\mathsf J_\omega$ in a moving basis, giving the trace of $L_\omega^2$. The cross trace of $\mathsf J$ and $L-\mathsf J$ is zero by the bracket. Compactness now implies $L=\mathsf J$. Differentiating the centre of rotation gives
 
 $$
- -\frac{4a}{k}\widehat E
-     =\widehat T^\mu{}_\mu
-     =-\frac{2\beta(g)}{g^3}\widehat E_{\rm act}\;.
+ [\mathsf J_\omega,D_c]=\mathsf Q_{\omega c}=D_{\omega c}\;.
 $$
 
-The first equality holds for the energy-slot normalisation of Section 4. To use it for the physical energy–momentum tensor we still need the common charge normalisation of Section 3. The last uses the convention in [Suzuki, equations (2.15)–(2.16)](https://arxiv.org/pdf/1304.0533#page=5) with $F^2=4E_0$. It is a target for the present construction. Here $E_{\rm act}$ must be defined by variation of the renormalised action with respect to $g^{-2}$, holding the physical geometry fixed and accounting for the variation of the other insertions. Neither the calibration of $E$ on one box nor the asymptotic step for the inverse bare coupling defines that insertion.
+This proves the [Ward identity at each slot](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L403). For one tensor variable and mutually separated ordinary positions the distributional form includes the skew part of the test derivative acting on all spin indices. The proof factors the remaining test jets through the symmetric gradient. Simultaneous collisions of the ordinary positions are outside this prescription.
 
-If the local action derivative exists as a scalar through weight four, covariance reduces the finite comparison to $\widehat E_{\rm act}=m(g)\widehat E$. The remaining scalar identity is $2a/k=\beta(g)m(g)/g^3$. The factor $m(g)$ has to be determined independently of this equality. In particular a rescaling $E\mapsto c_E E$ changes both $a$ and $m$ by $c_E^{-1}$. A vanishing leading mixing coefficient in the spin-two sector cannot determine either number.
+## 7. Local variation of the Wilson action
 
-The proposed paper should establish the common translation normalisation, control the derivative with respect to the physical scale and the coupling along the renormalised trajectory, and handle the contact terms in the corresponding local identities. Only after this matching should one compare the thermal expectation with the energy density minus three times the pressure, fixing the Euclidean continuation and the zero-temperature subtraction in that comparison.
+The [action calculation](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L480) uses the six plaquette deficits summed at a site, averaged over signed permutations and divided by the fourth power of the spacing. Call this stencil $V_K$. A first variation of the Wilson action at fixed representatives gives its covariance, with a minus sign. The scalar part of the scaled step is $1+O(j^{-1-\delta})$ on the common grids, after the initial transient. The corresponding step in the metric directions is $j/(j+n)$ times a matrix differing from one by $O(j^{-1-\delta})$. The factor $g_0^{-2}$ in the traceless variation cancels the resulting $1/K$ at fixed terminal grid. This gives the two continuum insertions
+
+$$
+ \widehat{\mathcal E}=\frac{\widehat E}{\nu e_*}\;,\qquad
+ T^{\rm tf}=S/k\;,\qquad \nu=2c\log L\;.
+$$
+
+For a compact displacement $v$ supported off a scalar probe split the symmetric gradient into $C_v+\theta_v1_4$ with $\theta_v=\operatorname{div}v/4$. Denote the covariances with the two sums of the traceless and scalar stencils by $N_v,M_v$ as in [the measurement prescription](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L559). A test with $M_v\ne0$ exists because the scalar pair is not constant. The coefficient measured by one probe works on every polynomial list,
+
+$$
+ b_{\rm loc}=-N_v/M_v=-4a\nu e_*/k\ne0\;,\qquad
+ \widehat T^\lambda{}_\lambda=b_{\rm loc}\widehat{\mathcal E}\;.
+$$
+
+## 8. The global action derivative
+
+[Theorem 6.1](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L607) computes $b_{\rm loc}=2c$. Use the actual bare strength $B_K=g_0(K,\bar g)^{-2}$ of W on the reference torus. Let $G_K(r,z)$ be the connected pair of the two unmodified stencils $V_K$ at distance $r$ with strength $B_K+z$ on **all** plaquettes. The order is to differentiate at zero at finite cutoff, remove the cutoff at fixed physical separation, then shrink the separation.
+
+* [Contact subtraction](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L628). Differentiate the logarithm of the ratio of the pairs at two distances. The integrated third cumulant includes coincident plaquettes. In a ball at a slot, match at finite cutoff to the identity and the actual stencil $V_K$ through weight four, averaging over signed permutations. Centring removes the identity and division by the actual pair cancels the scalar coefficient between the two distances. The complementary power after summation is $1/4-2\eta>0$. A continuum projection alone would not justify multiplying a divergent coefficient by a vanishing error.
+* [Variation of the strength](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L684). The grid cutoffs, real tests and switch depth are frozen while varying the Wilson action. At index $j$ the continued strength is $\nu j+z+O(j^{1-\delta})$. The scalar reading, scaled by $h_j^4$, is $1+O(j^{-\delta})$. The real scalar correction is summable because the leading matrix vanishes on the scalar line. The small complex disc follows by applying the two-constants estimate to the step before multiplying.
+* [The short probe](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L731). Use $r=R h_p$ with $R\asymp(\log p)^{12}$. A local holomorphic coefficient approximates the full-box pair on a fixed disc and the short-box pair on a real interval of length comparable to $p$. Its derivative is obtained by polynomial approximation. There is no large zero-free disc assumption on the full physical partition function.
+* [The length derivative](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L788). Set $F_*(r)=r\partial_r\log G_*(r)$ and $D(r)=\lim_K\partial_z\log G_K(r,0)$. The dilation flux comparison gives $F_*(r)+b_{\rm loc}D(r)=F_0+O(r^\gamma)$. The short probe gives $D(r)=-2/(\nu p)+o(1/p)$ on the nodes. Transfer holomorphy and interpolation give $F_*(e^{-s})=F_0+b_{\rm loc}/(cs)+o(1/s)$ throughout. Integrating and comparing to $\log G_*(e^{-s})=8s-2\log s+O(1)$ yields $F_0=-8$ and $b_{\rm loc}=2c$.
+
+## 9. Which derivative is matched?
+
+[Comparing targets](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L820) uses the least roots of [W](../Continuum%20Limit%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex#L1141). With $A_G=3\dim G/\pi^4$ define $x_{*,\alpha}(s)$ by $(e^{-8s}G_{*,\alpha}(e^{-s})/A_G)^{-1/2}$ at target $\alpha$. The relative logarithmic scale $\ell$ is fixed independently of the stress tensor by the limiting difference of the two measurements divided by $2c$. The draft obtains
+
+$$
+ \lim_{K\to\infty}(B_K(\alpha')-B_K(\alpha))=2c\,\ell(\alpha',\alpha)\;,\qquad
+ \lim_{K\to\infty}\frac{B_{K+1}(\alpha)-B_K(\alpha)}{\log L}=2c\;.
+$$
+
+For the [continuous response](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L854) match the change of the same short probe under a uniform change of the bare strength to its change under a physical dilation by $\tau$. The inverse $z_{K,r}(\tau)$ converges to $2c\tau$ in $C^1$ on bounded intervals in the stated successive limits. This gives an extension of the strength versus physical scale on the graph of the selected targets. The [shifted pair argument](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L889) gives the locally holomorphic cutoff limit for the uniformly changed action at fixed native separation.
+
+[Section 6.6](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L914) uses the unaveraged inverse pair $X_{\rm R}(s)=g^{-2}=x(s)$ on the reference curve. The local matching factor agrees with the global inverse derivative in this scale coordinate. [Corollary 6.7](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L936) also gives the quotient of two actual bare roots by the difference of their measured coordinates, uniformly for distinct coordinates even as the separation tends to zero. In particular,
+
+$$
+ m(s)=\frac{2c}{X_{\rm R}'(s)}\longrightarrow1\;,\qquad
+ \widehat T^\lambda{}_\lambda=2c\widehat{\mathcal E}
+       =-\frac{2\beta(g)}{g^3}\widehat{\mathcal E}_{\rm act}\;.
+$$
+
+The factor uses $F^2=4E_0$ in [Suzuki's Euclidean convention](https://arxiv.org/pdf/1304.0533#page=5). The inverse response at a fixed finite separation on the reference box agrees up to an exponentially small error in $s$ in the ultraviolet. [Holding the old logarithmic averaging window fixed](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L965) instead gives response $4/3$ and inverse $3/4$. Retaking that average after a global perturbation would give the wrong normalisation for this comparison.
+
+In the original shooting label $t=\bar g^{-2}$ the derivative statement is [distributional](../Continuum%20Limit%20Drafts/ENERGY_MOMENTUM_TRACE_ANOMALY.tex#L879). Neither pointwise differentiability of every least root in $t$ nor convergence of such pointwise derivatives is established. W keeps the tube fixed in its continuity argument. Its [reference cube sizes](../Continuum%20Limit%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex#L627) can jump as $t$ varies. The derivative in the physical coordinate and the step in the cutoff do not require differentiating those choices.

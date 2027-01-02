@@ -1,0 +1,1023 @@
+% !TeX program = pdflatex
+\IfFileExists{preprint.cls}{\documentclass[11pt]{preprint}}{\documentclass[11pt]{article}}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,mathtools,mathrsfs}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{enumitem,etoolbox}
+\setlist[enumerate,1]{label=(\roman*)}
+\IfFileExists{mhsymb.sty}{\usepackage{mhsymb}\let\rho\orho\mathchardef\phi="11E}{}
+\IfFileExists{mhenvs.sty}{%
+    \usepackage{mhenvs}
+    \RenewDocumentEnvironment{proof}{O{Proof}}
+        {\trivlist\item[\hskip\labelsep{\itshape ##1.}]\ignorespaces}
+        {\phantom{a}\nobreak\qed\endtrivlist}
+}{%
+    \usepackage{amsthm}
+    \newtheorem{lemma}{Lemma}[section]
+    \newtheorem{theorem}[lemma]{Theorem}
+    \newtheorem{proposition}[lemma]{Proposition}
+    \newtheorem{corollary}[lemma]{Corollary}
+    \theoremstyle{definition}
+    \newtheorem{remark}[lemma]{Remark}
+    \renewcommand{\qedsymbol}{\textit{q.e.d.}}
+}
+\IfFileExists{mhequ.sty}{\usepackage{mhequ}}{%
+    \NewDocumentEnvironment{equ}{o}
+        {\IfNoValueTF{##1}{\begin{equation*}}{\begin{equation}\label{##1}}}
+        {\IfNoValueTF{##1}{\end{equation*}}{\end{equation}}}
+}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The Energy--Momentum Tensor and the Trace Anomaly in Four-Dimensional Yang--Mills Theory}}
+\numberwithin{equation}{section}
+\providecommand{\eref}[1]{\eqref{#1}}
+\providecommand{\institute}[1]{}
+\providecommand{\E}{\mathbb E}
+\providecommand{\R}{\mathbb R}
+\providecommand{\Z}{\mathbb Z}
+\providecommand{\dd}{\mathrm{d}}
+\providecommand{\tr}{\operatorname{tr}}
+\providecommand{\Tr}{\operatorname{Tr}}
+\providecommand{\pol}{\mathscr P}
+\providecommand{\Id}{\mathbf 1}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\stf}{\operatorname{stf}}
+\newcommand{\Weyl}{\mathcal W}
+\newcommand{\free}{\mathrm f}
+\newcommand{\Qop}{\mathsf Q}
+\newcommand{\Jop}{\mathsf J}
+\newcommand{\spinv}{\mathfrak{so}(4)}
+\setlength{\parskip}{0.6em}
+\emergencystretch=3em
+\title{The Energy--Momentum Tensor and the Trace Anomaly\\in Four-Dimensional Yang--Mills Theory}
+\author{}
+\institute{}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct a symmetric energy--momentum tensor in the continuum limit of four-dimensional lattice Yang--Mills theory. Its flux generates translations and rotations on every renormalised gauge-invariant polynomial of the curvature and its covariant derivatives. We prove that the vacuum-subtracted trace is nonzero. For the scalar insertion obtained by varying the Wilson plaquette weights we compute the trace coefficient $2c$, where $c$ is the first coefficient of the beta function in the Wilson convention. We compare a local measurement of this coefficient with a uniform change of the bare coupling and with the tuned bare strengths at successive cutoffs.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+\hypersetup{bookmarksdepth=2}
+\makeatletter
+\begingroup
+    \setlength{\parskip}{0pt}
+    \patchcmd{\l@section}{1.5em}{2em}{}{}
+    \patchcmd{\l@section}{0.5em \@plus\p@}{0.08em}{}{}
+    \patchcmd{\l@section}{1.0em \@plus\p@}{0.08em}{}{}
+    \small\tableofcontents
+\endgroup
+\makeatother
+\clearpage
+
+\section{Introduction}\label{sec:intro}
+
+A local variation of a Yang--Mills field produces a translation term and terms involving derivatives of the test function. The latter already occur for the energy density. In the Dyson--Schwinger equation of \cite{DS} they are fixed by a prescription at coincidence. To recognise a stress tensor one has to answer a separate question. Does the integral of a single symmetric tensor over a surface surrounding an insertion differentiate that insertion, with the same coefficient for every field?
+
+We answer this question for the polynomial fields of \cite{P}, using the short-distance expansion of \cite{O}. We take the four construction papers \cite{C,S,W,I} and the cited results of P and O as inputs. We use in particular the logarithmic asymptotics in Theorem~8.7 of O. We work with Euclidean correlations. The tensor is unique among symmetric tensors through weight four after subtraction of its vacuum expectation.
+
+For every finite product of fields $A_i(y_i)$ at distinct points, take a small sphere about $y_1$ missing the other positions. With $n$ its outward normal the translation identity is
+\begin{equ}
+    -\int_{\partial B_r(y_1)}
+        n_\mu\left\langle T_{\mu\nu}(x)\prod_i A_i(y_i)\right\rangle\,\dd S(x)
+       =\partial_{y_1^\nu}\left\langle\prod_i A_i(y_i)\right\rangle\;.
+\end{equ}
+Theorem~\ref{thm:ward} includes the spin term for rotations and holds on the periodic boxes as well as in the common infinite-volume limits. The distributional identity \eref{eq:weak} allows the tensor position to meet an ordinary slot.
+
+The proof has two different finite-dimensional parts. At low weights the divergence of the traceless tensor lies in a single vector multiplet. This determines the scalar subtraction for conservation. The energy two-point function fixes the translation normalisation with the aid of a three-point limit. It takes a further argument at weight five to determine the translation of the tensor itself. At general weight we use concentric surfaces to compare the rotation flux with the geometric action. The trace of the square of a rotation can be computed in a basis depending on the observation scale. The resulting equality of traces rules out a second commuting rotation action. Differentiation with respect to the centre of rotation then gives translations.
+
+Theorem~\ref{thm:nonzero} excludes a traceless tensor by a dilation argument. The obstruction is the inverse square logarithm in the energy two-point function. In Section~\ref{sec:trace} we also relate the trace to the responses of the original Wilson measure to two local changes of the action. Our tests can be supported away from all the ordinary positions. The ratio of these responses gives a local measurement of the trace coefficient.
+
+Section~\ref{sec:global} evaluates this coefficient. Changing the strength of every plaquette differentiates a scalar two-point function, but the derivative includes both insertions themselves. In the logarithmic derivative of a ratio at two distances the contact coefficients cancel at the cutoff. A comparison with the dilation identity then gives
+\begin{equ}
+    \widehat T^\lambda{}_\lambda=2c\,\widehat{\mathcal E}\;,
+\end{equ}
+where $\mathcal E$ is the limit, modulo constants, of the Wilson action density without its coupling. The same $2c$ is the limiting step of the bare inverse square coupling per logarithmic inverse length. We use a physical comparison of scales to obtain the derivative \eref{eq:globalmatch} and the beta-function formula \eref{eq:anomaly}. For the input label of the shooting construction we give the separate relation \eref{eq:weaktarget}.
+
+For other approaches to normalisation, Del Debbio, Patella and Rago~\cite{DPR} use Ward identities with probes at positive flow time, and Suzuki~\cite{Suzuki} constructs an expression in terms of the Yang--Mills gradient flow. The use of different plaquette couplings to measure anisotropy derivatives is discussed by Engels, Karsch and Scheideler~\cite{EKS}. Here the currents and the probes in the Ward identities belong to the same space of local polynomial fields.
+
+\section{Conservation and Surface Integrals}\label{sec:flux}
+
+\subsection{The Tensor Convention}
+
+Use the construction of \cite{C,S,W,I} with the length $u$ as unit, the compact connected group $G$ with simple Lie algebra, the odd block factor $L$ and the sufficiently small renormalised coupling of \cite[Section~1]{P}. We take the simultaneous polynomial fields of \cite[Sections~13.5 and 17.4]{P}. We write $\av{\cdot}$ for a common periodic limit, or for a correlation on a torus of period $2L^s$, $s\geq 0$, when specified. The choice of the infinite-volume limit is fixed when using Euclidean covariance. We use the resulting numerical field convention also on the tori. All ordinary insertions are at distinct positions.
+
+Write $\pol_d$ for the real space of fields through weight $d$, with the identity included. It is convenient to identify a field with its physical label. Indeed a linear combination whose correlations with all separated spectators vanish is zero by the reflected rank test of \cite[ll.~1992--2008]{P}. The test applies in each of the states just described. In particular a relation between labels deduced in one of them holds in all of them. In using this observation the fields and the matrices acting on their labels must be the same.
+
+We denote by $D_\nu \colon \pol_d\to \pol_{d+1}$ the differentiation of \cite[ll.~2042--2057]{P}. With a list $Y$ away from $y$ this means
+\begin{equ}
+    \partial_{y^\nu}\av{A(y)Y}=\av{(D_\nu A)(y)Y}\;.
+\end{equ}
+
+These matrices commute by smoothness and rank. For $R\in O(4)$ let $\rho(R)$ act on the labels, so that in the common limit we may replace each $A(y)$ by $(\rho(R)A)(Ry)$. We have $\rho(R)D_v\rho(R)^{-1}=D_{Rv}$, by differentiation, where $D_v=\sum_\nu v_\nu D_\nu$. Put $L_\omega=\dd\rho(\omega)$ for $\omega\in \spinv$. In this convention $L_\omega$ replaces each argument of a covariant tensor in turn by its image under $\omega$. For example $[L_\omega,D_v]=D_{\omega v}$.
+
+Use increasing pairs as orthonormal coordinates on $\Lambda^2\R^4$. With the invariant scalar product of \cite[l.~113]{P}, put
+\begin{equ}[eq:labels]
+    E_0=\frac{1}{4}\sum_{\mu,\nu} F_{\mu\nu}\cdot F_{\mu\nu}\;,\qquad
+    B_{\mu\nu}=\sum_\alpha F_{\mu\alpha}\cdot F_{\nu\alpha}\;,\qquad
+    E=[E_0]\;,\qquad S_{\mu\nu}=[B_{\mu\nu}-\delta_{\mu\nu}E_0]\;.
+\end{equ}
+Brackets denote the linear tensor convention. We can subtract the vacuum expectation from $E$. The fields $S$ have trace zero. We use $\nabla$ on the classical curvature and reserve $D$ for the physical matrices. Repeated space-time indices are summed unless fixed.
+
+We recall the low-weight multiplicities. Invariant tensors on the space-time indices used below are sums of metric pairings. One way to see this for the at most eight indices needed in our counts is to apply the sign changes first. Each index value must occur evenly. On components in which every value used occurs twice, subtract the corresponding pairing with its coefficient, using permutation invariance. If some value occurs $2j\geq 4$ times, there is an unused axis. Rotate through $\pi/4$ towards it. The two unmixed terms together contribute $2^{1-j}$ times the old component and the other terms use more axes. Descending induction on the number of axes used proves the assertion. The same argument applies to a subspace or quotient by first taking invariant orthogonal complements.
+
+There is no invariant linear colour form, and the bilinear one is unique up to a scalar by simplicity. Thus the general symmetric two-tensor through weight four is
+\begin{equ}
+    z S_{\mu\nu}+\delta_{\mu\nu}(w E+b\Id)\;.
+\end{equ}
+There is precisely one copy of the ordinary vector through weight five. Indeed the new terms contract $F$ with $\nabla F$. Up to signs the three possibilities are
+\begin{equ}
+    F_{\nu b}\cdot\nabla_a F_{ab}\;,\qquad
+    F_{ab}\cdot\nabla_a F_{\nu b}\;,\qquad
+    F_{ab}\cdot\nabla_\nu F_{ab}\;.
+\end{equ}
+The first vanishes in the equation quotient of \cite[ll.~192--211]{P}. The second is half the third by Bianchi. It equals $\partial_\nu E_0$ on classical jets. For nonvanishing, take $A_2=H(x_1+(x_1^2-x_3^2)/2)$ in one nonzero colour direction $H$, with all other components zero. This solves the classical equations and $\partial_1E_0(0)=|H|^2$.
+
+\subsection{The Conserved Combination}
+
+To compare this vector space with physical derivatives, observe that the scalar $E$ of \eref{eq:labels} has, after centring, the short-distance behaviour
+\begin{equ}[eq:energy]
+    \av{E(te)E(0)}\sim c_E t^{-8}P^{-2}\;,\qquad
+    P=\log_L(1/t)\;,\qquad c_E>0
+\end{equ}
+for a coordinate unit vector $e$ and $t\downarrow0$. This follows from \cite[Theorem~8.7]{O}. Indeed the signed-permutation invariant subspace of the quadratic forms on plane space consists just of scalar matrices. The tensor convention preserves that line modulo constants and the reflection in the theorem fixes $E$. Thus $D E$ is nonzero, since otherwise the two-point function would be constant along this ray.
+
+\begin{proposition}\label{prop:conservation}
+There is a unique real $a$ such that
+\begin{equ}[eq:conserved]
+    D_\mu S_{\mu\nu}=aD_\nu E\;,\qquad
+    T^\circ_{\mu\nu}=S_{\mu\nu}-a\delta_{\mu\nu} E\;.
+\end{equ}
+The conserved symmetric tensors through weight four are exactly $zT^\circ+b\delta\Id$, with $z,b$ real. Conservation holds at separated points on every period and in every common limit in the given field convention.
+\end{proposition}
+
+\begin{proof}
+Both sides of the first relation transform as vectors through weight five. The multiplicity calculation and nonvanishing just proved give $a$. For instance, pair each vector with $D_\nu E$ in the reflected scalar product at a rank witness, with $\nu$ fixed. The quotient of the two pairings gives $a$. Substitution in the general symmetric tensor gives $za+w=0$. The differentiated relations are identities in $\pol_5$, which proves the assertion on the periods.
+\end{proof}
+
+\subsection{Fluxes with Polynomial Spectators}
+
+Let $U$ be a conserved symmetric tensor through weight four. For a ball about $y$ with no spectator in its closure and a vector field $v$ define the negative outward flux
+\begin{equ}[eq:flux]
+    I_U(v;A,Y)=-\int_{\partial B_r(y)}
+      n_\mu v_\nu(x)\av{U_{\mu\nu}(x)A(y)Y}\,\dd S(x)\;.
+\end{equ}
+For $v(x)=b+\omega(x-y)$, $\omega^t=-\omega$, this is independent of the sphere by symmetry and the divergence theorem. We can use any enclosing surface homologous to it off the other slots.
+
+\begin{lemma}\label{lem:flux}
+For constant $b$ and for centred rotations there are unique maps
+\begin{equ}
+    \Qop^U_b \colon \pol_d\to \pol_{d+1}\;,\qquad
+    \Jop^U_\omega \colon \pol_d\to \pol_d
+\end{equ}
+such that \eref{eq:flux} equals $\av{((\Qop^U_b+\Jop^U_\omega)A)(y)Y}$. The maps are compatible as $d$ increases and are common to the periods and limits. They annihilate the identity and are covariant for $O(4)$. For all vectors $b,c$,
+\begin{equ}[eq:diffcharge]
+    [\Qop^U_b,D_c]=0\;,\qquad
+    [\Jop^U_\omega,D_c]=\Qop^U_{\omega c}\;.
+\end{equ}
+\end{lemma}
+
+\begin{proof}
+Use the expansion of \cite[Theorem~1.1 and Section~1.3]{O} about $y$ for the pair $U(x),A(y)$. For a term of degree $l=0,1$ in $x-y$ truncate through $d+1-l$. Uniformly in the direction, the integrated error for $0<\eta<1$ is bounded by
+\begin{equ}
+    C_Y r^{3+l} r^{d+2-l-(4+d)-\eta}=C_Y r^{1-\eta}\;.
+\end{equ}
+Each integrated coefficient is the same flux measured against its fixed dual field on the reference torus. It is therefore constant at small radii. Taking $r\downarrow0$ gives the claimed representation for all spectators. Rank gives uniqueness, compatibility and covariance. Without a field at $y$ the integrand is smooth in the ball. This gives the assertion on the identity. To differentiate in $y$ keep the integration surface fixed. The centred rotation contributes the additional constant $-\omega c$ on differentiation in direction $c$. Moving this term to the other side gives \eref{eq:diffcharge}.
+\end{proof}
+
+In particular, integration over the complement of small balls on a torus gives
+\begin{equ}[eq:total]
+    \sum_i\av{ A_1(y_1)\cdots(\Qop^U_b A_i)(y_i)\cdots A_m(y_m)}=0\;.
+\end{equ}
+It passes to the common limit. Periodicity gives the same identity for $D_b$ by translation invariance. We will need the difference of these two identities. No outer boundary estimate in infinite volume is involved.
+
+\section{The Action of the Charges on the Tensor}\label{sec:tensor}
+
+\subsection{Quadratic Fields at Short Distances}
+
+For a symmetric matrix $A$ on plane space write $Q_A=\frac{1}{2}\sum_{I,J}A_{IJ}F_I\cdot F_J$. In addition to $E$ and $S$ we shall use the Weyl part $W$ of the field with classical entries $F_{ab}\cdot F_{cd}$. This means orthogonal projection onto the space $\Weyl$ of forms with zero full alternation and zero Ricci contraction $\sum_b A_{ab,cb}$. Use a superscript $\free$ for the corresponding free normal products. The free rule is Wick contraction with the curl at both ends of $\delta_{\mu\nu}/(4\pi^2 |x|^2)$ in each independent colour, without internal pairings. In particular, with $R_n=1-2nn^t$ and $n=x/|x|$, the one-colour curvature covariance is
+\begin{equ}[eq:curl]
+    K(x)=\frac{1}{\pi^2 |x|^4}\Lambda^2 R_n
+\end{equ}
+by \cite[ll.~1679--1684]{P}.
+
+\begin{lemma}\label{lem:limits}
+There are nonzero real numbers $e_*,s_*,w_*$ such that in joint moments at distinct rescaled points, locally uniformly as $t\downarrow0$,
+\begin{equ}[eq:limits]
+    P t^4 E(tx)\longrightarrow e_* E^\free(x)\;,\qquad
+    t^4 S(tx)\longrightarrow s_* S^\free(x)\;,\qquad
+    P^{-7/11}t^4 W(tx)\longrightarrow w_* W^\free(x)\;.
+\end{equ}
+Physical derivatives on the left, each multiplied by $t$, give the differentiated limits in distributions on the separated set.
+\end{lemma}
+
+\begin{proof}
+In \cite[Sections~8.7, 8.10 and Theorem~8.7]{O} the three eigenvalues of the operator $\mathcal D_4$ on the displayed sectors are $0,1,18/11$. The scalar and the alternating form share the first eigenvalue. Every map commuting with signed permutations preserves these eigenspaces by the commutant calculation in \cite[ll.~1906--1908]{O}. This applies both to the amplitude map there and to the change to the tensor convention of P, on the quotient by constants. Sign changes distinguish the scalar and the alternating form. Accordingly we have the stated limits first with an invertible real map $B$ on each of the three spaces of labels. Each $B$ commutes with the coordinate reflections. Indeed the action of signed permutations is already exact on the original coefficient space by \cite[ll.~2064, 2187]{P}. Thus the intertwiner of \cite[Section~17.4]{P} commutes with this subgroup. Terms from the identity disappear because $t^4$ dominates all the logarithmic factors.
+
+Here is why no relative factor between diagonal and off-diagonal tensor components remains in these coordinates. Denote the plane-form action by $\sigma$. On one of the spaces the limiting two-point matrix at a unit vector $n$ is a common positive scalar times $B^*\sigma(R_n)B$, by \eref{eq:curl} and the two Wick pairings. This matrix transforms by orthogonal conjugation under $O(4)$ since the physical fields are tensors. Its squared Hilbert--Schmidt norm is therefore independent of $n$. Putting $H=BB^*$ gives
+\begin{equ}
+    \Tr(H\sigma(R_n)H\sigma(R_n))=\Tr(H^2)\;,
+\end{equ}
+where the value on the right follows by taking $n$ a coordinate axis. Thus $\|H-\sigma(R_n)H\sigma(R_n)\|_{\rm HS}^2=0$. The reflections generate $O(4)$.
+
+On each of our spaces an equivariant endomorphism is scalar. For the traceless symmetric tensors this follows by metric pairings. For the Weyl tensors an internal contraction vanishes, so that in the pairing of two Weyl tensors only permutations of the four indices remain. Pair exchange and antisymmetry leave the direct pairing and the pairing with the middle two indices interchanged. The cyclic identity makes the latter half the former. Hence $H$ is scalar. At a coordinate axis $B^*\sigma(R_n)B$ now equals this scalar times $\sigma(R_n)$. By covariance the same holds for every $n$, so $B$ itself commutes with all reflections. This proves \eref{eq:limits}. For the derivative assertion test at compact support away from all diagonals and integrate by parts before taking the limit.
+\end{proof}
+
+\subsection{The Free Flux and Its Sign}
+
+For a Euclidean Killing field $v(x)=b+\omega x$, the negative flux of $S^\free$ around a normal product $A$ at $y$ acts as
+\begin{equ}[eq:freeward]
+    D^\free_{v(y)} A+L^\free_\omega A\;,
+\end{equ}
+where $D^\free$ differentiates the whole product and $L^\free$ acts on every jet index. We recall the proof to fix also the normalisation of the colour sum. Suppress the colour delta. For the equation leg one has
+\begin{equ}
+    \av{\partial_\mu F_{\mu\alpha}(x) F_{ab}(y)}_{\free}
+    =-(\delta_{\alpha b}\partial_a^y-\delta_{\alpha a}\partial_b^y)\delta(x-y)\;.
+\end{equ}
+Indeed the longitudinal term disappears on taking the second curl. By Bianchi the divergence of the free tensor reduces to this equation leg times $F_{\nu\alpha}$. In a Wick pairing where just one of the two lines goes to $y$, the other factor is smooth near $y$. Integrating with the minus sign and a cutoff equal to one there gives on that leg
+\begin{equ}
+    \partial_a(v_\nu F_{\nu b})-\partial_b(v_\nu F_{\nu a})
+       =v_\nu\partial_\nu F_{ab}+\omega_{\nu a}F_{\nu b}
+                                  +\omega_{\nu b}F_{a\nu}\;.
+\end{equ}
+Differentiation in $y$ with $v$ fixed gives the formula on the remaining jet indices. Summing over the leg gives \eref{eq:freeward}. When both lines go to $y$ the surface integral vanishes. Indeed that part alone is conserved away from $y$ and its flux tends to zero on spheres of increasing radius by \eref{eq:curl}, even with the linear factor. No product of two singular distributions at $y$ was used. If neither line goes to $y$, the flux vanishes on a small ball by smoothness.
+
+\subsection{Normalisation on the Energy and Rotations of the Tensor}
+
+The vector count and Lemma~\ref{lem:flux} give $\Qop^{T^\circ}_b E=kD_b E$ for a real $k$. In \eref{eq:flux} take $A=E$ at $ty$, with spectator $E(tz)$ and radius $tR$, $0<R<|z-y|$. Multiply by $t^9P^2$. The surface side converges by Lemma~\ref{lem:limits} since $t^4T^\circ(tx)$ has the same limit as $t^4S(tx)$. On the other side we can take the derivative in $y$ in distributions, on any open set with the same separation margin. By \eref{eq:freeward},
+\begin{equ}
+    (s_*-k)e_*^2\partial_b^y\av{E^\free(y)E^\free(z)}_{\free}=0\;.
+\end{equ}
+The two-point function is $3\dim G/(\pi^4 |y-z|^8)$ by \eref{eq:curl}. Consequently $k=s_*\ne0$. From now on put
+\begin{equ}[eq:normal]
+    T=\frac{1}{k}T^\circ\;,\qquad
+    \Qop_b=\Qop^T_b\;,\qquad \Jop_\omega=\Jop^T_\omega\;,\qquad
+    {\cal R}_b=\Qop_b-D_b\;.
+\end{equ}
+We use the vacuum subtraction on the scalar, which has no effect on either flux.
+
+The map $\Jop_\omega$ kills $E$ and takes $S$ to a multiple of $L_\omega S$. To verify the count, the input is respectively a scalar or a traceless symmetric tensor, together with one antisymmetric matrix. A contraction to a scalar vanishes, as does full alternation. In a pairing with a Weyl tensor, if the two symmetric indices occur in one antisymmetric pair the result vanishes. If they occur in different pairs, exchanging the pairs negates the expression by antisymmetry of $\omega$. The remaining contraction to a symmetric traceless tensor is the infinitesimal rotation, up to a scalar. Measure it against a second $S$ at a separated point as above. The factor $x-ty$ in the integrand now gives the scaling $t^8$ for the pair. Equations \eref{eq:limits} and \eref{eq:freeward} give the scalar one by free rank. We have proved
+\begin{equ}[eq:low]
+    {\cal R}_b E=0\;,\qquad \Jop_\omega T=L_\omega T\;.
+\end{equ}
+
+\subsection{The Translation of the Tensor}\label{sec:residual}
+
+We now show that the first identity in \eref{eq:low} determines the translation of $T$ itself. This step will allow a rotation surface to pass through another stress tensor.
+
+\begin{proposition}\label{prop:residual}
+For every $b$, $\Qop_b T=D_b T$.
+\end{proposition}
+
+\begin{proof}
+Write $H_{\lambda\mu\nu}={\cal R}_{e_\lambda}S_{\mu\nu}$. Its last two indices are symmetric and traceless. By \eref{eq:diffcharge}, \eref{eq:conserved} and \eref{eq:low},
+\begin{equ}[eq:constraints]
+    D_\mu H_{\lambda\mu\nu}=0\;,\qquad
+    \av{H_{\lambda\mu\nu}(x) E(y_1)\cdots E(y_m)}=0\;.
+\end{equ}
+The second identity is \eref{eq:total} less the ordinary translation identity. All the slots except $S$ have zero residual.
+
+\emph{The number of possibilities.} The space of such covariant arrays before imposing \eref{eq:constraints} has dimension at most four. Inversion excludes even weights. Through weight five one needs only $F$ and $\nabla F$ in a scalar colour contraction. If two output indices are joined by a metric, only one vector term remains after symmetry and trace removal in the last pair. In all other cases one pair among the five input indices is contracted. Internal contractions vanish by antisymmetry or the equation. A contraction of the derivative with the first curvature is reduced by
+$\nabla_a F_{jk}=\nabla_j F_{ak}-\nabla_k F_{aj}$.
+Thus the remaining terms are permutations of $F_{ia}\cdot\nabla_j F_{ka}$. Symmetry in the last two output indices leaves at most three. This count concerns the label space, so it does not require a product rule for physical differentiation.
+
+\emph{Traces and the symmetric part.} The vector trace $H_{\mu\mu\nu}$ vanishes by the one-energy test in \eref{eq:constraints}, vector multiplicity and \eref{eq:energy}. The vector channel exists since the projection of $\delta_{\lambda\mu}D_\nu E+\delta_{\lambda\nu}D_\mu E$ onto the traceless last pair has nonzero vector trace. The totally symmetric traceless projection of the three permutations just counted is at most one-dimensional. It is spanned by
+\begin{equ}
+    \stf_{\lambda\mu\nu}D_\lambda S_{\mu\nu}\;,
+\end{equ}
+as soon as this tensor is detected by two energies.
+
+To verify detection use Lemma~\ref{lem:limits}, differentiating in distributions. In the free moment of $S^\free(x),E^\free(0),E^\free(\epsilon n)$, $|n|=1$, the contraction between the two energy slots gives an explicit leading term. Indeed one line must join them. After multiplication by $\epsilon^4$ the two remaining legs at zero give, by \eref{eq:curl},
+\begin{equ}
+    \frac{1}{\pi^2}\sum_{I,J}(\Lambda^2 R_n)_{IJ}\,{:}F_I\cdot F_J{:}
+       =-\frac{2}{\pi^2}S^\free(n,n)\;.
+\end{equ}
+This equality follows at a coordinate normal by separating the three planes containing it from the other three, and then by rotation. The limit is smooth in $x$ off zero with all derivatives by the finite pairing formula. For a complex null vector $v$, the resulting correlation with $S^\free(v,v)(x)$ is a nonzero constant times
+\begin{equ}
+    |x|^{-8}\big(v\cdot R_{x/|x|}n\big)^2\;.
+\end{equ}
+Indeed both contractions act by the same reflection and the trace term vanishes on $v$. Differentiating this expression in direction $v$ at $x=n$ gives $-12(v\cdot n)^3$. Take $v=n+i n'$ with $n'$ a perpendicular unit vector. This proves detection, first for small fixed $\epsilon$ in the free moment and then in the physical one. The two-energy test in \eref{eq:constraints} thus removes the symmetric traceless projection of $H$.
+
+\emph{The two remaining tensors.} Write $\Pi$ for the orthogonal projection onto tensors symmetric in the last pair, with all traces and the total symmetrisation zero. The remaining multiplicity is at most two by the preceding independent vector and symmetric tensors. Consider
+\begin{equ}
+    U_{\lambda\mu\nu}=\Pi(D_\lambda S_{\mu\nu})\;,\qquad
+    V_{\lambda\mu\nu}=D_b(W_{b\mu\lambda\nu}+W_{b\nu\lambda\mu})\;.
+\end{equ}
+Here and below $b$ as a repeated index runs over the four axes. The Weyl symmetries place $V$ in the range of $\Pi$. We show that their divergences in $\mu$ are independent.
+
+In the free limit $S^\free$ is conserved by the Maxwell equation. Write $\Delta=\sum_j\partial_j^2$. Consequently $D_\mu U_{\lambda\mu\nu}$ has free expression $-\Delta S^\free_{\lambda\nu}/3$ after removing the scalar factor in \eref{eq:limits}. Indeed the total symmetrisation subtracts one third of the sum of the three gradients, and all traces already vanish. For $D_\mu V_{\lambda\mu\nu}$ only $\partial_\mu\partial_b W^\free_{b\nu\lambda\mu}$ survives. Both free polynomials are nonzero on Maxwell jets. To see this take the sum of two potentials in one unit colour direction, with common polarisation $e_2$ and exponentials of momenta $(1,i,0,0)$ and $(1,-i,0,0)$. Here a momentum $q$ denotes the exponential $\exp(q\cdot x)$. Both momenta are null and transverse to $e_2$. In the cross term with total momentum $2e_0$, the plane matrix of $F_I\cdot F_J$ has entries $2$ on $02$ and $12$ and zero elsewhere. Thus $S^\free_{22}$ has coefficient $2$. To project onto the Weyl part subtract $C^{[2]}$ with
+\begin{equ}
+    C=\frac{1}{2}\left(\operatorname{Ric} A-\frac{\Tr A}{3}1_4\right)\;,\qquad
+    C^{[2]}(v\wedge w)=Cv\wedge w+v\wedge Cw\;,
+\end{equ}
+where $A$ is the plane matrix just computed. There is no alternating part. The $02,02$ entry left over is $1/3$. Thus the double divergence with $\lambda=\nu=2$ is nonzero as well. Testing the homogeneous quadratic symbols on complex solutions suffices, by polarisation.
+
+By \cite[ll.~1919--1923]{P} these nonzero free labels have strictly positive reflected norms. Their ordinary two-point functions are detected on the separated set. Apply Lemma~\ref{lem:limits} to a vanishing linear combination of the two physical divergences paired with its reflection, using tests supported away from coincidence. After rescaling the separation by $t$, multiply by $t^{12}P^{-14/11}$. Only the square of the $V$ coefficient remains in the limit, with nonzero free pairing. Thus that coefficient vanishes. Multiplying the remaining identity by $t^{12}$ gives the same conclusion for $U$. The divergences are independent. Hence $U,V$ span the remaining space and \eref{eq:constraints} forces $H=0$. Together with \eref{eq:low} this proves the proposition.
+\end{proof}
+
+\section{The Ward Identity at Every Weight}\label{sec:ward}
+
+\subsection{Two Concentric Surfaces}
+
+Fix the centre at zero. Proposition~\ref{prop:residual} and \eref{eq:low} show that the flux of a rotation about zero around the single tensor $T(x)$ acts as
+\begin{equ}[eq:rotateT]
+    (D_{\omega x}+L_\omega)T(x)\;.
+\end{equ}
+On an arbitrary field we know so far only the action $\Qop_{\omega x}+\Jop_\omega$. The next calculation uses \eref{eq:rotateT} on the outer integral.
+
+\begin{lemma}\label{lem:bracket}
+On each $\pol_d$ we have
+\begin{equ}
+    {}[\Jop_\omega,\Jop_\lambda]=\Jop_{[\omega,\lambda]}\;,\qquad
+    [L_\omega,\Jop_\lambda]=\Jop_{[\omega,\lambda]}\;.
+\end{equ}
+Consequently $H_\omega=L_\omega-\Jop_\omega$ is a representation of $\spinv$ commuting with $\Jop$.
+\end{lemma}
+
+\begin{proof}
+In a ball containing only $A(0)$ choose three nested spheres. Represent $\Jop_\omega\Jop_\lambda A$ by the outer $\omega$ sphere and the middle $\lambda$ sphere. With a point $x$ on the middle sphere held fixed, move the outer integral to the innermost sphere and a small sphere around $x$. The first term gives $\Jop_\lambda\Jop_\omega A$. The second applies \eref{eq:rotateT} to the middle integrand. This deformation uses the divergence theorem before any two surfaces touch. All integrals can be taken over compact separated configurations.
+
+Write $R=\exp(s\omega)$. The second term is thus the derivative at $s=0$ of the negative integral of $T(Rn,R\lambda x)$ at $Rx$ on the middle sphere, with the other slots unchanged. Changing variable to $Rx$ replaces $\lambda$ by $R\lambda R^{-1}$. This gives the first bracket by rank. The second is differentiation of covariance of the flux with respect to the geometric rotation. The conclusion follows by subtraction.
+\end{proof}
+
+It remains possible at this stage that $H$ acts on fields of higher weight. We eliminate it by computing the trace of $\Jop_\omega^2$ on each finite space. Only a limit in a changing basis will be needed.
+
+\subsection{A Stress Tensor between Two Polynomial Fields}
+
+Write $\mathcal M_d$ for the invariant polynomials of the free Maxwell jets through weight $d$ in the radial coordinates of \cite[Section~3.1]{P}. This is a space of labels. Its free fields are normal products, denoted by $N(A)$. As an $O(4)$ space $\mathcal M_d$ is isomorphic to $\pol_d$. Indeed the free coordinates of each degree in that reduction are Maxwell solutions. The particular solutions at higher degrees can be chosen equivariantly by taking invariant complements. The triangular reconstruction then intertwines the usual tensor actions, and the physical convention of \cite[Section~17.4]{P} gives the assertion. Denote the infinitesimal action on $\mathcal M_d$ by $L^\free_\omega$.
+
+\begin{lemma}\label{lem:moving}
+For each fixed $d$ there are scales $t\downarrow0$ and real isomorphisms $Z_t \colon \mathcal M_d\to \pol_d$, preserving the identity, for which
+\begin{equ}[eq:joint]
+\begin{aligned}
+    \av{(Z_t A)(ty)(Z_t B)(tz)}
+       &\longrightarrow \av{N(A)(y)N(B)(z)}_\free\;,\\
+    t^4\av{T_{\mu\nu}(tx)(Z_t A)(ty)(Z_t B)(tz)}
+       &\longrightarrow \av{S^\free_{\mu\nu}(x)N(A)(y)N(B)(z)}_\free\;.
+\end{aligned}
+\end{equ}
+The limits are uniform on compact sets of separated configurations in the common volume limit. In both lines one may reflect the actual second polynomial field and the corresponding free field in a coordinate direction. The same maps work for all coordinate directions.
+\end{lemma}
+
+\begin{proof}
+We explain the combination of the estimates in \cite[Sections~13.2--13.4]{P} and \cite[Section~8.11]{O}. The two polynomial slots can have arbitrarily high weight. Their changes of basis need not converge as $t$ decreases.
+
+\emph{Choice of the columns.} Take the common straight grids $p$ of P with mesh $h_p=L^{-p}$ and let
+\begin{equ}
+    h=\log p\;,\qquad r=\lceil h^4\rceil\;,\qquad t=r h_p\;,\qquad g=X_{K,p}^{-1/2}\;.
+\end{equ}
+Here $K$ is the microscopic cutoff and $X_{K,p}$ the strength at $p$. It is comparable to $p$ at late cutoffs by \cite[Section~7.6]{O}. At fixed $p$ use $r^w F_{p,K}^{[d]}(A)$ for a homogeneous label of weight $w$, where $F_{p,K}^{[d]}$ is the actual microscopic combination of \cite[ll.~1885--1899]{P}. Its scaled jets through a fixed Taylor degree $N_*$ have bounded exponentially weighted norms before multiplication by $r^w$. After contraction of internal pairs with $\Sigma_\infty$, its readings through weight $d$ are precisely $A$. Its unscaled norm at $p$ costs at most $C g^{-N_*}$ before the same multiplication. The constant column is one.
+
+By \cite[ll.~1899, 1994--2008]{P} at each fixed $p$ the changes to the physical basis and back are bounded at late cutoffs. Pass to a common subsequence on which the matrices converge at every such $p$, taking also the limits of \cite[Lemma~8.5]{O}. The matrices define $Z_t$. This selects coordinates on the full continuum fields. The limit of any fixed physical correlation has already been taken in P.
+
+For the third slot use the ordinary quadratic evolution and subtraction in \cite[ll.~2002--2028]{O}. In those coordinates the mark $r^4 g^{-2} H_{p,K}(C)$ has a bounded quadratic tensor before the multiplier, no linear part and its internal contraction subtracted. Its scaled degree-two reading after the factor $g^{-2}$ is $Q_C$. The conversion to a physical label before centring is $t^4 X_{K,p}D_{p,K}^{-1}C$ in the notation of \cite[Section~8.10]{O}. In particular $t^4 T$ uses bounded $C$ in the successive limits, with limiting reading $S^\free$ by Lemma~\ref{lem:limits} and \eref{eq:normal}. The scalar part carries the additional factor $P^{-1}$. We can centre first with the actual expectation, since the scaled subtracted singleton tends to zero by the calculation below. The physical mean times $t^4$ tends to zero as well.
+
+\emph{The separated grid estimate.} Suppose first that the rescaled positions have coordinates in $r^{-1}\Z$. For a product of two or three slots use the average over $J\asymp(B_0/r)^4$ translates in a cell of side $B_0\asymp h^b$ in grid units, subtracting the claimed free value. Take $B_0$ a power of $L$ and the pitch and margins sufficiently large fixed multiples of $r$ for the compact configuration set. Translation invariance makes its expectation the desired difference. Shorten the reflected array to $l=(2L^k)^4\asymp h$ cells as in \cite[ll.~1936--1944]{P}. The pressure multiplier after taking the root is bounded. Each monomial has at most $3l$ centres at distances at least $c r$.
+
+At $p$ the units are bounded by $C r^{d+4} g^{-N_*-2}$, increased at earlier steps by a fixed geometric factor. For the high columns these are the inverse estimates used in \cite[l.~1942]{P} and for the quadratic column they follow from \cite[ll.~776--783]{P}. The comparison of different controls at separated roots is allowed by \cite[ll.~1123--1125]{P}. In fact, each isolated history uses its own controls. A term involving two centres has the spare exponential of their distance and is estimated at the common weaker rate. Removing the last controls first preserves the mixed numerator, since the differentiated links and their last noise variables are disjoint. The scalar denominator is unchanged. The period errors and terms reaching another centre cost $C e^{-c' r}$ in these units. The partition count and restoration of the units cost at most $\exp(C l\log(2+l)+C h^2)$, which leaves a vanishing error after the $l$th root. On the terminal cube of side $N=l^{1/4}B_0$, the contribution from failures costs at most
+\begin{equ}
+    \exp(CN^4(1+h)+C h^2-c X_{K,p})
+\end{equ}
+before the root, by \cite[l.~1944]{P}.
+
+The return conditioning in \cite[ll.~1946--1968]{P} is a calculation with the scalar law. On the retained region the scaled tree logs have the form $\mu+Z+O(g^\alpha h^{C_b})$ for some $\alpha>0$, with $Z$ the centred conditional Gaussian in that calculation. Restrict the tree coordinates of each slot to distance $h^2$. The discarded tails cost a polynomial in $r,g^{-1}$ times $e^{-c h^2}$. For the high slots the Taylor remainder costs $C r^d g^{N_*+1}h^{C_b} g^{-N_*}$, and for the quadratic slot it costs $C r^4 g h^{C_b}$. The other factors in a translate cost powers of $h$ on this region. The total replacement error within each cell therefore tends uniformly to zero.
+
+In the full centred flat Gaussian, replacing the finite covariance by $\Sigma_\infty$ in a translate costs at most $C h^C N^{-4}$ by \cite[ll.~1905--1909]{P}. One uses a common flat frame on the translate. The exponent here is independent of $b$. Contract first within each slot. For each remaining edge use the expansion of \cite[ll.~1911--1917]{P}. A term of orders $i,j$ in the two displacements contributes $r^{-2-i}r^{-2-j}$ times the pairing on sampled Maxwell directions of weights $2+i,2+j$. This follows by differentiating the curl covariance at the two separated ends, where it satisfies both Maxwell equations. Take the Taylor order greater than the sum of the three weight bounds and absorb the polynomial length factors by exponential summability. At a vertex the powers add to the weight of the reading. All terms below the specified weight vanish, equality gives the prescribed polynomial, and any larger weight costs at least one further inverse power of $r$. Thus the mean converges to the claimed free value. This argument includes internal contractions at the two high vertices even when several edges join the same pair of vertices.
+
+For completeness, the conditional covariance loss is positive and has trace at most $4\dim G$ times the full covariance norm. This norm and $\sum_e|\mu_e|^2$ on the patches of a cell are bounded by $C h^{20}$ by \cite[ll.~1970--1978]{P}. A changed covariance entry is bounded by the geometric mean of two diagonal losses. Summing one such entry or one unpaired mean over the disjoint translates costs at most $C h^C/\sqrt J$ in the average. The squared gradient of the cell average has expectation at most $C h^C/J$ since the translates have disjoint variable sets. Gaussian Poincar\'e and the even moment estimate of \cite[ll.~1982--1988]{P} give a centred $L^l$ bound $C l^{N_*+1} h^C/\sqrt J$ for degree at most $2N_*+2$. These exponents are independent of $b$. Choose $b$ so both this bound and $C h^C N^{-4}$ tend to zero. H\"older over the cells handles the factor $\exp(C_b h)$ from the return integral since $h/l$ stays bounded. This proves the grid limit, including the singleton and sublists used in centring. For a reflected slot transport the calculation by the reflection, as in \cite[l.~1940]{P}.
+
+\emph{Positions between grid points.} The two-point version with an actual reflection at unit rescaled separation gives positive Gram matrices with both norms and inverse norms bounded uniformly for large $p$, by \cite[ll.~1919--1923]{P}. Include the constant using the singleton limits. Use each coordinate normal in turn. Rotations fixing that normal preserve the corresponding form on the physical fields by covariance. Thus in the $Z_t$ basis all coordinate plane rotations have bounded norms, since each fixes a normal. A bounded number of these rotations suffices for every proper rotation. This gives the required bound even though the change to the fixed physical basis may diverge.
+
+On a cell of width comparable to $t$ with fixed relative margin, each of our scaled fields has a reflected cell bound $C p^C$ in cutoff upper limit along the chosen subsequence. Apply the independent subcell inequality of \cite[ll.~1360--1369]{P} with side $L^a h_p$, where $a$ is fixed and sufficiently large. This subcell fits for large $p$ since $t/h_p=r\to \infty$. Put the insertion at the prescribed offset, a multiple of $L^{a-1}h_p$. All sixteen copies on the shortened cube are then retained at $p$ and separated by at least $c L^a$ grid units. Stop at $p$ with the units just proved. The period comparison requires only a sufficiently large fixed separation for this fixed number of centres. By \cite[ll.~2106--2113]{P} the numerator is bounded in these units and both the reciprocal scalar mass and the pressure multiplier cost at most a power of $p$. This argument allows a constant part in each mark.
+
+The rest of the interpolation uses \cite[ll.~2030--2046]{O}. To indicate why the same argument works, in a neighbourhood of each configuration choose an open cap of normals separating all projected times by at least $c t$. Rotate to a coordinate axis, using the bounds just proved on the changes of labels. Occupied slabs of width comparable to $t$ therefore have normalised Schatten factors at most $C p^C$. Vary the two adjoining empty time buffers by opposite complex displacements of size at most $c't$. Trace H\"older and Cauchy's formula bound derivatives of order $j$ along this cap in rescaled coordinates by $C p^C C_1^j j!$. Rotation is used in the common limit after the slab estimate on tori. Taking the leading coefficient of the derivative polynomial in the direction $v+s e_i$ by $j$th differences on a fixed interval in $s$ costs at most $C_2^j$. We have the bound in each coordinate.
+
+On sufficiently small fixed boxes the Taylor error in one variable at degree $n=\lceil C_3\log p\rceil$ is at most $C p^C 2^{-n}$. Composing the one-variable Chebyshev projections, of norm at most $2(n+1)$ each, gives simultaneous error $o(1)$ for large $C_3$. Each first derivative of the polynomial is bounded by $C n^3$ times its supremum by summing the differentiated Chebyshev terms. Since $n^3/r\to0$, the grid supremum bounds the whole supremum up to a factor two, and the difference from a nearest grid value is $o(1)$. A finite cover proves \eref{eq:joint}.
+\end{proof}
+
+\subsection{The Trace of the Rotation Matrices}
+
+\begin{theorem}\label{thm:ward}
+The vacuum-subtracted tensor $T$ of \eref{eq:normal} satisfies
+\begin{equ}[eq:ward]
+    I_T(v;A,Y)=\av{((D_{v(y)}+L_\omega)A)(y)Y}\;,\qquad
+    v(x)=b+\omega x\;,
+\end{equ}
+in local Euclidean coordinates, for every polynomial $A$ and every finite list of separated polynomial spectators. The identity holds on the tori and in the common limits. It determines $T$ among vacuum-subtracted conserved symmetric tensors through weight four.
+\end{theorem}
+
+\begin{proof}
+Fix $d$. In Lemma~\ref{lem:moving} set $y=0$, $z=e_0$, and put a sphere of radius $t/2$ about zero. Test against the actual reflected basis at $te_0$. For a centred rotation the area and the rotation vector together contribute $t^4$. Thus \eref{eq:joint} and \eref{eq:freeward}, followed by inversion of the reflected matrix, give
+\begin{equ}
+    Z_t^{-1}\Jop_\omega Z_t\longrightarrow L^\free_\omega\;.
+\end{equ}
+Here the reflected version of the joint integral uses the same transported calculation as for its two-point matrix. The trace of the square on the left is independent of $t$. By the isomorphism of the two geometric label spaces this proves
+\begin{equ}[eq:trace]
+    \Tr_{\pol_d}(\Jop_\omega^2)=\Tr_{\pol_d}(L_\omega^2)\;.
+\end{equ}
+
+By Lemma~\ref{lem:bracket}, $\Tr(H_\omega\Jop_\lambda)=0$. Indeed every elementary rotation is a bracket of two others, and one can move the bracket around the trace since the actions commute. Expanding \eref{eq:trace} gives $\Tr(H_\omega^2)=0$. The finite-dimensional representation $H$ integrates on the simply connected compact group $\operatorname{Spin}(4)$. Averaging a positive inner product there makes each $H_\omega$ skew-adjoint. Hence $H_\omega=0$ on $\pol_d$.
+
+We have proved $\Jop_\omega=L_\omega$ for every $d$. Use this at both $d$ and $d+1$ in \eref{eq:diffcharge}. It gives $\Qop_{\omega c}=D_{\omega c}$, which suffices since every vector is of this form. Lemma~\ref{lem:flux} now gives \eref{eq:ward}, also on the tori by equality of labels. Uniqueness follows from Proposition~\ref{prop:conservation} and the nonzero derivative of $E$.
+\end{proof}
+
+\subsection{Distributional Form at an Insertion}
+
+There is a symmetric extension at the stress tensor variable that gives the translation and spin terms for general test vector fields. Keep the ordinary positions $y_i$ mutually distinct. For a list $Y=\prod_i A_i(y_i)$ write $Y_i(B)$ for the list with slot $i$ replaced by $B(y_i)$. For a smooth test vector field $v$ put
+\begin{equ}
+    e(v)_{ab}=\frac{1}{2}(\partial_a v_b+\partial_b v_a)\;,\qquad
+    \omega(v)_{ab}=\frac{1}{2}(\partial_b v_a-\partial_a v_b)\;.
+\end{equ}
+We use compact support in infinite volume. The extension $\mathcal T_{\mu\nu}(\cdot\,;Y)$ can be chosen to satisfy
+\begin{equ}[eq:weak]
+    \mathcal T_{\mu\nu}(\partial_\mu v_\nu\,;Y)
+       =\sum_i\av{Y_i((D_{v(y_i)}+L_{\omega(v)(y_i)})A_i)}\;.
+\end{equ}
+
+\begin{proof}
+First extend the symmetric correlation in $x$ across each $y_i$ by subtracting the test Taylor polynomial in disjoint small balls, with smooth cutoffs equal to one at the centres. The OPE bound $C_\eta|x-y_i|^{-4-d_i-\eta}$ for weight $d_i$ permits subtraction through order $d_i$, with $0<\eta<1$. The difference between the right side and the resulting left side of \eref{eq:weak} is supported on the finite set of centres. It vanishes on tests agreeing with arbitrary Killing fields in their respective balls by \eref{eq:ward} and integration by parts in the exterior. More precisely, it suffices that $v$ be Killing in a neighbourhood of each centre, since the Taylor coefficients of $e(v)$ then vanish there.
+
+The difference is a functional of finite jets of $v$. It factors through the jets of $e(v)$ at the centres. In order one this is the decomposition of a matrix into symmetric and skew parts, and in higher orders use
+\begin{equ}
+    \partial_a\partial_b v_c
+       =\partial_a e(v)_{bc}+\partial_b e(v)_{ac}-\partial_c e(v)_{ab}\;.
+\end{equ}
+Represent that functional by derivatives of point masses on symmetric tests and add it to the first extension. This proves \eref{eq:weak}. The construction works locally uniformly with the $y_i$ in a separated window by the same bounds. One can take radial cutoffs and use the displayed linear formulae equivariantly.
+\end{proof}
+
+For a constant translation in a neighbourhood of one slot only the term $D_{v(y_i)}$ remains. The freedom to add symmetric distributions supported at the centres with zero divergence does not affect \eref{eq:weak}. The formula concerns collisions of one tensor with an ordinary slot. It does not prescribe the extension when several ordinary positions coincide.
+
+For comparison, the variation of \cite[ll.~449--462]{DS} has $V_\sigma=F_{\lambda\sigma}$ and
+\begin{equ}
+    \delta_{h,V} E_0=h\partial_\lambda E_0+
+                    \sum_\rho(\partial_\rho h)B_{\rho\lambda}\;.
+\end{equ}
+The trace $4E_0$ in this formula is the trace of a contact coefficient of the varied observable. The surface normalisation of $T$ used only ordinary separated fields. In particular, \eref{eq:weak} does not identify two extension prescriptions by comparing their values off the diagonals.
+
+\section{The Trace and the Wilson Action}\label{sec:trace}
+
+\subsection{The Obstruction to a Traceless Tensor}
+
+Write $\widehat A=A-\av{A}_{\rm vac}\Id$, using the chosen common volume limit to subtract the vacuum. The candidate trace is $-4a\widehat E/k$. We first show that its coefficient cannot vanish. Here we need the logarithmic factor in \eref{eq:energy}.
+
+\begin{theorem}\label{thm:nonzero}
+The vacuum-subtracted trace of the translation-normalised tensor is nonzero. There is no conserved traceless symmetric tensor through weight four with the translation action of Theorem~\ref{thm:ward}.
+\end{theorem}
+
+\begin{proof}
+Suppose $a=0$. Then the current $(x-y)_\nu T_{\mu\nu}(x)$ is conserved off the ordinary positions. Its negative flux at an energy insertion is independent of the radius. By the proof of Lemma~\ref{lem:flux} with $l=1$ it is a field through weight four. It transforms as a true scalar. It therefore has the form $\alpha\widehat E+\alpha_0\Id$ with constant coefficients.
+
+Take the two centred energies at $0,te_0$ and put $G(t)=\av{\widehat E(te_0)\widehat E(0)}$. Integrate the current about the origin over the boundary of a fixed ball with two small balls removed. At the second small sphere the change of centre contributes $tG'(t)$ by \eref{eq:ward}. Each centred flux contributes $\alpha G(t)$ since the other energy has mean zero. On the outer sphere expand the two energies together through weight three by \cite[Theorem~1.1]{O}. The only term retained is the identity and the vacuum tensor has mean zero. The remainder is bounded uniformly over the sphere by the fixed cell estimate of \cite[Section~3.4]{O}, covering it by finitely many separated cells. Hence for $0<\eta<1$,
+\begin{equ}
+    tG'(t)+2\alpha G(t)=O_\eta(t^{-4-\eta})\;.
+\end{equ}
+Put $q=2\alpha$. Integrating the equation for $t^qG(t)$ gives $G(t)=O(t^{-4-\eta}(1+|\log t|))$ if $q\leq 4+\eta$. Otherwise it gives $G(t)=C t^{-q}+O(t^{-4-\eta})$. The first estimate contradicts \eref{eq:energy}. In the second, $C=0$ gives the same contradiction and $C\ne0$ would require a pure leading power. In particular $q=8$ is excluded by $t^8G(t)\to0$. Thus $a\ne0$. Uniqueness in Theorem~\ref{thm:ward} proves the last assertion.
+\end{proof}
+
+\subsection{Varying the Plaquette Weights}
+
+The next question is which scalar is inserted by a change of the action. Let $\varepsilon=h_K$ be the microscopic spacing. Average the sum of the six positive plaquette deficits based at $x$ over the signed permutations about $x$, writing
+\begin{equ}[eq:bare]
+    V_K(x)=\varepsilon^{-4}\operatorname{Av}
+       \sum_{i<j}\big(1-\operatorname{Re}\tr U(\partial p_{ij}(x))\big)\;.
+\end{equ}
+Here $\tr$ is the trace divided by the dimension of the fixed embedding. The average preserves the sum over all sites. In particular $\varepsilon^4\sum_x V_K(x)$ is the action without the inverse square coupling. For variables $A,Y$, write $\av{A\,;Y}=\av{AY}-\av A\av Y$, treating the entire list $Y$ as one variable.
+
+\begin{proposition}\label{prop:bare}
+There is a scalar $\mathcal E$ through weight four, unique modulo the identity, with
+\begin{equ}[eq:barelimit]
+    \lim_{K\to \infty}\av{V_K(x)\,;Y_K}_{K,T}=\av{\mathcal E(x)\,;Y}_{T}
+\end{equ}
+for every finite list of separated calibrated fields away from $x$. The convergence is locally uniform on the separated set at fixed period. The field, centred in the common limit, is
+\begin{equ}[eq:actionlabel]
+    \widehat{\mathcal E}=\frac{1}{\nu e_*}\widehat E\;,\qquad
+    \nu=2c\log L\;,\qquad c=\frac{11\kappa}{48\pi^2}\;,
+\end{equ}
+with the Killing constant of \cite[ll.~978--991]{W}. Equivalently $\nu P t^4\widehat{\mathcal E}(tx)$ has free limit $E^\free(x)$ in the joint calculation of \eref{eq:limits}.
+\end{proposition}
+
+\begin{proof}
+We give the comparison with the bare stencil since convergence of the calibrated column alone would leave an undetermined finite factor. Use the unadjusted point rule of \cite[Sections~5.3--5.6]{P}. A reading is the quadratic coefficient on the sampled affine potential at the indicated grid. We remove the value at the identity before estimating the rest of the mark and use the rooted norms of that paper. A slope is the map from the quadratic coefficient to the remaining zero-reading part of the normalised section. On the scalar line use the quadratic coordinate of $E_0=Q_{1_6}$ in \cite[(8.1)]{O}. Thus its numerical reading is one. In lattice units the initial reading of $\varepsilon^4 V_K$ is also one, by expansion on a constant commuting flux. The stencil is a bounded analytic class function of a fixed number of plaquettes. Its nonconstant part therefore starts on a bounded slope over this reading. The same is true for the signed average of the projected plaquette polynomial of P. One can use common slope and block bounds for the two initial stencils, by \cite[ll.~716--774, 819]{P}. In each case the initial exceptional step has deterministic factor $(h_K/h_j)^4$ to its output $j$, with relative error $O_M(X^{-1/8})$ by the proof at \cite[ll.~701--706, 743--755]{P}. Only the scalar line is needed since both choices are invariant under signed permutations.
+
+At a common grid $j$ write $b_{j,K}$ for $h_j^4$ times the scalar reading of $V_K$. We claim
+\begin{equ}[eq:scalarstep]
+    \limsup_{K\to \infty}|b_{p,K}-1|\leq C p^{-\delta}
+\end{equ}
+for some $\delta>0$ and every sufficiently large common $p$. In the product of the scaled steps the canonical factors cancel. Through the change to the common lift there are $O_M((1+\log K)^4)$ steps by \cite[l.~3172]{I} and \cite[l.~341]{P}. Their strengths are comparable to $K$ by the initial strength and bounded increments. At each, the scaled first row on the slope ball is $1+O_M(K^{-1/8})$, including the change of lift, since the deterministic affine reading is exact. Their product tends to one.
+
+On the common part allow a further $C_M\log K$ steps with the same estimate. At every subsequent input $j+n$, $M=L^n$, the last $C_M\log j$ common steps are then available. The proof of \cite[ll.~1890--1904]{O} is uniform on the initial slope ball over this window. Indeed replacing its initial section changes the final slope by at most $C\theta^{\lfloor C_M\log j\rfloor}$ with $\theta<1$. The accumulated errors of the regular germ are bounded by a geometric sum of $O_M(X^{-1/8})$. The fixed-derivative expansion at \cite[ll.~1552--1562]{O} uses just this bound, the actual scalar history and the common lift. In particular the estimates at these grids hold together for one cutoff: the lower strength bound, the fixed-end upper bound and summation of the increment errors give $X_{K,j}=\nu j+O(j^{1-\delta})$ on this interval. No summation of an iterated pointwise limit is required. Thus the scaled step on this line is $1+O_M(j^{-1-\delta})$ after decreasing $\delta$, since $\mathcal D_4 1_6=0$. Summing the absolute errors from $p$ proves \eref{eq:scalarstep}.
+
+For clarity, first use the field $F(Q_{1_6})$ in the coordinates of \cite[Section~8.10]{O}, before a fixed tensor change. Its scaled reading on the scalar line is the restriction of $D_{p,K}$ there. Pass along any simultaneous subsequence of that lemma. Write $\mathcal A 1_6=\alpha_*1_6$ for its limiting amplitude. Then $D_p 1_6\to \alpha_*^{-1}1_6$. The number $\alpha_*$ is common to the subsequences. Indeed in \cite[Theorem~8.6]{O} sum the six coordinate squares in any nontrivial representation. Their classical matrices sum to $-C_2(\pi)1_6/\dim G$, so the scalar amplitude is fixed by the measured coefficients. Only single squares are required.
+
+At fixed large $p$ match the readings of $V_K$ by this physical scalar times a number $m_{p,K}$ and an additive constant. The ratio of readings gives $m_{p,K}$, bounded for late cutoffs. For fixed $p$ the difference after matching tends to zero in any fixed separated correlation for which the cell stop is at or below $p$. To see this normalise both columns to the same unit reading there. The slope difference has the factor $\theta^l$ of \cite[(5.4)]{P}, where $l$ counts the ordinary steps down to $p$. The earlier allowances are geometric and the change from unit reading back to the actual reading costs a fixed factor at fixed $p$. The reflected comparison of \cite[ll.~792--813]{P} then gives the same vanishing at a fixed cell stop, with the constants cancelled by the match. Equivalently, use the signed array of \cite[Section~3.3]{O} with terminal unit $C_p\theta^l$ and backward factors larger than $\theta^{-1}$ times the single inverse bound. At the initial scale these units cover both separate stencils and the period exponential covers their fixed geometric growth. The subcell inequality permits arbitrary positions with a fixed margin. In the covariance the additive constant cancels exactly.
+
+Now let $p$ increase. By \eref{eq:scalarstep} the limiting ratio is $\alpha_*$, so every cutoff subsequence gives the same covariance with $\alpha_*F(Q_{1_6})$. The convergence is uniform on compact separated windows by the common cell estimates. The free scalar coefficient of $F(Q_{1_6})$ in the scaling $P t^4$ is $\alpha_*^{-1}/\nu$ by \cite[Theorem~8.7]{O}, proving \eref{eq:actionlabel}. Uniqueness modulo constants follows by connected rank.
+\end{proof}
+
+Take a smooth function $f$ supported in a compact set away from the ordinary positions. With the lattice fields fixed, perturb the action by $s\varepsilon^4\sum_x f(x)V_K(x)$. Differentiation of the normalised integral at zero followed by the cutoff limit gives
+\begin{equ}[eq:response]
+    \delta_f\av{Y}=-\int f(x)\av{\mathcal E(x)\,;Y}\,\dd^4x\;.
+\end{equ}
+Indeed this is a Riemann sum by Proposition~\ref{prop:bare}. It passes to the chosen volume limit by the uniform separated bounds on the continuum correlations. This order of limits differentiates at the original Wilson measure. It requires no construction at a fixed nonzero inhomogeneous coupling.
+
+\subsection{The Traceless Variation}
+
+We shall also need the variation of the quadratic form on the planes, with its kinetic factor. On the microscopic grid put
+\begin{equ}
+    f_{ij}(x)=\varepsilon^{-2}\Pi_{\mathfrak g}
+          \frac{U(\partial p_{ij}(x))-U(\partial p_{ij}(x))^{-1}}{2i}\;,
+\end{equ}
+using the Hermitian projection of \cite[l.~115]{P} and extending by antisymmetry. For a symmetric traceless matrix $C$ use
+\begin{equ}[eq:shear]
+    U_K(C,x)=g_0^{-2}\operatorname{Av}
+       \sum_{i,j,b} C_{ij} f_{ib}(x)\cdot f_{jb}(x)\;.
+\end{equ}
+The average transports $C$ as well as the stencil. The two curvatures have a common base point, so the colour contraction is gauge invariant. Its classical value without the kinetic factor is $C_{ij}S_{0,ij}$, where $S_0=B-\delta E_0$. In particular for diagonal $C$ it is $\sum_{i<j}(C_{ii}+C_{jj})|F_{ij}|^2$. The relative factor two with respect to a plaquette deficit is important.
+
+\begin{proposition}\label{prop:shear}
+For every symmetric traceless $C$, with the same separated slots as in Proposition~\ref{prop:bare},
+\begin{equ}
+    \lim_{K\to \infty}\av{U_K(C,x)\,;Y_K}_{K,T}
+      =\frac{1}{k} C_{ij}\av{S_{ij}(x)\,;Y}_{T}\;.
+\end{equ}
+The limit holds locally uniformly and hence for compactly supported variations away from the slots.
+\end{proposition}
+
+\begin{proof}
+Consider the nine-dimensional plane forms $A(C)$ defined by $Q_{A(C)}=C_{ij}B_{ij}$. They form the trace-free metric space of \cite[Section~8.7]{O}. By the signed-permutation calculation there and in \cite[ll.~1906--1908]{O}, this space is preserved in the evolution of the equivariant plaquette section. On it $\mathcal D_4=1$. Thus, with the same choice of initial interval as for \eref{eq:scalarstep}, each subsequent scaled step from $j+n$ to $j$ is
+\begin{equ}
+    \frac{j}{j+n}\left(1+O_M(j^{-1-\delta})\right)
+\end{equ}
+in operator norm. Multiplication down to $p$ gives $p/K$ times a matrix differing from the identity by $O(p^{-\delta})+o_K(1)$, since the omitted initial interval has length $O((1+\log K)^4)$ and scaled product $1+o_K(1)$. The kinetic factor is $g_0^{-2}=\nu K+o(K)$ by \cite[ll.~1467--1469]{O}. Therefore the scaled reading at $p$, divided by $\nu p$, tends to $A(C)$ in the successive limits.
+
+On the physical metric fields the scaled reading is $D_p$ in the coordinates of \cite[Section~8.10]{O}, with $p^{-1}D_p\to \mathcal A^{-1}$ on this space. Match at fixed $p$ as above. The limiting field in those coordinates is $\nu F(Q_{\mathcal A A(C)})$ modulo constants. This statement holds for each simultaneous subsequence. Its limit under multiplication by $t^4$ is the free normal product of $Q_{A(C)}$, by \cite[Theorem~8.7]{O}. The same is true of $C_{ij}S_{ij}/k$ by \eref{eq:limits}. On the metric space this limiting map is injective, by invertibility of $\mathcal A$ or the positive free pairing. Hence the field is the same on every subsequence. The fixed-margin argument for \eref{eq:barelimit} gives the assertion.
+\end{proof}
+
+\subsection{A Local Measurement of the Trace Coefficient}\label{sec:localbeta}
+
+There is a way to determine the trace coefficient from lattice action variations in which all the differentiated terms are supported away from the probe. This also specifies what is held fixed in a local change of scale. For a smooth compactly supported displacement $v$ write
+\begin{equ}
+    \theta_v=\frac{1}{4}\partial_i v_i\;,\qquad
+    C_v=e(v)-\theta_v 1_4\;.
+\end{equ}
+An infinitesimal length change has scalar part $\theta_v$ and traceless part $C_v$. The sign of the action perturbation below corresponds to the pullback metric $1+2s e(v)$: at fixed curvature the volume and inverse metrics in $E_0$ give $4\theta_v E_0-e(v)_{ij} B_{ij}=-C_{v,ij} B_{ij}$.
+
+Use a scalar probe $\widehat{\mathcal E}(y)$ and take $v$ supported away from $y$. With the ordinary representative of this probe held fixed, measure the first variation under addition to the Wilson action of
+\begin{equ}[eq:perturb]
+    -s\varepsilon^4\sum_x
+       \left(U_K(C_v(x),x)+b\,\theta_v(x)V_K(x)\right)\;.
+\end{equ}
+Define $b_{\rm loc}$ by asking that this first variation of the one-point function vanish. More explicitly, let $N_v$ and $M_v$ be the limits of the covariances with the first and second sums, respectively, including $\varepsilon^4$ and omitting $b$ and $-s$. Take
+\begin{equ}[eq:bmeasure]
+    b_{\rm loc}=-N_v/M_v
+\end{equ}
+for any such test with $M_v\ne0$. One may take $V_K(y)$ itself for the probe. Subtract its matching constant and the matching constant of the varied stencil before applying the mixed inequality in two disjoint cells. The subtracted terms cancel identically in the covariance. The matched fields have bounded cell norms at the fixed margin, and the terms with at least one matching error vanish by the proof of Proposition~\ref{prop:bare}. This prescription uses only the Wilson measure and the stencils \eref{eq:bare} and \eref{eq:shear}.
+
+\begin{theorem}\label{thm:local}
+The quotient \eref{eq:bmeasure} exists for some test, is independent of the test whenever defined, and is nonzero. At separated insertions,
+\begin{equ}[eq:rawtrace]
+    \widehat T^\lambda{}_\lambda=b_{\rm loc}\widehat{\mathcal E}\;,\qquad
+    b_{\rm loc}=-\frac{4a\nu e_*}{k}\;.
+\end{equ}
+With $b=b_{\rm loc}$ the response to \eref{eq:perturb} for any polynomial list $Y$ and any $v$ which is Killing near its slots is
+\begin{equ}[eq:allsources]
+    \sum_i\av{Y_i((D_{v(y_i)}+L_{\omega(v)(y_i)})A_i)}\;.
+\end{equ}
+The formula holds also in a periodic box with periodic $v$.
+\end{theorem}
+
+\begin{proof}
+If $M_v=0$ for all $v$ off $y$, all distributional derivatives of the connected scalar two-point function with one argument $y$ vanish there. This contradicts \eref{eq:energy} and \eref{eq:actionlabel}. In particular a test can be chosen in a small ball around a point with nonzero derivative.
+
+By \eref{eq:normal}, \eref{eq:conserved} and Proposition~\ref{prop:bare}, the trace has the second coefficient in \eref{eq:rawtrace} relative to $\widehat{\mathcal E}$. Denote it for a moment by $b_*$. It is nonzero by Theorem~\ref{thm:nonzero}. For the one-point experiment, the left side of \eref{eq:weak} is $N_v+b_* M_v$ by Propositions~\ref{prop:bare} and~\ref{prop:shear}. Its right side is zero. Thus $b_{\rm loc}=b_*$ for every permitted calibration. For a general list the same two propositions give the integral of the tensor against $e(v)$, with its disconnected expectation subtracted. The latter integrates to zero by translation invariance. Since $e(v)$ vanishes near all slots, no extension enters. Equation \eref{eq:weak} proves \eref{eq:allsources}.
+\end{proof}
+
+\section{The Response to a Uniform Change of the Wilson Coupling}\label{sec:global}
+
+The ratio \eref{eq:bmeasure} uses variations supported away from the probe. We now compute it using a variation on \emph{every} plaquette, including those in the probe. Fix any of the tunings of W used in the construction. At cutoff $K$ put
+\begin{equ}
+    B_K=g_0(K,\bar g)^{-2}\;,\qquad
+    G_K(r,z)=\av{V_K(re_0)\,;V_K(0)}_{B_K+z}\;,
+\end{equ}
+on the reference torus $T_0$ of side two. Use the stencil \eref{eq:bare} with no $z$ dependence. The subscript means that the coefficient in the action on the \emph{whole torus} is $B_K+z$. The derivative below is at fixed $K$, before any limit. Write $G_*(r)$ for the continuum connected correlation of $\mathcal E$ there. A radius is native if it belongs to $\Z[1/L]$. All comparisons with the lattice are first at fixed native radii.
+
+\begin{theorem}\label{thm:global}
+In the normalisation of \eref{eq:bare},
+\begin{equ}[eq:constant]
+    b_{\rm loc}=2c\;,\qquad
+    \widehat T^\lambda{}_\lambda=2c\,\widehat{\mathcal E}\;.
+\end{equ}
+Put $A_G=3\dim G/\pi^4$ and define
+\begin{equ}[eq:probe]
+    x_K(r,z)=\left(\frac{r^8 G_K(r,z)}{A_G}\right)^{-1/2}\;,\qquad
+    x_*(s)=\left(\frac{e^{-8s} G_*(e^{-s})}{A_G}\right)^{-1/2}\;.
+\end{equ}
+At small native $r$ and sufficiently late cutoffs the positive branch is defined near zero. The response and length derivatives satisfy
+\begin{equ}[eq:slopes]
+    \lim_{r\downarrow0}\lim_{K\to \infty}\partial_z x_K(r,0)=1\;,\qquad
+    \lim_{s\to \infty}x_*'(s)=2c\;.
+\end{equ}
+The first limit uses native radii. The second holds also in every common periodic limit with its own connected two-point function.
+\end{theorem}
+
+We first compare two radii. This removes a contact at each end of a pair without assuming convergence of any single contact coefficient. Next we compute the absolute derivative on short probes. A uniform error for real strengths by itself would give no derivative estimate. We will use holomorphy of local coefficients and work with the actual partition function only on a fixed final grid.
+
+\subsection{Cancellation of the Two Contacts}
+
+Let $C_K(x;r)$ be the third cumulant of $V_K$ at $x,0,re_0$, at the original strength. Use $C_*(x;r)$ for its continuum counterpart off the two centres. On removing equal balls about both centres let $J_\epsilon(r)$ be the integral of $C_*(x;r)/G_*(r)$ over the remaining torus. Put
+\begin{equ}
+    D_K(r)=\partial_z\log G_K(r,0)\;,\qquad
+    F_*(r)=r\,\partial_r\log G_*(r)\;.
+\end{equ}
+Positivity for sufficiently small $r$ follows from \eref{eq:actionlabel} and \cite[Theorem~8.7]{O} after subtraction of the bounded one-point terms.
+
+\begin{lemma}\label{lem:subtract}
+For small native radii $r,r'$ the difference $D_K(r)-D_K(r')$ has a limit. There is a $\gamma>0$ such that
+\begin{equ}[eq:compare]
+    F_*(r)-F_*(r')=-b_{\rm loc}\lim_{K\to \infty}(D_K(r)-D_K(r'))
+                           +O(r^\gamma+(r')^\gamma)\;.
+\end{equ}
+\end{lemma}
+
+\begin{proof}
+At finite cutoff differentiation of the two terms in a covariance gives
+\begin{equ}[eq:score]
+    D_K(r)=-\varepsilon^4\sum_x C_K(x;r)/G_K(r,0)\;.
+\end{equ}
+In particular, the two coincident sites occur. Off the balls of radius $\epsilon<\min(r,r')/4$, the sum without its minus sign tends to $J_\epsilon(r)$ by Proposition~\ref{prop:bare}, applied in three disjoint cells. In taking cumulants one can subtract arbitrary constants first.
+
+We give the cutoff estimate inside a ball. Centre $V_K$ by its mean on $T_0$, writing $V_K^0$ for this choice. At fixed exterior margin, the sum
+\begin{equ}
+    \varepsilon^4\sum_{|x|<\epsilon} V_K^0(x)V_K^0(0)
+\end{equ}
+is a constant plus $a_{K,\epsilon} V_K^0(0)$ up to an error with cell bound $C\epsilon^\delta$ for some $\delta>0$, at all sufficiently late cutoffs. The coefficient need not be bounded. In particular we need the actual $V_K$ on the right.
+
+To prove this, put $\rho=\max(\varepsilon,|x|)$. Use an aligned root at zero. At a joining grid of mesh comparable to $\rho$ the product has unit $C_\eta\rho^{-8-2\eta}$ for any fixed small $\eta>0$. Here are details for these particular inputs. Each centred stencil has initial norm at most $C\varepsilon^{-4}$ and has bounded cell norm at each fixed margin by the matching in Proposition~\ref{prop:bare}. For the latter assertion test the matching error also against one, so the matching constant cancels on centring. The same fixed-margin bound holds for the exterior tests of \cite[ll.~1173--1191]{P} on their fixed auxiliary period. Indeed the matching at a common end in Proposition~\ref{prop:bare} takes place on the cover. The same subtraction works on both periods, and its expectation on $T_0$ fixes the centring constant up to a bounded term. On the auxiliary period use a still smaller fixed cell and the time buffers of \cite[ll.~1431--1442]{P}. Thus we may apply the moving calculation of \cite[ll.~2504--2512]{P} and \cite[Lemma~2.2]{O} at weight four. The earlier complementary error is bounded by the product of the initial cost with the complementary factor, and the end tests are bounded by the fixed cell norm. More explicitly the term $a_2^{N-s}b_0^N$ of \cite[ll.~260--266]{O} can here be replaced by $C a_2^{N-s} M^{4k_0 N}$ for $N$ words of length $k_0$, $s$ words above the fixed end. Since $a_2 M^{4k_0}<1$ this costs at most $C M^{4k_0s}$ even at the initial grid. The inverse product costs $C M^{(4+\eta)k_0 s}$. This proves the uniform bound, including the bounded initial steps, with a fixed geometric allowance above the join. When $\rho/\varepsilon$ is bounded use the product as one initial stencil instead.
+
+Match at zero through weight four. In the microscopic column used for the match replace the scalar plaquette polynomial by the dimensionless signed average $\varepsilon^4 V_K$. The initial reading is unchanged, and its higher jets and norms are bounded. For this column the proof of \cite[ll.~1155--1165]{P} gives the same transversality since the only nonconstant physical row is quadratic, the leading sampled matrix is unchanged, and the bounded initial steps have vanishing integration error. The higher Taylor weights and full norm multiplier can be decreased after fixing these bounds. Use the original constant and the other signed-permutation types. The fixed-margin matching estimate with inverse factor $M^{4+1/8}$ and complementary factor $M^{-4-1/4}$ now costs at most
+\begin{equ}
+    C_\eta \rho^{-8-2\eta}\rho^{4+1/4}\;.
+\end{equ}
+Indeed one sets the last reading of the difference equal to zero and solves the upper row backwards. The forced sum has ratio at most $M^{-1/8}$. For a signed array the earlier units can be enlarged by the fixed geometric factor as in \cite[ll.~518--544]{O}. This also proves the estimate for a bounded initial stencil after dividing it by its initial cost. All changes of controls leave the physical integral of each alternative unchanged.
+
+Average these matches over signed permutations. The lattice ball and the centred stencil at zero are invariant. The only invariant columns are one and $V_K^0$. This averaging can be performed in a cell centred about the root, or after taking the individual translated subcell bounds. For $0<\eta<1/8$ a shell of size $\rho$ contains at most $C(\rho/\varepsilon)^4$ lattice sites. Including the measure, its total error is at most $C_\eta \rho^{1/4-2\eta}$. Summing the dyadic shells down to and including $\rho=\varepsilon$ proves the cutoff assertion with $\delta=1/4-2\eta$.
+
+Each ball therefore contributes $a_{K,\epsilon}+O_{r}(\epsilon^\delta)$ after division by the actual covariance, since a third cumulant is the moment of the three centred fields. Choose one cell width and one matching end for both separations. The interior calculation then contains neither spectator and gives the identical $a_{K,\epsilon}$ for both. Translation gives this same number at the other end of either pair. It follows by the Cauchy criterion from \eref{eq:score} that
+\begin{equ}
+    \lim_{K\to \infty}(D_K(r)-D_K(r'))
+        =-\lim_{\epsilon\downarrow0}(J_\epsilon(r)-J_\epsilon(r'))\;.
+\end{equ}
+
+Apply the divergence theorem to $x_\nu T_{\mu\nu}(x)$ against the two centred fields, using the connected three-point function. Work inside a fixed ball about zero with the two small balls removed. On the sphere about $re_0$ the displacement of the centre contributes $F_*(r)$ after division by $G_*(r)$, by Theorem~\ref{thm:ward}. The centred part of each inner flux has the same contribution for both pairs up to $O_r(\epsilon^{1-\eta})$. Indeed expand $T$ and the enclosed energy through weight four, as for Lemma~\ref{lem:flux} with $l=1$. Average the coefficient extraction over the signed permutations, transporting the witnesses too. Each resulting expansion has the same error by lattice symmetry. Integrating the scalar contraction over the sphere leaves only the identity and the energy. The former drops out and the energy coefficient multiplies exactly $G_*(r)$. Constant one-point subtractions of the tensor cost $O(\epsilon^4)$ in the normalised flux.
+
+On the fixed outer sphere and in its exterior, expand the two energies together through weight three. The identity cancels in the connected expression. The remaining terms, including the lower moment products, cost $O(r^{-4-\eta})$ before division by $G_*(r)$. This gives $O(r^\gamma)$ for instance with $\gamma=2$, also after integration over the remaining compact exterior. The divergence away from both slots is the trace, hence $b_{\rm loc} C_*(x;r)$ in this calculation. For clarity, let $j_\epsilon$ be the scalar coefficient of the negative centred flux at one small sphere. The normal of the punctured region on that sphere is the negative of the normal of the ball. Hence at fixed $r$,
+\begin{equ}
+    b_{\rm loc}J_\epsilon(r)
+      =F_*(r)+2j_\epsilon+O_r(\epsilon^{1-\eta})+O(r^\gamma)\;.
+\end{equ}
+Subtract at $r'$ before taking $\epsilon$ to zero. The minus sign in \eref{eq:score} now gives \eref{eq:compare}.
+\end{proof}
+
+\subsection{A Range of Bare Strengths}
+
+We use the straight construction in P also for real changes $z$ of the bare strength. A coarse observation at grid $p$ needs a history only down to a grid $p-O(\log p)$. There we can use changes of size proportional to $p$. To go all the way to the fixed torus we shall use only a fixed small interval of changes. We give details of the parameter estimates in these two ranges.
+
+\begin{lemma}\label{lem:discs}
+Write $X_{j}(z)$ for the straight strength and let $b_{j,K}(z)$ be $h_j^4$ times the scalar reading of $V_K$ at $j$ as in \eref{eq:scalarstep}, keeping $K$ implicit. For some $c_1,\delta>0$, on $|z|\leq c_1 j$ these scalars have holomorphic continuations satisfying
+\begin{equ}[eq:discs]
+    X_j(z)=\nu j+z+O(j^{1-\delta})\;,\qquad b_{j,K}(z)=1+O(j^{-\delta})\;.
+\end{equ}
+The normalised scalar section modulo constants is bounded on the same discs. These estimates apply on the common part below the initial interval of Proposition~\ref{prop:bare}, for all sufficiently large $j$ and late cutoffs. The earlier histories in units of the terminal reading have the geometric bounds of \cite[(5.4)]{P}. On a fixed sufficiently fine grid with a fixed allowed period the same continuation of the reduced density can be integrated in a fixed disc about zero with nonvanishing unmarked mass.
+\end{lemma}
+
+\begin{proof}
+Use the original switch depth for the whole comparison at cutoff $K$. The kernels have unit integral on real data for every real strength in the interval. Neither the position of the switch nor the auxiliary decompositions are part of the lattice observable. Keep the thresholds of \cite[ll.~405--417]{P} indexed by the grid. Thus all supports, real masks, choices in ties and integration events are fixed on a step.
+
+\emph{The scalar history.} In the notation of \cite[ll.~379--401]{P} continue the lower lists and the strength, omitting the explicit vacuum constant. We recall the argument for the initial interval, since the comparison of two late cutoffs in P starts after the switch. On any step before the reference change the real precision per unit strength, the stationary map and the real displacement $v$ are independent of the varying coefficient. Use the precision and stationary map for that particular depth. The real gap and the bound for the change of a grouped remainder at a complex chart point in \cite[ll.~422--448]{P} use the uniform classical estimates of \cite[ll.~2840--2926]{I}. They apply at the initial ratios too by \cite[ll.~338--341, 417]{P}. If $Q_0$ is the real marginal quadratic plus the declared remainders and $\Delta Q$ their chart change, then at $|\zeta-x|\leq c_0 x$ one uses
+\begin{equ}
+    \operatorname{Re}(\zeta(Q_0+\Delta Q))
+       \geq x((1-c_0)Q_0-(1+c_0)|\Delta Q|)\;.
+\end{equ}
+Minimising over the unused real coordinates first gives the same positive multiple of $x(|v|^2+n_B)$ on the marginal, where $n_B$ counts output failures. In the normalised Gaussian on its $a$ retained coordinates the extra absolute prefactor costs $(1+c_0)^{a/2}$. With $c_0$ small this fits the reserve in \cite[ll.~452--491]{P}. This proves the same bounds $C x^{-1/8}$ for the ordinary error and $C e^{-c x}$ for the mandatory error at these steps. The exceptional initial ratio belongs to a fixed finite list. The determinant and the deterministic map at each depth may depend on the depth but are common to the two strengths.
+
+At the switch the reference change multiplies the fixed difference of the two classical energies by the new strength. Its ordinary smallness in \cite[ll.~3172--3180]{I} uses only the modulus of this factor. The difference of the two references has zero affine reading. For the assignments on failures the multiplier is an exponential of linear assignments of the displaced terms. Its absolute bound uses the same modulus, with the spare log price of \cite[ll.~3182--3201]{I}. One can decrease $c_0$ and the stored price, retaining a strict reserve. The switch depth chosen at $B_K$ still gives the stated smallness since the strength there has modulus comparable to $K$. No decision in the continued formula is made by testing a complex field.
+
+Compare the continued and real histories in a step from $i+n$ to $i$. Let $u_i=X_i(z)-X_i(0)$ and let $d_i$ denote the norm of the lower-list difference with price $\sqrt{1+i}$ per failure. Cauchy's estimate on the preceding strength disc and a fixed interior list ball gives, for some $\eta>0$ and $\rho<1$,
+\begin{equ}[eq:recurrence]
+\begin{aligned}
+    |u_i-u_{i+n}|&\leq C i^{-\eta}d_{i+n}
+                            +C i^{-1-\eta}|u_{i+n}|\;,\\
+    d_i&\leq \rho d_{i+n}+C i^{-1-\eta}|u_{i+n}|\;.
+\end{aligned}
+\end{equ}
+Indeed the deterministic shift contracts the zero-reading levels, and the common determinant drops out. The strength derivative of the error costs $C x^{-9/8}$, while a list derivative costs $C x^{-1/8}$. The affine functional is bounded and the reference subtraction uses only the difference of the increments. A derivative of the assignment exponential costs at most a constant times one plus the number of failures and is absorbed by the reserve, exactly as in \cite[ll.~510--522]{P}. At the initial exceptional step the input lower variation is zero. At the single switch one may use a bounded factor in place of $\rho$ and add $C K^{-1}|u_{\rm in}|$ to the second bound since the fixed ordinary reference difference has norm $O(K^{-1})$ by the switch estimate. This extra term is propagated by the geometric contraction and contributes $O(K^{-1-\eta})$ times the maximum strength difference to the summed first bound.
+
+Put $U_j=\max_{i\geq j}|u_i|$ over the reached grids, including the bare input. Iterating the second inequality gives a contribution at $i$ bounded by $C i^{-1-\eta}U_j$ apart from the single switch term. In the first inequality this contributes at most $C U_j\sum_{i\geq j}i^{-1-2\eta}$. The direct strength term costs $C U_j\sum_{i\geq j}i^{-1-\eta}$. Since the starting difference is $z$, including the switch gives
+\begin{equ}
+    \max_{i\geq j}|u_i-z|\leq C j^{-\eta}\max_{i\geq j}|u_i|\;.
+\end{equ}
+To close the continuation take $|z|\leq c_1 j$. The strength difference is at most $2c_1 j$ and $d_i$ stays in the available interior ball by the geometric sum, choosing $c_1$ small and $j$ large. The real central strengths are comparable to $i$, by the uniform summation in the proof of \eref{eq:scalarstep} and the initial bound near $K$. This proves the first estimate in \eref{eq:discs}. For a period with shortest side $l$ at grid $j$, the finite correction uses the same cancellation on lifts on the parameter circles as in \cite[ll.~524--542]{P}. A bounded factor per step against $\exp(-c M^d l)$ at $d$ earlier steps is summable. Thus the continued corrections are bounded, with the period exponential. On a fixed terminal quotient the reduced mass at zero has a uniform positive lower bound from the passing ball, and its analytic integral is bounded in the disc after the explicit scalar factors are removed. A smaller fixed disc suffices for nonvanishing by Cauchy's inequality.
+
+\emph{The marked column.} The continuation of the rooted update is obtained by differentiating in the marked parameter in the same input ball. This is the localised derivative of \cite[ll.~635--640]{P}. The constant factors out, so one can ignore its size when propagating a nonconstant term. In the scaled two rows of \cite[ll.~716--724]{P} the deterministic first row is exact, the complementary block contracts, and the perturbation costs $C i^{-\eta}$. Consequently the slope ball and a uniform inverse bound hold on smaller strength discs. For the two-mark estimates below take the two coefficient derivatives before summing, keeping both roots. The connected terms retain the exponential in their distance by \cite[ll.~482--491, 792--804]{P}. The same estimates hold with a derivative at a single joined root. Here we take the logarithm in the marked expansion with formal parameters. No bound on a logarithm of a complex partition function enters this argument.
+
+Let $1+e_i(z)$ be the scaled scalar multiplier on the section which actually arrives at $i+n$. On $|z|\leq c_1 i$ it has $|e_i(z)|\leq C i^{-\eta}$. On the real diameter, below the initial interval, it satisfies $|e_i(z)|\leq C i^{-1-\delta_0}$ for some $\delta_0>0$. To check uniformity, use \cite[ll.~1896--1904]{O} before replacing the reciprocal input strength by $1/(\nu i)$. Every strength in the last $C_M\log i$ steps is comparable to $i$, and the scalar gradient vanishes on the commuting test for each real trajectory. Thus the error in the normalised section, including the fixed derivatives used for the correction, costs $C(\theta^{\lfloor C_M\log i\rfloor}+i^{-1/8})$ by the geometric sum in \cite[ll.~1896--1900]{O}. This error is multiplied by $X_{i+n}(z)^{-1}$. The first correction on the limiting scalar section is zero. The two finite-difference errors are bounded by $C(i^{-5/4}+i^{-11/8})(\log i)^C$. Together these give the stated real bound uniformly in $z$.
+
+The summable estimate persists on smaller complex discs with $\delta_0$ replaced by some $\delta>0$. Indeed on either half of the unit disc the harmonic measure of the curved part tends uniformly to zero on $|z|\leq c'$ as $c'\downarrow0$. Apply the subharmonic maximum principle to the logarithm of the modulus after rescaling the disc. Choose $c'$ so that the convex combination of $1+\delta_0$ on the diameter and $\eta$ on the curved part is greater than $1+\delta$. For the initial $O((1+\log K)^4)$ steps the crude bound $C K^{-\eta}$ suffices. Multiplication of the scalar factors now proves \eref{eq:discs}, including the bounded inverse on the part used here. The earlier root estimates follow by solving for the constant backwards as in \cite[ll.~776--783]{P}.
+\end{proof}
+
+\subsection{Differentiating the Short-Distance Pair}
+
+Take $p$ on the common progression and put $h=\log p$. We use probes at integral displacements $R$ on grid $p$, with
+\begin{equ}[eq:meshes]
+    c_2 h^{12}\leq R\leq C_2 h^{12}\;,\qquad r=R h_p
+\end{equ}
+for arbitrary fixed $0<c_2<C_2$. The extra logarithmic powers will allow for two differentiations by polynomial approximation, one in the strength and one in the position.
+
+\begin{lemma}\label{lem:globalpair}
+Uniformly in \eref{eq:meshes}, in cutoff upper limit,
+\begin{equ}[eq:globalpair]
+    r^8 G_K(r,0)=\frac{A_G+o(1)}{(\nu p)^2}\;,\qquad
+    D_K(r)=-\frac{2}{\nu p}+o(p^{-1})\;.
+\end{equ}
+The estimates also hold at $z$ in a sufficiently small fixed real neighbourhood of zero, taking the logarithmic derivative there.
+\end{lemma}
+
+\begin{proof}
+We use the following local approximation. For any large fixed $D$ there is a function $a_{K,p,R}(z)$ holomorphic on $|z|\leq c_3p$, bounded there by $p^{C_D}$, with
+\begin{equ}[eq:localanalytic]
+    |r^8G_K(r,z)-a_{K,p,R}(z)|\leq C_D p^{-D}
+\end{equ}
+on a fixed complex disc about zero. On the real diameter $|z|\leq c_3p$ the same estimate holds with $G_K$ computed on a smaller periodic cube specified below. The estimates are for all large $p$ and sufficiently late $K$ at fixed $p$.
+
+\emph{The local approximation.} Give both slots the factor $r^4$. Subtract from each its identity reading on grid $p$ before multiplying the slots. This has no effect on their covariance. Earlier constant rows can be solved backwards, so Lemma~\ref{lem:discs} gives unit $C R^4$ per slot at $p$ and fixed geometric allowances earlier. Both positions are retained. The joint logarithmic coefficient at $p$ costs at most $C R^8 e^{-cR}$ by the connected bound of \cite[ll.~792--811]{P} on the strength discs. Keep it in the calculation.
+
+Continue to a grid $q$ with $r/h_q$ between sufficiently large fixed bounds. The number of steps is $O(1+\log R)$. Round the second root at each step. The crude rooted update with a bounded additional path costs a fixed factor per step, including on the parameter discs. Adding the new root and its connecting path increases the output support by a bounded amount, and the raw derivative is estimated at the old root. Use the mixed estimate as in \cite[ll.~450--454]{O}, with units increasing by that fixed factor and the two roots still separated. At $q$ form the product mark by adding the product of the two single coefficients to the joint logarithmic coefficient. All three single marks, for the two individual observations and for their product, now have norm at most $h^C$. They may be based at zero at bounded cost. The product rule here is the coefficient of both variables on the exponential, as in \cite[Section~2.3]{O}. In particular the product mark still represents the expectation of the product.
+
+Continue these three marks separately to $f=q-nd$, with $d=\lceil A\log p\rceil$, where $A$ will be fixed large. Use the ordinary point rule, with no further changes of the root. Modulo constants each step contracts by at least a fixed power of $M^{-1}$. More precisely its norm in an equivalent norm is at most $M^{-3}$ times the incoming norm. This follows from \cite[ll.~716--724]{P} by first decreasing the weight on the lower row to absorb the bounded lower-left block, then taking the minimum strength large. The same choice works on the smaller discs by Lemma~\ref{lem:discs}. The constant increments are bounded by a fixed multiple of the nonconstant norm. Define $a_{K,p,R}$ as the identity reading of the product mark at $f$ less the product of the two identity readings there. All operations have been on the cover. Taking $c_3<c_1/3$ suffices since $f/p\to1$. The three constants are bounded by $C h^C$ and the three remaining marks by $C h^C M^{-3d}$.
+
+For the small torus take side $2L^{a} h_f$ with $a$ fixed and large. Stop on $f$. For the original torus continue to a fixed sufficiently fine terminal grid $f_0$ and stop there. On the latter interval the nonconstant terms continue to contract on a fixed strength disc and their total contribution to the constant is at most $C h^C M^{-3d}$. In either case subtract the three constants at $f$ before comparing periods. In units $h^C M^{-3d}$ at $f$, increased by a factor $C_0>M^3$ per step backwards, the histories through $q$ fit by the same geometric bound. Increasing $C_0$ covers the earlier histories and both alternatives before the join. For the continuation below $f$ one can use the same small unit at each step. Consequently the final period errors in these units cost at most
+\begin{equ}
+    C\sum_{i\geq0} C_4^i\exp(-c M^i N_0)
+\end{equ}
+with $N_0$ the side in units of the last grid, by \cite[ll.~527--537]{O}. Lifting commutes with the parameter differentiation because the events and the record indices are the same. At bounded terminal counts the reduced numerator of a unit mark is bounded. On the short torus the reciprocal mass costs $C p^{C_a}$ on the real interval by the passing-ball lower bound of \cite[ll.~2111--2113]{P}. On the original torus it costs a fixed constant on the smaller disc by Lemma~\ref{lem:discs}. The exponent $C_a$ is independent of $A$. Taking $A$ large gives \eref{eq:localanalytic}. This argument also gives the analytic continuation of the covariance on the fixed disc by the exact marked integral for real changes and the identity theorem.
+
+\emph{Real values on the larger interval.} In the short torus just used the pair satisfies
+\begin{equ}[eq:wide]
+    r^8 G_K^{\rm short}(r,z)
+        =\frac{A_G}{(\nu p+z)^2}+O(p^{-2}h^{-8})\;,\qquad |z|\leq c_3p
+\end{equ}
+for real $z$. We detail the accuracy, since a qualitative Wick limit need not give the estimate after differentiation.
+
+Use the grid calculation of Lemma~\ref{lem:moving} with two quadratic slots, taking the strength at $p$ to be $X_p(z)$. Divide each dimensionless mark $h_p^4 V_K$ by its reading $b_{p,K}(z)$ and subtract the identity value and the internal contraction as in \cite[ll.~2002--2009]{O}. Multiply by $R^4 X_p(z)$. All constants cancel in the connected pair. The marks before the last multiplier are bounded, with prescribed quadratic coefficient $E_0$, and the earlier units increase by a fixed geometric factor. These properties hold throughout the real interval.
+
+Use the same $l\asymp h$ reflected cells of side $B_0\asymp h^b$ in grid units, now with $J\asymp(B_0/R)^4$ translates. The shortened cube fits since $M^d$ dominates every fixed power of $h$. To check the pressure cost for the changed strength, for each successive side in the shortening stop the straight iteration when that side is between fixed sufficiently large counts. These terminal indices are between $f$ and $p$ up to a fixed offset, and all strengths are comparable to $p$. For sides differing by $L$ use the same stop, so the extensive constants cancel. The two reduced masses are bounded above by a fixed constant and below by a fixed inverse power of $p$ as in the preceding paragraph. Summing the successive log bounds with weights $L^{-4i}/l$ costs $O(\log p/l)$. Thus the root of the pressure multiplier is bounded without a tuning assertion for the shifted action.
+
+Here are the errors in the cell average. Partition and unit costs are $\exp(O(h^2))$ against $\exp(-cR)$ before the root. The failure bound in Lemma~\ref{lem:moving} still decays faster than any inverse power of $h$, as $X_p(z)\asymp p$. The retained Taylor and tree-log errors cost $O(p^{-\alpha} h^{C_b})$ per cell for some $\alpha>0$, since all powers of $R$ are fixed powers of $h$. For the full flat covariance the error from replacing the finite period and from conditioning the four returns is bounded by $C h^C(N^{-4}+J^{-1/2})$, and the centred $L^l$ estimate by $C l^2 h^C/\sqrt J$, where $N=l^{1/4} B_0$. As in \cite[ll.~1970--1988]{P}, these exponents are independent of $b$. Choose $b$ so that the last errors are $O(h^{-10})$. In the infinite-grid pairing the two curl edges have Taylor error $O(R^{-1})$ after rescaling. Discard the exponentially weighted tails at lengths above $\sqrt R$ and bound the first derivative of each kernel by $C R^{-5}$ with summable polynomial length factors. The internal pairings have been subtracted. The two leading pairings give $A_G$ by \eref{eq:curl}. The singleton calculation has the same errors with zero leading part. H\"older over the cells costs at most $\exp(C_b h/l)$ as before. Restoring $b_{p,K}(z)^2/X_p(z)^2$ and using \eref{eq:discs} proves \eref{eq:wide}.
+
+\emph{Derivative at the centre.} Subtract $A_G/(\nu p+z)^2$ from $a_{K,p,R}(z)$ and multiply by $p^2$. On rescaling $z=c_3 p w$ this is holomorphic and bounded by a fixed power of $p$ on the unit disc. On the real interval $[-1/2,1/2]$ it costs $O(h^{-8})$ by the short-torus estimate. Its Taylor polynomial through degree $\lceil C_5 h\rceil$ has error $O(p^{-4})$ on $|w|\leq 2/3$ for $C_5$ large enough. The derivative of the polynomial on the real interval costs at most $C h^3$ times its supremum there, by the Chebyshev estimate of Lemma~\ref{lem:moving}. The tail derivative costs $O(p^{-4})$ on $|w|\leq1/2$. Dividing by $c_3p^3$ and applying Cauchy's formula to \eref{eq:localanalytic} on the fixed disc, with $D>4$, gives
+\begin{equ}
+    \partial_z(r^8G_K(r,z))
+        =-\frac{2A_G}{(\nu p+z)^3}+O(p^{-3}h^{-5})
+\end{equ}
+on the smaller fixed real interval. Together with the value estimate this proves \eref{eq:globalpair}.
+\end{proof}
+
+\subsection{Passage to Continuous Distances}
+
+\begin{proof}[Proof of Theorem~\ref{thm:global}]
+For each small native $r$ the sequence $D_K(r)$ converges. Indeed its difference from $D_K(r')$ converges by Lemma~\ref{lem:subtract}, and one can take $r'$ successively finer in \eref{eq:meshes}, where the cutoff upper limit of $|D_K(r')|$ tends to zero. Write $D(r)$ for the limit. By \eref{eq:compare} there is a real number $F_0$ such that
+\begin{equ}[eq:slopegap]
+    F_*(r)+b_{\rm loc}D(r)=F_0+O(r^\gamma)
+\end{equ}
+on these native radii. In particular at all the nodes of \eref{eq:meshes},
+\begin{equ}
+    F_*(r)=F_0+\frac{2b_{\rm loc}}{\nu p}+o(p^{-1})\;.
+\end{equ}
+
+The mesh must here resolve an error smaller than $1/p$. We give the interpolation. For fixed $0<a<b$ use the variable $y=r/(h_p h^{12})$ in $[a,b]$ and take a slightly larger positive interval for the grid estimate. The functions $F_*(h_p h^{12} y)$ have bounded holomorphic extensions to a common neighbourhood of $[a,b]$ for large $p$. In fact for the centred reflected pair the positive transfer expansion gives
+\begin{equ}
+    |G_*(u+iv)|\leq G_*(u)
+\end{equ}
+for $0<u<2$. On the lattice one can place both stencils with empty time buffers. Inserting a transfer eigenbasis on the two buffers gives nonnegative weights, the squared absolute matrix entries of one centred slab kernel times the positive transfer powers. Opposite imaginary changes of the two buffers cost one. The kernels of zero eigenvalues are omitted in the open strip. Taking limits on compact substrips by the separated bounds gives the assertion, also in a common volume limit. By \cite[Theorem~8.7]{O} the real values in the rescaled interval are comparable to $(h_p h^{12})^{-8}p^{-2}$. Cauchy's estimate on a smaller strip then gives a uniform zero-free complex neighbourhood in the $y$ variable and the required bound on the logarithmic derivative.
+
+On a fixed finite covering by shorter intervals approximate $F_*$ in this variable by Taylor polynomials of degree $\lceil C h\rceil$ with error $O(p^{-2})$. Subtract $F_0+2b_{\rm loc}/(\nu p)$ from each polynomial. The supremum of the resulting polynomial is at most twice its grid supremum for large $p$, by the derivative bound $O(h^3)$ times its supremum and mesh $h^{-12}$. Thus the error is $o(p^{-1})$ throughout. Choose $b/a>2M$ so the intervals at consecutive common grids overlap. Since $s=\log(1/r)=p\log L+O(\log h)$ we conclude
+\begin{equ}[eq:continuous]
+    F_*(e^{-s})=F_0+\frac{b_{\rm loc}}{cs}+o(s^{-1})\;.
+\end{equ}
+
+To check the sign, observe that $\partial_s\log G_*(e^{-s})=-F_*(e^{-s})$, whereas \eref{eq:energy} and \eref{eq:actionlabel} give
+\begin{equ}
+    \log G_*(e^{-s})=8s-2\log s+O(1)\;.
+\end{equ}
+Integrating \eref{eq:continuous} and comparing first the coefficient of $s$ and then that of $\log s$ proves $F_0=-8$ and $b_{\rm loc}=2c$. In particular $x_*'(s)=x_*(s)(4+F_*(e^{-s})/2)\to 2c$, since $x_*(s)\sim 2cs$. For arbitrary small native $r$, \eref{eq:slopegap} now gives $D(r)=-1/(cs)+o(1/s)$. The formula $\partial_z x_K=-x_K D_K/2$ at zero gives the first limit of \eref{eq:slopes}.
+
+To pass the length derivative to a common periodic limit, the difference of its two-point function from $G_*$ costs $O_\eta(r^{-4-\eta})$ by \cite[Theorem~1.1]{O} through weight three, including the bounded changes of the means. On a fixed rescaled interval the difference of the functions after multiplication by $(h_p h^{12})^8 p^2$ is therefore exponentially small in $p$. Their second derivatives there are bounded by the preceding strip argument. A real difference quotient with step the square root of the error bound gives an exponentially small difference of first derivatives on smaller intervals. This proves the remaining assertion.
+\end{proof}
+
+\subsection{Comparing the Tuned Bare Couplings}\label{sec:targets}
+
+So far we have differentiated at the bare parameter supplied by W. To relate this to tuning, write $B_K(\alpha)=g_0(K,\alpha)^{-2}$ for the actual smallest root of \cite[l.~1141]{W}. For a second target $\alpha'$ use the same group, blocking and length unit. Denote the corresponding inverse measurements of \eref{eq:probe} by $x_{*,\alpha}$ and $x_{*,\alpha'}$. We use a relative physical scale:
+\begin{equ}[eq:scaleoffset]
+    \ell(\alpha',\alpha)=\frac{1}{2c}
+          \lim_{s\to \infty}\big(x_{*,\alpha'}(s)-x_{*,\alpha}(s)\big)\;.
+\end{equ}
+The limit of a difference requires more than the leading equivalence to $2cs$.
+
+\begin{theorem}\label{thm:targets}
+The limit in \eref{eq:scaleoffset} exists, is unchanged in common volume limits, and
+\begin{equ}[eq:target]
+    \lim_{K\to \infty}\big(B_K(\alpha')-B_K(\alpha)\big)
+                                      =2c\,\ell(\alpha',\alpha)\;.
+\end{equ}
+In particular, both sides are additive under composition of changes of target. Thus the slope of the limiting bare difference with respect to any nonzero logarithmic scale difference is $2c$. The scale coordinate has a local inverse tuning on an open interval of uniform changes of the action, as specified below.
+\end{theorem}
+
+\begin{proof}
+We first show that $z_K=B_K(\alpha')-B_K(\alpha)$ converges. Use for the two straight calculations the same deterministic constructions on the common grids, and the same switch depth chosen with the larger initial strength. This is possible since both strengths are asymptotic to $\nu K$. Rounding the depth upwards still leaves $O((1+\log K)^4)$ initial steps and the estimates of \cite[ll.~3172--3180]{I} apply to both. For each target the proof of \cite[Section~4.7]{P} gives convergence of the straight strength at each fixed sufficiently fine $p$. Indeed the oscillation test in that proof uses only the physical partition functions of the selected target and the common part of its straight construction.
+
+Apply \eref{eq:recurrence} between the two real endpoints. On the common part the argument of \cite[ll.~498--522]{P} uses the segment of the two lower lists and the interval of strengths, without requiring physical trajectories between the endpoints. On the initial interval both strengths are comparable to $K$ and their difference at the input is $o(K)$, so the initial and switching estimates in the proof of Lemma~\ref{lem:discs} apply. Decreasing $\eta$ if necessary, we get
+\begin{equ}
+    |X_p(\alpha')-X_p(\alpha)-z_K|\leq C p^{-\eta}|z_K|\;.
+\end{equ}
+Here $X_p(\alpha')$ and $X_p(\alpha)$ denote the two target histories. First fix $p$ with $C p^{-\eta}<1/2$. This bounds $|z_K|$ uniformly at late cutoffs. Now the oscillation of $z_K$ is bounded by $2C p^{-\eta}\limsup_K|z_K|$ for every large $p$. Thus $z_K$ has a limit $z_\infty$.
+
+We can enlarge the fixed real interval in Lemma~\ref{lem:globalpair} to any bounded interval about zero by choosing $f_0$ sufficiently fine, with $p$ then taken sufficiently large. To check the denominator on such an interval, take $c_1 f_0$ larger than twice the interval radius. All the real trajectories reach that end by Lemma~\ref{lem:discs}. At its fixed counts the passing-ball lower bound is uniform on the interval, and the upper bounds on the continued integrals give a common complex neighbourhood by Cauchy's estimate. There is no requirement of a large zero-free disc for the physical partition function. Consequently on the nodes of \eref{eq:meshes},
+\begin{equ}[eq:uniformsecant]
+    x_K(r,z')-x_K(r,z)=(z'-z)(1+o(1))
+\end{equ}
+uniformly on each fixed real interval, including for arbitrarily close distinct endpoints. This follows by integrating the derivative, since the value and derivative estimates in the proof of Lemma~\ref{lem:globalpair} give $\partial_z x_K(r,z)=1+o(1)$ there. Apply this formula with $0,z_K$ and pass to the cutoff limit at fixed nodes. At these points the difference in \eref{eq:scaleoffset} tends to $z_\infty$. Both length derivatives are bounded by Theorem~\ref{thm:global}, and the gaps in logarithmic length between the nodes tend to zero. This gives the limit at all lengths. The comparison of periods at the end of the proof of that theorem gives the volume assertion.
+\end{proof}
+
+\paragraph{The derivative in the physical scale coordinate.}
+Here is a construction which uses neither a choice of interpolation between the roots of W nor any local metric perturbation. At a node $r$ in \eref{eq:meshes} set $s_r=\log(1/r)$. At cutoff $K$ tune the strength of every plaquette to $B_K(\alpha)+z_{K,r}(\tau)$ by the condition
+\begin{equ}[eq:tuneprobe]
+    x_K(r,z_{K,r}(\tau))-x_K(r,0)
+                 =x_{*,\alpha}(s_r+\tau)-x_{*,\alpha}(s_r)\;.
+\end{equ}
+Both measurements on the right are in the unperturbed continuum theory. Given any bounded interval of $\tau$ containing zero, take a larger fixed interval of $z$ containing its image under multiplication by $2c$ in the interior. For sufficiently fine nodes and late cutoffs the function $z\mapsto x_K(r,z)-x_K(r,0)$ is strictly increasing there, with derivative tending uniformly to one. The derivative of the right side with respect to $\tau$ tends uniformly to $2c$. Thus there is a unique solution there, zero at zero, with
+\begin{equ}[eq:globalderivative]
+    \lim_{p\to \infty}\limsup_{K\to \infty}
+       \big\|z_{K,r}(\tau)-2c\tau\big\|_{C^1}=0\;.
+\end{equ}
+Indeed implicit differentiation gives $z_{K,r}'(\tau)=x_{*,\alpha}'(s_r+\tau)/\partial_z x_K(r,z_{K,r}(\tau))$. Apply the two uniform derivative bounds and integrate from zero. At $\tau=\ell(\alpha',\alpha)$ the resulting strength differs from the actual $B_K(\alpha')$ by a quantity tending to zero in the same successive upper limit, by \eref{eq:target}. Conversely any tuning matching the difference of these probes up to $o(1)$ in a bounded strength interval differs from this one by $o(1)$, by \eref{eq:uniformsecant}. Equation \eref{eq:globalderivative} concerns the derivative of the specified inverse, not the derivative of such an error.
+
+This is also a comparison of derivatives on the graph of the original tuning. For a fixed probe at a cutoff define the physical coordinate of a target $\alpha'$ by inverting the right side of \eref{eq:tuneprobe} on the measured left side at $z=B_K(\alpha')-B_K(\alpha)$. Restricted to any of these windows, the graph of the bare strength versus that coordinate is exactly the restriction of $B_K(\alpha)+z_{K,r}$. Every secant in this coordinate has slope $2c+o(1)$ uniformly, even if the targets depend on the cutoff. This last statement requires only that their bare strengths lie in the specified window.
+
+\paragraph{The original cutoff steps.}
+There is a direct check on the global normalisation that avoids choosing a continuous scale between two lattice spacings. For any fixed integer $m$ and the original roots at fixed target,
+\begin{equ}[eq:steptrue]
+    \lim_{K\to \infty}\big(B_{K+m}(\alpha)-B_K(\alpha)\big)
+           =2c\,m\log L\;.
+\end{equ}
+It suffices to take $m=1$. Run the second straight calculation in the preceding proof on the grid indexed by $K$, with input strength $B_{K+1}(\alpha)$. This is the physical Wilson integral at index $K+1$ in length units multiplied by $L$. Its pressure difference on sides $2L^a h_j$ and $2L^{a+1}h_j$ is exactly the one at $K+1$ with index $j+1$ in the original units. Hence the size and oscillation estimates of \cite[ll.~275--332]{P} still hold, with $j+1$ in their right sides. The initial strength is comparable to $K$. In the continuation argument of \cite[l.~496]{P} the same size bound excludes first exit, and the summation of the straight increment gives the same asymptotic strength. The proof of \cite[ll.~569--602]{P} therefore gives convergence at each sufficiently fine common $p$ also for this second calculation. Its observation grids need not coincide with those that would have been chosen in the original length units. The proof uses only the stated pressure comparisons with the original integrals.
+
+The comparison of the two bare endpoints in Theorem~\ref{thm:targets} now gives existence of the limit of $B_{K+1}-B_K$. Its Ces\`aro mean tends to $\nu$ because $B_K/K\to \nu$ by \cite[ll.~1463--1469]{O}. This proves \eref{eq:steptrue}. In particular the local coefficient is the limiting difference quotient of the tuned bare inverse square coupling per unit logarithmic inverse spacing. The length in one such quotient is $\log L$, so this check alone would give no infinitesimal matching.
+
+\paragraph{Dependence on the input label.}
+There is also a weak derivative statement in the original target variable $t=\bar g^{-2}$. Write $b_K(t)=B_K(t^{-1/2})$, fix an interior target $t_0$ and put $l(t)=\ell(t^{-1/2},t_0^{-1/2})$. On the open range of allowed $t$,
+\begin{equ}[eq:weaktarget]
+    \partial_t b_K\longrightarrow 2c\,\partial_t l
+               \quad\hbox{in distributions}\;.
+\end{equ}
+Indeed on a compact target interval the size bounds for the two endpoint strengths at one fixed large $p$ are uniform. In \cite[ll.~275--290, 496]{P} the input bounds used there are the common tube bounds and the small-period mass comparison, uniform on such an interval by \cite[ll.~961--971]{W}. Choose $p$ above the fixed target scales. The first inequality for $z_K$ in the proof of Theorem~\ref{thm:targets} therefore bounds $|b_K(t)-b_K(t_0)|$ uniformly there.
+
+For measurability one can use the projected shooting construction itself. At fixed $K$ the cube sizes in \cite[ll.~624--634]{W} are Borel functions of $t$. On each choice of the discrete parameters the finite-torus construction has measurable integrands. In physical variables its real tests are inequalities of measurable functions with the indicated thresholds, the finite choices use the prescribed orders, and positive normalisers are integrals. Derivatives in the regular arguments are limits of differences on the real slice. The expansions and then the infinite-torus moments in \cite[ll.~1001--1023]{W} are countable limits. These operations give joint measurability in the parameters by the same induction over the terms as in \cite[ll.~23765--23785]{C}. At fixed $t$ the projected endpoint is continuous in the initial strength. Parametrise its compact shooting interval by $[0,1]$. Existence of a zero of the residual on $[0,a]$ for rational $a$ is a measurable condition, by taking the infimum of the absolute residual on a countable dense subset. This proves measurability of the least root. Dominated convergence now applies to $(b_K(t)-b_K(t_0))\varphi'(t)$ for every smooth compactly supported $\varphi$, proving \eref{eq:weaktarget}. This formulation retains contributions from any jumps.
+
+\paragraph{Differentiation of the limiting probe.}
+For the direct comparison it is useful to pass the derivative through the cutoff limit at a fixed native separation. We record the argument since a formula for successive upper limits of derivatives would not suffice for this purpose.
+
+\begin{proposition}\label{prop:translate}
+For fixed small native $r$ the functions $G_K(r,z)$ converge on every bounded real $z$ interval, locally holomorphically near that interval. Write $G_{*,z}(r)$ for the limit. For $z=2c\,\ell(\alpha',\alpha)$ it is the actual reference-box function for $\alpha'$. At zero,
+\begin{equ}[eq:generator]
+    \partial_s x_*(s)-2c\,\left.\partial_z
+    \left(\frac{e^{-8s}G_{*,z}(e^{-s})}{A_G}\right)^{-1/2}\right|_{z=0}
+       =O(e^{-\gamma' s})
+\end{equ}
+at native $e^{-s}$, for some $\gamma'>0$. For the unshifted derivative on the right the cutoff limit extends continuously in the separation, uniformly on compact subintervals of small positive distances with the positions rounded to lattice sites.
+\end{proposition}
+
+\begin{proof}
+Fix a bounded real interval containing zero. First compare the scalar histories at the shifted strengths on a fixed fine grid $j$. The difference from the unshifted strength at a finer grid $i$ is $z+O(i^{-\eta}|z|)$ by the summed estimate after \eref{eq:recurrence}. The lower-list difference there costs $C i^{-1-\eta}|z|$ in cutoff upper limit. Indeed sum the geometric second inequality in \eref{eq:recurrence}. The switch contribution vanishes at fixed $i$. At $z=0$ both sequences converge by \cite[ll.~569--602]{P}. Thus for fixed $z$ the oscillation of the shifted strengths and lower lists at $i$ is at most $C i^{-\eta}$. From $i$ to $j$ the propagation of their joint difference is bounded independently of $i$ since summing the second inequality and substituting in the first costs a bounded initial-list term and a summable multiple of the strength differences. Absorb the latter for $j$ sufficiently large. Let $i$ tend to infinity. The period corrections converge too by the iteration of \cite[ll.~503--505, 524--542, 583--587]{P}. This proves convergence of the shifted retained laws in total variation at any such $j$ by the finite density formula.
+
+Next fix an end $f$ sufficiently fine to separate the two slots, and replace each $V_K$ by the same dimensionful plaquette stencil on a retained grid $p$ much finer than $f$. At fixed $p$ the expectation of the replaced pair and of each single converges by the preceding paragraph. We justify approximation in the covariance. Both insertions have scalar reading after multiplication by $h_p^4$ equal to $1+O(p^{-\delta})$ at $p$ by \eref{eq:discs} and the affine initial test. For the retained stencil the reading is exactly one there. The slopes at $p$ are bounded. After $i$ common steps they differ by $C\theta^i$ by \cite[ll.~762--774]{P}. Their scaled scalar factors at the next step consequently differ by at most $C\theta^i(p-ni)^{-\eta}$ by the upper row of \cite[ll.~716--724]{P}. The sum of these bounds through $f$ is $O_f(p^{-\eta})$, by splitting at half the number of steps. Each inverse factor is bounded and the product for the first column is bounded with bounded inverse at $f$ by \eref{eq:discs}. The ratio for matching at $f$ is therefore $1+o(1)$ as $p$ increases.
+
+Match the constants too, which has no effect on the covariance. For the matched difference the estimate of \cite[ll.~776--813]{P} gives a fixed-margin error $C_f\theta^{(p-f)/n}$ after changing $\theta<1$ if necessary. At the retained starting grid the discrepancy from earlier integrations of the first insertion is exponentially small in the separation in $p$ units, which absorbs the geometric change of units. This is the comparison for a mark introduced only at a retained grid of \cite[ll.~1407--1413]{P}. In applying it we use the same kernels and the unmodified scalar denominator on the two alternatives. The individual centred cell bounds are uniform, so the two replacements give a vanishing error. This proves real convergence.
+
+For complex strengths near the interval the same centred covariance is locally bounded at fixed $r$. For this bound alone stop the separate marks at $f$, using \eref{eq:discs}, the bounded slope and the geometric earlier bounds after subtracting the two end constants. The period and mixed errors are bounded in the same units. The finite quotient has a uniformly nonzero mass on a smaller neighbourhood by the argument in Lemma~\ref{lem:globalpair}. The identity theorem and normal families give the asserted convergence and convergence of derivatives. In particular the result also holds along $z_K\to z$ on the real interval, proving the assertion about actual targets by \eref{eq:target}.
+
+Now $\partial_z\log G_{*,z}(r)|_{z=0}=D(r)$. By \eref{eq:slopegap} with $F_0=-8$, multiplication by $x_*(s)/2=O(s)$ gives \eref{eq:generator} with any $0<\gamma'<\gamma$. Finally, the proof of Lemma~\ref{lem:subtract} compares a variable radius on a compact interval to a fixed native one. For fixed deleted balls it uses uniform separated convergence and ordinary Riemann sums with translated boundaries. The two errors $C\epsilon^\delta$ in that proof have a common constant on this interval by its positive lower separation and the lower bound on the pair. Thus the difference of the logarithmic derivatives has a continuous uniform limit also for rounded positions. Fixing the additive value at the one native radius proves the final assertion.
+\end{proof}
+
+\subsection{The Global Derivative and the Local Source}\label{sec:beta}
+
+We use the inverse pair measurement itself as running coordinate. Take $x$ to be $x_*$ of \eref{eq:probe}, or the same measurement in a fixed common volume limit. For $\mu$ in inverse units of $u$ and $s=\log\mu$ sufficiently large put
+\begin{equ}[eq:running]
+    X_{\rm R}(s)=g(\mu)^{-2}=x(s)\;,\qquad
+    \beta(g(\mu))=\frac{\dd g(\mu)}{\dd s}\;.
+\end{equ}
+By \eref{eq:slopes} and \eref{eq:energy} we have
+\begin{equ}[eq:beta]
+    X_{\rm R}(s)=2cs+o(s)\;,\qquad X_{\rm R}'(s)=2c+o(1)\;,\qquad
+    \beta(g)=-c g^3+o(g^3)\;.
+\end{equ}
+In particular \eref{eq:running} is monotone on a final interval, so $\beta$ is a function of $g$ there. The derivative in \eref{eq:beta} uses the comparison with the global response. It does not follow by differentiation of the first asymptotic.
+
+At a fixed $s$ on this interval, measure a change of physical logarithmic scale $\tau$ in the coordinate $X_{\rm R}(s+\tau)$. Thus if $F$ denotes the inverse function of $X_{\rm R}$ there, a new coordinate value $X$ corresponds to $\tau=F(X)-s$. We use the reference curve for all nearby targets, identifying their relative scales by \eref{eq:scaleoffset}. This specifies how the coupling is compared between theories. In particular it does not require that at a fixed finite distance every correlation in two different boxes be related by a dilation.
+
+For a smooth local variation $f$ of $X$ write the source in the Wilson action as
+\begin{equ}
+    \xi\,m(s)\varepsilon^4\sum_x f(x)V_K(x)\;.
+\end{equ}
+The finite multiplier can be fixed locally by the one-probe experiment of \eref{eq:bmeasure}. A displacement changes logarithmic inverse length by $-\theta_v$, so take $f=-X_{\rm R}'(s)\theta_v$ and include the traceless variation in \eref{eq:perturb}. Require zero response at the untouched probe. Write $\mathcal E_{\rm act}(\mu)$ for the field in the derivative with respect to this source, with the sign of \eref{eq:response}.
+
+\begin{corollary}\label{cor:beta}
+The locally determined multiplier agrees with the global derivative in the physical scale coordinate. With $r$ as in \eref{eq:meshes}, put
+\begin{equ}
+    \mathcal B_{K,r}(X)=B_K(\alpha)+z_{K,r}(F(X)-s)\;.
+\end{equ}
+Then
+\begin{equ}[eq:globalmatch]
+    \lim_{p\to \infty}\limsup_{K\to \infty}
+    \left|\mathcal B_{K,r}'(X_{\rm R}(s))-m(s)\right|=0\;,\qquad
+    m(s)=\frac{2c}{X_{\rm R}'(s)}\longrightarrow 1\;.
+\end{equ}
+The last limit is as $s\to \infty$. More explicitly, for each input $t$ in the strength window let $\tau_{K,r}(t)$ be the measured shift in the graph comparison after \eref{eq:globalderivative}, with reference $t_0=\alpha^{-2}$, and put $Y_{K,r}(t)=X_{\rm R}(s+\tau_{K,r}(t))$. For two inputs in the window with distinct measured coordinates put $\delta=\max_{i=1,2}|\tau_{K,r}(t_i)|$. For sufficiently small $\delta$,
+\begin{equ}
+    \frac{b_K(t_2)-b_K(t_1)}{Y_{K,r}(t_2)-Y_{K,r}(t_1)}
+          =m(s)+O_s(\delta)+o(1)\;,
+\end{equ}
+where the last error is uniform in the two inputs in cutoff upper limit as $p$ increases. For all sufficiently large $\mu$ and all separated polynomial insertions,
+\begin{equ}[eq:anomaly]
+    \widehat T^\lambda{}_\lambda
+       =-\frac{2\beta(g)}{g^3}\widehat{\mathcal E}_{\rm act}(\mu)\;.
+\end{equ}
+\end{corollary}
+
+\begin{proof}
+For the local experiment, $N_v+m(s)X_{\rm R}'(s)M_v=0$, so $m(s)=b_{\rm loc}/X_{\rm R}'(s)$. For the global derivative the chain rule and \eref{eq:globalderivative} give $2c/X_{\rm R}'(s)$ independently of the experiment. These coincide by Theorem~\ref{thm:global}. For the displayed quotient apply the mean value theorem to $\mathcal B_{K,r}$ between the two measured coordinates. Its derivative there is $(2c+o(1))/X_{\rm R}'(s+\tau)$ with $|\tau|\leq \delta$, by the uniform $C^1$ estimate \eref{eq:globalderivative}. Smoothness of the separated pair and positivity of $X_{\rm R}'$ give the asserted error without division of an asymptotic error by the distance between the inputs. By Proposition~\ref{prop:bare}, $\widehat{\mathcal E}_{\rm act}=m(s)\widehat{\mathcal E}$. Use \eref{eq:constant} and $X_{\rm R}'=-2\beta(g)/g^3$ to get \eref{eq:anomaly}. If the coordinate is replaced by a smooth function with nonzero derivative, the inverse derivative multiplies the action insertion and the derivative multiplies the prefactor.
+\end{proof}
+
+The factor in \eref{eq:anomaly} uses $E_0=F^2/4$, as in the Euclidean convention of \cite[(2.15)--(2.16)]{Suzuki}. Equations \eref{eq:steptrue} and \eref{eq:globalmatch} answer two different questions about tuning. The first uses the discrete Wilson sequence at fixed target. The second differentiates a uniform change of the Wilson action with respect to a measured renormalised inverse square coupling. If the original input $t=\bar g^{-2}$ is used as parameter, the limiting shift is $2c\,l(t)$ up to a constant, with derivative understood in \eref{eq:weaktarget}. A pointwise limit of $b_K'(t)$ would be a further regularity statement. The continuity in \cite[ll.~1078--1084, 1136--1146]{W} concerns a fixed tube. As $t$ varies, even the least admissible power of $L$ in \cite[l.~627]{W} can change. The physical derivative above uses no differentiation of that selection.
+
+\paragraph{Holding a measurement window fixed.}
+One can also ask for the inverse response of the pair at the \emph{same finite} scale in the two theories. For $x=x_*$, Proposition~\ref{prop:translate} gives, with $\sigma$ large and $e^{-\sigma}$ native,
+\begin{equ}
+    \left(\left.\partial_z
+       \left(\frac{e^{-8\sigma}G_{*,z}(e^{-\sigma})}{A_G}\right)^{-1/2}
+        \right|_{z=0}\right)^{-1}
+       =m(\sigma)+O(e^{-\gamma'\sigma})\;.
+\end{equ}
+Thus the direct finite-box comparison has a controlled error. The exact matching in \eref{eq:globalmatch} uses the limiting scale difference.
+
+It matters here whether an average is taken before the change of theory. Consider, for example, the running coordinate
+\begin{equ}
+    \overline X(s)=\frac{8}{3s}\int_{s/2}^s x_*(\sigma)\,\dd\sigma\;.
+\end{equ}
+Its length derivative tends to $2c$ by differentiation of the endpoints. But replace the integrand by $x_K(e^{-\sigma},z)$ at rounded positions, keep the window fixed, and differentiate at zero. First taking $K$ to infinity and then $s$ to infinity gives $4/3$, since the integrand derivative tends to one by \eref{eq:slopes} and the uniform convergence in Proposition~\ref{prop:translate}. Thus the inverse of this latter response tends to $3/4$, while $2c/\overline X'(s)\to1$. Sliding along the reference curve and retaking a fixed window in the perturbed theory are different prescriptions. This is why we use the unaveraged measurement for the direct comparison.
+
+\clearpage
+\markboth{References}{References}
+\begin{thebibliography}{DPR}
+\raggedright
+
+\bibitem[C]{C}
+\emph{The Renormalisation Group for Four-Dimensional Lattice Gauge Theories: A Self-Contained Account of the Results Used for the Continuum Limit of Wilson Loops}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/2a7c6deb0313c194c31940f85c0cf993b166773e/Continuum\%20Limit\%20Manuscripts/BALABAN_CORE.tex}{source at \texttt{2a7c6deb0313}}.
+
+\bibitem[S]{S}
+\emph{The Continuum Limit of the Correlation Functions of Wilson Loops in Four-Dimensional Lattice Yang--Mills Theory: Supplement}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/2a7c6deb0313c194c31940f85c0cf993b166773e/Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex}{source at \texttt{2a7c6deb0313}}.
+
+\bibitem[W]{W}
+\emph{The Continuum Limit of the Correlation Functions of Wilson Loops in Four-Dimensional Lattice Yang--Mills Theory}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/2a7c6deb0313c194c31940f85c0cf993b166773e/Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex}{source at \texttt{2a7c6deb0313}}.
+
+\bibitem[I]{I}
+\emph{Subsequential Infinite-Volume Limits of the Wilson Loop Functions}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/2a7c6deb0313c194c31940f85c0cf993b166773e/Continuum\%20Limit\%20Manuscripts/INFINITE_VOLUME.tex}{source at \texttt{2a7c6deb0313}}.
+
+\bibitem[P]{P}
+\emph{Renormalised Gauge-Invariant Polynomials in Four-Dimensional Yang--Mills Theory}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/2a7c6deb0313c194c31940f85c0cf993b166773e/Continuum\%20Limit\%20Drafts/RENORMALISED_POLYNOMIALS.tex}{source at \texttt{2a7c6deb0313}}.
+
+\bibitem[DS]{DS}
+\emph{Renormalised Dyson--Schwinger Equations for Four-Dimensional Yang--Mills Theory}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/2a7c6deb0313c194c31940f85c0cf993b166773e/Continuum\%20Limit\%20Drafts/DYSON_SCHWINGER_YM4.tex}{source at \texttt{2a7c6deb0313}}.
+
+\bibitem[O]{O}
+\emph{The Asymptotic Operator Product Expansion in Four-Dimensional Yang--Mills Theory}. Manuscript, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/4ddb1aec6c7ff934d3d69945e8173cf8be4dde26/Continuum\%20Limit\%20Drafts/OPE_YM4.tex}{source at \texttt{4ddb1aec6c7f}}.
+
+\bibitem[DPR]{DPR}
+L.~Del Debbio, A.~Patella, and A.~Rago.
+\emph{Space-time symmetries and the Yang-Mills gradient flow}.
+\href{https://arxiv.org/abs/1306.1173}{arXiv:1306.1173}.
+
+\bibitem[EKS]{EKS}
+J.~Engels, F.~Karsch, and T.~Scheideler.
+\emph{Determination of Anisotropy Coefficients for SU(3) Gauge Actions from the Integral and Matching Methods}.
+\href{https://arxiv.org/abs/hep-lat/9905002}{arXiv:hep-lat/9905002}.
+
+\bibitem[Suz]{Suzuki}
+H.~Suzuki.
+\emph{Energy-momentum tensor from the Yang-Mills gradient flow}.
+\href{https://arxiv.org/abs/1304.0533}{arXiv:1304.0533}.
+
+\end{thebibliography}
+\end{document}
